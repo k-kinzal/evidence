@@ -435,6 +435,11 @@
           "description": "Where the content came from, recorded after each successful run: a fixed value\n(placeholders expanded) or a command whose trimmed standard output is the value.",
           "type": "object"
         },
+        "marker_input": {
+          "description": "Input file to annotate with named byte ranges returned by this production. The\ncommand writes a JSON marker index to `{output}` (or stdout).",
+          "minLength": 1,
+          "type": "string"
+        },
         "name": {
           "description": "Stable name, unique within the file. Records are kept per name.",
           "pattern": "^[a-z0-9][a-z0-9._-]*$",
@@ -663,6 +668,19 @@
           },
           "required": [
             "marker"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A named byte range in a document produced with command markers.",
+          "properties": {
+            "command_marker": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "command_marker"
           ],
           "type": "object"
         }

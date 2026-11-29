@@ -28,7 +28,7 @@ note = "A page's evidence file with the `[wiki]` keys kind, aliases, categories 
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "code.evidence.format.evid", select = { lines = "488-539" } },
+  { ref = "code.evidence.format.evid", select = { lines = "493-544" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "234-288" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "1583-1639" } },
 ]
@@ -56,7 +56,7 @@ evidence = [
   { ref = "code.evidence-wiki.wiki", select = { lines = "500-531" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1138-1191" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1193-1229" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1669-1698" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1670-1699" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "443-541" } },
 ]
 

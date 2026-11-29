@@ -85,7 +85,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Categories" } },
   { ref = "code.evidence-wiki.html", select = { lines = "591-783" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1138-1191" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1669-1698" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1670-1699" } },
 ]
 
 [[claims]]
@@ -110,7 +110,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
   { ref = "code.evidence-wiki.markdown", select = { lines = "377-402" } },
   { ref = "code.evidence-wiki.markdown", select = { lines = "414-650" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1634-1642" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1635-1643" } },
 ]
 
 [[claims]]
@@ -195,7 +195,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "code.evidence-wiki.html", select = { lines = "875-1115" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1546-1565" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1584-1642" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1584-1643" } },
 ]
 
 [[claims]]
@@ -207,7 +207,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "code.evidence-wiki.html", select = { lines = "591-783" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1644-1667" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1645-1668" } },
 ]
 
 [[claims]]
@@ -218,7 +218,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1007-1061" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1567-1632" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1567-1633" } },
 ]
 
 [[claims]]
@@ -239,7 +239,7 @@ evidence = [
   { ref = "code.evidence-wiki.wiki", select = { lines = "576-671" } },
   { ref = "code.evidence-wiki.html", select = { lines = "359-369" } },
   { ref = "code.evidence-wiki.html", select = { lines = "511-783" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1713-1725" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1714-1726" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "499-609" } },
 ]
 

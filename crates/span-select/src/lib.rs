@@ -8,6 +8,7 @@
 //! | `Heading("## Impact")` | a Markdown section: the heading line up to the next heading of the same or higher level |
 //! | `JsonPointer("/findings/3")` | the JSON value at an RFC 6901 pointer |
 //! | `Marker("intro")` | lines between `span:intro` and `/span:intro` markers (any comment syntax) |
+//! | `CommandMarker("Parser::parse")` | the byte range recorded for a command-produced marker |
 //! | `Whole` | the whole document |
 //!
 //! Resolving a selector against a text yields a [`Span`] (byte range + line range).
@@ -25,6 +26,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+mod command_markers;
 mod coverage;
 mod json;
 mod lines;
@@ -35,6 +37,7 @@ use std::fmt;
 use std::ops::{Range, RangeInclusive};
 use std::str::FromStr;
 
+pub use command_markers::with_command_markers;
 pub use coverage::{Coverage, CoverageLine, Segment};
 pub use lines::LineIndex;
 
@@ -77,6 +80,9 @@ pub enum SelectError {
     /// A marker pair is missing or malformed.
     #[error("marker `{0}`: {1}")]
     Marker(String, &'static str),
+    /// A command marker index is missing or malformed.
+    #[error("command markers: {0}")]
+    CommandMarkers(String),
     /// Content searched by [`find_unique`] does not occur.
     #[error("content not found")]
     ContentNotFound,
@@ -189,6 +195,8 @@ pub enum Selector {
     JsonPointer(String),
     /// Lines between a `span:NAME` marker line and a `/span:NAME` marker line.
     Marker(String),
+    /// A named byte range in a document produced with command markers.
+    CommandMarker(String),
 }
 
 #[cfg(feature = "schemars")]
@@ -205,6 +213,7 @@ impl fmt::Display for Selector {
             Self::Heading(h) => write!(f, "heading={h}"),
             Self::JsonPointer(p) => write!(f, "json_pointer={p}"),
             Self::Marker(m) => write!(f, "marker={m}"),
+            Self::CommandMarker(m) => write!(f, "command_marker={m}"),
         }
     }
 }
@@ -252,6 +261,7 @@ impl Selector {
                 json::resolve(text, pointer).map(|r| Span::from_bytes(text, r))
             }
             Self::Marker(name) => marker::resolve(text, name),
+            Self::CommandMarker(name) => command_markers::resolve(text, name),
         }
     }
 

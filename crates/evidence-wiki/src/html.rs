@@ -1621,6 +1621,7 @@ fn reference_selector(r: &ReferenceStatus) -> Option<Selector> {
         "heading" => Some(Selector::Heading(value.to_owned())),
         "lines" => value.parse().ok().map(Selector::Lines),
         "marker" => Some(Selector::Marker(value.to_owned())),
+        "command_marker" => Some(Selector::CommandMarker(value.to_owned())),
         "json_pointer" => Some(Selector::JsonPointer(value.to_owned())),
         _ => None,
     }

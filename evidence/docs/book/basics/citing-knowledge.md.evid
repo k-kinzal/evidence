@@ -36,9 +36,9 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "420-441" } },
-  { ref = "code.evidence.format.evid", select = { lines = "541-549" } },
-  { ref = "code.evidence.format.evid", select = { lines = "551-576" } },
+  { ref = "code.evidence.format.evid", select = { lines = "425-446" } },
+  { ref = "code.evidence.format.evid", select = { lines = "546-554" } },
+  { ref = "code.evidence.format.evid", select = { lines = "556-581" } },
   { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
   { ref = "test.evidence.format", select = { lines = "68-137" } },
 ]
@@ -50,9 +50,9 @@ note = "The five selectors `whole`, `lines`, `heading`, `json_pointer`, and `mar
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
   { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
-  { ref = "code.span-select.lib", select = { lines = "1-26" } },
-  { ref = "code.span-select.lib", select = { lines = "86-127" } },
-  { ref = "code.span-select.lib", select = { lines = "171-196" } },
+  { ref = "code.span-select.lib", select = { lines = "1-27" } },
+  { ref = "code.span-select.lib", select = { lines = "92-133" } },
+  { ref = "code.span-select.lib", select = { lines = "177-204" } },
   { ref = "code.span-select.markdown", select = { lines = "53-77" } },
   { ref = "code.span-select.marker", select = { lines = "36-53" } },
   { ref = "test.span-select.serde", select = { lines = "11-35" } },
@@ -136,7 +136,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Versions and Identity" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "578-586" } },
+  { ref = "code.evidence.format.evid", select = { lines = "583-591" } },
   { ref = "code.evidence.status", select = { lines = "694-724" } },
   { ref = "code.evidence.status", select = { lines = "833-887" } },
   { ref = "test.evidence.acceptance", select = { lines = "271-383" } },
@@ -151,7 +151,7 @@ note = "`[[primary]]` with `select` and `note` declares parts that need no citat
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence.format.evid", select = { lines = "443-452" } },
+  { ref = "code.evidence.format.evid", select = { lines = "448-457" } },
   { ref = "code.evidence.status", select = { lines = "369-379" } },
   { ref = "test.evidence.acceptance", select = { lines = "1227-1250" } },
 ]
@@ -163,9 +163,9 @@ note = "A production with `writes = [\"subject\", \"claims\"]` and a `namespace`
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
-  { ref = "code.evidence.update", select = { lines = "945-1025" } },
-  { ref = "code.evidence.update", select = { lines = "1027-1044" } },
-  { ref = "code.evidence.update", select = { lines = "1046-1110" } },
+  { ref = "code.evidence.update", select = { lines = "960-1040" } },
+  { ref = "code.evidence.update", select = { lines = "1042-1073" } },
+  { ref = "code.evidence.update", select = { lines = "1075-1139" } },
   { ref = "test.evidence.acceptance", select = { lines = "526-578" } },
   { ref = "test.evidence.project", select = { lines = "2726-2798" } },
 ]

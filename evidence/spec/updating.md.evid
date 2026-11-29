@@ -46,6 +46,14 @@ select = { heading = "## Collecting the Result" }
 evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
 
 [[claims]]
+id = "collecting-command-markers"
+select = { heading = "### Collecting Command Markers" }
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Command Markers" } },
+  { ref = "agents", select = { heading = "#### Atomicity" } },
+]
+
+[[claims]]
 id = "conditions-for-adoption"
 select = { heading = "## Conditions for Adoption" }
 evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]

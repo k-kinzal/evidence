@@ -185,7 +185,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-349" } },
   { ref = "code.evidence.update", select = { lines = "217-448" } },
-  { ref = "code.evidence.update", select = { lines = "1423-1451" } },
+  { ref = "code.evidence.update", select = { lines = "1452-1480" } },
 ]
 
 [[claims]]

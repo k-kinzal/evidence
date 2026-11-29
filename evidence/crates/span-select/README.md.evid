@@ -13,7 +13,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.span-select.lib", select = { lines = "1-26" } },
+  { ref = "code.span-select.lib", select = { lines = "1-27" } },
   { ref = "manifest.span-select", select = { lines = "1-11" } },
 ]
 
@@ -23,15 +23,16 @@ select = { heading = "## Selectors" }
 note = "The five selectors, their TOML forms, and the heading rules (level from leading `#`s, code blocks ignored, ambiguity is an error) as the selector specification defines them; the Selector type, the per-kind resolvers and the serde and boundary tests implement and check them."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
-  { ref = "code.span-select.lib", select = { lines = "171-196" } },
-  { ref = "code.span-select.lib", select = { lines = "210-240" } },
-  { ref = "code.span-select.lib", select = { lines = "242-260" } },
+  { ref = "code.span-select.lib", select = { lines = "177-204" } },
+  { ref = "code.span-select.lib", select = { lines = "219-249" } },
+  { ref = "code.span-select.lib", select = { lines = "251-270" } },
   { ref = "code.span-select.lines", select = { lines = "51-64" } },
   { ref = "code.span-select.markdown", select = { lines = "1-40" } },
   { ref = "code.span-select.markdown", select = { lines = "53-77" } },
   { ref = "code.span-select.json", select = { lines = "275-289" } },
   { ref = "code.span-select.marker", select = { lines = "13-35" } },
   { ref = "code.span-select.marker", select = { lines = "36-53" } },
+  { ref = "code.span-select.command-markers", select = { lines = "7-33" } },
   { ref = "test.span-select.serde", select = { lines = "11-35" } },
   { ref = "test.span-select.boundaries", select = { lines = "174-193" } },
   { ref = "test.span-select.boundaries", select = { lines = "195-222" } },
@@ -46,7 +47,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.verification", select = { heading = "## Counted Lines" } },
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.span-select.lib", select = { lines = "262-300" } },
+  { ref = "code.span-select.lib", select = { lines = "272-310" } },
   { ref = "code.span-select.coverage", select = { lines = "1-26" } },
   { ref = "code.span-select.coverage", select = { lines = "28-69" } },
   { ref = "code.span-select.coverage", select = { lines = "71-83" } },
@@ -64,9 +65,9 @@ select = { heading = "## Example" }
 note = "A compiled doctest of a heading selection, a JSON pointer selection, and re-anchoring moved text; the README is included as a doctest, and the boundary and property tests check the same behaviors."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
-  { ref = "code.span-select.lib", select = { lines = "302-305" } },
-  { ref = "code.span-select.lib", select = { lines = "242-260" } },
-  { ref = "code.span-select.lib", select = { lines = "262-300" } },
+  { ref = "code.span-select.lib", select = { lines = "312-315" } },
+  { ref = "code.span-select.lib", select = { lines = "251-270" } },
+  { ref = "code.span-select.lib", select = { lines = "272-310" } },
   { ref = "test.span-select.boundaries", select = { lines = "123-155" } },
   { ref = "test.span-select.props", select = { lines = "20-29" } },
 ]
@@ -78,8 +79,8 @@ note = "The `serde` feature (TOML forms of Selector and LineRange) and the `sche
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
   { ref = "manifest.span-select", select = { lines = "24-27" } },
-  { ref = "code.span-select.lib", select = { lines = "129-152" } },
-  { ref = "code.span-select.lib", select = { lines = "154-169" } },
+  { ref = "code.span-select.lib", select = { lines = "135-158" } },
+  { ref = "code.span-select.lib", select = { lines = "160-175" } },
   { ref = "test.span-select.serde", select = { lines = "36-51" } },
   { ref = "test.span-select.serde", select = { lines = "53-69" } },
   { ref = "manifest.workspace", select = { lines = "31" } },

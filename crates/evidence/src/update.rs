@@ -876,6 +876,21 @@ fn stage(
     };
     exec::run_action(&ctx, &action, Some(stdout_to), timeout)?;
 
+    if let Some(name) = &production.marker_input {
+        let input = production
+            .inputs
+            .iter()
+            .find(|input| input.name() == name)
+            .ok_or_else(|| format!("unknown marker input `{name}`"))?;
+        let version = versions
+            .get(name)
+            .ok_or_else(|| format!("missing captured marker input `{name}`"))?;
+        let source = resolver
+            .text(version, input.path())
+            .map_err(|e| format!("marker input `{name}`: {e}"))?;
+        finish_command_markers(&output, &source)?;
+    }
+
     let output_snapshot = if production.writes_subject() {
         if !output.exists() {
             return Err(format!(
@@ -1031,6 +1046,20 @@ fn stage(
         locator,
         definition,
     })
+}
+
+/// Replaces the command's range list with the marked document before it can be adopted.
+fn finish_command_markers(output: &Path, source: &str) -> Result<(), String> {
+    if !std::fs::symlink_metadata(output).is_ok_and(|meta| meta.is_file()) {
+        return Err("command markers: expected a JSON range list in {output}".into());
+    }
+    let ranges = std::fs::read_to_string(output)
+        .map_err(|e| format!("command markers: cannot read {{output}}: {e}"))?;
+    let marked = span_select::with_command_markers(source, &ranges).map_err(|e| e.to_string())?;
+    // Remove the command's file before writing so even a hard-linked output is left intact
+    // at its other paths.
+    std::fs::remove_file(output).map_err(|e| format!("command markers: {e}"))?;
+    std::fs::write(output, marked).map_err(|e| format!("command markers: {e}"))
 }
 
 /// The JSON a claims-writing production returns.

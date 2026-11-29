@@ -142,6 +142,15 @@ fn total(scores: &[u32]) -> u32 {
 Markers can be placed in any text, including source code, so code can be cited by what it does
 rather than by where it happens to be in its file.
 
+An external parser can also supply named ranges as **command markers**. A production
+creates a separate text subject containing the exact source file and its marker index.
+The generated subject depends on the production definition and its captured inputs,
+including the source file and any parser code declared as an input. A citation to one
+marker names that generated subject and a marker within its adopted version. The same
+snapshot provides both the marker's position and the text it selects. Fixed citations
+resolve against the index recorded in their fixed snapshot. The generated subject follows
+the ordinary storage policy for derived content and inherits confidentiality from its inputs.
+
 Resolving a selector against a particular version yields exactly one range, or fails. A selector
 that matches nothing fails, and so does one that could mean more than one range, such as a
 heading that occurs twice. A selector never guesses. How a selector behaves when the document is

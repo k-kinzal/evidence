@@ -261,6 +261,11 @@ pub struct Production {
     /// production writes the subject, else `{claims}`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stdout: bool,
+    /// Input file to annotate with named byte ranges returned by this production. The
+    /// command writes a JSON marker index to `{output}` (or stdout).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(min = 1))]
+    pub marker_input: Option<String>,
     /// File fed to the program's standard input (relative to the evidence file).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stdin: Option<String>,

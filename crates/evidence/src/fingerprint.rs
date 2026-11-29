@@ -59,6 +59,9 @@ pub(crate) fn production(file: &EvidenceFile, evid_dir: &Path, p: &Production) -
         if let Some(acquisition) = p.acquisition {
             map.insert("acquisition".into(), Value::Bool(acquisition));
         }
+        if let Some(input) = &p.marker_input {
+            map.insert("marker_input".into(), json!(input));
+        }
         if !p.reconstruct.is_empty() {
             map.insert("reconstruct".into(), json!(p.reconstruct));
         }

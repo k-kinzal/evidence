@@ -387,6 +387,20 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
                 ));
             }
         }
+        if let Some(name) = &p.marker_input
+            && (!p.writes_subject()
+                || p.is_acquisition()
+                || !p
+                    .inputs
+                    .iter()
+                    .any(|input| input.name() == name && input.selector().is_none()))
+        {
+            out.push(err(
+                "marker-input",
+                "`marker_input` requires a subject-writing derivation and must name an input file without a selector".into(),
+                &format!("{ptr}/marker_input"),
+            ));
+        }
         check_action(p, &p.action(), &ptr, ActionKind::Production, &mut out);
         if !p.reconstruct.is_empty() {
             if !p.is_acquisition() || p.locator.is_empty() {
@@ -422,6 +436,7 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
             namespace: None,
             run: verify.run.clone(),
             stdout: false,
+            marker_input: None,
             stdin: None,
             env: std::collections::BTreeMap::new(),
             cwd: None,

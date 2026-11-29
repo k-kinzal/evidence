@@ -44,7 +44,7 @@ evidence = [
   { ref = "code.evidence.update", select = { lines = "257-268" } },
   { ref = "code.evidence.update", select = { lines = "275-310" } },
   { ref = "code.evidence.update", select = { lines = "378-405" } },
-  { ref = "code.evidence.update", select = { lines = "1112-1181" } },
+  { ref = "code.evidence.update", select = { lines = "1141-1210" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "689-759" } },
   { ref = "test.evidence-cli.cli", select = { lines = "717-763" } }]

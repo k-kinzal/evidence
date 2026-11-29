@@ -171,6 +171,7 @@ with when it runs.
 | `run` | the program and its arguments; no shell is involved |
 | `inputs` | citations of the pairs the method reads; `as` renames one for its placeholder |
 | `stdout` | standard output becomes the main output: `{output}` if the production writes the subject, else `{claims}` |
+| `marker_input` | name or alias of the input file to annotate with command-produced markers |
 | `stdin`, `env`, `cwd` | standard input file, extra environment, working directory; paths relative to the evidence file |
 | `timeout` | the run is killed after this long; defaults to `execution.timeout` |
 | `interval` | the production is due again after this long, even if nothing changed |
@@ -350,6 +351,7 @@ exactly one part or fails, and it fails whenever more than one part could be mea
 | `{ heading = "## Impact" }` | a Markdown section: the heading line up to the next heading of the same or a higher level | no heading has this text; more than one has |
 | `{ json_pointer = "/findings/3" }` | the JSON value at an RFC 6901 pointer, with its source text | the document is not JSON; the pointer is malformed or names nothing |
 | `{ marker = "intro" }` | the lines strictly between a line containing `span:intro` and a line containing `/span:intro` | either marker is missing or occurs twice; the markers enclose no line |
+| `{ command_marker = "Parser::parse" }` | the named byte range in a document produced with `marker_input` | the index is missing or invalid, or it has no such name |
 
 A heading is matched by its text as Markdown renders it, with surrounding whitespace ignored:
 inline code counts by its content without the backticks, and escapes count as the characters
@@ -358,6 +360,28 @@ Leading `#`s followed by a space restrict the match to that level, and without t
 any level matches. Headings inside code blocks are not headings. A marker name is matched as a
 whole word, so `span:intro` does not match `span:intro-2`, and the comment syntax around a marker
 does not matter. That is what lets markers be placed in any kind of text.
+
+### Command Markers
+
+A subject-writing derivation can set `marker_input` to the name or alias of a UTF-8 input
+file. It can name a file inside a directory input via that reference's `path`. The reference
+must address the entire file. The command receives the captured file through the usual
+`{input.NAME}` placeholder and writes a JSON list of ranges to `{output}` (or to standard
+output with `stdout = true`).
+
+```json
+[["Parser::parse", 43, 87], ["Parser::parse_body", 65, 87]]
+```
+
+Each entry is `[name, start, end]`. Offsets count UTF-8 bytes from zero, with an inclusive
+start and an exclusive end. Names must be unique, contain non-whitespace, and contain no
+control characters. Ranges must be nonempty and start and end at UTF-8 character
+boundaries within the input. Ranges may overlap and an empty list is valid.
+
+The adopted text consists of the exact input bytes, an LF, and an index line starting
+with `# evidence-command-markers-v1 ` and ending in LF. The JSON on that line is compact
+and sorted by marker name. Byte offsets and line numbers in the ranges are those of the
+original input. A `command_marker` selector reads the index from the version it is resolving.
 
 ## Validation
 

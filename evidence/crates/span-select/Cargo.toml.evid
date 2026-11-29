@@ -12,15 +12,15 @@ note = "Declares span-select, the generic crate that locates parts of text docum
 
 [[claims]]
 id = "dependencies"
-select = { lines = "13-17" }
+select = { lines = "13-18" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.overview", select = { heading = "## Components" } }]
-note = "A CommonMark parser so that headings inside code blocks are not headings, and optional serde and schemars for the written form of selectors and the generated schemas."
+note = "A CommonMark parser for headings, serde_json for command marker indices, and optional serde and schemars for the written form of selectors and generated schemas."
 
 [[claims]]
 id = "dev-dependencies"
-select = { lines = "19-22" }
+select = { lines = "20-22" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
-note = "Property testing, JSON, and TOML used by the tests of selectors."
+note = "Property testing and TOML used by the tests of selectors."
 
 [[claims]]
 id = "features"

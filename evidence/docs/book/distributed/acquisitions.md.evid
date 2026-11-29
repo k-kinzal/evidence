@@ -34,7 +34,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-  { ref = "code.evidence.format.evid", select = { lines = "298-317" } },
+  { ref = "code.evidence.format.evid", select = { lines = "303-322" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
@@ -48,7 +48,7 @@ note = "Without a reconstruction command, a received acquisition arrives without
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
-  { ref = "code.evidence.update", select = { lines = "835-881" } },
+  { ref = "code.evidence.update", select = { lines = "835-896" } },
 ]
 
 [[claims]]
@@ -58,11 +58,11 @@ note = "`locator` values, fixed text or trimmed command output, are evaluated af
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence.format.evid", select = { lines = "238-296" } },
-  { ref = "code.evidence.format.evid", select = { lines = "402-410" } },
+  { ref = "code.evidence.format.evid", select = { lines = "238-301" } },
+  { ref = "code.evidence.format.evid", select = { lines = "407-415" } },
   { ref = "code.evidence.exec", select = { lines = "178-202" } },
-  { ref = "code.evidence.update", select = { lines = "835-881" } },
-  { ref = "code.evidence.update", select = { lines = "911-914" } },
+  { ref = "code.evidence.update", select = { lines = "835-896" } },
+  { ref = "code.evidence.update", select = { lines = "926-929" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1703-1843" } },
   { ref = "code.evidence.exec", select = { lines = "436-456" } },

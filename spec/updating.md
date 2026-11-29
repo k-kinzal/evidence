@@ -274,6 +274,16 @@ After the command has finished, the locator values of the production are evaluat
 values have their placeholders filled in, and locator commands run in the same way as the
 command itself, with their trimmed standard output recorded as the value.
 
+### Collecting Command Markers
+
+When a production sets `marker_input`, the command returns a range list in place of
+the final subject. Core validates the list against the captured input in the object
+store and builds the marked document before checking its schema, running `[verify]`,
+or hashing and adopting it. Invalid output fails the run and leaves the previously
+adopted document available. The production history records the method, input snapshot
+IDs, and resulting marked snapshot through the ordinary run and adoption records.
+Reading a marker in status, coverage, or a citation uses the stored index.
+
 ## Conditions for Adoption
 
 A result becomes the knowledge only when everything the definition demands of it holds. The

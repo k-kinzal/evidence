@@ -34,7 +34,7 @@ evidence = [
 
 [[claims]]
 id = "production"
-select = { lines = "41-91" }
+select = { lines = "41-94" }
 note = "The identity of a method: command, environment, inputs and how they are presented, how the result is collected, locator and reconstruction, and for a subject writer verify and the schema with its content; interval and timeout are left out."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
@@ -43,7 +43,7 @@ evidence = [
 
 [[claims]]
 id = "test-claim-fingerprint-ignores-formatting"
-select = { lines = "93-114" }
+select = { lines = "96-117" }
 note = "Verifies that formatting, comments and short or long citation forms do not change a claim's identity, while a note does."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Judgments and What They Depend On" } },
@@ -52,20 +52,29 @@ evidence = [
 ]
 
 [[claims]]
+id = "marker-input-fingerprint"
+select = { lines = "62-64" }
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Command Markers" } },
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+]
+note = "Includes the marker input in the method identity whenever it is present."
+
+[[claims]]
 id = "test-production-fingerprint-ignores-interval"
-select = { lines = "116-135" }
+select = { lines = "119-138" }
 note = "Verifies that an interval does not change the identity of a method, while the command does."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence.fingerprint", select = { lines = "41-91" } },
+  { ref = "code.evidence.fingerprint", select = { lines = "41-94" } },
 ]
 
 [[claims]]
 id = "test-production-fingerprint-follows-schema"
-select = { lines = "137-150" }
+select = { lines = "140-153" }
 note = "Verifies that changing the content of the schema file changes the identity of the method."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence.fingerprint", select = { lines = "41-91" } },
+  { ref = "code.evidence.fingerprint", select = { lines = "41-94" } },
 ]

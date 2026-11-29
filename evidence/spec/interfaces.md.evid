@@ -22,6 +22,14 @@ select = { heading = "## Selectors" }
 evidence = [{ ref = "spec.model", select = { heading = "## Parts of Knowledge" } }]
 
 [[claims]]
+id = "command-markers"
+select = { heading = "### Command Markers" }
+evidence = [
+  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
+  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
+]
+
+[[claims]]
 id = "validation"
 select = { heading = "## Validation" }
 evidence = [{ ref = "agents", select = { heading = "## Architecture" } }, { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]

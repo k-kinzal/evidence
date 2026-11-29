@@ -3493,3 +3493,116 @@ fn public_storage_follows_cycles_and_shared_dependencies() {
     document("b", "[storage]\nencryption = true", &["a"]);
     assert!(fx.project().public_subjects().is_empty());
 }
+
+#[test]
+fn command_markers_follow_the_source_and_record_the_parser_input() {
+    let fx = Fixture::new();
+    let source = "impl Parser {\n    fn parse(&self) {}\n}\n";
+    let parser = r#"LC_ALL=C awk '
+        /fn parse/ {
+            printf "[[\"Parser::parse\",%d,%d]]\n", offset, offset + length($0)
+        }
+        { offset += length($0) + 1 }
+    ' "$1"
+"#;
+    fx.write("parser.rs", source);
+    fx.write("parser.rs.evid", "version = 1\nid = 'source'\n");
+    fx.write("ranges.sh", parser);
+    fx.write("ranges.sh.evid", "version = 1\nid = 'parser'\n");
+    fx.write(
+        "parser.marked.evid",
+        r#"version = 1
+id = "marked"
+format = "text"
+
+[[productions]]
+name = "mark"
+writes = ["subject"]
+inputs = ["source", "parser"]
+marker_input = "source"
+run = ["sh", "{input.parser}", "{input.source}"]
+stdout = true
+"#,
+    );
+    fx.write("review.txt", "The parser exposes a parse method.");
+    fx.write(
+        "review.txt.evid",
+        r#"version = 1
+id = "review"
+
+[[claims]]
+id = "method"
+select = { whole = true }
+evidence = [{ ref = "marked", select = { command_marker = "Parser::parse" } }]
+"#,
+    );
+
+    let extract = |doc: &str| {
+        evidence::format::Selector::CommandMarker("Parser::parse".into())
+            .extract(doc)
+            .unwrap()
+            .to_owned()
+    };
+    assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Changed));
+    let first = fx.read("parser.marked");
+    assert!(first.starts_with(source));
+    assert_eq!(extract(&first), "    fn parse(&self) {}");
+    assert_eq!(fx.read("parser.rs"), source);
+
+    let project = fx.project();
+    let history = project.history("marked").unwrap();
+    assert_eq!(history[0].production.as_deref(), Some("mark"));
+    assert!(history[0].inputs.contains_key("parser"));
+    assert!(history[0].inputs.contains_key("source"));
+    let revision = history[0].snapshot.as_ref().unwrap();
+    fx.write("fixed.txt", "The first version exposes a parse method.");
+    fx.write(
+        "fixed.txt.evid",
+        &format!(
+            r#"version = 1
+id = "fixed"
+
+[[claims]]
+id = "method"
+select = {{ whole = true }}
+evidence = [{{ ref = "marked", revision = "{revision}", select = {{ command_marker = "Parser::parse" }} }}]
+"#,
+        ),
+    );
+    fx.pin(&["review", "fixed"]);
+    let claim_health = || {
+        let project = fx.project();
+        project.status(project.pair("review").unwrap()).claims[0].health
+    };
+    assert_eq!(claim_health(), ClaimHealth::Matched);
+
+    let moved = format!("// moved down\n{source}");
+    fx.write("parser.rs", &moved);
+    assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Changed));
+    assert_eq!(claim_health(), ClaimHealth::Matched);
+    assert_eq!(extract(&fx.read("parser.marked")), extract(&first));
+
+    fx.write(
+        "parser.rs",
+        &moved.replace("&self) {}", "&self) { work(); }"),
+    );
+    assert_eq!(claim_health(), ClaimHealth::Matched);
+    assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Changed));
+    assert_eq!(claim_health(), ClaimHealth::Stale);
+    let adopted = fx.read("parser.marked");
+    assert!(extract(&adopted).contains("work();"));
+
+    fx.write("ranges.sh", "printf '[[\"Parser::parse\",0,99999]]'");
+    assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Failed));
+    assert_eq!(fx.read("parser.marked"), adopted);
+    assert_eq!(claim_health(), ClaimHealth::Stale);
+
+    fx.write("ranges.sh", "printf '[]'");
+    assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Changed));
+    assert_eq!(claim_health(), ClaimHealth::Broken);
+    let project = fx.project();
+    assert_eq!(
+        project.status(project.pair("fixed").unwrap()).claims[0].health,
+        ClaimHealth::Matched
+    );
+}

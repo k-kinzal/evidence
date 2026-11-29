@@ -28,7 +28,12 @@ evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "age
 [[claims]]
 id = "parts-of-knowledge"
 select = { heading = "## Parts of Knowledge" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+evidence = [
+  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
+  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
+  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
+  { ref = "agents", select = { heading = "#### Security" } },
+]
 
 [[claims]]
 id = "claims-and-citations"

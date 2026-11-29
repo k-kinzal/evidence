@@ -104,11 +104,16 @@ property, which depends on how the part is addressed.
 | a range of lines | the lines' text, without trailing whitespace | no |
 | a heading | the section's text, without trailing whitespace | yes |
 | a marker | the text between the markers, without trailing whitespace | yes |
+| a command marker | the text at the named range in the adopted version, without trailing whitespace | yes, while the name is present |
 | a JSON Pointer | the value, independent of layout | yes, while the pointer holds |
 
 Trailing whitespace is excluded so that a section does not change merely because it has
 become, or has ceased to be, the last section of its document. The value of JSON is compared
 instead of its text so that reformatting a file does not change its values.
+
+Regenerating command markers can move a range without changing the selected text. A
+citation follows the adopted marked subject and compares the selected text by content.
+If the marker disappears, the citation is broken.
 
 A citation of a whole subject depends on the whole subject. It is affected by every change
 anywhere in it, which is why a citation of a large whole is reported as broad: it records

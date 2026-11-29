@@ -76,13 +76,19 @@ evidence = [{ ref = "spec.interfaces", select = { heading = "### Productions" } 
 
 [[claims]]
 id = "production"
-select = { lines = "238-296" }
+select = { lines = "238-301" }
 note = "The keys of a production: name, writes, namespace, run, stdout, stdin, env, cwd, timeout, interval, inputs, locator, acquisition, reconstruct."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Productions" } }]
 
 [[claims]]
+id = "production-marker-input"
+select = { lines = "264-268" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Command Markers" } }]
+note = "Adds an optional production input name to receive the markers returned by the command."
+
+[[claims]]
 id = "production-kind"
-select = { lines = "298-317" }
+select = { lines = "303-322" }
 note = "An acquisition by default is a subject writer without inputs; what the production writes; its program."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
@@ -91,7 +97,7 @@ evidence = [
 
 [[claims]]
 id = "uses-previous-subject"
-select = { lines = "319-334" }
+select = { lines = "324-339" }
 note = "Whether the method reads `{subject}`, its own previous result, in any expanded field."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
@@ -100,7 +106,7 @@ evidence = [
 
 [[claims]]
 id = "action-and-owns"
-select = { lines = "336-355" }
+select = { lines = "341-360" }
 note = "The command keys of a production as a command, and whether a claim ID lies in its namespace."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
@@ -109,19 +115,19 @@ evidence = [
 
 [[claims]]
 id = "namespace-rules"
-select = { lines = "357-366" }
+select = { lines = "362-371" }
 note = "A namespace owns the IDs that begin with it followed by a dot; two namespaces overlap when one is or contains the other."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } }]
 
 [[claims]]
 id = "action"
-select = { lines = "368-400" }
+select = { lines = "373-405" }
 note = "A command: `[verify]` and the command keys of a production."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Productions" } }]
 
 [[claims]]
 id = "locator-value"
-select = { lines = "402-410" }
+select = { lines = "407-415" }
 note = "A locator value: fixed text or a command whose trimmed output is the value."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
@@ -130,13 +136,13 @@ evidence = [
 
 [[claims]]
 id = "schema-spec"
-select = { lines = "412-418" }
+select = { lines = "417-423" }
 note = "`[schema] json_schema`: the JSON Schema file every candidate version must match."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Keys by Concept" } }]
 
 [[claims]]
 id = "claim"
-select = { lines = "420-441" }
+select = { lines = "425-446" }
 note = "The keys of a claim: id, select, evidence, note, and broad."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
@@ -145,7 +151,7 @@ evidence = [
 
 [[claims]]
 id = "primary"
-select = { lines = "443-452" }
+select = { lines = "448-457" }
 note = "A part declared primary: select and note."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
@@ -154,7 +160,7 @@ evidence = [
 
 [[claims]]
 id = "requirement"
-select = { lines = "454-466" }
+select = { lines = "459-471" }
 note = "A requirement: id, select, note."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
@@ -163,7 +169,7 @@ evidence = [
 
 [[claims]]
 id = "scope"
-select = { lines = "468-486" }
+select = { lines = "473-491" }
 note = "A scope entry: path, select, exclude, note."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
@@ -172,7 +178,7 @@ evidence = [
 
 [[claims]]
 id = "wiki-page"
-select = { lines = "489-508" }
+select = { lines = "494-513" }
 note = "The Wiki page metadata types cover the page kind, aliases, categories and visibility."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
@@ -181,19 +187,19 @@ evidence = [
 
 [[claims]]
 id = "reference"
-select = { lines = "541-549" }
+select = { lines = "546-554" }
 note = "A citation: a bare evidence ID or a table."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Claims and Citations" } }]
 
 [[claims]]
 id = "reference-detail"
-select = { lines = "551-576" }
+select = { lines = "556-581" }
 note = "The keys of a citation table: ref, select, path, revision, as, satisfies."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Claims and Citations" } }]
 
 [[claims]]
 id = "ref-version"
-select = { lines = "578-586" }
+select = { lines = "583-591" }
 note = "A citation follows the present version or is fixed to a revision."
 evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
@@ -202,7 +208,7 @@ evidence = [
 
 [[claims]]
 id = "reference-accessors"
-select = { lines = "588-657" }
+select = { lines = "593-662" }
 note = "The parts of a citation, whether it is fixed, its placeholder name, and the requirement it satisfies."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
@@ -211,13 +217,13 @@ evidence = [
 
 [[claims]]
 id = "reference-key"
-select = { lines = "659-679" }
+select = { lines = "664-684" }
 note = "A stable key naming a citation, under which a pin records the version it resolved to."
 evidence = [{ ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } }]
 
 [[claims]]
 id = "format"
-select = { lines = "681-729" }
+select = { lines = "686-734" }
 note = "The subject formats and their inference from the path; directories and binary files are not text."
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
@@ -226,42 +232,42 @@ evidence = [
 
 [[claims]]
 id = "interval"
-select = { lines = "731-789" }
+select = { lines = "736-794" }
 note = "Durations with fixed units, where a day is 24 hours and a week 7 days; months, years, zero, and negative durations are rejected."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Durations" } }]
 
 [[claims]]
 id = "test-durations-parse"
-select = { lines = "791-815" }
+select = { lines = "796-820" }
 note = "Tests that fixed units parse, including combined forms, and that calendar units and non-positive durations are rejected."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "745-762" } },
+  { ref = "code.evidence.format.evid", select = { lines = "750-767" } },
 ]
 
 [[claims]]
 id = "test-durations-display"
-select = { lines = "817-821" }
+select = { lines = "822-826" }
 note = "Tests that durations are displayed in the written form."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "735-743" } },
+  { ref = "code.evidence.format.evid", select = { lines = "740-748" } },
 ]
 
 [[claims]]
 id = "test-namespaces"
-select = { lines = "823-831" }
+select = { lines = "828-836" }
 note = "Tests that a namespace owns only IDs beginning with it and a dot, and when two namespaces overlap."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
-  { ref = "code.evidence.format.evid", select = { lines = "357-366" } },
+  { ref = "code.evidence.format.evid", select = { lines = "362-371" } },
 ]
 
 [[claims]]
 id = "test-reference-keys"
-select = { lines = "833-853" }
+select = { lines = "838-858" }
 note = "Tests that a citation with a revision is fixed and keyed by ID, selector, and revision, and that a bare ID follows the present version."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "588-679" } },
+  { ref = "code.evidence.format.evid", select = { lines = "593-684" } },
 ]

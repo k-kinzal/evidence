@@ -23,7 +23,11 @@ evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships 
 [[claims]]
 id = "sameness-of-content"
 select = { heading = "## Sameness of Content" }
-evidence = [{ ref = "agents", select = { heading = "#### Identity" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+evidence = [
+  { ref = "agents", select = { heading = "#### Identity" } },
+  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
+  { ref = "spec.interfaces", select = { heading = "### Command Markers" } },
+]
 
 [[claims]]
 id = "the-present-version"

@@ -125,7 +125,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
   { ref = "code.evidence.format.config", select = { lines = "93-103" } },
-  { ref = "code.evidence.update", select = { lines = "835-881" } },
+  { ref = "code.evidence.update", select = { lines = "835-896" } },
   { ref = "code.evidence.exec", select = { lines = "115-151" } },
   { ref = "code.evidence.exec", select = { lines = "304-331" } },
   { ref = "test.evidence.project", select = { lines = "2823-2860" } }]

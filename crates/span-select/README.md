@@ -27,6 +27,7 @@ This crate is generic: it knows nothing about evidence files.
 | `Heading` | `{ heading = "## Impact" }` | A Markdown section, up to the next heading of the same or higher level (see below) |
 | `JsonPointer` | `{ json_pointer = "/findings/3" }` | The JSON value at an RFC 6901 pointer, as its exact source text |
 | `Marker` | `{ marker = "intro" }` | The lines between `span:intro` and `/span:intro` markers, in any comment syntax |
+| `CommandMarker` | `{ command_marker = "Parser::parse" }` | A named byte range from an index appended by `with_command_markers` |
 | `Whole` | `{ whole = true }` | The whole document |
 
 For `Heading`:

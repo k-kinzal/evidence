@@ -31,7 +31,7 @@ evidence = [
   { ref = "code.evidence-wiki.html", select = { lines = "1063-1115" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1117-1136" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1231-1240" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1644-1667" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1645-1668" } },
   { ref = "code.evidence-wiki.assets.wiki-js", select = { lines = "569-598" } },
 ]
 
@@ -98,7 +98,7 @@ note = "A page has one title and a differing first heading becomes its lead; the
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "353-441" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1727-1765" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1728-1766" } },
 ]
 
 [[claims]]

@@ -152,7 +152,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } }, { ref = "code.evidence.storage_policy", select = { lines = "28-48" } }, { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
-  { ref = "code.evidence.update", select = { lines = "698-1025" } },
+  { ref = "code.evidence.update", select = { lines = "698-1040" } },
 ]
 
 [[claims]]
@@ -212,7 +212,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.storage_policy", select = { lines = "111-161" } },
   { ref = "code.evidence.pin", select = { lines = "450-528" } },
-  { ref = "code.evidence.update", select = { lines = "1251-1420" } },
+  { ref = "code.evidence.update", select = { lines = "1280-1449" } },
 ]
 
 [[claims]]
@@ -283,7 +283,7 @@ note = "A result that violates `[schema]` or fails `[verify]` fails the run, kee
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-  { ref = "code.evidence.update", select = { lines = "698-1025" } },
+  { ref = "code.evidence.update", select = { lines = "698-1040" } },
   { ref = "code.evidence.subject_schema", select = { lines = "10-31" } },
   { ref = "code.evidence.subject_schema", select = { lines = "32-54" } },
 ]
@@ -403,7 +403,7 @@ note = "A JSON subject must parse even without `[schema]`; a malformed result fa
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "code.evidence.subject_schema", select = { lines = "56-92" } },
-  { ref = "code.evidence.update", select = { lines = "698-1025" } },
+  { ref = "code.evidence.update", select = { lines = "698-1040" } },
 ]
 
 [[claims]]
@@ -423,7 +423,7 @@ note = "A production writing both the report and a claim per finding runs after 
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "code.evidence.update", select = { lines = "1251-1420" } },
+  { ref = "code.evidence.update", select = { lines = "1280-1449" } },
   { ref = "code.evidence.history", select = { lines = "116-180" } },
 ]
 
@@ -445,7 +445,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
   { ref = "code.evidence.exec", select = { lines = "29-202" } },
-  { ref = "code.evidence.update", select = { lines = "1455-1517" } },
+  { ref = "code.evidence.update", select = { lines = "1484-1546" } },
 ]
 
 [[claims]]
@@ -489,6 +489,17 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
   { ref = "code.evidence.membership", select = { lines = "167-234" } },
 ]
+
+[[claims]]
+id = "test-command-markers"
+select = { lines = "3497-3608" }
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Command Markers" } },
+  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
+  { ref = "spec.updating", select = { heading = "### Collecting Command Markers" } },
+  { ref = "code.evidence.update", select = { lines = "879-892" } },
+]
+note = "Runs a marker production via the project API and checks history, moved and changed methods, failure without adoption, and fixed citations."
 
 [[claims]]
 id = "test-members-follow-their-list"

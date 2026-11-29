@@ -343,6 +343,7 @@ See [Recording Knowledge](../../book/basics/recording-knowledge.md).
 | `namespace` | string | none | Claim namespace; required with `"claims"`. |
 | `inputs` | array of references | `[]` | Pairs the command reads. |
 | `stdout` | boolean | `false` | Send standard output to the main output. |
+| `marker_input` | input name | | Annotate a captured input file using the command's range list. See [Command markers](#command_marker). |
 | `stdin` | string | none | File fed to standard input. |
 | `env` | table of strings | `{}` | Extra environment variables. |
 | `cwd` | string | evidence file's directory | Working directory. |
@@ -1096,6 +1097,7 @@ scope entries, and references.
 | `{ heading = "## Impact" }` | A Markdown section, including its subsections. |
 | `{ json_pointer = "/findings/3" }` | One JSON value. |
 | `{ marker = "intro" }` | The lines between a `span:intro` and a `/span:intro` marker. |
+| `{ command_marker = "Parser::parse" }` | The named range in a subject produced with `marker_input`. |
 
 The following document and claims illustrate how each selector resolves. The line numbers
 match those reported by `evidence assess coverage doc --lines`.
@@ -1197,6 +1199,46 @@ exactly once, and the pair must enclose at least one line:
 ```text
 … range marker=open: marker `open`: begin or end marker missing
 ```
+
+### `command_marker`
+
+To cite a Rust method by name, give the source file and your parser script evidence IDs
+(`parser-source` and `parser-tool` in this example). Define a separate produced subject
+in `parser.marked.evid`:
+
+```toml
+version = 1
+id = "parser-markers"
+format = "text"
+
+[[productions]]
+name = "mark-methods"
+writes = ["subject"]
+inputs = ["parser-source", "parser-tool"]
+marker_input = "parser-source"
+run = ["python3", "{input.parser-tool}", "{input.parser-source}"]
+stdout = true
+```
+
+Have the parser print JSON entries of the form `[name, start, end]`, for example
+`[["Parser::parse", 43, 87]]`. Use zero-based UTF-8 byte offsets with an exclusive
+end. Each name must be unique and each range must select text in the supplied file.
+An empty list records no markers. The parser can also write the list to `{output}`
+if it uses an output path.
+
+Run `evidence update parser-markers` to produce `parser.marked`. The adopted document
+contains a copy of the source and the validated marker index. Cite a method from a
+claim using the ID of the produced subject:
+
+```toml
+evidence = [{ ref = "parser-markers", select = { command_marker = "Parser::parse" } }]
+```
+
+The production records the source and parser snapshots used by the command. Editing
+either input schedules a refresh. A pin continues to match when the method moves and
+its selected text stays the same. `evidence log parser-markers` shows the inputs and
+result of each run. See [the selector specification](../../../spec/interfaces.md#command-markers)
+for the full output contract.
 
 ## Placeholders
 
