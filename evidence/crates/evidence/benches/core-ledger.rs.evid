@@ -1,0 +1,33 @@
+version = 1
+id = "bench.core-ledger"
+title = "crates/evidence/benches/core-ledger.rs"
+tags = ["benchmark"]
+subject = "../../../../crates/evidence/benches/core-ledger.rs"
+
+[[claims]]
+id = "measurement"
+select = { lines = "1-155" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+note = "Record individual elapsed times with explicit fixture sizes and a separate warm-up to allow outside re-examination."
+
+[[claims]]
+id = "core-workloads"
+select = { lines = "157-324" }
+evidence = [
+  "code.evidence.project",
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.updating", select = { heading = "## Propagation" } },
+  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
+]
+note = "Exercise graph reads, citations, updates, pins, and restoration using the public Core interface."
+
+[[claims]]
+id = "ledger-workloads"
+select = { lines = "326-460" }
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+note = "Construct record histories and measure filesystem replication, verified object I/O, and durable adoption."

@@ -32,6 +32,11 @@ select = { heading = "## Getting Started" }
 evidence = [{ ref = "doc.book.getting-started.index", select = { lines = 1 } }]
 
 [[claims]]
+id = "development"
+select = { heading = "## Development" }
+evidence = [{ ref = "doc.performance", select = { lines = "1-11" } }]
+
+[[claims]]
 id = "license"
 select = { heading = "## License" }
 evidence = [{ ref = "manifest.workspace", select = { lines = "27-33" } }]

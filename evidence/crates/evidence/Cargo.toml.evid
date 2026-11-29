@@ -24,3 +24,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
 ]
+
+[[claims]]
+id = "performance-benchmark"
+select = { lines = "40-42" }
+evidence = ["bench.core-ledger"]
+note = "Registers the public API benchmark as a standalone Cargo benchmark target."

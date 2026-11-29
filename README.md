@@ -36,6 +36,10 @@ cargo install --git https://github.com/k-kinzal/evidence --locked evidence-cli
 
 See [Getting Started](docs/book/getting-started/index.md).
 
+## Development
+
+See [Benchmarking Core and Ledger](docs/performance.md) for performance workloads and profiling.
+
 ## License
 
 Licensed under either of
