@@ -92,7 +92,7 @@ select = { heading = "### Validation" }
 note = "Every layer is checked against the schema and reported by `status` as `config` diagnostics, while unknown keys and wrong types stop other commands with exit 2, as Strict Validation and the validation and loader code define and the status test checks."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-  { ref = "code.evidence.validate", select = { lines = "48-76" } },
+  { ref = "code.evidence.validate", select = { lines = "49-77" } },
   { ref = "code.evidence.project", select = { lines = "52-65" } },
   { ref = "code.evidence.error", select = { lines = "15-32" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]
@@ -125,7 +125,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
   { ref = "code.evidence.format.config", select = { lines = "93-103" } },
-  { ref = "code.evidence.update", select = { lines = "835-896" } },
+  { ref = "code.evidence.update", select = { lines = "842-903" } },
   { ref = "code.evidence.exec", select = { lines = "115-151" } },
   { ref = "code.evidence.exec", select = { lines = "304-331" } },
   { ref = "test.evidence.project", select = { lines = "2823-2860" } }]
@@ -211,8 +211,8 @@ note = "Without `daemon.receive = true` the daemon is read-only and refuses ever
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence.format.config", select = { lines = "150-168" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "420-488" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "173-208" } }]
 
 [[claims]]
@@ -222,8 +222,8 @@ note = "`daemon.write.BRANCH` lists addresses and networks per branch with `*` a
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence.format.config", select = { lines = "150-168" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "573-590" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "578-595" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "210-253" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } }]
 
@@ -234,8 +234,8 @@ note = "`daemon.push_bytes` limits one push, 256 MiB by default, as Resource Lim
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
   { ref = "code.evidence.format.config", select = { lines = "150-168" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "490-518" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "495-523" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "276-356" } }]
 
 [[claims]]
@@ -245,8 +245,8 @@ note = "`daemon.peer_bytes` limits the bytes accepted from one address, 4 GiB by
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
   { ref = "code.evidence.format.config", select = { lines = "150-168" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "490-518" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "495-523" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "276-356" } }]
 
 [[claims]]

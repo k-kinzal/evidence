@@ -72,7 +72,7 @@ note = "`evidence push` from a worktree sends only the records of the current br
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "324-356" } }, { ref = "code.evidence.distributed.transport", select = { lines = "148" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
 
 [[claims]]

@@ -92,13 +92,18 @@ impl<R: Record> Peer<R> {
             return Err(Error::Invalid(format!("invalid peer name `{source}`")));
         }
         destination.check_source(history)?;
-        let known = History {
-            source: None,
-            records: history
-                .iter()
-                .filter(|(id, _)| destination.has_receipt(source, **id))
-                .map(|(&id, record)| (id, record.clone()))
-                .collect(),
+        // Only the TCP range exchange needs the inventory of records received before.
+        let known = if matches!(&self.0, Connection::Tcp(_)) {
+            History {
+                source: None,
+                records: history
+                    .iter()
+                    .filter(|(id, _)| destination.has_receipt(source, **id))
+                    .map(|(&id, record)| (id, record.clone()))
+                    .collect(),
+            }
+        } else {
+            History::new()
         };
         let mut received = self.fetch(branch, targets, &known)?;
         let mut added = 0;

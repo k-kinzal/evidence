@@ -25,11 +25,11 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
   { ref = "code.cas-fs.store", select = { lines = "559-563" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "209-210" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "214-215" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
   { ref = "code.cas-fs.chunks", select = { lines = "1-14" } },
   { ref = "code.cas-fs.chunks", select = { lines = "147-177" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "81-142" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "13-68" } }]
 
 [[claims]]
@@ -49,7 +49,7 @@ note = "A bare peer is a directory reached by path, so access follows file syste
 evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "81-142" } }]
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } }]
 
 [[claims]]
 id = "mirroring"

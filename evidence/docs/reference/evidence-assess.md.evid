@@ -61,7 +61,7 @@ evidence = [
   { ref = "code.evidence.coverage", select = { lines = "309-328" } },
   { ref = "code.evidence.coverage", select = { lines = "330-357" } },
   { ref = "code.evidence.coverage", select = { lines = "555-585" } },
-  { ref = "code.evidence.coverage", select = { lines = "822-856" } },
+  { ref = "code.evidence.coverage", select = { lines = "823-857" } },
   { ref = "code.evidence-assess.coverage", select = { lines = "55-87" } },
   { ref = "code.evidence-assess.coverage", select = { lines = "470-531" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "141-168" } },

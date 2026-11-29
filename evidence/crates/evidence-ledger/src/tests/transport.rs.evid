@@ -19,8 +19,8 @@ select = { lines = "26-73" }
 note = "A daemon policy that lets loopback push to main, a server over a store, an exchange that serves one session on a loopback port while a client runs, and a fixture record."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "351-400" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "356-405" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
 ]
 
 [[claims]]
@@ -31,9 +31,9 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "26-142" } }, { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "214-301" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "420-518" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-147" } }, { ref = "code.evidence.distributed.store", select = { lines = "324-356" } }, { ref = "code.evidence.distributed.transport", select = { lines = "148" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "219-306" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "425-523" } },
 ]
 
 [[claims]]
@@ -42,9 +42,9 @@ select = { lines = "153-171" }
 note = "A chain of 65 records, more than one listed range, is fetched by splitting ranges, with every ancestor; another branch yields nothing."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "214-281" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "303-316" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "358-400" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "219-286" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "308-321" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "363-405" } },
 ]
 
 [[claims]]
@@ -54,7 +54,7 @@ note = "A read-only daemon, a sender whose address may not write the branch, and
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "420-518" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "425-523" } },
 ]
 
 [[claims]]
@@ -63,7 +63,7 @@ select = { lines = "210-253" }
 note = "Write rules match IPv4 and IPv6 networks, a branch rule takes precedence over `*`, and invalid branches, addresses, and prefixes are configuration errors."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "521-590" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "526-595" } },
 ]
 
 [[claims]]
@@ -72,7 +72,7 @@ select = { lines = "255-274" }
 note = "Messages are length-prefixed big-endian, a message over the limit is refused, and end of stream is distinguished from truncation."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "598-639" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "603-644" } },
 ]
 
 [[claims]]
@@ -81,5 +81,15 @@ select = { lines = "276-356" }
 note = "Per-session and per-address byte limits are enforced, a refused charge changes nothing, the per-address total survives a restart, and a corrupt total is refused."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "490-518" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "495-523" } },
+]
+
+[[claims]]
+id = "test-file-fetch-receipts"
+select = { lines = "359-376" }
+note = "A repeated local fetch imports no new records and detects an invalid existing receipt."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-120" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "171-193" } },
 ]

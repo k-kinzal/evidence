@@ -34,7 +34,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
   { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "210-217" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "215-222" } },
 ]
 
 [[claims]]

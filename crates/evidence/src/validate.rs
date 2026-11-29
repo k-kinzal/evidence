@@ -36,11 +36,12 @@ pub(crate) fn validate(
         );
     }
     let store = layout.store().ok();
+    let resolver = Resolver::for_inspection(ws);
     for pair in ws.pairs() {
         if only.is_some_and(|o| !o.contains(&pair.id)) {
             continue;
         }
-        out.extend(validate_pair(ws, pair, store.as_ref()));
+        out.extend(validate_pair(&resolver, pair, store.as_ref()));
     }
     out
 }
@@ -76,7 +77,7 @@ fn validate_config(layout: &Layout) -> Vec<Diagnostic> {
 }
 
 fn validate_pair(
-    ws: &Workspace,
+    resolver: &Resolver<'_>,
     pair: &Pair,
     store: Option<&evidence_ledger::objects::Store>,
 ) -> Vec<Diagnostic> {
@@ -145,7 +146,7 @@ fn validate_pair(
             .in_file(file),
         );
     }
-    for eval in evaluate_claims(ws, pair) {
+    for eval in evaluate_claims(resolver, pair) {
         if eval.status.health == ClaimHealth::Broken {
             out.push(
                 Diagnostic::error(
@@ -168,9 +169,10 @@ fn validate_pair(
     for r in crate::status::generated_orphans(pair) {
         out.push(Diagnostic::error("generated-orphaned", r.message).in_file(file));
     }
-    let resolver = Resolver::new(ws);
     for id in pair.file.input_ids() {
-        let Some(dep) = ws.get(id) else { continue };
+        let Some(dep) = resolver.ws.get(id) else {
+            continue;
+        };
         if dep.file.content_mode() == ContentMode::Produced
             && resolver.current_snapshot(dep).is_none()
         {

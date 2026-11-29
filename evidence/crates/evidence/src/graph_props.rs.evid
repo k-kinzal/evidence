@@ -45,9 +45,9 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "code.evidence.workspace", select = { lines = "569-581" } },
-  { ref = "code.evidence.workspace", select = { lines = "596-635" } },
-  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
+  { ref = "code.evidence.workspace", select = { lines = "573-588" } },
+  { ref = "code.evidence.workspace", select = { lines = "603-642" } },
+  { ref = "code.evidence.workspace", select = { lines = "644-684" } },
 ]
 
 [[claims]]
@@ -58,5 +58,5 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
   { ref = "code.evidence.workspace", select = { lines = "392-397" } },
-  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
+  { ref = "code.evidence.workspace", select = { lines = "644-684" } },
 ]

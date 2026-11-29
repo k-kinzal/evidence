@@ -479,10 +479,14 @@ fn sync_members(
 /// Pairs whose current version of a changed subject matters, that did not run. A member
 /// reached only through its list counts only when its own entry changed.
 fn affected(ws: &Workspace, changed: &HashSet<String>, ran: &HashSet<String>) -> Vec<String> {
+    if changed.is_empty() {
+        return Vec::new();
+    }
+    let dependents = ws.current_dependents_index();
     let mut seen = BTreeSet::new();
-    let mut stack: Vec<String> = changed.iter().cloned().collect();
+    let mut stack: Vec<_> = changed.iter().map(String::as_str).collect();
     while let Some(id) = stack.pop() {
-        for dep in ws.current_dependents(&id) {
+        for dep in dependents.get(id).into_iter().flatten() {
             let list_only = dep.membership.as_ref().is_some_and(|m| m.parent == id)
                 && !dep
                     .edges()
@@ -491,12 +495,15 @@ fn affected(ws: &Workspace, changed: &HashSet<String>, ran: &HashSet<String>) ->
             if list_only && !member_changed(dep) {
                 continue;
             }
-            if seen.insert(dep.id.clone()) {
-                stack.push(dep.id.clone());
+            if seen.insert(dep.id.as_str()) {
+                stack.push(&dep.id);
             }
         }
     }
-    seen.into_iter().filter(|id| !ran.contains(id)).collect()
+    seen.into_iter()
+        .filter(|id| !ran.contains(*id))
+        .map(str::to_owned)
+        .collect()
 }
 
 /// What the planner knows about this update so far.

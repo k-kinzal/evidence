@@ -34,8 +34,8 @@ select = { heading = "## Integration-Manager Workflow" }
 note = "A daemon that refuses `main` but accepts other branches from the team's network lets contributors push topic branches while the maintainer merges and pushes `main` by path, where the daemon's rules do not apply, as the write policy and the local offer implement."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "521-590" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "81-142" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "526-595" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "211-269" } },
 ]

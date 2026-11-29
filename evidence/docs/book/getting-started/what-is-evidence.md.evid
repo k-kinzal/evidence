@@ -24,7 +24,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
   { ref = "code.evidence.workspace", select = { lines = "18-38" } },
   { ref = "code.evidence.workspace", select = { lines = "189-244" } },
-  { ref = "code.evidence.workspace", select = { lines = "756-763" } },
+  { ref = "code.evidence.workspace", select = { lines = "771-778" } },
   { ref = "code.evidence.format.evid", select = { lines = "19-97" } },
 ]
 
@@ -64,9 +64,9 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.update", select = { lines = "508-584" } },
-  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
-  { ref = "code.evidence.status", select = { lines = "726-787" } },
+  { ref = "code.evidence.update", select = { lines = "515-591" } },
+  { ref = "code.evidence.workspace", select = { lines = "644-684" } },
+  { ref = "code.evidence.status", select = { lines = "747-808" } },
   { ref = "code.evidence.pin", select = { lines = "341-387" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
 ]
@@ -122,9 +122,9 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence.status", select = { lines = "23-63" } },
-  { ref = "code.evidence.status", select = { lines = "407-450" } },
-  { ref = "code.evidence.status", select = { lines = "451-467" } },
-  { ref = "code.evidence.status", select = { lines = "490-509" } },
+  { ref = "code.evidence.status", select = { lines = "418-469" } },
+  { ref = "code.evidence.status", select = { lines = "470-486" } },
+  { ref = "code.evidence.status", select = { lines = "509-528" } },
   { ref = "code.evidence-cli.commands", select = { lines = "356-367" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
 ]

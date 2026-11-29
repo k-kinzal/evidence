@@ -50,7 +50,7 @@ select = { lines = "39-64" }
 note = "Inaccurate: differently changed values of a definition are a conflict named after the value (for example `title`), not on `definition`, which is used only when the merged text fails to parse (merge.rs combine-parts and merge-toml-value, the definition-conflict test, and the Merging table); the rest, the part-by-part three-way rule, line merging of plaintext text, the deterministic choice among replay results, the newer acquisition locator, per-claim pins, conflicts on path, deletion and availability, and the conflict record that keeps the base and blocks branching and switching, follows the merge code and tests."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "225-242" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "230-247" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "64-90" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "124-151" } },

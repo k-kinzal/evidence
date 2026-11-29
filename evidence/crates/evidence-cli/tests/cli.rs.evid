@@ -102,7 +102,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "356-417" } },
   { ref = "code.evidence-cli.output", select = { lines = "35-68" } },
   { ref = "code.evidence.project", select = { lines = "54-65" } },
-  { ref = "code.evidence.validate", select = { lines = "14-76" } },
+  { ref = "code.evidence.validate", select = { lines = "14-77" } },
 ]
 
 [[claims]]
@@ -135,8 +135,8 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence.update", select = { lines = "217-448" } },
-  { ref = "code.evidence.update", select = { lines = "487-506" } },
-  { ref = "code.evidence.status", select = { lines = "278-395" } },
+  { ref = "code.evidence.update", select = { lines = "491-513" } },
+  { ref = "code.evidence.status", select = { lines = "282-406" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
 ]
 
@@ -149,7 +149,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
   { ref = "code.evidence.update", select = { lines = "217-448" } },
-  { ref = "code.evidence.update", select = { lines = "664-687" } },
+  { ref = "code.evidence.update", select = { lines = "671-694" } },
 ]
 
 [[claims]]
@@ -185,7 +185,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-349" } },
   { ref = "code.evidence.update", select = { lines = "217-448" } },
-  { ref = "code.evidence.update", select = { lines = "1452-1480" } },
+  { ref = "code.evidence.update", select = { lines = "1459-1487" } },
 ]
 
 [[claims]]
@@ -229,7 +229,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "260-280" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
   { ref = "code.evidence.membership", select = { lines = "71-163" } },
-  { ref = "code.evidence.update", select = { lines = "460-483" } },
+  { ref = "code.evidence.update", select = { lines = "460-487" } },
 ]
 
 [[claims]]

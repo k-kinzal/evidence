@@ -6,6 +6,7 @@
 //! and hashes the fragment. The snapshot id and the fragment therefore always come from the
 //! same bytes.
 
+use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -131,6 +132,31 @@ pub(crate) struct Resolver<'a> {
     /// workspace is borrowed for the resolver's whole life, so the definitions and states the
     /// class depends on cannot change underneath it.
     pub(crate) storage_classes: RefCell<HashMap<String, Option<SnapshotStorage>>>,
+    captures: Option<RefCell<Captures>>,
+}
+
+/// Successful captures of ordinary editable files during one inspection. Directory and
+/// large-file versions do not own their bytes and are never retained here.
+#[derive(Debug, Default)]
+struct Captures {
+    files: HashMap<String, Version>,
+    bytes: usize,
+}
+
+impl Captures {
+    fn remember(&mut self, id: &str, version: &Version) {
+        const MAX_BYTES: usize = 16 * 1024 * 1024;
+        const MAX_FILES: usize = 4096;
+        if let Version::Captured {
+            bytes: Some(bytes), ..
+        } = version
+            && bytes.len() <= MAX_BYTES - self.bytes
+            && self.files.len() < MAX_FILES
+        {
+            self.bytes += bytes.len();
+            self.files.insert(id.to_owned(), version.clone());
+        }
+    }
 }
 
 impl<'a> Resolver<'a> {
@@ -139,7 +165,24 @@ impl<'a> Resolver<'a> {
             ws,
             store: ws.store(),
             storage_classes: RefCell::new(HashMap::new()),
+            captures: None,
         }
+    }
+
+    /// Shares file captures across the claims of only this read operation.
+    pub(crate) fn for_inspection(ws: &'a Workspace) -> Self {
+        Self {
+            captures: Some(RefCell::default()),
+            ..Self::new(ws)
+        }
+    }
+
+    fn capture_cache(&self, pair: &Pair) -> Option<&RefCell<Captures>> {
+        self.captures.as_ref().filter(|_| {
+            self.ws
+                .get(&pair.id)
+                .is_some_and(|local| std::ptr::eq(local, pair))
+        })
     }
 
     /// The current version of a pair's subject: the captured file when editable, the
@@ -154,8 +197,18 @@ impl<'a> Resolver<'a> {
                 self.stored(content.snapshot, content.storage)
             }
             ContentMode::Editable => {
+                let captures = self.capture_cache(pair);
+                if let Some(captures) = captures
+                    && let Some(version) = captures.borrow().files.get(&pair.id)
+                {
+                    return Ok(version.clone());
+                }
                 let storage = crate::storage_policy::editable(self, pair)?;
-                capture(&pair.subject_path, &pair.subject_rel, storage)
+                let version = capture(&pair.subject_path, &pair.subject_rel, storage)?;
+                if let Some(captures) = captures {
+                    captures.borrow_mut().remember(&pair.id, &version);
+                }
+                Ok(version)
             }
         }
     }
@@ -169,7 +222,10 @@ impl<'a> Resolver<'a> {
                 .as_ref()
                 .and_then(|s| s.content.as_ref())
                 .map(|c| c.snapshot),
-            ContentMode::Editable => disk_snapshot(&pair.subject_path),
+            ContentMode::Editable => self
+                .capture_cache(pair)
+                .and_then(|captures| captures.borrow().files.get(&pair.id).map(Version::snapshot))
+                .or_else(|| disk_snapshot(&pair.subject_path)),
         }
     }
 
@@ -253,7 +309,7 @@ impl<'a> Resolver<'a> {
         let Some(selector) = selector else {
             return self.object_at(version, path.unwrap_or_default()).map(Some);
         };
-        let text = self.text(version, path)?;
+        let text = self.text_for(version, path)?;
         Ok(Some(selected_hash(&text, selector)?))
     }
 
@@ -263,10 +319,29 @@ impl<'a> Resolver<'a> {
         version: &Version,
         path: Option<&str>,
     ) -> Result<String, ResolveError> {
-        let bytes = self.bytes(version, path)?;
-        String::from_utf8(bytes).map_err(|_| {
+        self.text_for(version, path).map(Cow::into_owned)
+    }
+
+    fn text_for<'v>(
+        &self,
+        version: &'v Version,
+        path: Option<&str>,
+    ) -> Result<Cow<'v, str>, ResolveError> {
+        let not_text = || {
             ResolveError::NotText(path.map_or_else(|| version.snapshot().short(), str::to_owned))
-        })
+        };
+        if let Version::Captured {
+            bytes: Some(bytes), ..
+        } = version
+            && path.is_none_or(str::is_empty)
+        {
+            return std::str::from_utf8(bytes)
+                .map(Cow::Borrowed)
+                .map_err(|_| not_text());
+        }
+        String::from_utf8(self.bytes(version, path)?)
+            .map(Cow::Owned)
+            .map_err(|_| not_text())
     }
 
     /// The bytes of a file of `version`.

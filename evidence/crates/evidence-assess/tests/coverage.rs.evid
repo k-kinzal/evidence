@@ -41,7 +41,7 @@ note = "A 50-line source whose last ten lines are excluded by scope, a directory
 evidence = [
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
   { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-  { ref = "code.evidence.coverage", select = { lines = "726-751" } },
+  { ref = "code.evidence.coverage", select = { lines = "726-752" } },
 ]
 
 [[claims]]
@@ -53,7 +53,7 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
   { ref = "code.evidence-assess.coverage", select = { lines = "308-468" } },
   { ref = "code.evidence.project", select = { lines = "214-242" } },
-  { ref = "code.evidence.coverage", select = { lines = "824-1009" } },
+  { ref = "code.evidence.coverage", select = { lines = "825-1010" } },
 ]
 
 [[claims]]
@@ -133,5 +133,5 @@ evidence = [
   { ref = "code.evidence-assess.coverage", select = { lines = "209-306" } },
   { ref = "code.evidence-assess.coverage", select = { lines = "308-468" } },
   { ref = "code.evidence.coverage", select = { lines = "187-328" } },
-  { ref = "code.evidence.coverage", select = { lines = "824-1009" } },
+  { ref = "code.evidence.coverage", select = { lines = "825-1010" } },
 ]

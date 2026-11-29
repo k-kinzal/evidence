@@ -101,7 +101,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "255-297" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1187-1213" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "324-356" } }, { ref = "code.evidence.distributed.transport", select = { lines = "148" } },
   { ref = "code.evidence.update", select = { lines = "275-310" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } },

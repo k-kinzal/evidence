@@ -355,3 +355,22 @@ fn daemon_usage_enforces_connection_and_persisted_per_address_limits() {
     assert_eq!(new_budget, 10);
     assert_eq!(std::fs::read_to_string(&usage).unwrap(), "invalid total");
 }
+
+#[test]
+fn repeated_file_fetch_checks_existing_receipts() {
+    let source = tempfile::tempdir().unwrap();
+    let destination = tempfile::tempdir().unwrap();
+    let origin = Ledger::at(source.path());
+    let local = Ledger::at(destination.path());
+    let id = origin.save(&notes()).unwrap();
+    let mut peer = Peer::local(origin);
+    let mut history = local.records().unwrap();
+    let fetch = |peer: &mut Peer<TestRecord>, history: &mut History<TestRecord>| {
+        peer.fetch_into(&local, history, "origin", "main", None)
+    };
+    assert_eq!(fetch(&mut peer, &mut history).unwrap(), 1);
+    assert_eq!(fetch(&mut peer, &mut history).unwrap(), 0);
+    let receipt = crate::objects::split_path(&local.local_dir().join("receipts/origin"), &id);
+    std::fs::write(receipt, b"invalid").unwrap();
+    assert!(fetch(&mut peer, &mut history).is_err());
+}

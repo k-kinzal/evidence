@@ -271,12 +271,20 @@ pub(crate) const ANCHOR_LIMIT: usize = 4096;
 
 /// Computes the status of every pair.
 pub(crate) fn statuses(ws: &Workspace, now: Timestamp) -> Vec<PairStatus> {
-    ws.pairs().iter().map(|p| status(ws, p, now)).collect()
+    let resolver = Resolver::for_inspection(ws);
+    ws.pairs()
+        .iter()
+        .map(|p| status_with(&resolver, p, now))
+        .collect()
 }
 
 /// Computes the status of one pair at time `now`.
 pub(crate) fn status(ws: &Workspace, pair: &Pair, now: Timestamp) -> PairStatus {
-    let resolver = Resolver::new(ws);
+    status_with(&Resolver::for_inspection(ws), pair, now)
+}
+
+fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStatus {
+    let ws = resolver.ws;
     let file = &pair.file;
     let state = file.state();
     let mode = file.content_mode();
@@ -288,7 +296,7 @@ pub(crate) fn status(ws: &Workspace, pair: &Pair, now: Timestamp) -> PairStatus 
         notices: Vec::new(),
         subject: pair.subject_rel.clone(),
         evid: pair.evid_rel.clone(),
-        snapshot: resolver.current_snapshot(pair).map(|s| s.to_string()),
+        snapshot: None,
         productions: Vec::new(),
         claims: Vec::new(),
     };
@@ -312,7 +320,7 @@ pub(crate) fn status(ws: &Workspace, pair: &Pair, now: Timestamp) -> PairStatus 
     }
 
     for production in &file.productions {
-        let reasons = production_reasons(ws, pair, production, now);
+        let reasons = production_reasons_with(resolver, pair, production, now);
         let record = state.runs.get(&production.name);
         let failure = state.failures.get(&production.name);
         for r in &reasons {
@@ -334,7 +342,7 @@ pub(crate) fn status(ws: &Workspace, pair: &Pair, now: Timestamp) -> PairStatus 
         out.push(r);
     }
 
-    let evals = evaluate_claims_at(ws, pair, now);
+    let evals = evaluate_claims_at(resolver, pair, now);
     for eval in &evals {
         let c = &eval.status;
         let causes = || {
@@ -366,17 +374,20 @@ pub(crate) fn status(ws: &Workspace, pair: &Pair, now: Timestamp) -> PairStatus 
         }
     }
     out.claims = evals.into_iter().map(|e| e.status).collect();
-    for p in &file.primary {
-        if let Ok((_, text)) = subject_text(&resolver, pair)
-            && let Err(e) = p.select.resolve(&text)
-        {
-            out.notices.push(Notice {
-                code: "primary-unresolvable",
-                detail: None,
-                message: format!("primary range {}: {e}; it covers nothing", p.select),
-            });
+    if !file.primary.is_empty()
+        && let Ok((_, text)) = subject_text(resolver, pair)
+    {
+        for p in &file.primary {
+            if let Err(e) = p.select.resolve(&text) {
+                out.notices.push(Notice {
+                    code: "primary-unresolvable",
+                    detail: None,
+                    message: format!("primary range {}: {e}; it covers nothing", p.select),
+                });
+            }
         }
     }
+    out.snapshot = resolver.current_snapshot(pair).map(|s| s.to_string());
 
     if let Some(m) = &pair.membership
         && m.listed == Some(false)
@@ -411,7 +422,15 @@ pub(crate) fn production_reasons(
     production: &Production,
     now: Timestamp,
 ) -> Vec<Reason> {
-    let resolver = Resolver::new(ws);
+    production_reasons_with(&Resolver::new(ws), pair, production, now)
+}
+
+fn production_reasons_with(
+    resolver: &Resolver<'_>,
+    pair: &Pair,
+    production: &Production,
+    now: Timestamp,
+) -> Vec<Reason> {
     let state = pair.file.state();
     let record = state.runs.get(&production.name);
     let mut out = Vec::new();
@@ -478,7 +497,7 @@ pub(crate) fn production_reasons(
             ));
         }
     }
-    out.extend(input_reasons(&resolver, pair, production, record));
+    out.extend(input_reasons(resolver, pair, production, record));
     if production.writes_subject() {
         if state
             .content
@@ -486,12 +505,12 @@ pub(crate) fn production_reasons(
             .is_some_and(|c| c.storage == Some(SnapshotStorage::Plain))
         {
             let mut deps = storage_policy::subject_dependencies(pair, None, &mut |r| {
-                storage_policy::reference_storage(&resolver, r)
+                storage_policy::reference_storage(resolver, r)
             });
             for input in record.inputs.values() {
                 deps.add(&input.id, input.storage);
             }
-            if deps.decide(&resolver, pair) != Ok(SnapshotStorage::Plain) {
+            if deps.decide(resolver, pair) != Ok(SnapshotStorage::Plain) {
                 out.push(Reason::new(
                     Health::Stale,
                     "storage-changed",
@@ -642,17 +661,19 @@ pub(crate) fn subject_text(
 
 /// Evaluates every claim of a pair (hand-written and generated) against the current version
 /// of its subject.
-pub(crate) fn evaluate_claims(ws: &Workspace, pair: &Pair) -> Vec<ClaimEval> {
-    evaluate_claims_at(ws, pair, Timestamp::now())
+pub(crate) fn evaluate_claims(resolver: &Resolver<'_>, pair: &Pair) -> Vec<ClaimEval> {
+    evaluate_claims_at(resolver, pair, Timestamp::now())
 }
 
-fn evaluate_claims_at(ws: &Workspace, pair: &Pair, now: Timestamp) -> Vec<ClaimEval> {
-    let resolver = Resolver::new(ws);
-    let subject = subject_text(&resolver, pair);
-    pair.file
-        .all_claims()
+fn evaluate_claims_at(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<ClaimEval> {
+    let claims = pair.file.all_claims();
+    if claims.is_empty() {
+        return Vec::new();
+    }
+    let subject = subject_text(resolver, pair);
+    claims
         .into_iter()
-        .map(|(claim, source)| evaluate_claim(&resolver, pair, claim, source, &subject, now))
+        .map(|(claim, source)| evaluate_claim(resolver, pair, claim, source, &subject, now))
         .collect()
 }
 
@@ -914,7 +935,7 @@ fn pending_reference(
     }
     let target = resolver.ws.get(reference.id())?;
     let writer = target.file.subject_writer()?;
-    let reasons = production_reasons(resolver.ws, target, writer, now);
+    let reasons = production_reasons_with(resolver, target, writer, now);
     if reasons.iter().any(|reason| reason.code == "run-failed") {
         return None;
     }

@@ -54,7 +54,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "104-186" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1187-1213" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "324-356" } }, { ref = "code.evidence.distributed.transport", select = { lines = "148" } },
 ]
 
 [[claims]]

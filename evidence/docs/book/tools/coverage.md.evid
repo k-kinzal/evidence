@@ -45,8 +45,8 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
   { ref = "code.evidence-assess.coverage", select = { lines = "21-53" } },
   { ref = "code.evidence-assess.coverage", select = { lines = "308-468" } },
-  { ref = "code.evidence.coverage", select = { lines = "713-751" } },
-  { ref = "code.evidence.coverage", select = { lines = "941-991" } },
+  { ref = "code.evidence.coverage", select = { lines = "713-752" } },
+  { ref = "code.evidence.coverage", select = { lines = "942-992" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "141-168" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "275-300" } },
 ]
@@ -60,7 +60,7 @@ evidence = [
   { ref = "code.evidence-assess.coverage", select = { lines = "533-579" } },
   { ref = "code.evidence.coverage", select = { lines = "404-450" } },
   { ref = "code.evidence.coverage", select = { lines = "452-491" } },
-  { ref = "code.evidence.status", select = { lines = "789-831" } },
+  { ref = "code.evidence.status", select = { lines = "810-852" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "327-391" } },
 ]
 
@@ -71,7 +71,7 @@ note = "Excluding `[[scope]]` entries remove lines from what counts, and includi
 evidence = [
   { ref = "spec.verification", select = { heading = "## Counted Lines" } },
   { ref = "code.evidence.coverage", select = { lines = "507-553" } },
-  { ref = "code.evidence.coverage", select = { lines = "910-940" } },
+  { ref = "code.evidence.coverage", select = { lines = "911-941" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "260-273" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "141-168" } },
 ]

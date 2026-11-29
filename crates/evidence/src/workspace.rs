@@ -554,27 +554,34 @@ impl Workspace {
             .collect()
     }
 
-    /// Pairs whose current version of `id` matters (any relation that is not only through
-    /// fixed revisions).
-    pub(crate) fn current_dependents(&self, id: &str) -> Vec<&Pair> {
-        self.pairs
-            .iter()
-            .filter(|p| p.current_dependencies().iter().any(|d| d == id))
-            .collect()
+    /// Indexes reverse edges that follow the current version. Build this from the current
+    /// workspace for each traversal, since adoption can replace generated claims.
+    pub(crate) fn current_dependents_index(&self) -> HashMap<String, Vec<&Pair>> {
+        let mut dependents = HashMap::<_, Vec<_>>::new();
+        for pair in &self.pairs {
+            for id in pair.current_dependencies() {
+                dependents.entry(id).or_default().push(pair);
+            }
+        }
+        dependents
     }
 
     /// Every pair whose current version of `id` matters, transitively, in discovery order.
     pub(crate) fn downstream(&self, id: &str) -> Vec<&Pair> {
+        let dependents = self.current_dependents_index();
         let mut seen = HashSet::new();
-        let mut stack = vec![id.to_owned()];
+        let mut stack = vec![id];
         while let Some(current) = stack.pop() {
-            for dep in self.current_dependents(&current) {
-                if seen.insert(dep.id.clone()) {
-                    stack.push(dep.id.clone());
+            for dep in dependents.get(current).into_iter().flatten() {
+                if seen.insert(dep.id.as_str()) {
+                    stack.push(&dep.id);
                 }
             }
         }
-        self.pairs.iter().filter(|p| seen.contains(&p.id)).collect()
+        self.pairs
+            .iter()
+            .filter(|p| seen.contains(p.id.as_str()))
+            .collect()
     }
 
     /// Every production, as a node of the run graph.
@@ -713,6 +720,14 @@ impl Workspace {
         let mut seen = HashSet::new();
         out.retain(|p| seen.insert(p.id.clone()));
         Ok(out)
+    }
+
+    /// Pairs that directly follow the current version of `id`.
+    pub(crate) fn current_dependents(&self, id: &str) -> Vec<&Pair> {
+        self.pairs
+            .iter()
+            .filter(|p| p.current_dependencies().iter().any(|d| d == id))
+            .collect()
     }
 }
 

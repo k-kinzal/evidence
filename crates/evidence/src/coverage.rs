@@ -189,7 +189,7 @@ pub(crate) fn coverage(
     pair: &Pair,
     config: &CoverageConfig,
 ) -> Result<CoverageReport> {
-    let resolver = Resolver::new(ws);
+    let resolver = Resolver::for_inspection(ws);
     let (version, text) = subject_text(&resolver, pair).map_err(|error| {
         let message = format!("`{}`: {error}", pair.id);
         if matches!(error, crate::snapshot::ResolveError::NotText(_)) || pair.subject_path.is_dir()
@@ -201,7 +201,7 @@ pub(crate) fn coverage(
     })?;
     let working_differs = pair.file.content_mode() == ContentMode::Produced
         && disk_snapshot(&pair.subject_path) != Some(version.snapshot());
-    let evals = evaluate_claims(ws, pair);
+    let evals = evaluate_claims(&resolver, pair);
 
     let mut spans: Vec<(span_select::Span, LineStatus, Option<String>)> = Vec::new();
     for eval in &evals {
@@ -414,7 +414,7 @@ pub(crate) fn requirements(
     pair: &Pair,
     revision: Option<ObjectId>,
 ) -> Result<RequirementCoverage> {
-    let resolver = Resolver::new(ws);
+    let resolver = Resolver::for_inspection(ws);
     let version = match revision {
         Some(r) => resolver
             .fixed(Some(pair), r)
@@ -431,7 +431,7 @@ pub(crate) fn requirements(
     // Every claim with a `satisfies` reference to this pair.
     let mut satisfying: Vec<(String, SatisfyingClaim)> = Vec::new();
     for other in ws.pairs() {
-        let evals = evaluate_claims(ws, other);
+        let evals = evaluate_claims(&resolver, other);
         for (claim, _) in other.file.all_claims() {
             let health = evals
                 .iter()
@@ -732,11 +732,12 @@ pub(crate) struct Use {
 /// Every reference of every claim of `from` (all pairs when `None`).
 pub(crate) fn collect_uses(ws: &Workspace, from: Option<&[&Pair]>) -> Vec<Use> {
     let mut out = Vec::new();
+    let resolver = Resolver::for_inspection(ws);
     for other in ws.pairs() {
         if from.is_some_and(|f| !f.iter().any(|p| p.id == other.id)) {
             continue;
         }
-        let evals = evaluate_claims(ws, other);
+        let evals = evaluate_claims(&resolver, other);
         for ((claim, _), eval) in other.file.all_claims().into_iter().zip(&evals) {
             for r in &claim.evidence {
                 out.push(Use {

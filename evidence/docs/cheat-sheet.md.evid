@@ -67,7 +67,7 @@ select = { heading = "## Ways to Refer to Evidence" }
 note = "Targets are tried as IDs, then subject or evidence file paths or directories; `ID#CLAIM` selects one claim for pinning and assessment; Ledger commands take `ID@VERSION` with a prefix of the version's identity."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "code.evidence.workspace", select = { lines = "679-720" } },
+  { ref = "code.evidence.workspace", select = { lines = "686-735" } },
   { ref = "code.evidence.pin", select = { lines = "181-195" } },
   { ref = "code.evidence-assess.lib", select = { lines = "248-272" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
@@ -86,7 +86,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
   { ref = "code.evidence.update", select = { lines = "269-273" } },
-  { ref = "code.evidence.update", select = { lines = "508-584" } },
+  { ref = "code.evidence.update", select = { lines = "515-591" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } }]
 
 [[claims]]
@@ -124,7 +124,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
-  { ref = "code.evidence.status", select = { lines = "490-509" } },
+  { ref = "code.evidence.status", select = { lines = "509-528" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
 
 [[claims]]
@@ -190,7 +190,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
   { ref = "code.evidence.format.config", select = { lines = "150-168" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "128-181" } }]
 

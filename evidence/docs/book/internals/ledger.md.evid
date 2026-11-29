@@ -50,7 +50,7 @@ evidence = [
   { ref = "agents", select = { heading = "#### History" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "210-217" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "215-222" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
 ]
 
@@ -75,7 +75,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "324-356" } }, { ref = "code.evidence.distributed.transport", select = { lines = "148" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } },
@@ -91,7 +91,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "573-590" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "578-595" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
 ]
 

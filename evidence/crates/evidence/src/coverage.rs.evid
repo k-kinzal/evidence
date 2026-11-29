@@ -134,13 +134,13 @@ evidence = [
 
 [[claims]]
 id = "collect-uses"
-select = { lines = "713-751" }
+select = { lines = "713-752" }
 note = "Every citation of every claim, optionally only of chosen pairs, with the state of its claim; method inputs do not count."
 evidence = [{ ref = "spec.verification", select = { heading = "## Usage Coverage" } }]
 
 [[claims]]
 id = "files-of"
-select = { lines = "753-811" }
+select = { lines = "754-812" }
 note = "The files of a version: one for a file subject, every file of a directory subject in order, leaving out .git."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
@@ -149,25 +149,25 @@ evidence = [
 
 [[claims]]
 id = "use-path-matches"
-select = { lines = "813-820" }
+select = { lines = "814-821" }
 note = "A citation with path selects only the file or directory it names."
 evidence = [{ ref = "spec.verification", select = { heading = "## Usage Coverage" } }]
 
 [[claims]]
 id = "usage-version-and-revisions"
-select = { lines = "822-856" }
+select = { lines = "823-857" }
 note = "Usage is measured on the present version; a citation fixed to it counts like one that follows it, and one fixed to another revision is listed separately and not counted."
 evidence = [{ ref = "spec.verification", select = { heading = "## Usage Coverage" } }]
 
 [[claims]]
 id = "usage-file-spans"
-select = { lines = "857-909" }
+select = { lines = "858-910" }
 note = "Per counted file: a file that is not text is skipped and reported with the claims citing it; a whole citation selects every line, and a selection that does not resolve is reported."
 evidence = [{ ref = "spec.verification", select = { heading = "## Usage Coverage" } }]
 
 [[claims]]
 id = "usage-scope-and-broad"
-select = { lines = "910-940" }
+select = { lines = "911-941" }
 note = "Applies the source's own scope, reports citations selecting more than the broad share of the file, and counts the lines narrow citations select."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
@@ -176,7 +176,7 @@ evidence = [
 
 [[claims]]
 id = "usage-counts-and-segments"
-select = { lines = "941-991" }
+select = { lines = "942-992" }
 note = "Gives every line its usage status, counts non-blank lines, groups runs of lines, and sums the files of a directory subject."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
@@ -185,6 +185,6 @@ evidence = [
 
 [[claims]]
 id = "usage-report"
-select = { lines = "992-1009" }
+select = { lines = "993-1010" }
 note = "Assembles the usage report with its used, matched and narrow shares."
 evidence = [{ ref = "spec.verification", select = { heading = "## Usage Coverage" } }]

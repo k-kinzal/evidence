@@ -34,7 +34,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "156-186" } },
-  { ref = "code.evidence.status", select = { lines = "766-787" } },
+  { ref = "code.evidence.status", select = { lines = "787-808" } },
 ]
 
 [[claims]]

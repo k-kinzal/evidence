@@ -66,8 +66,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "76-206" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "210-217" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "76-211" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "215-222" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
 ]
@@ -82,7 +82,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1-21" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "208-209" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "213-214" } },
   { ref = "code.evidence.layout", select = { lines = "12-16" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
 ]

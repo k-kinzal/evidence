@@ -40,7 +40,7 @@ evidence = [
   { ref = "code.cas-fs.store", select = { lines = "194-244" } },
   { ref = "code.evidence.plain", select = { lines = "16-44" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "270-322" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "209-210" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "214-215" } },
   { ref = "code.evidence.layout", select = { lines = "300-316" } },
   { ref = "code.evidence-ledger.local", select = { lines = "36-106" } },
   { ref = "test.cas-fs.chunks", select = { lines = "14-60" } },

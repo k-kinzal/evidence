@@ -165,8 +165,8 @@ evidence = [{ ref = "spec.model", select = { heading = "## Pieces of Knowledge" 
 
 [[claims]]
 id = "graph-queries"
-select = { lines = "540-581" }
-note = "What a pair depends on, what depends on it directly, and everything transitively downstream of it through edges that follow the present version."
+select = { lines = "537-585" }
+note = "Queries direct relationships and follows current-version edges transitively using one reverse index per traversal."
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.updating", select = { heading = "## Propagation" } },
@@ -174,51 +174,57 @@ evidence = [
 
 [[claims]]
 id = "run-graph-edges"
-select = { lines = "583-635" }
+select = { lines = "587-639" }
 note = "The run graph: a production runs after the subject writer of each non-fixed input, of its member parent, and, for a claims-only production, of its own pair."
 evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
 
 [[claims]]
 id = "run-levels"
-select = { lines = "637-677" }
+select = { lines = "641-681" }
 note = "Divides the run graph into stages by depth, each depending only on earlier stages, and fails on a cycle."
 evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
 
 [[claims]]
 id = "select"
-select = { lines = "679-720" }
+select = { lines = "683-723" }
 note = "Resolves targets: an evidence ID first, otherwise a path that names a subject or evidence file, or a directory selecting every pair beneath it; a target selecting nothing is an error."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Targets" } }]
 
 [[claims]]
 id = "find-cycle"
-select = { lines = "722-754" }
+select = { lines = "734-766" }
 note = "Names one cycle of the run graph for the error message."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
-  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
+  { ref = "code.evidence.workspace", select = { lines = "641-681" } },
 ]
 
 [[claims]]
 id = "subject-of"
-select = { lines = "756-763" }
+select = { lines = "768-775" }
 note = "The subject of an evidence file: its own path without `.evid`, or `subject` relative to the evidence file's directory."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
 
 [[claims]]
 id = "inside"
-select = { lines = "765-772" }
+select = { lines = "777-784" }
 note = "Whether a path lies inside the project root, also through a symlinked parent."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
 
 [[claims]]
 id = "normalize"
-select = { lines = "774-789" }
+select = { lines = "786-801" }
 note = "Resolves `.` and `..` without touching the file system, since a subject may not exist yet."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
 
 [[claims]]
 id = "absolutize"
-select = { lines = "791-797" }
+select = { lines = "803-809" }
 note = "Makes a target path relative to the working directory absolute."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Targets" } }]
+
+[[claims]]
+id = "direct-current-dependents"
+select = { lines = "725-731" }
+note = "Finds the pairs that follow a single present version when checking membership and removal."
+evidence = [{ ref = "spec.model", select = { heading = "## The Knowledge Graph" } }]

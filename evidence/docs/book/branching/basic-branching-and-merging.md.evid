@@ -24,7 +24,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "300-349" } },
   { ref = "code.evidence-cli.commands", select = { lines = "368-387" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
-  { ref = "code.evidence.status", select = { lines = "766-787" } },
+  { ref = "code.evidence.status", select = { lines = "787-808" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
 ]
 
@@ -64,7 +64,7 @@ note = "Claims citing merged knowledge are stale until a person revises and pins
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.status", select = { lines = "766-787" } },
+  { ref = "code.evidence.status", select = { lines = "787-808" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "409-417" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1394-1401" } },

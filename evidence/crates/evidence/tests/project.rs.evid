@@ -43,7 +43,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "code.evidence.workspace", select = { lines = "43-72" } },
   { ref = "code.evidence.workspace", select = { lines = "113-165" } },
-  { ref = "code.evidence.workspace", select = { lines = "541-581" } },
+  { ref = "code.evidence.workspace", select = { lines = "541-588" } },
 ]
 
 [[claims]]
@@ -98,8 +98,8 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
   { ref = "code.evidence.assessment", select = { lines = "182-275" } },
-  { ref = "code.evidence.snapshot", select = { lines = "198-244" } },
-  { ref = "code.evidence.snapshot", select = { lines = "310-323" } },
+  { ref = "code.evidence.snapshot", select = { lines = "254-300" } },
+  { ref = "code.evidence.snapshot", select = { lines = "385-398" } },
 ]
 
 [[claims]]
@@ -152,7 +152,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } }, { ref = "code.evidence.storage_policy", select = { lines = "28-48" } }, { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
-  { ref = "code.evidence.update", select = { lines = "698-1040" } },
+  { ref = "code.evidence.update", select = { lines = "705-1047" } },
 ]
 
 [[claims]]
@@ -199,7 +199,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.status", select = { lines = "409-578" } },
+  { ref = "code.evidence.status", select = { lines = "420-597" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } }, { ref = "code.evidence.storage_policy", select = { lines = "28-48" } }, { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
   { ref = "code.evidence.history", select = { lines = "183-207" } },
 ]
@@ -212,7 +212,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.storage_policy", select = { lines = "111-161" } },
   { ref = "code.evidence.pin", select = { lines = "451-529" } },
-  { ref = "code.evidence.update", select = { lines = "1280-1449" } },
+  { ref = "code.evidence.update", select = { lines = "1287-1456" } },
 ]
 
 [[claims]]
@@ -225,8 +225,8 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
   { ref = "code.evidence.update", select = { lines = "217-448" } },
-  { ref = "code.evidence.update", select = { lines = "487-506" } },
-  { ref = "code.evidence.workspace", select = { lines = "639-677" } },
+  { ref = "code.evidence.update", select = { lines = "491-513" } },
+  { ref = "code.evidence.workspace", select = { lines = "646-684" } },
   { ref = "code.evidence.coverage", select = { lines = "187-328" } },
 ]
 
@@ -273,7 +273,7 @@ note = "A claim fixed to a revision stays ok through upstream changes and forced
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "code.evidence.status", select = { lines = "643-787" } },
+  { ref = "code.evidence.status", select = { lines = "662-808" } },
 ]
 
 [[claims]]
@@ -283,7 +283,7 @@ note = "A result that violates `[schema]` or fails `[verify]` fails the run, kee
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-  { ref = "code.evidence.update", select = { lines = "698-1040" } },
+  { ref = "code.evidence.update", select = { lines = "705-1047" } },
   { ref = "code.evidence.subject_schema", select = { lines = "10-31" } },
   { ref = "code.evidence.subject_schema", select = { lines = "32-54" } },
 ]
@@ -296,8 +296,8 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "code.evidence.update", select = { lines = "217-448" } },
-  { ref = "code.evidence.update", select = { lines = "487-584" } },
-  { ref = "code.evidence.status", select = { lines = "409-521" } },
+  { ref = "code.evidence.update", select = { lines = "491-591" } },
+  { ref = "code.evidence.status", select = { lines = "420-540" } },
 ]
 
 [[claims]]
@@ -307,7 +307,7 @@ note = "An edited generated file is modified and a deleted one missing; in both 
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "code.evidence.status", select = { lines = "409-521" } },
+  { ref = "code.evidence.status", select = { lines = "420-540" } },
 ]
 
 [[claims]]
@@ -327,7 +327,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.evidence.exec", select = { lines = "179-202" } },
-  { ref = "code.evidence.snapshot", select = { lines = "20-32" } },
+  { ref = "code.evidence.snapshot", select = { lines = "21-33" } },
   { ref = "code.evidence.store", select = { lines = "71-100" } },
   { ref = "code.evidence.project", select = { lines = "472-509" } },
 ]
@@ -340,7 +340,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
   { ref = "code.evidence.workspace", select = { lines = "404-448" } },
-  { ref = "code.evidence.workspace", select = { lines = "639-754" } },
+  { ref = "code.evidence.workspace", select = { lines = "646-769" } },
 ]
 
 [[claims]]
@@ -358,9 +358,9 @@ select = { lines = "2287-2463" }
 note = "Validation reports an unknown key, a program missing from PATH, an input never produced, a missing hand-written subject, and an undeclared input placeholder."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.validate", select = { lines = "14-46" } },
-  { ref = "code.evidence.validate", select = { lines = "78-123" } },
-  { ref = "code.evidence.validate", select = { lines = "124-208" } },
+  { ref = "code.evidence.validate", select = { lines = "14-47" } },
+  { ref = "code.evidence.validate", select = { lines = "79-124" } },
+  { ref = "code.evidence.validate", select = { lines = "125-210" } },
 ]
 
 [[claims]]
@@ -370,9 +370,9 @@ note = "Validating one pair reports its subject's schema violation and a missing
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence.validate", select = { lines = "14-46" } },
-  { ref = "code.evidence.validate", select = { lines = "78-123" } },
-  { ref = "code.evidence.validate", select = { lines = "187-208" } },
+  { ref = "code.evidence.validate", select = { lines = "14-47" } },
+  { ref = "code.evidence.validate", select = { lines = "79-124" } },
+  { ref = "code.evidence.validate", select = { lines = "189-210" } },
 ]
 
 [[claims]]
@@ -403,7 +403,7 @@ note = "A JSON subject must parse even without `[schema]`; a malformed result fa
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "code.evidence.subject_schema", select = { lines = "56-100" } },
-  { ref = "code.evidence.update", select = { lines = "698-1040" } },
+  { ref = "code.evidence.update", select = { lines = "705-1047" } },
 ]
 
 [[claims]]
@@ -423,7 +423,7 @@ note = "A production writing both the report and a claim per finding runs after 
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "code.evidence.update", select = { lines = "1280-1449" } },
+  { ref = "code.evidence.update", select = { lines = "1287-1456" } },
   { ref = "code.evidence.history", select = { lines = "116-180" } },
 ]
 
@@ -445,7 +445,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
   { ref = "code.evidence.exec", select = { lines = "29-202" } },
-  { ref = "code.evidence.update", select = { lines = "1484-1546" } },
+  { ref = "code.evidence.update", select = { lines = "1491-1553" } },
 ]
 
 [[claims]]
@@ -456,7 +456,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "code.evidence.workspace", select = { lines = "452-519" } },
-  { ref = "code.evidence.workspace", select = { lines = "683-719" } },
+  { ref = "code.evidence.workspace", select = { lines = "690-734" } },
   { ref = "code.evidence.remove", select = { lines = "102-129" } },
 ]
 
@@ -497,7 +497,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Command Markers" } },
   { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
   { ref = "spec.updating", select = { heading = "### Collecting Command Markers" } },
-  { ref = "code.evidence.update", select = { lines = "879-892" } },
+  { ref = "code.evidence.update", select = { lines = "886-899" } },
 ]
 note = "Runs a marker production via the project API and checks history, moved and changed methods, failure without adoption, and fixed citations."
 
@@ -511,7 +511,7 @@ evidence = [
   { ref = "code.evidence.membership", select = { lines = "71-163" } },
   { ref = "code.evidence.format.member", select = { lines = "257-311" } },
   { ref = "code.evidence.format.member", select = { lines = "364-441" } },
-  { ref = "code.evidence.update", select = { lines = "460-483" } },
+  { ref = "code.evidence.update", select = { lines = "460-487" } },
   { ref = "code.evidence.remove", select = { lines = "50-69" } }, { ref = "code.evidence.remove", select = { lines = "86-97" } },
 ]
 
@@ -535,4 +535,13 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
   { ref = "code.evidence.subject_schema" },
+]
+[[claims]]
+id = "inspection-reflects-edits"
+select = { lines = "3718-3754" }
+note = "Verifies that two reports see the same cited snapshot in an inspection, and that a subsequent inspection of the same open project sees an intervening edit."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "code.evidence.status", select = { lines = "272-279" } },
+  { ref = "code.evidence.snapshot", select = { lines = "126-230" } },
 ]

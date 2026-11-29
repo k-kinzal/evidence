@@ -47,7 +47,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "81-142" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
 ]
@@ -73,7 +73,7 @@ note = "A claim citing the merged table is stale until it is revised and pinned,
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.status", select = { lines = "766-787" } },
+  { ref = "code.evidence.status", select = { lines = "787-808" } },
   { ref = "code.evidence-cli.commands", select = { lines = "368-387" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
@@ -118,7 +118,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "420-488" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "324-356" } }, { ref = "code.evidence.distributed.transport", select = { lines = "148" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } },
 ]

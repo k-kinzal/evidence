@@ -173,7 +173,12 @@ impl<R: Record> Ledger<R> {
     }
 
     pub(crate) fn mark(&self, name: &str, id: ObjectId) -> Result<()> {
-        write_once(&self.receipt(name, id), b"")?;
+        let path = self.receipt(name, id);
+        // An existing receipt is an empty regular file. A repeated fetch can verify it
+        // directly. Publication still handles a concurrent writer through write_once.
+        if read_bounded(&path, 0)?.is_none() {
+            write_once(&path, b"")?;
+        }
         Ok(())
     }
 

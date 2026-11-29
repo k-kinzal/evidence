@@ -3714,3 +3714,41 @@ json_schema = "schema.json"
     assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Failed));
     assert_eq!(fx.read("policy.yml"), "limits:\n  max: 7\n");
 }
+
+#[test]
+fn status_reads_fresh_citations_on_each_inspection() {
+    let fx = Fixture::new();
+    fx.write("source.txt", "old\n");
+    fx.write("source.txt.evid", "version = 1\nid = 'source'\n");
+    for id in ["first", "second"] {
+        fx.write(&format!("{id}.txt"), "report\n");
+        fx.write(
+            &format!("{id}.txt.evid"),
+            &format!(
+                "version = 1\nid = '{id}'\n[[claims]]\nid = 'statement'\n\
+                 select = {{ whole = true }}\nevidence = ['source']\n"
+            ),
+        );
+    }
+    let mut project = fx.project();
+    assert!(
+        project
+            .pin(&PinOptions {
+                targets: vec!["first".into(), "second".into()],
+                ..PinOptions::default()
+            })
+            .unwrap()
+            .recorded
+    );
+    let before = project.statuses();
+    assert_eq!(before[0].claims[0].health, ClaimHealth::Matched);
+    assert_eq!(before[1].claims[0].health, ClaimHealth::Matched);
+
+    fx.write("source.txt", "new\n");
+    let after = project.statuses();
+    assert_ne!(before[2].snapshot, after[2].snapshot);
+    for report in &after[..2] {
+        assert_eq!(report.claims[0].health, ClaimHealth::Stale);
+        assert_eq!(report.claims[0].references[0].snapshot, after[2].snapshot);
+    }
+}

@@ -85,7 +85,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
   { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
   { ref = "code.evidence.format.evid", select = { lines = "146-164" } },
-  { ref = "code.evidence.status", select = { lines = "490-509" } },
+  { ref = "code.evidence.status", select = { lines = "509-528" } },
   { ref = "test.evidence.acceptance", select = { lines = "128-154" } },
   { ref = "test.evidence.project", select = { lines = "1961-1976" } }]
 
@@ -131,8 +131,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
   { ref = "code.evidence.format.document", select = { lines = "240-264" } },
   { ref = "code.evidence.workspace", select = { lines = "450-519" } },
-  { ref = "code.evidence.workspace", select = { lines = "756-763" } },
-  { ref = "code.evidence.validate", select = { lines = "92-101" } },
+  { ref = "code.evidence.workspace", select = { lines = "771-778" } },
+  { ref = "code.evidence.validate", select = { lines = "93-102" } },
   { ref = "test.evidence.project", select = { lines = "2935-3037" } },
   { ref = "test.evidence.format", select = { lines = "492-504" } }]
 
@@ -168,7 +168,7 @@ evidence = [
   { ref = "code.evidence.format.evid", select = { lines = "99-106" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-48" } },
   { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
-  { ref = "code.evidence.status", select = { lines = "468-489" } },
+  { ref = "code.evidence.status", select = { lines = "487-508" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
   { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
@@ -195,10 +195,10 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
-  { ref = "code.evidence.status", select = { lines = "407-521" } },
-  { ref = "code.evidence.update", select = { lines = "508-584" } },
-  { ref = "code.evidence.update", select = { lines = "1141-1210" } },
-  { ref = "code.evidence.update", select = { lines = "1451-1480" } },
+  { ref = "code.evidence.status", select = { lines = "418-540" } },
+  { ref = "code.evidence.update", select = { lines = "515-591" } },
+  { ref = "code.evidence.update", select = { lines = "1148-1217" } },
+  { ref = "code.evidence.update", select = { lines = "1458-1487" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
   { ref = "test.evidence.project", select = { lines = "1910-1959" } },
   { ref = "test.evidence.project", select = { lines = "1863-1908" } }]
@@ -235,7 +235,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "code.evidence.exec", select = { lines = "95-151" } },
   { ref = "code.evidence.exec", select = { lines = "333-356" } },
-  { ref = "code.evidence.validate", select = { lines = "185-208" } },
+  { ref = "code.evidence.validate", select = { lines = "187-210" } },
   { ref = "test.evidence.project", select = { lines = "2862-2933" } },
   { ref = "test.evidence.project", select = { lines = "2287-2463" } }]
 
@@ -248,7 +248,7 @@ evidence = [
   { ref = "code.evidence.format.evid", select = { lines = "362-371" } },
   { ref = "code.evidence.format.document", select = { lines = "315-348" } },
   { ref = "code.evidence.format.document", select = { lines = "464-517" } },
-  { ref = "code.evidence.status", select = { lines = "580-619" } },
+  { ref = "code.evidence.status", select = { lines = "599-638" } },
   { ref = "test.evidence.format", select = { lines = "309-467" } }]
 
 [[claims]]
@@ -259,11 +259,11 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "code.evidence.update", select = { lines = "695-766" } },
-  { ref = "code.evidence.status", select = { lines = "523-578" } },
+  { ref = "code.evidence.update", select = { lines = "702-773" } },
+  { ref = "code.evidence.status", select = { lines = "542-597" } },
   { ref = "code.evidence.format.document", select = { lines = "349-377" } },
-  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
-  { ref = "code.evidence.validate", select = { lines = "167-183" } },
+  { ref = "code.evidence.workspace", select = { lines = "644-684" } },
+  { ref = "code.evidence.validate", select = { lines = "168-185" } },
   { ref = "test.evidence.acceptance", select = { lines = "726-753" } },
   { ref = "test.evidence.project", select = { lines = "2061-2101" } }]
 
@@ -304,7 +304,7 @@ note = "Once the interval elapses since the last success the pair is `due` and r
 evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence.status", select = { lines = "451-467" } },
+  { ref = "code.evidence.status", select = { lines = "470-486" } },
   { ref = "test.evidence.project", select = { lines = "1910-1959" } }]
 
 [[claims]]
@@ -347,8 +347,8 @@ note = "The `{\"claims\": [...]}` document replaces the namespace's set, a run w
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
-  { ref = "code.evidence.update", select = { lines = "1042-1139" } },
-  { ref = "code.evidence.update", select = { lines = "960-1040" } },
+  { ref = "code.evidence.update", select = { lines = "1049-1146" } },
+  { ref = "code.evidence.update", select = { lines = "967-1047" } },
   { ref = "test.evidence.acceptance", select = { lines = "580-704" } },
   { ref = "test.evidence.acceptance", select = { lines = "766-866" } }]
 
@@ -374,7 +374,7 @@ evidence = [
   { ref = "code.evidence.format.evid", select = { lines = "417-423" } },
   { ref = "code.evidence.subject_schema", select = { lines = "7-31" } },
   { ref = "code.evidence.subject_schema", select = { lines = "32-54" } },
-  { ref = "code.evidence.validate", select = { lines = "102-123" } },
+  { ref = "code.evidence.validate", select = { lines = "103-124" } },
   { ref = "code.evidence.format.document", select = { lines = "420-458" } },
   { ref = "test.evidence.project", select = { lines = "1863-1908" } },
   { ref = "test.evidence.project", select = { lines = "2526-2605" } }]
@@ -398,7 +398,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "code.evidence.pin", select = { lines = "35-90" } },
-  { ref = "code.evidence.status", select = { lines = "643-787" } },
+  { ref = "code.evidence.status", select = { lines = "662-808" } },
   { ref = "test.evidence.acceptance", select = { lines = "249-383" } },
   { ref = "test.evidence.acceptance", select = { lines = "385-403" } }]
 
@@ -491,7 +491,7 @@ note = "`keep` leaves an unlisted member stale until its file is deleted; `delet
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Members" } },
   { ref = "spec.updating", select = { heading = "## Members" } },
-  { ref = "code.evidence.status", select = { lines = "381-395" } },
+  { ref = "code.evidence.status", select = { lines = "392-406" } },
   { ref = "code.evidence.membership", select = { lines = "118-163" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "978-1021" } },
   { ref = "test.evidence.project", select = { lines = "3184-3358" } }]
@@ -505,7 +505,7 @@ evidence = [
   { ref = "code.evidence.membership", select = { lines = "18-48" } },
   { ref = "code.evidence.membership", select = { lines = "69-163" } },
   { ref = "code.evidence-cli.commands", select = { lines = "260-280" } },
-  { ref = "code.evidence.status", select = { lines = "510-521" } },
+  { ref = "code.evidence.status", select = { lines = "529-540" } },
   { ref = "test.evidence-cli.cli", select = { lines = "717-763" } },
   { ref = "test.evidence.project", select = { lines = "3184-3358" } }]
 
@@ -553,8 +553,8 @@ note = "A cited selector is resolved against the cited version and only its cont
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.status", select = { lines = "694-724" } },
-  { ref = "code.evidence.validate", select = { lines = "144-166" } },
+  { ref = "code.evidence.status", select = { lines = "715-745" } },
+  { ref = "code.evidence.validate", select = { lines = "145-167" } },
   { ref = "test.evidence.acceptance", select = { lines = "271-383" } }]
 
 [[claims]]
@@ -692,7 +692,7 @@ evidence = [
   { ref = "code.evidence.format.template", select = { lines = "91-123" } },
   { ref = "code.evidence.exec", select = { lines = "53-93" } },
   { ref = "code.evidence.format.document", select = { lines = "568-659" } },
-  { ref = "code.evidence.update", select = { lines = "796-896" } },
+  { ref = "code.evidence.update", select = { lines = "803-903" } },
   { ref = "test.evidence.format", select = { lines = "225-266" } },
   { ref = "test.evidence.format", select = { lines = "625-657" } },
   { ref = "test.evidence.project", select = { lines = "2862-2933" } }]
@@ -703,7 +703,7 @@ select = { heading = "### The Context File" }
 note = "The fields of the `{context}` JSON are those the update writes for each run."
 evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "code.evidence.update", select = { lines = "1482-1546" } },
+  { ref = "code.evidence.update", select = { lines = "1489-1553" } },
   { ref = "code.evidence.exec", select = { lines = "16-43" } },
   { ref = "test.evidence.project", select = { lines = "2862-2933" } }]
 
@@ -727,9 +727,9 @@ evidence = [
   { ref = "code.evidence.format.diagnostic", select = { lines = "96-110" } },
   { ref = "code.evidence.format.document", select = { lines = "83-178" } },
   { ref = "code.evidence.format.document", select = { lines = "240-567" } },
-  { ref = "code.evidence.validate", select = { lines = "12-46" } },
-  { ref = "code.evidence.validate", select = { lines = "92-123" } },
-  { ref = "code.evidence.validate", select = { lines = "144-208" } },
+  { ref = "code.evidence.validate", select = { lines = "12-47" } },
+  { ref = "code.evidence.validate", select = { lines = "93-124" } },
+  { ref = "code.evidence.validate", select = { lines = "145-210" } },
   { ref = "code.evidence.workspace", select = { lines = "392-519" } },
   { ref = "test.evidence.format", select = { lines = "625-657" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]

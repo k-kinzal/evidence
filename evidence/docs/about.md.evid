@@ -64,7 +64,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "210-217" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "215-222" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
 ]
 
@@ -79,7 +79,7 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "code.evidence.coverage", select = { lines = "309-328" } },
-  { ref = "code.evidence.coverage", select = { lines = "992-1009" } },
+  { ref = "code.evidence.coverage", select = { lines = "993-1010" } },
   { ref = "code.evidence.assessment", select = { lines = "95-149" } },
 ]
 

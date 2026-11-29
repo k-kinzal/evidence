@@ -41,11 +41,11 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### No Authentication" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "20-23" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "214-281" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "303-316" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "318-349" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "358-400" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "401-419" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "219-286" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "308-321" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "323-354" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "363-405" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "406-424" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "128-181" } }]
 
 [[claims]]
@@ -55,11 +55,11 @@ note = "The order of checks on an offered record, the acknowledgment of a held r
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "318-349" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "358-400" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "420-488" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "592-596" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "598-639" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "323-354" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "363-405" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "597-601" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "603-644" } },
   { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "238-269" } }]
@@ -83,9 +83,9 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
   { ref = "spec.interfaces", select = { heading = "## Configuration" } },
   { ref = "code.evidence.format.config", select = { lines = "150-168" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "490-518" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "573-590" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "495-523" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "578-595" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "210-253" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "276-356" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "82-126" } }]
@@ -96,8 +96,8 @@ select = { heading = "## Output" }
 note = "The daemon prints nothing on success; a session error is sent to the client, which reports it prefixed with `peer:`."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "318-349" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "598-639" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "323-354" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "603-644" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } }]
 
 [[claims]]
@@ -107,7 +107,7 @@ note = "A missing directory, a directory outside a project, invalid configuratio
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
   { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "318-349" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "323-354" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "56-80" } }]
 
 [[claims]]
@@ -117,9 +117,9 @@ note = "Serving a bare peer or worktree, cloning from it as `origin`, and pushes
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "420-488" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "490-518" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "573-590" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "495-523" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "578-595" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "128-181" } },

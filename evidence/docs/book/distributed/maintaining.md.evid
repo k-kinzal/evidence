@@ -31,8 +31,8 @@ select = { heading = "## Setting Up the Shared Peer" }
 note = "The daemon policy limits TCP pushes by branch and client CIDR. A filesystem offer follows the local Ledger path instead."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "586-602" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "118-142" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "591-607" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "123-147" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "212-254" } },
 ]
 
@@ -74,7 +74,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1394-1401" } },
-  { ref = "code.evidence.status", select = { lines = "766-787" } },
+  { ref = "code.evidence.status", select = { lines = "787-808" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
 ]
 
@@ -86,7 +86,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "208-209" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "213-214" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
   { ref = "code.evidence.format.config", select = { lines = "134-148" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },

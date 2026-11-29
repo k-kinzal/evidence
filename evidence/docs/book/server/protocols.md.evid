@@ -19,10 +19,10 @@ note = "A fetch asks for a branch's records, optionally limited to targets and t
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "69-142" } }, { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "69-147" } }, { ref = "code.evidence.distributed.store", select = { lines = "324-356" } }, { ref = "code.evidence.distributed.transport", select = { lines = "148" } },
   { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
   { ref = "code.evidence.distributed.store", select = { lines = "23-74" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "210-217" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "215-222" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
   { ref = "test.evidence.distributed.record", select = { lines = "15-69" } },
@@ -56,7 +56,7 @@ select = { lines = "84-100" }
 note = "Pushing to a working copy stores the records in its store, and its next update adopts them like fetched ones, as the local offer and the update's adoption implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "81-142" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "156-186" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
   { ref = "test.evidence.distributed.worktree", select = { lines = "157-201" } }]
@@ -70,9 +70,9 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
   { ref = "spec.extensions", select = { heading = "### No Authentication" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "20-23" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "184-212" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "214-281" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "189-217" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "219-286" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "153-171" } }]
@@ -91,7 +91,7 @@ select = { heading = "## Choosing" }
 note = "A bare peer reached by path suits a shared file system, and the same peer can also be served by the daemon, since the daemon's write rules apply only to TCP clients, as the daemon spec and the local offer show."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "81-142" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "420-488" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
   { ref = "doc.book.distributed.maintaining", select = { heading = "## Setting Up the Shared Peer" } },
 ]

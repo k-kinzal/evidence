@@ -33,8 +33,8 @@ evidence = [
   { ref = "code.evidence.update", select = { lines = "275-310" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1279-1303" } },
   { ref = "code.evidence-cli.commands", select = { lines = "281-299" } },
-  { ref = "code.evidence.status", select = { lines = "277-312" } },
-  { ref = "code.evidence.status", select = { lines = "694-724" } },
+  { ref = "code.evidence.status", select = { lines = "281-320" } },
+  { ref = "code.evidence.status", select = { lines = "715-745" } },
 ]
 
 [[claims]]
@@ -50,7 +50,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "121-143" } },
   { ref = "code.evidence-cli.commands", select = { lines = "300-340" } },
   { ref = "code.evidence-cli.commands", select = { lines = "341-349" } },
-  { ref = "code.evidence.status", select = { lines = "523-578" } },
+  { ref = "code.evidence.status", select = { lines = "542-597" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
 ]
 
@@ -63,7 +63,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
-  { ref = "code.evidence.status", select = { lines = "766-787" } },
+  { ref = "code.evidence.status", select = { lines = "787-808" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
 ]
 
@@ -75,8 +75,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
-  { ref = "code.evidence.status", select = { lines = "523-578" } },
-  { ref = "code.evidence.status", select = { lines = "766-787" } },
+  { ref = "code.evidence.status", select = { lines = "542-597" } },
+  { ref = "code.evidence.status", select = { lines = "787-808" } },
 ]
 
 [[claims]]
@@ -88,7 +88,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "978-1021" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
   { ref = "code.evidence.workspace", select = { lines = "402-448" } },
-  { ref = "code.evidence.status", select = { lines = "407-450" } },
+  { ref = "code.evidence.status", select = { lines = "418-469" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } },
 ]
 

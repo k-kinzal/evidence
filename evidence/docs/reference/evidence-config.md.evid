@@ -120,7 +120,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "524-545" } },
   { ref = "code.evidence-cli.commands", select = { lines = "546-559" } },
   { ref = "code.evidence.layout", select = { lines = "199-248" } },
-  { ref = "code.evidence.validate", select = { lines = "48-76" } },
+  { ref = "code.evidence.validate", select = { lines = "49-77" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
   { ref = "test.evidence-cli.cli", select = { lines = "633-715" } },
