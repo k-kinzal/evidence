@@ -1,0 +1,14 @@
+version = 1
+id = "code.evidence-gui.input"
+title = "evidence-gui/src/input.rs"
+tags = ["code", "gui"]
+subject = "../../../../crates/evidence-gui/src/input.rs"
+
+[[claims]]
+id = "implementation"
+select = { whole = true }
+note = "Provides native composition and keyboard editing for search and operation controls."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Browsing the evidence graph" } },
+  { ref = "design.evidence-gui", select = { heading = "## Settings and tooling" } },
+]

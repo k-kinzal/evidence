@@ -1,0 +1,15 @@
+version = 1
+id = "code.evidence-gui.model"
+title = "evidence-gui/src/model.rs"
+tags = ["code", "gui"]
+subject = "../../../../crates/evidence-gui/src/model.rs"
+
+[[claims]]
+id = "implementation"
+select = { whole = true }
+note = "Maps typed Evidence APIs to workspace and inspector views and dispatches update, record, and assessment operations."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Purpose and boundaries" } },
+  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
+  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
+]

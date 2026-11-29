@@ -1,0 +1,13 @@
+version = 1
+id = "code.evidence-gui.main"
+title = "evidence-gui/src/main.rs"
+tags = ["code", "gui"]
+subject = "../../../../crates/evidence-gui/src/main.rs"
+
+[[claims]]
+id = "implementation"
+select = { whole = true }
+note = "Starts the native workbench and opens the selected project directory."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Purpose and boundaries" } },
+]

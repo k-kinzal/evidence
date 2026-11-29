@@ -1,0 +1,35 @@
+version = 1
+id = "readme.evidence-gui"
+title = "Evidence Workbench"
+tags = ["docs", "gui", "experimental"]
+subject = "../../../crates/evidence-gui/README.md"
+
+[[claims]]
+id = "purpose"
+select = { lines = "1-5" }
+evidence = [{ ref = "design.evidence-gui", select = { heading = "## Purpose and boundaries" } }]
+
+[[claims]]
+id = "launch"
+select = { heading = "## Launch" }
+evidence = [{ ref = "manifest.evidence-gui" }, { ref = "code.evidence-gui.main" }]
+
+[[claims]]
+id = "workflows"
+select = { heading = "## Workflows" }
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Browsing the evidence graph" } },
+  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
+  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
+  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
+  { ref = "design.evidence-gui", select = { heading = "## Settings and tooling" } },
+]
+
+[[claims]]
+id = "development"
+select = { heading = "## Development" }
+evidence = [
+  { ref = "manifest.evidence-gui" },
+  { ref = "test.evidence-gui.model" },
+  { ref = "code.evidence-gui.input", select = { lines = "1-3" } },
+]

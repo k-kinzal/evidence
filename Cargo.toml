@@ -14,7 +14,7 @@ members = [
     "xtask",
 ]
 # Fuzz targets need nightly and libFuzzer: `cargo +nightly fuzz run <target>` (see fuzz/).
-exclude = ["fuzz"]
+exclude = ["fuzz", "crates/evidence-gui"]
 default-members = [
     "crates/evidence-assess",
     "crates/evidence-ledger",

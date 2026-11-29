@@ -1,0 +1,14 @@
+version = 1
+id = "code.evidence-gui.inspector"
+title = "evidence-gui/src/inspector.rs"
+tags = ["code", "gui"]
+subject = "../../../../crates/evidence-gui/src/inspector.rs"
+
+[[claims]]
+id = "implementation"
+select = { whole = true }
+note = "Presents claim references, file content, coverage, immutable history, and assessment records."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
+  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
+]

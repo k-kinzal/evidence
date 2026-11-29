@@ -40,3 +40,11 @@ evidence = [{ ref = "doc.performance", select = { lines = "1-11" } }]
 id = "license"
 select = { heading = "## License" }
 evidence = [{ ref = "manifest.workspace", select = { lines = "27-33" } }]
+
+[[claims]]
+id = "experimental-applications"
+select = { heading = "## Experimental applications" }
+evidence = [
+  { ref = "readme.evidence-gui", select = { heading = "# Evidence Workbench" } },
+  { ref = "readme.evidence-wiki", select = { heading = "# evidence-wiki" } },
+]

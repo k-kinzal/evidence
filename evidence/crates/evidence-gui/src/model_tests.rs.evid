@@ -1,0 +1,14 @@
+version = 1
+id = "test.evidence-gui.model"
+title = "Workbench integration scenarios"
+tags = ["test", "gui"]
+subject = "../../../../crates/evidence-gui/src/model_tests.rs"
+
+[[claims]]
+id = "workflow"
+select = { whole = true }
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
+  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
+  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
+]
