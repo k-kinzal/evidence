@@ -2697,9 +2697,55 @@
         "definition": "sha256:a7470544462f2dc8f5534b557b34784bd6724eac8bade83ef94175b6c3d1f622"
       },
       "pins": {
-        "storage": "encrypted",
-        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
-        "object": "sha256:98aca1025f1c05c567c77351d0ee20f4cad8d867abb02448e54c3721b7ec26cf"
+        "storage": "plain",
+        "claims": {
+          "arguments-and-dispatch": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:f171f7a4fe14f8bd26e154ff50db3098542f84859c8877a5b8f922ae789aec1e",
+            "content": {
+              "snapshot": "sha256:2cb876a6d54ad4b71d8e47109062ed35c49a777e6794ada31a19e7c5cc426261",
+              "storage": "plain",
+              "fragment": "sha256:479ddfbdd1dbd0eb7e516fcf8a042cb462d6abc2309e8d5017f204676355e2cc"
+            },
+            "evidence": [
+              {
+                "key": "spec.interfaces#heading=## Extensions",
+                "snapshot": "sha256:10cffcec4cc9144edf4f8c2ee309ae1e8fdd071ef7b894fe47918425572081f4",
+                "storage": "plain",
+                "fragment": "sha256:118ccad522320cd34c37397c1bbf59e6be1a35b45655c8e5c3465ba0cf84d613"
+              },
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              },
+              {
+                "key": "code.evidence-reconcile.lib#lines=55-119",
+                "snapshot": "sha256:ae6797b10cabd4c36065a93e5cd874d74b27a1e3268693ff3b343ccefe82c898",
+                "storage": "plain",
+                "fragment": "sha256:ef966934b52423ce06c8f039b3ee3c687eba21f269de8b5ab21f6720e02c2826"
+              }
+            ]
+          },
+          "presentation": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:367e9e25e602dc3e1c34f764d75fcf27cc52e5bbb7c736c5343765db5ccbc1ad",
+            "content": {
+              "snapshot": "sha256:2cb876a6d54ad4b71d8e47109062ed35c49a777e6794ada31a19e7c5cc426261",
+              "storage": "plain",
+              "fragment": "sha256:dbebf1ed85d6d6a313428adb98e414c418d3a3a82888e8f6369b4decb1ff7ac0"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=### Decisions and Records",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:c3ec0c242ce81873b4c9580c9bfc5e59e3dd221f4f47794fda3248cf77bcab31"
+              }
+            ]
+          }
+        }
       }
     },
     "code.evidence-reconcile.controller": {
@@ -2708,9 +2754,114 @@
         "definition": "sha256:19ff79c901c0816c992fdf4b2ae8e98035f5fb6fddf240740bc2add5d90033d4"
       },
       "pins": {
-        "storage": "encrypted",
-        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
-        "object": "sha256:381bc9447613a67fc0dad5e7ceb6bc8e975a4a752eb30c7a6a370360c7681465"
+        "storage": "plain",
+        "claims": {
+          "core-update": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:98e39764750870974c55918b143ea681740fba3e62718c2eba59f3fc6a95548a",
+            "content": {
+              "snapshot": "sha256:b96ceb58a0d6bc31621d22f8dfdb3beab963039c618f4284b82d0bd2b3775f4c",
+              "storage": "plain",
+              "fragment": "sha256:05f5072a210846a66cadc28d88fa3063f6b695da5cab39cac71650980fd10af4"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=### Decisions and Records",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:c3ec0c242ce81873b4c9580c9bfc5e59e3dd221f4f47794fda3248cf77bcab31"
+              },
+              {
+                "key": "spec.extensions#heading=### Local Control",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:89073b221a21e44275ea1575c73e53fd5a9ea29dcbc0078859f1e12473afeff3"
+              },
+              {
+                "key": "code.evidence.project#lines=169-176",
+                "snapshot": "sha256:9a175e3ece5d6028207f3ad0f2108d28683de8203c301c5629ef13be2bd922a1",
+                "storage": "plain",
+                "fragment": "sha256:da4c1980e9bc1a67ebff70e583c126ae5b370a7d1068636fb335fa1aa0ec5d6a"
+              },
+              {
+                "key": "code.evidence.project#lines=439-455",
+                "snapshot": "sha256:9a175e3ece5d6028207f3ad0f2108d28683de8203c301c5629ef13be2bd922a1",
+                "storage": "plain",
+                "fragment": "sha256:27c149d7e2f1d9c2af5e6cbbfb28f6507e89982286b5edd02160886649652e48"
+              },
+              {
+                "key": "code.evidence.project#lines=696-699",
+                "snapshot": "sha256:9a175e3ece5d6028207f3ad0f2108d28683de8203c301c5629ef13be2bd922a1",
+                "storage": "plain",
+                "fragment": "sha256:afc4b8926d215f80ef1c7cc8c5ed0b816274fc2283e54741c9946647afc799aa"
+              },
+              {
+                "key": "code.evidence.distributed.mod#lines=26-33",
+                "snapshot": "sha256:fbf9eb3df8e8e52a0bd86f831adaa21c77f29192c088898c25ff588279788751",
+                "storage": "plain",
+                "fragment": "sha256:1b8b3df2ba4c67c7065ac131d0c17247a2437dcd512d3ac5781f36ffd875f84c"
+              }
+            ]
+          },
+          "local-outcomes": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:522f0f0480880fd4a0f2628ee31919ad183cc7ac839f2f7b07f6743acbc3a44f",
+            "content": {
+              "snapshot": "sha256:b96ceb58a0d6bc31621d22f8dfdb3beab963039c618f4284b82d0bd2b3775f4c",
+              "storage": "plain",
+              "fragment": "sha256:c47e449e42a6a016f184abb5630d6abc1f7ec46efd1cf70359aba22466ffe695"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=### Decisions and Records",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:c3ec0c242ce81873b4c9580c9bfc5e59e3dd221f4f47794fda3248cf77bcab31"
+              },
+              {
+                "key": "spec.freshness#heading=## The State of a Claim",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "fragment": "sha256:1ef8f1890faa1f304965d58ef49ef975b4310cf8be234d8e7076b45577f7c326"
+              },
+              {
+                "key": "spec.freshness#heading=## The State of a Pair",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "fragment": "sha256:279c7bab041e7b8290872622e2a6c73f8a42eb61ed12954dcb940cb484e23e76"
+              }
+            ]
+          },
+          "schedule-and-complete": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:46e442d039e297e9170189e54071adb914cfe8f5ca2c035610da914d33e2fa18",
+            "content": {
+              "snapshot": "sha256:b96ceb58a0d6bc31621d22f8dfdb3beab963039c618f4284b82d0bd2b3775f4c",
+              "storage": "plain",
+              "fragment": "sha256:07a0b9ebe17fecc28ee6944b7008ec936d0f3eb5d9a901c7797638f96d5ec57a"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              },
+              {
+                "key": "code.evidence-reconcile.registry#lines=70-114",
+                "snapshot": "sha256:d883b78786ef03846f270dc3773179d7a574c9e1754943a67a0f2ec6bc171799",
+                "storage": "plain",
+                "fragment": "sha256:48fbd310f2136771714893f534d7b18520d3bccdb496061ad0a31d57d0af0379"
+              },
+              {
+                "key": "code.evidence-reconcile.registry#lines=136-175",
+                "snapshot": "sha256:d883b78786ef03846f270dc3773179d7a574c9e1754943a67a0f2ec6bc171799",
+                "storage": "plain",
+                "fragment": "sha256:ddf3dcb53599a13a069ee387100e149993adbe3014c69e76c37416828fee243e"
+              }
+            ]
+          }
+        }
       }
     },
     "code.evidence-reconcile.daemon": {
@@ -2719,9 +2870,32 @@
         "definition": "sha256:0d47197f12cc1e5a435f24484e9f7cc00f8ff771aa682f7abd9447ac0c021537"
       },
       "pins": {
-        "storage": "encrypted",
-        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
-        "object": "sha256:901af0c3806bd0af7f00fb4253b6ba5dc7a09c8eb4cf6ced46479084752389ff"
+        "storage": "plain",
+        "claims": {
+          "foreground-service": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:cebc68523d90b778f901147d4f75f405dd4f8d4b3512aead8f7af0042a6d8ecf",
+            "content": {
+              "snapshot": "sha256:0bb1e4200517d295301a3c709a306cd94a3763d1e6a9dc65045fd34bf55389df",
+              "storage": "plain",
+              "fragment": "sha256:f583d75222b03b8d64cc8c46fe6ef26cdcc5afb4f3f88c3ad5ea26ee619e829b"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              },
+              {
+                "key": "code.evidence-reconcile.lib#lines=18-53",
+                "snapshot": "sha256:ae6797b10cabd4c36065a93e5cd874d74b27a1e3268693ff3b343ccefe82c898",
+                "storage": "plain",
+                "fragment": "sha256:578bee44751bfdb1564d66c043efa5a91a3a85fb550a158731cf6774a920e4b8"
+              }
+            ]
+          }
+        }
       }
     },
     "code.evidence-reconcile.lib": {
@@ -2730,9 +2904,90 @@
         "definition": "sha256:7b8d8f5a229b93144a6e02fdabd6fd5fb4a4145e1e3913303efd11cdcf3df47f"
       },
       "pins": {
-        "storage": "encrypted",
-        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
-        "object": "sha256:b5e83e5cd4bb13289a670e12d316f26ff6f4091eb9543a51d1ac519cc1ac2cdc"
+        "storage": "plain",
+        "claims": {
+          "control-contract": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:165256b6d9a94a3b028736cfbb1d8a71dab5fbc11d984ad85348fd43f7e7bfce",
+            "content": {
+              "snapshot": "sha256:ae6797b10cabd4c36065a93e5cd874d74b27a1e3268693ff3b343ccefe82c898",
+              "storage": "plain",
+              "fragment": "sha256:8eb122baac7a837d69a6802b1b1636fc6491a07a8d47037b122b37679abfc6c8"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              },
+              {
+                "key": "code.evidence.extension#lines=9-19",
+                "snapshot": "sha256:9185817d77a322c02591b2674e212f0bacacd4b1ac81ea4fd2ae327db7f72647",
+                "storage": "plain",
+                "fragment": "sha256:270a6e385683934924c4d609ff34b5b59cd0b4b3d7cb30274e865c220a344a50"
+              },
+              {
+                "key": "code.evidence.project#lines=45-51",
+                "snapshot": "sha256:9a175e3ece5d6028207f3ad0f2108d28683de8203c301c5629ef13be2bd922a1",
+                "storage": "plain",
+                "fragment": "sha256:e89ff7ce19f157d3e77041d99751cc4af1a0b18cb420a4b4346ae35a19f92344"
+              },
+              {
+                "key": "code.evidence.project#lines=696-699",
+                "snapshot": "sha256:9a175e3ece5d6028207f3ad0f2108d28683de8203c301c5629ef13be2bd922a1",
+                "storage": "plain",
+                "fragment": "sha256:afc4b8926d215f80ef1c7cc8c5ed0b816274fc2283e54741c9946647afc799aa"
+              }
+            ]
+          },
+          "registered-root": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:fb3a5a65aa99410a1550f7f71bce1853ee809186c11680a38d3685e915358556",
+            "content": {
+              "snapshot": "sha256:ae6797b10cabd4c36065a93e5cd874d74b27a1e3268693ff3b343ccefe82c898",
+              "storage": "plain",
+              "fragment": "sha256:a94208965c164bbc8cffcecb302e621e0c7dd8033f4b452897991171f604f218"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              },
+              {
+                "key": "code.evidence.project#lines=53-65",
+                "snapshot": "sha256:9a175e3ece5d6028207f3ad0f2108d28683de8203c301c5629ef13be2bd922a1",
+                "storage": "plain",
+                "fragment": "sha256:2d102214e3f3c6897efdce97258d562aac79db15308c3d7784e603278c136b44"
+              }
+            ]
+          },
+          "state-and-service": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:32c414468d9c2737e2e5b89a26ce4dab2f34abfaea8159d1af67e8c47d9a2dd4",
+            "content": {
+              "snapshot": "sha256:ae6797b10cabd4c36065a93e5cd874d74b27a1e3268693ff3b343ccefe82c898",
+              "storage": "plain",
+              "fragment": "sha256:28c547ddd846129c36473774899cf27a4e1e828ca75dc348ea116fb1b9fa78fb"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              },
+              {
+                "key": "spec.extensions#heading=### Local Control",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:89073b221a21e44275ea1575c73e53fd5a9ea29dcbc0078859f1e12473afeff3"
+              }
+            ]
+          }
+        }
       }
     },
     "code.evidence-reconcile.registry": {
@@ -2741,9 +2996,49 @@
         "definition": "sha256:107937f1a5451732030319e0e641f3f0425cebbfd6cadbae97e888ff542cd69e"
       },
       "pins": {
-        "storage": "encrypted",
-        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
-        "object": "sha256:b2cbb5d2eab4f0809d5a8a655c528ea08fdc49e4fc8e6e9c28b0f9e4562aa847"
+        "storage": "plain",
+        "claims": {
+          "local-state-and-locks": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:11dcc5721be760d03d64773ab916d0eb0da0942eb247d103d45ac60c4e948e0d",
+            "content": {
+              "snapshot": "sha256:d883b78786ef03846f270dc3773179d7a574c9e1754943a67a0f2ec6bc171799",
+              "storage": "plain",
+              "fragment": "sha256:01d7206344fe87c0d0b7bc4e2d91392d9bd7244cb1cd793723dc322a5bcd4e50"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              },
+              {
+                "key": "spec.extensions#heading=### Local Control",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:89073b221a21e44275ea1575c73e53fd5a9ea29dcbc0078859f1e12473afeff3"
+              }
+            ]
+          },
+          "persistent-gating": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:7b2231ff0476c04f4ef3f3c8906162e2bbf2fdcb282199fc8135f3a2a0c5d998",
+            "content": {
+              "snapshot": "sha256:d883b78786ef03846f270dc3773179d7a574c9e1754943a67a0f2ec6bc171799",
+              "storage": "plain",
+              "fragment": "sha256:8a866bc772ff9781968de88d31008a922e0bd04fd66bfe3ba8c501df62ee9d8f"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              }
+            ]
+          }
+        }
       }
     },
     "code.evidence-wiki.agents": {
@@ -30756,7 +31051,7 @@
         "storage": "plain",
         "claims": {
           "intro": {
-            "recorded_at": "2026-11-29T11:34:58.707125Z",
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
             "definition": "sha256:171e9401f00d22f4b57a7002bea92f7288a1b326ba66590619fc993dda7a760a",
             "content": {
               "snapshot": "sha256:a61a1c6c5c8028f375df91c500ae7f3d274e60fc422925a41a20a127dd9b2788",
@@ -30779,7 +31074,7 @@
             ]
           },
           "operation": {
-            "recorded_at": "2026-11-29T11:38:49.2959Z",
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
             "definition": "sha256:3ba2684f35a7ab2f5fac9053f4ed0bb5e46964331a9789938cdddc76dd9b2ae3",
             "content": {
               "snapshot": "sha256:a61a1c6c5c8028f375df91c500ae7f3d274e60fc422925a41a20a127dd9b2788",
@@ -30820,7 +31115,7 @@
             ]
           },
           "production-and-citation": {
-            "recorded_at": "2026-11-29T11:34:58.707125Z",
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
             "definition": "sha256:75456b7ae9517272cf2bdbb9e912c42e0d5b12fec34670ab9efef7021874191a",
             "content": {
               "snapshot": "sha256:a61a1c6c5c8028f375df91c500ae7f3d274e60fc422925a41a20a127dd9b2788",
@@ -31523,9 +31818,32 @@
         "definition": "sha256:d79fe169d20382e97efa082f1e8625b2eaee267eab25c3a7d10d10fd31441c31"
       },
       "pins": {
-        "storage": "encrypted",
-        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
-        "object": "sha256:cede70eee1f7f2475962c6c2fb0f8949fefa3d7578df8e4d443a37b3322e615a"
+        "storage": "plain",
+        "claims": {
+          "package": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:f5344b58c9db295f6af8861e654ffea744ce46b8a473bde72ae54b5929e5ca3a",
+            "content": {
+              "snapshot": "sha256:c2c8e93702f0b6a5fedacf05b229291ca498a418e202f963f904c3cb9d00b9a3",
+              "storage": "plain",
+              "fragment": "sha256:2f411e8abc6a3045aa6756f975ca7d929c0fe3f6d1b9539e5ea54781dead625b"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=## What Makes Something an Extension",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:c5886908c2d62c07ab77ed6e16ea7f7f547b130d3b44deb81c6f4d4ccdde0b87"
+              },
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              }
+            ]
+          }
+        }
       }
     },
     "manifest.evidence-wiki": {
@@ -39462,9 +39780,89 @@
         "definition": "sha256:95d9ed2133da6c0c5f7d932752a3e37c70e99393b7902a386edb037a0e6e116c"
       },
       "pins": {
-        "storage": "encrypted",
-        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
-        "object": "sha256:f9686fc8b070da9178f4dcd2b59a05afb331e64dd4f134dca66a36bd8384b375"
+        "storage": "plain",
+        "claims": {
+          "fixture": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:5db8500c1d4dbd8cfb0ec3e101f978091c7a6c9855b3159a385bd16d807170d9",
+            "content": {
+              "snapshot": "sha256:eb5148fc93f0c88186162d2dc155d713f8a9a96350ac7ee8c50ea91bc527200c",
+              "storage": "plain",
+              "fragment": "sha256:a0ee3795dc39a8225dacdf1938947242a5b7cbe6c6cf4c9689cb8701f55f66a5"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              }
+            ]
+          },
+          "knowledge-provenance": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:fdd21715765d761a5641e58d47b4b85c49072b638eed793125bee2edf812ba3a",
+            "content": {
+              "snapshot": "sha256:eb5148fc93f0c88186162d2dc155d713f8a9a96350ac7ee8c50ea91bc527200c",
+              "storage": "plain",
+              "fragment": "sha256:66a181506e04f98d4237beaf6f81b0a5bd4eeae4cd458efe6bf6cad19fc1f644"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=### Decisions and Records",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:c3ec0c242ce81873b4c9580c9bfc5e59e3dd221f4f47794fda3248cf77bcab31"
+              },
+              {
+                "key": "spec.updating#heading=## Order and Parallelism",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "fragment": "sha256:aaffd9ae5fbbc7efefd67b5779d7ce24851a961c4a1fbb6a920df5f42cf51459"
+              },
+              {
+                "key": "spec.freshness#heading=## The State of a Claim",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "fragment": "sha256:1ef8f1890faa1f304965d58ef49ef975b4310cf8be234d8e7076b45577f7c326"
+              }
+            ]
+          },
+          "peer-sync": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:57a40e56d8dac9c7a0a97928c33c1aba8731fda36093fc37da15a349817bf082",
+            "content": {
+              "snapshot": "sha256:eb5148fc93f0c88186162d2dc155d713f8a9a96350ac7ee8c50ea91bc527200c",
+              "storage": "plain",
+              "fragment": "sha256:4dcf09a4a29485e56bdfd996ddc512c435fefe8c736b5b9815089af0017cad8f"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=### Local Control",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:89073b221a21e44275ea1575c73e53fd5a9ea29dcbc0078859f1e12473afeff3"
+              }
+            ]
+          },
+          "registry-and-scheduling": {
+            "recorded_at": "2026-11-29T11:45:20.70052Z",
+            "definition": "sha256:398ee6c3be60c4c971bf5938712f0d151cca4a5f8b4efd1d9145f966f29ed2a8",
+            "content": {
+              "snapshot": "sha256:eb5148fc93f0c88186162d2dc155d713f8a9a96350ac7ee8c50ea91bc527200c",
+              "storage": "plain",
+              "fragment": "sha256:23e97eb41660ed8f82333d06cbfd5b166a0ff9c3499028d0fc617c1f4dc51484"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              }
+            ]
+          }
+        }
       }
     },
     "test.evidence-wiki.agents": {
