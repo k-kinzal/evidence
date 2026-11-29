@@ -76,8 +76,8 @@ note = "`Cloned evidence project in ROOT` is followed by the update's report, an
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "286-305" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
 
 [[claims]]
@@ -86,7 +86,7 @@ select = { heading = "## Exit Status"}
 note = "A failed update exits 1, and a non-empty destination or a missing peer exits 2, as the exit status table, the clone code, and the clone test show."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
@@ -101,7 +101,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1291-1315" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "286-305" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } }]

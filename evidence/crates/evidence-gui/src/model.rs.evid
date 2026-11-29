@@ -15,6 +15,15 @@ evidence = [
 ]
 
 [[claims]]
+id = "update-diagnostics"
+select = { lines = "596-623" }
+note = "Uses Core's attention result and presents discovery diagnostics in the Workbench plan or update result."
+evidence = [
+  { ref = "code.evidence.update", select = { lines = "158-224" } },
+  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
+]
+
+[[claims]]
 id = "citation-annotations"
 select = { lines = "320-335" }
 note = "Builds Workbench citation labels using the assessment extension alongside the Core pair view."

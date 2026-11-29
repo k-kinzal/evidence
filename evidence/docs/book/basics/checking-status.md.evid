@@ -41,7 +41,7 @@ evidence = [
   { ref = "code.evidence.status", select = { lines = "499-518" } },
   { ref = "code.evidence-cli.commands", select = { lines = "374-393" } },
   { ref = "code.evidence-cli.output", select = { lines = "61-68" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
   { ref = "test.evidence.project", select = { lines = "1273-1288" } },
 ]
 
@@ -58,7 +58,7 @@ evidence = [
   { ref = "code.evidence.workspace", select = { lines = "402-437" } },
   { ref = "code.evidence.workspace", select = { lines = "439-508" } },
   { ref = "code.evidence.format.template", select = { lines = "41-70" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "240-279" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "240-397" } },
   { ref = "test.evidence.format", select = { lines = "162-184" } },
 ]
 
@@ -104,6 +104,6 @@ evidence = [
   { ref = "code.evidence.status", select = { lines = "223-255" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "580-599" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
 ]

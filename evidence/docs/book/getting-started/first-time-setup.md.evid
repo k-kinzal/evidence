@@ -27,8 +27,8 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "301-317" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } },
 ]
 
 [[claims]]
@@ -58,5 +58,5 @@ evidence = [
   { ref = "code.evidence.format.config", select = { lines = "57-67" } },
   { ref = "code.evidence.format.config", select = { lines = "69-87" } },
   { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
 ]

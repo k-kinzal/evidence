@@ -50,7 +50,7 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "38-82" } },
   { ref = "code.evidence.layout", select = { lines = "84-100" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } }]
 
 [[claims]]
 id = "environment-variables"
@@ -59,7 +59,7 @@ note = "Only variables whose first segment names a section are configuration, wi
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "code.evidence.layout", select = { lines = "38-82" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } }]
 
 [[claims]]
 id = "reading-and-writing-values"
@@ -73,8 +73,8 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
   { ref = "code.evidence.layout", select = { lines = "200-249" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } }]
 
 [[claims]]
 id = "showing-origins"
@@ -84,7 +84,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } }]
 
 [[claims]]
 id = "validation"
@@ -95,7 +95,7 @@ evidence = [
   { ref = "code.evidence.validate", select = { lines = "49-77" } },
   { ref = "code.evidence.project", select = { lines = "48-61" } },
   { ref = "code.evidence.error", select = { lines = "15-32" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "240-397" } }]
 
 [[claims]]
 id = "user-name"
@@ -115,7 +115,7 @@ note = "`execution.jobs` defaults to the number of CPUs, is overridden by `--job
 evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "code.evidence.format.config", select = { lines = "57-67" } },
-  { ref = "code.evidence.update", select = { lines = "281-285" } }]
+  { ref = "code.evidence.update", select = { lines = "314-318" } }]
 
 [[claims]]
 id = "execution-timeout"
@@ -125,9 +125,9 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
   { ref = "code.evidence.format.config", select = { lines = "57-67" } },
-  { ref = "code.evidence.update", select = { lines = "885-946" } },
-  { ref = "code.evidence.exec", select = { lines = "115-151" } },
-  { ref = "code.evidence.exec", select = { lines = "304-331" } },
+  { ref = "code.evidence.update", select = { lines = "948-1009" } },
+  { ref = "code.evidence.exec", select = { lines = "117-153" } },
+  { ref = "code.evidence.exec", select = { lines = "314-343" } },
   { ref = "test.evidence.project", select = { lines = "2138-2175" } }]
 
 [[claims]]

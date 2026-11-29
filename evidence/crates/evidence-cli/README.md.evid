@@ -37,8 +37,8 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence.update", select = { lines = "228-267" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+  { ref = "code.evidence.update", select = { lines = "238-300" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
 ]
 
 [[claims]]
@@ -55,7 +55,7 @@ evidence = [
   { ref = "code.evidence-cli.output", select = { lines = "35-59" } },
   { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "362-417" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "480-535" } },
 ]
 
 [[claims]]
@@ -69,9 +69,9 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "362-373" } },
   { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "240-279" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "281-291" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "580-599" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "240-397" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "399-409" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
 ]
 
 [[claims]]
@@ -91,8 +91,8 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "240-267" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "manifest.evidence-client", select = { lines = 14 } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "520-578" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } },
 ]
 
 [[claims]]

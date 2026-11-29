@@ -406,6 +406,7 @@ dependencies = [
  "ignore",
  "jiff",
  "jsonschema",
+ "rustix",
  "schemars",
  "serde",
  "serde_json",

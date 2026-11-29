@@ -32,7 +32,7 @@ evidence = [
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence-cli.output", select = { lines = "35-59" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "362-417" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "480-535" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
 ]
 
@@ -47,8 +47,8 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "38-82" } },
   { ref = "code.evidence.layout", select = { lines = "187-198" } },
   { ref = "code.evidence-cli.output", select = { lines = "35-59" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "362-417" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "480-535" } },
 ]
 
 [[claims]]
@@ -62,8 +62,8 @@ evidence = [
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
   { ref = "code.evidence.error", select = { lines = "53-63" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "580-599" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "281-291" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "399-409" } },
 ]
 
 [[claims]]
@@ -77,7 +77,7 @@ evidence = [
   { ref = "code.evidence.error", select = { lines = "1-14" } },
   { ref = "code.evidence-cli.commands", select = { lines = "520-532" } },
   { ref = "code.evidence.workspace", select = { lines = "189-244" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "281-291" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "399-409" } },
 ]
 
 [[claims]]
@@ -93,7 +93,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
   { ref = "code.evidence.journal", select = { lines = "79-96" } },
   { ref = "code.evidence.journal", select = { lines = "164-195" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "780-827" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "898-945" } },
 ]
 
 [[claims]]
@@ -111,7 +111,7 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "357-379" } },
   { ref = "code.evidence.lockfile", select = { lines = "307-322" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1019-1111" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
   { ref = "doc.book.git.evidence-in-git", select = { lines = "1" } },
   { ref = "doc.book.internals.objects", select = { lines = "1" } },
 ]

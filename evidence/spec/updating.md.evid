@@ -16,6 +16,15 @@ select = { heading = "## What an Update Is" }
 evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "#### Atomicity" } }]
 
 [[claims]]
+id = "definition-diagnostics"
+select = { heading = "### Definition Diagnostics" }
+evidence = [
+  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
+  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+]
+
+[[claims]]
 id = "the-running-example-extended"
 select = { heading = "## The Running Example, Extended" }
 evidence = [{ ref = "spec.freshness", select = { heading = "## A Running Example" } }]
@@ -38,7 +47,7 @@ evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships 
 [[claims]]
 id = "what-a-run-sees"
 select = { heading = "## What a Run Sees" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Atomicity" } }]
 
 [[claims]]
 id = "collecting-the-result"

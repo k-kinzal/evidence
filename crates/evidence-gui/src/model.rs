@@ -554,7 +554,7 @@ impl Operation {
                 destination,
             } => {
                 let (root, report) = client.clone_peer(&remote, Some(&destination))?;
-                let attention = report.has_failures() || !report.schema_issues.is_empty();
+                let attention = report.needs_attention();
                 return Ok(Outcome {
                     open: Some(root),
                     ..Outcome::report("Peer cloned", report, attention)?
@@ -603,8 +603,8 @@ impl Operation {
                     },
                     &SyncOptions { offline, branch },
                 )?;
-                let attention = report.has_failures() || !report.schema_issues.is_empty();
-                let summary = format!(
+                let attention = report.needs_attention();
+                let mut summary = format!(
                     "{} · {} {} · {} to review · {} fetched · {} restored",
                     if dry_run { "Plan" } else { "Update" },
                     report.runs.len(),
@@ -613,6 +613,11 @@ impl Operation {
                     report.fetched,
                     report.restored.len(),
                 );
+                let count = report.diagnostics.len();
+                if count > 0 {
+                    let suffix = if count == 1 { "" } else { "s" };
+                    summary.push_str(&format!(" · {count} definition diagnostic{suffix}"));
+                }
                 Outcome::report(summary, report, attention)
             }
             Self::Pin { target, dry_run } => {

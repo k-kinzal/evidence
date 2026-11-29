@@ -30,7 +30,7 @@ evidence = [
 
 [[claims]]
 id = "description"
-select = { lines = "15-61" }
+select = { lines = "15-66" }
 note = "The order of an update (lock and recovery skipped by a dry run, recording definitions, fetching, adopting or holding back IDs, members, restoring, running in stages, recording runs and automatic gc) follows the Ledger's update and the Core's planner, and the tests check partial fetches, held-back versions, and members."
 evidence = [
   { ref = "spec.updating", select = { heading = "## What an Update Is" } },
@@ -41,13 +41,22 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } },
-  { ref = "code.evidence.update", select = { lines = "269-280" } },
-  { ref = "code.evidence.update", select = { lines = "287-322" } },
-  { ref = "code.evidence.update", select = { lines = "390-429" } },
-  { ref = "code.evidence.update", select = { lines = "1206-1275" } },
+  { ref = "code.evidence.update", select = { lines = "302-313" } },
+  { ref = "code.evidence.update", select = { lines = "320-355" } },
+  { ref = "code.evidence.update", select = { lines = "423-462" } },
+  { ref = "code.evidence.update", select = { lines = "1269-1338" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "689-759" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "728-774" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "846-892" } }]
+
+[[claims]]
+id = "definition-diagnostics"
+select = { lines = "62-65" }
+evidence = [
+  { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
+  { ref = "code.evidence.update", select = { lines = "498-529" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "281-339" } },
+]
 
 [[claims]]
 id = "which-productions-run"
@@ -57,16 +66,16 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.updating", select = { heading = "## Propagation" } },
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "code.evidence.update", select = { lines = "217-226" } },
-  { ref = "code.evidence.update", select = { lines = "228-267" } },
-  { ref = "code.evidence.update", select = { lines = "539-615" } },
-  { ref = "code.evidence.update", select = { lines = "513-537" } },
+  { ref = "code.evidence.update", select = { lines = "227-236" } },
+  { ref = "code.evidence.update", select = { lines = "238-300" } },
+  { ref = "code.evidence.update", select = { lines = "602-678" } },
+  { ref = "code.evidence.update", select = { lines = "576-600" } },
   { ref = "code.evidence.status", select = { lines = "407-458" } },
   { ref = "code.evidence.status", select = { lines = "459-476" } },
   { ref = "code.evidence.status", select = { lines = "477-498" } },
   { ref = "code.evidence.status", select = { lines = "499-518" } },
   { ref = "code.evidence.status", select = { lines = "519-530" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
   { ref = "test.evidence.project", select = { lines = "1222-1271" } }]
 
 [[claims]]
@@ -94,8 +103,8 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
   { ref = "code.evidence.update", select = { lines = "35-50" } },
-  { ref = "code.evidence.update", select = { lines = "281-285" } },
-  { ref = "code.evidence.update", select = { lines = "364-389" } },
+  { ref = "code.evidence.update", select = { lines = "314-318" } },
+  { ref = "code.evidence.update", select = { lines = "397-422" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
@@ -120,31 +129,34 @@ evidence = [
 [[claims]]
 id = "output"
 select = { heading = "## Output" }
-note = "The order of lines (received records, Ledger notices, members, notes, restored pairs, the up-to-date line, runs with their details, `Affected:`), the pin lines, and the JSON fields follow the CLI's update printing and the Core's report types."
+note = "The display order, diagnostic and pin lines, and JSON fields follow the CLI's update reporting and Core's report types."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "265-285" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "286-305" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-263" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "264-284" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
   { ref = "code.evidence-cli.commands", select = { lines = "306-346" } },
   { ref = "code.evidence-cli.commands", select = { lines = "347-355" } },
   { ref = "code.evidence.update", select = { lines = "71-145" } },
-  { ref = "code.evidence.update", select = { lines = "147-215" } },
+  { ref = "code.evidence.update", select = { lines = "147-225" } },
   { ref = "code.evidence.pin", select = { lines = "117-179" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "411-478" } }]
 
 [[claims]]
 id = "exit-status"
 select = { heading = "## Exit Status" }
-note = "Exit 1 for a failed run, a refused pin, a locked snapshot, or a conflict, local edit, or missing object outside a dry run, and 2 when the update cannot run, follow the exit status table and the report's failure test, and the tests check failed runs and blocked versions."
+note = "Exit 1 covers invalid definitions, subject schema issues, failed runs, refused pins, locked snapshots and blocking distributed issues; exit 2 reports an update that could not run."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-  { ref = "code.evidence.update", select = { lines = "147-215" } },
+  { ref = "code.evidence.update", select = { lines = "147-225" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "580-599" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "281-339" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-263" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "463-503" } }]
 
 [[claims]]
@@ -156,9 +168,9 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "306-346" } },
-  { ref = "code.evidence.update", select = { lines = "539-615" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "580-599" } },
+  { ref = "code.evidence.update", select = { lines = "602-678" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
   { ref = "test.evidence.project", select = { lines = "1222-1271" } },

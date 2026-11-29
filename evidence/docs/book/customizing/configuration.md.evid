@@ -26,7 +26,7 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "84-100" } },
   { ref = "code.evidence.layout", select = { lines = "187-198" } },
   { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } }]
 
 [[claims]]
 id = "setting-values"
@@ -38,8 +38,8 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "200-249" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } }]
 
 [[claims]]
 id = "reading-values"
@@ -51,8 +51,8 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
   { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
   { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } }]
 
 [[claims]]
 id = "environment-variables"
@@ -61,7 +61,7 @@ note = "`EVIDENCE_SECTION__KEY` variables form the strongest layer, only when th
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "code.evidence.layout", select = { lines = "38-82" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } }]
 
 [[claims]]
 id = "settings-you-are-likely-to-use"

@@ -52,7 +52,7 @@ note = "When a run adopts a new subject, the hand-written claim about it keeps i
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.update", select = { lines = "1345-1517" } },
+  { ref = "code.evidence.update", select = { lines = "1408-1580" } },
   { ref = "code.evidence.status", select = { lines = "652-793" } },
 ]
 
@@ -74,7 +74,7 @@ note = "An update runs nothing for a hand-written pair and leaves its claims unp
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.update", select = { lines = "229-472" } },
+  { ref = "code.evidence.update", select = { lines = "239-535" } },
   { ref = "code.evidence.status", select = { lines = "652-793" } },
 ]
 
@@ -131,7 +131,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "code.evidence.pin", select = { lines = "37-104" } },
   { ref = "code.evidence.snapshot", select = { lines = "279-300" } },
-  { ref = "code.evidence.update", select = { lines = "730-1091" } },
+  { ref = "code.evidence.update", select = { lines = "793-1154" } },
 ]
 
 [[claims]]
@@ -172,8 +172,8 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-  { ref = "code.evidence.update", select = { lines = "1345-1517" } },
-  { ref = "code.evidence.update", select = { lines = "1207-1330" } },
+  { ref = "code.evidence.update", select = { lines = "1408-1580" } },
+  { ref = "code.evidence.update", select = { lines = "1270-1393" } },
 ]
 
 [[claims]]
@@ -184,8 +184,8 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
-  { ref = "code.evidence.update", select = { lines = "1096-1204" } },
-  { ref = "code.evidence.update", select = { lines = "1520-1548" } },
+  { ref = "code.evidence.update", select = { lines = "1159-1267" } },
+  { ref = "code.evidence.update", select = { lines = "1583-1611" } },
 ]
 
 [[claims]]
@@ -195,9 +195,9 @@ note = "A command that succeeds without writing `{claims}` fails and keeps the a
 evidence = [
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-  { ref = "code.evidence.update", select = { lines = "730-1091" } },
-  { ref = "code.evidence.update", select = { lines = "1096-1138" } },
-  { ref = "code.evidence.update", select = { lines = "1345-1517" } },
+  { ref = "code.evidence.update", select = { lines = "793-1154" } },
+  { ref = "code.evidence.update", select = { lines = "1159-1201" } },
+  { ref = "code.evidence.update", select = { lines = "1408-1580" } },
 ]
 
 [[claims]]
@@ -207,8 +207,8 @@ note = "A candidate that the `[verify]` command rejects is not adopted: the file
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-  { ref = "code.evidence.update", select = { lines = "730-1091" } },
-  { ref = "code.evidence.update", select = { lines = "1520-1548" } },
+  { ref = "code.evidence.update", select = { lines = "793-1154" } },
+  { ref = "code.evidence.update", select = { lines = "1583-1611" } },
 ]
 
 [[claims]]
@@ -219,7 +219,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "code.evidence.snapshot", select = { lines = "423-447" } },
-  { ref = "code.evidence.update", select = { lines = "730-1091" } },
+  { ref = "code.evidence.update", select = { lines = "793-1154" } },
   { ref = "code.evidence.status", select = { lines = "532-587" } },
 ]
 
@@ -229,7 +229,7 @@ select = { lines = "755-764" }
 note = "An update with no reason to run anything runs nothing and leaves the evidence file untouched."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "code.evidence.update", select = { lines = "547-615" } },
+  { ref = "code.evidence.update", select = { lines = "610-678" } },
 ]
 
 [[claims]]
@@ -240,7 +240,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
-  { ref = "code.evidence.update", select = { lines = "1345-1517" } },
+  { ref = "code.evidence.update", select = { lines = "1408-1580" } },
   { ref = "code.evidence.status", select = { lines = "592-628" } },
 ]
 
@@ -270,7 +270,7 @@ note = "Refetching a cited pair makes the citing claim stale but does not run th
 evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "code.evidence.update", select = { lines = "547-615" } },
+  { ref = "code.evidence.update", select = { lines = "610-678" } },
   { ref = "code.evidence.workspace", select = { lines = "595-631" } },
 ]
 
@@ -313,7 +313,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "code.evidence.snapshot", select = { lines = "190-236" } },
-  { ref = "code.evidence.update", select = { lines = "730-1091" } },
+  { ref = "code.evidence.update", select = { lines = "793-1154" } },
 ]
 
 [[claims]]
@@ -395,7 +395,7 @@ select = { lines = "1324-1360" }
 note = "A generated claim citing a pair the run did not read fails the run as an input-contract violation and adopts nothing; citing the subject itself is allowed."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
-  { ref = "code.evidence.update", select = { lines = "1143-1204" } },
+  { ref = "code.evidence.update", select = { lines = "1206-1267" } },
 ]
 
 [[claims]]
@@ -405,7 +405,7 @@ note = "When the evidence file changes while its production runs, the run fails,
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.updating", select = { heading = "## The Life of a Run" } },
-  { ref = "code.evidence.update", select = { lines = "1345-1517" } },
+  { ref = "code.evidence.update", select = { lines = "1408-1580" } },
 ]
 
 [[claims]]
@@ -418,7 +418,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "code.evidence.fingerprint", select = { lines = "42-85" } },
   { ref = "code.evidence.status", select = { lines = "409-587" } },
-  { ref = "code.evidence.update", select = { lines = "730-1091" } },
+  { ref = "code.evidence.update", select = { lines = "793-1154" } },
 ]
 
 [[claims]]

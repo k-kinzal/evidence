@@ -26,7 +26,13 @@ evidence = [
 ]
 
 [[claims]]
+id = "unix-process-group"
+select = { lines = "33-34" }
+note = "Enables the Unix process-group signal API used for command timeouts."
+evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }]
+
+[[claims]]
 id = "performance-benchmark"
-select = { lines = "41-43" }
+select = { lines = "44-46" }
 evidence = ["bench.core-ledger"]
 note = "Registers the public API benchmark as a standalone Cargo benchmark target."

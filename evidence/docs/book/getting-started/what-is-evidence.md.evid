@@ -52,7 +52,7 @@ evidence = [
   { ref = "code.evidence.workspace", select = { lines = "40-72" } },
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
 ]
 
 [[claims]]
@@ -64,11 +64,11 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.update", select = { lines = "539-615" } },
+  { ref = "code.evidence.update", select = { lines = "602-678" } },
   { ref = "code.evidence.workspace", select = { lines = "633-673" } },
   { ref = "code.evidence.status", select = { lines = "735-793" } },
   { ref = "code.evidence.pin", select = { lines = "342-389" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
 ]
 
 [[claims]]
@@ -126,7 +126,7 @@ evidence = [
   { ref = "code.evidence.status", select = { lines = "459-476" } },
   { ref = "code.evidence.status", select = { lines = "499-518" } },
   { ref = "code.evidence-cli.commands", select = { lines = "362-373" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
 ]
 
 [[claims]]

@@ -44,7 +44,9 @@ timing, exact targets, and the outcome returned by the assessment extension.
 The interface shows production commands, input references, run reasons, and reconstruction
 commands when declared. Update presents a plan on request. Applying an update asks Core to
 evaluate the current state and run the applicable workflow. Its results include production
-outcomes, affected claims, restoration, and synchronization findings. Reproduction and
+outcomes, definition diagnostics, affected claims, restoration, and synchronization findings.
+An invalid definition marks the plan or result as needing attention, and Review shows the
+diagnostic after the update. Reproduction and
 confidentiality are displayed through the available content, storage and record metadata,
 and the issues emitted by Core. The GUI never substitutes a working file for a fixed citation.
 

@@ -55,7 +55,7 @@ evidence = [
   { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
   { ref = "code.evidence.lockfile", select = { lines = "273-287" } },
   { ref = "code.evidence.plain", select = { lines = "50-53" } }, { ref = "code.evidence-ledger.shared", select = { lines = "268" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1019-1111" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
 ]
 
 [[claims]]
@@ -82,7 +82,7 @@ evidence = [
   { ref = "code.cas-fs.chunks", select = { lines = "202-238" } },
   { ref = "code.cas-fs.chunks", select = { lines = "240-259" } },
   { ref = "test.cas-fs.chunks", select = { lines = "14-60" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1019-1111" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
 ]
 
 [[claims]]

@@ -13,6 +13,7 @@ note = "Declares span-select, the generic crate that locates parts of text docum
 [[claims]]
 id = "dependencies"
 select = { toml_pointer = "/dependencies" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "Includes source-aware parsers, XPath evaluation, CSS matching, JSON for values and indices, and optional serialization and schema support."
 
 [[claims]]

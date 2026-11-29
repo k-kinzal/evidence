@@ -48,7 +48,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } }]
 
 [[claims]]
 id = "edges"
@@ -60,8 +60,8 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "15-47" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "728-774" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "846-892" } }]
 
 [[claims]]
 id = "queries"
@@ -71,7 +71,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "520-578" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } }]
 
 [[claims]]
 id = "options"
@@ -103,8 +103,8 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "240-267" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "520-578" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } }]
 
 [[claims]]
 id = "exit-status"
@@ -114,7 +114,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "520-578" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } }]
 
 [[claims]]
 id = "examples-full-graph"
@@ -124,7 +124,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } }]
 
 [[claims]]
 id = "examples-scalar-tables"
@@ -133,7 +133,7 @@ note = "Queries returning only scalars print a tab-separated table of JSON cells
 evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "520-578" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } }]
 
 [[claims]]
 id = "examples-path-subgraph"
@@ -154,7 +154,7 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } }]
 
 [[claims]]
 id = "see-also"

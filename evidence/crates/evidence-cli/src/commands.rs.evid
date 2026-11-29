@@ -113,17 +113,19 @@ evidence = [
 
 [[claims]]
 id = "show-update-header"
-select = { lines = "245-259" }
-note = "An update with failures exits 1; with `--json` the report is one envelope; otherwise received records and Ledger notices are printed first."
+select = { lines = "245-263" }
+note = "Uses Core's attention result as the exit status, includes diagnostics in JSON, and prints definition and schema diagnostics in human-readable output."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
+  { ref = "code.evidence.update", select = { lines = "158-224" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
 ]
 
 [[claims]]
 id = "show-update-members"
-select = { lines = "265-285" }
+select = { lines = "264-284" }
 note = "Prints each member added, moved, removed, kept, or skipped while bringing members in step with their list."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
@@ -132,10 +134,11 @@ evidence = [
 
 [[claims]]
 id = "show-update-notes-and-restored"
-select = { lines = "286-305" }
-note = "Prints notes such as a target with nothing to run and the pairs restored without running, or that everything is up to date."
+select = { lines = "285-305" }
+note = "Prints skipped and restored pairs. The up-to-date message requires an empty report, including diagnostics."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
   { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
 ]

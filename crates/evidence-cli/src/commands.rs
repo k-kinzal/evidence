@@ -243,11 +243,7 @@ fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
 }
 
 fn show_update(ctx: &Ctx, report: &evidence_client::core::UpdateReport) -> Result<i32> {
-    let code = if report.has_failures() || !report.schema_issues.is_empty() {
-        EXIT_PROBLEMS
-    } else {
-        0
-    };
+    let code = i32::from(report.needs_attention());
     if ctx.out.json {
         ctx.out.emit("update", &report)?;
         return Ok(code);
@@ -257,6 +253,9 @@ fn show_update(ctx: &Ctx, report: &evidence_client::core::UpdateReport) -> Resul
         say!("Received {} record(s).", report.fetched);
     }
     show_issues(ctx, "update", &report.distributed)?;
+    for diagnostic in &report.diagnostics {
+        show_diagnostic(ctx, diagnostic);
+    }
     for issue in &report.schema_issues {
         for diagnostic in &issue.diagnostics {
             show_diagnostic(ctx, diagnostic);
@@ -299,6 +298,7 @@ fn show_update(ctx: &Ctx, report: &evidence_client::core::UpdateReport) -> Resul
         && report.restored.is_empty()
         && report.distributed.is_empty()
         && report.schema_issues.is_empty()
+        && report.diagnostics.is_empty()
         && report.fetched == 0
     {
         say!("Everything is up to date.");

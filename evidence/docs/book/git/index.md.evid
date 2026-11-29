@@ -12,7 +12,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1291-1315" } },
   { ref = "code.evidence.lockfile", select = { lines = "1-21" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1019-1111" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
 ]
 
 [[claims]]

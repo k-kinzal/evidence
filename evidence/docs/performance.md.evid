@@ -7,7 +7,7 @@ subject = "../../docs/performance.md"
 [[claims]]
 id = "commands"
 select = { lines = "1-11" }
-evidence = ["bench.core-ledger", { ref = "manifest.evidence", select = { lines = "41-43" } }]
+evidence = ["bench.core-ledger", { ref = "manifest.evidence", select = { lines = "44-46" } }]
 
 [[claims]]
 id = "workloads"

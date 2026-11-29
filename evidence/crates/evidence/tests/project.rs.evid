@@ -110,7 +110,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } }, { ref = "code.evidence.storage_policy", select = { lines = "28-48" } }, { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
-  { ref = "code.evidence.update", select = { lines = "730-1091" } },
+  { ref = "code.evidence.update", select = { lines = "793-1154" } },
 ]
 
 [[claims]]
@@ -170,7 +170,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.storage_policy", select = { lines = "111-161" } },
   { ref = "code.evidence.pin", select = { lines = "472-566" } },
-  { ref = "code.evidence.update", select = { lines = "1345-1517" } },
+  { ref = "code.evidence.update", select = { lines = "1408-1580" } },
 ]
 
 [[claims]]
@@ -182,8 +182,8 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Propagation" } },
   { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence.update", select = { lines = "229-472" } },
-  { ref = "code.evidence.update", select = { lines = "515-537" } },
+  { ref = "code.evidence.update", select = { lines = "239-535" } },
+  { ref = "code.evidence.update", select = { lines = "578-600" } },
   { ref = "code.evidence.workspace", select = { lines = "635-673" } },
   { ref = "code.evidence.coverage", select = { lines = "362-501" } },
 ]
@@ -228,7 +228,7 @@ note = "A result that violates `[schema]` or fails `[verify]` fails the run, kee
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-  { ref = "code.evidence.update", select = { lines = "730-1091" } },
+  { ref = "code.evidence.update", select = { lines = "793-1154" } },
   { ref = "code.evidence.subject_schema", select = { lines = "10-31" } },
   { ref = "code.evidence.subject_schema", select = { lines = "155-183" } },
 ]
@@ -240,8 +240,8 @@ note = "After its interval a source is due and a dry run plans it and its depend
 evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "code.evidence.update", select = { lines = "229-472" } },
-  { ref = "code.evidence.update", select = { lines = "515-615" } },
+  { ref = "code.evidence.update", select = { lines = "239-535" } },
+  { ref = "code.evidence.update", select = { lines = "578-678" } },
   { ref = "code.evidence.status", select = { lines = "409-530" } },
 ]
 
@@ -271,7 +271,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Versions and Identity" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.exec", select = { lines = "179-202" } },
+  { ref = "code.evidence.exec", select = { lines = "181-204" } },
   { ref = "code.evidence.snapshot", select = { lines = "21-33" } },
   { ref = "code.evidence.store", select = { lines = "71-99" } },
   { ref = "code.evidence.project", select = { lines = "404-441" } },
@@ -348,7 +348,7 @@ note = "A JSON subject must parse even without `[schema]`; a malformed result fa
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "code.evidence.subject_schema", select = { lines = "56-100" } },
-  { ref = "code.evidence.update", select = { lines = "730-1091" } },
+  { ref = "code.evidence.update", select = { lines = "793-1154" } },
 ]
 
 [[claims]]
@@ -358,7 +358,7 @@ note = "An update stops at once with a lock error when another process holds the
 evidence = [
   { ref = "spec.updating", select = { heading = "## What an Update Is" } },
   { ref = "code.evidence.journal", select = { lines = "144-225" } },
-  { ref = "code.evidence.update", select = { lines = "229-472" } },
+  { ref = "code.evidence.update", select = { lines = "239-535" } },
 ]
 
 [[claims]]
@@ -368,7 +368,7 @@ note = "A production writing both the report and a claim per finding runs after 
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "code.evidence.update", select = { lines = "1345-1517" } },
+  { ref = "code.evidence.update", select = { lines = "1408-1580" } },
   { ref = "code.evidence.history", select = { lines = "116-180" } },
 ]
 
@@ -379,7 +379,7 @@ note = "A production's own `timeout` overrides `execution.timeout`; exceeding it
 evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-  { ref = "code.evidence.exec", select = { lines = "259-331" } },
+  { ref = "code.evidence.exec", select = { lines = "261-343" } },
 ]
 
 [[claims]]
@@ -389,8 +389,8 @@ note = "The command runs in `cwd`, reads `stdin`, gets `{context}`, `{cache}`, `
 evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
-  { ref = "code.evidence.exec", select = { lines = "29-202" } },
-  { ref = "code.evidence.update", select = { lines = "1552-1614" } },
+  { ref = "code.evidence.exec", select = { lines = "31-204" } },
+  { ref = "code.evidence.update", select = { lines = "1615-1677" } },
 ]
 
 [[claims]]
@@ -442,7 +442,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Command Markers" } },
   { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
   { ref = "spec.updating", select = { heading = "### Collecting Command Markers" } },
-  { ref = "code.evidence.update", select = { lines = "929-942" } },
+  { ref = "code.evidence.update", select = { lines = "992-1005" } },
 ]
 note = "Runs a marker production via the project API and checks history, moved and changed methods, failure without adoption, and fixed citations."
 
@@ -456,7 +456,7 @@ evidence = [
   { ref = "code.evidence.membership", select = { lines = "71-163" } },
   { ref = "code.evidence.format.member", select = { lines = "257-311" } },
   { ref = "code.evidence.format.member", select = { lines = "364-441" } },
-  { ref = "code.evidence.update", select = { lines = "484-511" } },
+  { ref = "code.evidence.update", select = { lines = "547-574" } },
   { ref = "code.evidence.remove", select = { lines = "50-69" } }, { ref = "code.evidence.remove", select = { lines = "86-97" } },
 ]
 

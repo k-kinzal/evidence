@@ -730,6 +730,7 @@ dependencies = [
  "jiff",
  "jsonschema",
  "proptest",
+ "rustix",
  "schemars",
  "serde",
  "serde_json",

@@ -17,8 +17,8 @@ use crate::error::{Error, Result};
 use crate::exec::{self, RunContext, RunInput};
 use crate::fingerprint;
 use crate::format::{
-    Claim, ContentMode, ContentRecord, FailedAttempt, InputVersion, Output, PinRecord, Production,
-    Reference, RunRecord, RunStatus, document,
+    Claim, ContentMode, ContentRecord, Diagnostic, FailedAttempt, InputVersion, Output, PinRecord,
+    Production, Reference, RunRecord, RunStatus, document,
 };
 use crate::history::{self, Event, PinEvent};
 use crate::layout::Layout;
@@ -182,6 +182,9 @@ pub struct UpdateReport {
     /// Schema problems still present in the working tree after the update.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub schema_issues: Vec<SchemaIssue>,
+    /// Problems found while discovering and validating definitions in scope.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub diagnostics: Vec<Diagnostic>,
 }
 
 /// A schema or working subject that needs attention.
@@ -190,7 +193,7 @@ pub struct SchemaIssue {
     /// Evidence id.
     pub id: String,
     /// Schema and subject diagnostics for the pair.
-    pub diagnostics: Vec<crate::format::Diagnostic>,
+    pub diagnostics: Vec<Diagnostic>,
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)] // serde passes a reference.
@@ -199,7 +202,7 @@ fn is_zero(value: &usize) -> bool {
 }
 
 impl UpdateReport {
-    /// Whether a run failed or a selected encrypted snapshot stayed locked.
+    /// Whether a run, restoration, or distributed adoption failed.
     pub fn has_failures(&self) -> bool {
         self.runs
             .iter()
@@ -210,6 +213,13 @@ impl UpdateReport {
                         .distributed
                         .iter()
                         .any(|i| matches!(i.code, "conflict" | "local-edit" | "missing-object"))))
+    }
+
+    /// Whether the update left failures, invalid definitions, or schema issues to review.
+    pub fn needs_attention(&self) -> bool {
+        self.has_failures()
+            || self.diagnostics.iter().any(Diagnostic::is_error)
+            || !self.schema_issues.is_empty()
     }
 }
 
@@ -239,23 +249,46 @@ pub(crate) fn update(
         ..UpdateReport::default()
     };
     let explicit = !opts.targets.is_empty();
+    let mut target_paths = Vec::new();
     let selected: HashSet<String> = if explicit {
-        let pairs = ws.select(layout, cwd, &opts.targets)?;
-        for p in pairs
-            .iter()
-            .filter(|p| p.file.productions.is_empty() && !locked(p))
-        {
-            report.skipped.push(Skipped {
-                id: p.id.clone(),
-                code: "nothing-to-run".into(),
-                message: format!(
-                    "nothing to run: `{}` has no productions (its editable \
-                     subject is maintained separately)",
-                    p.id
-                ),
+        let mut selected = HashSet::new();
+        for target in &opts.targets {
+            let path = ws.get(target).is_none().then(|| {
+                let path = cwd.join(target);
+                std::fs::canonicalize(&path).unwrap_or_else(|_| crate::workspace::normalize(&path))
             });
+            let pairs = match ws.select(layout, cwd, std::slice::from_ref(target)) {
+                Ok(pairs) => pairs,
+                Err(Error::NotFound(_))
+                    if path.as_ref().is_some_and(|path| {
+                        ws.diagnostics
+                            .iter()
+                            .any(|diagnostic| diagnostic_matches_path(layout, diagnostic, path))
+                    }) =>
+                {
+                    Vec::new()
+                }
+                Err(error) => return Err(error),
+            };
+            for pair in pairs {
+                if selected.insert(pair.id.clone())
+                    && pair.file.productions.is_empty()
+                    && !locked(pair)
+                {
+                    report.skipped.push(Skipped {
+                        id: pair.id.clone(),
+                        code: "nothing-to-run".into(),
+                        message: format!(
+                            "nothing to run: `{}` has no productions (its editable \
+                             subject is maintained separately)",
+                            pair.id
+                        ),
+                    });
+                }
+            }
+            target_paths.extend(path);
         }
-        pairs.into_iter().map(|p| p.id.clone()).collect()
+        selected
     } else {
         ws.pairs().iter().map(|p| p.id.clone()).collect()
     };
@@ -462,7 +495,37 @@ pub(crate) fn update(
             },
         });
     }
+    let active_files: HashSet<_> = ws
+        .pairs()
+        .iter()
+        .filter(|p| explicit && (selected.contains(&p.id) || ran_pairs.contains(&p.id)))
+        .map(|p| Path::new(&p.evid_rel))
+        .collect();
+    report.diagnostics = ws
+        .diagnostics
+        .iter()
+        .filter(|diagnostic| {
+            !explicit
+                || diagnostic
+                    .file
+                    .as_deref()
+                    .is_some_and(|file| active_files.contains(file))
+                || target_paths
+                    .iter()
+                    .any(|path| diagnostic_matches_path(layout, diagnostic, path))
+        })
+        .cloned()
+        .collect();
     Ok(report)
+}
+
+fn diagnostic_matches_path(layout: &Layout, diagnostic: &Diagnostic, target: &Path) -> bool {
+    diagnostic.file.as_ref().is_some_and(|file| {
+        let file = layout.root().join(file);
+        file == target
+            || target.is_dir() && file.starts_with(target)
+            || document::subject_path(&file).as_deref() == Some(target)
+    })
 }
 
 fn locked(pair: &Pair) -> bool {

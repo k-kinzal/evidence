@@ -90,7 +90,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "408-434" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
 ]

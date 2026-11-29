@@ -37,7 +37,7 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "301-317" } },
   { ref = "code.evidence.layout", select = { lines = "445-467" } },
   { ref = "code.evidence.layout", select = { lines = "314-328" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1237-1258" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1355-1376" } },
 ]
 
 [[claims]]
@@ -50,8 +50,8 @@ evidence = [
   { ref = "code.evidence.lockfile", select = { lines = "371-380" } },
   { ref = "code.cas-fs.chunks", select = { lines = "1-14" } },
   { ref = "code.cas-fs.chunks", select = { lines = "240-259" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1019-1111" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1113-1165" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1231-1283" } },
 ]
 
 [[claims]]
@@ -78,8 +78,8 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
   { ref = "code.evidence.lockfile", select = { lines = "151-167" } },
   { ref = "code.evidence.status", select = { lines = "499-518" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1019-1111" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "984-1017" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1102-1135" } },
 ]
 
 [[claims]]

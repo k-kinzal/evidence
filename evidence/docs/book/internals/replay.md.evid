@@ -47,7 +47,7 @@ evidence = [
   { ref = "code.evidence.replay", select = { lines = "248-316" } },
   { ref = "code.evidence.replay", select = { lines = "406-424" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "829-958" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "947-1076" } },
 ]
 
 [[claims]]
@@ -70,5 +70,5 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "code.evidence.replay", select = { lines = "363-395" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1703-1843" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1113-1165" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1231-1283" } },
 ]

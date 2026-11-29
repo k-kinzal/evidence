@@ -6,108 +6,108 @@ subject = "../../../../crates/evidence/src/exec.rs"
 
 [[claims]]
 id = "module-header"
-select = { lines = "1-14" }
+select = { lines = "1-16" }
 note = "Module for running the commands of evidence files: placeholder expansion, a process runner without a shell and with a time limit, and locator evaluation."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.interfaces", select = { heading = "### Placeholders" } }]
 
 [[claims]]
 id = "run-input-and-context"
-select = { lines = "16-47" }
+select = { lines = "18-49" }
 note = "The values a run gives the command: the copies of its inputs with their snapshot IDs, storage classes and declarations, the subject copy, output and claims paths, cache, context file, and recorded locator values for reconstruction."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.interfaces", select = { heading = "### Placeholders" } }]
 
 [[claims]]
 id = "input-lookup"
-select = { lines = "45-51" }
+select = { lines = "47-53" }
 note = "Finds an input by the name it is known by in placeholders (its `as` name), falling back to its evidence ID."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Productions" } }, { ref = "spec.interfaces", select = { heading = "### Placeholders" } }]
 
 [[claims]]
 id = "placeholder-values"
-select = { lines = "53-93" }
+select = { lines = "55-95" }
 note = "Supplies the value of each placeholder in a run; an unset environment variable fails the run, `{env.NAME}` is rejected in locator values, and `{locator.KEY}` takes the recorded value in reconstruction."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" } }, { ref = "spec.reproduction", select = { heading = "## Reconstruction" } }]
 
 [[claims]]
 id = "run-environment"
-select = { lines = "95-113" }
+select = { lines = "97-115" }
 note = "The `EVIDENCE_*` variables that extend the inherited environment for programs that prefer variables to arguments."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }]
 
 [[claims]]
 id = "build-command"
-select = { lines = "115-151" }
+select = { lines = "117-153" }
 note = "Builds the process for a command: program and expanded arguments, the evidence file's directory or `cwd` relative to it, extra `env`, and the production's timeout else the configured one. A relative program with a directory part is resolved against the working directory, which the spec does not describe."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.interfaces", select = { heading = "### Productions" } }]
 
 [[claims]]
 id = "run-action"
-select = { lines = "153-176" }
+select = { lines = "155-178" }
 note = "Runs the main command with `stdin` from a file or empty, sends standard output to `{output}` or `{claims}` with `stdout = true`, and fails unless it exits with status 0."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }]
 
 [[claims]]
 id = "evaluate-locator"
-select = { lines = "178-202" }
+select = { lines = "180-204" }
 note = "Evaluates locator values after a successful run: fixed values with placeholders filled in and no environment variables, and commands whose trimmed standard output is recorded; a failing locator command fails the run."
 evidence = [{ ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }, { ref = "spec.reproduction", select = { heading = "## Reconstruction" } }]
 
 [[claims]]
 id = "process-and-result"
-select = { lines = "204-249" }
+select = { lines = "206-251" }
 note = "A process to run without a shell and the result of a finished one; success is exit status 0, and a failure message names the status and the tail of standard error as the recorded reason."
 evidence = [{ ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }, { ref = "spec.updating", select = { heading = "## When a Run Fails" } }]
 
 [[claims]]
 id = "process-run"
-select = { lines = "251-302" }
-note = "Starts the program directly with its arguments, environment, working directory, and empty or file standard input, and fails the run when it cannot start."
+select = { lines = "257-316" }
+note = "Starts and captures the command. A command with a deadline gets its own process group on Unix."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.updating", select = { heading = "## The Life of a Run" } }]
 
 [[claims]]
 id = "wait-with-timeout"
-select = { lines = "304-331" }
-note = "Waits for the process and kills it when it exceeds its time limit, failing the run."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.updating", select = { heading = "## The Life of a Run" } }]
+select = { lines = "318-359" }
+note = "Waits for the command and its captured output. On timeout it signals the Unix process group before reaping its leader and fails the run."
+evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.updating", select = { heading = "## When a Run Fails" } }]
 
 [[claims]]
 id = "find-program"
-select = { lines = "333-356" }
+select = { lines = "361-384" }
 note = "Locates a program the way the runner will, so that validation can warn `program-not-found`."
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
 
 [[claims]]
 id = "test-fixtures"
-select = { lines = "358-394" }
+select = { lines = "386-424" }
 note = "Unix test module with a run context holding one input named `r` and an action builder."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.exec", select = { lines = "16-43" } }]
+evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.exec", select = { lines = "18-45" } }]
 
 [[claims]]
 id = "test-captures-stdout-and-reports-failures"
-select = { lines = "396-409" }
+select = { lines = "426-439" }
 note = "Verifies that `stdout = true` writes the output file with expanded placeholders and that a non-zero exit or a program that cannot start fails with a reason."
-evidence = [{ ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }, { ref = "code.evidence.exec", select = { lines = "53-93" } }, { ref = "code.evidence.exec", select = { lines = "153-176" } }, { ref = "code.evidence.exec", select = { lines = "251-302" } }]
+evidence = [{ ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }, { ref = "code.evidence.exec", select = { lines = "55-95" } }, { ref = "code.evidence.exec", select = { lines = "155-178" } }, { ref = "code.evidence.exec", select = { lines = "253-312" } }]
 
 [[claims]]
 id = "test-feeds-stdin"
-select = { lines = "411-421" }
+select = { lines = "441-451" }
 note = "Verifies that `stdin` names a file, relative to the evidence file, given to the command as standard input."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.exec", select = { lines = "153-176" } }]
+evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.exec", select = { lines = "155-178" } }]
 
 [[claims]]
 id = "test-times-out"
-select = { lines = "423-434" }
+select = { lines = "453-464" }
 note = "Verifies that a command exceeding its time limit is stopped and the run fails."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.exec", select = { lines = "304-331" } }]
+evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.exec", select = { lines = "318-359" } }]
 
 [[claims]]
 id = "test-evaluates-locators-without-secrets"
-select = { lines = "436-456" }
+select = { lines = "466-486" }
 note = "Verifies fixed and command locator values, trimming of command output, and rejection of `{env.NAME}` in a fixed locator value."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" } }, { ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "code.evidence.exec", select = { lines = "178-202" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" } }, { ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "code.evidence.exec", select = { lines = "180-204" } }]
 
 [[claims]]
 id = "test-finds-programs"
-select = { lines = "458-463" }
+select = { lines = "488-492" }
 note = "Verifies that a program on `PATH` is found and a missing one is not."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "code.evidence.exec", select = { lines = "333-356" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "code.evidence.exec", select = { lines = "345-380" } }]

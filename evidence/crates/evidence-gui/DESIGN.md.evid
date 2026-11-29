@@ -38,6 +38,7 @@ evidence = [
 id = "update"
 select = { heading = "## Updating and reproducing" }
 evidence = [
+  { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },

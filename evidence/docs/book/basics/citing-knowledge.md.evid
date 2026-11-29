@@ -88,7 +88,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Propagation" } },
   { ref = "code.evidence.status", select = { lines = "772-793" } },
   { ref = "code.evidence.status", select = { lines = "851-878" } },
-  { ref = "code.evidence.update", select = { lines = "513-537" } },
+  { ref = "code.evidence.update", select = { lines = "576-600" } },
   { ref = "code.evidence-cli.commands", select = { lines = "347-355" } },
   { ref = "test.evidence.acceptance", select = { lines = "1047-1072" } },
   { ref = "test.evidence.acceptance", select = { lines = "271-383" } },
@@ -163,9 +163,9 @@ note = "A production with `writes = [\"subject\", \"claims\"]` and a `namespace`
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
-  { ref = "code.evidence.update", select = { lines = "1011-1091" } },
-  { ref = "code.evidence.update", select = { lines = "1093-1138" } },
-  { ref = "code.evidence.update", select = { lines = "1140-1204" } },
+  { ref = "code.evidence.update", select = { lines = "1074-1154" } },
+  { ref = "code.evidence.update", select = { lines = "1156-1201" } },
+  { ref = "code.evidence.update", select = { lines = "1203-1267" } },
   { ref = "test.evidence.acceptance", select = { lines = "526-578" } },
   { ref = "test.evidence.project", select = { lines = "2035-2113" } },
 ]

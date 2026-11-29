@@ -59,6 +59,11 @@ An update proceeds in this order:
 8. **Record results.** Records each accepted run as a `run` version. If `gc.auto` is
    enabled, verifies the object store (see [evidence gc](evidence-gc.md)).
 
+Discovery diagnostics are included in the update report, including for a dry run. Valid
+productions can run even when another definition was rejected. With explicit targets,
+diagnostics are reported for selected pairs, pairs whose productions run, and evidence
+files matched by target paths, including rejected files.
+
 ### Which Productions Run
 
 Without targets, a production runs whenever one of the following reasons applies (printed
@@ -207,6 +212,8 @@ Lines are printed in this order:
 - One line per distributed issue: `CODE  ID  MESSAGE`. Codes are `conflict`, `local-edit`,
   `missing-object`, `waiting`, and (with `--dry-run`) `diverged` (would integrate
   concurrent versions) and `incoming` (would adopt a new definition).
+- One line per definition or subject schema diagnostic, showing its severity, code,
+  location if known, and message.
 - One line per list member that changed: `added`, `moved`, `removed`, `kept`, or
   `skipped`, followed by `member KEY of PARENT  EVIDENCE-FILE` and, for `kept` and
   `skipped`, the reason.
@@ -227,8 +234,11 @@ when another target failed), or `Cannot pin ID  REASONS`.
 
 With `--json`, the result key is `update`. Its object contains `dry_run`, `runs`, and
 `affected`, plus `skipped` (`id`, `code`, `message`), `members`, `fetched`, `distributed`
-(`id`, `code`, `message`), and `restored` when non-empty. Each entry in `runs` contains
-`id`, `production`, `writes`, `reasons` (`code`, `message`), `status`, `run`, `content`
+(`id`, `code`, `message`), `restored`, `schema_issues`, and `diagnostics` when non-empty.
+Each discovery diagnostic contains `severity`, `code`, and `message`, and may also carry
+`file`, `line`, and `pointer`. Each schema issue groups diagnostics by evidence `id`.
+Each entry in `runs` contains `id`, `production`, `writes`, `reasons` (`code`, `message`),
+`status`, `run`, `content`
 (`changed`, `snapshot`, `previous`), `claims`, `pinned`, `inputs` (`name`, `id`,
 `snapshot`, `fixed`, and optional `fragment`), `message`, and `duration_ms`. With `--pin`, the result key is
 `pin`, containing `dry_run`, `recorded`, and `pairs` (`id`, `pinned`, and `failed` with
@@ -240,12 +250,13 @@ Each member change has `parent`, `key`, `action`, `evid`, and an optional `messa
 ## Exit Status
 
 `0`
-: Everything selected is up to date.
+: The update completed without errors in scope.
 
 `1`
-: A production failed, a pin could not be recorded, a locked snapshot could not be
-  restored, or (outside `--dry-run`) the update left a `conflict`, `local-edit`, or
-  `missing-object` issue.
+: A definition or subject schema requires attention, a production failed, a pin could
+  not be recorded, a locked snapshot could not be restored, or (outside `--dry-run`)
+  the update left a `conflict`, `local-edit`, or `missing-object` issue. Discovery
+  warnings alone do not change the exit status.
 
 `2`
 : The update could not run: no project found, an invalid target, an unreachable peer, a

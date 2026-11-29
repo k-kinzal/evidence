@@ -30,13 +30,13 @@ evidence = [{ ref = "spec.updating", select = { heading = "## Conditions for Ado
 
 [[claims]]
 id = "update-report"
-select = { lines = "147-215" }
-note = "The report of an update: runs, affected pairs, skipped targets, member changes, fetched records, ledger issues, restored pairs; a failed run, a version waiting to be opened, or a conflict, local edit, or missing object makes the update exit with status 1."
-evidence = [{ ref = "spec.updating", select = { heading = "## Propagation" } }, { ref = "spec.updating", select = { heading = "## When a Run Fails" } }, { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } }, { ref = "spec.interfaces", select = { heading = "### Exit Status" } }]
+select = { lines = "147-224" }
+note = "The report contains run and adoption failures, schema issues, and definition diagnostics. Errors in scope require attention even if no run was planned."
+evidence = [{ ref = "spec.updating", select = { heading = "## Propagation" } }, { ref = "spec.updating", select = { heading = "## When a Run Fails" } }, { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } }, { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } }, { ref = "spec.interfaces", select = { heading = "### Exit Status" } }]
 
 [[claims]]
 id = "run-codes"
-select = { lines = "216-225" }
+select = { lines = "226-235" }
 note = "These reason codes schedule a production during an ordinary update."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
@@ -45,67 +45,67 @@ evidence = [
 
 [[claims]]
 id = "update-select-targets"
-select = { lines = "228-267" }
-note = "Selects the named targets, or the whole project without targets, and notes a target that has no productions."
-evidence = [{ ref = "spec.updating", select = { heading = "## Choosing What Runs" } }]
+select = { lines = "237-294" }
+note = "Selects the named targets, or the whole project without targets. A path identifying a rejected definition contributes its diagnostic to the report."
+evidence = [{ ref = "spec.updating", select = { heading = "## Choosing What Runs" } }, { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } }]
 
 [[claims]]
 id = "update-sync-members-first"
-select = { lines = "269-280" }
+select = { lines = "296-307" }
 note = "Brings every list's members in step with it before planning, except in a dry run."
 evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } }]
 
 [[claims]]
 id = "update-jobs"
-select = { lines = "281-285" }
+select = { lines = "308-312" }
 note = "The number of concurrent runs: `--jobs`, else `execution.jobs`, else the number of processors."
 evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
 
 [[claims]]
 id = "update-restore"
-select = { lines = "287-322" }
+select = { lines = "320-355" }
 note = "Restores plaintext and replayable accepted versions before planning, syncing the members of restored lists; a dry run restores nothing, and blocked or isolated updates restore only eligible pairs."
 evidence = [{ ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } }, { ref = "spec.updating", select = { heading = "## Members" } }]
 
 [[claims]]
 id = "update-plan-stage"
-select = { lines = "323-363" }
+select = { lines = "356-396" }
 note = "Plans each stage by depth, skipping pairs held back by the Ledger, pairs waiting for an accepted version, and restored pairs unless forced."
 evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }, { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } }]
 
 [[claims]]
 id = "update-dry-run-stage"
-select = { lines = "364-389" }
+select = { lines = "397-422" }
 note = "In a dry run, reports what would run and why and treats each planned run as changed, giving an upper bound."
 evidence = [{ ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } }]
 
 [[claims]]
 id = "update-run-and-adopt-stage"
-select = { lines = "390-429" }
+select = { lines = "423-462" }
 note = "Runs a stage, adopts each result in order before the next stage is planned, restores what became openable, and syncs and replans when a list was adopted anew."
 evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }, { ref = "spec.updating", select = { heading = "## Propagation" } }, { ref = "spec.updating", select = { heading = "## Members" } }]
 
 [[claims]]
 id = "update-affected-and-waiting"
-select = { lines = "431-472" }
+select = { lines = "464-535" }
 note = "Reports as affected the pairs downstream of subjects adopted anew that did not run, and reports selected pairs waiting for an accepted version they cannot open."
 evidence = [{ ref = "spec.updating", select = { heading = "## Propagation" } }, { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } }]
 
 [[claims]]
 id = "locked"
-select = { lines = "474-480" }
+select = { lines = "537-543" }
 note = "A pair is waiting when an accepted shared version has not been opened locally."
 evidence = [{ ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } }]
 
 [[claims]]
 id = "sync-members"
-select = { lines = "482-511" }
+select = { lines = "545-574" }
 note = "Syncs the members of the given lists, collects each change once, and tells whether the workspace must be reloaded."
 evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "code.evidence.membership", select = { lines = "69-163" } }]
 
 [[claims]]
 id = "affected"
-select = { lines = "503-531" }
+select = { lines = "566-594" }
 note = "Follows dependents of changed subjects along inputs, citations, and membership, counting a member reached only through its list when its own entry changed, and leaves out what ran."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Propagation" } },
@@ -114,76 +114,76 @@ evidence = [
 
 [[claims]]
 id = "plan-and-decide"
-select = { lines = "539-615" }
+select = { lines = "602-678" }
 note = "Decides the reasons to run: an unlisted member only when named, forced or requested runs, inputs adopted anew in this update, else the status reasons; downstream of targets only changed inputs and the new or changed entries of a list that ran, and nothing when isolated."
 evidence = [{ ref = "spec.updating", select = { heading = "## Choosing What Runs" } }, { ref = "spec.updating", select = { heading = "## Propagation" } }, { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } }, { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } }]
 
 [[claims]]
 id = "staged-and-failure"
-select = { lines = "617-640" }
+select = { lines = "680-703" }
 note = "A run that passed its checks and waits to be adopted, with the definition it was planned from, and a failed run with the inputs it read."
 evidence = [{ ref = "spec.updating", select = { heading = "## The Life of a Run" } }]
 
 [[claims]]
 id = "run-level"
-select = { lines = "642-682" }
+select = { lines = "705-745" }
 note = "Runs the productions of a stage concurrently, at most `jobs` at a time, and returns the results in a fixed order; a panicking run fails."
 evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
 
 [[claims]]
 id = "run-id"
-select = { lines = "684-694" }
+select = { lines = "747-757" }
 note = "Derives the identifier of a run, by which pins and records name the run."
-evidence = [{ ref = "spec.updating", select = { heading = "## Updating and Pinning" } }, { ref = "code.evidence.update", select = { lines = "696-719" } }]
+evidence = [{ ref = "spec.updating", select = { heading = "## Updating and Pinning" } }, { ref = "code.evidence.update", select = { lines = "759-782" } }]
 
 [[claims]]
 id = "execute"
-select = { lines = "696-719" }
+select = { lines = "759-782" }
 note = "Runs one production in its scratch directory and turns any failure into a failed attempt with its reason, removing what it staged."
 evidence = [{ ref = "spec.updating", select = { heading = "## The Life of a Run" } }, { ref = "spec.updating", select = { heading = "## When a Run Fails" } }]
 
 [[claims]]
 id = "file-name"
-select = { lines = "721-725" }
+select = { lines = "784-788" }
 note = "The file name under which a subject is copied for a command."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.update", select = { lines = "727-811" } }]
+evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.update", select = { lines = "790-874" } }]
 
 [[claims]]
 id = "stage-inputs"
-select = { lines = "727-811" }
+select = { lines = "790-874" }
 note = "Resolves each input to its present version or fixed revision, keeps it in the object store, records the snapshot and selected part, and gives the command a copy of the whole subject. Inconsistent: the code comments call the copies read-only, but they are writable."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.interfaces", select = { heading = "### Placeholders" } }]
 
 [[claims]]
 id = "stage-protection"
-select = { lines = "813-839" }
+select = { lines = "876-902" }
 note = "Decides a preliminary protection from the inputs read, the claims' citations, and the previous subject when the method reads it."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
 
 [[claims]]
 id = "stage-subject-copy"
-select = { lines = "841-883" }
+select = { lines = "904-946" }
 note = "Gives the command a copy of the present version of its own subject, if there is one."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.freshness", select = { heading = "## The Present Version" } }]
 
 [[claims]]
 id = "stage-context-and-command"
-select = { lines = "885-927" }
+select = { lines = "948-990" }
 note = "Prepares the cache, output, claims, and context, and runs the command with the configured timeout; an acquisition received but never run here runs its reconstruction command with the recorded locator values instead."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.reproduction", select = { heading = "## Reconstruction" } }]
 
 [[claims]]
 id = "stage-command-markers"
-select = { lines = "929-942" }
+select = { lines = "992-1005" }
 evidence = [
   { ref = "spec.updating", select = { heading = "### Collecting Command Markers" } },
-  { ref = "code.evidence.update", select = { lines = "1116-1128" } },
+  { ref = "code.evidence.update", select = { lines = "1179-1191" } },
 ]
 note = "Reads the source from the stored input that the run captured and prepares the marked document before the normal output checks."
 
 [[claims]]
 id = "finish-command-markers"
-select = { lines = "1116-1128" }
+select = { lines = "1179-1191" }
 evidence = [
   { ref = "spec.updating", select = { heading = "### Collecting Command Markers" } },
   { ref = "code.span-select.command-markers", select = { lines = "7-21" } },
@@ -192,110 +192,116 @@ note = "Replaces the command's staged range list with the validated, annotated s
 
 [[claims]]
 id = "stage-check-output"
-select = { lines = "944-976" }
+select = { lines = "1007-1039" }
 note = "Checks the result before adoption: the subject was written, matches its schema or is well-formed, and is accepted by `[verify]`."
 evidence = [{ ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }]
 
 [[claims]]
 id = "stage-locator"
-select = { lines = "977-980" }
+select = { lines = "1040-1043" }
 note = "Evaluates the locator after the command, or keeps the recorded values in a reconstruction."
 evidence = [{ ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.reproduction", select = { heading = "## Reconstruction" } }]
 
 [[claims]]
 id = "stage-claims-and-protection"
-select = { lines = "982-1010" }
+select = { lines = "1045-1073" }
 note = "Reads and checks the returned claims, resolves the versions they cite, and decides the final protection from those dependencies too."
 evidence = [{ ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
 
 [[claims]]
 id = "stage-claim-pins"
-select = { lines = "1011-1091" }
+select = { lines = "1074-1154" }
 note = "Pins the returned claims against the versions the run read and the subject version it adopts, naming the run and production; a claim whose parts cannot be found violates the contract and nothing is adopted."
 evidence = [{ ref = "spec.updating", select = { heading = "## Updating and Pinning" } }, { ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } }]
 
 [[claims]]
 id = "read-claims"
-select = { lines = "1130-1147" }
+select = { lines = "1193-1210" }
 note = "Reads the `{\"claims\": [...]}` document; a command that wrote none has failed."
 evidence = [{ ref = "spec.updating", select = { heading = "## Collecting the Result" } }]
 
 [[claims]]
 id = "check-claims"
-select = { lines = "1140-1204" }
+select = { lines = "1203-1267" }
 note = "Enforces the claims contract: IDs inside the namespace, unique, colliding with no other claim, at least one citation, and citations only of the subject, a non-fixed input, or an explicit revision."
 evidence = [{ ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } }]
 
 [[claims]]
 id = "adopt-or-fail"
-select = { lines = "1206-1275" }
+select = { lines = "1269-1338" }
 note = "Adopts a staged run or, on any failure, records the failed attempt and reports nothing as adopted."
 evidence = [{ ref = "spec.updating", select = { heading = "## Adopting Atomically" } }, { ref = "spec.updating", select = { heading = "## When a Run Fails" } }]
 
 [[claims]]
 id = "adopt-history-event"
-select = { lines = "1276-1330" }
+select = { lines = "1339-1393" }
 note = "Logs the run, including a failed one, in the local history with the versions it read, adopted, and pinned."
 evidence = [{ ref = "spec.updating", select = { heading = "## Adopting Atomically" } }, { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }]
 
 [[claims]]
 id = "inputs-used"
-select = { lines = "1332-1343" }
+select = { lines = "1395-1406" }
 note = "Reports the exact input versions a run read."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.update", select = { lines = "1206-1275" } }]
+evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.update", select = { lines = "1269-1338" } }]
 
 [[claims]]
 id = "adopt-staged-preconditions"
-select = { lines = "1345-1383" }
+select = { lines = "1408-1446" }
 note = "Refuses adoption when the evidence file no longer defines the pair as it did when the run was planned, or when sealed shared pins cannot be opened to be replaced."
 evidence = [{ ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }]
 
 [[claims]]
 id = "adopt-staged-subject"
-select = { lines = "1384-1427" }
+select = { lines = "1447-1490" }
 note = "Stages the new subject in the run's transaction and records its version; the run is changed when the content or its protection differs, else unchanged."
 evidence = [{ ref = "spec.updating", select = { heading = "## Adopting Atomically" } }, { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }]
 
 [[claims]]
 id = "adopt-staged-claims"
-select = { lines = "1428-1458" }
+select = { lines = "1491-1521" }
 note = "Replaces the production's previous claim set as a whole, removing claims no longer returned with their pins, and stores the run's pins."
 evidence = [{ ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.updating", select = { heading = "## Updating and Pinning" } }]
 
 [[claims]]
 id = "adopt-staged-run-record"
-select = { lines = "1459-1479" }
+select = { lines = "1522-1542" }
 note = "Records the run with the identity of its method and the inputs it read, clears the failed attempt, and records a member's current entry."
 evidence = [{ ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } }, { ref = "spec.updating", select = { heading = "## When a Run Fails" } }, { ref = "spec.updating", select = { heading = "## Members" } }]
 
 [[claims]]
 id = "adopt-staged-publish-and-commit"
-select = { lines = "1480-1517" }
+select = { lines = "1543-1580" }
 note = "Publishes the replay object or plaintext snapshot of the adopted version and commits subject, state, and lockfile entries in one transaction."
 evidence = [{ ref = "spec.updating", select = { heading = "## Adopting Atomically" } }, { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } }]
 
 [[claims]]
 id = "record-failure"
-select = { lines = "1519-1548" }
+select = { lines = "1633-1662" }
 note = "Records only the failed attempt with its time and reason; adopted content, run records, claims, and pins stay."
 evidence = [{ ref = "spec.updating", select = { heading = "## When a Run Fails" } }]
 
 [[claims]]
 id = "write-context"
-select = { lines = "1602-1665" }
+select = { lines = "1665-1728" }
 note = "Writes the `{context}` JSON: the pair, production, writes, namespace, inputs with copies, snapshots, declarations, and storage classes, and the previous version, locator values, and claims."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }]
 
 [[claims]]
 id = "reload-pair"
-select = { lines = "1616-1630" }
+select = { lines = "1730-1744" }
 note = "Re-reads a pair's state after an adoption so later stages plan from what was adopted."
 evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
 
 [[claims]]
 id = "schema-issues"
-select = { lines = "414-425" }
+select = { lines = "447-458" }
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
 ]
+
+[[claims]]
+id = "definition-diagnostics"
+select = { lines = "498-529" }
+note = "Includes workspace diagnostics for the whole project or the files covered by the selected targets and runs."
+evidence = [{ ref = "spec.updating", select = { heading = "### Definition Diagnostics" } }]

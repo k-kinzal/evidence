@@ -505,8 +505,9 @@ including in each `env` value.
 
 ### `timeout`
 
-Duration. Terminates the program if it runs longer than the specified limit and records a
-failed attempt. Defaults to [`execution.timeout`](config-file.md#executiontimeout); if
+Duration. Limits the time for the command and its captured output. A timeout records a
+failed attempt. On Unix it stops the command's process group, including child processes
+in that group. Defaults to [`execution.timeout`](config-file.md#executiontimeout); if
 neither is set, there is no time limit.
 
 ```text

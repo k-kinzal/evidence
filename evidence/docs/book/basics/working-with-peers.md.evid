@@ -57,7 +57,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
 ]
 
 [[claims]]
@@ -102,8 +102,8 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "260-302" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1199-1225" } },
   { ref = "code.evidence.distributed.store", select = { lines = "324-356" } }, { ref = "code.evidence.distributed.transport", select = { lines = "148" } },
-  { ref = "code.evidence.update", select = { lines = "287-322" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
+  { ref = "code.evidence.update", select = { lines = "320-355" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } },
 ]
 
@@ -152,5 +152,5 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
   { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
   { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } },
 ]

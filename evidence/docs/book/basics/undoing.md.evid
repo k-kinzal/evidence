@@ -30,9 +30,9 @@ note = "`diff ID` shows the unrecorded edit, and deleting a pinned subject lets 
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence.update", select = { lines = "287-322" } },
+  { ref = "code.evidence.update", select = { lines = "320-355" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1291-1315" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "286-305" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
   { ref = "code.evidence.status", select = { lines = "270-309" } },
   { ref = "code.evidence.status", select = { lines = "704-733" } },
 ]

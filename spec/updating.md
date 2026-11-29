@@ -27,7 +27,7 @@ flowchart TD
     run["run them, several at a time"]
     check["check each result"]
     adopt["adopt each passing result atomically,<br/>record each failure"]
-    report["report the runs and the affected knowledge"]
+    report["report the runs, definition diagnostics, and affected knowledge"]
     prepare --> members --> restore --> plan
     plan -- "some" --> run --> check --> adopt
     adopt -- "a list was adopted anew" --> members
@@ -42,6 +42,19 @@ about to replace. Before anything else, the update completes or discards adoptio
 earlier operation left unfinished, records local edits as new versions, and fetches records
 from the participant's peers, all as [The Ledger](ledger.md) specifies. From then on it works
 on local records only.
+
+### Definition Diagnostics
+
+The update report includes diagnostics from discovering and validating evidence files.
+A definition rejected during discovery cannot contribute productions. The update still
+plans and runs independent valid productions. Errors in scope make the update require
+attention even if no production could run. Warnings are reported with their severity and
+do not fail an update. A dry run reports the same kind of diagnostics in its plan.
+
+A project-wide update reports all discovery diagnostics. An update with explicit targets
+reports diagnostics for the selected pairs, pairs reached by production runs, and evidence
+files matched by the target paths. A path can match a rejected evidence file directly,
+through its default subject path, or through a containing directory.
 
 ## The Running Example, Extended
 
@@ -233,9 +246,11 @@ names relative to it. It inherits the environment of the `evidence` process, ext
 variables the definition sets in `env` and by `EVIDENCE_ID`, `EVIDENCE_ROOT`,
 `EVIDENCE_SUBJECT`, `EVIDENCE_OUTPUT`, `EVIDENCE_CLAIMS`, `EVIDENCE_CACHE`, and
 `EVIDENCE_CONTEXT` for programs that prefer variables to arguments. Its standard input is
-empty unless `stdin` names a file. It is stopped and the run fails if it exceeds its time
-limit, which is the production's `timeout`, else the configuration key `execution.timeout`,
-else no limit.
+empty unless `stdin` names a file. The production's `timeout` sets the command's time
+limit and defaults to `execution.timeout` when configured. The limit covers both the
+command and collection of its output. On Unix, commands with time limits run in their
+own process groups. If the limit expires, Evidence terminates the group, including
+descendants that still hold the output pipes after the command exits, and fails the run.
 
 The cache and the inherited environment are given to the command but are not recorded as
 inputs. They exist for efficiency and for credentials, and a method whose result depends on
@@ -319,8 +334,9 @@ a different protection, or a different set of claims, is **changed**.
 
 ## When a Run Fails
 
-A run that fails at any point adopts nothing. The adopted version, the record of the last
-successful run, the generated claims, and their pins all stay as they were, and only the
+A run that fails at any point, including when a command times out, adopts nothing. The
+adopted version, the record of the last successful run, the generated claims, and their
+pins all stay as they were, and only the
 failed attempt is recorded, with its time and the reason. The pair is reported as failed
 until a later run succeeds, and the update exits with status 1.
 

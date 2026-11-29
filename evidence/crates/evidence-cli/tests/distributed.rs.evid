@@ -369,7 +369,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence.replay", select = { lines = "250-316" } },
   { ref = "code.evidence.replay", select = { lines = "550-591" } },
-  { ref = "code.evidence.exec", select = { lines = "179-202" } },
+  { ref = "code.evidence.exec", select = { lines = "181-204" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
   { ref = "code.evidence.project", select = { lines = "463-490" } },
 ]

@@ -279,6 +279,124 @@ fn status_combines_unhealthy_pairs_and_definition_diagnostics() {
 }
 
 #[test]
+fn update_reports_invalid_definitions_without_stopping_valid_productions() {
+    let p = Project::new();
+    p.write("broken/subject.txt", "original\n");
+    p.write(
+        "broken/subject.txt.evid",
+        r#"version = 1
+id = "broken"
+[[productions]]
+name = "build"
+run = ["cat", "{wrong}"]
+stdout = true
+writes = ["subject"]
+"#,
+    );
+
+    p.cmd(&["update", "--offline"])
+        .assert()
+        .code(1)
+        .stdout(predicate::str::contains(
+            "error[placeholder] broken/subject.txt.evid",
+        ))
+        .stdout(predicate::str::contains("Everything is up to date.").not());
+    for target in ["broken/subject.txt.evid", "broken/subject.txt", "broken"] {
+        let output = p
+            .cmd(&["--json", "update", "--offline", "--dry-run", target])
+            .assert()
+            .code(1);
+        let report: Value = serde_json::from_slice(&output.get_output().stdout).unwrap();
+        assert_eq!(report["update"]["diagnostics"][0]["code"], "placeholder");
+        assert_eq!(report["update"]["runs"], serde_json::json!([]));
+    }
+
+    p.write(
+        "valid.txt.evid",
+        r#"version = 1
+id = "valid"
+[[productions]]
+name = "build"
+run = ["printf", "generated"]
+stdout = true
+writes = ["subject"]
+"#,
+    );
+    p.cmd(&["update", "--offline", "--dry-run", "valid"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("would run valid/build"));
+    let output = p.cmd(&["--json", "update", "--offline"]).assert().code(1);
+    let report: Value = serde_json::from_slice(&output.get_output().stdout).unwrap();
+    let update = &report["update"];
+    assert_eq!(update["diagnostics"][0]["severity"], "error");
+    assert_eq!(update["diagnostics"][0]["file"], "broken/subject.txt.evid");
+    assert_eq!(update["runs"].as_array().unwrap().len(), 1);
+    assert_eq!(update["runs"][0]["id"], "valid");
+    assert_eq!(update["runs"][0]["status"], "changed");
+    p.dir.child("broken/subject.txt").assert("original\n");
+    p.dir.child("valid.txt").assert("generated");
+}
+
+#[test]
+fn production_timeout_stops_descendants_and_keeps_the_adopted_subject() {
+    let p = Project::new();
+    for id in ["waiting", "exited"] {
+        p.write(
+            &format!("{id}.txt.evid"),
+            &format!(
+                "version = 1\nid = {id:?}\n[[productions]]\nname = \"build\"\nrun = [\"printf\", \"accepted\"]\nstdout = true\nwrites = [\"subject\"]\n"
+            ),
+        );
+    }
+    p.cmd(&["update", "--offline"]).assert().success();
+    for (id, tail) in [("waiting", "wait"), ("exited", "exit 0")] {
+        p.write(
+            &format!("{id}.txt.evid"),
+            &format!(
+                r#"version = 1
+id = {id:?}
+[[productions]]
+name = "build"
+run = ["sh", "-c", "printf replacement; (touch {id}-started; sleep 2; touch {id}-finished) & {tail}"]
+stdout = true
+writes = ["subject"]
+timeout = "500ms"
+"#,
+            ),
+        );
+    }
+
+    let output = p
+        .cmd(&["--json", "update", "--offline", "--jobs", "2"])
+        .assert()
+        .code(1);
+    let report: Value = serde_json::from_slice(&output.get_output().stdout).unwrap();
+    let runs = report["update"]["runs"].as_array().unwrap();
+    assert_eq!(runs.len(), 2);
+    for run in runs {
+        assert_eq!(run["status"], "failed");
+        assert!(
+            run["message"]
+                .as_str()
+                .unwrap()
+                .contains("did not finish within")
+        );
+        assert!(run.get("content").is_none());
+    }
+    std::thread::sleep(std::time::Duration::from_secs(2));
+    for id in ["waiting", "exited"] {
+        p.dir
+            .child(format!("{id}-started"))
+            .assert(predicate::path::exists());
+        p.dir
+            .child(format!("{id}-finished"))
+            .assert(predicate::path::missing());
+        p.dir.child(format!("{id}.txt")).assert("accepted");
+    }
+}
+
+#[test]
 fn outside_a_project_is_a_usage_error() {
     let dir = TempDir::new().unwrap();
     Command::cargo_bin("evidence")

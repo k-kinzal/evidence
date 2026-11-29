@@ -98,7 +98,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } },
   { ref = "doc.book.distributed.maintaining", select = { heading = "## Controlling Which Peer Moves Main" } },
 ]
 

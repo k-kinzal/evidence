@@ -174,7 +174,7 @@ evidence = [
   { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
   { ref = "test.evidence.project", select = { lines = "449-571" } },
   { ref = "test.evidence.project", select = { lines = "742-800" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1260-1380" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "1378-1498" } }]
 
 [[claims]]
 id = "productions"
@@ -196,10 +196,10 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
   { ref = "code.evidence.status", select = { lines = "407-530" } },
-  { ref = "code.evidence.update", select = { lines = "539-615" } },
-  { ref = "code.evidence.update", select = { lines = "1206-1275" } },
-  { ref = "code.evidence.update", select = { lines = "1519-1548" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+  { ref = "code.evidence.update", select = { lines = "602-678" } },
+  { ref = "code.evidence.update", select = { lines = "1269-1338" } },
+  { ref = "code.evidence.update", select = { lines = "1582-1611" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
   { ref = "test.evidence.project", select = { lines = "1222-1271" } },
   { ref = "test.evidence.project", select = { lines = "1175-1220" } }]
 
@@ -233,8 +233,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "code.evidence.exec", select = { lines = "95-151" } },
-  { ref = "code.evidence.exec", select = { lines = "333-356" } },
+  { ref = "code.evidence.exec", select = { lines = "97-153" } },
+  { ref = "code.evidence.exec", select = { lines = "345-380" } },
   { ref = "code.evidence.validate", select = { lines = "166-189" } },
   { ref = "test.evidence.project", select = { lines = "2177-2248" } },
   { ref = "test.evidence.project", select = { lines = "1599-1775" } }]
@@ -259,7 +259,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "code.evidence.update", select = { lines = "727-811" } },
+  { ref = "code.evidence.update", select = { lines = "790-874" } },
   { ref = "code.evidence.status", select = { lines = "532-587" } },
   { ref = "code.evidence.format.document", select = { lines = "349-370" } },
   { ref = "code.evidence.workspace", select = { lines = "633-673" } },
@@ -273,7 +273,7 @@ select = { heading = "### stdout" }
 note = "With `stdout = true` standard output goes to `{output}`, or to `{claims}` when the subject is not written, as the runner sends it."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
-  { ref = "code.evidence.exec", select = { lines = "153-176" } },
+  { ref = "code.evidence.exec", select = { lines = "155-178" } },
   { ref = "test.evidence.project", select = { lines = "2058-2136" } }]
 
 [[claims]]
@@ -282,20 +282,22 @@ select = { heading = "### stdin, env, cwd" }
 note = "`stdin` and `cwd` are relative to the evidence file's directory, `cwd` defaults to it, and placeholders expand in all three, as the command builder shows and the context test checks."
 evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "code.evidence.exec", select = { lines = "115-176" } },
+  { ref = "code.evidence.exec", select = { lines = "117-178" } },
   { ref = "code.evidence.format.document", select = { lines = "533-564" } },
   { ref = "test.evidence.project", select = { lines = "2177-2248" } }]
 
 [[claims]]
 id = "timeout"
 select = { heading = "### timeout" }
-note = "A production's `timeout` overrides `execution.timeout`, and exceeding it kills the program and records a failed attempt."
+note = "A production's `timeout` overrides `execution.timeout` and covers captured output. Expiry stops the Unix process group and records a failed attempt."
 evidence = [
+  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
-  { ref = "code.evidence.exec", select = { lines = "304-331" } },
+  { ref = "code.evidence.exec", select = { lines = "318-359" } },
   { ref = "code.evidence.format.config", select = { lines = "57-67" } },
-  { ref = "test.evidence.project", select = { lines = "2138-2175" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "341-397" } },
+  { ref = "test.evidence.project", select = { lines = "2237-2274" } }]
 
 [[claims]]
 id = "interval"
@@ -315,7 +317,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
   { ref = "code.evidence.format.evid", select = { lines = "432-440" } },
-  { ref = "code.evidence.exec", select = { lines = "178-202" } },
+  { ref = "code.evidence.exec", select = { lines = "180-204" } },
   { ref = "test.evidence.format", select = { lines = "225-266" } }]
 
 [[claims]]
@@ -347,8 +349,8 @@ note = "The `{\"claims\": [...]}` document replaces the namespace's set, a run w
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
-  { ref = "code.evidence.update", select = { lines = "1093-1204" } },
-  { ref = "code.evidence.update", select = { lines = "1011-1091" } },
+  { ref = "code.evidence.update", select = { lines = "1156-1267" } },
+  { ref = "code.evidence.update", select = { lines = "1074-1154" } },
   { ref = "test.evidence.acceptance", select = { lines = "580-704" } },
   { ref = "test.evidence.acceptance", select = { lines = "766-866" } }]
 
@@ -381,7 +383,7 @@ evidence = [
 
 [[claims]]
 id = "claims"
-select = { lines = "746-764" }
+select = { lines = "747-765" }
 note = "A claim's keys, its ID pattern, and the rule that it needs at least one citation follow the Claims and Citations sections and the claim type and file rules."
 evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
@@ -448,7 +450,7 @@ evidence = [
 
 [[claims]]
 id = "members"
-select = { lines = "923-937" }
+select = { lines = "924-938" }
 note = "`[members]` turns a JSON array or JSON Lines subject into member pairs with the keys `key`, `id`, `subject`, `template`, and `on_removed` (default `keep`)."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Members" } },
@@ -504,9 +506,9 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
   { ref = "code.evidence.membership", select = { lines = "18-48" } },
   { ref = "code.evidence.membership", select = { lines = "69-163" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "265-285" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "264-284" } },
   { ref = "code.evidence.status", select = { lines = "519-530" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "728-774" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "846-892" } },
   { ref = "test.evidence.project", select = { lines = "2499-2673" } }]
 
 [[claims]]
@@ -535,7 +537,7 @@ evidence = [
 
 [[claims]]
 id = "references"
-select = { lines = "1080-1111" }
+select = { lines = "1081-1112" }
 note = "A citation is a bare ID for the whole present version or a table of `ref`, `select`, `path`, `revision`, `as`, and `satisfies`, with `as` only in inputs, `satisfies` only in claims, and unknown IDs an error unless fixed."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
@@ -584,7 +586,7 @@ select = { heading = "### as" }
 note = "`as` names an input in placeholders, defaulting to its ID."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
-  { ref = "code.evidence.exec", select = { lines = "45-51" } },
+  { ref = "code.evidence.exec", select = { lines = "47-53" } },
   { ref = "code.evidence.format.evid", select = { lines = "580-664" } }]
 
 [[claims]]
@@ -607,7 +609,7 @@ evidence = [
 
 [[claims]]
 id = "selectors"
-select = { lines = "1163-1220" }
+select = { lines = "1164-1221" }
 note = "A selector is a table with exactly one selector key, and the example's resolved lines follow the heading, marker, and line rules of the selector crate, whose tests check subsections, the last section, and code blocks."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
@@ -683,16 +685,16 @@ evidence = [
 
 [[claims]]
 id = "placeholders"
-select = { lines = "1375-1422" }
+select = { lines = "1376-1423" }
 note = "The placeholder table, where they expand, the `{{` and `}}` escapes, `{subject}` and `{cache}` across runs, and the placeholder errors follow the spec's Placeholders section, the template parser, the run values, and the placeholder file rule, and the tests check expansion and errors."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "code.evidence.format.template", select = { lines = "21-70" } },
   { ref = "code.evidence.format.template", select = { lines = "91-123" } },
-  { ref = "code.evidence.exec", select = { lines = "53-93" } },
+  { ref = "code.evidence.exec", select = { lines = "55-95" } },
   { ref = "code.evidence.format.document", select = { lines = "533-624" } },
-  { ref = "code.evidence.update", select = { lines = "841-946" } },
+  { ref = "code.evidence.update", select = { lines = "904-1009" } },
   { ref = "test.evidence.format", select = { lines = "225-266" } },
   { ref = "test.evidence.format", select = { lines = "678-710" } },
   { ref = "test.evidence.project", select = { lines = "2177-2248" } }]
@@ -703,8 +705,8 @@ select = { heading = "### The Context File" }
 note = "The fields of the `{context}` JSON are those the update writes for each run."
 evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "code.evidence.update", select = { lines = "1602-1665" } },
-  { ref = "code.evidence.exec", select = { lines = "16-29" } },
+  { ref = "code.evidence.update", select = { lines = "1665-1728" } },
+  { ref = "code.evidence.exec", select = { lines = "18-31" } },
   { ref = "test.evidence.project", select = { lines = "2177-2248" } }]
 
 [[claims]]
@@ -732,7 +734,7 @@ evidence = [
   { ref = "code.evidence.validate", select = { lines = "124-189" } },
   { ref = "code.evidence.workspace", select = { lines = "392-508" } },
   { ref = "test.evidence.format", select = { lines = "678-710" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "240-397" } }]
 
 [[claims]]
 id = "see-also"

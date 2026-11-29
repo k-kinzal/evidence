@@ -95,7 +95,7 @@ note = "The transcripts show the moving current-branch marker, a branch listed a
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1371-1413" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },

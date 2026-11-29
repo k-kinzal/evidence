@@ -85,9 +85,9 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence.update", select = { lines = "281-285" } },
-  { ref = "code.evidence.update", select = { lines = "539-615" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } }]
+  { ref = "code.evidence.update", select = { lines = "314-318" } },
+  { ref = "code.evidence.update", select = { lines = "602-678" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "411-478" } }]
 
 [[claims]]
 id = "inspect-the-graph"
@@ -99,8 +99,8 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
   { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "520-578" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } }]
 
 [[claims]]
 id = "look-at-history"
@@ -236,7 +236,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "code.evidence.format.config", select = { lines = "57-67" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } }]
 
 [[claims]]
 id = "maintenance"

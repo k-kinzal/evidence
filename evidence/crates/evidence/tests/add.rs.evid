@@ -37,7 +37,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
   { ref = "code.evidence.add", select = { lines = "110-179" } },
-  { ref = "code.evidence.update", select = { lines = "229-472" } },
+  { ref = "code.evidence.update", select = { lines = "239-535" } },
 ]
 
 [[claims]]
@@ -50,7 +50,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "code.evidence.add", select = { lines = "110-179" } },
   { ref = "code.evidence.add", select = { lines = "183-198" } },
-  { ref = "code.evidence.update", select = { lines = "229-472" } },
+  { ref = "code.evidence.update", select = { lines = "239-535" } },
 ]
 
 [[claims]]

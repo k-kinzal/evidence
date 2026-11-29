@@ -4,8 +4,10 @@
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::Read;
+#[cfg(unix)]
+use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Stdio};
+use std::process::{Child, ExitStatus, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -291,12 +293,20 @@ impl Process {
                 command.stdout(Stdio::piped());
             }
         }
+        #[cfg(unix)]
+        if self.timeout.is_some() {
+            command.process_group(0);
+        }
         let mut child = command
             .spawn()
             .map_err(|e| format!("cannot run `{program}`: {e}"))?;
         let stdout = child.stdout.take().map(spawn_reader);
         let stderr = child.stderr.take().map(spawn_reader);
-        let code = wait(&mut child, self.timeout, &program)?;
+        let output_closed = || {
+            stdout.as_ref().is_none_or(thread::JoinHandle::is_finished)
+                && stderr.as_ref().is_none_or(thread::JoinHandle::is_finished)
+        };
+        let code = wait(&mut child, self.timeout, output_closed, &program)?.code();
         Ok(Finished {
             code,
             stdout: stdout.and_then(|h| h.join().ok()).unwrap_or_default(),
@@ -308,30 +318,44 @@ impl Process {
 fn wait(
     child: &mut Child,
     timeout: Option<Duration>,
+    output_closed: impl Fn() -> bool,
     program: &str,
-) -> Result<Option<i32>, String> {
+) -> Result<ExitStatus, String> {
     let Some(timeout) = timeout else {
-        return child
-            .wait()
-            .map(|s| s.code())
-            .map_err(|e| format!("`{program}`: {e}"));
+        return child.wait().map_err(|e| format!("`{program}`: {e}"));
     };
-    let deadline = Instant::now() + timeout;
+    let started = Instant::now();
     let mut sleep = Duration::from_millis(5);
     loop {
-        if let Some(status) = child.try_wait().map_err(|e| format!("`{program}`: {e}"))? {
-            return Ok(status.code());
+        // Descendants can keep the pipes open after the leader exits. Keep the leader's
+        // PID reserved until the output closes or we signal its process group.
+        if output_closed()
+            && let Some(status) = child.try_wait().map_err(|e| format!("`{program}`: {e}"))?
+        {
+            return Ok(status);
         }
-        if Instant::now() >= deadline {
-            let _ = child.kill();
-            let _ = child.wait();
+        let remaining = timeout.saturating_sub(started.elapsed());
+        if remaining.is_zero() {
+            stop(child);
             let limit = jiff::SignedDuration::try_from(timeout)
                 .map_or_else(|_| format!("{}s", timeout.as_secs()), |d| format!("{d:#}"));
             return Err(format!("`{program}` did not finish within {limit}"));
         }
-        thread::sleep(sleep);
+        thread::sleep(sleep.min(remaining));
         sleep = (sleep * 2).min(Duration::from_millis(100));
     }
+}
+
+fn stop(child: &mut Child) {
+    #[cfg(unix)]
+    if let Some(group) = i32::try_from(child.id())
+        .ok()
+        .and_then(rustix::process::Pid::from_raw)
+    {
+        let _ = rustix::process::kill_process_group(group, rustix::process::Signal::KILL);
+    }
+    let _ = child.kill();
+    let _ = child.wait();
 }
 
 /// Finds `program` the way the process runner will: a path relative to `dir`, or a name

@@ -47,9 +47,9 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-  { ref = "code.evidence.update", select = { lines = "1206-1275" } },
-  { ref = "code.evidence.update", select = { lines = "1480-1517" } },
-  { ref = "code.evidence.update", select = { lines = "948-976" } },
+  { ref = "code.evidence.update", select = { lines = "1269-1338" } },
+  { ref = "code.evidence.update", select = { lines = "1543-1580" } },
+  { ref = "code.evidence.update", select = { lines = "1011-1039" } },
   { ref = "doc.reference.guides.glossary", select = { heading = "## Journal" } },
 ]
 
@@ -124,8 +124,8 @@ select = { heading = "## Claims document" }
 note = "The `{\"claims\": [...]}` document written to `{claims}` is the complete set of the namespace and replaces the previous one, as the interfaces chapter defines and the update reads and adopts it."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
-  { ref = "code.evidence.update", select = { lines = "1093-1138" } },
-  { ref = "code.evidence.update", select = { lines = "1428-1458" } },
+  { ref = "code.evidence.update", select = { lines = "1156-1201" } },
+  { ref = "code.evidence.update", select = { lines = "1491-1521" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### The Claims Document" } },
 ]
 
@@ -290,7 +290,7 @@ note = "An input is a citation the command reads as a copy of the recorded versi
 evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence.update", select = { lines = "727-811" } },
+  { ref = "code.evidence.update", select = { lines = "790-874" } },
   { ref = "code.evidence.status", select = { lines = "532-587" } },
   { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### inputs" } },
@@ -354,7 +354,7 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "code.evidence.format.evid", select = { lines = "432-440" } },
-  { ref = "code.evidence.exec", select = { lines = "178-202" } },
+  { ref = "code.evidence.exec", select = { lines = "180-204" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### locator" } },
 ]
@@ -401,7 +401,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
   { ref = "code.evidence.format.evid", select = { lines = "387-396" } },
   { ref = "code.evidence.format.document", select = { lines = "454-499" } },
-  { ref = "code.evidence.update", select = { lines = "1140-1204" } },
+  { ref = "code.evidence.update", select = { lines = "1203-1267" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### namespace" } },
 ]
 
@@ -458,7 +458,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "code.evidence.format.state", select = { lines = "210-234" } },
   { ref = "code.evidence.pin", select = { lines = "209-253" } },
-  { ref = "code.evidence.update", select = { lines = "1011-1091" } },
+  { ref = "code.evidence.update", select = { lines = "1074-1154" } },
   { ref = "doc.book.basics.citing-knowledge", select = { lines = "1" } },
 ]
 
@@ -525,7 +525,7 @@ note = "Reconstruction re-runs the `reconstruct` command with the recorded locat
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
   { ref = "code.evidence.format.document", select = { lines = "371-412" } },
-  { ref = "code.evidence.update", select = { lines = "977-980" } },
+  { ref = "code.evidence.update", select = { lines = "1040-1043" } },
   { ref = "doc.book.distributed.acquisitions", select = { lines = "1" } },
 ]
 
@@ -601,7 +601,7 @@ evidence = [
   { ref = "code.evidence.format.state", select = { lines = "141-173" } },
   { ref = "code.evidence.format.state", select = { lines = "196-208" } },
   { ref = "code.evidence.format.state", select = { lines = "283-310" } },
-  { ref = "code.evidence.update", select = { lines = "1519-1548" } },
+  { ref = "code.evidence.update", select = { lines = "1582-1611" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### When a Production Runs" } },
 ]
 
@@ -698,7 +698,7 @@ note = "The `[verify]` command is run on each candidate version before adoption 
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "code.evidence.format.evid", select = { lines = "398-430" } },
-  { ref = "code.evidence.update", select = { lines = "948-976" } },
+  { ref = "code.evidence.update", select = { lines = "1011-1039" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## [verify]" } },
 ]
 

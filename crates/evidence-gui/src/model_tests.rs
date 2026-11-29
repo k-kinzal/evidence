@@ -88,6 +88,38 @@ fn update(target: Option<&str>, dry_run: bool) -> Operation {
 }
 
 #[test]
+fn an_invalid_definition_needs_attention_in_update_and_review() {
+    let project = public_project();
+    let root = project.path();
+    write(
+        root,
+        "broken.txt.evid",
+        r#"version = 1
+id = "broken"
+[[productions]]
+name = "build"
+run = ["cat", "{wrong}"]
+stdout = true
+writes = ["subject"]
+"#,
+    );
+    for dry_run in [true, false] {
+        let outcome = update(None, dry_run).run(root).unwrap();
+        assert!(outcome.needs_attention);
+        assert!(outcome.summary.ends_with("1 definition diagnostic"));
+        assert_eq!(outcome.data["diagnostics"][0]["code"], "placeholder");
+        assert_eq!(outcome.data["runs"], serde_json::json!([]));
+    }
+    let workspace = Workspace::load(root).unwrap();
+    assert!(
+        workspace
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "placeholder")
+    );
+}
+
+#[test]
 fn browse_preview_update_pin_and_review_a_changed_citation() {
     let project = fixture();
     let root = project.path();

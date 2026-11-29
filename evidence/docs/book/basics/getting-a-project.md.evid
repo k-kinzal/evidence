@@ -91,7 +91,7 @@ evidence = [
   { ref = "code.evidence.storage_policy", select = { lines = "121-161" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "90-92" } },
   { ref = "code.evidence-cli.commands", select = { lines = "397-427" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "286-305" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
   { ref = "test.evidence.project", select = { lines = "449-571" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
 ]
@@ -127,8 +127,8 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "86-88" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1019-1111" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
 ]
