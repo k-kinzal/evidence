@@ -446,7 +446,9 @@ fn objects(bench: &mut Bench, root: &Path) -> Result {
 }
 
 fn journal(bench: &mut Bench, root: &Path) -> Result {
-    let journal = Journal::at(root.join("journal-meta"));
+    let meta = root.join("journal-meta");
+    fs::create_dir(&meta)?;
+    let journal = Journal::at(meta);
     let _lock = journal.lock()?;
     let paths: Vec<_> = (0..32).map(|n| root.join(format!("adopt-{n}"))).collect();
     bench.measure("ledger.journal.adopt", paths.len(), |sample| {

@@ -23,7 +23,7 @@ note = "Exercise graph reads, citations, updates, pins, and restoration using th
 
 [[claims]]
 id = "ledger-workloads"
-select = { lines = "326-460" }
+select = { lines = "326-462" }
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
