@@ -76,9 +76,9 @@ note = "`--pin` records the subject and pins the selected claims (all or `ID#CLA
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.pin", select = { lines = "180-194" } },
-  { ref = "code.evidence.pin", select = { lines = "207-251" } },
-  { ref = "code.evidence.pin", select = { lines = "340-386" } },
+  { ref = "code.evidence.pin", select = { lines = "181-195" } },
+  { ref = "code.evidence.pin", select = { lines = "208-252" } },
+  { ref = "code.evidence.pin", select = { lines = "341-387" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
   { ref = "test.evidence.acceptance", select = { lines = "473-490" } },
   { ref = "test.evidence.acceptance", select = { lines = "1074-1093" } }]
@@ -131,7 +131,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "341-349" } },
   { ref = "code.evidence.update", select = { lines = "71-145" } },
   { ref = "code.evidence.update", select = { lines = "147-203" } },
-  { ref = "code.evidence.pin", select = { lines = "116-178" } },
+  { ref = "code.evidence.pin", select = { lines = "117-179" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } }]
 
 [[claims]]

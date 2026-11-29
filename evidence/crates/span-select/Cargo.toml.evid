@@ -12,18 +12,17 @@ note = "Declares span-select, the generic crate that locates parts of text docum
 
 [[claims]]
 id = "dependencies"
-select = { lines = "13-18" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.overview", select = { heading = "## Components" } }]
-note = "A CommonMark parser for headings, serde_json for command marker indices, and optional serde and schemars for the written form of selectors and generated schemas."
+select = { toml_pointer = "/dependencies" }
+note = "Includes source-aware parsers, XPath evaluation, CSS matching, JSON for values and indices, and optional serialization and schema support."
 
 [[claims]]
 id = "dev-dependencies"
-select = { lines = "20-22" }
+select = { lines = "29-30" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
-note = "Property testing and TOML used by the tests of selectors."
+note = "Property testing of selector behavior."
 
 [[claims]]
 id = "features"
-select = { lines = "24-27" }
+select = { lines = "32-35" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.overview", select = { heading = "## Components" } }]
 note = "Optional serialization of selectors as tables and JSON Schema generation from the same types."

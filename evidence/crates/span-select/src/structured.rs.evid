@@ -1,0 +1,23 @@
+version = 1
+id = "code.span-select.structured"
+title = "crates/span-select/src/structured.rs"
+tags = ["code"]
+subject = "../../../../crates/span-select/src/structured.rs"
+
+[[claims]]
+id = "toml"
+select = { lines = "1-77" }
+note = "Navigates TOML values and locates tables whose declarations occupy one continuous source range."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
+  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
+]
+
+[[claims]]
+id = "json-lines"
+select = { lines = "79-119" }
+note = "Addresses nonblank JSON Lines records and nested values without rewriting their source coordinates."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
+  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
+]

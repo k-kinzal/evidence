@@ -13,12 +13,20 @@ fuzz_target!(|data: &[u8]| {
         arg.parse().map(Selector::Lines).ok(),
         Some(Selector::Heading(arg.to_owned())),
         Some(Selector::JsonPointer(arg.to_owned())),
+        Some(Selector::YamlPointer(arg.to_owned())),
+        Some(Selector::TomlPointer(arg.to_owned())),
+        Some(Selector::JsonlPointer(arg.to_owned())),
+        Some(Selector::XPath(arg.to_owned())),
+        Some(Selector::Css(arg.to_owned())),
+        Some(Selector::Csv(arg.to_owned())),
+        Some(Selector::Tsv(arg.to_owned())),
+        Some(Selector::TextFragment(arg.to_owned())),
         Some(Selector::Marker(arg.to_owned())),
         Some(Selector::Whole(true)),
     ];
     for selector in selectors.into_iter().flatten() {
         if let Ok(span) = selector.resolve(doc) {
-            assert!(span.bytes.end <= doc.len());
+            assert!(span.bytes.start <= span.bytes.end && span.bytes.end <= doc.len());
             assert!(doc.is_char_boundary(span.bytes.start) && doc.is_char_boundary(span.bytes.end));
         }
     }

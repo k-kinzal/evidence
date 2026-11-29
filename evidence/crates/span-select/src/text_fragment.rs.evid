@@ -1,0 +1,14 @@
+version = 1
+id = "code.span-select.text_fragment"
+title = "crates/span-select/src/text_fragment.rs"
+tags = ["code"]
+subject = "../../../../crates/span-select/src/text_fragment.rs"
+
+[[claims]]
+id = "text-directive"
+select = { lines = "1-67" }
+note = "Decodes a text directive and rejects any selection without a unique exact source match."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Text Fragments" } },
+  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
+]

@@ -38,7 +38,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
   { ref = "code.evidence.format.schema", select = { lines = "1-10" } },
   { ref = "code.evidence.format.schema", select = { lines = "60-80" } },
-  { ref = "test.evidence.format", select = { lines = "522-584" } }]
+  { ref = "test.evidence.format", select = { lines = "526-588" } }]
 
 [[claims]]
 id = "layers"
@@ -105,7 +105,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence.format.config", select = { lines = "84-91" } },
-  { ref = "code.evidence.pin", select = { lines = "105-114" } },
+  { ref = "code.evidence.pin", select = { lines = "106-115" } },
   { ref = "code.evidence-cli.commands", select = { lines = "430-458" } }]
 
 [[claims]]
@@ -267,7 +267,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.format.config", select = { lines = "10-45" } },
   { ref = "code.evidence.format.config", select = { lines = "150-168" } },
-  { ref = "test.evidence.format", select = { lines = "586-619" } }]
+  { ref = "test.evidence.format", select = { lines = "590-623" } }]
 
 [[claims]]
 id = "files"

@@ -694,10 +694,10 @@ fn evaluate_claim(
             "subject-unavailable",
             format!("subject: {e}"),
         ),
-        Ok((_, text)) => match claim.select.resolve(text) {
-            Ok(s) => {
+        Ok((_, text)) => match claim.select.resolve_with_content(text) {
+            Ok((s, content)) => {
                 status.lines = Some((*s.lines.start(), *s.lines.end()));
-                claimed = selected_hash(text, &claim.select).ok();
+                claimed = Some(ObjectId::of(content.as_bytes()));
                 span = Some(s);
             }
             Err(e) => status.push(

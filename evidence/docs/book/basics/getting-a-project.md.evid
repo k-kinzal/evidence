@@ -57,8 +57,8 @@ evidence = [
   { ref = "code.evidence.format.evid", select = { lines = "1-17" } },
   { ref = "code.evidence.format.evid", select = { lines = "19-97" } },
   { ref = "code.evidence.workspace", select = { lines = "756-763" } },
-  { ref = "test.evidence.format", select = { lines = "158-180" } },
-  { ref = "test.evidence.format", select = { lines = "449-461" } },
+  { ref = "test.evidence.format", select = { lines = "162-184" } },
+  { ref = "test.evidence.format", select = { lines = "453-465" } },
   { ref = "test.evidence.project", select = { lines = "2912-3014" } },
 ]
 
@@ -109,7 +109,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
   { ref = "code.evidence.layout", select = { lines = "300-316" } },
-  { ref = "code.evidence-ledger.local", select = { lines = "36-106" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "47-94" } },
   { ref = "test.evidence.acceptance", select = { lines = "960-994" } },
 ]
 

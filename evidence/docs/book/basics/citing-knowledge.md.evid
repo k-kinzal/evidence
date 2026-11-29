@@ -24,7 +24,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.pin", select = { lines = "34-89" } },
+  { ref = "code.evidence.pin", select = { lines = "35-90" } },
   { ref = "code.evidence.status", select = { lines = "766-787" } },
 ]
 
@@ -40,7 +40,7 @@ evidence = [
   { ref = "code.evidence.format.evid", select = { lines = "546-554" } },
   { ref = "code.evidence.format.evid", select = { lines = "556-581" } },
   { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
-  { ref = "test.evidence.format", select = { lines = "68-137" } },
+  { ref = "test.evidence.format", select = { lines = "72-141" } },
 ]
 
 [[claims]]
@@ -50,12 +50,12 @@ note = "The five selectors `whole`, `lines`, `heading`, `json_pointer`, and `mar
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
   { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
-  { ref = "code.span-select.lib", select = { lines = "1-27" } },
-  { ref = "code.span-select.lib", select = { lines = "92-133" } },
-  { ref = "code.span-select.lib", select = { lines = "177-204" } },
+  { ref = "code.span-select.lib", select = { lines = "1-30" } },
+  { ref = "code.span-select.lib", select = { lines = "116-157" } },
+  { ref = "code.span-select.lib", select = { lines = "201-246" } },
   { ref = "code.span-select.markdown", select = { lines = "53-77" } },
   { ref = "code.span-select.marker", select = { lines = "36-53" } },
-  { ref = "test.span-select.serde", select = { lines = "11-35" } },
+  { ref = "test.span-select.serde", select = { lines = "11-67" } },
   { ref = "test.span-select.boundaries", select = { lines = "195-222" } },
 ]
 
@@ -68,9 +68,9 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "code.evidence.status", select = { lines = "726-744" } },
-  { ref = "code.evidence.pin", select = { lines = "180-194" } },
-  { ref = "code.evidence.pin", select = { lines = "207-251" } },
-  { ref = "code.evidence.pin", select = { lines = "340-386" } },
+  { ref = "code.evidence.pin", select = { lines = "181-195" } },
+  { ref = "code.evidence.pin", select = { lines = "208-252" } },
+  { ref = "code.evidence.pin", select = { lines = "341-387" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "368-387" } },
   { ref = "test.evidence.acceptance", select = { lines = "473-490" } },
@@ -121,7 +121,7 @@ evidence = [
   { ref = "code.evidence.status", select = { lines = "643-692" } },
   { ref = "code.evidence.status", select = { lines = "694-724" } },
   { ref = "code.evidence.validate", select = { lines = "144-166" } },
-  { ref = "code.evidence.pin", select = { lines = "340-386" } },
+  { ref = "code.evidence.pin", select = { lines = "341-387" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "388-408" } },
   { ref = "test.evidence.acceptance", select = { lines = "1074-1093" } },

@@ -118,7 +118,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "code.evidence.status", select = { lines = "643-787" } },
-  { ref = "code.evidence.pin", select = { lines = "36-89" } },
+  { ref = "code.evidence.pin", select = { lines = "37-90" } },
 ]
 
 [[claims]]
@@ -129,7 +129,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "code.evidence.pin", select = { lines = "36-103" } },
+  { ref = "code.evidence.pin", select = { lines = "37-104" } },
   { ref = "code.evidence.snapshot", select = { lines = "223-244" } },
   { ref = "code.evidence.update", select = { lines = "698-1040" } },
 ]
@@ -141,8 +141,8 @@ note = "Pinning one claim by `ID#CLAIM` records only that claim's pin and runs n
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "code.evidence.pin", select = { lines = "181-194" } },
-  { ref = "code.evidence.pin", select = { lines = "209-386" } },
+  { ref = "code.evidence.pin", select = { lines = "182-195" } },
+  { ref = "code.evidence.pin", select = { lines = "210-387" } },
 ]
 
 [[claims]]
@@ -151,8 +151,8 @@ select = { lines = "492-507" }
 note = "A pin request against a generated subject whose file is not its adopted version is refused as a whole, records nothing, and leaves the pair modified."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.pin", select = { lines = "390-447" } },
-  { ref = "code.evidence.pin", select = { lines = "209-386" } },
+  { ref = "code.evidence.pin", select = { lines = "391-448" } },
+  { ref = "code.evidence.pin", select = { lines = "210-387" } },
 ]
 
 [[claims]]
@@ -281,7 +281,7 @@ note = "A dry-run pin reports what it would pin and writes nothing; a real pin r
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence.pin", select = { lines = "209-386" } },
+  { ref = "code.evidence.pin", select = { lines = "210-387" } },
 ]
 
 [[claims]]
@@ -322,7 +322,7 @@ select = { lines = "1074-1093" }
 note = "A pin request in which one claim is broken records nothing, not even the claims that could be pinned, and names the broken claim."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.pin", select = { lines = "209-386" } },
+  { ref = "code.evidence.pin", select = { lines = "210-387" } },
 ]
 
 [[claims]]
@@ -496,6 +496,6 @@ note = "Pinning `ID#CLAIM` with an unknown claim is a not-found error, and the o
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.pin", select = { lines = "181-194" } },
-  { ref = "code.evidence.pin", select = { lines = "209-386" } },
+  { ref = "code.evidence.pin", select = { lines = "182-195" } },
+  { ref = "code.evidence.pin", select = { lines = "210-387" } },
 ]

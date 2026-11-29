@@ -26,7 +26,7 @@ select = { heading = "## Sameness of Content" }
 evidence = [
   { ref = "agents", select = { heading = "#### Identity" } },
   { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
-  { ref = "spec.interfaces", select = { heading = "### Command Markers" } },
+  { ref = "spec.interfaces", select = { heading = "## Selectors" } },
 ]
 
 [[claims]]

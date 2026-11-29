@@ -13,13 +13,13 @@ note = "Checks that overlapping spans give the higher status, that blank lines a
 [[claims]]
 id = "test-line-boundaries"
 select = { lines = "84-121" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "92-133" } }, { ref = "code.span-select.lib", select = { lines = "206-249" } }, { ref = "code.span-select.lines", select = { lines = "1-28" } }, { ref = "code.span-select.lines", select = { lines = "30-49" } }, { ref = "code.span-select.lines", select = { lines = "51-64" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "116-157" } }, { ref = "code.span-select.lib", select = { lines = "248-299" } }, { ref = "code.span-select.lines", select = { lines = "1-28" } }, { ref = "code.span-select.lines", select = { lines = "30-49" } }, { ref = "code.span-select.lines", select = { lines = "51-64" } }]
 note = "Checks line boundaries with CRLF and without a final newline, ranges past the end, invalid ranges, and the textual forms of selectors."
 
 [[claims]]
 id = "test-reanchor"
 select = { lines = "123-155" }
-evidence = [{ ref = "spec.freshness", select = { heading = "## The State of a Claim" } }, { ref = "code.span-select.lib", select = { lines = "272-310" } }]
+evidence = [{ ref = "spec.freshness", select = { heading = "## The State of a Claim" } }, { ref = "code.span-select.lib", select = { lines = "359-397" } }]
 note = "Checks that exact content is preferred, that whitespace-tolerant matching is a fallback, and that missing or repeated content gives no suggestion."
 
 [[claims]]
@@ -43,7 +43,7 @@ note = "Checks matching by text including inline code, level prefixes, and surro
 [[claims]]
 id = "test-json-member-names"
 select = { lines = "224-261" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "42-110" } }, { ref = "code.span-select.json", select = { lines = "186-273" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "42-110" } }, { ref = "code.span-select.json", select = { lines = "186-268" } }]
 note = "Checks that member names are decoded before comparison while the selected bytes are returned unchanged, and the pointers that name nothing or are malformed."
 
 [[claims]]

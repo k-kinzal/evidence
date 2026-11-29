@@ -53,7 +53,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "388-408" } },
   { ref = "code.evidence.format.template", select = { lines = "140-151" } },
   { ref = "code.evidence.exec", select = { lines = "396-409" } },
-  { ref = "test.evidence.format", select = { lines = "582-614" } },
+  { ref = "test.evidence.format", select = { lines = "586-618" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
 ]
 
@@ -198,7 +198,7 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## Three Kinds of Knowledge" } },
   { ref = "code.evidence.format.evid", select = { lines = "238-301" } },
   { ref = "code.evidence.format.evid", select = { lines = "303-322" } },
-  { ref = "code.evidence.format.evid", select = { lines = "736-794" } },
+  { ref = "code.evidence.format.evid", select = { lines = "748-806" } },
   { ref = "code.evidence.exec", select = { lines = "115-151" } },
   { ref = "code.evidence.exec", select = { lines = "304-331" } },
   { ref = "code.evidence.status", select = { lines = "451-467" } },

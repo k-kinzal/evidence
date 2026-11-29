@@ -56,3 +56,39 @@ note = "Programs use the Rust client to open a project, inspect typed reports, a
 evidence = [
   { ref = "agents", select = { heading = "## Architecture" } },
 ]
+
+[[claims]]
+id = "structured-pointers"
+select = { heading = "### Structured Data Pointers" }
+note = "Each explicit parser resolves RFC 6901 tokens on the cited version and returns original source coordinates."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
+  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
+]
+
+[[claims]]
+id = "markup-selectors"
+select = { heading = "### XML and HTML" }
+note = "XPath and CSS resolve single source-backed nodes and elements."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
+  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
+]
+
+[[claims]]
+id = "delimited-records"
+select = { heading = "### Delimited Records" }
+note = "CSV and TSV use logical rows and cells with contiguous source ranges."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
+  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
+]
+
+[[claims]]
+id = "text-fragments"
+select = { heading = "### Text Fragments" }
+note = "Text directives locate unique excerpts in the source bytes."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
+  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
+]

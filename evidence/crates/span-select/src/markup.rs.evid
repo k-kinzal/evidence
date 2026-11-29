@@ -1,0 +1,23 @@
+version = 1
+id = "code.span-select.markup"
+title = "crates/span-select/src/markup.rs"
+tags = ["code"]
+subject = "../../../../crates/span-select/src/markup.rs"
+
+[[claims]]
+id = "xpath"
+select = { lines = "1-107" }
+note = "Evaluates XPath 1.0 against XML and locates the source of a single resulting node."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### XML and HTML" } },
+  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
+]
+
+[[claims]]
+id = "css"
+select = { lines = "109-144" }
+note = "Uses the streaming CSS matcher and requires explicit source bounds for the unique element."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### XML and HTML" } },
+  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
+]

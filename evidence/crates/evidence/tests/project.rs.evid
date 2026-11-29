@@ -175,7 +175,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "code.evidence.lockfile", select = { lines = "99-149" } },
   { ref = "code.evidence.lockfile", select = { lines = "357-434" } },
-  { ref = "code.evidence-ledger.local", select = { lines = "37-106" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "47-94" } },
   { ref = "code.evidence.project", select = { lines = "531-558" } },
 ]
 
@@ -211,7 +211,7 @@ note = "Pins of hand-written claims are plaintext only when the subject and what
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.storage_policy", select = { lines = "111-161" } },
-  { ref = "code.evidence.pin", select = { lines = "450-528" } },
+  { ref = "code.evidence.pin", select = { lines = "451-529" } },
   { ref = "code.evidence.update", select = { lines = "1280-1449" } },
 ]
 
@@ -383,7 +383,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "code.evidence.subject_schema", select = { lines = "32-54" } },
-  { ref = "code.evidence.subject_schema", select = { lines = "68-92" } },
+  { ref = "code.evidence.subject_schema", select = { lines = "68-100" } },
 ]
 
 [[claims]]
@@ -393,7 +393,7 @@ note = "Subject-schema diagnostics distinguish an unparsable subject, a non-stru
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
   { ref = "code.evidence.subject_schema", select = { lines = "10-31" } },
-  { ref = "code.evidence.subject_schema", select = { lines = "68-92" } },
+  { ref = "code.evidence.subject_schema", select = { lines = "68-100" } },
 ]
 
 [[claims]]
@@ -402,7 +402,7 @@ select = { lines = "2677-2727" }
 note = "A JSON subject must parse even without `[schema]`; a malformed result fails as not well-formed and the adopted snapshot stays."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-  { ref = "code.evidence.subject_schema", select = { lines = "56-92" } },
+  { ref = "code.evidence.subject_schema", select = { lines = "56-100" } },
   { ref = "code.evidence.update", select = { lines = "698-1040" } },
 ]
 
@@ -457,7 +457,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "code.evidence.workspace", select = { lines = "452-519" } },
   { ref = "code.evidence.workspace", select = { lines = "683-719" } },
-  { ref = "code.evidence.remove", select = { lines = "111-148" } },
+  { ref = "code.evidence.remove", select = { lines = "102-129" } },
 ]
 
 [[claims]]
@@ -513,4 +513,26 @@ evidence = [
   { ref = "code.evidence.format.member", select = { lines = "364-441" } },
   { ref = "code.evidence.update", select = { lines = "460-483" } },
   { ref = "code.evidence.remove", select = { lines = "50-69" } }, { ref = "code.evidence.remove", select = { lines = "86-97" } },
+]
+
+[[claims]]
+id = "structured-selectors"
+select = { lines = "3611-3683" }
+note = "Verifies matching, stale and broken part citations, a fixed citation, and regeneration driven by a selected input."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
+  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
+  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
+  { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
+  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
+]
+
+[[claims]]
+id = "yaml-schema"
+select = { lines = "3686-3716" }
+note = "Rejects a YAML candidate that violates the schema and retains the adopted snapshot."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
+  { ref = "code.evidence.subject_schema" },
 ]

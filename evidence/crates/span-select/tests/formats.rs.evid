@@ -1,0 +1,68 @@
+version = 1
+id = "test.span-select.formats"
+title = "crates/span-select/tests/formats.rs"
+tags = ["tests"]
+subject = "../../../../crates/span-select/tests/formats.rs"
+
+[[claims]]
+id = "yaml"
+select = { lines = "6-88" }
+note = "Covers YAML Unicode offsets, JSON value comparison, and unsupported YAML syntax."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
+  { ref = "code.span-select.yaml" },
+]
+
+[[claims]]
+id = "toml"
+select = { lines = "90-122" }
+note = "Checks nested TOML values, table spans, and rejection of split table declarations."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
+  { ref = "code.span-select.structured" },
+]
+
+[[claims]]
+id = "json-lines"
+select = { lines = "124-145" }
+note = "Checks JSON Lines record numbering and source spans with blank lines and CRLF."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
+  { ref = "code.span-select.structured" },
+]
+
+[[claims]]
+id = "xpath"
+select = { lines = "147-192" }
+note = "Checks XML source ranges, namespaces, and XPath results that cannot be selected."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### XML and HTML" } },
+  { ref = "code.span-select.markup" },
+]
+
+[[claims]]
+id = "css"
+select = { lines = "194-218" }
+note = "Checks unique explicit HTML element ranges and ambiguous or implicit endings."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### XML and HTML" } },
+  { ref = "code.span-select.markup" },
+]
+
+[[claims]]
+id = "tables"
+select = { lines = "220-248" }
+note = "Checks CSV and TSV ranges, field values, and multiline quoted records."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
+  { ref = "code.span-select.delimited" },
+]
+
+[[claims]]
+id = "text"
+select = { lines = "250-279" }
+note = "Checks UTF-8 text directives, percent escapes, and ambiguous ranges."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Text Fragments" } },
+  { ref = "code.span-select.text_fragment" },
+]

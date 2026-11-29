@@ -28,6 +28,38 @@ fn toml_inline_tables() {
             Selector::JsonPointer("/a/0".into()),
         ),
         (
+            "select = { jsonl_pointer = \"/1/a\" }",
+            Selector::JsonlPointer("/1/a".into()),
+        ),
+        (
+            "select = { yaml_pointer = \"/a/0\" }",
+            Selector::YamlPointer("/a/0".into()),
+        ),
+        (
+            "select = { toml_pointer = \"/a/0\" }",
+            Selector::TomlPointer("/a/0".into()),
+        ),
+        (
+            "select = { xpath = \"//p\" }",
+            Selector::XPath("//p".into()),
+        ),
+        (
+            "select = { css = \"#intro\" }",
+            Selector::Css("#intro".into()),
+        ),
+        (
+            "select = { csv = \"cell=2,3\" }",
+            Selector::Csv("cell=2,3".into()),
+        ),
+        (
+            "select = { tsv = \"row=3\" }",
+            Selector::Tsv("row=3".into()),
+        ),
+        (
+            "select = { text_fragment = \"#:~:text=Intro\" }",
+            Selector::TextFragment("#:~:text=Intro".into()),
+        ),
+        (
             "select = { marker = \"intro\" }",
             Selector::Marker("intro".into()),
         ),

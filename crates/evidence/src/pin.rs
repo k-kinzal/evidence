@@ -7,6 +7,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use evidence_ledger::objects::ObjectId;
 use jiff::Timestamp;
 use serde::Serialize;
 
@@ -18,7 +19,7 @@ use crate::format::{
 use crate::history::{self, Event, PinEvent};
 use crate::layout::Layout;
 use crate::lockfile::LockFile;
-use crate::snapshot::{ResolveError, Resolver, Version, capture, disk_snapshot, selected_hash};
+use crate::snapshot::{ResolveError, Resolver, Version, capture, disk_snapshot};
 use crate::status::ANCHOR_LIMIT;
 use crate::storage_policy;
 use crate::workspace::{Pair, Workspace};
@@ -41,7 +42,7 @@ pub(crate) fn build(
     source: &PinSource<'_>,
 ) -> std::result::Result<PinRecord, Vec<String>> {
     let mut problems = Vec::new();
-    let span = match claim.select.resolve(text) {
+    let selection = match claim.select.resolve_with_content(text) {
         Ok(s) => Some(s),
         Err(e) => {
             problems.push(format!("range {}: {e}", claim.select));
@@ -64,14 +65,14 @@ pub(crate) fn build(
             Err(e) => problems.push(format!("`{}`: {e}", reference.key())),
         }
     }
-    let Some(span) = span else {
+    let Some((span, content)) = selection else {
         return Err(problems);
     };
     if !problems.is_empty() {
         return Err(problems);
     }
     let claimed = span.text(text);
-    let fragment = selected_hash(text, &claim.select).map_err(|e| vec![e.to_string()])?;
+    let fragment = ObjectId::of(content.as_bytes());
     Ok(PinRecord {
         recorded_at: source.at,
         recorded_by: source.by.map(str::to_owned),

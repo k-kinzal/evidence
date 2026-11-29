@@ -211,6 +211,31 @@
           "type": "string"
         },
         {
+          "const": "yaml",
+          "description": "YAML document.",
+          "type": "string"
+        },
+        {
+          "const": "xml",
+          "description": "XML document.",
+          "type": "string"
+        },
+        {
+          "const": "html",
+          "description": "HTML document.",
+          "type": "string"
+        },
+        {
+          "const": "csv",
+          "description": "Comma-separated records.",
+          "type": "string"
+        },
+        {
+          "const": "tsv",
+          "description": "Tab-separated records.",
+          "type": "string"
+        },
+        {
           "const": "markdown",
           "description": "Markdown text.",
           "type": "string"
@@ -655,6 +680,110 @@
           },
           "required": [
             "json_pointer"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into JSON Lines, treated as an array of nonblank records.",
+          "properties": {
+            "jsonl_pointer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "jsonl_pointer"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into a JSON-compatible YAML document.",
+          "properties": {
+            "yaml_pointer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "yaml_pointer"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into a TOML document.",
+          "properties": {
+            "toml_pointer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "toml_pointer"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An XPath 1.0 expression selecting one XML node with a source range.",
+          "properties": {
+            "xpath": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "xpath"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A CSS selector matching one source-backed HTML element.",
+          "properties": {
+            "css": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "css"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A CSV fragment: `row=2`, `row=2-4`, or `cell=2,3`.",
+          "properties": {
+            "csv": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "csv"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A TSV fragment with the same coordinates as CSV and tab-separated fields.",
+          "properties": {
+            "tsv": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tsv"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A percent-encoded text directive matching one excerpt of the source.",
+          "properties": {
+            "text_fragment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text_fragment"
           ],
           "type": "object"
         },

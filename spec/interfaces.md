@@ -141,7 +141,7 @@ so a misspelt key cannot silently stop meaning anything.
 | identity | `version` | format version; must be `1` |
 | | `id` | evidence ID: lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit |
 | | `subject` | the subject's path, when it is not the sidecar's |
-| | `format` | `json`, `jsonl`, `toml`, `markdown`, `text`, `directory`, or `binary`; inferred from the path when omitted |
+| | `format` | `json`, `jsonl`, `yaml`, `toml`, `xml`, `html`, `csv`, `tsv`, `markdown`, `text`, `directory`, or `binary`; inferred from the path when omitted |
 | description | `title`, `description`, `tags`, `author` | text for people and Extensions; part of the definition, so a change is recorded, but never a reason for staleness |
 | generation | `[[productions]]` | methods that write the subject, claims, or both |
 | | `[verify]` | a command every candidate version of the subject must pass |
@@ -350,6 +350,13 @@ exactly one part or fails, and it fails whenever more than one part could be mea
 | `{ lines = 12 }`, `{ lines = "40-58" }` | a 1-based, inclusive range of lines | the range reaches past the end; a zero or reversed range is invalid as written |
 | `{ heading = "## Impact" }` | a Markdown section: the heading line up to the next heading of the same or a higher level | no heading has this text; more than one has |
 | `{ json_pointer = "/findings/3" }` | the JSON value at an RFC 6901 pointer, with its source text | the document is not JSON; the pointer is malformed or names nothing |
+| `{ jsonl_pointer = "/3/severity" }` | a value in a JSON Lines stream treated as an array | the stream or pointer is invalid, or the pointer names nothing |
+| `{ yaml_pointer = "/findings/3" }` | a value in a JSON-compatible YAML document | the document or pointer is invalid, or the pointer names nothing |
+| `{ toml_pointer = "/server/port" }` | a value or table in a TOML document | the document or pointer is invalid, or the value lacks a contiguous source range |
+| `{ xpath = "//item[@id='3']" }` | one XML node selected by XPath 1.0 | the document or expression is invalid, the result is not a unique node, or the node lacks source text |
+| `{ css = "main > #summary" }` | one HTML element selected by CSS | the selector is unsupported, the match is absent or ambiguous, or the element lacks explicit source bounds |
+| `{ csv = "row=2-4" }`, `{ tsv = "cell=2,3" }` | consecutive records or one field in CSV or TSV | the table or coordinates are invalid, or the requested range does not exist |
+| `{ text_fragment = "#:~:text=start,end" }` | one exact excerpt from a UTF-8 subject | the directive is invalid or there is no unique matching range |
 | `{ marker = "intro" }` | the lines strictly between a line containing `span:intro` and a line containing `/span:intro` | either marker is missing or occurs twice; the markers enclose no line |
 | `{ command_marker = "Parser::parse" }` | the named byte range in a document produced with `marker_input` | the index is missing or invalid, or it has no such name |
 
@@ -360,6 +367,62 @@ Leading `#`s followed by a space restrict the match to that level, and without t
 any level matches. Headings inside code blocks are not headings. A marker name is matched as a
 whole word, so `span:intro` does not match `span:intro-2`, and the comment syntax around a marker
 does not matter. That is what lets markers be placed in any kind of text.
+
+### Structured Data Pointers
+
+The four pointer selectors use [RFC 6901](https://datatracker.ietf.org/doc/html/rfc6901)
+tokens, with `~0` for `~`, `~1` for `/`, and zero-based array indices. The empty pointer
+addresses the root. The selector key supplies the parser, including for a cited file in
+a directory, a fixed revision, or a file with an unconventional extension.
+
+- JSON Lines counts nonblank records from zero. Each nonblank line must be one valid JSON value.
+  A pointer to the root covers the stream and compares it as an array.
+- YAML uses the YAML 1.2 core scalar types restricted to JSON-compatible data. A single
+  document with unique string keys, 64-bit signed or unsigned integers, and finite
+  double-precision floats is required. Anchors, aliases, and explicit tags fail.
+  An implicit null has an empty source span.
+- TOML uses table keys and array indices, including arrays of tables. Root, scalar, array,
+  and inline table values can be selected. A table with an explicit header has a source
+  range when its entries fit in that block. An array of tables can be selected when its
+  blocks are contiguous, allowing comments and blank lines between them. Select a narrower
+  value if the enclosing table is implicit or its declarations are split. The empty pointer
+  covers the entire TOML document.
+
+### XML and HTML
+
+XML accepts [XPath 1.0](https://www.w3.org/TR/1999/REC-xpath-19991116/) with the document as
+the context. The `xml` prefix and prefix declarations on the document element are available
+in the expression. Use `local-name()` and `namespace-uri()` for default namespaces and
+prefixes declared deeper in the source. Elements include their tags. Attribute, text, comment,
+processing instruction, and document nodes also have source ranges. Namespace nodes and
+computed scalar results cannot be cited as source spans. DTD entity expansion is disabled.
+
+HTML uses the [CSS selector subset supported by the streaming HTML parser](https://docs.rs/lol_html/3.0.3/lol_html/struct.Selector.html),
+including type, ID, class, attribute, child and descendant selectors and positional tests
+such as `:nth-child()`. A non-void element needs explicit start and end tags. A void element
+is the start tag. Selectors operate on the static document; selectors requiring unsupported
+combinators, browser state, or an element implied by parsing cannot supply a source span.
+
+### Delimited Records
+
+CSV and TSV have separate selector keys and use comma and tab delimiters respectively. They
+use the one-based coordinates of [RFC 7111](https://datatracker.ietf.org/doc/html/rfc7111):
+`row=N`, `row=FIRST-LAST`, or `cell=ROW,COLUMN`. A leading `#` is optional. The first
+record counts even when it is a header. Empty lines between records do not count. Fields
+can be quoted with double quotes and can contain delimiters, line breaks, and doubled double
+quotes. Records must have equal width. The last record terminator is outside a row selection.
+Columns across rows, cell rectangles, and unions lack a single supported source range.
+
+### Text Fragments
+
+A text fragment uses the `text=START` or `text=START,END` syntax of a
+[URL text directive](https://wicg.github.io/scroll-to-text-fragment/), optionally preceded by
+`:~:` or `#:~:`. Terms are percent-decoded as UTF-8. Encode literal commas as `%2C`,
+number signs as `%23`, and ampersands as `%26`. The selector searches the original UTF-8
+source with case and whitespace significant. With two terms, the range includes both and
+everything between them. Prefix and suffix context and browser-rendered text matching are
+outside this syntax. A repeated excerpt or more than one possible pair of endpoints is
+ambiguous.
 
 ### Command Markers
 

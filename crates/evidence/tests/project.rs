@@ -2716,7 +2716,7 @@ fn validation_distinguishes_schema_loading_from_subject_parsing_errors() {
             "text",
             "text.txt",
             "schema.json",
-            "a JSON Schema needs a json, jsonl, or toml subject (this one is Text)",
+            "a JSON Schema needs a json, jsonl, toml, or yaml subject (this one is Text)",
         ),
         (
             "unreadable",
@@ -3605,4 +3605,112 @@ evidence = [{{ ref = "marked", revision = "{revision}", select = {{ command_mark
         project.status(project.pair("fixed").unwrap()).claims[0].health,
         ClaimHealth::Matched
     );
+}
+
+#[test]
+fn structured_selectors_track_current_values_and_preserve_fixed_citations() {
+    let fx = Fixture::new();
+    let original = "先頭: source\nlimits: {max: 7, min: 2}\nother: original\n";
+    fx.write("sources/policy.yaml", original);
+    fx.write(
+        "sources.evid",
+        "version = 1\nid = 'sources'\nsubject = 'sources'\n",
+    );
+    fx.write("report.tsv", "id\tpoint\tother\n1\t7\tkeep\n");
+    let claim = r#"
+[[claims]]
+id = "limit"
+select = { tsv = "cell=2,2" }
+evidence = [{ ref = "sources", path = "policy.yaml", select = { yaml_pointer = "/limits" } }]
+"#;
+    fx.write(
+        "report.tsv.evid",
+        &format!("version = 1\nid = 'report'\n{claim}"),
+    );
+    fx.write(
+        "copy.yaml.evid",
+        r#"version = 1
+id = "copy"
+
+[[productions]]
+name = "copy"
+writes = ["subject"]
+inputs = [{ ref = "sources", path = "policy.yaml", select = { yaml_pointer = "/limits" } }]
+run = ["cp", "{input.sources}", "{output}"]
+"#,
+    );
+
+    assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Changed));
+    assert_eq!(fx.read("copy.yaml"), original);
+    let revision = fx.project().history("copy").unwrap()[0].inputs["sources"].clone();
+    fx.write("fixed.tsv", "id\tpoint\n1\t7\n");
+    fx.write(
+        "fixed.tsv.evid",
+        &format!(
+            "version = 1\nid = 'fixed'\n{}",
+            claim.replace(
+                "path = \"policy.yaml\"",
+                &format!("path = \"policy.yaml\", revision = \"{revision}\"")
+            ),
+        ),
+    );
+    fx.pin(&["report", "fixed"]);
+    let claim_status = |id| {
+        let project = fx.project();
+        project.status(project.pair(id).unwrap()).claims.remove(0)
+    };
+    assert_eq!(claim_status("report").lines, Some((2, 2)));
+    assert_eq!(claim_status("report").health, ClaimHealth::Matched);
+
+    fx.write(
+        "sources/policy.yaml",
+        "other: changed\nlimits:\n  min: 2\n  max: 7\n",
+    );
+    fx.write("report.tsv", "id\tpoint\tother\n1\t\"7\"\tchanged\n");
+    assert_eq!(claim_status("report").health, ClaimHealth::Matched);
+    assert!(fx.update(|_| {}).runs.is_empty());
+    assert_eq!(fx.read("copy.yaml"), original);
+
+    let changed = "limits: {max: 8, min: 2}\n";
+    fx.write("sources/policy.yaml", changed);
+    assert_eq!(claim_status("report").health, ClaimHealth::Stale);
+    assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Changed));
+    assert_eq!(fx.read("copy.yaml"), changed);
+
+    fx.write("sources/policy.yaml", "renamed: {max: 8, min: 2}\n");
+    assert_eq!(claim_status("report").health, ClaimHealth::Broken);
+    assert_eq!(claim_status("fixed").health, ClaimHealth::Matched);
+}
+
+#[test]
+fn yaml_schema_checks_the_candidate_as_json_compatible_data() {
+    let fx = Fixture::new();
+    fx.write("input.template", "limits:\n  max: 7\n");
+    fx.write(
+        "input.template.evid",
+        "version = 1\nid = 'input'\nformat = 'text'\n",
+    );
+    fx.write(
+        "schema.json",
+        r#"{"type":"object","required":["limits"],"properties":{"limits":{"type":"object","required":["max"],"properties":{"max":{"type":"integer"}}}}}"#,
+    );
+    fx.write(
+        "policy.yml.evid",
+        r#"version = 1
+id = "policy"
+
+[[productions]]
+name = "write"
+writes = ["subject"]
+inputs = ["input"]
+run = ["cp", "{input.input}", "{output}"]
+
+[schema]
+json_schema = "schema.json"
+"#,
+    );
+    assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Changed));
+    fx.write("input.template", "limits:\n  max: 'wrong'\n");
+    assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Failed));
+    assert_eq!(fx.read("policy.yml"), "limits:\n  max: 7\n");
 }

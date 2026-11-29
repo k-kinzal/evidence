@@ -1623,6 +1623,14 @@ fn reference_selector(r: &ReferenceStatus) -> Option<Selector> {
         "marker" => Some(Selector::Marker(value.to_owned())),
         "command_marker" => Some(Selector::CommandMarker(value.to_owned())),
         "json_pointer" => Some(Selector::JsonPointer(value.to_owned())),
+        "jsonl_pointer" => Some(Selector::JsonlPointer(value.to_owned())),
+        "yaml_pointer" => Some(Selector::YamlPointer(value.to_owned())),
+        "toml_pointer" => Some(Selector::TomlPointer(value.to_owned())),
+        "xpath" => Some(Selector::XPath(value.to_owned())),
+        "css" => Some(Selector::Css(value.to_owned())),
+        "csv" => Some(Selector::Csv(value.to_owned())),
+        "tsv" => Some(Selector::Tsv(value.to_owned())),
+        "text_fragment" => Some(Selector::TextFragment(value.to_owned())),
         _ => None,
     }
 }

@@ -240,7 +240,7 @@ evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a P
 
 [[claims]]
 id = "plain-passage"
-select = { lines = "1584-1633" }
+select = { lines = "1584-1641" }
 note = "A cited passage as plain running text without headings, code, or diagrams, links keeping their text."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
 
@@ -255,36 +255,36 @@ note = "Lets the Wiki use the same command marker selector to quote a recorded f
 
 [[claims]]
 id = "reference-marker"
-select = { lines = "1635-1643" }
+select = { lines = "1643-1651" }
 note = "The marker [n] after the statement of a claim, marked as a warning when stale and an error when broken."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }, { ref = "spec.freshness", select = { heading = "## The State of a Claim" } }]
 
 [[claims]]
 id = "health-box"
-select = { lines = "1645-1668" }
+select = { lines = "1653-1676" }
 note = "The notice above the text naming the pair's state when it is not ok, with the first reasons."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }, { ref = "spec.freshness", select = { heading = "## The State of a Pair" } }]
 
 [[claims]]
 id = "category-tree"
-select = { lines = "1670-1699" }
+select = { lines = "1678-1707" }
 note = "The tree of categories of category pages."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Categories" } }]
 
 [[claims]]
 id = "view-label"
-select = { lines = "1701-1712" }
+select = { lines = "1709-1720" }
 note = "What a page is, for the search index."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Search and Grep" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
 
 [[claims]]
 id = "text-view"
-select = { lines = "1714-1726" }
+select = { lines = "1722-1734" }
 note = "Other text shown with line numbers."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
 
 [[claims]]
 id = "leading-heading"
-select = { lines = "1728-1766" }
+select = { lines = "1736-1774" }
 note = "Drops a first level-one heading that repeats the page title, which comes from it when the evidence file has none."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]

@@ -370,18 +370,11 @@ pub(crate) fn capture(
     })
 }
 
-/// Hash of the text a selector selects. JSON values are canonicalized first, so formatting
-/// changes do not count as changes; other text is compared without trailing whitespace, so a
-/// section moved to the end of a document (or away from it) still matches.
+/// Hashes a selected part using that selector's rules for comparing content.
 pub(crate) fn selected_hash(
     text: &str,
     selector: &Selector,
 ) -> Result<ObjectId, span_select::SelectError> {
-    let selected = selector.extract(text)?;
-    if matches!(selector, Selector::JsonPointer(_))
-        && let Ok(value) = serde_json::from_str::<serde_json::Value>(selected)
-    {
-        return Ok(ObjectId::of(value.to_string().as_bytes()));
-    }
-    Ok(ObjectId::of(selected.trim_end().as_bytes()))
+    let (_, content) = selector.resolve_with_content(text)?;
+    Ok(ObjectId::of(content.as_bytes()))
 }

@@ -254,14 +254,9 @@ impl Scanner<'_> {
                 }
             }
             Some(b'[') => {
-                let Ok(index) = token.parse::<usize>() else {
+                let Some(index) = array_index(token) else {
                     return Ok(false);
                 };
-                if !token.bytes().all(|b| b.is_ascii_digit())
-                    || token.len() > 1 && token.starts_with('0')
-                {
-                    return Ok(false);
-                }
                 self.pos += 1;
                 self.ws();
                 if self.peek() == Some(b']') {
@@ -284,7 +279,14 @@ impl Scanner<'_> {
     }
 }
 
-fn tokens(pointer: &str) -> Result<Vec<String>> {
+pub(crate) fn array_index(token: &str) -> Option<usize> {
+    if !token.bytes().all(|b| b.is_ascii_digit()) || token.len() > 1 && token.starts_with('0') {
+        return None;
+    }
+    token.parse().ok()
+}
+
+pub(crate) fn tokens(pointer: &str) -> Result<Vec<String>> {
     if pointer.is_empty() {
         return Ok(Vec::new());
     }

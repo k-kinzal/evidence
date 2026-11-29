@@ -220,7 +220,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
-  { ref = "code.evidence.pin", select = { lines = "388-447" } }]
+  { ref = "code.evidence.pin", select = { lines = "389-448" } }]
 
 [[claims]]
 id = "evidence-file"
@@ -304,7 +304,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
   { ref = "code.evidence.status", select = { lines = "451-467" } },
-  { ref = "code.evidence.format.evid", select = { lines = "736-794" } },
+  { ref = "code.evidence.format.evid", select = { lines = "748-806" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### interval" } },
 ]
 
@@ -457,7 +457,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "code.evidence.format.state", select = { lines = "210-234" } },
-  { ref = "code.evidence.pin", select = { lines = "207-251" } },
+  { ref = "code.evidence.pin", select = { lines = "208-252" } },
   { ref = "code.evidence.update", select = { lines = "960-1040" } },
   { ref = "doc.book.basics.citing-knowledge", select = { lines = "1" } },
 ]
@@ -623,7 +623,7 @@ note = "A selector is one of `whole`, `lines`, `heading`, `json_pointer` or `mar
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
   { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
-  { ref = "code.span-select.lib", select = { lines = "177-204" } },
+  { ref = "code.span-select.lib", select = { lines = "201-246" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## Selectors" } },
 ]
 

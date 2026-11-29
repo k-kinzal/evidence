@@ -47,7 +47,11 @@ fn infers_subject_formats_from_existing_files_and_directories() {
         ("events.NDJSON", b"{}\n", Format::Jsonl, true),
         ("config.TOML", b"version = 1\n", Format::Toml, true),
         ("report.MARKDOWN", b"# Report\n", Format::Markdown, true),
-        ("table.CSV", b"column\nvalue\n", Format::Text, true),
+        ("table.CSV", b"column\nvalue\n", Format::Csv, true),
+        ("table.tsv", b"column\tvalue\n", Format::Tsv, true),
+        ("config.yml", b"ready: true\n", Format::Yaml, true),
+        ("feed.RSS", b"<rss/>", Format::Xml, true),
+        ("page.HTM", b"<p>Page</p>", Format::Html, true),
         ("payload.bin", b"\0payload\0", Format::Binary, false),
         ("archive", b"\0archive\0", Format::Binary, false),
     ] {

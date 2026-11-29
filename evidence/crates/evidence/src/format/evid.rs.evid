@@ -223,7 +223,7 @@ evidence = [{ ref = "spec.freshness", select = { heading = "## Remembering a Jud
 
 [[claims]]
 id = "format"
-select = { lines = "686-734" }
+select = { lines = "686-746" }
 note = "The subject formats and their inference from the path; directories and binary files are not text."
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
@@ -232,31 +232,31 @@ evidence = [
 
 [[claims]]
 id = "interval"
-select = { lines = "736-794" }
+select = { lines = "748-806" }
 note = "Durations with fixed units, where a day is 24 hours and a week 7 days; months, years, zero, and negative durations are rejected."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Durations" } }]
 
 [[claims]]
 id = "test-durations-parse"
-select = { lines = "796-820" }
+select = { lines = "808-832" }
 note = "Tests that fixed units parse, including combined forms, and that calendar units and non-positive durations are rejected."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "750-767" } },
+  { ref = "code.evidence.format.evid", select = { lines = "762-779" } },
 ]
 
 [[claims]]
 id = "test-durations-display"
-select = { lines = "822-826" }
+select = { lines = "834-838" }
 note = "Tests that durations are displayed in the written form."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "740-748" } },
+  { ref = "code.evidence.format.evid", select = { lines = "752-760" } },
 ]
 
 [[claims]]
 id = "test-namespaces"
-select = { lines = "828-836" }
+select = { lines = "840-848" }
 note = "Tests that a namespace owns only IDs beginning with it and a dot, and when two namespaces overlap."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
@@ -265,7 +265,7 @@ evidence = [
 
 [[claims]]
 id = "test-reference-keys"
-select = { lines = "838-858" }
+select = { lines = "850-870" }
 note = "Tests that a citation with a revision is fixed and keyed by ID, selector, and revision, and that a bare ID follows the present version."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },

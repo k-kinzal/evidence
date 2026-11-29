@@ -1,0 +1,22 @@
+version = 1
+id = "code.span-select.delimited"
+title = "crates/span-select/src/delimited.rs"
+tags = ["code"]
+subject = "../../../../crates/span-select/src/delimited.rs"
+
+[[claims]]
+id = "coordinates-and-records"
+select = { lines = "1-121" }
+note = "Reads logical CSV and TSV records and preserves the source range of each field."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
+]
+
+[[claims]]
+id = "tabular-selection"
+select = { lines = "123-173" }
+note = "Selects a run of records or one field and compares decoded field strings."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
+  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
+]

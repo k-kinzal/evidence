@@ -85,8 +85,16 @@ fn load(path: &Path, format: Format) -> Result<Vec<(String, serde_json::Value)>,
         Format::Toml => toml::from_str(&text)
             .map(|v| vec![(String::new(), v)])
             .map_err(|e| format!("invalid TOML: {e}")),
+        Format::Yaml => {
+            let (_, json) = span_select::Selector::YamlPointer(String::new())
+                .resolve_with_content(&text)
+                .map_err(|e| e.to_string())?;
+            serde_json::from_str(&json)
+                .map(|v| vec![(String::new(), v)])
+                .map_err(|e| format!("invalid YAML value: {e}"))
+        }
         other => Err(format!(
-            "a JSON Schema needs a json, jsonl, or toml subject (this one is {other:?}); set `format`"
+            "a JSON Schema needs a json, jsonl, toml, or yaml subject (this one is {other:?}); set `format`"
         )),
     }
 }

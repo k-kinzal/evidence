@@ -33,8 +33,8 @@ evidence = [{ ref = "spec.updating", select = { heading = "## Conditions for Ado
 
 [[claims]]
 id = "load"
-select = { lines = "68-92" }
-note = "Parses a JSON, JSON Lines or TOML subject into values for checking; other formats cannot be checked against a schema."
+select = { lines = "68-100" }
+note = "Parses JSON, JSON Lines, TOML, or JSON-compatible YAML into values for schema validation."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "code.evidence.subject_schema", select = { lines = "32-54" } },

@@ -36,24 +36,24 @@ note = "Moves to the member or array element named by one pointer token; array i
 
 [[claims]]
 id = "tokens"
-select = { lines = "244-273" }
+select = { lines = "244-268" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "Splits an RFC 6901 pointer into tokens, decoding `~0` and `~1`, and rejects malformed pointers."
 
 [[claims]]
 id = "resolve"
-select = { lines = "275-289" }
+select = { lines = "270-291" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "Resolves a pointer to the byte range of the value it names, or fails when it names nothing."
 
 [[claims]]
 id = "test-locates-values"
-select = { lines = "291-316" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "42-110" } }, { ref = "code.span-select.json", select = { lines = "186-242" } }, { ref = "code.span-select.json", select = { lines = "244-289" } }]
+select = { lines = "293-318" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "42-110" } }, { ref = "code.span-select.json", select = { lines = "186-242" } }, { ref = "code.span-select.json", select = { lines = "244-291" } }]
 note = "Checks values at nested pointers, escaped tokens, escaped member names, and the empty pointer."
 
 [[claims]]
 id = "test-missing-and-invalid"
-select = { lines = "318-334" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "186-242" } }, { ref = "code.span-select.json", select = { lines = "244-273" } }, { ref = "code.span-select.json", select = { lines = "112-184" } }]
+select = { lines = "320-336" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "186-242" } }, { ref = "code.span-select.json", select = { lines = "244-268" } }, { ref = "code.span-select.json", select = { lines = "112-184" } }]
 note = "Checks that missing elements, leading zeros, malformed pointers, and truncated documents fail."

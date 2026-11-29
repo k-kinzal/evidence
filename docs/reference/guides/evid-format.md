@@ -14,7 +14,7 @@ description = "…"
 tags = ["…"]
 author = "…"
 subject = "<path>"               # default: this file's path without .evid
-format = "json" | "jsonl" | "toml" | "markdown" | "text" | "directory" | "binary"
+format = "json" | "jsonl" | "yaml" | "toml" | "xml" | "html" | "csv" | "tsv" | "markdown" | "text" | "directory" | "binary"
 
 [storage]
 encryption = true | false
@@ -208,14 +208,19 @@ subject. When omitted, the format is inferred from the subject path:
 | `json` | JSON document | `.json` |
 | `jsonl` | JSON Lines, one JSON value per line; a `[schema]` applies to each line | `.jsonl`, `.ndjson` |
 | `toml` | TOML document | `.toml` |
+| `yaml` | YAML document | `.yaml`, `.yml` |
+| `xml` | XML document | `.xml`, `.svg`, `.xhtml`, `.rss`, `.atom` |
+| `html` | HTML document | `.html`, `.htm` |
+| `csv` | Comma-separated records | `.csv` |
+| `tsv` | Tab-separated records | `.tsv` |
 | `markdown` | Markdown text | `.md`, `.markdown` |
-| `text` | Plain text | `.txt`, `.csv`, `.tsv`, `.log`, `.yaml`, `.yml`, `.xml`, `.html`, `.sql`, `.rs`, `.py`, `.go`, `.js`, `.ts`, `.sh` |
+| `text` | Plain text | `.txt`, `.log`, `.sql`, `.rs`, `.py`, `.go`, `.js`, `.ts`, `.sh` |
 | `directory` | A directory | a path that is an existing directory |
 | `binary` | Opaque binary data | any other extension |
 
-Extensions are matched case-insensitively. Selectors and coverage apply to the text formats
-(`json`, `jsonl`, `toml`, `markdown`, `text`); a directory subject is addressed one file at
-a time through the `path` of a [reference](#references) or a [scope entry](#scope).
+Extensions are matched case-insensitively. Text formats support selectors and coverage.
+The selector key determines how to read the selected file. Address a file inside a directory
+subject through the `path` of a [reference](#references) or a [scope entry](#scope).
 
 ### Tables
 
@@ -655,8 +660,10 @@ failed    b/w    never run; run `evidence update`
 |---|---|---|---|
 | `json_schema` | string | required | Path to a JSON Schema, relative to the evidence file. |
 
-Every new version of a produced subject must conform to the schema; for a `jsonl` subject,
-each line must conform. A version that does not conform is rejected:
+JSON, JSON Lines, TOML, and [JSON-compatible YAML](#structured-data-pointers) can be
+validated with a JSON Schema. Every new version of a produced subject must conform. For
+JSON Lines, the schema applies to each nonblank record. A version that fails validation
+is rejected:
 
 ```text
 failed    a/w    never run; run `evidence update`
@@ -1096,10 +1103,18 @@ scope entries, and references.
 | `{ lines = "40-58" }` | A 1-based inclusive line range. |
 | `{ heading = "## Impact" }` | A Markdown section, including its subsections. |
 | `{ json_pointer = "/findings/3" }` | One JSON value. |
+| `{ jsonl_pointer = "/3/severity" }` | One value in JSON Lines. |
+| `{ yaml_pointer = "/findings/3" }` | One value in JSON-compatible YAML. |
+| `{ toml_pointer = "/server/port" }` | One value or contiguous table in TOML. |
+| `{ xpath = "//item[@id='3']" }` | One XML node. |
+| `{ css = "main > #summary" }` | One HTML element. |
+| `{ csv = "row=2-4" }` | Consecutive records in CSV. |
+| `{ tsv = "cell=2,3" }` | One field in TSV. |
+| `{ text_fragment = "#:~:text=Release%20notes" }` | A unique exact excerpt from the source. |
 | `{ marker = "intro" }` | The lines between a `span:intro` and a `/span:intro` marker. |
 | `{ command_marker = "Parser::parse" }` | The named range in a subject produced with `marker_input`. |
 
-The following document and claims illustrate how each selector resolves. The line numbers
+The following Markdown document illustrates selections by heading, lines, and markers. The line numbers
 match those reported by `evidence assess coverage doc --lines`.
 
 ````markdown
@@ -1180,6 +1195,54 @@ An [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901) JSON Pointer, such as
 `/findings/0/severity`. The selected range is the text of that value in the document, so a
 pointer to an object covers all of its lines. A pointer that does not exist cannot be
 resolved (``JSON pointer `/findings/9` not found``).
+
+### Structured Data Pointers
+
+The `jsonl_pointer`, `yaml_pointer`, and `toml_pointer` keys use the same RFC 6901
+syntax as `json_pointer`. For example, cite a nested YAML value and the fourth nonblank
+JSON Lines record:
+
+```toml
+evidence = [
+  { ref = "policy", select = { yaml_pointer = "/limits/max" } },
+  { ref = "events", select = { jsonl_pointer = "/3/severity" } },
+]
+```
+
+YAML requires one document with unique string keys and finite numbers. Anchors, aliases,
+and explicit tags are unsupported. TOML tables and arrays of tables resolve when there
+is one contiguous source range for the value. For example, `/workers/0/name` selects
+the value of `name` in the first `[[workers]]` entry. Pointer selections compare parsed
+values, so changes to spacing or key order alone keep an existing citation current.
+
+### XML and HTML
+
+`xpath = "//release[@id='stable']/version"` selects an XML node using XPath 1.0.
+`css = "main > article.summary"` selects an HTML element using the CSS selector subset
+described in the [selector specification](../../../spec/interfaces.md#xml-and-html).
+Write a query that matches exactly one node or element. For a non-void HTML element
+include explicit closing markup in the source. The selected bytes include the tags for
+elements, so edits to their markup can affect citations.
+
+### CSV and TSV
+
+Use `csv = "row=2"`, `csv = "row=2-4"`, or `csv = "cell=2,3"`. For tab-separated
+records use `tsv` with the same coordinates. Row and column numbers start at one and
+include any header. Quoted multiline fields occupy one logical record. A cell selection
+tracks the decoded field text, so an edit to another field in the same row does not
+affect the citation.
+
+### Text Fragments
+
+Use `text_fragment = "#:~:text=Release%20notes"` for a unique excerpt in a UTF-8 file.
+`{ text_fragment = "text=START,END" }` selects from `START` through `END`, including
+both. The selector searches case-sensitive source text, including Markdown syntax
+when present. It rejects ambiguous matches.
+
+For these selectors, a reference records the source evidence ID, the snapshot in which
+it resolved, and the selected part's identity. A fixed citation reads that snapshot.
+For a production input, the selector decides which changes trigger a run, and the
+command receives the captured file as usual.
 
 ### `marker`
 

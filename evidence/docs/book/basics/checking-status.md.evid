@@ -59,7 +59,7 @@ evidence = [
   { ref = "code.evidence.workspace", select = { lines = "450-519" } },
   { ref = "code.evidence.format.template", select = { lines = "41-70" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-279" } },
-  { ref = "test.evidence.format", select = { lines = "158-180" } },
+  { ref = "test.evidence.format", select = { lines = "162-184" } },
 ]
 
 [[claims]]

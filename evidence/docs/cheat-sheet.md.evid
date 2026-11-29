@@ -45,9 +45,9 @@ evidence = [
   { ref = "code.evidence.format.evid", select = { lines = "448-457" } },
   { ref = "code.evidence.format.evid", select = { lines = "546-554" } },
   { ref = "code.evidence.format.evid", select = { lines = "556-581" } },
-  { ref = "code.evidence.format.evid", select = { lines = "736-794" } },
+  { ref = "code.evidence.format.evid", select = { lines = "748-806" } },
   { ref = "code.evidence.format.template", select = { lines = "1-19" } },
-  { ref = "test.evidence.format", select = { lines = "68-137" } }]
+  { ref = "test.evidence.format", select = { lines = "72-141" } }]
 
 [[claims]]
 id = "ways-to-select-part-of-a-document"
@@ -55,9 +55,9 @@ select = { heading = "## Ways to Select Part of a Document" }
 note = "The five selector forms and what each selects, including that a heading selects its section with subsections."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
-  { ref = "code.span-select.lib", select = { lines = "92-133" } },
-  { ref = "code.span-select.lib", select = { lines = "135-158" } },
-  { ref = "code.span-select.lib", select = { lines = "177-204" } },
+  { ref = "code.span-select.lib", select = { lines = "116-157" } },
+  { ref = "code.span-select.lib", select = { lines = "159-182" } },
+  { ref = "code.span-select.lib", select = { lines = "201-246" } },
   { ref = "test.span-select.boundaries", select = { lines = "195-222" } },
   { ref = "test.span-select.boundaries", select = { lines = "174-193" } }]
 
@@ -68,7 +68,7 @@ note = "Targets are tried as IDs, then subject or evidence file paths or directo
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "code.evidence.workspace", select = { lines = "679-720" } },
-  { ref = "code.evidence.pin", select = { lines = "180-194" } },
+  { ref = "code.evidence.pin", select = { lines = "181-195" } },
   { ref = "code.evidence-assess.lib", select = { lines = "248-272" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } }]

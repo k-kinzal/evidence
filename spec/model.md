@@ -54,13 +54,17 @@ and for that purpose every subject has a **format**:
 
 | Format | Parts can be addressed by |
 |---|---|
-| Markdown | lines, headings, markers |
-| JSON | lines, JSON Pointers, markers |
-| JSON Lines, TOML, plain text | lines, markers |
+| Markdown | headings and general text selectors |
+| JSON, JSON Lines, YAML, TOML | RFC 6901 pointers and general text selectors |
+| XML | XPath and general text selectors |
+| HTML | CSS and general text selectors |
+| CSV, TSV | row and cell coordinates and general text selectors |
+| plain text | general text selectors |
 | directory | the files inside it, and their parts |
 | binary | the whole subject only |
 
-The format is inferred from the subject's path unless it is stated.
+The format is inferred from the subject's path unless it is stated. Every UTF-8 file can
+also be addressed by a line range, a marker, an exact text fragment, or as a whole.
 
 The evidence of a subject is written in an **evidence file**, a TOML document that normally sits
 next to the subject and is named after it with `.evid` appended. A subject together with its
@@ -127,9 +131,10 @@ changed, and removed.
 
 A citation of a whole document says little: it does not say which statement rests on what, and
 it is affected by every change anywhere in the document. Evidence therefore addresses parts of
-subjects. A **selector** names a part of a document. It can name the whole document, a range of
-lines, a Markdown section by its heading, a JSON value by its JSON Pointer, or the lines between
-a pair of **markers**, comments containing `span:NAME` and `/span:NAME`:
+subjects. A **selector** names a part of a document. Structure can identify a value, node,
+element, or field in the source. Text can be addressed by its position, content, Markdown
+heading, or by the lines between a pair of **markers**, comments containing `span:NAME` and
+`/span:NAME`:
 
 ```rust
 // span:sum-scores
@@ -154,9 +159,19 @@ the ordinary storage policy for derived content and inherits confidentiality fro
 Resolving a selector against a particular version yields exactly one range, or fails. A selector
 that matches nothing fails, and so does one that could mean more than one range, such as a
 heading that occurs twice. A selector never guesses. How a selector behaves when the document is
-edited depends on its kind: a range of lines stays at its position, and the other kinds follow
-the text they name. [The Currency of Knowledge](freshness.md) defines what counts as the content
-of a part, and [Interfaces](interfaces.md) defines how selectors are written.
+edited depends on its kind. A row coordinate, line number, or pointer array index stays at
+its position. A heading, text fragment, or query follows whatever uniquely matches it.
+
+A selector narrows the part that a claim, citation, or production input depends on.
+The selected range comes from the exact snapshot that supplied the text. The evidence
+ID and snapshot ID still identify the source, including when the producing command
+receives the complete captured input. A fixed citation resolves in its named snapshot.
+A current citation resolves in the current version. The selector and the identity of
+its selected content record the narrower dependency. A narrow citation or input
+inherits confidentiality from the referenced knowledge under the ordinary graph policy.
+
+[The Currency of Knowledge](freshness.md) defines what counts as the content of a part,
+and [Interfaces](interfaces.md) defines how selectors are written.
 
 ## Claims and Citations
 

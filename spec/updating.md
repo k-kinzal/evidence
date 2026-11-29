@@ -294,7 +294,7 @@ what a run may yield is part of what defines generated knowledge.
 |---|---|
 | the command succeeded | it started, exited with status 0, and finished within its time limit |
 | the subject was written | a production that writes the subject has written `{output}` |
-| the subject is well-formed | a JSON, JSON Lines, or TOML subject parses as its format; with `[schema]`, the subject, or every line of a JSON Lines subject, matches the schema instead |
+| the subject is well-formed | a JSON, JSON Lines, or TOML subject parses as its format; with `[schema]`, the JSON, TOML, or JSON-compatible YAML value, or each nonblank JSON Lines record, matches the schema instead |
 | the subject is accepted | the `[verify]` command, given the candidate as `{output}`, exits with status 0 |
 | the locator is known | every locator command succeeded |
 | the claims keep to their contract | the claims document is valid and every returned claim meets the conditions above |

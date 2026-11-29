@@ -105,11 +105,21 @@ property, which depends on how the part is addressed.
 | a heading | the section's text, without trailing whitespace | yes |
 | a marker | the text between the markers, without trailing whitespace | yes |
 | a command marker | the text at the named range in the adopted version, without trailing whitespace | yes, while the name is present |
-| a JSON Pointer | the value, independent of layout | yes, while the pointer holds |
+| an RFC 6901 pointer | the parsed JSON, JSON Lines, YAML, or TOML value | yes, while the pointer holds |
+| a CSV or TSV row or cell | the ordered rows of decoded field strings, or the single decoded field string | no, coordinates stay at their positions |
+| an XPath, CSS, or text fragment selector | the exact bytes of the selected source range | yes, while the query still matches uniquely |
 
 Trailing whitespace is excluded so that a section does not change merely because it has
-become, or has ceased to be, the last section of its document. The value of JSON is compared
-instead of its text so that reformatting a file does not change its values.
+become, or has ceased to be, the last section of its document. Pointer comparisons use
+a canonical value representation, with map keys sorted and array order preserved.
+JSON, JSON Lines, and YAML use compact JSON. TOML uses compact TOML values, including
+TOML date and time types. The recorded comparison for an existing JSON Pointer keeps
+its original behavior of comparing trimmed source when the selected JSON value cannot
+be represented by the JSON decoder. CSV and TSV compare decoded field strings so a
+change to quoting alone leaves a judgment current. Source snippets and coverage still
+use original byte and line ranges. Full snapshot identities continue to use all original
+bytes. For XPath, CSS, and text fragments, a change in the selected source bytes changes
+the part even if a renderer would show the same content.
 
 Regenerating command markers can move a range without changing the selected text. A
 citation follows the adopted marked subject and compares the selected text by content.

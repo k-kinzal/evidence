@@ -147,6 +147,6 @@ evidence = [
 
 [[claims]]
 id = "selected-hash"
-select = { lines = "374-388" }
-note = "The identity of a selected part: a JSON value independent of layout, other text without trailing whitespace."
+select = { lines = "374-380" }
+note = "Hashes the comparison content determined by the selector against the captured subject bytes."
 evidence = [{ ref = "spec.freshness", select = { heading = "## Sameness of Content" } }]

@@ -6,7 +6,10 @@
 //! |----------|---------|
 //! | `Lines("40-58")` | lines 40 to 58 (1-based, inclusive) |
 //! | `Heading("## Impact")` | a Markdown section: the heading line up to the next heading of the same or higher level |
-//! | `JsonPointer("/findings/3")` | the JSON value at an RFC 6901 pointer |
+//! | `JsonPointer`, `JsonlPointer`, `YamlPointer`, `TomlPointer` | a value at an RFC 6901 pointer |
+//! | `XPath`, `Css` | an XML node or HTML element |
+//! | `Csv`, `Tsv` | a record, consecutive records, or a single field |
+//! | `TextFragment` | a uniquely matching excerpt of source text |
 //! | `Marker("intro")` | lines between `span:intro` and `/span:intro` markers (any comment syntax) |
 //! | `CommandMarker("Parser::parse")` | the byte range recorded for a command-produced marker |
 //! | `Whole` | the whole document |
@@ -28,11 +31,17 @@
 
 mod command_markers;
 mod coverage;
+mod delimited;
 mod json;
 mod lines;
 mod markdown;
 mod marker;
+mod markup;
+mod structured;
+mod text_fragment;
+mod yaml;
 
+use std::borrow::Cow;
 use std::fmt;
 use std::ops::{Range, RangeInclusive};
 use std::str::FromStr;
@@ -71,12 +80,27 @@ pub enum SelectError {
         /// Description.
         message: &'static str,
     },
-    /// The pointer is syntactically invalid.
+    /// The RFC 6901 pointer is syntactically invalid.
     #[error("invalid JSON pointer `{0}`")]
     InvalidPointer(String),
     /// The pointer does not exist in the document.
     #[error("JSON pointer `{0}` not found")]
     PointerNotFound(String),
+    /// The input cannot be interpreted in the format required by the selector.
+    #[error("invalid {0} document: {1}")]
+    InvalidDocument(&'static str, String),
+    /// A format-specific selector is malformed or returns the wrong type.
+    #[error("invalid {0} selection: {1}")]
+    InvalidSelection(&'static str, String),
+    /// A selector matched no part.
+    #[error("{0} selection `{1}` did not match")]
+    NoMatch(&'static str, String),
+    /// A selector matched more than one part.
+    #[error("{0} selection `{1}` is ambiguous")]
+    AmbiguousSelection(&'static str, String),
+    /// The selected part does not correspond to one contiguous source range.
+    #[error("{0} selection `{1}` has no contiguous source range")]
+    NoSourceRange(&'static str, String),
     /// A marker pair is missing or malformed.
     #[error("marker `{0}`: {1}")]
     Marker(String, &'static str),
@@ -193,6 +217,24 @@ pub enum Selector {
     Heading(String),
     /// An RFC 6901 JSON Pointer.
     JsonPointer(String),
+    /// An RFC 6901 pointer into JSON Lines, treated as an array of nonblank records.
+    JsonlPointer(String),
+    /// An RFC 6901 pointer into a JSON-compatible YAML document.
+    YamlPointer(String),
+    /// An RFC 6901 pointer into a TOML document.
+    TomlPointer(String),
+    /// An XPath 1.0 expression selecting one XML node with a source range.
+    #[cfg_attr(feature = "serde", serde(rename = "xpath"))]
+    #[cfg_attr(feature = "schemars", schemars(rename = "xpath"))]
+    XPath(String),
+    /// A CSS selector matching one source-backed HTML element.
+    Css(String),
+    /// A CSV fragment: `row=2`, `row=2-4`, or `cell=2,3`.
+    Csv(String),
+    /// A TSV fragment with the same coordinates as CSV and tab-separated fields.
+    Tsv(String),
+    /// A percent-encoded text directive matching one excerpt of the source.
+    TextFragment(String),
     /// Lines between a `span:NAME` marker line and a `/span:NAME` marker line.
     Marker(String),
     /// A named byte range in a document produced with command markers.
@@ -212,6 +254,14 @@ impl fmt::Display for Selector {
             Self::Lines(r) => write!(f, "lines={r}"),
             Self::Heading(h) => write!(f, "heading={h}"),
             Self::JsonPointer(p) => write!(f, "json_pointer={p}"),
+            Self::JsonlPointer(p) => write!(f, "jsonl_pointer={p}"),
+            Self::YamlPointer(p) => write!(f, "yaml_pointer={p}"),
+            Self::TomlPointer(p) => write!(f, "toml_pointer={p}"),
+            Self::XPath(q) => write!(f, "xpath={q}"),
+            Self::Css(q) => write!(f, "css={q}"),
+            Self::Csv(q) => write!(f, "csv={q}"),
+            Self::Tsv(q) => write!(f, "tsv={q}"),
+            Self::TextFragment(q) => write!(f, "text_fragment={q}"),
             Self::Marker(m) => write!(f, "marker={m}"),
             Self::CommandMarker(m) => write!(f, "command_marker={m}"),
         }
@@ -253,15 +303,52 @@ impl Span {
 impl Selector {
     /// Resolves the selector against `text`.
     pub fn resolve(&self, text: &str) -> Result<Span, SelectError> {
+        self.part(text).map(|(span, _)| span)
+    }
+
+    /// Resolves the source span and returns the content used to compare selected parts.
+    ///
+    /// Structured values and tabular fields are compared in a canonical form. XML,
+    /// HTML, and text directives compare exact source bytes. Other text selectors
+    /// disregard trailing whitespace.
+    pub fn resolve_with_content<'a>(
+        &self,
+        text: &'a str,
+    ) -> Result<(Span, Cow<'a, str>), SelectError> {
+        let (span, canonical) = self.part(text)?;
+        let source = span.text(text);
+        let content = match (self, canonical) {
+            (_, Some(value)) => Cow::Owned(value),
+            (Self::XPath(_) | Self::Css(_) | Self::TextFragment(_), None) => Cow::Borrowed(source),
+            (Self::JsonPointer(_), None) => serde_json::from_str::<serde_json::Value>(source)
+                .map_or_else(
+                    |_| Cow::Borrowed(source.trim_end()),
+                    |v| Cow::Owned(v.to_string()),
+                ),
+            (_, None) => Cow::Borrowed(source.trim_end()),
+        };
+        Ok((span, content))
+    }
+
+    fn part(&self, text: &str) -> Result<(Span, Option<String>), SelectError> {
+        let raw = |span| (span, None);
+        let bytes = |range| raw(Span::from_bytes(text, range));
+        let canonical = |(range, content)| (Span::from_bytes(text, range), Some(content));
         match self {
-            Self::Whole(_) => Ok(Span::from_bytes(text, 0..text.len())),
-            Self::Lines(range) => lines::resolve(text, *range),
-            Self::Heading(heading) => markdown::resolve(text, heading),
-            Self::JsonPointer(pointer) => {
-                json::resolve(text, pointer).map(|r| Span::from_bytes(text, r))
-            }
-            Self::Marker(name) => marker::resolve(text, name),
-            Self::CommandMarker(name) => command_markers::resolve(text, name),
+            Self::Whole(_) => Ok(bytes(0..text.len())),
+            Self::Lines(range) => lines::resolve(text, *range).map(raw),
+            Self::Heading(heading) => markdown::resolve(text, heading).map(raw),
+            Self::JsonPointer(pointer) => json::resolve(text, pointer).map(bytes),
+            Self::JsonlPointer(pointer) => structured::jsonl(text, pointer).map(canonical),
+            Self::YamlPointer(pointer) => yaml::resolve(text, pointer).map(canonical),
+            Self::TomlPointer(pointer) => structured::toml(text, pointer).map(canonical),
+            Self::XPath(query) => markup::xml(text, query).map(bytes),
+            Self::Css(query) => markup::html(text, query).map(bytes),
+            Self::Csv(query) => delimited::resolve(text, query, b',', "CSV").map(canonical),
+            Self::Tsv(query) => delimited::resolve(text, query, b'\t', "TSV").map(canonical),
+            Self::TextFragment(query) => text_fragment::resolve(text, query).map(bytes),
+            Self::Marker(name) => marker::resolve(text, name).map(raw),
+            Self::CommandMarker(name) => command_markers::resolve(text, name).map(raw),
         }
     }
 

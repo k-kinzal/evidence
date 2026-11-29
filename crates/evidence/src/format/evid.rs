@@ -693,6 +693,16 @@ pub enum Format {
     Jsonl,
     /// TOML document.
     Toml,
+    /// YAML document.
+    Yaml,
+    /// XML document.
+    Xml,
+    /// HTML document.
+    Html,
+    /// Comma-separated records.
+    Csv,
+    /// Tab-separated records.
+    Tsv,
     /// Markdown text.
     Markdown,
     /// Plain text.
@@ -718,11 +728,13 @@ impl Format {
             Some("json") => Self::Json,
             Some("jsonl" | "ndjson") => Self::Jsonl,
             Some("toml") => Self::Toml,
+            Some("yaml" | "yml") => Self::Yaml,
+            Some("xml" | "svg" | "xhtml" | "rss" | "atom") => Self::Xml,
+            Some("html" | "htm") => Self::Html,
+            Some("csv") => Self::Csv,
+            Some("tsv") => Self::Tsv,
             Some("md" | "markdown") => Self::Markdown,
-            Some(
-                "txt" | "csv" | "tsv" | "log" | "yaml" | "yml" | "xml" | "html" | "sql" | "rs"
-                | "py" | "go" | "js" | "ts" | "sh",
-            ) => Self::Text,
+            Some("txt" | "log" | "sql" | "rs" | "py" | "go" | "js" | "ts" | "sh") => Self::Text,
             _ => Self::Binary,
         }
     }

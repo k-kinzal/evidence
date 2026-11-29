@@ -30,7 +30,7 @@ select = { lines = "59-68" }
 note = "Pins targets through the Core and asserts the pin was recorded."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
-  { ref = "code.evidence.pin", select = { lines = "209-386" } },
+  { ref = "code.evidence.pin", select = { lines = "210-387" } },
 ]
 
 [[claims]]
@@ -355,6 +355,6 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
   { ref = "spec.reproduction", select = { heading = "## Reproduction and Confidentiality" } },
   { ref = "code.evidence.lockfile", select = { lines = "382-434" } },
-  { ref = "code.evidence.pin", select = { lines = "209-386" } },
+  { ref = "code.evidence.pin", select = { lines = "210-387" } },
   { ref = "code.evidence.remove", select = { lines = "111-135" } },
 ]
