@@ -72,7 +72,7 @@ select = { heading = "## Output" }
 note = "The CLI prints `Switched to BRANCH.` and nothing with `--json`."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } }]
 
 [[claims]]
 id = "exit-status"
@@ -92,7 +92,7 @@ select = { heading = "## Examples" }
 note = "The transcripts show branch content restored on switching, unrecorded edits blocking a switch, a fetched branch reviewed by switching, a pair hidden on `main` whose remaining subject blocks switching back, and a bare peer refused, as the switch and apply code behave and the branch tests verify."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "631-691" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },

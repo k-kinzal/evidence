@@ -10,7 +10,7 @@ select = { lines = "1-21" }
 note = "End-to-end tests through the `Project` entry point on temporary projects that run ordinary programs, with the fixture holding the temporary root."
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "code.evidence.lib", select = { lines = "59-86" } },
+  { ref = "code.evidence.lib", select = { lines = "61-88" } },
 ]
 
 [[claims]]

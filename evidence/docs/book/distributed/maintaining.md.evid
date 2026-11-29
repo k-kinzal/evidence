@@ -57,7 +57,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "136-180" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1302-1360" } },
 ]
 

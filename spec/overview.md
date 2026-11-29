@@ -71,11 +71,12 @@ parts that citations select.
 
 ## Components
 
-The system has four components, which depend on each other in one direction only.
+The system has five components, with library dependencies that point toward Core and Ledger.
 
 ```mermaid
 flowchart TB
     cli["CLI<br/><i>evidence-cli</i>"]
+    client["Client<br/><i>evidence-client</i>"]
     subgraph ext["Extensions"]
         assess["assess<br/><i>evidence-assess</i>"]
         wiki["wiki<br/><i>evidence-wiki</i>"]
@@ -84,8 +85,9 @@ flowchart TB
     end
     core["Core<br/><i>evidence</i>"]
     ledger["Ledger<br/><i>evidence-ledger</i>"]
-    cli --> core
-    cli --> ext
+    cli --> client
+    client --> core
+    client -. invokes registered implementations .-> ext
     ext --> core
     core --> ledger
 ```
@@ -93,14 +95,16 @@ flowchart TB
 | Component | Responsibility | Does not |
 |---|---|---|
 | Ledger | records and their content: identity, immutability, history, synchronization between participants, atomicity, confidentiality | interpret what a record means |
-| Core | the knowledge graph: reading evidence, deciding currency, generating, pinning, reproducing, measuring coverage | store anything except through the Ledger |
-| CLI | the `evidence` command: arguments, calls into the Core, output as text or JSON | implement any operation on knowledge itself |
-| Extensions | features the Core does not need in order to keep knowledge current | use anything but the Core's public interface |
+| Core | the knowledge graph and the `Extension` contract | store anything except through the Ledger |
+| Client | typed access to Core operations and a registry of extension implementations | depend on a specific extension implementation |
+| CLI | the `evidence` command: arguments, calls into the Client, output as text or JSON | implement any operation on knowledge itself |
+| Extensions | independent implementations of the Core contract that use its public interfaces for evidence operations | write evidence records outside Core |
 
 The Core is used through one entry point, a *project*. A caller opens a project and asks it
 questions or tells it to make changes, without knowing where the project root is, how
 configuration is merged, how the object store is laid out, or how concurrent writers are kept
-apart. The file formats are the Core's only other public interface.
+apart. The Client exposes this project API to applications and the CLI. Core also supplies the
+file formats and the contract for Extensions.
 
 The Core supplies the version record schema and selects what to adopt. The Ledger operates
 on the record's structural links, its canonical encoding, and the shared object references

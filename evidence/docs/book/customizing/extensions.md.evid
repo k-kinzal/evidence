@@ -7,12 +7,13 @@ subject = "../../../../docs/book/customizing/extensions.md"
 [[claims]]
 id = "intro"
 select = { lines = "1-9" }
-note = "Features outside the small built-in set are Extensions, among them assess, wiki, daemon, and completions, as AGENTS.md's architecture and the spec's Extension table state."
+note = "Introduce executable extensions and typed registration in Rust applications."
 evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
   { ref = "agents", select = { heading = "## Architecture" } },
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "1-12" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "1-13" } },
 ]
 
 [[claims]]
@@ -24,10 +25,10 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "103-126" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "128-144" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "159-182" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "184-200" } },
   { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
   { ref = "test.evidence-cli.cli", select = { lines = "198-221" } },
@@ -40,7 +41,7 @@ note = "An extension receives the original trailing arguments. The global direct
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-41" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "14-97" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-157" } },
 ]
 
 [[claims]]
@@ -62,8 +63,8 @@ select = { heading = "## Shell Completion" }
 note = "The completion scripts ask `--list-cmds` and `--completion-helper` each time and call `_evidence_NAME` for an Extension, answering with COMPREPLY, compadd, or printed lines, as the Completions spec and the three scripts implement."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
-  { ref = "code.evidence-completions.main", select = { lines = "1-5" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
+  { ref = "code.evidence-completions.main", select = { lines = "1-7" } },
   { ref = "code.evidence-completions.evidence-bash", select = { lines = "15-20" } },
   { ref = "code.evidence-completions.evidence-bash", select = { lines = "29-36" } },
   { ref = "code.evidence-completions._evidence", select = { lines = "17-21" } },
@@ -79,6 +80,6 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "code.evidence-assess.main", select = { lines = "144-153" } },
+  { ref = "code.evidence-assess.main", select = { lines = "75-84" } },
   { ref = "code.evidence-wiki.main", select = { lines = "217-239" } },
 ]

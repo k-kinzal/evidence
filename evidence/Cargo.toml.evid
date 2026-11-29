@@ -7,12 +7,12 @@ subject = "../Cargo.toml"
 
 [[claims]]
 id = "members"
-select = { lines = "3-25" }
+select = { lines = "3-27" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 note = "One member per component and support crate, plus xtask; fuzz/ is excluded from the workspace."
 
 [[claims]]
 id = "dependencies"
-select = { lines = "62-66" }
+select = { lines = "64-69" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
-note = "The internal crates declared here are the generic crates and the Core, which the component crates depend on in the direction the overview specifies."
+note = "Shared declarations for support crates, Core, and the client, following the workspace dependency direction."

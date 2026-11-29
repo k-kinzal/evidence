@@ -65,7 +65,7 @@ note = "The summary line, one `Corrupt object` line per address, and the `gc` JS
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "137-152" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "506-515" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } }]
 
@@ -75,7 +75,7 @@ select = { heading = "## Exit Status" }
 note = "A corrupt object exits 1 and a command that cannot run (such as a held lock) exits 2, per the exit status table, the CLI's `gc`, and the corrupt-chunk test."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "137-152" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } }]
 
 [[claims]]
@@ -84,7 +84,7 @@ select = { heading = "## Examples" }
 note = "The transcripts show the summary line, a bare peer that is not pruned, a damaged shared chunk reported with its manifest and exit 1 followed by `corrupt-object` in `status`, and the JSON form, all behavior the corrupt-chunk test verifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "137-152" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "517-552" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } }]

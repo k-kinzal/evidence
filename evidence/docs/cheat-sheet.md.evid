@@ -23,7 +23,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.cli", select = { lines = "41-50" } },
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "29-38" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "25-34" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
@@ -69,7 +69,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "code.evidence.workspace", select = { lines = "679-720" } },
   { ref = "code.evidence.pin", select = { lines = "180-194" } },
-  { ref = "code.evidence-assess.main", select = { lines = "212-236" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "248-272" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } }]
 
@@ -83,8 +83,8 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "180-212" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "213-227" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
   { ref = "code.evidence.update", select = { lines = "269-273" } },
   { ref = "code.evidence.update", select = { lines = "508-584" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } }]
@@ -96,9 +96,9 @@ note = "`graph` prints DOT, or runs a read-only GQL query over `Evidence` and `C
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "76-120" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "129-193" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "246-289" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
+  { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
+  { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "test.evidence-cli.cli", select = { lines = "419-507" } },
   { ref = "test.evidence-cli.cli", select = { lines = "509-567" } }]
 
@@ -112,7 +112,7 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "455-503" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "460-508" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
 
 [[claims]]
@@ -145,7 +145,7 @@ note = "`merge NAME` integrates another branch, `resolve ID` writes conflict mar
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "285-322" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } }]
 
@@ -157,7 +157,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.format.config", select = { lines = "134-148" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "13-68" } }]
 
@@ -189,7 +189,7 @@ note = "The daemon Extension serves the project of its directory on `--listen`, 
 evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "1-16" } },
+  { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
   { ref = "code.evidence.format.config", select = { lines = "150-168" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "128-181" } }]
@@ -204,8 +204,8 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
   { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.main", select = { lines = "24-56" } },
-  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
+  { ref = "code.evidence-assess.main", select = { lines = "14-49" } },
+  { ref = "code.evidence-assess.main", select = { lines = "51-73" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "141-168" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "170-202" } },
@@ -232,9 +232,9 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "code.evidence.layout", select = { lines = "199-248" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "538-551" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "524-545" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "546-559" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "560-584" } },
   { ref = "code.evidence.format.config", select = { lines = "93-103" } },
   { ref = "test.evidence-cli.cli", select = { lines = "590-631" } }]
 
@@ -246,9 +246,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.extensions", select = { heading = "## Completions" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "517-552" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "137-152" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
-  { ref = "code.evidence-completions.main", select = { lines = "7-20" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
+  { ref = "code.evidence-completions.main", select = { lines = "9-15" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } },
   { ref = "test.evidence-completions.cli", select = { lines = "5-23" } }]
 

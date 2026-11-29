@@ -1,7 +1,7 @@
 //! Evidence: provenance, freshness, and coverage for a body of knowledge built from files.
 //!
-//! This crate is everything the `evidence` CLI and `evidence-wiki` do, behind
-//! one entry point, [`Project`]. Open a project once; then ask it ([`Project::statuses`],
+//! The Core exposes evidence operations through [`Project`] and defines how
+//! [`Extension`] implementations are called. Open a project once; then ask it ([`Project::statuses`],
 //! [`Project::coverage`], …) or change it
 //! ([`Project::update`], [`Project::pin`], [`Project::add`],
 //! [`Project::remove`]).
@@ -32,6 +32,7 @@ mod coverage;
 pub mod distributed;
 mod error;
 mod exec;
+mod extension;
 mod fingerprint;
 pub mod format;
 #[cfg(test)]
@@ -68,6 +69,7 @@ pub use coverage::{
     UsageReport, UsageSegment, UsageStatus,
 };
 pub use error::{Error, Result};
+pub use extension::Extension;
 pub use history::{Event, PinEvent};
 pub use layout::{Layer, LoadedConfig};
 pub use membership::{MemberAction, MemberChange};

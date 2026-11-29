@@ -16,11 +16,11 @@ evidence = [
 [[claims]]
 id = "extension-dispatch"
 select = { lines = "14-30" }
-note = "Answers the introspection flags first, then hands a name that is not built in to the Extension `evidence-NAME` with the selected directory, exiting 2 when it cannot be started."
+note = "Answer introspection flags first and use the client-backed process adapter for an external command."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
 ]
 
 [[claims]]

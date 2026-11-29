@@ -1,7 +1,7 @@
 # evidence
 
 The Core library for tracking provenance, freshness, and coverage of knowledge built from
-files. The CLI and extensions use this crate to work with projects. The Core interprets
+files. The [client](../evidence-client/README.md) and extensions use this crate to work with projects. The Core interprets
 evidence definitions and decides what to adopt. It uses [`evidence-ledger`](../evidence-ledger/README.md)
 for record histories, synchronization, object storage, and atomic adoption.
 
@@ -18,6 +18,7 @@ or tell it to change something. What the caller never has to know:
 
 | API | Behavior |
 |---|---|
+| `Extension` | Define the typed request, response, and error for an operation an application can register and call through `evidence-client`. |
 | `Project::add` and `Project::remove` | Create an evidence definition or remove the selected definition and its member definitions. Removal preserves subjects. The historical `keep_subject` argument has no effect. The project refreshes its loaded workspace after a successful operation. |
 | `Project::show` and `PairView` | Read the definition, status, direct relationships, and assessment records. JSON omits absent optional fields and omits `working_differs` when false. That flag compares a produced subject on disk to its adopted snapshot. `membership` describes a list member when present, and `assessment_problem` describes a read failure. |
 | `Project::history` | Read local run and pin events oldest first. The ID also works after its pair is removed. `version_log` reads the separate causal Ledger history. |

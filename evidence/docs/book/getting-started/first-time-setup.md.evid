@@ -25,8 +25,8 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "83-99" } },
   { ref = "code.evidence.layout", select = { lines = "186-197" } },
   { ref = "code.evidence.layout", select = { lines = "300-316" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "574-598" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "560-584" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
   { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
   { ref = "test.evidence-cli.cli", select = { lines = "633-715" } },
 ]
@@ -42,7 +42,7 @@ evidence = [
   { ref = "code.evidence.format.config", select = { lines = "84-91" } },
   { ref = "code.evidence.pin", select = { lines = "105-114" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
 ]
 
 [[claims]]
@@ -53,8 +53,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.layout", select = { lines = "125-184" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "538-551" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "524-545" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "546-559" } },
   { ref = "code.evidence.format.config", select = { lines = "93-103" } },
   { ref = "code.evidence.format.config", select = { lines = "105-123" } },
   { ref = "code.evidence.format.config", select = { lines = "134-148" } },

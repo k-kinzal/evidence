@@ -6,6 +6,7 @@ members = [
     "crates/span-select",
     "crates/evidence",
     "crates/evidence-cli",
+    "crates/evidence-client",
     "crates/evidence-completions",
     "crates/evidence-daemon",
     "crates/evidence-wiki",
@@ -19,6 +20,7 @@ default-members = [
     "crates/span-select",
     "crates/evidence",
     "crates/evidence-cli",
+    "crates/evidence-client",
     "crates/evidence-completions",
     "crates/evidence-daemon",
     "crates/evidence-wiki",
@@ -64,6 +66,7 @@ format_push_string = "allow"
 evidence-ledger = { path = "crates/evidence-ledger", version = "0.1.0" }
 span-select = { path = "crates/span-select", version = "0.1.0" }
 evidence = { path = "crates/evidence", version = "0.1.0" }
+evidence-client = { path = "crates/evidence-client", version = "0.1.0" }
 
 # external
 anyhow = "1"

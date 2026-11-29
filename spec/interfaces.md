@@ -1,11 +1,9 @@
 # Interfaces
 
-AGENTS.md places one component between the user and the Core: the CLI, which "invokes Core
-features via built-in commands and passes all other names to Extensions". This chapter defines
-the surfaces through which the model of the earlier chapters is written down and operated. A
-definition is written in an evidence file. How one participant runs evidence is written in
-configuration. Both are operated through the `evidence` command, and features the Core does not
-have are reached through the same command as Extensions.
+This chapter defines the surfaces through which the model of the earlier chapters is written
+down and operated. A definition is written in an evidence file. How one participant runs evidence
+is written in configuration. Rust programs use `evidence-client` to operate on a project. The
+`evidence` command uses the same client and provides a terminal interface.
 
 ```mermaid
 flowchart LR
@@ -13,13 +11,17 @@ flowchart LR
     evid["evidence files<br/><i>definitions, shared</i>"]
     config["configuration<br/><i>per participant</i>"]
     cli["evidence"]
+    app["Rust application"]
+    client["evidence-client"]
     ext["evidence-NAME<br/><i>Extension on PATH</i>"]
     core["Core"]
     author -- writes --> evid
     author -- writes --> config
     author -- runs --> cli
-    cli -- built-in commands --> core
-    cli -- any other name --> ext
+    app --> client
+    cli --> client
+    client --> core
+    client -. through the CLI process adapter .-> ext
     ext --> core
     core -- reads --> evid
     core -- reads --> config
@@ -483,6 +485,24 @@ is validated before anything is written, so `config set` never leaves an invalid
 Canonical TOML can omit the default `[daemon]` and `[gc]` sections. Their absence
 has the same semantics as the default values.
 
+## The Rust Client
+
+`evidence_client::Client` takes a directory from which the Core discovers the nearest project.
+`project()` opens a Core `Project`, which exposes typed operations for reading and changing
+evidence. The client uses the same directory for initialization, cloning, status, and graph
+inspection. Status returns structured findings. Graph inspection returns nodes and edges, an
+optional GQL result table, and any compiler warnings.
+
+The client registers implementations of Core's `Extension` trait by name. Each implementation
+declares its request, response, and error types. A call selects the registration by name and
+checks the implementation type before passing the typed request and the client's directory to it.
+Registrations belong to one client instance. An empty name or a name containing `/` or `\` is
+invalid. Reusing a registered name returns an error and keeps the original implementation.
+Calls distinguish a missing registration, a type mismatch, and an error from the implementation.
+The client passes the directory explicitly and leaves the application's working directory in place.
+
+See the [client README](../crates/evidence-client/README.md) for integration examples.
+
 ## The Command Line
 
 ### Commands
@@ -563,10 +583,11 @@ checks of [Verification](verification.md), which are designed to fail.
 
 ## Extensions
 
-A command name that is not built in names an Extension. `evidence NAME ARGS…` runs the
-executable `evidence-NAME` found on `PATH`, with the remaining arguments passed on unchanged and
-in order, and exits with that program's exit status. A name containing `/` or `\`, or a program
-that cannot be started, exits with 2.
+A command name that is not built in names an Extension. For `evidence NAME ARGS…`, the CLI
+registers and calls a process adapter through the client. The adapter runs `evidence-NAME` from
+`PATH` with the remaining arguments passed on unchanged and in order. The CLI exits with that
+program's exit status. A name containing `/` or `\`, or a program that cannot be started, exits
+with 2.
 
 ```console
 $ evidence -C p1 --json hello --json -C x "a b"
@@ -579,13 +600,11 @@ $ echo $?
 3
 ```
 
-Options before the name belong to `evidence`. Of these, `-C` alone has an effect: it becomes the
-Extension's working directory, so that `evidence -C DIR NAME` and `cd DIR; evidence NAME` mean
-the same thing. Options after the name belong to the Extension, even those that look like
-`evidence`'s own. An Extension uses the Core as a library and opens the project from its
-working directory like any other caller. It is free in everything else, which is how AGENTS.md
-keeps features out of the Core. A built-in command always takes precedence over an Extension of
-the same name.
+Options before the name belong to `evidence`. The adapter applies `-C` as the Extension's
+working directory and passes `--json`, `--color`, and verbosity as `EVIDENCE_JSON`,
+`EVIDENCE_COLOR`, and `EVIDENCE_VERBOSE` when specified. Options after the name belong to the
+Extension, including options also recognized by `evidence`. A built-in command always takes
+precedence over an Extension of the same name.
 
 So that tools such as shell completion can follow whatever is installed, the command describes
 itself. `evidence --list-cmds` lists the built-in commands together with the executable

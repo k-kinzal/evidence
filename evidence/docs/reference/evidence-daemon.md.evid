@@ -11,7 +11,7 @@ note = "Top-anchored: the title and the note that `evidence daemon` is the separ
 evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
   { ref = "doc.reference.extensions", select = { lines = "1" } },
 ]
 
@@ -21,7 +21,7 @@ select = { heading = "## Name" }
 note = "The daemon is a TCP peer for the Ledger's records and their content, as the spec and the program's header say."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "1-16" } }]
+  { ref = "code.evidence-daemon.main", select = { lines = "1-18" } }]
 
 [[claims]]
 id = "synopsis"
@@ -29,7 +29,7 @@ select = { heading = "## Synopsis" }
 note = "`-C`/`--directory` and `--listen` are the daemon's only options."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "1-16" } }]
+  { ref = "code.evidence-daemon.main", select = { lines = "1-18" } }]
 
 [[claims]]
 id = "description-serving"
@@ -60,7 +60,7 @@ evidence = [
   { ref = "code.evidence.distributed.transport", select = { lines = "420-488" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "592-596" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "598-639" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "18-28" } },
+  { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "238-269" } }]
 
@@ -71,8 +71,8 @@ note = "`-C`/`--directory` defaults to `.`, `--listen` defaults to `127.0.0.1:74
 evidence = [
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "1-16" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } }]
+  { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } }]
 
 [[claims]]
 id = "configuration"
@@ -106,7 +106,7 @@ select = { heading = "## Exit Status" }
 note = "A missing directory, a directory outside a project, invalid configuration, or an address in use ends the daemon with a non-zero status (1), per the spec and the startup test."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "18-28" } },
+  { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "318-349" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "56-80" } }]
 
@@ -120,7 +120,7 @@ evidence = [
   { ref = "code.evidence.distributed.transport", select = { lines = "420-488" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "490-518" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "573-590" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "128-181" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } },

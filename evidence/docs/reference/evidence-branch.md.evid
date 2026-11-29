@@ -74,7 +74,7 @@ select = { heading = "## Output" }
 note = "Listing prints `* NAME` or `  NAME` per branch and, with `--json`, the `branches` key with `current` and `names`; creating and deleting print nothing, as the CLI's `branch` arm prints and the listing test checks."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } }]
 
 [[claims]]
@@ -94,8 +94,8 @@ select = { heading = "## Examples" }
 note = "The transcripts show the moving current-branch marker, a branch listed after `update --branch` fetched it, deletion refused for the current branch, an invalid name, and a bare peer that lists but cannot create, which the listing, fetching, and worktree-requirement code produce and the tests verify."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1401" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },

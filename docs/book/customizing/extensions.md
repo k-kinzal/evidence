@@ -4,8 +4,9 @@ The `evidence` command has a deliberately small set of built-in commands: the on
 record, compare, branch, and share knowledge. Everything else lives outside it as
 *extensions*. `evidence assess` and `evidence wiki` from
 [Evidence Tools](../tools/index.md) are extensions, and so are `evidence daemon` and
-`evidence completions`. You can write your own in any language, and they work just like
-the ones that come with Evidence.
+`evidence completions`. You can write a CLI extension in any language. To add a typed extension
+to a Rust application, implement Core's `Extension` trait and register it with
+`evidence-client`. See the README in `crates/evidence-client/` for an example.
 
 ## How Extensions Are Found
 

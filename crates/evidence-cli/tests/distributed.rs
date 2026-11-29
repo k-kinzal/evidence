@@ -1131,7 +1131,7 @@ fn switching_a_branch_hides_its_definitions_until_it_is_checked_out_again() {
         fs::read_to_string(repo.join("notes.txt")).unwrap(),
         "common\n"
     );
-    let project = evidence::Project::open(&repo).unwrap();
+    let project = evidence_client::core::Project::open(&repo).unwrap();
     assert!(project.pair("proposal").is_none());
     assert!(project.pair("notes").is_some());
     assert_eq!(
@@ -1154,7 +1154,7 @@ fn switching_a_branch_hides_its_definitions_until_it_is_checked_out_again() {
         test.json(&repo, &["log", "proposal"])["log"][0]["version"],
         version
     );
-    let project = evidence::Project::open(&repo).unwrap();
+    let project = evidence_client::core::Project::open(&repo).unwrap();
     assert_eq!(
         project
             .status(project.pair("proposal").unwrap())
@@ -1792,7 +1792,7 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
         .join(&hash[..2])
         .join(&hash[2..]);
     let contents = fs::read(&manifest).unwrap();
-    let project = evidence::Project::open(&clone).unwrap();
+    let project = evidence_client::core::Project::open(&clone).unwrap();
     assert!(project.verify_store().unwrap().corrupt.is_empty());
     fs::remove_file(&manifest).unwrap();
     assert_eq!(

@@ -52,16 +52,16 @@ impl Project {
         self.dir.child(rel).write_str(text).unwrap();
     }
 
-    fn open(&self) -> evidence::Project {
-        evidence::Project::open(self.dir.path()).unwrap()
+    fn open(&self) -> evidence_client::core::Project {
+        evidence_client::core::Project::open(self.dir.path()).unwrap()
     }
 
     fn pin(&self, targets: &[&str]) {
         let report = self
             .open()
-            .pin(&evidence::PinOptions {
+            .pin(&evidence_client::core::PinOptions {
                 targets: targets.iter().map(|target| (*target).to_owned()).collect(),
-                ..evidence::PinOptions::default()
+                ..evidence_client::core::PinOptions::default()
             })
             .unwrap();
         assert!(report.recorded, "{report:?}");
@@ -808,7 +808,7 @@ fn interrupted_adoptions_recover() {
         }
         assert_ne!(
             raw.health,
-            evidence::Health::Modified,
+            evidence_client::core::Health::Modified,
             "{point}: subject and state agree"
         );
         assert!(
@@ -824,7 +824,7 @@ fn interrupted_adoptions_recover() {
 
 #[test]
 fn normal_update_encrypts_objects_and_metadata_and_recovers_accepted_file() {
-    use evidence::format::ObjectId;
+    use evidence_client::core::format::ObjectId;
 
     let p = Project::new();
     let independent = TempDir::new().unwrap();
@@ -873,7 +873,7 @@ run = ["sh", "write.sh", "{output}"]
     assert!(history.starts_with("sealed-v1:"));
     assert!(!history.contains(&snapshot.to_hex()));
     assert!(
-        matches!(p.open().object(&snapshot.to_string()).unwrap(), evidence::Object::File(bytes) if bytes == article)
+        matches!(p.open().object(&snapshot.to_string()).unwrap(), evidence_client::core::Object::File(bytes) if bytes == article)
     );
     assert!(p.open().verify_store().unwrap().corrupt.is_empty());
 
@@ -926,7 +926,7 @@ run = ["sh", "write.sh", "{output}"]
         evidence
     );
     assert!(
-        matches!(restored.open().object(&snapshot.to_string()).unwrap(), evidence::Object::File(bytes) if bytes == article)
+        matches!(restored.open().object(&snapshot.to_string()).unwrap(), evidence_client::core::Object::File(bytes) if bytes == article)
     );
 
     p.write(
@@ -934,7 +934,7 @@ run = ["sh", "write.sh", "{output}"]
         "[store]\nencryption = false\n",
     );
     assert!(
-        matches!(p.open().object(&snapshot.to_string()).unwrap(), evidence::Object::File(bytes) if bytes == article)
+        matches!(p.open().object(&snapshot.to_string()).unwrap(), evidence_client::core::Object::File(bytes) if bytes == article)
     );
     let new = b"plain opt-out fixture\n";
     std::fs::write(&origin, new).unwrap();
@@ -1351,16 +1351,16 @@ evidence = ["raw"]
 
     let clone = commit_and_clone(&p, &["raw.txt.evid", "public.txt.evid", "private.txt.evid"]);
     assert!(clone.open().verify_store().unwrap().corrupt.is_empty());
-    let loaded = evidence::Project::open(clone.dir.path()).unwrap();
+    let loaded = evidence_client::core::Project::open(clone.dir.path()).unwrap();
     assert!(loaded.pair("private").unwrap().file.state().pins_locked);
 
     clone.cmd(&["update", "raw"]).assert().success();
-    let loaded = evidence::Project::open(clone.dir.path()).unwrap();
+    let loaded = evidence_client::core::Project::open(clone.dir.path()).unwrap();
     for id in ["public", "private"] {
         let status = loaded.status(loaded.pair(id).unwrap());
         assert_eq!(
             status.claims[0].health,
-            evidence::ClaimHealth::Matched,
+            evidence_client::core::ClaimHealth::Matched,
             "{status:?}"
         );
     }

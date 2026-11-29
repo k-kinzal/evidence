@@ -1,0 +1,36 @@
+[package]
+name = "evidence-cli"
+description = "Evidence: track provenance, freshness, and coverage of everything you collect, derive, and write"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["evidence", "provenance", "osint", "lineage", "cli"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "evidence"
+path = "src/main.rs"
+# Reserve the evidence rustdoc path for the library.
+doc = false
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+evidence-client.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+assert_cmd.workspace = true
+assert_fs.workspace = true
+evidence-ledger.workspace = true
+insta.workspace = true
+predicates.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

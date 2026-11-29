@@ -30,3 +30,17 @@ pub mod wiki;
 
 pub use config::WikiConfig;
 pub use wiki::{CategoryRef, Link, Page, View, Wiki};
+
+/// Opens a wiki over the project selected by the client.
+#[derive(Debug, Default)]
+pub struct WikiExtension;
+
+impl evidence::Extension for WikiExtension {
+    type Request = ();
+    type Response = Wiki;
+    type Error = anyhow::Error;
+
+    fn call(&self, directory: &std::path::Path, (): ()) -> anyhow::Result<Wiki> {
+        Wiki::open(directory)
+    }
+}

@@ -13,7 +13,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence.distributed.record", select = { lines = "1-14" } },
   { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
 ]
 
@@ -26,8 +26,8 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "207-214" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
 ]
 

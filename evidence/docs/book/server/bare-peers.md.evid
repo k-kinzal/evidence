@@ -21,7 +21,7 @@ select = { heading = "## Creating a Bare Peer" }
 note = "`init --bare` creates `.evidence/bare` and `distributed/records/`, a push stores records under addresses split after two hex digits and the subjects' shared manifests and parts, as bare initialization, addressing and the object transfer implement and the chunk store defines."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
   { ref = "code.cas-fs.store", select = { lines = "559-563" } },

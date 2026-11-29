@@ -27,9 +27,10 @@ const OPTIONS: [(&str, &str); 4] = [
     ),
 ];
 
+/// Provider of an external decision API.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub(crate) enum Provider {
+pub enum Provider {
     Jev,
     Openai,
     Gemini,

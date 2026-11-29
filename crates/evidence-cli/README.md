@@ -1,7 +1,8 @@
 # evidence-cli
 
 `evidence` tracks how subjects are produced, which claims cite them, and what needs
-attention. Install with `cargo install --path crates/evidence-cli`.
+attention. Install with `cargo install --path crates/evidence-cli`. Rust programs can use the
+same operations through [`evidence-client`](../evidence-client/README.md).
 
 | Command | Purpose |
 |---------|---------|

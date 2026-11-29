@@ -6,7 +6,7 @@ subject = "../../spec/interfaces.md"
 
 [[claims]]
 id = "intro"
-select = { lines = "1-32" }
+select = { lines = "1-38" }
 note = "Top-anchored: the title and the introduction."
 evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
 
@@ -40,3 +40,11 @@ evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
 id = "extensions"
 select = { heading = "## Extensions" }
 evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
+
+[[claims]]
+id = "rust-client"
+select = { heading = "## The Rust Client" }
+note = "Programs use the Rust client to open a project, inspect typed reports, and call registered extensions."
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+]

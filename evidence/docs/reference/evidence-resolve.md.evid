@@ -77,7 +77,7 @@ select = { heading = "## Output" }
 note = "The CLI prints `Resolved ID at VERSION.` or `Wrote conflict markers for ID.`, and with `--json` the `resolve` key with `id` and `version` (null for markers); the tests read both."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } }]
 
@@ -99,8 +99,8 @@ select = { heading = "## Examples" }
 note = "The transcripts show taking the other side, inspecting the sides with `diff` and taking one by prefix, writing markers that block pinning until removed, and the refusal once no conflict remains, as the resolve, diff, log, and pin code produce and the conflict tests verify."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "425-503" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "430-508" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },

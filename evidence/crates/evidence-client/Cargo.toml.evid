@@ -1,0 +1,24 @@
+version = 1
+id = "manifest.evidence-client"
+title = "crates/evidence-client/Cargo.toml"
+tags = ["manifest"]
+subject = "../../../crates/evidence-client/Cargo.toml"
+
+[[claims]]
+id = "package"
+select = { lines = "1-9" }
+note = "The client is a separate library crate in the Evidence workspace."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "manifest.workspace", select = { lines = "3-27" } },
+]
+
+[[claims]]
+id = "dependencies"
+select = { lines = "11-23" }
+note = "Core supplies the Project and extension contract, froGQL runs the read-only queries, and serialization exposes structured results."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+]

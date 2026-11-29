@@ -75,7 +75,7 @@ select = { heading = "## Output" }
 note = "The `Sent N record(s) and M object part(s).` line, one `Local or unavailable` line per unshared ID, and the `push` JSON key with `records`, `objects`, and `unshared` are printed by the CLI's push."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "23-43" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } }]
 
@@ -85,7 +85,7 @@ select = { heading = "## Exit Status" }
 note = "Push exits 0 even with unshared content, and 2 when no peer is chosen, the name is unknown, or the peer cannot be reached or refuses, as the CLI's push and the remote-selection and daemon tests show."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } }]
@@ -97,7 +97,7 @@ note = "The transcripts show a push and an empty repeat, a private subject liste
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "420-488" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },

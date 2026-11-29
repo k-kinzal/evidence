@@ -2,7 +2,9 @@
 
 use std::io::{self, Write as _};
 
-use clap::{Parser, ValueEnum};
+use clap::Parser;
+use evidence::Extension;
+use evidence_completions::{Completions, Shell};
 
 #[derive(Debug, Parser)]
 #[command(version, about = "Generate dynamic shell completion for Evidence")]
@@ -12,18 +14,7 @@ struct Args {
     shell: Shell,
 }
 
-#[derive(Debug, Clone, Copy, ValueEnum)]
-enum Shell {
-    Bash,
-    Zsh,
-    Fish,
-}
-
 fn main() -> io::Result<()> {
-    let script = match Args::parse().shell {
-        Shell::Bash => include_str!("evidence.bash"),
-        Shell::Zsh => include_str!("_evidence"),
-        Shell::Fish => include_str!("evidence.fish"),
-    };
+    let Ok(script) = Completions.call(std::path::Path::new("."), Args::parse().shell);
     io::stdout().lock().write_all(script.as_bytes())
 }

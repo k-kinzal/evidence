@@ -11,7 +11,7 @@ note = "Inputs and citations are the edges of the knowledge graph that status fo
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "1-17" } },
+  { ref = "code.evidence-client.graph", select = { lines = "1-14" } },
   { ref = "code.evidence.workspace", select = { lines = "40-72" } },
 ]
 
@@ -22,9 +22,9 @@ note = "The node labels, IDs, properties, and edge labels in the tables are exac
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "19-41" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "43-74" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "76-120" } },
+  { ref = "code.evidence-client.graph", select = { lines = "15-47" } },
+  { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
   { ref = "test.evidence-cli.cli", select = { lines = "419-507" } },
   { ref = "test.evidence-cli.cli", select = { lines = "717-763" } },
 ]
@@ -35,8 +35,8 @@ select = { heading = "## Showing the Graph" }
 note = "Without a query the whole graph is printed as DOT with `Label: id` node labels and labelled edges, which the graph test pins byte for byte."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "122-127" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "246-289" } },
+  { ref = "code.evidence-client.graph", select = { lines = "132-137" } },
+  { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "test.evidence-cli.cli", select = { lines = "419-507" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
 ]
@@ -48,10 +48,10 @@ note = "A query is compiled by froGQL read-only, results print as tab-separated 
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "129-193" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "246-289" } },
+  { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
+  { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "manifest.evidence-cli", select = { lines = "23" } },
+  { ref = "manifest.evidence-client", select = { lines = 14 } },
   { ref = "test.evidence-cli.cli", select = { lines = "509-567" } },
 ]
 
@@ -62,8 +62,8 @@ note = "Dependency questions are path patterns over the INPUT and CITES edges be
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "76-120" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "129-193" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
+  { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
 ]
 
 [[claims]]
@@ -72,8 +72,8 @@ select = { heading = "### Which Claims Cite What?" }
 note = "A CITES edge carries the reference's own fields such as `select`, and Evidence nodes carry `content`, so queries can filter on both; the graph test checks citation edge properties."
 evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "43-74" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "76-120" } },
+  { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
   { ref = "test.evidence-cli.cli", select = { lines = "419-507" } },
 ]
 
@@ -83,7 +83,7 @@ select = { heading = "### Finding Mistakes" }
 note = "A reference to an ID no pair defines becomes one shared `Unresolved` node, which the graph test verifies, so broken references can be queried."
 evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "43-74" } },
+  { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
   { ref = "code.evidence.workspace", select = { lines = "402-448" } },
   { ref = "test.evidence-cli.cli", select = { lines = "419-507" } },
 ]
@@ -95,8 +95,8 @@ note = "Evidence and Production nodes carry the serialized fields of the evidenc
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "76-120" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "195-232" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
+  { ref = "code.evidence-client.graph", select = { lines = "203-240" } },
 ]
 
 [[claims]]
@@ -105,9 +105,9 @@ select = { heading = "## Printing Part of the Graph" }
 note = "A query that returns paths or nothing selects the matched nodes and edges with their endpoints, and `run` prints that selection as DOT."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "129-193" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "195-232" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "246-289" } },
+  { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
+  { ref = "code.evidence-client.graph", select = { lines = "203-240" } },
+  { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
 ]
 
 [[claims]]
@@ -116,7 +116,7 @@ select = { heading = "## Queries in Scripts" }
 note = "With `--json` the selection and result table are one `graph` payload in the versioned envelope, as the output spec defines and the typed-values test checks."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "246-289" } },
+  { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
   { ref = "test.evidence-cli.cli", select = { lines = "509-567" } },
 ]

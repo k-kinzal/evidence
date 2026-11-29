@@ -36,7 +36,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
   { ref = "code.evidence.project", select = { lines = "67-76" } },
   { ref = "code.evidence.layout", select = { lines = "287-298" } },
   { ref = "code.evidence.layout", select = { lines = "258-266" } },
@@ -53,7 +53,7 @@ note = "`--bare` writes the marker and the record directory, and PATH defaults t
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence-cli.cli", select = { lines = "41-50" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
   { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
 ]
@@ -64,7 +64,7 @@ select = { heading = "## Configuration" }
 note = "`init` only creates the directory and reads no configuration, so a new project starts from the defaults, the global layer, and the environment."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
   { ref = "code.evidence.layout", select = { lines = "38-81" } }]
 
 [[claims]]
@@ -73,7 +73,7 @@ select = { heading = "## Output" }
 note = "The `Initialized evidence project in ROOT` line and the `init` JSON key with `root` and `bare` are printed by `init`."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } }]
 
 [[claims]]
@@ -92,7 +92,7 @@ select = { heading = "## Examples" }
 note = "The transcripts show the empty `.evidence/`, nested creation, the `already an evidence project` error, the bare peer's `bare` and `distributed` entries, and `this operation requires a worktree`, which come from the layout, error, bare-peer, and write-guard code; the read-only test checks the empty directory."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
   { ref = "code.evidence.project", select = { lines = "67-76" } },
   { ref = "code.evidence.error", select = { lines = "1-14" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },

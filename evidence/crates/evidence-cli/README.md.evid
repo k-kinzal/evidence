@@ -6,9 +6,10 @@ subject = "../../../crates/evidence-cli/README.md"
 
 [[claims]]
 id = "commands"
-select = { lines = "1-13" }
-note = "Inaccurate: the command table lists init, update, status, graph, config and extensions, but the CLI also has the Ledger commands clone, push, branch, switch, merge, resolve, revert, log, diff and gc (and `init --bare`), which the command specification, the clap definition and the help test all include."
+select = { lines = "1-18" }
+note = "The CLI command table and the Rust client entry point."
 evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
   { ref = "agents", select = { heading = "## Architecture" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
@@ -19,30 +20,30 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "96-97" } },
   { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "153-162" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "160-169" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
   { ref = "manifest.evidence-cli", select = { lines = "13-17" } },
   { ref = "test.evidence-cli.cli", select = { lines = "198-221" } },
 ]
 
 [[claims]]
 id = "update-targets"
-select = { lines = "15-17" }
-note = "Inaccurate: targets as IDs, subject paths or directories, explicit targets running even when current, and `--force`, `--isolated`, `--dry-run` and `--jobs` match the target and update specifications and the update arguments, but `update` also takes `--offline`, `--branch` and `--pin TARGET…`, which the paragraph omits."
+select = { lines = "20-24" }
+note = "Target selection and the flags that control update, synchronization, and pinning."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "213-227" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
   { ref = "code.evidence.update", select = { lines = "216-255" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
 ]
 
 [[claims]]
 id = "global-options"
-select = { lines = "19-21" }
+select = { lines = "26-28" }
 note = "`-C`, `--json`, `--color` and `-v` with `EVIDENCE_LOG`, and that arguments after an extension name pass to the extension unchanged; the global option and extension specifications define this, the clap definition, dispatch and log filter implement it, and the CLI tests check directory and argument passing and logging."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
@@ -52,21 +53,21 @@ evidence = [
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
   { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
   { ref = "code.evidence-cli.output", select = { lines = "35-59" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
   { ref = "test.evidence-cli.cli", select = { lines = "362-417" } },
 ]
 
 [[claims]]
 id = "exit-status-and-status-output"
-select = { lines = "23-27" }
-note = "Inaccurate: exit codes 2 and 1 and the rule that a completed `status` exits 0 match the exit status specification and the CLI, but the JSON result shown lacks the `distributed` field that `status --json` always writes (`{\"pairs\", \"diagnostics\", \"pending_adoptions\", \"distributed\"}`), and status 1 also covers refused pins, merges with conflicts and a `gc` that finds corruption."
+select = { lines = "30-34" }
+note = "Exit statuses and the JSON payload of a completed status inspection."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "340-362" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "538-551" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "356-367" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "546-559" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-279" } },
   { ref = "test.evidence-cli.cli", select = { lines = "281-291" } },
@@ -80,16 +81,16 @@ note = "The property graph that `evidence graph` shows and queries: node labels 
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "1-17" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "19-41" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "43-74" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "76-120" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "122-127" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "129-193" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "195-232" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "234-244" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "246-289" } },
-  { ref = "manifest.evidence-cli", select = { lines = "23" } },
+  { ref = "code.evidence-client.graph", select = { lines = "1-14" } },
+  { ref = "code.evidence-client.graph", select = { lines = "15-47" } },
+  { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
+  { ref = "code.evidence-client.graph", select = { lines = "132-137" } },
+  { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
+  { ref = "code.evidence-client.graph", select = { lines = "203-240" } },
+  { ref = "code.evidence-client.graph", select = { lines = "242-269" } },
+  { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
+  { ref = "manifest.evidence-client", select = { lines = 14 } },
   { ref = "test.evidence-cli.cli", select = { lines = "419-507" } },
   { ref = "test.evidence-cli.cli", select = { lines = "509-567" } },
 ]
@@ -100,14 +101,14 @@ select = { heading = "## Shell completion" }
 note = "How to install the completions extension and load its scripts, that the scripts ask `--list-cmds` and `--completion-helper`, and that `_evidence_<name>` functions complete an extension's arguments in each shell's way; the completions specification defines this, the extension, its scripts and the CLI's introspection implement it, and the completions test checks each shell."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "7-20" } },
-  { ref = "code.evidence-completions.main", select = { lines = "22-29" } },
+  { ref = "code.evidence-completions.main", select = { lines = "9-15" } },
+  { ref = "code.evidence-completions.main", select = { lines = "17-20" } },
   { ref = "code.evidence-completions.evidence-bash", select = { lines = "15-20" } },
   { ref = "code.evidence-completions.evidence-bash", select = { lines = "29-36" } },
   { ref = "code.evidence-completions._evidence", select = { lines = "17-21" } },
   { ref = "code.evidence-completions._evidence", select = { lines = "29-37" } },
   { ref = "code.evidence-completions.evidence-fish", select = { lines = "23-29" } },
   { ref = "code.evidence-completions.evidence-fish", select = { lines = "38-47" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
   { ref = "test.evidence-completions.cli", select = { lines = "5-23" } },
 ]

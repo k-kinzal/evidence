@@ -1,0 +1,17 @@
+version = 1
+id = "code.evidence-completions.lib"
+title = "crates/evidence-completions/src/lib.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-completions/src/lib.rs"
+
+[[claims]]
+id = "shell-and-script"
+select = { lines = "1-36" }
+note = "Return the embedded script for the requested shell through the Core extension interface."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+  { ref = "code.evidence.extension", select = { lines = "9-19" } },
+  { ref = "code.evidence-completions.evidence-bash", select = { lines = "15-20" } },
+  { ref = "code.evidence-completions._evidence", select = { lines = "17-21" } },
+  { ref = "code.evidence-completions.evidence-fish", select = { lines = "23-29" } },
+]

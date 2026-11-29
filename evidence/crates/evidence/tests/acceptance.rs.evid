@@ -10,7 +10,7 @@ select = { lines = "1-11" }
 note = "Acceptance tests of project workflows (updates, pins, revisions, coverage), written against the public types the Core exports."
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "code.evidence.lib", select = { lines = "59-86" } },
+  { ref = "code.evidence.lib", select = { lines = "61-88" } },
 ]
 
 [[claims]]

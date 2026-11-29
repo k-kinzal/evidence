@@ -1,0 +1,15 @@
+version = 1
+id = "code.evidence-daemon.lib"
+title = "crates/evidence-daemon/src/lib.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-daemon/src/lib.rs"
+
+[[claims]]
+id = "serve"
+select = { lines = "1-24" }
+note = "Resolve the caller directory and use Core to serve the project Ledger in the foreground on the requested address."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
+  { ref = "code.evidence.extension", select = { lines = "9-19" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "35-52" } },
+]

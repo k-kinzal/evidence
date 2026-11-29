@@ -691,9 +691,8 @@ dependencies = [
  "assert_cmd",
  "assert_fs",
  "clap",
- "evidence",
+ "evidence-client",
  "evidence-ledger",
- "frogql",
  "insta",
  "predicates",
  "serde",
@@ -702,10 +701,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "evidence-client"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "evidence",
+ "frogql",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "evidence-completions"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "evidence",
 ]
 
 [[package]]

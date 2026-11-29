@@ -72,11 +72,12 @@ Confidential content can only be opened by those who possess the key or those wh
 
 ## Architecture
 
-`evidence` consists of Core, Ledger, CLI, and Extension.
+`evidence` consists of Core, Ledger, Client, CLI, and Extension.
 
 ```mermaid
 flowchart TB
     cli["evidence CLI"]
+    client["evidence-client"]
     subgraph ext["extension"]
         assess["assess"]
         wiki["wiki"]
@@ -84,13 +85,15 @@ flowchart TB
     end
     evidence["evidence"]
     ledger["ledger"]
-    cli --> evidence
-    cli --> ext
+    cli --> client
+    client --> evidence
+    client -. invokes registered implementations .-> ext
     ext --> evidence
     evidence --> ledger
 ```
 
 - **Core**: A library that treats knowledge as a graph by connecting it with evidence, providing mechanisms for updating and reproduction. All records are expressed on top of the Ledger.
 - **Ledger**: The decentralized data model mechanism supporting Core. It is responsible for record identity, immutability, history, synchronization among participants, and confidentiality, without interpreting the meaning of records. Although called a ledger, it does not perform consensus; what to accept is decided by the receiving side.
-- **CLI**: Serving as the `evidence` command, it acts as the interface between the user and Core. It invokes Core features via built-in commands and passes all other names to Extensions.
-- **Extension**: Something that expands the functionality of evidence using Core. Features not possessed by Core are placed outside of Core as Extensions, rather than being added to Core.
+- **Client**: The Rust interface for applications to access Core and call Extensions. Each client holds the implementations its caller registers and supplies the selected directory when it invokes one.
+- **CLI**: The `evidence` command uses the Client for built-in operations and dispatches other command names to Extensions. It owns argument parsing, terminal output, and the adapter for executable Extensions.
+- **Extension**: An independent implementation of the Extension interface defined by Core. Extensions use Core to work with evidence records.

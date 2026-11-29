@@ -11,7 +11,7 @@ note = "Top-anchored: the title and the note that `evidence completions` is the 
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
   { ref = "doc.reference.extensions", select = { lines = "1" } },
 ]
 
@@ -21,7 +21,7 @@ select = { heading = "## Name" }
 note = "The one-line description is the program's clap `about` text."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "7-20" } }]
+  { ref = "code.evidence-completions.main", select = { lines = "9-15" } }]
 
 [[claims]]
 id = "synopsis"
@@ -29,7 +29,7 @@ select = { heading = "## Synopsis" }
 note = "The one required argument is the shell, `bash`, `zsh`, or `fish`, as the spec and the argument declaration define."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "7-20" } }]
+  { ref = "code.evidence-completions.main", select = { lines = "9-15" } }]
 
 [[claims]]
 id = "description"
@@ -44,8 +44,8 @@ evidence = [
   { ref = "code.evidence-completions._evidence", select = { lines = "29-37" } },
   { ref = "code.evidence-completions.evidence-fish", select = { lines = "30-37" } },
   { ref = "code.evidence-completions.evidence-fish", select = { lines = "38-47" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "103-126" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "159-182" } },
   { ref = "test.evidence-completions.cli", select = { lines = "5-23" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
   { ref = "doc.reference.setup", select = { lines = "1" } },
@@ -67,7 +67,7 @@ select = { heading = "## Options" }
 note = "The shell is a required value enum, and clap's `version` adds `-h`/`-V`."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "7-20" } }]
+  { ref = "code.evidence-completions.main", select = { lines = "9-15" } }]
 
 [[claims]]
 id = "configuration"
@@ -75,9 +75,9 @@ select = { heading = "## Configuration" }
 note = "The program only prints a bundled script and the scripts only ask the binary's introspection, which depends on the command definitions and `PATH`, not on configuration."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "22-29" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "103-126" } }]
+  { ref = "code.evidence-completions.main", select = { lines = "17-20" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "159-182" } }]
 
 [[claims]]
 id = "output"
@@ -85,7 +85,7 @@ select = { heading = "## Output" }
 note = "The script is printed verbatim from the bundled file; the registrations `complete -F _evidence_complete`, `#compdef evidence`, and `complete --command evidence` are in the scripts and checked by the test."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "22-29" } },
+  { ref = "code.evidence-completions.main", select = { lines = "17-20" } },
   { ref = "code.evidence-completions.evidence-bash", select = { lines = "52" } },
   { ref = "code.evidence-completions._evidence", select = { lines = "1" } },
   { ref = "code.evidence-completions.evidence-fish", select = { lines = "48" } },
@@ -97,7 +97,7 @@ select = { heading = "## Exit Status" }
 note = "Any other shell is a usage error with status 2, per the spec, the argument parser, and the test."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "7-20" } },
+  { ref = "code.evidence-completions.main", select = { lines = "9-15" } },
   { ref = "test.evidence-completions.cli", select = { lines = "25-38" } }]
 
 [[claims]]
@@ -109,7 +109,7 @@ evidence = [
   { ref = "code.evidence-completions.evidence-bash", select = { lines = "15-20" } },
   { ref = "code.evidence-completions.evidence-bash", select = { lines = "29-36" } },
   { ref = "code.evidence-completions.evidence-bash", select = { lines = "38-45" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
   { ref = "test.evidence-completions.cli", select = { lines = "5-23" } }]
 

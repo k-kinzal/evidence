@@ -1,0 +1,51 @@
+version = 1
+id = "code.evidence-client.graph"
+title = "crates/evidence-client/src/graph.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-client/src/graph.rs"
+
+[[claims]]
+id = "graph-elements"
+select = { lines = "1-80" }
+note = "The property graph gives each node and directed edge a label and properties. An unresolved reference gets a shared node."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+]
+
+[[claims]]
+id = "load"
+select = { lines = "82-130" }
+note = "Pairs, productions, claims, and requirements become nodes. Inputs, citations, and memberships become edges."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "code.evidence.project", select = { lines = "124-132" } },
+]
+
+[[claims]]
+id = "query"
+select = { lines = "132-201" }
+note = "Select the whole graph or run a read-only GQL query and collect projected columns, selected paths, and compiler warnings."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+]
+
+[[claims]]
+id = "selection"
+select = { lines = "203-255" }
+note = "Select edge endpoints and convert projected graph values into JSON-compatible data."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+]
+
+[[claims]]
+id = "report"
+select = { lines = "257-295" }
+note = "Return selected nodes and edges in original graph order, the optional table, and warnings."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+]

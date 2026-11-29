@@ -26,7 +26,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
   { ref = "code.evidence-cli.cli", select = { lines = "8-28" } },
   { ref = "code.evidence-cli.cli", select = { lines = "30-39" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "29-38" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "25-34" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
   { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
@@ -58,7 +58,7 @@ note = "0, 1 for partial failure, and 2 for a command that cannot run, with `sta
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "16-27" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "17-23" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
   { ref = "code.evidence.error", select = { lines = "53-63" } },
@@ -75,7 +75,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.layout", select = { lines = "258-266" } },
   { ref = "code.evidence.error", select = { lines = "1-14" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "505-514" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "510-522" } },
   { ref = "code.evidence.workspace", select = { lines = "189-244" } },
   { ref = "test.evidence-cli.cli", select = { lines = "281-291" } },
 ]
@@ -122,8 +122,8 @@ select = { heading = "## Introspection" }
 note = "`--list-cmds` (with the executables on PATH), `--list-cmds=builtins`, `COMMAND --list-cmds`, and `--completion-helper` print one name per line, as the introspection code implements and the Extension and completion tests use."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "103-126" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "159-182" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
   { ref = "test.evidence-completions.cli", select = { lines = "5-23" } },

@@ -10,7 +10,7 @@ select = { lines = "1-54" }
 note = "Imports and a helper that runs the daemon on a directory and address, isolated from the user's configuration."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "1-16" } },
+  { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
 ]
 
 [[claims]]
@@ -19,7 +19,7 @@ select = { lines = "56-80" }
 note = "A missing directory and an address already in use each end the daemon with status 1 and the cause."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "18-28" } },
+  { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "319-349" } },
 ]
 
@@ -29,7 +29,7 @@ select = { lines = "82-126" }
 note = "A bare peer configured to receive pushes to main from loopback, served by a daemon process that is waited for until it accepts connections and killed when dropped."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "18-28" } },
+  { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "535-571" } },
 ]
 

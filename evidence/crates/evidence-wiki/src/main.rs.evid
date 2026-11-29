@@ -7,7 +7,7 @@ subject = "../../../../crates/evidence-wiki/src/main.rs"
 [[claims]]
 id = "module-header"
 select = { lines = "1-16" }
-note = "The evidence-wiki program, a separate executable that uses the Core and the wiki library."
+note = "The executable uses Core and the wiki library, including the extension that opens the selected wiki."
 evidence = [{ ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } }, { ref = "spec.interfaces", select = { heading = "## Extensions" } }]
 
 [[claims]]

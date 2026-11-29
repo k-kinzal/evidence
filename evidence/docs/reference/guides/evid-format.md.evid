@@ -504,7 +504,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
   { ref = "code.evidence.membership", select = { lines = "18-48" } },
   { ref = "code.evidence.membership", select = { lines = "69-163" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "244-264" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "260-280" } },
   { ref = "code.evidence.status", select = { lines = "510-521" } },
   { ref = "test.evidence-cli.cli", select = { lines = "717-763" } },
   { ref = "test.evidence.project", select = { lines = "3184-3358" } }]

@@ -7,8 +7,9 @@ subject = "../../../../crates/evidence-cli/src/output.rs"
 [[claims]]
 id = "module-header"
 select = { lines = "1-10" }
-note = "Terminal output and the JSON envelope, whose version is the Core's output version."
+note = "Terminal output and the JSON envelope use the Core status type and output version exposed by the client."
 evidence = [
+  { ref = "code.evidence-client.lib", select = { lines = "9-17" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
 ]
 

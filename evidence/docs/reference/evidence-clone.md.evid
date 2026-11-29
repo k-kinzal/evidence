@@ -75,9 +75,9 @@ select = { heading = "## Output" }
 note = "`Cloned evidence project in ROOT` is followed by the update's report, and with `--json` only the `update` envelope is written, as the CLI's clone dispatch shows."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "265-283" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "281-299" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
 
 [[claims]]
@@ -86,7 +86,7 @@ select = { heading = "## Exit Status"}
 note = "A failed update exits 1, and a non-empty destination or a missing peer exits 2, as the exit status table, the clone code, and the clone test show."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
@@ -101,7 +101,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1279-1303" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "265-283" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "281-299" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } }]

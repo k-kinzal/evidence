@@ -5,62 +5,84 @@ use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use clap::CommandFactory as _;
+use evidence_client::{Client, Extension};
 
-use crate::cli::Cli;
+use crate::cli::{Cli, ColorChoice};
 use crate::say;
 
 pub(crate) fn run(cli: &Cli, name: &OsStr, args: &[OsString]) -> Result<ExitCode> {
-    if name.is_empty()
-        || name
-            .as_encoded_bytes()
-            .iter()
-            .any(|c| matches!(c, b'/' | b'\\'))
-    {
-        bail!("invalid extension name: {}", name.to_string_lossy());
-    }
-    let mut program = OsString::from("evidence-");
-    program.push(name);
-    let mut child = Command::new(program);
-    child.args(args);
-    if let Some(directory) = &cli.directory {
-        child.current_dir(directory);
-    }
-    if cli.json {
-        child.env("EVIDENCE_JSON", "true");
-    }
-    if cli.color != crate::cli::ColorChoice::Auto {
-        let color = match cli.color {
-            crate::cli::ColorChoice::Always => "always",
-            crate::cli::ColorChoice::Never => "never",
-            crate::cli::ColorChoice::Auto => "auto",
+    let mut client = Client::new(cli.directory.as_deref().unwrap_or_else(|| Path::new(".")));
+    client.register_extension(
+        name,
+        PathExtension {
+            name: name.to_owned(),
+            change_directory: cli.directory.is_some(),
+            json: cli.json,
+            color: cli.color,
+            verbose: cli.verbose,
+        },
+    )?;
+    Ok(client.call_extension::<PathExtension>(name, args.to_vec())?)
+}
+
+struct PathExtension {
+    name: OsString,
+    change_directory: bool,
+    json: bool,
+    color: ColorChoice,
+    verbose: u8,
+}
+
+impl Extension for PathExtension {
+    type Request = Vec<OsString>;
+    type Response = ExitCode;
+    type Error = anyhow::Error;
+
+    fn call(&self, directory: &Path, args: Self::Request) -> Result<ExitCode> {
+        let mut program = OsString::from("evidence-");
+        program.push(&self.name);
+        let mut child = Command::new(program);
+        child.args(args);
+        if self.change_directory {
+            child.current_dir(directory);
+        }
+        if self.json {
+            child.env("EVIDENCE_JSON", "true");
+        }
+        let color = match self.color {
+            ColorChoice::Always => Some("always"),
+            ColorChoice::Never => Some("never"),
+            ColorChoice::Auto => None,
         };
-        child.env("EVIDENCE_COLOR", color);
-    }
-    if cli.verbose != 0 {
-        child.env("EVIDENCE_VERBOSE", cli.verbose.to_string());
-    }
-    let failure = || {
-        format!(
-            "cannot run extension `{}` from PATH",
-            name.to_string_lossy()
-        )
-    };
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt as _;
-        Err(child.exec()).with_context(failure)
-    }
-    #[cfg(not(unix))]
-    {
-        let status = child.status().with_context(failure)?;
-        Ok(ExitCode::from(
-            status
-                .code()
-                .and_then(|code| u8::try_from(code).ok())
-                .unwrap_or(1),
-        ))
+        if let Some(color) = color {
+            child.env("EVIDENCE_COLOR", color);
+        }
+        if self.verbose != 0 {
+            child.env("EVIDENCE_VERBOSE", self.verbose.to_string());
+        }
+        let failure = || {
+            format!(
+                "cannot run extension `{}` from PATH",
+                self.name.to_string_lossy()
+            )
+        };
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::CommandExt as _;
+            Err(child.exec()).with_context(failure)
+        }
+        #[cfg(not(unix))]
+        {
+            let status = child.status().with_context(failure)?;
+            Ok(ExitCode::from(
+                status
+                    .code()
+                    .and_then(|code| u8::try_from(code).ok())
+                    .unwrap_or(1),
+            ))
+        }
     }
 }
 

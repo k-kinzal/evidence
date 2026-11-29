@@ -23,23 +23,16 @@ evidence = [
 [[claims]]
 id = "core-dependencies"
 select = { lines = "19-22" }
-note = "The CLI parses arguments with clap and uses the Core crate `evidence`."
+note = "The CLI parses arguments with clap and uses evidence-client to reach Core."
 evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
   { ref = "spec.overview", select = { heading = "## Components" } },
   { ref = "spec.interfaces", select = { heading = "## The Command Line" } },
 ]
 
 [[claims]]
-id = "gql-dependency"
-select = { lines = "23" }
-note = "frogql answers the read-only GQL queries of `graph`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-]
-
-[[claims]]
 id = "json-dependencies"
-select = { lines = "24-25" }
+select = { lines = "23-24" }
 note = "serde and serde_json produce the JSON output."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
@@ -47,7 +40,7 @@ evidence = [
 
 [[claims]]
 id = "logging-dependency"
-select = { lines = "26" }
+select = { lines = 25 }
 note = "tracing-subscriber implements `-v` and `EVIDENCE_LOG`."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },

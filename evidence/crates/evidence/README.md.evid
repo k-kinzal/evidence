@@ -7,8 +7,9 @@ subject = "../../../crates/evidence/README.md"
 [[claims]]
 id = "intro"
 select = { lines = "1-14" }
-note = "Presents the crate as the Core library behind one entry point, Project, with the CLI and the wiki as front ends, and lists what Project hides; the architecture of AGENTS.md and the components of the specification define that split, and the crate docs and the Project module implement it."
+note = "Core exposes the project API used by the client and extensions."
 evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
   { ref = "agents", select = { heading = "## Architecture" } },
   { ref = "spec.overview", select = { heading = "## Components" } },
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
@@ -19,14 +20,23 @@ evidence = [
 ]
 
 [[claims]]
+id = "extension-contract"
+select = { lines = 21 }
+note = "The Core trait defines the typed extension contract used for client registration."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+  { ref = "code.evidence.extension", select = { lines = "9-19" } },
+]
+
+[[claims]]
 id = "interface-example"
-select = { lines = "16-43" }
+select = { lines = "35-62" }
 note = "A compiled doctest that initializes a project, writes a hand-written subject with a whole `[[primary]]` part, updates, pins an explicit target, lists statuses and checks full coverage; the README is included as a doctest, and the Project methods it calls are those of the project module."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence.lib", select = { lines = "89-92" } },
+  { ref = "code.evidence.lib", select = { lines = "90-93" } },
   { ref = "code.evidence.project", select = { lines = "67-76" } },
   { ref = "code.evidence.project", select = { lines = "88-105" } },
   { ref = "code.evidence.project", select = { lines = "139-164" } },
@@ -40,7 +50,7 @@ evidence = [
 
 [[claims]]
 id = "interface-methods"
-select = { lines = "45-57" }
+select = { lines = "64-77" }
 note = "Inaccurate: the Ask/Change table lists `add`, `remove` and `prune_store`, which exist as library methods (Project::add, Project::remove, Project::prune_store) but are used by no front end, are not CLI commands, and have no basis in the specification, where an evidence file is removed by deleting it (a `define` record marked deleted) and the store is collected by `evidence gc` (Project::gc); the table also omits gc and the Ledger operations (push, branches, merge, resolve, revert, log, diff). The rest (lock held by changing methods, Project::at, result types serialized to `--json`) matches the code."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
@@ -64,7 +74,7 @@ evidence = [
 
 [[claims]]
 id = "format-module"
-select = { lines = "59-63" }
+select = { lines = "79-83" }
 note = "The public `format` module: the file format types, parsing with schema and semantic diagnostics, and the two schema generators; the validation layers of the specification define what parsing checks, and the format module exports these items."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -117,7 +127,7 @@ note = "The crate exports the format and distributed modules and groups its inte
 evidence = [
   { ref = "agents", select = { heading = "## Architecture" } },
   { ref = "code.evidence.lib", select = { lines = "28-59" } },
-  { ref = "code.evidence.lib", select = { lines = "61-87" } },
+  { ref = "code.evidence.lib", select = { lines = "61-88" } },
   { ref = "code.evidence.project", select = { lines = "1-29" } },
   { ref = "code.evidence.layout", select = { lines = "1-10" } },
   { ref = "code.evidence.workspace", select = { lines = "1-16" } },

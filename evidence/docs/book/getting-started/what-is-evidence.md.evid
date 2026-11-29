@@ -51,7 +51,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence.workspace", select = { lines = "40-72" } },
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "76-120" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
   { ref = "test.evidence-cli.cli", select = { lines = "419-507" } },
 ]
 
@@ -125,7 +125,7 @@ evidence = [
   { ref = "code.evidence.status", select = { lines = "407-450" } },
   { ref = "code.evidence.status", select = { lines = "451-467" } },
   { ref = "code.evidence.status", select = { lines = "490-509" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "340-362" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "356-367" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
 ]
 
@@ -138,6 +138,6 @@ evidence = [
   { ref = "spec.overview", select = { heading = "## What Evidence Does Not Do" } },
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
+  { ref = "code.evidence-assess.main", select = { lines = "51-73" } },
   { ref = "code.evidence.assessment", select = { lines = "95-149" } },
 ]

@@ -101,9 +101,9 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "code.evidence-assess.coverage", select = { lines = "89-179" } },
-  { ref = "code.evidence-assess.main", select = { lines = "144-153" } },
+  { ref = "code.evidence-assess.main", select = { lines = "75-84" } },
   { ref = "code.evidence.coverage", select = { lines = "452-491" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "114-136" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "121-143" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "327-391" } },
 ]

@@ -12,8 +12,8 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence-assess.main", select = { lines = "1-22" } },
-  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
+  { ref = "code.evidence-assess.main", select = { lines = "1-12" } },
+  { ref = "code.evidence-assess.main", select = { lines = "51-73" } },
   { ref = "manifest.evidence-assess", select = { lines = "1-9" } },
 ]
 
@@ -24,7 +24,7 @@ note = "Targets are IDs, paths or directories with `#claim` for one claim, and t
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "code.evidence-assess.main", select = { lines = "212-236" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "248-272" } },
   { ref = "code.evidence.assessment", select = { lines = "182-245" } },
   { ref = "code.evidence.assessment", select = { lines = "247-275" } },
   { ref = "test.evidence-assess.cli", select = { lines = "246-272" } },
@@ -36,10 +36,10 @@ select = { lines = "17-29" }
 note = "Grouping of claims with identical citation texts into one request with separate `claims` and `citations` fields, the defaults of `--questions-per-request`, `--jobs` and `--timeout`, and the four labels with contradiction taking precedence; the evaluation specification defines them, the grouping, options and request builder implement them, and the grouping and request-shape tests check them."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.main", select = { lines = "24-56" } },
-  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
-  { ref = "code.evidence-assess.main", select = { lines = "238-270" } },
-  { ref = "code.evidence-assess.main", select = { lines = "332-360" } },
+  { ref = "code.evidence-assess.main", select = { lines = "14-49" } },
+  { ref = "code.evidence-assess.main", select = { lines = "51-73" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "274-306" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "368-396" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "11-28" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "193-239" } },
   { ref = "test.evidence-assess.cli", select = { lines = "526-639" } },
@@ -52,7 +52,7 @@ select = { lines = "31-36" }
 note = "Successful outcomes retain the distribution and any valid provider confidence, while the text output prints the chosen label and probability of support."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.main", select = { lines = "395-422" } },
+  { ref = "code.evidence-assess.main", select = { lines = "130-157" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "328-376" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "379-415" } },
 ]
@@ -63,7 +63,7 @@ select = { lines = "38-40" }
 note = "Refusals, failed requests and invalid distributions exit 1 after the outcome and response are saved, and input, configuration or storage errors exit 2; the exit status specification defines this, the main function and failed outcomes implement it, and the CLI tests check recorded failures and invalid distributions."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.main", select = { lines = "144-153" } },
+  { ref = "code.evidence-assess.main", select = { lines = "75-84" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "397-399" } },
   { ref = "test.evidence-assess.cli", select = { lines = "183-244" } },
   { ref = "test.evidence-assess.cli", select = { lines = "318-457" } },
@@ -97,8 +97,8 @@ select = { heading = "## Decision API adapters" }
 note = "Provider, model and endpoint options with their `ASSESS_*` defaults, `jev` as default provider, `--api-key-env`, and the provider table of default models, endpoints and credential variables, with credentials sent only in headers; the evaluator specification has the same table, the provider defaults and connection code implement it, and the adapter and CLI tests check defaults, missing configuration and credentials. The endpoint suffixes given for foundry and azure-openai are guidance; the code does not check them."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.main", select = { lines = "24-56" } },
-  { ref = "code.evidence-assess.main", select = { lines = "101-142" } },
+  { ref = "code.evidence-assess.main", select = { lines = "14-49" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "116-159" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "30-50" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "52-93" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
@@ -121,8 +121,8 @@ evidence = [
   { ref = "code.evidence.assessment", select = { lines = "151-180" } },
   { ref = "code.evidence.assessment", select = { lines = "330-377" } },
   { ref = "code.evidence.assessment", select = { lines = "379-413" } },
-  { ref = "code.evidence-assess.main", select = { lines = "80-99" } },
-  { ref = "code.evidence-assess.main", select = { lines = "272-330" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "94-114" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "308-366" } },
   { ref = "test.evidence-assess.cli", select = { lines = "318-457" } },
   { ref = "test.evidence-assess.cli", select = { lines = "526-639" } },
 ]

@@ -74,7 +74,7 @@ note = "Push sends records without the content and lists local pairs with their 
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
   { ref = "code.evidence-ledger.local", select = { lines = "36-106" } },
   { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },

@@ -6,7 +6,7 @@ subject = "../../../../crates/evidence-cli/src/extensions.rs"
 
 [[claims]]
 id = "module-header"
-select = { lines = "1-12" }
+select = { lines = "1-13" }
 note = "Extension dispatch on PATH and the introspection used by shell completion."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
@@ -14,16 +14,17 @@ evidence = [
 
 [[claims]]
 id = "run-extension"
-select = { lines = "14-51" }
-note = "Runs `evidence-NAME` with the remaining arguments unchanged and in order, in the `-C` directory, and with that program's exit status; a name with `/` or `\\` or a program that cannot be started is an error."
+select = { lines = "15-87" }
+note = "Register and call the process adapter, which invokes evidence-NAME with the same ordered arguments, selected directory, and explicitly supplied global settings."
 evidence = [
+  { ref = "code.evidence-client.extensions", select = { lines = "37-82" } },
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
 ]
 
 [[claims]]
 id = "introspect"
-select = { lines = "53-101" }
+select = { lines = "89-157" }
 note = "`--list-cmds`, `--list-cmds=builtins`, and `COMMAND… --completion-helper` list commands, built-in commands only, or a command's options; `--list-cmds` at the top also lists Extensions on PATH."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
@@ -32,7 +33,7 @@ evidence = [
 
 [[claims]]
 id = "extensions-on-path"
-select = { lines = "103-126" }
+select = { lines = "159-182" }
 note = "Collects the names of executable `evidence-*` programs on PATH."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
@@ -40,9 +41,9 @@ evidence = [
 
 [[claims]]
 id = "executable-name"
-select = { lines = "128-144" }
+select = { lines = "184-200" }
 note = "Decides per platform whether a PATH entry is an executable Extension."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "103-126" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "159-182" } },
 ]

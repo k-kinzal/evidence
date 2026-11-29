@@ -63,7 +63,7 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
   { ref = "code.evidence.assessment", select = { lines = "95-149" } },
   { ref = "code.evidence.assessment", select = { lines = "151-180" } },
-  { ref = "code.evidence-assess.main", select = { lines = "272-330" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "308-366" } },
   { ref = "doc.book.tools.citation-assessment", select = { lines = "1" } },
 ]
 
@@ -164,7 +164,7 @@ note = "The daemon Extension serves a worktree or bare peer over TCP on port 746
 evidence = [
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "1-16" } },
+  { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "20-23" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
   { ref = "doc.reference.guides.config-file", select = { lines = "1" } },
@@ -197,7 +197,7 @@ evidence = [
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
   { ref = "code.evidence.workspace", select = { lines = "637-677" } },
   { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "76-120" } }]
+  { ref = "code.evidence-client.graph", select = { lines = "82-130" } }]
 
 [[claims]]
 id = "diagnostic"
@@ -207,7 +207,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
   { ref = "code.evidence.format.diagnostic", select = { lines = "1-25" } },
   { ref = "code.evidence.format.diagnostic", select = { lines = "27-45" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "383-403" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "388-408" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## Diagnostics" } },
   { ref = "doc.book.basics.checking-status", select = { lines = "1" } },
 ]
@@ -255,7 +255,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
   { ref = "doc.book.customizing.extensions", select = { lines = "1" } },
 ]
 
@@ -279,7 +279,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence.status", select = { lines = "23-63" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "340-362" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "356-367" } },
   { ref = "doc.book.basics.checking-status", select = { lines = "1" } },
 ]
 
@@ -575,7 +575,7 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
   { ref = "code.evidence.replay", select = { lines = "203-237" } },
   { ref = "code.evidence.replay", select = { lines = "248-316" } },
-  { ref = "code.evidence-assess.main", select = { lines = "272-330" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "308-366" } },
   { ref = "doc.book.internals.replay", select = { lines = "1" } },
 ]
 
@@ -709,7 +709,7 @@ note = "A version is a record ID, shortened by `log` and written `ID@VERSION` as
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },

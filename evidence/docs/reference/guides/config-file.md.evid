@@ -67,10 +67,10 @@ select = { heading = "### Reading and Writing Values" }
 note = "`config set` per layer with TOML-or-string values, formatting kept and validation before writing, `get` exiting 1 for an unset key, `list` showing only set keys, and `path` with `(not present)` follow Writing Configuration and the CLI and loader code, and the CLI tests check them."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "538-551" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "574-598" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "524-545" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "546-559" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "560-584" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
   { ref = "code.evidence.layout", select = { lines = "125-184" } },
   { ref = "code.evidence.layout", select = { lines = "199-248" } },
   { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
@@ -82,7 +82,7 @@ select = { heading = "### Showing Origins" }
 note = "`--show-origin` appends the layer and file of each value, as the loader's origin lookup and the list printing implement and the CLI test checks."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "524-545" } },
   { ref = "code.evidence.layout", select = { lines = "125-184" } },
   { ref = "test.evidence-cli.cli", select = { lines = "590-631" } }]
 
@@ -106,7 +106,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence.format.config", select = { lines = "84-91" } },
   { ref = "code.evidence.pin", select = { lines = "105-114" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } }]
 
 [[claims]]
 id = "execution-jobs"

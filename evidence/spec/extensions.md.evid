@@ -6,7 +6,7 @@ subject = "../../spec/extensions.md"
 
 [[claims]]
 id = "intro"
-select = { lines = "1-9" }
+select = { lines = "1-12" }
 note = "Top-anchored: the title and the introduction."
 evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
 

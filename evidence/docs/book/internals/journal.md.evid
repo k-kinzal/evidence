@@ -37,7 +37,7 @@ evidence = [
   { ref = "code.evidence.journal", select = { lines = "109-129" } },
   { ref = "code.evidence.journal", select = { lines = "164-195" } },
   { ref = "code.evidence.project", select = { lines = "307-311" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "404-412" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "409-417" } },
   { ref = "test.evidence-cli.cli", select = { lines = "769-816" } },
   { ref = "code.evidence.journal", select = { lines = "328-369" } },
 ]

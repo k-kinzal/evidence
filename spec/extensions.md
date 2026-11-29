@@ -1,8 +1,7 @@
 # Extensions
 
-AGENTS.md divides `evidence` into a Core that keeps knowledge current and reproducible, a
-Ledger beneath it, a CLI in front of it, and Extensions beside it. Features the Core does not
-possess are placed outside it as Extensions that use the Core, rather than being added to it.
+AGENTS.md places Extensions alongside the Core that keeps knowledge current and reproducible.
+Extensions implement a Core contract and the Client lets applications register and call them.
 This chapter defines what that placement means, what an Extension may rely on, and the three
 Extensions that are not part of verification: the wiki, the daemon, and shell completion. The
 fourth, `evidence assess`, measures coverage and records evaluations of citations; it is
@@ -14,16 +13,17 @@ extension process's working directory.
 
 ## What Makes Something an Extension
 
-An Extension is a feature that the Core does not need in order to keep knowledge current,
-reproduce it, or record it. It is a separate program, `evidence-NAME`, which the CLI starts
-when it is asked for a command it does not have, as [Interfaces](interfaces.md#extensions)
-specifies. Removing an Extension removes its feature and nothing else: no knowledge becomes
-stale, and no record becomes unreadable or changes its meaning.
+An Extension adds a feature beyond keeping knowledge current, reproducing it, or recording it.
+It implements Core's `Extension` trait. A Rust caller registers it with a client and receives
+its typed response. The CLI exposes these features through separate `evidence-NAME` programs
+using the [process adapter](interfaces.md#extensions). Removing an Extension removes access
+to its feature. Existing records keep their meaning.
 
-An Extension relies on exactly three things, and all three are public:
+An Extension can rely on these public interfaces:
 
 | It relies on | Which gives it |
 |---|---|
+| the Core's `Extension` trait | the request and response contract and the directory from which to discover the project |
 | the Core, used as a library through a project | pairs, definitions, the state of every pair and claim, history, the knowledge graph in both directions, and the operations that change the record, such as pinning and transferring |
 | the file formats | evidence files, configuration, and the `[wiki]` table reserved for the wiki |
 | the CLI's description of itself | the names of commands and Extensions (`--list-cmds`) and the options of each command (`--completion-helper`) |

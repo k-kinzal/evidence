@@ -7,7 +7,7 @@ subject = "../../../../crates/evidence/src/lib.rs"
 [[claims]]
 id = "crate-docs"
 select = { lines = "1-26" }
-note = "Crate documentation and lints: the Core is used through one entry point, a Project, which is opened once and then asked questions or told to make changes."
+note = "Project is the Core entry point for evidence operations. Core also defines the Extension interface."
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 
 [[claims]]
@@ -21,6 +21,6 @@ evidence = [
 
 [[claims]]
 id = "public-interface"
-select = { lines = "61-87" }
-note = "Re-exports that form the Core's public interface: the Project entry point and its result types, besides the file formats."
+select = { lines = "61-88" }
+note = "Re-exports Project, its result types, and the Extension trait alongside the file-format API."
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]

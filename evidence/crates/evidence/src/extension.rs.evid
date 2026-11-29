@@ -1,0 +1,15 @@
+version = 1
+id = "code.evidence.extension"
+title = "crates/evidence/src/extension.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/extension.rs"
+
+[[claims]]
+id = "contract"
+select = { lines = "1-20" }
+note = "Core defines a Rust interface with implementation-specific types and a project discovery directory. Evidence records are accessed through Project."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "agents", select = { heading = "## Architecture" } },
+]

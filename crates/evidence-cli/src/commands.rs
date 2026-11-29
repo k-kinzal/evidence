@@ -1,13 +1,15 @@
 //! Command implementations.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use anyhow::{Context, Result, bail};
-use evidence::distributed::{self, SyncOptions};
-use evidence::format::{ObjectId, RunStatus, Severity};
-use evidence::{
-    ClaimHealth, Health, Layer, LoadedConfig, MemberAction, PinOptions, Project, UpdateOptions,
+use evidence_client::core::distributed::{self, SyncOptions};
+use evidence_client::core::format::{ObjectId, RunStatus, Severity};
+use evidence_client::core::{
+    ClaimHealth, Layer, LoadedConfig, MemberAction, PinOptions, UpdateOptions,
 };
+
+use evidence_client::{Client, StatusReport};
 
 use crate::cli::{Cli, Command, ConfigCommand};
 use crate::output::{Out, Style};
@@ -16,14 +18,8 @@ use crate::say;
 const EXIT_PROBLEMS: i32 = 1;
 
 struct Ctx {
-    cwd: PathBuf,
+    client: Client,
     out: Out,
-}
-
-impl Ctx {
-    fn project(&self) -> Result<Project> {
-        Ok(Project::open(&self.cwd)?)
-    }
 }
 
 pub(crate) fn run(cli: Cli) -> Result<i32> {
@@ -33,7 +29,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
         None => std::env::current_dir()?,
     };
     let ctx = Ctx {
-        cwd,
+        client: Client::new(cwd),
         out: Out::new(cli.json, cli.color),
     };
     match cli.command {
@@ -42,15 +38,14 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
             remote,
             destination,
         } => {
-            let (root, report) =
-                distributed::clone_peer(&ctx.cwd, &remote, destination.as_deref())?;
+            let (root, report) = ctx.client.clone_peer(&remote, destination.as_deref())?;
             if !ctx.out.json {
                 say!("Cloned evidence project in {}", root.display());
             }
             show_update(&ctx, &report)
         }
         Command::Push { remote } => {
-            let report = ctx.project()?.push(remote.as_deref())?;
+            let report = ctx.client.project()?.push(remote.as_deref())?;
             if ctx.out.json {
                 ctx.out.emit("push", &report)?;
             } else {
@@ -66,7 +61,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
             Ok(0)
         }
         Command::Branch { name, delete } => {
-            let project = ctx.project()?;
+            let project = ctx.client.project()?;
             if let Some(name) = name {
                 project.change_branch(&name, delete)?;
                 if ctx.out.json {
@@ -92,7 +87,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
             Ok(0)
         }
         Command::Switch { branch } => {
-            ctx.project()?.switch_branch(&branch)?;
+            ctx.client.project()?.switch_branch(&branch)?;
             if ctx.out.json {
                 ctx.out
                     .emit("switch", &serde_json::json!({ "branch": branch }))?;
@@ -102,12 +97,15 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
             Ok(0)
         }
         Command::Merge { branch } => {
-            let issues = ctx.project()?.merge_branch(&branch)?;
+            let issues = ctx.client.project()?.merge_branch(&branch)?;
             show_issues(&ctx, "merge", &issues)?;
             Ok(i32::from(!issues.is_empty()))
         }
         Command::Resolve { id, take } => {
-            let version = ctx.project()?.resolve_version(&id, take.as_deref())?;
+            let version = ctx
+                .client
+                .project()?
+                .resolve_version(&id, take.as_deref())?;
             if ctx.out.json {
                 ctx.out.emit(
                     "resolve",
@@ -124,7 +122,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
             let (id, version) = target
                 .rsplit_once('@')
                 .map_or((target.as_str(), None), |(id, version)| (id, Some(version)));
-            let created = ctx.project()?.revert_version(id, version)?;
+            let created = ctx.client.project()?.revert_version(id, version)?;
             if ctx.out.json {
                 ctx.out.emit(
                     "revert",
@@ -144,7 +142,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
             stat,
         } => show_diff(&ctx, &target, other.as_deref(), definition, subject, stat),
         Command::Gc => {
-            let report = ctx.project()?.gc()?;
+            let report = ctx.client.project()?.gc()?;
             if ctx.out.json {
                 ctx.out.emit("gc", &report)?;
             } else {
@@ -162,7 +160,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
         Command::Update(args) => run_update(&ctx, args),
         Command::Status => show_status(&ctx),
         Command::Graph { query } => {
-            crate::graph::run(&ctx.project()?, ctx.out, query.as_deref())?;
+            crate::graph::render(&ctx.client.graph(query.as_deref())?, ctx.out)?;
             Ok(0)
         }
         Command::Config(cmd) => config(&ctx, cmd),
@@ -171,12 +169,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
 }
 
 fn init(ctx: &Ctx, path: Option<&Path>, bare: bool) -> Result<i32> {
-    let path = path.map_or_else(|| ctx.cwd.clone(), |p| ctx.cwd.join(p));
-    let root = if bare {
-        distributed::initialize_bare(&path)?
-    } else {
-        Project::initialize(&path)?
-    };
+    let root = ctx.client.initialize(path, bare)?;
     if ctx.out.json {
         ctx.out
             .emit("init", &serde_json::json!({ "root": root, "bare": bare }))?;
@@ -188,7 +181,7 @@ fn init(ctx: &Ctx, path: Option<&Path>, bare: bool) -> Result<i32> {
 
 fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
     if !args.pin.is_empty() {
-        let report = match ctx.project()?.pin_with_sync(
+        let report = match ctx.client.project()?.pin_with_sync(
             &PinOptions {
                 targets: args.pin,
                 dry_run: args.dry_run,
@@ -197,7 +190,7 @@ fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
             args.offline,
         ) {
             Ok(report) => report,
-            Err(evidence::Error::Conflict(message)) => {
+            Err(evidence_client::core::Error::Conflict(message)) => {
                 if ctx.out.json {
                     ctx.out.emit(
                         "pin",
@@ -233,7 +226,7 @@ fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
         }
         return Ok(i32::from(report.has_failures()));
     }
-    let report = ctx.project()?.update_with_sync(
+    let report = ctx.client.project()?.update_with_sync(
         &UpdateOptions {
             targets: args.targets,
             force: args.force,
@@ -249,7 +242,7 @@ fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
     show_update(ctx, &report)
 }
 
-fn show_update(ctx: &Ctx, report: &evidence::UpdateReport) -> Result<i32> {
+fn show_update(ctx: &Ctx, report: &evidence_client::core::UpdateReport) -> Result<i32> {
     let code = if report.has_failures() {
         EXIT_PROBLEMS
     } else {
@@ -361,36 +354,17 @@ fn short(id: &str) -> String {
 }
 
 fn show_status(ctx: &Ctx) -> Result<i32> {
-    let (project, config_error) = Project::open_for_status(&ctx.cwd)?;
-    let pairs: Vec<_> = project
-        .statuses()
-        .into_iter()
-        .filter(|status| status.health != Health::Ok)
-        .collect();
-    let mut diagnostics = project.validate(&[])?;
-    if !diagnostics.iter().any(|diagnostic| {
-        matches!(diagnostic.code, "config" | "toml")
-            && diagnostic
-                .file
-                .as_ref()
-                .is_some_and(|path| path.extension().is_some_and(|ext| ext == "toml"))
-    }) {
-        diagnostics.extend(config_error);
-    }
-    let pending = project.pending_adoptions();
-    let distributed = project.distributed_status()?;
+    let report = ctx.client.status()?;
     if ctx.out.json {
-        ctx.out.emit(
-            "status",
-            &serde_json::json!({
-                "pairs": pairs,
-                "diagnostics": diagnostics,
-                "pending_adoptions": pending,
-                "distributed": distributed,
-            }),
-        )?;
+        ctx.out.emit("status", &report)?;
         return Ok(0);
     }
+    let StatusReport {
+        pairs,
+        diagnostics,
+        pending_adoptions: pending,
+        distributed,
+    } = report;
     for status in &pairs {
         say!(
             "{} {}  {}",
@@ -454,7 +428,7 @@ fn show_issues(ctx: &Ctx, kind: &str, issues: &[distributed::Issue]) -> Result<(
 }
 
 fn show_log(ctx: &Ctx, id: &str, branch: Option<&str>, all: bool) -> Result<i32> {
-    let entries = ctx.project()?.version_log(id, branch, all)?;
+    let entries = ctx.client.project()?.version_log(id, branch, all)?;
     if ctx.out.json {
         ctx.out.emit("log", &entries)?;
     } else {
@@ -491,7 +465,7 @@ fn show_diff(
     subject: bool,
     stat: bool,
 ) -> Result<i32> {
-    let mut diff = ctx.project()?.version_diff(a, b)?;
+    let mut diff = ctx.client.project()?.version_diff(a, b)?;
     if definition || stat {
         diff.subject = None;
         diff.claims.clear();
@@ -534,12 +508,12 @@ fn show_diff(
 }
 
 fn config(ctx: &Ctx, cmd: ConfigCommand) -> Result<i32> {
-    let project = match Project::open_for_status(&ctx.cwd) {
+    let project = match ctx.client.project_for_status() {
         Ok((_, Some(error))) if !matches!(cmd, ConfigCommand::Set { .. } | ConfigCommand::Path) => {
             bail!("{}", error.message);
         }
         Ok((project, _)) => Some(project),
-        Err(evidence::Error::NoProject(_)) => None,
+        Err(evidence_client::core::Error::NoProject(_)) => None,
         Err(error) => return Err(error.into()),
     };
     let loaded = match &project {

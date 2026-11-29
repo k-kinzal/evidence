@@ -106,8 +106,8 @@ evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
-  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
+  { ref = "code.evidence-assess.main", select = { lines = "51-73" } },
 ]
 
 [[claims]]

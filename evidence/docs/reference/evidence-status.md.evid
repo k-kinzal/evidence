@@ -39,10 +39,10 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "340-362" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "363-382" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "383-403" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "404-412" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "356-367" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "368-387" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "388-408" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "409-417" } },
   { ref = "code.evidence.status", select = { lines = "23-63" } },
   { ref = "code.evidence.status", select = { lines = "99-129" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
@@ -80,7 +80,7 @@ select = { heading = "## Output" }
 note = "The `status` envelope holds `pairs`, `diagnostics`, `pending_adoptions`, and `distributed`, with the pair, claim, and reason fields of the Core's status types, as the Output section shows and the status tests read."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "340-362" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "356-367" } },
   { ref = "code.evidence.status", select = { lines = "65-97" } },
   { ref = "code.evidence.status", select = { lines = "131-159" } },
   { ref = "code.evidence.status", select = { lines = "161-208" } },
@@ -94,7 +94,7 @@ select = { heading = "## Exit Status" }
 note = "`status` exits 0 whenever its inspection completes and 2 outside a project, as the exit status section, the CLI's status, and the outside-a-project test show."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "404-412" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "409-417" } },
   { ref = "test.evidence-cli.cli", select = { lines = "281-291" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]
 
@@ -106,7 +106,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "363-412" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "368-417" } },
   { ref = "code.evidence.status", select = { lines = "407-450" } },
   { ref = "code.evidence.status", select = { lines = "490-509" } },
   { ref = "code.evidence.status", select = { lines = "694-724" } },

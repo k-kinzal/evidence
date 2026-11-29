@@ -7,12 +7,12 @@ use std::process::ExitCode;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
-use evidence::format::PageKind;
+use evidence::{Extension, format::PageKind};
 use evidence_wiki::check;
 use evidence_wiki::scaffold::{self, InitOptions, NewPage};
 use evidence_wiki::search::{self, Filter};
 use evidence_wiki::server::{self, ServeOptions};
-use evidence_wiki::{Wiki, agents, export, mcp};
+use evidence_wiki::{WikiExtension, agents, export, mcp};
 use serde_json::{Value, json};
 
 #[derive(Debug, Parser)]
@@ -269,7 +269,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             )?;
         }
         Command::Build { out: target } => {
-            let wiki = Wiki::open(&dir)?;
+            let wiki = WikiExtension.call(&dir, ())?;
             let target = if target.is_absolute() {
                 target
             } else {
@@ -284,7 +284,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             ))?;
         }
         Command::Check { json, strict } => {
-            let wiki = Wiki::open(&dir)?;
+            let wiki = WikiExtension.call(&dir, ())?;
             let report = check::check(&wiki);
             if json {
                 out_json(&serde_json::to_value(&report)?)?;
@@ -316,7 +316,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             under,
             json,
         } => {
-            let wiki = Wiki::open(&dir)?;
+            let wiki = WikiExtension.call(&dir, ())?;
             let q = query.join(" ");
             let hits = search::search(
                 &wiki,
@@ -347,7 +347,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             limit,
             json,
         } => {
-            let wiki = Wiki::open(&dir)?;
+            let wiki = WikiExtension.call(&dir, ())?;
             let lines = search::grep(
                 &wiki,
                 &pattern,
@@ -372,7 +372,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             section,
             outline,
         } => {
-            let wiki = Wiki::open(&dir)?;
+            let wiki = WikiExtension.call(&dir, ())?;
             let mut args = json!({"page": page, "outline_only": outline, "max_chars": 100_000});
             if let Some(s) = section {
                 args["section"] = Value::String(s);
@@ -418,7 +418,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
         }
         Command::Agents { action } => {
-            let wiki = Wiki::open(&dir)?;
+            let wiki = WikiExtension.call(&dir, ())?;
             let root = wiki.project().root().to_path_buf();
             match action.unwrap_or(AgentsAction::List) {
                 AgentsAction::List => {
@@ -506,7 +506,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 }
                 return Ok(ExitCode::SUCCESS);
             }
-            let wiki = Wiki::open(&dir)?;
+            let wiki = WikiExtension.call(&dir, ())?;
             let args: Value =
                 serde_json::from_str(&args).context("arguments must be a JSON object")?;
             let (text, _) = mcp::tool(&wiki, name.as_deref().unwrap_or(""), &args)?;
@@ -518,7 +518,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
 
 /// MCP over stdio: one JSON-RPC message per line.
 fn stdio(dir: &std::path::Path) -> Result<()> {
-    let mut wiki = Wiki::open(dir)?;
+    let mut wiki = WikiExtension.call(dir, ())?;
     let stdin = std::io::stdin();
     for line in stdin.lock().lines() {
         let line = line?;

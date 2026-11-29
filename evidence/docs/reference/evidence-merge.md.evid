@@ -107,8 +107,8 @@ select = { heading = "## Output" }
 note = "Each issue is printed as `CODE  ID  MESSAGE`, or with `--json` under the `merge` key, by the CLI's issue printer, and the merge tests check both forms."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "414-423" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "419-428" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "346-363" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } }]
@@ -119,7 +119,7 @@ select = { heading = "## Exit Status" }
 note = "A merge that leaves issues exits 1 and one that cannot run exits 2, per the exit status table, the CLI's `merge` arm and error mapping, and the conflict and current-branch tests."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
@@ -131,7 +131,7 @@ select = { heading = "## Examples" }
 note = "The transcripts show disjoint edits combined into a `merge`, a repeated merge recording nothing, a merge recorded without fast-forward, and a same-line edit recorded as a conflict that keeps the working text and is reported by `status`, which the merge and log code produce and the merge tests verify."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "414-453" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "419-458" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "425-506" } },

@@ -11,7 +11,7 @@ note = "Pins, coverage, and the graph leave open whether citations support claim
 evidence = [
   { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.main", select = { lines = "1-22" } },
+  { ref = "code.evidence-assess.main", select = { lines = "1-12" } },
 ]
 
 [[claims]]
@@ -23,8 +23,8 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
   { ref = "code.evidence.assessment", select = { lines = "283-346" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "213-259" } },
-  { ref = "code.evidence-assess.main", select = { lines = "160-243" } },
-  { ref = "code.evidence-assess.main", select = { lines = "395-422" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "161-246" } },
+  { ref = "code.evidence-assess.main", select = { lines = "130-157" } },
 ]
 
 [[claims]]
@@ -34,11 +34,11 @@ note = "Targets with `#CLAIM`, the provider list with `jev` as default, the `ASS
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.main", select = { lines = "24-56" } },
-  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
-  { ref = "code.evidence-assess.main", select = { lines = "101-142" } },
-  { ref = "code.evidence-assess.main", select = { lines = "212-236" } },
-  { ref = "code.evidence-assess.main", select = { lines = "238-270" } },
+  { ref = "code.evidence-assess.main", select = { lines = "14-49" } },
+  { ref = "code.evidence-assess.main", select = { lines = "51-73" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "116-159" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "248-272" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "274-306" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "30-50" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "52-93" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
@@ -62,8 +62,8 @@ select = { heading = "## Replaying a Run" }
 note = "`replay TARGET RUN` resends the archived requests with the recorded provider, model, and endpoint and appends a new run, answering whether the same request gets the same answer, as Replaying a Run specifies and the replay tests check."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
-  { ref = "code.evidence-assess.main", select = { lines = "272-330" } },
+  { ref = "code.evidence-assess.main", select = { lines = "51-73" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "308-366" } },
   { ref = "test.evidence-assess.cli", select = { lines = "385-415" } },
   { ref = "test.evidence-assess.cli", select = { lines = "417-457" } },
 ]
@@ -74,7 +74,7 @@ select = { heading = "## Exit Status" }
 note = "Refused or failed claims exit 1 after the run is recorded with its response, and input, configuration, or recording problems exit 2, as the Exit Statuses table and `main` define."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.main", select = { lines = "144-153" } },
+  { ref = "code.evidence-assess.main", select = { lines = "75-84" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "308-357" } },
   { ref = "test.evidence-assess.cli", select = { lines = "318-383" } },
   { ref = "test.evidence-assess.cli", select = { lines = "765-807" } },

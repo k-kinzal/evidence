@@ -1,0 +1,57 @@
+version = 1
+id = "readme.evidence-client"
+title = "evidence-client"
+tags = ["docs"]
+subject = "../../../crates/evidence-client/README.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-5" }
+note = "The Cargo client and independently installed Rust extensions provide programmatic access."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "manifest.evidence-client", select = { lines = "1-9" } },
+]
+
+[[claims]]
+id = "work-with-a-project"
+select = { lines = "7-24" }
+note = "Open the project and perform a typed update. The client also offers initialization, cloning, status and graph reports."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+  { ref = "code.evidence-client.lib", select = { lines = "35-103" } },
+  { ref = "code.evidence.project", select = { lines = "439-448" } },
+]
+
+[[claims]]
+id = "register-and-call"
+select = { lines = "26-54" }
+note = "Implement, register, and call a custom extension using its Rust types and the client directory."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+  { ref = "code.evidence.extension", select = { lines = "9-19" } },
+  { ref = "code.evidence-client.extensions", select = { lines = "37-82" } },
+  { ref = "test.evidence-client.client", select = { lines = "29-71" } },
+]
+
+[[claims]]
+id = "shipped-extensions"
+select = { lines = "56-62" }
+note = "The shipped extensions expose assessment, wiki, daemon, and shell completion through the same Core interface."
+evidence = [
+  { ref = "code.evidence-assess.lib", select = { lines = "58-93" } },
+  { ref = "code.evidence-wiki.lib", select = { lines = "34-46" } },
+  { ref = "code.evidence-daemon.lib", select = { lines = "7-24" } },
+  { ref = "code.evidence-completions.lib", select = { lines = "9-36" } },
+]
+
+[[claims]]
+id = "coverage-and-path"
+select = { lines = "63-65" }
+note = "Core provides coverage reports. Rust registrations are local and the CLI uses a process adapter for PATH dispatch."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+  { ref = "code.evidence.project", select = { lines = "273-282" } },
+  { ref = "code.evidence.project", select = { lines = "370-390" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
+]

@@ -28,6 +28,7 @@ evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence
 [[claims]]
 id = "components"
 select = { heading = "## Components" }
+note = "The architecture places Client between applications or CLI and Core. Core defines the Extension contract and relies on Ledger for records."
 evidence = [{ ref = "agents", select = { heading = "## Architecture" } }, { ref = "agents", select = { heading = "### The Foundation Supporting Evidence" } }]
 
 [[claims]]
