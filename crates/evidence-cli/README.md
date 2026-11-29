@@ -5,7 +5,11 @@ attention. Install with `cargo install --path crates/evidence-cli`.
 
 | Command | Purpose |
 |---------|---------|
-| `evidence init [PATH]` | Create the project marker `.evidence/` |
+| `evidence init [--bare] [PATH]` | Create a worktree or bare peer |
+| `evidence clone REMOTE [DIR]` / `push [REMOTE]` | Exchange histories and shared objects |
+| `evidence branch` / `switch` / `merge` / `resolve` / `revert` | Work with branches and versions |
+| `evidence log ID` / `diff TARGET [OTHER]` | Inspect recorded history and changes |
+| `evidence gc` | Check records and objects and remove unreferenced snapshots |
 | `evidence update [TARGET…]` | Recover interrupted updates, synchronize members, restore shared snapshots, and refresh productions in dependency order |
 | `evidence status` | Show evidence that needs attention, interrupted updates, and diagnostics for definitions and configuration |
 | `evidence graph [QUERY]` | Show the property graph of the definitions, or query it with read-only GQL |
@@ -15,6 +19,8 @@ attention. Install with `cargo install --path crates/evidence-cli`.
 Update targets are IDs, subject paths, or directories of subjects. An explicit target
 runs even when current. Use `--force` to run all selected productions, `--isolated` to
 avoid updating dependents, `--dry-run` to see a plan, or `--jobs` to set parallelism.
+Use `--offline` to skip peer access, `--branch NAME` to fetch another branch, and
+`--pin TARGET` to record an editable subject or claims.
 
 `-C DIR` sets the working directory, including for extensions. Arguments after an
 extension name belong to the extension. The built-ins also accept `--json`,
@@ -23,7 +29,7 @@ extension name belong to the extension. The built-ins also accept `--json`,
 The built-ins use exit code `2` when a command cannot run and `1` for failed updates
 or missing configuration keys queried with `config get`. A completed `status` inspection
 exits with `0` and reports issues in its output. Its JSON result is
-`{"version": 1, "status": {"pairs": [], "diagnostics": [], "pending_adoptions": 0}}`
+`{"version": 1, "status": {"pairs": [], "diagnostics": [], "pending_adoptions": 0, "distributed": []}}`
 when everything is current. Each pair listed has a health other than `ok`.
 
 ## Graph queries

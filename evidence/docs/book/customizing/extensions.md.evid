@@ -36,12 +36,11 @@ evidence = [
 [[claims]]
 id = "a-first-extension"
 select = { heading = "## A First Extension" }
-note = "Options before the name belong to `evidence`, where only `-C` has an effect as the Extension's working directory, and everything after it is passed unchanged, as the spec's example and the extension test show."
+note = "An extension receives the original trailing arguments. The global directory and output settings apply to the subprocess as documented by the dispatcher."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
+  { ref = "code.evidence-cli.main", select = { lines = "14-41" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "14-97" } },
 ]
 
 [[claims]]

@@ -144,6 +144,11 @@ fn creates_and_reads_pages_through_cli() {
         "{text}"
     );
 
+    std::fs::write(
+        root.join(".evidence/config.toml"),
+        "[store]\nencryption = false\n",
+    )
+    .unwrap();
     let text = stdout(run(root, &["build", "--out", "site"], 0));
     assert!(text.contains("wrote 10 pages and 0 files"), "{text}");
     let html = std::fs::read_to_string(root.join("site/p/citrus.html")).unwrap();
@@ -211,6 +216,13 @@ fn serve_starts_the_configured_agent_and_answers_real_http_requests() {
     let root = dir.path();
     let init = stdout(run(root, &["init", "--no-skills"], 0));
     assert!(init.contains("wrote wiki/home.md"));
+    let definition = root.join("wiki/home.md.evid");
+    let text = std::fs::read_to_string(&definition).unwrap();
+    std::fs::write(
+        &definition,
+        format!("{text}\n[storage]\nencryption = false\n"),
+    )
+    .unwrap();
     std::fs::write(root.join("wiki/home.md"), "# Home\n\nServed from disk.\n").unwrap();
     std::fs::write(
         root.join(".evidence/wiki.toml"),

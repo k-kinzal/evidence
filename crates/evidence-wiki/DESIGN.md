@@ -57,5 +57,5 @@ shows the same, without leaving the text.
   screen narrows, the right column gives way first, then the contents fold above the text.
 - **A page has one title.** A document's own first heading, when it differs, is its lead.
 - **The frame does not move.** The scrollbar's space is always kept, the contents scroll on
-  their own only when longer than the screen, and nothing scrolls sideways but wide tables.
+  their own only when longer than the screen, and wide tables and preformatted code blocks can scroll sideways.
 - **Data and diagrams use the page's colors** in both themes.

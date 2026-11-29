@@ -7,9 +7,10 @@ measurement, a policy, or an earlier report. When that underlying material chang
 flags the documents that just fell out of date. They still look authoritative, and people
 keep relying on them.
 
-Software engineering solved this problem long ago. Version control records every change,
-build systems track dependencies, and continuous integration rebuilds and tests whatever a
-change touches. Evidence brings those same ideas to knowledge.
+Software engineering solved this problem long ago. Build systems track dependencies,
+continuous integration rebuilds and tests whatever a change touches, and version control
+records every change. Evidence brings the dependency idea to knowledge: it produces and
+maintains knowledge from what that knowledge rests on.
 
 ## Knowledge Carries Its Evidence
 
@@ -32,14 +33,14 @@ everything in a project into a single dependency graph that Evidence maintains f
 ## Knowledge Stays Current
 
 When a source changes, Evidence traces the graph to find every piece of knowledge that
-depends on it. Generated knowledge is rebuilt automatically: Evidence runs the affected
+depends on it. During `evidence update`, Evidence runs the affected
 productions in dependency order, so each one reads up-to-date inputs. Written knowledge
 can't be rebuilt by a command, so Evidence marks it as stale and pinpoints which claim is
 affected and which cited source changed. After reviewing or revising the text, you *pin*
 it to record the exact source versions it was confirmed against.
 
-Nothing silently drifts out of date. Every document is either current or clearly flagged
-for review, along with the reason why.
+Evidence reports the status of declared dependencies and gives reasons when they need
+review.
 
 ## Distributed, Like Git
 

@@ -7,10 +7,10 @@ subject = "../../../../../crates/evidence-assess/src/tests/adapter.rs"
 [[claims]]
 id = "test-header-and-adapter-fixture"
 select = { lines = "1-15" }
-note = "Imports and an adapter for a provider with a fixed endpoint and model and no credential."
+note = "The helper constructs a test adapter with a fixed connection and no credential using the adapter fields directly."
 evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "95-123" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "96-100" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "119-123" } },
 ]
 
 [[claims]]
@@ -25,11 +25,11 @@ evidence = [
 [[claims]]
 id = "test-credential-header-per-protocol"
 select = { lines = "60-112" }
-note = "Rerunning itself with a credential in the environment, the test checks that the credential is sent only as a sensitive header: a bearer authorization header for openai and the default, x-goog-api-key for gemini, and api-key for azure-openai."
+note = "The test spawns itself with a credential and inspects the resulting header names and values for each supported protocol."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "83-92" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "143-211" } },
 ]
 
 [[claims]]
@@ -44,10 +44,10 @@ evidence = [
 [[claims]]
 id = "test-request-shapes-keep-quoted-excerpts"
 select = { lines = "150-212" }
-note = "For each protocol, claims and citations travel in separate fields, there is one question per claim naming it by position with the four labels, and no instruction contains the claimed text."
+note = "The test examines each native request shape. The claim and citation excerpts are quoted separately from the instructions and questions."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "193-239" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "213-259" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "11-28" } },
 ]
 

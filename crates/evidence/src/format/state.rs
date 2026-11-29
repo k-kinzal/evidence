@@ -57,6 +57,8 @@ pub struct PendingSnapshot {
     pub replay: Option<ReplayState>,
     /// The public manifest of a shareable plaintext snapshot.
     pub plain: Option<PlainSnapshot>,
+    /// Input versions used to produce a public snapshot.
+    pub public_run: Option<RunRecord>,
 }
 
 /// A shared plaintext snapshot, with the kind needed to reconstruct it.

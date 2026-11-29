@@ -99,7 +99,7 @@ fn log(msg: &str) {
 
 /// Serves the wiki until the process is stopped.
 pub fn serve(dir: &Path, opts: &ServeOptions) -> Result<()> {
-    let wiki = Wiki::open(dir)?;
+    let wiki = Wiki::publication(dir)?;
     let addr = opts
         .addr
         .clone()
@@ -446,7 +446,7 @@ fn route(shared: &Shared, req: &mut Request) -> Reply {
                 );
             }
             if let Some(rel) = p.strip_prefix("/files/") {
-                return match wiki.servable_file(rel) {
+                return match site.published_file(rel) {
                     Some(file) => match std::fs::read(&file) {
                         // Files never run script, even SVG opened directly.
                         Ok(b) => bytes(200, mime(rel), b)

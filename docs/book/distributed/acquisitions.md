@@ -150,7 +150,7 @@ credentials, or private queries.
 
 ## Acquisitions Peers Cannot Rebuild
 
-An acquisition with an `interval` or a `locator`, but no `reconstruct`, gives peers no way
+An acquisition without `reconstruct` gives peers no way
 to retrieve the version it recorded. Its subject stays local to the project that ran it,
 and both `evidence status` and `evidence push` flag it:
 

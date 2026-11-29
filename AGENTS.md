@@ -2,8 +2,7 @@
 
 ## Vision
 
-`evidence` is a continuous knowledge updating, decentralized knowledge version control system.
-By attaching evidence to knowledge, it creates relationships and verifiability between pieces of knowledge, and detects changes when the knowledge used as evidence is updated.
+The essence of `evidence` is a dependency relation that produces and maintains knowledge from its grounds. Knowledge carries its evidence—how it was generated, or what it cites—and that evidence is the dependency. Along those edges, `evidence` detects when grounds change, regenerates what it can, and flags what needs review.
 
 `evidence` handles two types of knowledge:
 - Automatically generated knowledge

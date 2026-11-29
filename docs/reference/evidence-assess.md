@@ -17,10 +17,12 @@ evidence assess [<options>] coverage --requirements [--revision <SNAPSHOT>] [--m
 evidence assess [<options>] coverage --broad [<target>...]
 evidence assess [<options>] citation-correctness [--questions-per-request <N>] <target>...
 evidence assess [<options>] replay <target> <RUN>
+evidence assess [<options>] migrate-sidecars
 ```
 
 where `<options>` are `-C <DIRECTORY>`, `--provider <PROVIDER>`, `--endpoint <URL>`,
-`--model <MODEL>`, `--api-key-env <VARIABLE>`, `--jobs <N>`, `--timeout <SECONDS>`, and
+`--model <MODEL>`, `--api-key-env <VARIABLE>`, `--allow-confidential`, `--jobs <N>`,
+`--timeout <SECONDS>`, and
 `--json`. They are accepted before or after the subcommand.
 
 ## Description
@@ -72,6 +74,10 @@ target that selects exactly one pair prints a detailed report for that pair. Pai
 a text subject (directories and binary files) are skipped in the table and counted on a
 final `skipped` line; use `--used` for them.
 
+In claim coverage, `--lines` applies to the single-pair detailed view. A multi-pair
+selection uses the summary table. In usage coverage, the line listing needs a
+single file and reports a warning when there are several.
+
 `--used` reverses the question: for each target, it measures which lines are selected by
 claim references. Each line is `matched`, `stale`, or `broken` according to the health of
 the selecting claim, `unused` if no reference selects it, or `excluded`. A target may also
@@ -104,8 +110,9 @@ For every selected claim, `citation-correctness`:
    seconds. HTTP redirects are not followed.
 4. Records the run: the complete exchange (requests, responses, endpoint, requested and
    returned model identifiers, and provider request IDs) is stored as a single archive in
-   the local object store, and its digest becomes the *run ID*. The archive is encrypted
-   when `store.encryption` is enabled (the default). The run is then appended through the
+   the local object store, and its digest becomes the *run ID*. The archive is plaintext only when
+   every captured statement and citation in the run has plaintext storage. A
+   confidential input or an unknown storage class makes the entire archive confidential. The run is then appended through the
    journal to the assessment record of every evidence ID involved.
 5. Prints the run ID and one line per claim.
 
@@ -145,13 +152,40 @@ as `refused` or `failed` with its error so that failed runs remain replayable.
 `replay` reads the archive for run `RUN` through any evidence ID or path linked to it,
 resends every original request with its original grouping, questions, and model, and
 records the answers as a new run (with a new run ID and a reference to the original run in
-its archive) in the same assessment records. The archive and its encryption key must be
-present in the local store. The provider and model are taken from the recorded run; if
+its archive) in the same assessment records. A confidential run requires its local
+archive and project key. A public run can be replayed after fetching its Ledger
+record and archive, or from a Git checkout containing the sidecar and archive. The provider and model are taken from the recorded run; if
 `--provider` or `--model` is given, it must match the recorded value. The endpoint must
 also match the recorded endpoint—either the provider's default endpoint or the same URL
 passed via `--endpoint`—so that credentials are never sent to a different endpoint. A
 provider may return different probabilities for the same request; run
 `citation-correctness` again to assess edited selections or changed sources.
+
+### migrate-sidecars
+
+`migrate-sidecars` seals all legacy confidential entries in discovered `.asse`
+files in one transaction, retaining their run IDs. It performs no evaluation and
+requires the project key to read the sealed results later. With `--json`, the
+result is an object with the number of migrated entries in `sealed`.
+
+A version 1 sidecar stores plaintext runs as JSON objects and confidential runs
+as `{"key":"sha256:…","sealed":"…"}`. The second field is hexadecimal authenticated
+ciphertext, bound to the Evidence ID. A reader with a different key skips the entry.
+Re-recording an identical archive ID keeps the existing entry. The sidecar path
+must be a regular file or absent and cannot be another pair's subject.
+
+Git can carry public `.asse` files and their public archives under
+`.evidence/assessments/<hex-run-id>`. Evidence publishes validated public
+archives and links them to their pairs during record capture (for example,
+`evidence update --offline`). Subsequent peer synchronization transfers those
+archives. A peer can list and replay public runs from the applied Ledger history
+without a Git checkout. Confidential run bodies stay with the keyed worktree.
+
+For confidential material previously published in Git, migrating the current
+sidecars prevents further plaintext publication from the worktree. Treat existing
+copies as already disclosed, limit access to affected mirrors and archives, and
+request removal from recipients. Published Git history, clones, forks, backups,
+and evaluator records are separate copies.
 
 ### Decision API Providers
 
@@ -204,6 +238,11 @@ against the system's trusted root certificates.
   `Authorization: Bearer` for providers without a default header, allowing authentication
   to local endpoints. Defaults to `ASSESS_API_KEY_ENV`. A provider with a default variable
   fails with exit status `2` when that variable is unset or empty.
+
+`--allow-confidential`
+: Authorize sending confidential excerpts to a non-loopback evaluator. Set it for
+  each new evaluation or replay that sends such inputs. An endpoint on the loopback
+  interface can receive them without this flag.
 
 `--jobs <N>`
 : Maximum number of concurrent in-flight requests, from `1` to `64`. Defaults to `4`.
@@ -289,7 +328,8 @@ against the system's trusted root certificates.
   Defaults to `40`.
 
 `store.encryption`
-: Whether new run archives are encrypted in the local object store. Defaults to `true`.
+: Controls the default storage of project objects. Assessment storage follows the
+  captured inputs of the run.
 
 These settings are read from the configuration layers described in
 [evidence config](evidence-config.md), including `EVIDENCE_COVERAGE__BROAD_SHARE` and
@@ -377,8 +417,15 @@ and—depending on the status—the assessed value or `error`.
 
 `2`
 : An input, configuration, or storage error, such as an unknown target or claim, a
-  selection containing no claims, a missing credential, or a replay that does not match
-  its recorded run. These errors are detected before any request is sent.
+  selection containing no claims, a missing credential, a replay that does not match
+  its recorded run, or a run that could not be saved. Input and configuration errors
+  are detected before any request is sent.
+
+A provider response that exceeds 32 MiB fails the affected request. A failure to load
+TLS trust roots exits with status `2` before an evaluator request is sent. The recorded
+request includes the evaluator instructions, including guidance to distinguish actions
+a test performs from behaviors it asserts. The instruction wording can evolve with the
+adapter.
 
 ## Examples
 

@@ -4,10 +4,9 @@
 
 **Knowledge goes stale. Evidence keeps it current.**
 
-Evidence is version control for knowledge. Every report, summary, and dataset carries the
-evidence behind it: the command that generated it, or the sources it cites. Change a source,
-and Evidence knows exactly which knowledge just went stale. It rebuilds what it can, and
-flags the rest.
+Evidence is the dependency system for knowledge. It produces and maintains knowledge from what that knowledge rests on: the command that generated it, or the sources it cites. Change a source, and Evidence knows exactly which knowledge just went stale. It rebuilds what it can, and flags the rest.
+
+
 
 ## Use Cases
 

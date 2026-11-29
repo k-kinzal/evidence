@@ -28,6 +28,7 @@ Each layer overrides the preceding ones:
 | 3 | local | `.evidence/config.local.toml`, private to this worktree and ignored by Git |
 | 4 | environment | `EVIDENCE_<SECTION>__<KEY>` variables |
 
+The default global configuration uses `$XDG_CONFIG_HOME` when set.
 An environment variable is read only if its first segment names a valid configuration
 section (`USER`, `EXECUTION`, `STORE`, `DISCOVERY`, `COVERAGE`, `REMOTE`, `BRANCH`,
 `DAEMON`, or `GC`), with `__` separating key segments. For example,
@@ -119,7 +120,7 @@ With `--json`:
 |---------|-----|-------|
 | `list` | `config` | An array of objects with `key`, `value`, and `origin` |
 | `get` | `value` | The value as JSON |
-| `set` | | Nothing is printed |
+| `set` | `config` | An object with `key` and the path written in `path` |
 | `path` | `files` | An array of objects with `layer`, `path`, and `exists` |
 
 ## Exit Status

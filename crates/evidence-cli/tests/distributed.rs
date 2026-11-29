@@ -477,7 +477,7 @@ fn incoming_snapshot_preserves_an_untracked_subject_until_it_is_moved() {
         json!([{
             "id":"notes",
             "code":"local-edit",
-            "message":"record or preserve local edits before replacing notes.txt.evid"
+            "message":"record or preserve local edits before replacing notes.txt"
         }])
     );
     assert!(!reader.join("notes.txt.evid").exists());
@@ -1080,9 +1080,10 @@ fn switching_branches_restores_private_snapshots_without_exporting_their_bytes()
     test.run(&repo, &["update", "--pin", "notes"]).success();
     let preview = test.json(&repo, &["log", "notes"])["log"][0]["version"].clone();
 
-    test.run(&repo, &["--json", "switch", "main"])
-        .success()
-        .stdout("");
+    assert_eq!(
+        test.json(&repo, &["switch", "main"])["switch"]["branch"],
+        "main"
+    );
     assert_eq!(fs::read_to_string(&subject).unwrap(), "private main\n");
     assert_eq!(
         test.json(&repo, &["log", "notes"])["log"][0]["version"],
@@ -1247,7 +1248,7 @@ fn working_tree_diff_reports_directory_changes_and_nested_snapshot_text() {
     let diff = test.json(&repo, &["diff", "archive:nested/notes.md"]);
     assert_eq!(
         diff["diff"]["subject"],
-        "--- a/archive.evid\n+++ b/archive.evid\n@@ -1,1 +1,1 @@\n-old note\n+new note\n\\ No newline at end of file\n"
+        "--- a/archive/nested/notes.md\n+++ b/archive/nested/notes.md\n@@ -1,1 +1,1 @@\n-old note\n+new note\n\\ No newline at end of file\n"
     );
     let added = test.json(&repo, &["diff", "archive:added.txt"]);
     assert!(
@@ -1773,7 +1774,7 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
     assert_eq!(diff["diff"]["changes"], json!(["subject"]));
     assert_eq!(
         diff["diff"]["subject"],
-        "--- a/derived.evid\n+++ b/derived.evid\n@@ -1,1 +1,1 @@\n-original data from source\n+working copy edit\n"
+        "--- a/derived/item.txt\n+++ b/derived/item.txt\n@@ -1,1 +1,1 @@\n-original data from source\n+working copy edit\n"
     );
     assert_eq!(fs::read_to_string(&item).unwrap(), "working copy edit\n");
     assert!(!clone.join("generated.marker").exists());
@@ -1841,6 +1842,19 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
         "a newer source version\n"
     );
     assert!(!clone.join("generated.marker").exists());
+
+    fs::write(upstream.join("2"), "rewritten release\n").unwrap();
+    let unreproduced = test.root.path().join("unreproduced");
+    test.run(
+        test.root.path(),
+        &["clone", hub.to_str().unwrap(), "unreproduced"],
+    )
+    .code(1)
+    .stdout(predicate::str::contains(
+        "does not match the recorded acquisition",
+    ));
+    assert!(!unreproduced.join("raw.txt").exists());
+    assert!(!unreproduced.join("derived/item.txt").exists());
 }
 
 #[test]
@@ -1942,7 +1956,7 @@ run = ["sh", "-c", 'printf "%s\n" "$1"; cat "$2"', "sh", "{env.EVIDENCE_TEST_LAB
 }
 
 #[test]
-fn equivalent_replay_inputs_choose_the_smallest_record() {
+fn different_replay_results_for_equivalent_inputs_conflict() {
     let test = Test::new();
     let hub = test.init("hub", true);
     let alice = test.init("first", false);
@@ -2023,25 +2037,156 @@ run = ["sh", "-c", 'printf "%s\n" "$1" > "$2"', "sh", "{env.EVIDENCE_TEST_VARIAN
         fs::read_to_string(reader.join("raw.txt")).unwrap(),
         "private but reproducible\n"
     );
-    test.run(&reader, &["update", "generated"]).success();
-    assert_eq!(
-        fs::read_to_string(reader.join("generated.txt"))
-            .unwrap()
-            .trim(),
-        chosen[0].1
-    );
+    test.run(&reader, &["update", "generated"]).code(1);
+    assert!(!reader.join("generated.txt").exists());
+    let history = test.json(&reader, &["log", "generated"]);
+    let conflict = &history["log"][0]["record"];
+    assert_eq!(conflict["kind"], "conflict");
+    assert_eq!(conflict["conflicts"], json!(["subject"]));
+    assert_eq!(conflict["parents"], json!([chosen[0].0, chosen[1].0]));
+}
 
-    for peer in [&alice, &bob] {
-        test.run(peer, &["update"]).success();
-        assert_eq!(
-            fs::read_to_string(peer.join("generated.txt"))
-                .unwrap()
-                .trim(),
-            chosen[0].1
-        );
-        assert_eq!(
-            test.json(peer, &["log", "generated"])["log"][0]["record"]["kind"],
-            "merge"
-        );
+#[test]
+fn restored_public_production_tracks_the_accepted_input_versions() {
+    let test = Test::new();
+    let author = test.init("author", false);
+    public(&author, "scores", "16\n");
+    fs::write(
+        author.join("total.txt.evid"),
+        r#"version = 1
+id = "total"
+[[productions]]
+name = "sum"
+inputs = ["scores"]
+writes = ["subject"]
+run = ["cat", "{input.scores}"]
+stdout = true
+"#,
+    )
+    .unwrap();
+    test.run(&author, &["update", "--pin", "scores"]).success();
+    test.run(&author, &["update", "--offline"]).success();
+    let clone = test.clone(&author, "clone");
+    assert_eq!(fs::read_to_string(clone.join("total.txt")).unwrap(), "16\n");
+    fs::write(clone.join("scores.txt"), "17\n").unwrap();
+    test.run(&clone, &["update", "--offline", "--pin", "scores"])
+        .success();
+    test.run(&clone, &["update", "--offline"]).success();
+    assert_eq!(fs::read_to_string(clone.join("total.txt")).unwrap(), "17\n");
+}
+
+#[test]
+fn a_confidential_head_leaves_no_plaintext_snapshot_to_restore() {
+    let test = Test::new();
+    let author = test.init("author", false);
+    public(&author, "notes", "originally public\n");
+    test.run(&author, &["update", "--pin", "notes"]).success();
+    let reader = test.clone(&author, "reader");
+    fs::write(author.join("notes.txt"), "now confidential\n").unwrap();
+    fs::write(
+        author.join("notes.txt.evid"),
+        "version = 1\nid = 'notes'\n[storage]\nencryption = true\n",
+    )
+    .unwrap();
+    test.run(&author, &["update", "--offline", "--pin", "notes"])
+        .success();
+    let history = test.json(&author, &["log", "notes"]);
+    assert!(history["log"][0]["record"]["lock"]["plain"].is_null());
+    assert!(history["log"][0]["record"]["local_only"].is_string());
+    test.run(&reader, &["update"]).success();
+    assert!(!reader.join("notes.txt").exists());
+    let fresh = test.clone(&author, "fresh");
+    assert!(!fresh.join("notes.txt").exists());
+}
+
+#[test]
+fn failed_revert_keeps_the_previous_branch_head() {
+    let test = Test::new();
+    let repo = test.init("author", false);
+    public(&repo, "notes", "original\n");
+    test.run(&repo, &["update", "--pin", "notes"]).success();
+    let first = test.json(&repo, &["log", "notes"])["log"][0]["version"].clone();
+
+    fs::rename(repo.join("notes.txt"), repo.join("moved.txt")).unwrap();
+    fs::rename(repo.join("notes.txt.evid"), repo.join("moved.txt.evid")).unwrap();
+    fs::write(repo.join("moved.txt"), "newer\n").unwrap();
+    test.run(&repo, &["update", "--pin", "notes"]).success();
+    let latest = test.json(&repo, &["log", "notes"])["log"][0]["version"].clone();
+
+    fs::create_dir(repo.join("notes.txt.evid")).unwrap();
+    test.run(
+        &repo,
+        &["revert", &format!("notes@{}", first.as_str().unwrap())],
+    )
+    .failure();
+    assert_eq!(
+        test.json(&repo, &["log", "notes"])["log"][0]["version"],
+        latest
+    );
+    assert_eq!(
+        fs::read_to_string(repo.join("moved.txt")).unwrap(),
+        "newer\n"
+    );
+}
+
+#[test]
+fn records_transitive_replay_availability_when_only_the_reason_changes() {
+    let test = Test::new();
+    let author = test.init("author", false);
+    let acquired = r#"version = 1
+id = "source"
+[[productions]]
+name = "fetch"
+writes = ["subject"]
+run = ["sh", "-c", 'echo "input" > "$1"', "sh", "{output}"]
+"#;
+    let reconstruction = r#"reconstruct = ["sh", "-c", 'echo "$1" > "$2"', "sh", "{locator.release}", "{output}"]
+locator.release = ["printf", "input"]
+"#;
+    let definition = author.join("source.txt.evid");
+    fs::write(&definition, format!("{acquired}{reconstruction}")).unwrap();
+    for (id, input) in [("middle", "source"), ("leaf", "middle")] {
+        fs::write(
+            author.join(format!("{id}.txt.evid")),
+            format!(
+                r#"version = 1
+id = {id:?}
+[[productions]]
+name = "derive"
+writes = ["subject"]
+inputs = [{input:?}]
+run = ["cp", "{{input.{input}}}", "{{output}}"]
+"#
+            ),
+        )
+        .unwrap();
     }
+    public(&author, "unrelated", "unrelated\n");
+    test.run(&author, &["update", "--offline"]).success();
+    let leaf = || test.json(&author, &["log", "leaf"])["log"][0].clone();
+    let before = leaf();
+    assert!(before["record"]["lock"]["replay"].is_object());
+    assert!(before["record"]["local_only"].is_null());
+
+    fs::write(&definition, acquired).unwrap();
+    let capture = || {
+        test.run(&author, &["update", "--offline", "--isolated", "unrelated"])
+            .success();
+    };
+    capture();
+    let local = leaf();
+    assert_eq!(local["record"]["lock"], before["record"]["lock"]);
+    assert_eq!(local["record"]["parents"][0], before["version"]);
+    assert_eq!(
+        local["record"]["local_only"],
+        "replay needs the exact locally available bytes of middle"
+    );
+    capture();
+    assert_eq!(leaf()["version"], local["version"]);
+
+    fs::write(&definition, format!("{acquired}{reconstruction}")).unwrap();
+    capture();
+    let available = leaf();
+    assert_eq!(available["record"]["parents"][0], local["version"]);
+    assert!(available["record"]["local_only"].is_null());
 }

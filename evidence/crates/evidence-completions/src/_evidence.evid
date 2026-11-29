@@ -15,8 +15,9 @@ evidence = [
 [[claims]]
 id = "parse-words"
 select = { lines = "3-16" }
-note = "Finds the command and the `config` subcommand, skipping options and the values of `-C`, `--directory`, and `--color`."
+note = "The Zsh completion function skips leading options and the values of the three named options as it identifies the command and config subcommand."
 evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "spec.extensions", select = { heading = "## Completions" } },
 ]
 

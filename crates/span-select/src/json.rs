@@ -1,5 +1,6 @@
 //! A minimal, span-preserving JSON scanner used to locate values by JSON Pointer.
 
+use std::collections::HashSet;
 use std::ops::Range;
 
 use crate::SelectError;
@@ -111,6 +112,13 @@ impl Scanner<'_> {
 
     /// Skips one value and returns its byte range.
     fn value(&mut self) -> Result<Range<usize>> {
+        self.value_at(0)
+    }
+
+    fn value_at(&mut self, depth: usize) -> Result<Range<usize>> {
+        if depth == 256 {
+            return self.err("JSON nesting exceeds 256 levels");
+        }
         self.ws();
         let start = self.pos;
         match self.peek() {
@@ -120,12 +128,15 @@ impl Scanner<'_> {
                 if self.peek() == Some(b'}') {
                     self.pos += 1;
                 } else {
+                    let mut keys = HashSet::new();
                     loop {
                         self.ws();
-                        self.string()?;
+                        if !keys.insert(self.string()?) {
+                            return self.err("duplicate object key");
+                        }
                         self.ws();
                         self.expect(b':', "expected `:`")?;
-                        self.value()?;
+                        self.value_at(depth + 1)?;
                         self.ws();
                         match self.peek() {
                             Some(b',') => self.pos += 1,
@@ -145,7 +156,7 @@ impl Scanner<'_> {
                     self.pos += 1;
                 } else {
                     loop {
-                        self.value()?;
+                        self.value_at(depth + 1)?;
                         self.ws();
                         match self.peek() {
                             Some(b',') => self.pos += 1,
@@ -164,14 +175,44 @@ impl Scanner<'_> {
             Some(b't') => self.literal("true")?,
             Some(b'f') => self.literal("false")?,
             Some(b'n') => self.literal("null")?,
-            Some(b'-' | b'0'..=b'9') => {
-                while let Some(b'-' | b'+' | b'.' | b'e' | b'E' | b'0'..=b'9') = self.peek() {
-                    self.pos += 1;
-                }
-            }
+            Some(b'-' | b'0'..=b'9') => self.number()?,
             _ => return self.err("expected a value"),
         }
         Ok(start..self.pos)
+    }
+
+    fn number(&mut self) -> Result<()> {
+        if self.peek() == Some(b'-') {
+            self.pos += 1;
+        }
+        if self.peek() == Some(b'0') {
+            self.pos += 1;
+        } else {
+            self.digits()?;
+        }
+        if self.peek() == Some(b'.') {
+            self.pos += 1;
+            self.digits()?;
+        }
+        if matches!(self.peek(), Some(b'e' | b'E')) {
+            self.pos += 1;
+            if matches!(self.peek(), Some(b'+' | b'-')) {
+                self.pos += 1;
+            }
+            self.digits()?;
+        }
+        Ok(())
+    }
+
+    fn digits(&mut self) -> Result<()> {
+        let start = self.pos;
+        while matches!(self.peek(), Some(b'0'..=b'9')) {
+            self.pos += 1;
+        }
+        if start == self.pos {
+            return self.err("expected a digit");
+        }
+        Ok(())
     }
 
     fn literal(&mut self, word: &'static str) -> Result<()> {
@@ -216,7 +257,9 @@ impl Scanner<'_> {
                 let Ok(index) = token.parse::<usize>() else {
                     return Ok(false);
                 };
-                if token.len() > 1 && token.starts_with('0') {
+                if !token.bytes().all(|b| b.is_ascii_digit())
+                    || token.len() > 1 && token.starts_with('0')
+                {
                     return Ok(false);
                 }
                 self.pos += 1;
@@ -280,6 +323,15 @@ pub(crate) fn resolve(text: &str, pointer: &str) -> Result<Range<usize>> {
         text,
         pos: 0,
     };
+    let root = scanner.value()?;
+    scanner.ws();
+    if scanner.peek().is_some() {
+        return scanner.err("unexpected content after the JSON value");
+    }
+    if tokens.is_empty() {
+        return Ok(root);
+    }
+    scanner.pos = 0;
     for token in &tokens {
         if !scanner.child(token)? {
             return Err(SelectError::PointerNotFound(pointer.to_owned()));
@@ -313,6 +365,21 @@ mod tests {
         assert_eq!(at("/a~1b/m~0n"), "null");
         assert_eq!(at("/esc\"aped"), "\"éé\"");
         assert_eq!(at(""), DOC);
+    }
+
+    #[test]
+    fn validates_the_document_before_returning_a_selected_value() {
+        for invalid in [
+            r#"{"ok":true,"bad":01}"#,
+            r#"{"ok":true,"bad":1e}"#,
+            r#"{"ok":true,"ok":false}"#,
+            r#"{"ok":true} extra"#,
+        ] {
+            assert!(matches!(
+                resolve(invalid, "/ok"),
+                Err(SelectError::InvalidJson { .. })
+            ));
+        }
     }
 
     #[test]

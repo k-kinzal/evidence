@@ -7,16 +7,13 @@ subject = "../../../../docs/book/distributed/workflows.md"
 [[claims]]
 id = "building-blocks"
 select = { lines = "1-19" }
-note = "Remotes are `remote.NAME.url`, `update` fetches from every remote, `push` sends the current branch to one remote, bare peers hold records only, `branch.NAME.remote` restricts what advances a branch, and `[daemon.write]` restricts pushes, as the Ledger and the daemon spec define and connecting, push and the policies implement."
+note = "Remotes exchange records and objects. Bare peers have no worktree, and the receiving worktree and daemon apply their respective branch policies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "216-253" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "573-590" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1445-1502" } },
 ]
 
 [[claims]]

@@ -172,8 +172,8 @@ evidence = [
 
 [[claims]]
 id = "wiki-page"
-select = { lines = "488-539" }
-note = "`[wiki]`: kind (article, category, term), aliases, categories, hidden; validated with the format but read only by the wiki Extension."
+select = { lines = "489-508" }
+note = "The Wiki page metadata types cover the page kind, aliases, categories and visibility."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.extensions", select = { heading = "### Pages" } },

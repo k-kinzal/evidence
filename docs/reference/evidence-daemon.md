@@ -38,16 +38,16 @@ There is no authentication. Anyone who can connect can read every record and obj
 project holds—including encrypted snapshots in encrypted form—so listen only on addresses
 reachable by trusted peers. The default listen address is the loopback interface.
 
-When a record is offered, the daemon verifies in order that pushes are enabled, that the
-record's branch permits the client's IP address, and that the record's parents are known
-and its edges are valid; it then requests each object the record requires that it does
-not already hold. A record that is already present on a branch the client may not write
-is answered as accepted without changes. Because records are immutable, a push only ever
-adds records and objects.
+When a record is offered, the daemon checks that pushes are enabled and decodes and
+validates its canonical bytes. It then looks up the record before checking the
+client's branch write permission. If an unauthorized client offers an existing
+record, the daemon acknowledges it without changes. For a permitted push, the
+daemon validates the causal edges and requests the missing object parts, including
+parts still missing for an existing record.
 
 Each connection reads the project's records once upon receiving its first request.
 Configuration is read once at startup; restart the daemon after modifying it. At most 32
-connections are served concurrently; additional connections are closed. A connection idle
+connections are served concurrently. Additional connections receive a busy error. A connection idle
 for 30 seconds is closed, and no single message may exceed 16 MiB.
 
 The daemon logs at the `warn` level to standard error. Set `EVIDENCE_LOG` (for example,

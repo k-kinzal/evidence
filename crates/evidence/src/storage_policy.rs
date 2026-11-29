@@ -30,10 +30,21 @@ impl Dependencies {
         resolver: &Resolver<'_>,
         pair: &Pair,
     ) -> Result<SnapshotStorage, ResolveError> {
+        let request = pair.file.storage.as_ref().and_then(|s| s.encryption);
         if !resolver.ws.encryption_enabled() {
-            return Ok(SnapshotStorage::Plain);
+            let blocker = if request == Some(true) {
+                Some("the definition requires encryption")
+            } else {
+                self.blocker.as_deref()
+            };
+            return blocker.map_or(Ok(SnapshotStorage::Plain), |reason| {
+                Err(ResolveError::StorageConflict(format!(
+                    "`{}` cannot be stored with project encryption disabled: {reason}",
+                    pair.id
+                )))
+            });
         }
-        match pair.file.storage.as_ref().and_then(|s| s.encryption) {
+        match request {
             Some(false) => match &self.blocker {
                 None => Ok(SnapshotStorage::Plain),
                 Some(reason) => Err(ResolveError::StorageConflict(format!(
@@ -122,9 +133,6 @@ pub(crate) fn editable(
     resolver: &Resolver<'_>,
     pair: &Pair,
 ) -> Result<SnapshotStorage, ResolveError> {
-    if !resolver.ws.encryption_enabled() {
-        return Ok(SnapshotStorage::Plain);
-    }
     settle_from(resolver, pair);
     subject_dependencies(pair, None, &mut |reference| {
         reference_storage(resolver, reference)
@@ -254,19 +262,19 @@ fn settle(resolver: &Resolver<'_>, component: &[&Pair]) {
     loop {
         let mut changed = false;
         for member in component {
-            let class = subject_dependencies(member, None, &mut |reference| {
-                match target(resolver, reference) {
-                    Target::Known(class) => class,
-                    Target::Editable(dep) => match assumed.get(&dep.id) {
-                        Some(class) => *class,
-                        None => resolver
-                            .storage_classes
-                            .borrow()
-                            .get(&dep.id)
-                            .copied()
-                            .flatten(),
-                    },
-                }
+            let class = subject_dependencies(member, None, &mut |reference| match target(
+                resolver, reference,
+            ) {
+                Target::Known(class) => class,
+                Target::Editable(dep) => match assumed.get(&dep.id) {
+                    Some(class) => *class,
+                    None => resolver
+                        .storage_classes
+                        .borrow()
+                        .get(&dep.id)
+                        .copied()
+                        .flatten(),
+                },
             })
             .decide(resolver, member)
             .ok();

@@ -227,6 +227,34 @@ fn prehash_stream(
     Ok(Zeroizing::new(*hasher.finish().as_bytes()))
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct AcquisitionProof {
+    salt: [u8; SALT],
+    verifier: ObjectId,
+}
+
+impl AcquisitionProof {
+    pub(crate) fn new(snapshot: ObjectId) -> Result<Self> {
+        let mut salt = [0; SALT];
+        getrandom::fill(&mut salt)
+            .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
+        let verifier = Self::key_id(&salt, snapshot)?;
+        Ok(Self { salt, verifier })
+    }
+
+    fn key_id(salt: &[u8; SALT], snapshot: ObjectId) -> Result<ObjectId> {
+        let mut hasher = Hasher::new();
+        hasher.update(b"evidence-acquisition-verification/v1\0");
+        hasher.update(snapshot.as_bytes());
+        Ok(derive(salt, hasher.finish().as_bytes())?.id())
+    }
+
+    pub(crate) fn verifies(&self, snapshot: ObjectId) -> Result<bool> {
+        Ok(Self::key_id(&self.salt, snapshot)? == self.verifier)
+    }
+}
+
 fn derive(salt: &[u8; SALT], digest: &[u8; 32]) -> Result<EncryptionKey> {
     let params = Params::new(65_536, 3, 4, Some(32))
         .map_err(|_| Error::Invalid("invalid replay key parameters".into()))?;
@@ -428,10 +456,19 @@ pub(crate) fn open_snapshot(
     id: &str,
     replay: &ReplayState,
 ) -> Result<Option<ObjectId>> {
+    Ok(open_version(layout, ws, id, replay)?.map(|(_, snapshot)| snapshot))
+}
+
+pub(crate) fn open_version(
+    layout: &Layout,
+    ws: &Workspace,
+    id: &str,
+    replay: &ReplayState,
+) -> Result<Option<(State, ObjectId)>> {
     if layout.key().is_none() {
         return Ok(None);
     }
-    Ok(decode(layout, ws, id, replay, &mut BTreeMap::new())?.map(|(_, snapshot)| snapshot))
+    decode(layout, ws, id, replay, &mut BTreeMap::new())
 }
 
 fn decode(
@@ -445,7 +482,13 @@ fn decode(
     if !objects.contains(Domain::Replay, &replay.object) {
         return Ok(None);
     }
+    let verify_parts = || {
+        objects.copy_from([evidence_ledger::ObjectRoot::replay(replay.object)], |_| {
+            Ok(None)
+        })
+    };
     let Some(mut inputs) = input_files(layout, ws, &replay.inputs)? else {
+        verify_parts()?;
         return Ok(None);
     };
     let mut stream = objects.open(Domain::Replay, &replay.object)?;
@@ -462,7 +505,19 @@ fn decode(
     let mut decoded = tempfile::tempfile_in(tmp.path()).map_err(|e| replay_io(&e))?;
     match key.decrypt_object(stream, &mut decoded, &context) {
         Ok(_) => {}
-        Err(e) if e.kind() == io::ErrorKind::InvalidData => return Ok(None),
+        Err(e)
+            if e.get_ref()
+                .and_then(|error| error.downcast_ref::<evidence_ledger::objects::Error>())
+                .is_some_and(|error| {
+                    matches!(error, evidence_ledger::objects::Error::NotFound(_))
+                }) =>
+        {
+            return Ok(None);
+        }
+        Err(e) if e.kind() == io::ErrorKind::InvalidData => {
+            verify_parts()?;
+            return Ok(None);
+        }
         Err(e) => return Err(replay_io(&e)),
     }
     decoded.rewind().map_err(|e| replay_io(&e))?;

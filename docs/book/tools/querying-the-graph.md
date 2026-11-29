@@ -110,8 +110,8 @@ id	subject	content
 ```
 
 `(e:Evidence)` matches every node with the label `Evidence` and binds it to `e`. Results
-are printed as tab-separated columns with JSON values, so strings are quoted. Name every
-column with `AS`; unnamed columns default to `col0`, `col1`, and so on.
+are printed as tab-separated columns with JSON values, so strings are quoted. Name columns with `AS`. A bare variable keeps its own name, and other unnamed columns
+default to `col0`, `col1`, and so on.
 
 Queries are strictly read-only. Any statement that would modify the graph is rejected,
 and a query with a syntax error exits with status 2:

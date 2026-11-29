@@ -16,10 +16,10 @@ evidence = [
 [[claims]]
 id = "agent-fixture"
 select = { lines = "10-20" }
-note = "Builds an `[[agents]]` definition run without a shell, with an interval and a timeout, as the scheduler section lists its keys."
+note = "The fixture configures an explicit shell command with an interval and timeout. The scheduler starts the supplied executable directly."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "code.evidence-wiki.config", select = { lines = "98-121" } },
+  { ref = "code.evidence-wiki.config", select = { lines = "101-121" } },
 ]
 
 [[claims]]

@@ -31,8 +31,11 @@ evidence = [
 [[claims]]
 id = "user-config"
 select = { lines = "84-91" }
-note = "`[user] name`: who is recorded as the author of pins and records."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } }]
+note = "The optional user name supplies the default author recorded for pins and versions."
+evidence = [
+  { ref = "doc.reference.guides.config-file", select = { heading = "### user.name" } },
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+]
 
 [[claims]]
 id = "execution-config"

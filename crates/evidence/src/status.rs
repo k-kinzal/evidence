@@ -334,7 +334,7 @@ pub(crate) fn status(ws: &Workspace, pair: &Pair, now: Timestamp) -> PairStatus 
         out.push(r);
     }
 
-    let evals = evaluate_claims(ws, pair);
+    let evals = evaluate_claims_at(ws, pair, now);
     for eval in &evals {
         let c = &eval.status;
         let causes = || {
@@ -385,9 +385,8 @@ pub(crate) fn status(ws: &Workspace, pair: &Pair, now: Timestamp) -> PairStatus 
             Health::Stale,
             "member-removed",
             format!(
-                "no longer listed by `{}`; remove it with `evidence remove {}` (or set \
-                 `on_removed = \"delete\"`)",
-                m.parent, pair.id
+                "no longer listed by `{}`; remove its evidence file or set `on_removed = \"delete\"`",
+                m.parent
             ),
         ));
     }
@@ -426,12 +425,26 @@ pub(crate) fn production_reasons(
         ));
     }
     let Some(record) = record else {
+        if state.pending.is_some() {
+            out.push(Reason::new(
+                Health::Missing,
+                "waiting",
+                "waiting for the content or exact inputs of the accepted version",
+            ));
+            return out;
+        }
         if let Some(definition) = state.shared_baseline {
             if crate::plain::definition_id(pair) != Some(definition) {
                 out.push(Reason::new(
                     Health::Stale,
                     "production-changed",
                     "the public definition changed since the restored snapshot was accepted",
+                ));
+            } else if !production.inputs.is_empty() {
+                out.push(Reason::new(
+                    Health::Stale,
+                    "input-changed",
+                    "the restored snapshot has no record of its production inputs",
                 ));
             }
             return out;
@@ -467,11 +480,10 @@ pub(crate) fn production_reasons(
     }
     out.extend(input_reasons(&resolver, pair, production, record));
     if production.writes_subject() {
-        if ws.encryption_enabled()
-            && state
-                .content
-                .as_ref()
-                .is_some_and(|c| c.storage == Some(SnapshotStorage::Plain))
+        if state
+            .content
+            .as_ref()
+            .is_some_and(|c| c.storage == Some(SnapshotStorage::Plain))
         {
             let mut deps = storage_policy::subject_dependencies(pair, None, &mut |r| {
                 storage_policy::reference_storage(&resolver, r)
@@ -631,12 +643,16 @@ pub(crate) fn subject_text(
 /// Evaluates every claim of a pair (hand-written and generated) against the current version
 /// of its subject.
 pub(crate) fn evaluate_claims(ws: &Workspace, pair: &Pair) -> Vec<ClaimEval> {
+    evaluate_claims_at(ws, pair, Timestamp::now())
+}
+
+fn evaluate_claims_at(ws: &Workspace, pair: &Pair, now: Timestamp) -> Vec<ClaimEval> {
     let resolver = Resolver::new(ws);
     let subject = subject_text(&resolver, pair);
     pair.file
         .all_claims()
         .into_iter()
-        .map(|(claim, source)| evaluate_claim(&resolver, pair, claim, source, &subject))
+        .map(|(claim, source)| evaluate_claim(&resolver, pair, claim, source, &subject, now))
         .collect()
 }
 
@@ -646,6 +662,7 @@ fn evaluate_claim(
     claim: &Claim,
     source: ClaimSource<'_>,
     subject: &Result<(Version, String), ResolveError>,
+    now: Timestamp,
 ) -> ClaimEval {
     let state = pair.file.state();
     let pin = state.pins.get(&claim.id);
@@ -717,7 +734,7 @@ fn evaluate_claim(
                     .extend(current_difference(resolver, reference, found));
                 status
                     .notices
-                    .extend(pending_reference(resolver, reference));
+                    .extend(pending_reference(resolver, reference, now));
             }
         }
         resolved.push(r);
@@ -887,19 +904,26 @@ fn current_difference(
 }
 
 /// For a current reference: the referenced pair's own production is waiting to run.
-fn pending_reference(resolver: &Resolver<'_>, reference: &Reference) -> Option<Notice> {
+fn pending_reference(
+    resolver: &Resolver<'_>,
+    reference: &Reference,
+    now: Timestamp,
+) -> Option<Notice> {
     if reference.is_fixed() {
         return None;
     }
     let target = resolver.ws.get(reference.id())?;
     let writer = target.file.subject_writer()?;
-    let reasons = production_reasons(resolver.ws, target, writer, Timestamp::now());
+    let reasons = production_reasons(resolver.ws, target, writer, now);
+    if reasons.iter().any(|reason| reason.code == "run-failed") {
+        return None;
+    }
     let pending: Vec<&str> = reasons
         .iter()
         .filter(|r| {
             matches!(
                 r.code,
-                "input-changed" | "storage-changed" | "due" | "run-failed" | "production-changed"
+                "input-changed" | "storage-changed" | "due" | "production-changed"
             )
         })
         .map(|r| r.code)

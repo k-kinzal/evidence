@@ -86,6 +86,24 @@ impl<R: Record> Ledger<R> {
         Ok(id)
     }
 
+    /// Publishes an authored record after the worktree changes in this transaction.
+    pub fn stage_authored(
+        &self,
+        history: &History<R>,
+        record: &R,
+        tx: &mut crate::journal::Transaction,
+    ) -> Result<ObjectId> {
+        self.check_source(history)?;
+        let bytes = encode_record(record)?;
+        let id = ObjectId::of(&bytes);
+        history.validate_edges(id, record)?;
+        tx.stage_final_bytes(&self.receipt(AUTHORED, id), b"")?;
+        if self.record(id)?.is_none() {
+            tx.stage_final_bytes(&self.record_path(id), &bytes)?;
+        }
+        Ok(id)
+    }
+
     pub(crate) fn append(&self, history: &mut History<R>, record: R) -> Result<ObjectId> {
         self.check_source(history)?;
         let bytes = encode_record(&record)?;

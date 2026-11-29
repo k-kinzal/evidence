@@ -23,6 +23,9 @@ Options:
   -C, --directory <DIR>  Run as if started in this directory
       --json             Machine-readable JSON output
       --color <COLOR>    When to use colors [default: auto] [possible values: auto, always, never]
+  -v, --verbose...       More logging (repeat for more)
+  -h, --help             Print help (see more with '--help')
+  -V, --version          Print version
 ```
 
 Run `evidence --help` to see all built-in commands. Extensions document themselves the same

@@ -150,7 +150,7 @@
       "description": "`[user]`",
       "properties": {
         "name": {
-          "description": "Name recorded as `reviewed_by`.",
+          "description": "Name recorded on authored versions and pins.",
           "type": "string"
         }
       },

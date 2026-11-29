@@ -112,6 +112,13 @@ pub(crate) fn push(layout: &Layout, remote: Option<&str>) -> Result<SyncReport> 
     worktree::push(layout, remote)
 }
 
+pub(crate) fn assessment_manifests(
+    layout: &Layout,
+    id: &str,
+) -> Result<std::collections::BTreeMap<ObjectId, ObjectId>> {
+    Ok(Worktree::open(layout)?.assessment_manifests(id))
+}
+
 pub(crate) fn status(layout: &Layout, ws: &Workspace) -> Result<Vec<Issue>> {
     Ok(Worktree::open(layout)?.issues(ws))
 }
@@ -153,10 +160,10 @@ pub(crate) fn update(
     let mut fetched = 0;
     if !sync.offline {
         wt.connect(None)?;
-        fetched = wt.fetch(&branch, scope.as_ref())?;
+        fetched = wt.fetch(&branch, scope.as_ref(), options.dry_run)?;
     }
     if !use_worktree {
-        if bare && !options.dry_run {
+        if !options.dry_run && !sync.offline {
             let selected = wt.records.select(&branch, scope.as_ref());
             for record in selected.values() {
                 wt.fetch_objects(&record.lock)?;
@@ -169,15 +176,14 @@ pub(crate) fn update(
         });
     }
     let (issues, blocked) = wt.prepared(scope.as_ref(), options.dry_run)?;
-    let mut report =
-        match crate::update::update(layout, cwd, now, options, &blocked, &wt.conflict_origins) {
-            Ok(report) => report,
-            Err(Error::NotFound(_)) if options.dry_run && !issues.is_empty() => UpdateReport {
-                dry_run: true,
-                ..UpdateReport::default()
-            },
-            Err(error) => return Err(error),
-        };
+    let mut report = match crate::update::update(layout, cwd, now, options, &blocked) {
+        Ok(report) => report,
+        Err(Error::NotFound(_)) if !issues.is_empty() => UpdateReport {
+            dry_run: options.dry_run,
+            ..UpdateReport::default()
+        },
+        Err(error) => return Err(error),
+    };
     report.fetched = fetched;
     report.distributed = issues;
     if !options.dry_run {
@@ -198,6 +204,14 @@ pub(crate) fn update(
         }
     }
     Ok(report)
+}
+
+pub(crate) fn pending_run_path(layout: &Layout, id: &str) -> std::path::PathBuf {
+    layout
+        .meta_dir()
+        .join("local")
+        .join("pending-runs")
+        .join(evidence_ledger::objects::ObjectId::of(id.as_bytes()).to_hex())
 }
 
 pub(crate) fn pin(
@@ -230,7 +244,7 @@ pub(crate) fn pin(
     if !offline {
         wt.connect(None)?;
         let branch = wt.branch().to_owned();
-        wt.fetch(&branch, scope.as_ref())?;
+        wt.fetch(&branch, scope.as_ref(), opts.dry_run)?;
     }
     let (issues, _) = wt.prepared(scope.as_ref(), opts.dry_run)?;
     let fatal: Vec<_> = issues
@@ -247,18 +261,19 @@ pub(crate) fn pin(
         ));
     }
     let ws = Workspace::load(layout)?;
-    if let Some(ids) = &scope {
-        for id in ids {
-            if let Some(pair) = ws.get(id)
-                && [&pair.evid_path, &pair.subject_path].iter().any(|path| {
-                    path.is_file()
-                        && std::fs::read_to_string(path).is_ok_and(|s| worktree::has_markers(&s))
-                })
-            {
-                return Err(Error::Conflict(format!(
-                    "{id} still contains conflict markers"
-                )));
-            }
+    for pair in ws.pairs() {
+        if scope.as_ref().is_none_or(|ids| ids.contains(&pair.id))
+            && wt.conflict(&pair.id).is_ok()
+            && [&pair.evid_path, &pair.subject_path].iter().any(|path| {
+                path.is_file()
+                    && std::fs::read_to_string(path)
+                        .is_ok_and(|s| wt.has_conflict_markers(&pair.id, &s))
+            })
+        {
+            return Err(Error::Conflict(format!(
+                "{} still contains conflict markers",
+                pair.id
+            )));
         }
     }
     let report = crate::pin::pin(layout, cwd, now, opts)?;
@@ -291,17 +306,11 @@ pub(crate) fn change_branch(
 }
 
 pub(crate) fn switch(layout: &Layout, branch: &str) -> Result<()> {
-    write(layout, |wt| {
-        wt.connect(None)?;
-        wt.switch(branch)
-    })
+    write(layout, |wt| wt.switch(branch))
 }
 
 pub(crate) fn merge(layout: &Layout, branch: &str) -> Result<Vec<Issue>> {
-    write(layout, |wt| {
-        wt.connect(None)?;
-        wt.merge_branch(branch)
-    })
+    write(layout, |wt| wt.merge_branch(branch))
 }
 
 pub(crate) fn resolve(
@@ -311,7 +320,6 @@ pub(crate) fn resolve(
     now: Timestamp,
 ) -> Result<Option<ObjectId>> {
     write(layout, |wt| {
-        wt.connect(None)?;
         wt.record_unresolved(id)?;
         if let Some(side) = side {
             let (parent, conflict) = wt.conflict(id)?;
@@ -342,10 +350,7 @@ pub(crate) fn revert(
     version: Option<&str>,
     now: Timestamp,
 ) -> Result<ObjectId> {
-    write(layout, |wt| {
-        wt.connect(None)?;
-        wt.revert(id, version, now)
-    })
+    write(layout, |wt| wt.revert(id, version, now))
 }
 
 fn write<T>(layout: &Layout, op: impl FnOnce(&mut Worktree<'_>) -> Result<T>) -> Result<T> {
@@ -355,7 +360,9 @@ fn write<T>(layout: &Layout, op: impl FnOnce(&mut Worktree<'_>) -> Result<T>) ->
     let _lock = layout.lock()?;
     let writable = layout.writable()?;
     writable.journal().recover()?;
-    op(&mut Worktree::open(&writable)?)
+    let mut worktree = Worktree::open(&writable)?;
+    worktree.try_object_peers = true;
+    op(&mut worktree)
 }
 
 pub(crate) use inspect::{diff, gc, log};

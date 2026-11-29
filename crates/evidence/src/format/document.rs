@@ -151,7 +151,14 @@ fn schema_errors(
     validator
         .iter_errors(json)
         .map(|error| {
-            let pointer = error.instance_path().to_string();
+            let mut pointer = error.instance_path().to_string();
+            if let jsonschema::error::ValidationErrorKind::AdditionalProperties { unexpected } =
+                error.kind()
+                && let Some(key) = unexpected.first()
+            {
+                pointer.push('/');
+                pointer.push_str(&key.replace('~', "~0").replace('/', "~1"));
+            }
             let message = match error.kind() {
                 jsonschema::error::ValidationErrorKind::Pattern { .. } => {
                     pattern_message(&pointer, error.instance())
@@ -246,8 +253,13 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
         out.push(err(
             "id",
             format!(
-                "invalid id `{}`: use lowercase letters, digits, `.`, `_`, `-`",
-                file.id
+                "invalid id `{}`: {}",
+                file.id,
+                if file.id.len() > 128 {
+                    "an evidence id can be at most 128 bytes"
+                } else {
+                    "use lowercase letters, digits, `.`, `_`, `-`"
+                }
             ),
             "/id",
         ));
@@ -632,7 +644,7 @@ fn check_action(
                     out.push(err(
                         "placeholder",
                         "`{env.NAME}` is not allowed in a locator value: the locator is \
-                         written to the evidence file, and environment variables may hold secrets"
+                         published in the lockfile and version records, and environment variables may hold secrets"
                             .into(),
                         &field,
                     ));
@@ -645,6 +657,9 @@ fn check_action(
 
 /// Whether `id` is a valid evidence id.
 pub(crate) fn valid_id(id: &str) -> bool {
+    if id.len() > 128 {
+        return false;
+    }
     let mut chars = id.chars();
     chars
         .next()

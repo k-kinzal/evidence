@@ -77,7 +77,7 @@ Deleting a branch removes only its name. The records themselves remain intact be
 Evidence never erases records: `evidence log scores --all` still lists Frank's pin, and
 `evidence revert scores@cb6d0af167f5` can still bring that version back onto the current
 branch. Doing that for every ID a branch touched is tedious, though, so before deleting a
-branch, either merge it or check with `evidence log --branch NAME` that nothing on it is
+branch, either merge it or check with `evidence log --branch NAME ID` that nothing on it is
 still needed.
 
 ## Branches and Peers
@@ -164,7 +164,7 @@ own project, its records became part of `main` when you merged it, so any peer t
 receives `main` learns about that branch too. Branch deletion is local to your project.
 
 From here, a fetched branch works just like one you created yourself. You can inspect it
-with `evidence log --branch lowest`, merge it, or switch to it:
+with `evidence log --branch lowest scores`, merge it, or switch to it:
 
 ```console
 $ evidence switch lowest

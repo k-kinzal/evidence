@@ -5,7 +5,14 @@ set of ranges.
 
 **Role in Evidence:** this crate supplies three things to the rest of Evidence:
 
-- claims (`select = { heading = "## Findings" }`) and references into other evidence
+- claims (`select = { heading = "## Cargo features
+
+`serde` enables serialization and deserialization of `Selector` and `LineRange`.
+A line range is written as a string and a positive integer is also accepted for
+one line. `schemars` implies `serde` and enables JSON Schema generation for
+those types. Both features are opt-in for standalone users.
+
+## Findings" }`) and references into other evidence
   (`{ json_pointer = "/findings/12" }`) resolve with these selectors;
 - `evidence assess coverage` is computed with `Coverage`;
 - moved text is found again with `find_unique`.

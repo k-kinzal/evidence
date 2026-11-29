@@ -177,13 +177,6 @@ impl Pair {
 pub(crate) struct Workspace {
     store: evidence_ledger::objects::Store,
     encryption: bool,
-    pub(crate) conflict_origins: BTreeMap<
-        String,
-        (
-            evidence_ledger::objects::ObjectId,
-            crate::format::SnapshotStorage,
-        ),
-    >,
     pairs: Vec<Pair>,
     by_id: HashMap<String, usize>,
     member_files: Vec<MemberOnDisk>,
@@ -262,7 +255,6 @@ impl Workspace {
         let mut ws = Self {
             store: layout.store()?,
             encryption: layout.config().config.store.encryption_enabled(),
-            conflict_origins: BTreeMap::new(),
             pairs: Vec::new(),
             by_id: HashMap::new(),
             member_files: Vec::new(),

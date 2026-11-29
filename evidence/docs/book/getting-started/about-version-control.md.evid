@@ -1,13 +1,13 @@
 version = 1
 id = "doc.book.getting-started.about-version-control"
-title = "About Version Control for Knowledge"
+title = "About Knowledge Dependencies"
 tags = ["docs"]
 subject = "../../../../docs/book/getting-started/about-version-control.md"
 
 [[claims]]
 id = "intro"
 select = { lines = "1-16" }
-note = "Top-anchored: documents rest on changing material and nothing warns when it changes, which is the problem the vision and the overview state."
+note = "Top-anchored: documents rest on changing material and nothing warns when it changes; tracking those dependencies is the problem the vision and the overview state."
 evidence = [
   { ref = "agents", select = { heading = "## Vision" } },
   { ref = "spec.overview", select = { heading = "## The Problem" } },
@@ -34,9 +34,9 @@ evidence = [
 ]
 
 [[claims]]
-id = "version-control-for-knowledge"
-select = { heading = "## Version Control for Knowledge" }
-note = "Generated knowledge is rebuilt when its inputs change, written knowledge is reported down to the claim whose source changed, and history is kept without a central server; the vision, the purposes, and the update and status code show this."
+id = "dependency-system-for-knowledge"
+select = { heading = "## The Dependency System for Knowledge" }
+note = "Evidence produces and maintains knowledge from its grounds: generated knowledge is rebuilt when its inputs change, written knowledge is reported down to the claim whose source changed, and the ledger under it keeps history without a central server; the vision, the purposes, and the update and status code show this."
 evidence = [
   { ref = "agents", select = { heading = "## Vision" } },
   { ref = "agents", select = { heading = "#### Decentralization" } },

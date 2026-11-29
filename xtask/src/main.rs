@@ -1,10 +1,7 @@
 //! Development tasks: `cargo xtask <task>`.
 //!
 //! - `schemas [--check]`: write (or verify) the published JSON Schemas in `schemas/`.
-//! - `vocabulary`: fail on names that use banned words (see `vocabulary.rs`, AGENTS.md).
 #![forbid(unsafe_code)]
-
-mod vocabulary;
 
 #[cfg(test)]
 #[path = "tests/schemas.rs"]
@@ -22,29 +19,12 @@ fn main() -> Result<()> {
             &workspace_root().join("schemas"),
             args.iter().any(|a| a == "--check"),
         ),
-        Some("vocabulary") => check_vocabulary(),
         _ => {
             let mut err = std::io::stderr().lock();
-            writeln!(err, "usage: cargo xtask schemas [--check] | vocabulary")?;
+            writeln!(err, "usage: cargo xtask schemas [--check]")?;
             bail!("unknown or missing task")
         }
     }
-}
-
-fn check_vocabulary() -> Result<()> {
-    let findings = vocabulary::check(&workspace_root())?;
-    if findings.is_empty() {
-        return Ok(());
-    }
-    let mut err = std::io::stderr().lock();
-    for f in &findings {
-        writeln!(err, "{f}")?;
-    }
-    bail!(
-        "{} name(s) use banned words ({}); see AGENTS.md \"Vocabulary\"",
-        findings.len(),
-        vocabulary::BANNED.join(", ")
-    )
 }
 
 fn workspace_root() -> PathBuf {

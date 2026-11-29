@@ -202,7 +202,8 @@ evidence log triage --all
 evidence log triage --branch draft
 ```
 
-Compare a recorded version against the current worktree:
+Compare a recorded version with the current recorded version. Use `evidence diff triage`
+to compare the current record with the worktree.
 
 ```sh
 evidence diff triage@sha256:7bb308ea5095

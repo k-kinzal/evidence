@@ -230,7 +230,7 @@ presentation.
 Unknown keys are errors:
 
 ```text
-error[schema] w.md.evid: Additional properties are not allowed ('colour' was unexpected)
+error[schema] w.md.evid:3 /colour: Additional properties are not allowed ('colour' was unexpected)
 ```
 
 ## `[storage]`
@@ -436,7 +436,7 @@ remove it.
 ### `inputs`
 
 Array of [references](#references). The pairs the command reads. Each input is materialized
-as a read-only copy of the version captured for this run and passed to the command through
+as a writable copy of the version captured for this run and passed to the command through
 `{input.NAME}`, where `NAME` is the input's `as` name or, without `as`, its ID. Input names
 must be unique within the production.
 
@@ -1291,6 +1291,9 @@ is still used.
 | Code | Severity | Meaning |
 |---|---|---|
 | `toml` | error | The file is not valid TOML. |
+| `io` | error | The evidence file could not be read. |
+| `config` | error | The configuration could not be applied. |
+| `protected-state` | error | The worktree's protected state could not be read. |
 | `schema` | error | The file does not match the JSON Schema: a missing or unknown key, a wrong type, or an invalid ID, line range, duration, or revision. |
 | `id` | error | The ID is not a valid evidence ID. |
 | `subject` | error | `subject` is empty or names an evidence file. |

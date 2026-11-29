@@ -53,6 +53,7 @@ following hold:
 - Each input ID has exactly one recorded version, and there are at most 256 input IDs.
 - The subject is inside the project, isn't a list or a list member, and isn't produced by
   a command that reads its own previous version.
+- Its claims have no fixed citation to an earlier revision of the same subject.
 
 In the running project, both `bands` (produced from `salaries`) and `budget` (whose claim
 cites `salaries`) qualify. `salaries` itself doesn't—it has no inputs to derive a key

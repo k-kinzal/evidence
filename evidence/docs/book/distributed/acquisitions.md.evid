@@ -95,10 +95,9 @@ evidence = [
 [[claims]]
 id = "acquisitions-and-git"
 select = { heading = "## Acquisitions and Git" }
-note = "A plaintext acquisition's accepted snapshot is published in the lockfile for Git checkouts although its record never offers it to peers, as Sharing Through Git and the capture of acquisition records implement."
+note = "Git can share a public acquisition snapshot. Peer capture removes the plaintext snapshot and retains the eligible acquisition recipe and proof."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
-  { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
+  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "979-995" } },
 ]

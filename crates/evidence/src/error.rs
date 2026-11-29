@@ -30,6 +30,9 @@ pub enum Error {
     /// Writing an evidence file failed.
     #[error(transparent)]
     Write(#[from] crate::format::document::WriteError),
+    /// Line coverage is unavailable for a directory or binary subject.
+    #[error("{0}")]
+    NonTextSubject(String),
     /// A target matched nothing.
     #[error("no evidence matches `{0}`")]
     NotFound(String),

@@ -22,10 +22,7 @@ pub(crate) fn publish(
     let Some((snapshot, Some(SnapshotStorage::Plain))) = version else {
         return Ok(None);
     };
-    if !layout.config().config.store.encryption_enabled()
-        || pair.outside_project
-        || !replay::safe_subject(layout.root(), &pair.subject_path)
-    {
+    if pair.outside_project || !replay::safe_subject(layout.root(), &pair.subject_path) {
         return Ok(None);
     }
     let store = store.scoped(Storage::Plain);
@@ -155,10 +152,19 @@ fn recovered_state(
     plain: PlainSnapshot,
 ) -> Result<State> {
     if local.pending.as_ref() == Some(pending) {
+        let writer = pair.file.subject_writer();
+        let mut runs = std::collections::BTreeMap::new();
+        if let (Some(writer), Some(run)) = (writer, &pending.public_run) {
+            if run.subject != Some(snapshot) {
+                return Err(invalid());
+            }
+            runs.insert(writer.name.clone(), run.clone());
+        }
         return Ok(State {
             pins: local.pins,
             pins_locked: local.pins_locked,
             shared_baseline: Some(plain.definition),
+            runs,
             content: (pair.file.content_mode() == ContentMode::Produced).then(|| ContentRecord {
                 snapshot,
                 storage: Some(SnapshotStorage::Plain),

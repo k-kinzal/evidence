@@ -177,17 +177,22 @@ impl Project {
 
     /// Definition, state, status, and direct neighbors of a pair.
     pub fn show(&self, pair: &Pair) -> PairView {
-        PairView::new(&self.ws, pair, self.now())
+        PairView::new(&self.layout, &self.ws, pair, self.now())
     }
 
-    /// Reads the associated `.asse` record, if present.
+    /// Reads local assessment runs and public runs linked in this pair’s Ledger history.
     pub fn assessment_file(&self, pair: &Pair) -> Result<Option<AssessmentFile>> {
-        AssessmentFile::read(pair)
+        assessment::linked_file(&self.layout, pair)
     }
 
     /// Opens the original run linked from this pair's assessment record.
     pub fn assessment_archive(&self, pair: &Pair, id: ObjectId) -> Result<AssessmentArchive> {
-        assessment::read_archive(&self.ws, pair, id)
+        assessment::read_archive(&self.layout, &self.ws, pair, id)
+    }
+
+    /// Seals legacy confidential runs in the discovered assessment sidecars.
+    pub fn migrate_assessment_sidecars(&self) -> Result<usize> {
+        assessment::migrate(&self.layout)
     }
 
     /// Freezes the inputs for an external evaluation of `(evidence ID, claim ID)` targets.
@@ -205,7 +210,27 @@ impl Project {
         exchange: serde_json::Value,
         results: Vec<AssessmentResult>,
     ) -> Result<ObjectId> {
-        assessment::record(&self.layout, self.now(), method, exchange, results)
+        assessment::record(&self.layout, self.now(), method, exchange, results, None)
+    }
+
+    /// Records another evaluation of the exact requests and inputs of a verified archive.
+    pub fn record_assessment_replay(
+        &mut self,
+        target: &str,
+        source: ObjectId,
+        method: AssessmentMethod,
+        exchange: serde_json::Value,
+        results: Vec<AssessmentResult>,
+    ) -> Result<ObjectId> {
+        let pair = self.find(target)?;
+        assessment::record(
+            &self.layout,
+            self.now(),
+            method,
+            exchange,
+            results,
+            Some((&pair.id, source)),
+        )
     }
 
     /// Resolves ids or paths to pairs, each with the path inside a directory subject a path
@@ -276,6 +301,65 @@ impl Project {
         resolver
             .text(&version, path)
             .map_err(|e| Error::Invalid(e.to_string()))
+    }
+
+    /// IDs whose current worktree content is safe to publish.
+    pub fn public_subjects(&self) -> std::collections::HashSet<&str> {
+        use crate::format::{ContentMode, SnapshotStorage};
+        let resolver = crate::snapshot::Resolver::new(&self.ws);
+        self.pairs()
+            .iter()
+            .filter(|pair| {
+                !pair.outside_project
+                    && crate::replay::safe_subject(self.root(), &pair.subject_path)
+                    && match pair.file.content_mode() {
+                        ContentMode::Editable => {
+                            crate::storage_policy::editable(&resolver, pair)
+                                == Ok(SnapshotStorage::Plain)
+                        }
+                        ContentMode::Produced => {
+                            let state = pair.file.state();
+                            state.pending.is_none()
+                                && state.content.as_ref().is_some_and(|content| {
+                                    content.storage == Some(SnapshotStorage::Plain)
+                                        && crate::snapshot::disk_snapshot(&pair.subject_path)
+                                            == Some(content.snapshot)
+                                        && pair.file.subject_writer().is_some_and(|writer| {
+                                            crate::status::production_reasons(
+                                                &self.ws,
+                                                pair,
+                                                writer,
+                                                self.now(),
+                                            )
+                                            .iter()
+                                            .all(|reason| reason.code != "storage-changed")
+                                        })
+                                })
+                        }
+                    }
+            })
+            .map(|pair| pair.id.as_str())
+            .collect()
+    }
+
+    /// Reads a selected file at a fixed revision, with an optional public-storage requirement.
+    pub fn revision_text(
+        &self,
+        id: &str,
+        revision: crate::format::ObjectId,
+        path: Option<&str>,
+        public_only: bool,
+    ) -> Result<String> {
+        let resolver = crate::snapshot::Resolver::new(&self.ws);
+        let version = resolver
+            .fixed(self.pair(id), revision)
+            .map_err(|error| Error::Invalid(error.to_string()))?;
+        if public_only && version.storage() != Some(crate::format::SnapshotStorage::Plain) {
+            return Err(Error::NotFound(format!("{id}@{revision}")));
+        }
+        resolver
+            .text(&version, path)
+            .map_err(|error| Error::Invalid(error.to_string()))
     }
 
     /// The `[coverage]` configuration.
@@ -459,8 +543,8 @@ impl Project {
     }
 
     /// Removes a pair. Refuses when others use its current version, unless `force`.
-    pub fn remove(&mut self, target: &str, keep_subject: bool, force: bool) -> Result<Removed> {
-        let removed = remove::remove(&self.layout, &self.cwd, target, keep_subject, force)?;
+    pub fn remove(&mut self, target: &str, _keep_subject: bool, force: bool) -> Result<Removed> {
+        let removed = remove::remove(&self.layout, &self.cwd, target, force)?;
         self.reload()?;
         Ok(removed)
     }
@@ -590,6 +674,10 @@ impl Project {
         let history = self.layout.history_dir();
         stamp(self.layout.root());
         stamp(&history);
+        stamp(&self.layout.meta_dir().join("evidence.lock"));
+        for (_, path) in self.layout.config().files() {
+            stamp(path);
+        }
         let mut dirs = std::collections::BTreeSet::new();
         for pair in self.ws.pairs() {
             stamp(&pair.evid_path);

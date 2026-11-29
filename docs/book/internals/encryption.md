@@ -10,9 +10,9 @@ and propagating that choice along the dependency graph.
 
 The rule is simple: content must not leak, either directly or through derived knowledge.
 If `bands.txt` is computed from a private salary file, publishing `bands.txt` leaks part
-of those salaries. Therefore, a snapshot is always encrypted whenever any of its
-dependencies is encrypted—and it's also encrypted by default when it has no dependencies,
-unless you explicitly declare it plaintext.
+of those salaries. A new snapshot depending on encrypted or unknown content must be encrypted. With project
+encryption enabled, a snapshot with no dependencies is encrypted by default. Declare it
+plaintext in its definition to publish it.
 
 ```mermaid
 flowchart LR
@@ -114,11 +114,10 @@ To store new snapshots as plaintext throughout a project, set this in
 encryption = false
 ```
 
-This overrides every `[storage]` setting, with an important trade-off: snapshots are
-stored unencrypted in the local object store only. They aren't published to
-`.evidence/objects/plain/v1/` or as replay objects, so Git checkouts and peers can't
-restore them, and `evidence status` lists them as `local-only`. Use this setting only for
-a project that never leaves one machine.
+Use this setting for a project whose content can be public. Eligible snapshots are stored
+unencrypted and published in `.evidence/objects/plain/v1/` for Git checkouts and peers.
+A definition that requires encryption or depends on confidential or unresolved content
+cannot adopt a new version with this setting.
 
 ## Where Encrypted Snapshots Live
 

@@ -300,9 +300,11 @@ depend only on content, so yours will match.
 
 ## Working Offline
 
-Four commands contact configured peers: `evidence update` (including `update --pin`),
-`evidence push`, `evidence clone`, and `evidence switch`. `evidence status` and
-`evidence log` read only local records.
+`evidence update` (including `update --pin`), `evidence push`, and `evidence clone`
+contact peers. `evidence status` and `evidence log` inspect local state. `switch`, `merge`,
+`resolve`, and `revert` use local records and can ask reachable peers only for missing
+objects. Fetch a branch and its objects with `evidence update --branch NAME` before
+working offline.
 
 An update contacts *every* configured peer and fails if any one can't be reached. Suppose
 Ben adds a peer served from a laptop that's switched off:

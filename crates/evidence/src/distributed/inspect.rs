@@ -394,10 +394,13 @@ fn compare(
         if !result.changes.iter().any(|field| field == "subject") {
             result.changes.push("subject".into());
         }
+        let subject = worktree::subject_path(wt.layout.root(), b)?;
+        let label = path.map_or(subject.clone(), |p| subject.join(p));
+        let label = wt.layout.relative(&label);
         result.subject = Some(match (&from, &to) {
             (Body::Text(old), Body::Text(new)) => {
                 result.claims = claim_changes(b, old, new);
-                unified(old, new, &b.path)
+                unified(old, new, &label)
             }
             (Body::Directory(a), Body::Directory(b)) => a
                 .keys()
@@ -415,8 +418,8 @@ fn compare(
                 })
                 .collect::<Vec<_>>()
                 .join("\n"),
-            (Body::Absent, Body::Text(new)) => unified("", new, &b.path),
-            (Body::Text(old), Body::Absent) => unified(old, "", &b.path),
+            (Body::Absent, Body::Text(new)) => unified("", new, &label),
+            (Body::Text(old), Body::Absent) => unified(old, "", &label),
             (Body::Binary(_, before), Body::Binary(_, after)) => {
                 format!("Binary subject changed ({before} to {after} bytes).")
             }

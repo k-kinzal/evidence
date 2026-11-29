@@ -42,11 +42,13 @@ evidence = [
 [[claims]]
 id = "local-paths-pros-and-cons"
 select = { lines = "74-82" }
-note = "A directory remote needs nothing running and relies on file system permissions, while damage is detected on read but not prevented, as the record store's verified reads and the spec's note that such transfers need a shared file system state."
+note = "Directory peers read and write through the filesystem. Ledger reads check record digests and canonical encodings."
 evidence = [
-  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "23-74" } },
-  { ref = "code.evidence-ledger.fs", select = { lines = "10-31" } }]
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1431-1443" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "52-56" } },
+  { ref = "code.evidence-ledger.fs", select = { lines = "10-30" } },
+]
 
 [[claims]]
 id = "pushing-into-a-worktree"

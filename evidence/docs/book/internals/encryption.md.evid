@@ -16,12 +16,12 @@ evidence = [
 [[claims]]
 id = "the-model"
 select = { heading = "## The Model: Confidentiality Flows Downstream" }
-note = "A snapshot is encrypted when any dependency is encrypted or when it has none, the dependencies being production inputs, claim citations, and the list of a member."
+note = "The storage classifier follows production inputs, citations and membership, treating unknown inputs as confidential. Without a dependency, encryption is the default when enabled."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
-  { ref = "test.evidence.project", select = { lines = "941-1063" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "61-120" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-58" } },
+  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
 ]
 
 [[claims]]
@@ -71,14 +71,12 @@ evidence = [
 [[claims]]
 id = "turning-encryption-off"
 select = { heading = "## Turning Encryption Off for a Project" }
-note = "With `store.encryption = false` every snapshot is plaintext but neither plaintext snapshots, replay objects, nor pins are published, which matches the code; the spec says only that content is stored without encryption, and the code's own evidence records this as a deviation."
+note = "With encryption disabled, eligible snapshots are public and shareable. Explicit encryption or confidential or unknown dependencies prevent publication."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "code.evidence.plain", select = { lines = "16-44" } },
-  { ref = "code.evidence.replay", select = { lines = "22-98" } },
-  { ref = "code.evidence.lockfile", select = { lines = "169-217" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-58" } },
+  { ref = "code.evidence.plain", select = { lines = "16-41" } },
 ]
 
 [[claims]]

@@ -18,7 +18,11 @@ evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibilit
 [[claims]]
 id = "a-running-example"
 select = { heading = "## A Running Example" }
-evidence = [{ ref = "spec.freshness", select = { heading = "## A Running Example" } }]
+note = "The earlier running example supplies the score project. The numbered releases and private notes are introduced here for the reproduction example."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## A Running Example" } },
+  { ref = "spec.reproduction", select = { heading = "## A Worked Example" } },
+]
 
 [[claims]]
 id = "three-kinds-of-knowledge"

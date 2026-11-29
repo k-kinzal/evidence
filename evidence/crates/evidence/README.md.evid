@@ -113,7 +113,7 @@ evidence = [
 [[claims]]
 id = "inside"
 select = { heading = "## Inside" }
-note = "Inaccurate: says all modules are private and maps them to what they hide, but `distributed` is public as well as `format`, the table omits modules such as `distributed`, `assessment`, `membership`, `replay`, `protection` and `lockfile`, and it describes `add`, `remove` and `store` as scaffolding, removal and pruning, which no command uses (collection is `gc` in `distributed`)."
+note = "The crate exports the format and distributed modules and groups its internal modules by responsibility."
 evidence = [
   { ref = "agents", select = { heading = "## Architecture" } },
   { ref = "code.evidence.lib", select = { lines = "28-59" } },

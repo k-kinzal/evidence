@@ -191,6 +191,11 @@ stronger than the unpredictability of its inputs. Anyone who can guess the input
 open the result. The derivation is deliberately slow so that guessing is expensive, but content
 computed from a small, guessable input should be treated as no more secret than that input.
 
+A fixed citation to the subject's own earlier revision prevents replay publication.
+Replay input IDs can identify external prerequisites, but using the same ID for
+the version being opened and the fixed prerequisite cannot bootstrap the earlier
+bytes. That fixed revision can still serve as local evidence.
+
 ## Reconstruction
 
 An acquisition's content cannot be computed from anything in the graph. What its evidence can
@@ -219,9 +224,10 @@ When the author later fetches `v2` and records it, the recipient's next update r
 Reconstruction reproduces a version only if the source still answers the question the same
 way. Sources change, disappear, and correct themselves. A reconstructed result is therefore
 subject to the same test as every other: it is the recorded version only if its identity is
-the recorded identity. When it is not, the source no longer yields the recorded version, the
-version is not reproduced, and everything whose replay depends on it remains closed, since a
-replay key derived from the wrong content does not open anything.
+the recorded identity. New acquisition records carry a salted verifier derived from that
+identity with the replay key derivation function. When verification fails, the reconstructed
+bytes are discarded before adoption and dependent replay remains closed. Earlier locator
+records need to be refreshed at the source to obtain a verifier.
 
 ## Knowledge That Cannot Be Reproduced
 
@@ -234,7 +240,7 @@ knows that a version exists that it cannot obtain.
 | Reason | Example |
 |---|---|
 | the private editable subject has no replay inputs | `notes`: written by hand, confidential, depending on nothing |
-| the acquisition has no reconstruction command | an acquisition that records locator values or a schedule but declares no `reconstruct` |
+| the acquisition has no reconstruction command | an acquisition that declares no `reconstruct` |
 | the accepted subject has no portable snapshot | a confidential generated subject with no inputs, or one of the versions for which no replay object is offered |
 | replay needs the exact locally available bytes of an input | `report`: one of its replay inputs, `notes`, is itself local-only |
 
@@ -250,6 +256,11 @@ hand-written subject is missing until a person writes it, and whatever they writ
 version. A generated subject is produced anew by the recipient's next update, which runs the
 method and records the result as a new version on top of the received one. Neither is a
 reproduction, and neither is presented as one.
+
+Record capture follows replay prerequisites transitively. If a prerequisite becomes
+local-only, each affected replay record names the immediate prerequisite on which it
+waits. If availability changes again, a successor records the new availability
+while preserving the earlier decision in history.
 
 ## How a Recipient Obtains Content
 
@@ -385,23 +396,12 @@ $ evidence update          # notes.md is byte for byte the author's
 restored  report
 ```
 
-Finally, suppose the source rewrites its release `v1` after the fact, and a third participant
-clones into `gamma`. The reconstruction obtains the rewritten table, whose identity is
-`sha256:f854e1e8ce20…` instead of `sha256:5b3c0b9a8466…`. The replay key derived from it does
-not open `total`, and both `total` and `report` keep waiting:
-
-```console
-$ evidence clone hub gamma
-note      report needs the exact input versions for its accepted snapshot
-note      total needs the exact input versions for its accepted snapshot
-restored  glossary
-changed   scores/fetch  subject changed sha256:f854e1e8ce20  never run; run `evidence update`
-Affected: report, total
-```
-
-The source no longer yields the recorded version, so neither `scores` nor anything computed
-from it is reproduced, and no participant can be shown a total that was not computed from the
-table it holds.
+Finally, suppose the source rewrites its release `v1` and a third participant clones
+into `gamma`. The reconstruction obtains the rewritten table in staging. Its identity,
+`sha256:f854e1e8ce20…`, differs from the recorded `sha256:5b3c0b9a8466…`, so the
+verifier rejects it before adoption. The clone reports that the reconstruction does
+not match the recorded acquisition. `scores` stays missing and its dependents
+`total` and `report` keep waiting.
 
 ## What Is Guaranteed
 

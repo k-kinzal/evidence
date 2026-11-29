@@ -49,8 +49,11 @@ struct Args {
     #[arg(long, default_value_t = 120, value_parser = value_parser!(u32).range(1..), global = true)]
     timeout: u32,
     /// Print the run ID and results as structured output.
-    #[arg(long, global = true)]
+    #[arg(long, env = "EVIDENCE_JSON", global = true)]
     json: bool,
+    /// Allow confidential excerpts to be sent to an evaluator outside this machine.
+    #[arg(long, global = true)]
+    allow_confidential: bool,
     #[command(subcommand)]
     command: Command,
 }
@@ -68,6 +71,8 @@ enum Command {
         #[arg(long, default_value_t = 16, value_parser = value_parser!(u16).range(1..=64))]
         questions_per_request: u16,
     },
+    /// Seal legacy confidential runs in existing assessment sidecars.
+    MigrateSidecars,
     /// Resend the original requests for an entire recorded run.
     Replay {
         /// Any Evidence ID or path linked to that run.
@@ -165,12 +170,34 @@ fn run(args: &Args) -> Result<bool> {
             let plan = prepare(&adapter, captures, usize::from(*questions_per_request));
             (adapter, plan)
         }
+        Command::MigrateSidecars => {
+            let sealed = project.migrate_assessment_sidecars()?;
+            let mut out = io::stdout().lock();
+            if args.json {
+                writeln!(out, "{}", json!({ "sealed": sealed }))?;
+            } else {
+                writeln!(out, "Sealed {sealed} legacy assessment runs")?;
+            }
+            return Ok(true);
+        }
         Command::Replay { target, run } => replay(args, &project, target, *run)?,
         Command::Coverage(coverage) => {
             return Ok(self::coverage::run(&project, coverage, args.json)? == 0);
         }
     };
 
+    ensure!(
+        args.allow_confidential
+            || adapter.connection.is_loopback()
+            || plan.bindings.iter().all(|binding| {
+                use evidence::format::SnapshotStorage;
+                std::iter::once(&binding.target.statement)
+                    .chain(&binding.target.citations)
+                    .all(|input| input.storage == Some(SnapshotStorage::Plain))
+            }),
+        "this evaluation would send confidential excerpts to {}; pass --allow-confidential to authorize it",
+        adapter.connection.endpoint
+    );
     let exchanges = send_requests(&adapter, &plan.requests, usize::from(args.jobs));
     let mut results = Vec::with_capacity(plan.bindings.len());
     for binding in plan.bindings {
@@ -202,7 +229,13 @@ fn run(args: &Args) -> Result<bool> {
             .to_owned(),
         model: Some(exchange.connection.model.clone()),
     };
-    let id = project.record_assessment(method, serde_json::to_value(exchange)?, results.clone())?;
+    let exchange = serde_json::to_value(exchange)?;
+    let id = match &args.command {
+        Command::Replay { target, run } => {
+            project.record_assessment_replay(target, *run, method, exchange, results.clone())?
+        }
+        _ => project.record_assessment(method, exchange, results.clone())?,
+    };
     print_run(id, &results, args.json)?;
     Ok(results
         .iter()

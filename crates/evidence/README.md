@@ -14,6 +14,23 @@ or tell it to change something. What the caller never has to know:
 - the clock, the project lock, and the object store layout;
 - how commands run, and how results are checked, stored, and propagated.
 
+## Rust library contract
+
+| API | Behavior |
+|---|---|
+| `Project::add` and `Project::remove` | Create an evidence definition or remove the selected definition and its member definitions. Removal preserves subjects. The historical `keep_subject` argument has no effect. The project refreshes its loaded workspace after a successful operation. |
+| `Project::show` and `PairView` | Read the definition, status, direct relationships, and assessment records. JSON omits absent optional fields and omits `working_differs` when false. That flag compares a produced subject on disk to its adopted snapshot. `membership` describes a list member when present, and `assessment_problem` describes a read failure. |
+| `Project::history` | Read local run and pin events oldest first. The ID also works after its pair is removed. `version_log` reads the separate causal Ledger history. |
+| `Project::verify_store` | Check local objects and the shared roots in the Git lockfile. `StoreCheck` gives the count checked and sorted, deduplicated corrupt IDs. `Project::gc` also verifies the local Ledger replica. |
+| `Project::prune_store` | Keep snapshots required by current definitions and state, fixed citations, and local assessments. Passing `true` for `drop_history` also permits dropping snapshots kept solely by local run/pin history. The history events and Ledger records are preserved. The default retention policy for CLI garbage collection keeps local history snapshots. |
+| `Project::fingerprint` | A process-local change hint over paths and metadata. A changed value prompts `reload`. Use snapshot IDs for content identity. |
+| `Project::at` | Set the project clock used for status, pinning, updates, and assessments. |
+| `format::render` | Encode a portable evidence definition as TOML. Keep runtime state in the worktree state store. |
+| `PinOptions::by` | Override the configured `user.name` for the local pin record. |
+
+The Rust package exports these APIs for extensions and embedders. Diagnostic prose,
+fingerprint values, and TOML formatting can change between releases.
+
 ## Interface
 
 ```rust
@@ -48,7 +65,8 @@ assert_eq!(project.coverage(notes)?.ratio, 1.0);       // all primary
 | `pairs`, `pair`, `find`, `select`, `problems` | `update` (with `UpdateOptions`: targets, force, isolated, dry run) |
 | `status`, `statuses`, `show`, `coverage`, `requirement_coverage`, `validate` | `pin` (with `PinOptions`: targets, by, dry run) |
 | `dependencies`, `dependents`, `downstream` | `add`, `remove` |
-| `history`, `object`, `snapshot_text` | `prune_store` |
+| `history`, `open_object`, `snapshot_text`, `verify_store` | `gc`, `prune_store` |
+| `branches`, `version_log`, `version_diff` | `change_branch`, `switch_branch`, `merge_branch`, `resolve_version`, `revert_version` |
 | `config`, `fingerprint` | `reload` |
 
 Methods that change files take `&mut self`. They hold the project lock while they work and
@@ -85,7 +103,7 @@ The `format` module is the public API of the file formats.
 
 ## Inside
 
-The public surface is defined in `lib.rs`.
+The public surface is defined in `lib.rs`, with public `format` and `distributed` modules.
 
 | Module | Hides |
 |--------|-------|
@@ -95,7 +113,9 @@ The public surface is defined in `lib.rs`.
 | `update`, `exec`, `subject_schema`, `snapshot` | Runs, inputs and outputs, checks, locators, and snapshots |
 | `distributed` | Evidence record schema, merge and adoption policy, branches, and peer operations |
 | `status`, `coverage`, `pin`, `fingerprint` | Health and reasons; claim evaluation against Current and Revision references, line and requirement coverage, pins |
-| `history` | Append-only history |
+| `assessment`, `lockfile`, `protection`, `replay` | Evaluation archives, shared and local state, confidentiality, and restoration |
+| `membership` | Discovery and synchronization of generated members |
+| `history` | Append-only local run and pin history |
 | `add`, `remove`, `store`, `validate`, `output` | Scaffolding, removal, pruning, validation, `--json` shapes |
 | `format` | The `.evid` and config formats (public) |
 
@@ -117,6 +137,7 @@ need a Unix-like system.
   - pruning;
   - locking.
 - `tests/format.rs`: parser diagnostics and the generated schemas.
+- `tests/add.rs`: library scaffolding and removal of evidence definitions.
 - Unit tests next to the code, including property tests of graph planning on random DAGs
   (`src/graph_props.rs`).
 

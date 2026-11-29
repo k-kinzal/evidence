@@ -7,12 +7,11 @@ subject = "../../../../docs/book/tools/coverage.md"
 [[claims]]
 id = "intro"
 select = { lines = "1-11" }
-note = "Coverage measures what currency leaves open and belongs to the `evidence-assess` Extension, which only reads the project, as the verification spec and the Extension's subcommands state."
+note = "Coverage reports what is backed, what is used and what satisfies requirements. The command reads the project for its reports."
 evidence = [
   { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
   { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "1-19" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "55-87" } },
 ]
 
 [[claims]]
@@ -31,20 +30,11 @@ evidence = [
 [[claims]]
 id = "claim-coverage"
 select = { heading = "## Claim Coverage" }
-note = "The detailed report, `--lines`, primary ranges, the backed and by-claims shares, and the per-pair table with its total over all counted lines follow the Claim Coverage spec and the assess report code, and the coverage tests check them."
+note = "Single-pair claim coverage reports matched, primary and other line counts. Multi-pair coverage totals all counted lines. The line listing is available in the detailed view."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "code.evidence-assess.coverage", select = { lines = "89-179" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "209-306" } },
-  { ref = "code.evidence.coverage", select = { lines = "17-57" } },
-  { ref = "code.evidence.coverage", select = { lines = "186-258" } },
-  { ref = "code.evidence.coverage", select = { lines = "309-328" } },
-  { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
-  { ref = "test.evidence-assess.coverage", select = { lines = "302-325" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1227-1250" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "215-325" } },
 ]
 
 [[claims]]

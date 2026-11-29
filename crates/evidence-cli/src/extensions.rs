@@ -11,7 +11,7 @@ use clap::CommandFactory as _;
 use crate::cli::Cli;
 use crate::say;
 
-pub(crate) fn run(directory: Option<&Path>, name: &OsStr, args: &[OsString]) -> Result<ExitCode> {
+pub(crate) fn run(cli: &Cli, name: &OsStr, args: &[OsString]) -> Result<ExitCode> {
     if name.is_empty()
         || name
             .as_encoded_bytes()
@@ -24,8 +24,22 @@ pub(crate) fn run(directory: Option<&Path>, name: &OsStr, args: &[OsString]) -> 
     program.push(name);
     let mut child = Command::new(program);
     child.args(args);
-    if let Some(directory) = directory {
+    if let Some(directory) = &cli.directory {
         child.current_dir(directory);
+    }
+    if cli.json {
+        child.env("EVIDENCE_JSON", "true");
+    }
+    if cli.color != crate::cli::ColorChoice::Auto {
+        let color = match cli.color {
+            crate::cli::ColorChoice::Always => "always",
+            crate::cli::ColorChoice::Never => "never",
+            crate::cli::ColorChoice::Auto => "auto",
+        };
+        child.env("EVIDENCE_COLOR", color);
+    }
+    if cli.verbose != 0 {
+        child.env("EVIDENCE_VERBOSE", cli.verbose.to_string());
     }
     let failure = || {
         format!(
@@ -51,20 +65,40 @@ pub(crate) fn run(directory: Option<&Path>, name: &OsStr, args: &[OsString]) -> 
 }
 
 pub(crate) fn introspect(args: &[OsString]) -> bool {
-    let Some((flag, path)) = args.split_last() else {
+    let mut args = args.iter();
+    let mut path = Vec::new();
+    let mut flag = None;
+    while let Some(arg) = args.next() {
+        let Some(value) = arg.to_str() else {
+            return false;
+        };
+        match value {
+            "-C" | "--directory" | "--color" => {
+                if args.next().is_none() {
+                    return false;
+                }
+            }
+            "--json" | "--verbose" => {}
+            "--list-cmds" | "--list-cmds=builtins" | "--completion-helper" if flag.is_none() => {
+                flag = Some(value);
+            }
+            value
+                if value.starts_with("--directory=")
+                    || value.starts_with("--color=")
+                    || value.starts_with("-C")
+                    || value.starts_with("-v") && value[1..].bytes().all(|b| b == b'v') => {}
+            value if !value.starts_with('-') => path.push(value),
+            _ => return false,
+        }
+    }
+    let Some(flag) = flag else {
         return false;
     };
-    if !["--list-cmds", "--list-cmds=builtins", "--completion-helper"]
-        .iter()
-        .any(|known| flag == *known)
-    {
-        return false;
-    }
     let mut root = Cli::command();
     root.build();
     let mut command = &root;
-    for name in path {
-        let Some(next) = name.to_str().and_then(|name| command.find_subcommand(name)) else {
+    for name in &path {
+        let Some(next) = command.find_subcommand(name) else {
             return false;
         };
         command = next;

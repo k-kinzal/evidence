@@ -114,11 +114,10 @@ evidence = [
 
 [[claims]]
 id = "test-assessment-file-directory-replacement-is-io-error"
-select = { lines = "590-612" }
-note = "A missing assessment record reads as none, and a file in place of its directory surfaces as an I/O error without touching anything."
+select = { lines = "610-632" }
+note = "A missing sidecar reads as absent. Replacing the directory containing it with a file produces an I/O error."
 evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence.assessment", select = { lines = "151-180" } },
+  { ref = "code.evidence.assessment", select = { lines = "177-192" } },
   { ref = "code.evidence.project", select = { lines = "184-186" } },
 ]
 
@@ -158,15 +157,13 @@ evidence = [
 
 [[claims]]
 id = "test-snapshot-encryption-follows-used-versions"
-select = { lines = "941-1063" }
-note = "New versions are plaintext only when every dependency is plaintext, encrypted when any is encrypted or when requested, and a plaintext request over an encrypted input fails; the state stays out of the evidence files and the lockfile names no replay for public results; a checkout with the lockfile but without the shared parts cannot restore."
+select = { lines = "1042-1164" }
+note = "The test exercises inherited privacy, explicit encryption, refusal of an invalid plaintext request, and restoration with and without shared snapshot parts."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } }, { ref = "code.evidence.storage_policy", select = { lines = "28-48" } }, { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
-  { ref = "code.evidence.plain", select = { lines = "16-53" } }, { ref = "code.evidence-ledger.shared", select = { lines = "268-322" } },
-  { ref = "code.evidence.lockfile", select = { lines = "170-217" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-58" } },
+  { ref = "code.evidence.plain", select = { lines = "16-41" } },
 ]
 
 [[claims]]

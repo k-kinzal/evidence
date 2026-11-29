@@ -1,6 +1,7 @@
 //! Versioned claim inputs and `.asse` records produced by external evaluators.
 
 use std::collections::{BTreeMap, HashMap};
+use std::io::Read as _;
 
 use evidence_ledger::objects::{ObjectId, Storage};
 use jiff::Timestamp;
@@ -147,13 +148,114 @@ pub struct AssessmentArchive {
     pub exchange: Value,
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Sidecar {
+    version: u32,
+    evidence: String,
+    runs: Vec<SidecarRun>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+enum SidecarRun {
+    Sealed { key: ObjectId, sealed: String },
+    Plain(AssessmentRun),
+}
+
+fn sidecar_context(pair: &Pair) -> Vec<u8> {
+    let mut context = b"evidence-assessment-sidecar/v1\0".to_vec();
+    context.extend(pair.id.as_bytes());
+    context
+}
+
 impl AssessmentFile {
     pub(crate) fn path(pair: &Pair) -> std::path::PathBuf {
         pair.evid_path.with_extension("asse")
     }
 
-    pub(crate) fn read(pair: &Pair) -> Result<Option<Self>> {
-        let path = Self::path(pair);
+    pub(crate) fn read(layout: &Layout, pair: &Pair) -> Result<Option<Self>> {
+        Sidecar::read(pair)?
+            .map(|record| {
+                let runs = record
+                    .runs
+                    .iter()
+                    .filter_map(|run| run.open(layout, pair).transpose())
+                    .collect::<Result<_>>()?;
+                Ok(Self {
+                    version: record.version,
+                    evidence: record.evidence,
+                    runs,
+                })
+            })
+            .transpose()
+    }
+}
+
+impl SidecarRun {
+    fn open(&self, layout: &Layout, pair: &Pair) -> Result<Option<AssessmentRun>> {
+        match self {
+            Self::Plain(run) => Ok(Some(run.clone())),
+            Self::Sealed { key, sealed } => {
+                let Some(owner) = layout.key().filter(|owner| owner.id() == *key) else {
+                    return Ok(None);
+                };
+                let path = AssessmentFile::path(pair);
+                let sealed =
+                    hex::decode(sealed).map_err(|error| Error::Invalid(error.to_string()))?;
+                let bytes = owner
+                    .open(&sidecar_context(pair), &sealed)
+                    .map_err(|error| Error::io(&path, error))?;
+                serde_json::from_slice(&bytes)
+                    .map(Some)
+                    .map_err(|error| Error::Invalid(format!("{}: {error}", path.display())))
+            }
+        }
+    }
+
+    fn seal(layout: &Layout, pair: &Pair, run: AssessmentRun) -> Result<Self> {
+        if run.storage == SnapshotStorage::Plain {
+            return Ok(Self::Plain(run));
+        }
+        let key = layout
+            .key()
+            .ok_or_else(|| Error::Invalid("project key unavailable".into()))?;
+        let bytes = zeroize::Zeroizing::new(
+            serde_json::to_vec(&run).map_err(|error| Error::Invalid(error.to_string()))?,
+        );
+        let sealed = key
+            .seal(&sidecar_context(pair), &bytes)
+            .map_err(|error| Error::io(AssessmentFile::path(pair), error))?;
+        Ok(Self::Sealed {
+            key: key.id(),
+            sealed: hex::encode(sealed),
+        })
+    }
+}
+
+impl Sidecar {
+    fn migrate(&mut self, layout: &Layout, pair: &Pair) -> Result<usize> {
+        let mut count = 0;
+        for entry in &mut self.runs {
+            if let SidecarRun::Plain(run) = entry
+                && run.storage == SnapshotStorage::Encrypted
+            {
+                *entry = SidecarRun::seal(layout, pair, run.clone())?;
+                count += 1;
+            }
+        }
+        Ok(count)
+    }
+
+    fn encode(&self) -> Result<Vec<u8>> {
+        let mut bytes =
+            serde_json::to_vec_pretty(self).map_err(|error| Error::Invalid(error.to_string()))?;
+        bytes.push(b'\n');
+        Ok(bytes)
+    }
+
+    fn read(pair: &Pair) -> Result<Option<Self>> {
+        let path = AssessmentFile::path(pair);
         match std::fs::symlink_metadata(&path) {
             Ok(meta) if meta.is_file() => {}
             Ok(_) => {
@@ -207,7 +309,7 @@ pub(crate) fn capture(layout: &Layout, targets: &[(String, String)]) -> Result<V
     for (id, claim_id) in targets {
         let pair = ws.get(id).ok_or_else(|| Error::NotFound(id.clone()))?;
         check_path(&ws, pair)?;
-        AssessmentFile::read(pair)?;
+        AssessmentFile::read(layout, pair)?;
         let (claim, _) = pair
             .file
             .claim(claim_id)
@@ -290,6 +392,7 @@ pub(crate) fn record(
     method: AssessmentMethod,
     exchange: Value,
     results: Vec<AssessmentResult>,
+    replay: Option<(&str, ObjectId)>,
 ) -> Result<ObjectId> {
     if results.is_empty() {
         return Err(Error::Invalid(
@@ -300,11 +403,30 @@ pub(crate) fn record(
     let layout = &layout.writable()?;
     layout.journal().recover()?;
     let ws = Workspace::load(layout)?;
+    if let Some((id, source)) = replay {
+        let pair = ws.get(id).ok_or_else(|| Error::NotFound(id.to_owned()))?;
+        let original = read_archive(layout, &ws, pair, source)?;
+        if original.results.len() != results.len()
+            || original.results.iter().zip(&results).any(|(old, next)| {
+                old.target != next.target
+                    || old.request != next.request
+                    || old.question != next.question
+            })
+        {
+            return Err(Error::Invalid(format!(
+                "replay inputs do not match assessment {source}"
+            )));
+        }
+    }
     let store = ws.store();
-    let storage = if layout.config().config.store.encryption_enabled() {
-        SnapshotStorage::Encrypted
-    } else {
+    let storage = if results.iter().all(|result| {
+        std::iter::once(&result.target.statement)
+            .chain(&result.target.citations)
+            .all(|input| input.storage == Some(SnapshotStorage::Plain))
+    }) {
         SnapshotStorage::Plain
+    } else {
+        SnapshotStorage::Encrypted
     };
     let stored = |id: &ObjectId, class: Option<SnapshotStorage>| match class {
         Some(class) => store.scoped(class.into()).contains(id),
@@ -314,7 +436,7 @@ pub(crate) fn record(
     for result in &results {
         let target = &result.target;
         for input in std::iter::once(&target.statement).chain(&target.citations) {
-            if !stored(&input.snapshot, input.storage) {
+            if replay.is_none() && !stored(&input.snapshot, input.storage) {
                 return Err(Error::Conflict(format!(
                     "{}: snapshot {} is no longer available",
                     input.evidence, input.snapshot
@@ -341,27 +463,43 @@ pub(crate) fn record(
             .get(&evidence)
             .ok_or_else(|| Error::NotFound(evidence.clone()))?;
         check_path(&ws, pair)?;
-        let mut sidecar = AssessmentFile::read(pair)?.unwrap_or(AssessmentFile {
+        let mut sidecar = Sidecar::read(pair)?.unwrap_or(Sidecar {
             version: VERSION,
             evidence,
             runs: Vec::new(),
         });
-        if sidecar.runs.iter().any(|run| run.id == id) {
+        let migrated = sidecar.migrate(layout, pair)?;
+        let mut existing = false;
+        for entry in &sidecar.runs {
+            existing |= entry.open(layout, pair)?.is_some_and(|run| run.id == id);
+        }
+        if !existing {
+            sidecar.runs.push(SidecarRun::seal(
+                layout,
+                pair,
+                AssessmentRun {
+                    id,
+                    storage,
+                    at,
+                    method: archive.method.clone(),
+                    results,
+                },
+            )?);
+        } else if migrated == 0 {
             continue;
         }
-        sidecar.runs.push(AssessmentRun {
-            id,
-            storage,
-            at,
-            method: archive.method.clone(),
-            results,
-        });
-        let mut encoded =
-            serde_json::to_vec_pretty(&sidecar).map_err(|e| Error::Invalid(e.to_string()))?;
-        encoded.push(b'\n');
-        files.push((AssessmentFile::path(pair), encoded));
+        files.push((AssessmentFile::path(pair), sidecar.encode()?));
     }
     store.scoped(storage.into()).put_bytes(&bytes)?;
+    if storage == SnapshotStorage::Plain {
+        let path = public_archive(layout, id);
+        evidence_ledger::fs::write_once(&path, &bytes)?;
+    }
+    write_sidecars(layout, files)?;
+    Ok(id)
+}
+
+fn write_sidecars(layout: &Layout, files: Vec<(std::path::PathBuf, Vec<u8>)>) -> Result<()> {
     if !files.is_empty() {
         let mut tx = layout.journal().begin("assess")?;
         for (path, bytes) in files {
@@ -372,32 +510,90 @@ pub(crate) fn record(
         }
         tx.commit()?;
     }
-    Ok(id)
+    Ok(())
 }
 
-pub(crate) fn read_archive(ws: &Workspace, pair: &Pair, id: ObjectId) -> Result<AssessmentArchive> {
-    let file = AssessmentFile::read(pair)?;
-    let run = file
+pub(crate) fn migrate(layout: &Layout) -> Result<usize> {
+    let _lock = layout.lock()?;
+    let layout = &layout.writable()?;
+    layout.journal().recover()?;
+    let ws = Workspace::load(layout)?;
+    let mut count = 0;
+    let mut files = Vec::new();
+    for pair in ws.pairs() {
+        let Some(mut sidecar) = Sidecar::read(pair)? else {
+            continue;
+        };
+        let migrated = sidecar.migrate(layout, pair)?;
+        if migrated != 0 {
+            check_path(&ws, pair)?;
+            count += migrated;
+            files.push((AssessmentFile::path(pair), sidecar.encode()?));
+        }
+    }
+    write_sidecars(layout, files)?;
+    Ok(count)
+}
+
+fn public_archive(layout: &Layout, id: ObjectId) -> std::path::PathBuf {
+    layout.meta_dir().join("assessments").join(id.to_hex())
+}
+
+pub(crate) fn read_archive(
+    layout: &Layout,
+    ws: &Workspace,
+    pair: &Pair,
+    id: ObjectId,
+) -> Result<AssessmentArchive> {
+    let file = AssessmentFile::read(layout, pair)?;
+    if let Some(run) = file
         .as_ref()
         .and_then(|file| file.runs.iter().find(|run| run.id == id))
-        .ok_or_else(|| Error::NotFound(format!("{} assessment {id}", pair.id)))?;
+    {
+        return read_local_archive(layout, ws, pair, run).map(|(_, archive)| archive);
+    }
+    let manifests = crate::distributed::assessment_manifests(layout, &pair.id)?;
+    if let Some(&manifest) = manifests.get(&id) {
+        return read_peer_archive(layout, pair, id, manifest).map(|(_, archive)| archive);
+    }
+    Err(Error::NotFound(format!("{} assessment {id}", pair.id)))
+}
+
+fn read_local_archive(
+    layout: &Layout,
+    ws: &Workspace,
+    pair: &Pair,
+    run: &AssessmentRun,
+) -> Result<(Vec<u8>, AssessmentArchive)> {
+    let id = run.id;
     let bytes = ws
         .store()
         .scoped(run.storage.into())
         .read_blob(&id)
+        .or_else(|error| {
+            if run.storage == SnapshotStorage::Plain
+                && matches!(error, evidence_ledger::objects::Error::NotFound(_))
+            {
+                let path = public_archive(layout, id);
+                let bytes =
+                    std::fs::read(&path).map_err(|error| evidence_ledger::objects::Error::Io {
+                        path,
+                        source: error,
+                    })?;
+                if ObjectId::of(&bytes) != id {
+                    return Err(evidence_ledger::objects::Error::DigestMismatch(id));
+                }
+                return Ok(bytes);
+            }
+            Err(error)
+        })
         .map_err(|error| match error {
             evidence_ledger::objects::Error::DigestMismatch(_) => {
                 Error::Invalid(format!("assessment archive {id} does not match its digest"))
             }
             other => other.into(),
         })?;
-    let archive: AssessmentArchive = serde_json::from_slice(&bytes)
-        .map_err(|e| Error::Invalid(format!("assessment archive {id}: {e}")))?;
-    if archive.version != VERSION {
-        return Err(Error::Invalid(format!(
-            "unsupported assessment archive version in {id}"
-        )));
-    }
+    let archive = decode_archive(&bytes, id)?;
     if archive.at != run.at
         || archive.method != run.method
         || run.results.is_empty()
@@ -412,12 +608,145 @@ pub(crate) fn read_archive(ws: &Workspace, pair: &Pair, id: ObjectId) -> Result<
             pair.id
         )));
     }
+    Ok((bytes, archive))
+}
+
+fn decode_archive(bytes: &[u8], id: ObjectId) -> Result<AssessmentArchive> {
+    let archive: AssessmentArchive = serde_json::from_slice(bytes)
+        .map_err(|e| Error::Invalid(format!("assessment archive {id}: {e}")))?;
+    if archive.version != VERSION {
+        return Err(Error::Invalid(format!(
+            "unsupported assessment archive version in {id}"
+        )));
+    }
     Ok(archive)
 }
 
-pub(crate) fn roots(pair: &Pair) -> Result<Vec<(ObjectId, Option<Storage>)>> {
+fn public_inputs(archive: &AssessmentArchive) -> bool {
+    archive.results.iter().all(|result| {
+        std::iter::once(&result.target.statement)
+            .chain(&result.target.citations)
+            .all(|input| input.storage == Some(SnapshotStorage::Plain))
+    })
+}
+
+pub(crate) fn publishable(
+    layout: &Layout,
+    ws: &Workspace,
+    pair: &Pair,
+    known: &BTreeMap<ObjectId, ObjectId>,
+    objects: &evidence_ledger::SharedObjects,
+) -> Result<BTreeMap<ObjectId, ObjectId>> {
+    if let Err(error) = check_path(ws, pair) {
+        tracing::debug!(%error, id = %pair.id, "assessment sidecar unavailable");
+        return Ok(BTreeMap::new());
+    }
+    let file = match Sidecar::read(pair) {
+        Ok(Some(file)) => file,
+        Ok(None) => return Ok(BTreeMap::new()),
+        Err(error) => {
+            tracing::debug!(%error, id = %pair.id, "assessment sidecar unavailable");
+            return Ok(BTreeMap::new());
+        }
+    };
+    let mut published = BTreeMap::new();
+    for entry in file.runs {
+        let SidecarRun::Plain(run) = entry else {
+            continue;
+        };
+        if run.storage != SnapshotStorage::Plain || known.contains_key(&run.id) {
+            continue;
+        }
+        match read_local_archive(layout, ws, pair, &run) {
+            Ok((bytes, archive)) if public_inputs(&archive) => {
+                published.insert(
+                    run.id,
+                    objects.put(evidence_ledger::Domain::Plain, &*bytes)?,
+                );
+            }
+            Ok(_) => {}
+            Err(error) => tracing::debug!(%error, id = %pair.id, "assessment archive unavailable"),
+        }
+    }
+    Ok(published)
+}
+
+fn read_peer_archive(
+    layout: &Layout,
+    pair: &Pair,
+    id: ObjectId,
+    manifest: ObjectId,
+) -> Result<(AssessmentRun, AssessmentArchive)> {
+    let objects = Layout::ledger_at(layout.root()).object_store();
+    let mut reader = objects.open(evidence_ledger::Domain::Plain, &manifest)?;
+    if reader.digest() != id {
+        return Err(Error::Invalid(format!(
+            "assessment archive {id} does not match its digest"
+        )));
+    }
+    let mut bytes = Vec::new();
+    reader
+        .read_to_end(&mut bytes)
+        .map_err(|error| match error.into_inner() {
+            Some(inner) => match inner.downcast::<evidence_ledger::objects::Error>() {
+                Ok(error) => Error::from(*error),
+                Err(inner) => Error::io("assessment archive", std::io::Error::other(inner)),
+            },
+            None => Error::Invalid(format!("could not read assessment archive {id}")),
+        })?;
+    let archive = decode_archive(&bytes, id)?;
+    let results: Vec<_> = archive
+        .results
+        .iter()
+        .filter(|result| result.target.statement.evidence == pair.id)
+        .cloned()
+        .collect();
+    if results.is_empty() || !public_inputs(&archive) {
+        return Err(Error::Invalid(format!(
+            "{}: invalid public assessment archive {id}",
+            pair.id
+        )));
+    }
+    Ok((
+        AssessmentRun {
+            id,
+            at: archive.at,
+            method: archive.method.clone(),
+            storage: SnapshotStorage::Plain,
+            results,
+        },
+        archive,
+    ))
+}
+
+pub(crate) fn linked_file(layout: &Layout, pair: &Pair) -> Result<Option<AssessmentFile>> {
+    let mut file = AssessmentFile::read(layout, pair)?;
+    for (id, manifest) in crate::distributed::assessment_manifests(layout, &pair.id)? {
+        if file
+            .as_ref()
+            .is_some_and(|file| file.runs.iter().any(|run| run.id == id))
+        {
+            continue;
+        }
+        let (run, _) = match read_peer_archive(layout, pair, id, manifest) {
+            Ok(record) => record,
+            Err(Error::Store(evidence_ledger::objects::Error::NotFound(_))) => continue,
+            Err(error) => return Err(error),
+        };
+        file.get_or_insert_with(|| AssessmentFile {
+            version: VERSION,
+            evidence: pair.id.clone(),
+            runs: Vec::new(),
+        })
+        .runs
+        .push(run);
+    }
+    Ok(file)
+}
+
+pub(crate) fn roots(layout: &Layout, pair: &Pair) -> Result<Vec<(ObjectId, Option<Storage>)>> {
     let mut roots = Vec::new();
-    if let Some(file) = AssessmentFile::read(pair)? {
+    if let Some(file) = AssessmentFile::read(layout, pair)? {
         for run in file.runs {
             roots.push((run.id, Some(run.storage.into())));
             for result in run.results {

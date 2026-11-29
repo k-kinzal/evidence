@@ -481,7 +481,11 @@ fn commit(
         } else {
             None
         };
-        if p.pins.is_empty() && plain.is_none() && previous.replay.is_none() {
+        if p.pins.is_empty()
+            && plain.is_none()
+            && previous.replay.is_none()
+            && previous.plain.is_none()
+        {
             continue;
         }
         let mut state = lock
@@ -506,7 +510,11 @@ fn commit(
             crate::replay::publish(layout, resolver, p.pair, &state, version, prior)?
                 .or_else(|| p.pins.is_empty().then_some(previous.replay).flatten())
         };
-        let shared = crate::protection::SharedSnapshots { replay, plain };
+        let shared = crate::protection::SharedSnapshots {
+            replay,
+            plain,
+            acquisition: previous.acquisition,
+        };
         lock.stage_state(layout, &mut tx, &p.text, &state, shared)?;
         if p.pins.is_empty() {
             continue;

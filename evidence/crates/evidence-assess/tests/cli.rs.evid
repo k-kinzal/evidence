@@ -133,13 +133,12 @@ evidence = [
 
 [[claims]]
 id = "test-replay-after-pruning"
-select = { lines = "578-588" }
-note = "After the subject and source change and old versions are pruned, the run can still be replayed and the new run is appended to both pairs' records."
+select = { lines = "526-639" }
+note = "The test changes the files, invokes pruning, then replays the exact original requests and verifies the original and replayed runs."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence-assess.main", select = { lines = "272-330" } },
-  { ref = "code.evidence.assessment", select = { lines = "415-431" } },
+  { ref = "code.evidence-assess.main", select = { lines = "305-363" } },
+  { ref = "code.evidence.assessment", select = { lines = "542-560" } },
 ]
 
 [[claims]]

@@ -59,13 +59,12 @@ evidence = [
 [[claims]]
 id = "keeping-derived-knowledge-private"
 select = { heading = "## Keeping Derived Knowledge Private" }
-note = "Only declared inputs are followed, so `encryption = true` marks a result private; changing the policy on identical bytes re-adopts it and its dependents encrypted, as the policy-change test shows."
+note = "Storage classification uses declared dependencies. Explicit encryption protects a result with undeclared confidential inputs, and changes in storage policy trigger reevaluation."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "code.evidence.status", select = { lines = "468-489" } },
-  { ref = "test.evidence.project", select = { lines = "1234-1292" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-58" } },
+  { ref = "code.evidence.status", select = { lines = "408-533" } },
 ]
 
 [[claims]]

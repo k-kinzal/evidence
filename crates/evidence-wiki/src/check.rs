@@ -253,15 +253,22 @@ pub fn check(wiki: &Wiki) -> Report {
             continue;
         }
         let Some(i) = wiki.by_id(&s.id) else { continue };
-        if wiki.page(i).hidden {
+        if wiki.page(i).hidden || wiki.page(i).view == View::Withheld {
             continue;
         }
-        let mut reasons: Vec<String> = s.reasons.iter().map(|x| x.message.clone()).collect();
-        for c in &s.claims {
-            for x in &c.reasons {
-                reasons.push(format!("claim {}: {}", c.id, x.message));
-            }
-        }
+        let mut reasons: Vec<String> = if wiki.publishing() {
+            s.reasons
+                .iter()
+                .map(|reason| reason.code.replace('-', " "))
+                .collect()
+        } else {
+            s.reasons
+                .iter()
+                .map(|reason| reason.message.clone())
+                .collect()
+        };
+        let mut seen = HashSet::new();
+        reasons.retain(|reason| seen.insert(reason.clone()));
         reasons.truncate(5);
         r.stale.push(Stale {
             id: s.id.clone(),
@@ -349,7 +356,7 @@ pub fn check(wiki: &Wiki) -> Report {
         if wiki.backlinks(i).is_empty() && !in_category && r.orphans.len() < limit {
             r.orphans.push(page_ref(wiki, i));
         }
-        if p.kind != PageKind::Category && !in_category && r.uncategorized.len() < limit {
+        if !wiki.is_category(i) && !in_category && r.uncategorized.len() < limit {
             r.uncategorized.push(page_ref(wiki, i));
         }
         if p.in_pages_dir(&prefix)

@@ -219,13 +219,8 @@ pub(crate) fn update(
     now: Timestamp,
     opts: &UpdateOptions,
     blocked: &BTreeSet<String>,
-    conflict_origins: &BTreeMap<String, (ObjectId, crate::format::SnapshotStorage)>,
 ) -> Result<UpdateReport> {
-    let load_workspace = || {
-        let mut ws = Workspace::load(layout)?;
-        ws.conflict_origins.clone_from(conflict_origins);
-        Ok::<_, Error>(ws)
-    };
+    let load_workspace = || Workspace::load(layout);
     let mut ws = load_workspace()?;
     let mut report = UpdateReport {
         dry_run: opts.dry_run,
@@ -845,7 +840,6 @@ fn stage(
                 .entry(&pair.id)
                 .acquisition
                 .filter(|a| a.production == production.name)
-                .map(|a| a.locator)
         };
     let ctx = RunContext {
         id: pair.id.clone(),
@@ -857,7 +851,10 @@ fn stage(
         cache,
         context_file: tmp.join("context.json"),
         inputs: run_inputs,
-        reconstruction: reconstruction.clone().unwrap_or_default(),
+        reconstruction: reconstruction
+            .as_ref()
+            .map(|source| source.locator.clone())
+            .unwrap_or_default(),
     };
     write_context(
         &ctx,
@@ -911,7 +908,17 @@ fn stage(
         None
     };
     let locator = match reconstruction {
-        Some(locator) => locator,
+        Some(source) => {
+            let snapshot = output_snapshot.ok_or("reconstruction did not produce a subject")?;
+            let proof = source.proof.ok_or("the recorded acquisition has no content identity to verify; update it at the source")?;
+            if !proof
+                .verifies(snapshot)
+                .map_err(|error| error.to_string())?
+            {
+                return Err("reconstructed content does not match the recorded acquisition".into());
+            }
+            source.locator
+        }
         None => exec::locator(&ctx, &action, timeout)?,
     };
 
@@ -1409,10 +1416,49 @@ fn adopt_staged(
     } else {
         previous.plain
     };
-    let shared = crate::protection::SharedSnapshots { replay, plain };
+    let acquisition = if production.is_acquisition() && !production.reconstruct.is_empty() {
+        let snapshot = state
+            .content
+            .as_ref()
+            .ok_or("acquisition did not produce a subject")?
+            .snapshot;
+        let previous_proof = previous
+            .acquisition
+            .filter(|old| old.production == production.name && old.locator == staged.locator)
+            .and_then(|old| old.proof);
+        let proof = match previous_proof {
+            Some(proof)
+                if previous_state
+                    .content
+                    .as_ref()
+                    .is_none_or(|c| c.snapshot == snapshot) =>
+            {
+                proof
+            }
+            _ => {
+                crate::replay::AcquisitionProof::new(snapshot).map_err(|error| error.to_string())?
+            }
+        };
+        Some(crate::distributed::Acquisition {
+            production: production.name.clone(),
+            locator: staged.locator.clone(),
+            proof: Some(proof),
+        })
+    } else if production.writes_subject() {
+        None
+    } else {
+        previous.acquisition
+    };
+    let shared = crate::protection::SharedSnapshots {
+        replay,
+        plain,
+        acquisition,
+    };
     lock.stage_state(layout, &mut tx, &text, &state, shared)
         .map_err(|e| format!("{}: {e}", pair.evid_rel))?;
     lock.stage(layout, &mut tx).map_err(|e| e.to_string())?;
+    tx.stage_bytes(&crate::distributed::pending_run_path(layout, &pair.id), b"")
+        .map_err(|e| e.to_string())?;
     tx.commit().map_err(|e| e.to_string())?;
     Ok(if changed {
         RunStatus::Changed

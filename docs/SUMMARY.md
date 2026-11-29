@@ -6,7 +6,7 @@
 # Book
 
 - [Getting Started](book/getting-started/index.md)
-  - [About Version Control for Knowledge](book/getting-started/about-version-control.md)
+  - [About Knowledge Dependencies](book/getting-started/about-version-control.md)
   - [What Is Evidence?](book/getting-started/what-is-evidence.md)
   - [The Command Line](book/getting-started/command-line.md)
   - [Installing Evidence](book/getting-started/installing.md)

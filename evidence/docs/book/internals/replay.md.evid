@@ -30,15 +30,11 @@ evidence = [
 [[claims]]
 id = "when-a-replay-object-is-created"
 select = { heading = "## When a Replay Object Is Created" }
-note = "The eligibility conditions (encryption on, a confidential dependency without plaintext, one version per input, at most 256, not a list, member, or self-reading production) are those of `replay::publish`, and push lists the local-only pairs."
+note = "Replay has a bounded prerequisite set, needs an encrypted input without a plain copy, and excludes list and self-dependent cases."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-  { ref = "code.evidence.replay", select = { lines = "22-98" } },
-  { ref = "code.evidence.replay", select = { lines = "171-192" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
-  { ref = "test.evidence.distributed.record", select = { lines = "151-259" } },
+  { ref = "code.evidence.replay", select = { lines = "22-149" } },
 ]
 
 [[claims]]

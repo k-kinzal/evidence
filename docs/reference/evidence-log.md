@@ -28,6 +28,9 @@ exclusively on other branches and unreachable versions received from peers are o
 `evidence update` (or `evidence update --branch BRANCH`) to include versions recorded by
 peers.
 
+A conflict superseded by another head that covers all its parents remains visible
+with `--all`.
+
 Versions are ordered topologically so that every version appears before its parents.
 
 ## Options
@@ -97,10 +100,12 @@ VERSION KIND  AT  AUTHOR  CHANGES  PARENTS
 With `--json`, the result key is `log`, containing an array in the same order. Each entry
 has `version` (the full address), `changes`, and `record`. The `record` object contains
 `id`, `kind`, `branch` (branch name), `line` (the branch's immutable identifier),
-`parents`, `at`, `author`, `path` (evidence file path), `definition` (full file text),
+`parents`, `path` (evidence file path), `definition` (full file text),
 `dependencies`, and `version` (record format version), plus `deleted`, `local_only` (why
-the subject cannot be shared), `lock` (shared snapshot and pins), `base` (common ancestor
-of a conflict), and `conflicts` when present.
+the subject cannot be shared), `lock` (shared snapshot and pins), `assessments` (new public
+run IDs mapped to their shared manifest IDs), `base` (common ancestor
+of a merge or conflict), and `conflicts` when present. The record includes `at` and
+`author` when available.
 
 ## Exit Status
 

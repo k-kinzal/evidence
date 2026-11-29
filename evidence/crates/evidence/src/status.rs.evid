@@ -146,8 +146,8 @@ evidence = [
 
 [[claims]]
 id = "production-reasons-failure-and-never-run"
-select = { lines = "407-450" }
-note = "Reasons shared by status and the update planner: the most recent attempt failed; never run (missing if the subject is absent); a version restored from a shared record without a run is stale only when the public definition changed since."
+select = { lines = "406-463" }
+note = "The status code reports the latest failed attempt and distinguishes an absent first run from an accepted shared baseline."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },

@@ -7,7 +7,7 @@ subject = "../../docs/about.md"
 [[claims]]
 id = "intro"
 select = { lines = "1-12" }
-note = "Top-anchored: documents fall out of date silently when what they rest on changes, and Evidence applies version control and dependency tracking to knowledge, as the vision and the overview state."
+note = "Top-anchored: documents fall out of date silently when what they rest on changes, and Evidence produces and maintains knowledge from those grounds as a dependency system, as the vision and the overview state."
 evidence = [
   { ref = "agents", select = { heading = "## Vision" } },
   { ref = "spec.overview", select = { heading = "## The Problem" } },
@@ -32,17 +32,11 @@ evidence = [
 [[claims]]
 id = "knowledge-stays-current"
 select = { heading = "## Knowledge Stays Current" }
-note = "Affected productions run in dependency order, written knowledge is reported stale per claim and citation, and a pin records the versions it was confirmed against."
+note = "Updates run affected productions in dependency order. Claim status identifies changed citations, and pinning records the versions reviewed."
 evidence = [
-  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
-  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.updating", select = { heading = "## Propagation" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.update", select = { lines = "485-506" } },
-  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
-  { ref = "code.evidence.status", select = { lines = "766-787" } },
-  { ref = "code.evidence.pin", select = { lines = "34-89" } },
 ]
 
 [[claims]]

@@ -390,7 +390,7 @@ A report becomes a check through a threshold or through breadth:
 | Report | Fails when |
 |---|---|
 | claim coverage with `--min PERCENT` | the backed share, or for several pairs the total backed share, is below the percentage |
-| usage coverage with `--min PERCENT` | the used share over all targets is below the percentage |
+| usage coverage with `--min PERCENT` | the share matched by current claims over all targets is below the percentage |
 | requirement coverage with `--min PERCENT` | the share of matched requirements is below the percentage |
 | `--broad` | any broad range among the targets or the citations of them is not acknowledged |
 
@@ -440,6 +440,12 @@ A claim judged `contradicted` by an evaluator stays matched if its judgment stil
 claim judged `supported` stays stale if its source has changed. Whether to act on an evaluation
 is for a person to decide, and if they do, they act on the claim and pin it again, which is the
 only way a judgment enters the record.
+
+A public archive is also available through Ledger synchronization. The version
+record that first captures a public run maps its run ID to a public chunk manifest.
+Later versions inherit access through the causal history. A reader checks the
+archive digest, format, public input classes, and its link to the selected pair
+before relying on it. Git can carry the public sidecar and archive independently.
 
 ## Evaluating Citation Correctness
 
@@ -553,8 +559,9 @@ The run is named by its ID together with any pair whose record contains it. The 
 model must be those of the recorded run, and the endpoint must be the recorded one, either given
 explicitly or as the provider's default. A recorded run is data in the project, and anyone who
 can change project files could change it, so the endpoint recorded in a run must never be able to
-direct a credential to another destination. Replaying requires the archive, which is kept only
-by a working copy that holds the run in its object store.
+direct a credential to another destination. Replaying requires the archive. A public run
+can be obtained from a peer or Git. A confidential archive requires the worktree
+store and its key.
 
 ## Evaluators and Credentials
 
@@ -589,16 +596,13 @@ A credential is read from the environment, sent only in a request header, and ne
 anywhere, neither in the record nor in the archive. A record must be shareable without
 revealing how its author authenticates.
 
-Sending text to an evaluator discloses that text to the evaluator. This holds for confidential
-content too: only a participant who can open the content can capture it, and passing it to an
-evaluator is that participant's decision, in the same way as passing it to a person. Evaluators
-that run on the participant's own machine are supported for this reason. The archive holds the
-same text the evaluator received, so it is protected like confidential content: it is encrypted
-whenever the project encrypts new content, and it is kept in the working copy's object store,
-not published. The assessment record holds no text, only identities and outcomes. An outcome
-is derived from the content it judges, however, so under the rule of
-[Confidentiality](ledger.md) an outcome about confidential content is as confidential as that
-content, and only the record of claims whose texts are all public can be shared in the open.
+An evaluation sent to a remote endpoint requires `--allow-confidential` when any excerpt
+has confidential or unknown storage. Local evaluators can use a loopback endpoint. The archive contains the
+requests and responses. The sidecar contains the run metadata, excerpt identities, and outcomes.
+Both are encrypted when any evaluated text is confidential or its storage is unknown. Public
+archives are written to `.evidence/assessments/` and can be shared with their sidecars through
+Git for independent re-examination. The Ledger can also carry public archives linked
+by captured records for each assessed pair.
 
 ## Exit Statuses
 

@@ -843,6 +843,11 @@ evidence = ["vulns"]
 fn builds_a_static_site() {
     let (dir, w) = fixture();
     let out = dir.path().join("_site");
+    std::fs::write(
+        dir.path().join(".evidence/config.toml"),
+        "[store]\nencryption = false\n",
+    )
+    .unwrap();
     let built = export::build(&w, &out).unwrap();
     assert!(built.pages >= 10);
     for f in [
@@ -864,6 +869,10 @@ fn builds_a_static_site() {
         index.contains("href=\"p/categories.supply-chain.html\""),
         "home links from the root"
     );
+
+    std::fs::remove_file(dir.path().join(".evidence/config.toml")).unwrap();
+    export::build(&w, &out).unwrap();
+    assert!(!out.join("files/wiki/security/img/flow.png").exists());
 }
 
 fn call(w: &Wiki, name: &str, args: Value) -> Value {

@@ -7,11 +7,11 @@ subject = "../../../../crates/evidence-wiki/assets/wiki.js"
 [[claims]]
 id = "client-header-and-helpers"
 select = { lines = "1-35" }
-note = "The page script's header and helpers: it reads the site root and whether a server is behind the page from data attributes, builds every URL relative to the root so the static site works from file://, posts JSON to the server's API, and runs without inline script under the page's Content Security Policy."
+note = "The browser script uses the root and live-mode data attributes and posts JSON from the server pages. Bundled scripts can load under the page policy."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
   { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
-  { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
+  { ref = "doc.reference.evidence-wiki", select = { heading = "## HTTP routes" } },
 ]
 
 [[claims]]

@@ -55,7 +55,15 @@ Each object is stored in a directory named after the first two hex digits of its
 objects/
   blob/9f/2c…   file contents
   tree/77/ab…   encoded directory listings (`cas-fs-tree 1` header, one `kind hex name` line per entry)
-  tmp/          temporary files during writes
+  sealed/      authenticated encrypted blobs and trees, addressed by ciphertext
+  plain/v1/    shareable snapshots
+  replay/v1/   encrypted replay objects
+  pins/v1/     encrypted pin objects
+  tmp/         temporary files during writes
 ```
+
+Tree entries distinguish files, executable files, symbolic links, and directories.
+`ChunkStore` splits shared objects into chunks and verifies the manifest, individual
+chunks, and stream digest before restoration completes.
 
 License: MIT OR Apache-2.0.

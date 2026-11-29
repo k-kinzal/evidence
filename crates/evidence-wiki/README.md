@@ -10,7 +10,7 @@ A category page is just a Markdown file and its evidence file. Nothing is stored
 the project's files.
 
 ```sh
-evidence-wiki init                           # .evidence/wiki.toml, wiki/home.md, .claude/skills/
+evidence-wiki init                           # wiki config, home pair, ignore rules, skills
 evidence-wiki serve                          # http://127.0.0.1:4000/ (MCP at /mcp, agents)
 evidence-wiki build --out _site              # the same site as static files
 claude -p /evidence-wiki                     # let an agent check and maintain the wiki
@@ -38,8 +38,9 @@ evidence = [{ ref = "ntia-minimum-elements", select = { heading = "## Definition
 ```
 
 - **Links**: `[[Title]]`, `[[Title|text]]`, `[[Title#Section]]`, and relative Markdown links.
-  Names resolve by id, title, alias, then path, ignoring case, `_` versus space, and
-  repeated spaces. Links to missing pages are red and lead to search.
+  Exact IDs and then exact paths take priority. Normalized names are ranked by ID,
+  title, alias, path, and filename stem. Links to missing pages are red and lead to
+  search.
 - **Categories**: a page names categories in `[wiki] categories`; the category page lists
   its members and subcategories below its own text. Categories without a page are listed
   as wanted.
@@ -67,9 +68,9 @@ evidence = [{ ref = "ntia-minimum-elements", select = { heading = "## Definition
   libraries (Mermaid, Viz.js, Vega, KaTeX) are compiled into the binary and served by the
   wiki itself, only on pages that use them; `assets/vendor/SOURCES.md` records their
   versions, licenses, and checksums.
-- **No other origins**: every page carries a Content Security Policy that allows scripts,
-  styles, fonts, images, and requests only from the wiki itself (the server also sends it
-  as a header). Images in Markdown that point at other sites are therefore not shown.
+- **Content Security Policy**: scripts, fonts, and requests are scoped to the wiki
+  origin. Local WebAssembly compilation, inline styles, and `data:` or `blob:`
+  images are permitted. HTML served over HTTP and static pages both carry the policy.
 - Raw HTML in Markdown is escaped except a few formatting tags; links never run script.
 
 ## Server and static site
@@ -83,13 +84,16 @@ evidence = [{ ref = "ntia-minimum-elements", select = { heading = "## Definition
 | MCP (`POST /mcp`) and JSON API (`/api/…`) | ✓ | – |
 | Scheduled agents (`agents.html`) | ✓ | – |
 
+Both outputs withhold confidential subjects and include only attachments linked or shown
+by public pages. A static rebuild withdraws files recorded in its previous export inventory.
+
 The server listens on `127.0.0.1:4000` (`[server] addr`, `--addr`). It refuses requests
 for other host names, and anything that runs code (SQL, agents, MCP) must be a same-origin
 `POST` with `Content-Type: application/json`.
 
-API: `GET /api/search?q=`, `/api/page/<name>`, `/api/pages`, `/api/check`,
-`/api/agents`, `/api/version`; `POST /api/query` `{"pages": [...], "sql": "..."}`,
-`/api/agents/<name>/run`.
+See the [Wiki command reference](../../docs/reference/evidence-wiki.md#http-routes)
+for HTTP routes, response fields, and cache behavior. The static search index
+includes up to 4,000 characters of body text per page.
 
 ## Agents
 
@@ -143,7 +147,7 @@ writing).
 | Finding | Meaning |
 |---------|---------|
 | `problems` | evidence files that do not parse |
-| `stale` | pages whose evidence is not ok |
+| `stale` | visible pages with stale, modified, failed, missing, or broken evidence |
 | `unpaired` | Markdown in the pages directory without an evidence file |
 | `wanted_pages` | links to pages that do not exist, most linked first |
 | `ambiguous` | link names matching several pages |
@@ -151,7 +155,8 @@ writing).
 | `unused_sources` | sources nothing links to or cites |
 | `term_candidates` | bold words, acronyms, katakana, capitalized phrases, and kanji compounds on several pages without a page |
 | `unlinked_mentions` | a page's title or alias in another page's text without a link |
-| `orphans`, `uncited` | pages nothing links to; articles without claims |
+| `orphans` | pages without incoming links or categories |
+| `uncited` | articles in the pages directory without claims or primary ranges |
 
 ## MCP: agentic search
 
@@ -188,14 +193,15 @@ MCP is not configured).
 | `serve [--addr] [--no-agents]` | the server |
 | `build [--out _site]` | the static site |
 | `check [--json] [--strict]` | the maintenance report (`--strict`: exit 1 on findings) |
-| `search <words> [--category] [--tag] [--under] [--json]`, `grep <pattern> [--regex]` | search |
+| `search <words> [--category] [--tag] [--under] [--limit] [--json]`, `grep <pattern> [--regex] [--under] [--limit] [--json]` | search |
 | `show <page> [--section S] [--outline]` | a page as an agent reads it |
-| `new <path> --title T [--kind] [--alias]… [--category]… [--tag]… [--id] [--description] [--author]` | a page and its evidence file |
+| `new <path> --title T [--kind] [--alias]… [--category]… [--tag]… [--id] [--description] [--author] [--json]` | a page and its evidence file |
 | `agents [list \| run <name>]` | agents |
 | `skills [list \| install [--dir] [--force]]` | skills |
 | `mcp`, `tool <name> [json] \| --list` | MCP |
 
-`-C <dir>` selects the project (default: the current directory).
+`-C <dir>` or `--project <dir>` selects the project (default: the current directory).
+Set `lang` in `.evidence/wiki.toml` to control the HTML language (default: `en`).
 
 ## Configuration (`.evidence/wiki.toml`)
 

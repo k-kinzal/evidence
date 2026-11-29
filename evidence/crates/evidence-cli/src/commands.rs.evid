@@ -71,11 +71,12 @@ evidence = [
 
 [[claims]]
 id = "run-remaining-commands"
-select = { lines = "153-162" }
-note = "Dispatches `update`, `status`, `graph`, and `config`; Extensions never reach here."
+select = { lines = "162-170" }
+note = "The remaining command arms dispatch the built-in update, status, graph, and config commands. Extension routing occurs in main."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "code.evidence-cli.main", select = { lines = "14-41" } },
 ]
 
 [[claims]]

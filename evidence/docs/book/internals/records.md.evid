@@ -17,12 +17,11 @@ evidence = [
 [[claims]]
 id = "the-model"
 select = { heading = "## The Model: A Version Is a Small Signed-by-Hash Document" }
-note = "A record names its parents, kind, definition text, dependencies, and how to restore the content without holding the bytes, as the Records class diagram and the record structure define."
+note = "A record names its parents, definition, dependencies and restoration data. Its hash also identifies its canonical bytes."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "48-90" } },
 ]
 
 [[claims]]

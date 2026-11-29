@@ -19,16 +19,16 @@ operate on `BRANCH`.
 In order, `switch`:
 
 1. Acquires the project lock and completes any interrupted adoption.
-2. Connects to every configured peer. If any peer cannot be reached, the switch fails.
+2. Reads the branch from the locally available history.
 3. Verifies that the worktree is clean: for every evidence ID applied in this worktree,
    the evidence file must match the applied version, and any editable subject must be
    unchanged since it was applied or pinned. Otherwise, the switch is refused with
    `record or preserve local edits in FILE`. Record the edits with
    [evidence update](evidence-update.md) (`--pin ID` for a subject), or move them aside.
 4. Verifies that `BRANCH` has exactly one current version of every ID; otherwise, the
-   switch is refused with `branch BRANCH has unresolved concurrent versions`.
-5. Ensures that every snapshot the branch needs is available, fetching missing objects
-   from peers. If an object cannot be obtained, the switch is refused with
+   switch is refused with ``branch `BRANCH` has unresolved concurrent versions``.
+5. Uses the local object store and asks reachable peers for any missing objects.
+   If an object remains missing, the switch is refused with
    `run update to get objects for ID`.
 6. Writes the current version of every ID on `BRANCH` into the worktree: its evidence file
    and, when the version has a snapshot, its subject.
@@ -58,15 +58,12 @@ See [Global Options](setup.md#global-options).
 
 ## Configuration
 
-`remote.NAME.url`
-: The peers contacted for missing objects.
-
 `branch.NAME.remote`
 : Which received versions count as current on the target branch.
 
 ## Output
 
-`Switched to BRANCH.` With `--json`, nothing is printed on success.
+`Switched to BRANCH.` With `--json`, the `switch` result contains `branch`, including when the branch is already current.
 
 ## Exit Status
 

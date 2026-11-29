@@ -284,6 +284,7 @@ evidence = ["source", "report"]
 fn project_views_serialize_recorded_state_neighbors_and_assessment_problems() {
     let f = Fixture::new();
     f.pipeline();
+    f.write(".evidence/config.toml", "[store]\nencryption = false\n");
     let report = f.update(|_| {});
     assert!(!report.has_failures());
 
@@ -697,12 +698,37 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
     }
 
     std::fs::write(snapshot, b"pending\n").unwrap();
+    results[1].target.statement.storage = Some(evidence::format::SnapshotStorage::Plain);
     let recorded = project
         .record_assessment(method.clone(), exchange.clone(), results.clone())
         .unwrap();
     let duplicate = project
         .record_assessment(method.clone(), exchange.clone(), results.clone())
         .unwrap();
+
+    let reader = Fixture::new();
+    reader.write("a.txt.evid", &fx.read("a.txt.evid"));
+    reader.write("b.txt.evid", &fx.read("b.txt.evid"));
+    reader.write("a.txt.asse", &fx.read("a.txt.asse"));
+    let archived = format!(".evidence/assessments/{}", recorded.to_hex());
+    reader.write(&archived, &fx.read(&archived));
+    let mut copy = reader.project().at("2026-05-10T02:00:00Z".parse().unwrap());
+    let replay = copy
+        .record_assessment_replay(
+            "a",
+            recorded,
+            method.clone(),
+            json!({"replay_of": recorded}),
+            results.clone(),
+        )
+        .unwrap();
+    assert_ne!(replay, recorded);
+    assert_eq!(
+        copy.assessment_archive(copy.pair("a").unwrap(), replay)
+            .unwrap()
+            .results,
+        results
+    );
     assert_eq!(duplicate, recorded);
     for (index, id) in ["a", "b"].into_iter().enumerate() {
         let pair = project.pair(id).unwrap();
@@ -714,6 +740,53 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
         assert_eq!(archive.exchange, exchange);
         assert_eq!(archive.results, results);
     }
+    for id in ["source", "a", "b"] {
+        let path = format!("{id}.txt.evid");
+        let definition = fx.read(&path);
+        fx.write(
+            &path,
+            &format!("{definition}\n[storage]\nencryption = false\n"),
+        );
+    }
+    project.reload().unwrap();
+    assert!(
+        project
+            .pin(&evidence::PinOptions {
+                targets: vec!["source".into(), "a".into(), "b".into()],
+                ..evidence::PinOptions::default()
+            })
+            .unwrap()
+            .recorded
+    );
+    let peer = tempfile::tempdir().unwrap();
+    let (_, report) = evidence::distributed::clone_peer(
+        peer.path(),
+        fx.root.to_str().unwrap(),
+        Some(std::path::Path::new("reader")),
+    )
+    .unwrap();
+    assert!(!report.has_failures());
+    let mut copy = evidence::Project::open(&peer.path().join("reader")).unwrap();
+    assert!(!copy.root().join("a.txt.asse").exists());
+    assert!(!copy.root().join(".evidence/assessments").exists());
+    let pair = copy.pair("a").unwrap();
+    assert_eq!(
+        copy.assessment_file(pair).unwrap().unwrap().runs[0].id,
+        recorded
+    );
+    assert_eq!(
+        copy.assessment_archive(pair, recorded).unwrap().results,
+        results
+    );
+    copy.record_assessment_replay(
+        "a",
+        recorded,
+        method.clone(),
+        json!({"peer_replay_of": recorded}),
+        results.clone(),
+    )
+    .unwrap();
+
     let later_exchange = json!({"operation": "exact-match", "attempt": 2});
     let later = project
         .record_assessment(method, later_exchange.clone(), results.clone())
@@ -1757,7 +1830,7 @@ evidence = [{ ref = 'anchors', select = { lines = '1' } }]
 }
 
 #[test]
-fn merging_public_pins_preserves_each_branch_and_uses_the_newer_shared_pin() {
+fn merging_public_pins_records_concurrent_changes_to_the_same_claim() {
     let fx = Fixture::new();
     let source = "stable source text\n";
     let body = "shared statement\nleft statement\nright statement\n";
@@ -1830,23 +1903,19 @@ evidence = [{ ref = 'source', select = { lines = '1' } }]
     assert!(!right_pins.contains_key("left"));
 
     let issues = project.merge_branch("left-pins").unwrap();
-    assert!(issues.is_empty(), "{issues:?}");
+    assert_eq!(issues.len(), 1, "{issues:?}");
+    assert_eq!(issues[0].code, "conflict");
     let history = project.version_log("notes", None, false).unwrap();
     let last = &history[0].record;
-    assert_eq!(last.kind, evidence::distributed::RecordKind::Merge);
+    assert_eq!(last.kind, evidence::distributed::RecordKind::Conflict);
+    assert_eq!(last.conflicts, ["pins.shared"]);
     assert_eq!(last.ancestor, Some(base));
     let mut parents = [left, right];
     parents.sort_unstable();
     assert_eq!(last.parents, parents);
     let notes = project.pair("notes").unwrap();
     let pins = notes.file.state().pins;
-    assert_eq!(pins.len(), 3);
-    assert_eq!(pins["shared"].recorded_at, right_at);
-    assert_eq!(pins["left"].recorded_at, left_at);
-    assert_eq!(pins["right"].recorded_at, right_at);
-    for claim in project.status(notes).claims {
-        assert_eq!(claim.health, ClaimHealth::Matched, "{claim:?}");
-    }
+    assert_eq!(pins, right_pins);
     assert_eq!(fx.read("notes.txt"), body);
     assert_eq!(fx.read("notes.txt.evid"), definition);
 }
@@ -3385,4 +3454,42 @@ run = ["cp", "{root}/upstream/{member.id}.md", "{output}"]
     assert!(removed.files.contains(&"docs/pages/a.md.evid".to_owned()));
     assert!(!fx.root.join("docs/pages/y/b.md.evid").exists());
     assert_eq!(fx.project().pairs().len(), 1);
+}
+
+#[test]
+fn public_storage_follows_cycles_and_shared_dependencies() {
+    let fx = Fixture::new();
+    let document = |id: &str, protection: &str, sources: &[&str]| {
+        fx.write(&format!("{id}.txt"), "Statement.\n");
+        fx.write(
+            &format!("{id}.txt.evid"),
+            &format!(
+                "version = 1\nid = {id:?}\n{protection}\n[[claims]]\nid = 'fact'\nselect = {{ whole = true }}\nevidence = {sources:?}\n"
+            ),
+        );
+    };
+    document("a", "[storage]\nencryption = false", &["b"]);
+    document("b", "", &["a"]);
+    let project = fx.project();
+    assert_eq!(
+        project.public_subjects(),
+        std::collections::HashSet::from(["a", "b"])
+    );
+
+    for level in 0..16 {
+        let parents = if level == 0 {
+            ["b".into(), "a".into()]
+        } else {
+            [
+                format!("left-{}", level - 1),
+                format!("right-{}", level - 1),
+            ]
+        };
+        for side in ["left", "right"] {
+            document(&format!("{side}-{level}"), "", &[&parents[0], &parents[1]]);
+        }
+    }
+    assert_eq!(fx.project().public_subjects().len(), 34);
+    document("b", "[storage]\nencryption = true", &["a"]);
+    assert!(fx.project().public_subjects().is_empty());
 }

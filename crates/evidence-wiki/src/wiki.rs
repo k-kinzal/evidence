@@ -1,4 +1,4 @@
-//! The wiki over an Evidence project: every pair is a page.
+//! The wiki over an Evidence project: each included pair is a page.
 //!
 //! A page's title, description, and tags come from its evidence file; `[wiki]` adds aliases,
 //! categories, and the kind of page. Names (`[[Name]]`, categories) resolve by id, title,
@@ -6,6 +6,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
+use std::path::PathBuf;
 
 use anyhow::{Context, Result};
 use evidence::Project;
@@ -39,6 +40,8 @@ pub enum View {
     Binary,
     /// The subject does not exist.
     Missing,
+    /// The subject is confidential or its publication status is unknown.
+    Withheld,
 }
 
 /// One page.
@@ -149,6 +152,9 @@ pub struct Wiki {
     members: Vec<Vec<usize>>,
     wanted_categories: BTreeMap<String, (String, Vec<usize>)>,
     fingerprint: u64,
+    publishing: bool,
+    protected_paths: Vec<PathBuf>,
+    pub(crate) publication_files: std::sync::OnceLock<std::collections::HashSet<String>>,
 }
 
 /// Normalized form of a name for matching.
@@ -204,6 +210,19 @@ impl Wiki {
 
     /// Builds the wiki over an opened project.
     pub fn new(project: Project) -> Result<Self> {
+        Self::with_publication(project, false)
+    }
+
+    /// Opens a publication view suitable for HTTP or static export.
+    pub(crate) fn publication(dir: &Path) -> Result<Self> {
+        Self::with_publication(Project::open(dir)?, true)
+    }
+
+    pub(crate) fn publishing(&self) -> bool {
+        self.publishing
+    }
+
+    fn with_publication(project: Project, publishing: bool) -> Result<Self> {
         let config = WikiConfig::load(project.root())?;
         let fingerprint = Self::stamp(&project);
         let mut wiki = Self {
@@ -219,6 +238,9 @@ impl Wiki {
             members: Vec::new(),
             wanted_categories: BTreeMap::new(),
             fingerprint,
+            publishing,
+            protected_paths: Vec::new(),
+            publication_files: std::sync::OnceLock::new(),
         };
         wiki.build();
         Ok(wiki)
@@ -424,29 +446,59 @@ impl Wiki {
     pub fn servable_file(&self, rel: &str) -> Option<std::path::PathBuf> {
         if rel
             .split('/')
-            .any(|s| s == ".." || s.starts_with(".evidence"))
+            .any(|s| s.starts_with('.') || s.ends_with(".evid") || s.ends_with(".asse"))
             || rel.starts_with('/')
         {
             return None;
         }
         let root = self.project.root();
-        let path = std::fs::canonicalize(root.join(rel)).ok()?;
-        (path.starts_with(root) && path.is_file()).then_some(path)
+        let requested = root.join(rel);
+        let path = std::fs::canonicalize(&requested).ok()?;
+        (path == requested
+            && path.starts_with(root)
+            && path.is_file()
+            && !self
+                .protected_paths
+                .iter()
+                .any(|subject| path.starts_with(subject)))
+        .then_some(path)
     }
 
     fn build(&mut self) {
+        self.publication_files.take();
         let excluded = |path: &str| {
             self.config
                 .exclude
                 .iter()
                 .any(|e| !e.is_empty() && path.starts_with(e.trim_start_matches("./")))
         };
+        let public = self.publishing.then(|| self.project.public_subjects());
+        self.protected_paths = self
+            .project
+            .pairs()
+            .iter()
+            .filter(|pair| {
+                public
+                    .as_ref()
+                    .is_some_and(|ids| !ids.contains(pair.id.as_str()))
+            })
+            .flat_map(|pair| {
+                let canonical = pair.subject_path.canonicalize().ok();
+                std::iter::once(pair.subject_path.clone()).chain(canonical)
+            })
+            .collect();
         let mut pages: Vec<Page> = self
             .project
             .pairs()
             .iter()
             .filter(|p| !excluded(&p.subject_rel))
-            .map(load_page)
+            .map(|pair| {
+                let withheld = self
+                    .protected_paths
+                    .iter()
+                    .any(|path| pair.subject_path.starts_with(path));
+                load_page(pair, withheld)
+            })
             .collect();
         pages.sort_by(|a, b| a.id.cmp(&b.id));
 
@@ -573,13 +625,16 @@ impl Wiki {
     }
 }
 
-fn load_page(pair: &evidence::Pair) -> Page {
+fn load_page(pair: &evidence::Pair, withheld: bool) -> Page {
     let f = &pair.file;
     let wiki = f.wiki.clone().unwrap_or_default();
-    let meta = std::fs::metadata(&pair.subject_path).ok();
+    let meta = (!withheld)
+        .then(|| std::fs::metadata(&pair.subject_path).ok())
+        .flatten();
     let format = pair.format();
     let path = pair.subject_rel.clone();
     let view = match &meta {
+        None if withheld => View::Withheld,
         None => View::Missing,
         Some(m) if m.is_dir() => View::Directory,
         Some(_) if format == Format::Markdown => View::Markdown,

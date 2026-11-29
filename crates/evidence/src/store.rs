@@ -1,4 +1,4 @@
-//! Object store maintenance: `evidence store prune`.
+//! Object store maintenance and garbage-collection roots.
 
 use std::collections::HashSet;
 
@@ -86,7 +86,7 @@ pub(crate) fn prune_locked(
     let mut roots = referenced_snapshots(&ws);
     roots.extend(persisted.into_iter().map(|id| (id, None)));
     for pair in ws.pairs() {
-        roots.extend(crate::assessment::roots(pair)?);
+        roots.extend(crate::assessment::roots(layout, pair)?);
     }
     if !drop_history {
         roots.extend(

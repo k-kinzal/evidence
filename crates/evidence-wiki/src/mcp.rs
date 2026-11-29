@@ -517,7 +517,9 @@ fn read_page(wiki: &Wiki, i: usize, args: &Value) -> String {
     if let Some(d) = &p.description {
         let _ = writeln!(out, "description: {d}");
     }
-    if let Some(pair) = wiki.project().pair(&p.id) {
+    if p.view != View::Withheld
+        && let Some(pair) = wiki.project().pair(&p.id)
+    {
         let s = wiki.project().status(pair);
         let _ = writeln!(
             out,
@@ -591,6 +593,7 @@ fn read_page(wiki: &Wiki, i: usize, args: &Value) -> String {
         View::Directory => "(a directory; use `browse`)".to_owned(),
         View::Binary => "(binary or too large to show)".to_owned(),
         View::Missing => "(the file does not exist)".to_owned(),
+        View::Withheld => "(confidential content is withheld)".to_owned(),
     };
     let offset = arg_usize(args, "offset", 0, usize::MAX);
     let max = arg_usize(args, "max_chars", 12_000, 100_000).max(200);
@@ -702,6 +705,9 @@ fn links(wiki: &Wiki, i: usize, dir: &str) -> Value {
 
 fn evidence(wiki: &Wiki, i: usize) -> Value {
     let p = wiki.page(i);
+    if p.view == View::Withheld {
+        return json!({"id": p.id, "content": "withheld", "cited_by": wiki.project().dependents(&p.id).iter().map(|pair| &pair.id).collect::<Vec<_>>()});
+    }
     let Some(pair) = wiki.project().pair(&p.id) else {
         return json!({"id": p.id, "error": "no evidence file"});
     };

@@ -106,6 +106,15 @@ With `--json`, the result key is `status`:
 `diagnostics` entries contain `severity`, `code`, `file`, `line`, `pointer`, and
 `message`; `distributed` entries contain `id`, `code`, and `message`.
 
+`productions` entries contain `name`, `writes`, `reasons`, and available
+`succeeded_at` and `failed_at` values. A claim can also carry `generated_by`,
+`suggestion`, `note`, and `pinned_run`. Resolved reference entries can include
+`revision` and `satisfies`. Pair and claim `notices` contain `code`, `message`,
+and optional `detail`. Notice codes include `primary-unresolvable` for a primary
+range that covers nothing, `reference-current-diff` for a fixed revision that differs
+from the current content, and `reference-pending` for a pending reference. Notices
+leave health unchanged.
+
 ## Exit Status
 
 `0` whenever the inspection completes, regardless of what it finds. Scripts that need to

@@ -117,7 +117,7 @@ publish the notes first; if that isn't acceptable, the count can't be shared.
 The opposite situation is less obvious and more dangerous. Evidence follows *declared*
 inputs, but a command can read anything: an environment variable, a file outside the
 project, or a database. If a production reads private data it doesn't declare, Evidence
-sees only plaintext inputs and stores the result as plaintext.
+can classify the result as plaintext when every declared dependency is plaintext.
 
 Declare everything a command reads in `inputs`. When you can't—because the data lives
 outside the project—mark the result private yourself:
@@ -128,7 +128,7 @@ encryption = true
 ```
 
 When you add that setting to `total` in the score project, `evidence update` re-records
-it and everything downstream:
+its storage and reevaluates downstream dependencies:
 
 ```console
 $ evidence update

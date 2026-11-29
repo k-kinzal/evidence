@@ -515,10 +515,6 @@ ol.evidence-list > li:target { background: var(--bg-highlight); }
 .plain-list li:first-child { border-top: 1px solid var(--border); }
 
 /* ---- Information about a page: label and value ---- */
-.infotable { margin: 0 0 var(--space-5); border-collapse: collapse; font-size: var(--text-m); line-height: 1.6; }
-.infotable th, .infotable td { padding: var(--space-2) 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-.infotable th { width: 9rem; padding-right: var(--space-5); color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
-.infotable td { overflow-wrap: anywhere; }
 .table-scroll { max-width: 100%; overflow-x: auto; }
 .nowrap { white-space: nowrap; }
 
@@ -530,7 +526,6 @@ ol.evidence-list > li:target { background: var(--bg-highlight); }
 .tree summary { cursor: pointer; color: var(--text); }
 .tree summary::marker { color: var(--text-muted); }
 .tree .leaf .subtle { font-size: var(--text-s); }
-.dir-name { font-weight: 600; font-family: var(--font-mono); font-size: var(--text-m); }
 .file-list { padding-left: 0; list-style: none; font-family: var(--font-mono); font-size: var(--text-m); }
 
 /* ---- Maintenance findings ---- */
@@ -576,10 +571,7 @@ figure .datagrid { margin: 0; }
 .datagrid-sql textarea { min-height: 6em; }
 .datagrid-sql .toolbar { margin-bottom: 0; }
 .datagrid-message { margin: var(--space-2) 0 0; font-size: var(--text-m); }
-details.raw { margin: var(--space-4) 0; }
-details.raw summary, .tree summary { cursor: pointer; }
-details.raw summary { color: var(--text-secondary); font-size: var(--text-m); }
-details.raw summary:hover { color: var(--text); }
+.tree summary { cursor: pointer; }
 
 /* Text files with line numbers */
 .line-number {

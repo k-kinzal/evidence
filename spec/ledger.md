@@ -202,11 +202,15 @@ a conflict, while no disagreement is ever settled by discarding one side.
 | one removed the evidence file, the other changed the pair | `conflict` on `deleted` |
 | the same value of the definition, differently | `conflict` naming that value, such as `title` |
 
-Generated knowledge is defined by its method, so two encrypted results that the same
-definition produced from the same input pairs are both legitimate results of it. They are not
-a conflict: the receiver keeps one that it can open with the input versions it holds, choosing
-deterministically among several, so that participants holding the same versions keep the same
-one. While it can open none of them, the evidence ID waits.
+Generated results with different content are never combined line by line. The receiver can
+reuse a replay result that matches the accepted input versions. When several results can be
+opened, equal snapshot identities allow the same record to be selected deterministically.
+Different snapshot identities yield a subject conflict. When the receiver can open none of
+the results, the evidence ID waits.
+
+Concurrent changes to the same pin or acquisition locator produce a conflict. Independent
+plaintext pins merge per claim. Plaintext subject merging is limited to 256 KiB per side and
+four million comparison cells.
 
 A **conflict** is a record like any other. It has every disagreeing version as a parent,
 names its base, lists the parts that disagree, and keeps the content of the base, so the
@@ -239,6 +243,14 @@ flowchart LR
     m --> b --> c
     c --> r
 ```
+
+A conflict head is superseded when another visible head covers all its conflicting
+parents and either settles the conflict or has a different set of conflicting
+parents. The superseded conflict remains an immutable record. It appears in
+`log --all` even if the visible branch heads have no path to it. An explicit branch
+merge keeps both the incoming and current heads as parents when the incoming head
+is already a descendant of the current head. If the incoming heads are already
+ancestors of the current heads, there is nothing to merge.
 
 ## Participants and Synchronization
 
@@ -304,6 +316,11 @@ transferred. Two participants holding the same records can therefore have differ
 Whether a received version is current is decided by the Core exactly as for a version
 recorded locally, against what its method read and what its pins judged.
 
+A targeted fetch can select an Evidence ID, a sidecar or subject path, a directory
+path prefix, or an `ID#CLAIM` target. The latter includes the pair that owns the
+claim. It transfers dependencies and parents as described above. A push to the
+same local store is a no-op, with zero records, zero object parts, and no notices.
+
 ## Atomicity
 
 Adopting a version almost always changes several files together: the subject, its evidence
@@ -339,9 +356,12 @@ they leave the journal alone and report the adoptions waiting to be completed.
 | before the commit marker | all old | the pair is stale, as before | discards the transaction and runs again |
 | after the first file was moved | mixed | `1 interrupted adoption(s) will be completed by the next update.` | completes the transaction; nothing runs again |
 
-Records need no journal, because they are immutable and identified by content: a record
-that an interrupted operation has already written is the same record the next operation
-writes for the same version, so writing it again changes nothing.
+Record transfers add immutable objects and records. When an authored record represents
+an adoption, publication belongs to the adoption transaction. A revert stages the new
+record for publication after the worktree writes. An update stages a worktree-local run
+receipt with the adopted output, so recovery can record the completed run without
+executing the production again. Record capture publishes the resulting version and
+clears the receipt in the same transaction.
 
 Restoring content is atomic in the same way. Content received from a peer or taken from an
 earlier version is staged and moved into place by a transaction, and a directory being
@@ -368,7 +388,9 @@ cite, the list it is a member of, and its own previous content when the method r
 ```mermaid
 flowchart TD
     start(["new version of a subject"]) --> global{"encryption turned off<br/>for the whole project?"}
-    global -- yes --> plain["plaintext"]
+    global -- yes --> allowed{"encryption requested or<br/>any dependency not public?"}
+    allowed -- yes --> fail
+    allowed -- no --> plain["plaintext"]
     global -- no --> req{"evidence file requests plaintext?<br/>[storage] encryption = false"}
     req -- yes --> allp{"every dependency known<br/>to be plaintext?"}
     allp -- yes --> plain
@@ -391,8 +413,9 @@ plaintext on its own terms, so documents that cite one another can be public tog
 one confidential member makes every member that depends on it confidential. When the
 dependencies of generated knowledge kept in plaintext stop being plaintext, the knowledge
 becomes stale, so that its next version is encrypted. A project that holds nothing
-confidential can turn encryption off as a whole with `store.encryption = false`; its content
-is then stored without encryption.
+confidential can set `store.encryption = false`. The workspace then treats roots as public by
+default and publishes eligible snapshots in plaintext. A definition that requires encryption
+or depends on confidential or unresolved content is refused.
 
 Pins follow the same rule. They are published in plaintext only when the subject version and
 every version they cite are published in plaintext and every pinned claim was written by hand,
@@ -415,6 +438,22 @@ so its content is never published. `total` and `summary` are published as replay
 clone receives all records but cannot open either; once its owner supplies a `scores.csv`
 with exactly the recorded bytes, the next update restores `total` and `summary`, pins
 included.
+
+A run that returns pins while the prior pins are sealed under a different key
+fails adoption. The participant must open those pins before it can replace them.
+A run returning no pins preserves the sealed references. A shared plaintext pin
+omits `anchor` (the text used for moved-text matching), `recorded_by`, and `run`.
+The original worktree can retain all three in its local state.
+
+If an adopted snapshot is pending and a production that writes claims has yet
+to be restored or replaced, its previous claims state is an unknown dependency.
+The classifier requires a confidential snapshot until that dependency is known.
+A production replacing its own claims classifies the new claims separately.
+
+The project key in `.evidence/private/key` must be an owner-only, regular 32-byte
+file on Unix. Once the private encrypted-object lookup exists, a missing key is
+an error and the tool refuses to generate a replacement. Keep the original key
+with protected backups of the lookup.
 
 ### Structure Without Content
 
@@ -441,8 +480,10 @@ instead, and each participant fetches the data itself. `evidence status` and
 A project is often kept in a Git repository, and a checkout must be able to restore every
 shareable subject without contacting any peer. The shareable content is therefore published
 inside `.evidence/` in **shared stores**, and the lockfile `.evidence/evidence.lock` names,
-for each shareable evidence ID, its plaintext snapshot or replay object, its pins, and the
-identity of the definition it was accepted with. Committing the evidence files, the lockfile,
+for each shareable evidence ID, its plaintext snapshot or replay object and associated pins.
+A public generated snapshot also records the public input versions used in its run. For a
+reconstructable acquisition, the lockfile carries the locator and a salted verification value
+for the accepted content. Committing the evidence files, the lockfile,
 and the shared stores is enough for a fresh checkout to restore those subjects with
 `evidence update --offline`; committing the records as well carries each ID's history.
 
@@ -498,3 +539,40 @@ Checked 61 record(s) and object(s). Removed 0 unreferenced snapshot(s).
 
 A project can set `gc.auto` to collect as part of updating. Collection then runs after an
 update at most once a day, and only once the participant holds at least 1024 records.
+
+
+### Versioned object formats
+
+The encrypted object stream starts with the eight ASCII bytes `EVOBJ001`, then
+a fresh 20-byte nonce prefix. XChaCha20-Poly1305 STREAM LE31 authenticates each
+64 KiB plaintext frame with a 16-byte tag and caller-supplied context as additional
+authenticated data. The final frame carries less than 64 KiB, including an empty
+frame when the length is an exact multiple. The counter and final flag are part
+of the STREAM nonce. Applications must hold decrypted bytes privately until
+authentication and digest checks finish. Small sealed metadata uses a fresh
+24-byte nonce, ciphertext and a 16-byte tag, with an application-specific
+authenticated context. Its key ID is SHA-256 of the domain prefix
+`evidence-local-key-id/v1\0` followed by the 32-byte key. The key ID identifies
+which key can open the envelope.
+
+The local object store splits a hex address after the first two digits. Sealed
+ciphertext lives under `sealed/blob/` or `sealed/tree/`, keyed by its ciphertext
+digest. The private lookup maps plaintext addresses of each kind to the
+ciphertext addresses and is scoped to the object-store location. The additional
+authenticated data for these objects is the ASCII text `blob` or `tree`. The
+plaintext digest remains the logical content ID.
+
+A chunk manifest begins with `EVCHNK01`, an unsigned 64-bit big-endian stream
+length, a 32-byte SHA-256 of the stream, and the ordered 32-byte SHA-256 addresses
+of its chunks. A manifest is itself addressed by its SHA-256. Each chunk is 4 MiB
+except the final one, which can be shorter. An empty stream has no chunks.
+`ChunkStore::open` validates the manifest. The reader verifies each chunk before
+yielding its bytes, and verifies the stream's total length and digest when it reads
+through EOF. Callers that require full verification must consume it through EOF.
+`verify_available` verifies present parts and accepts missing chunks in a partial
+replica. It checks the full stream digest once all chunks are available. Use
+`verify` when missing parts should count as failures.
+
+Materializing a tree containing symbolic links requires a platform that supports
+restoring those entries as links. Unsupported platforms report an error. Changing
+a symbolic link into a file would change the tree identity.

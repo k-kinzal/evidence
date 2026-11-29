@@ -49,9 +49,9 @@ wrong. An assessment tells you where to look, not what to believe without checki
 result lives in its own assessment record, separate from the pins in the history.
 
 **It sends your text to the service.** Both the claimed text and the cited text leave
-your machine in the request, including knowledge Evidence would otherwise keep encrypted.
-For anything you wouldn't publish, use a provider that runs locally, such as `ollama`,
-`vllm`, or `llama-cpp`.
+your machine in the request, when using a hosted evaluator. Confidential excerpts require `--allow-confidential`
+for a non-loopback endpoint. A local loopback provider such as `ollama`, `vllm`, or
+`llama-cpp` keeps the request on the machine.
 
 ## Running an Assessment
 
@@ -107,13 +107,13 @@ A run covering several evidence IDs uses the same run ID in every record it writ
 An assessment record isn't a certificate. It doesn't prove that a claim is correct, and
 nobody should treat it as a seal of approval. Instead, it records how one assessment was
 performed: what was asked, about which versions, of which model, and what came back.
-Anyone can inspect it, and anyone with the archive can repeat it.
+Anyone with a public record and archive can inspect and repeat its requests.
 
 The complete run is archived in the project's object store, including the original request
 and response bodies, the endpoint, the requested and returned model identifiers, and any
-request IDs the provider returned. The archive follows the project's encryption setting.
-Keep the object store and its key alongside the `.asse` files if you want to replay runs
-later.
+request IDs the provider returned. A run is public when all its captured inputs are public. Git or Ledger synchronization can
+share a public run. Confidential results in the sidecar are sealed, and replay requires
+the local archive and its project key.
 
 ## Replaying a Run
 

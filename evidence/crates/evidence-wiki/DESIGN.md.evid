@@ -61,25 +61,21 @@ evidence = [
 [[claims]]
 id = "rules-content"
 select = { lines = "40-47" }
-note = "Nothing about files on pages, one place per fact, and lists of pages as sorted titles in columns; the specification never shows files, paths or evidence files on pages, and the page lists, footer and listing styles implement the rest."
+note = "The Wiki design specifies titles in columns and page footer sections. The listing and footer implementations show those placements."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
   { ref = "spec.extensions", select = { heading = "### Categories" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "286-315" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "807-873" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1117-1136" } },
-  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "506-515" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "305-314" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "829-894" } },
 ]
 
 [[claims]]
 id = "rules-typesetting"
 select = { lines = "48-51" }
-note = "Mixed Japanese and Latin text at 16px with 1.85 leading and a 40 full-width-character measure, headings by size and space with a rule, Japanese fonts before system fonts, and phrase-aware heading breaks; the specification leaves visual design to this document, and the stylesheet's type tokens, base and article rules implement exactly these values."
+note = "The stylesheet defines the type, measure and line-height values and the section-heading styles."
 evidence = [
-  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
-  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "41-54" } },
-  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "112-130" } },
-  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "349-389" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "45-68" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "352-356" } },
 ]
 
 [[claims]]

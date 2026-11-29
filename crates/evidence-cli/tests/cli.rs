@@ -674,10 +674,8 @@ fn configuration_paths_and_values_reflect_the_selected_directory_and_layer() {
     .current_dir(outside.path())
     .assert()
     .success();
-    p.cmd(&["--json", "config", "set", "execution.jobs", "3"])
-        .assert()
-        .success()
-        .stdout("");
+    let changed = p.json(&["config", "set", "execution.jobs", "3"]);
+    assert_eq!(changed["config"]["key"], "execution.jobs");
     assert_eq!(p.json(&["config", "get", "execution.jobs"])["value"], 3);
     let project_config = root.join(".evidence/config.toml");
     let origin = format!("project ({})", project_config.display());
@@ -766,7 +764,7 @@ fn read(p: &Project, rel: &str) -> String {
     std::fs::read_to_string(p.dir.path().join(rel)).unwrap()
 }
 
-/// `--isolated` with it is a usage error.
+/// Interrupted adoptions are recovered on the next update.
 #[test]
 fn interrupted_adoptions_recover() {
     for (point, adopted) in [
@@ -778,6 +776,7 @@ fn interrupted_adoptions_recover() {
         p.pipeline();
         p.cmd(&["update"]).assert().success();
         let old_subject = read(&p, "raw.json");
+        let old_head = p.json(&["log", "raw"])["log"][0]["version"].clone();
         p.write("upstream.json", r#"[{"id":"CVE-5","severity":"high"}]"#);
         p.cmd(&["update", "--isolated", "raw"])
             .env("EVIDENCE_TEST_CRASH_AT", point)
@@ -792,6 +791,14 @@ fn interrupted_adoptions_recover() {
             0,
             "{point}: recovery leaves no pending adoptions"
         );
+        let log = p.json(&["log", "raw"]);
+        let newest = &log["log"][0];
+        if adopted {
+            assert_eq!(newest["record"]["kind"], "run", "{point}");
+            assert_ne!(newest["version"], old_head, "{point}");
+        } else {
+            assert_eq!(newest["version"], old_head, "{point}");
+        }
         let project = p.open();
         let raw = project.status(project.find("raw").unwrap());
         if adopted {

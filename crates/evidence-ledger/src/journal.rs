@@ -32,6 +32,8 @@ struct Manifest {
     entries: Vec<(String, PathBuf)>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     deletions: Vec<PathBuf>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    final_entries: Vec<(String, PathBuf)>,
 }
 
 /// Files to adopt together.
@@ -40,6 +42,7 @@ pub struct Transaction {
     dir: PathBuf,
     entries: Vec<(String, PathBuf)>,
     deletions: Vec<PathBuf>,
+    final_entries: Vec<(String, PathBuf)>,
 }
 
 impl Transaction {
@@ -55,6 +58,7 @@ impl Transaction {
             dir,
             entries: Vec::new(),
             deletions: Vec::new(),
+            final_entries: Vec::new(),
         })
     }
 
@@ -76,12 +80,31 @@ impl Transaction {
         Ok(())
     }
 
+    /// Stages a move without changing the source before the transaction commits.
+    pub fn stage_move(&mut self, target: &Path, source: &Path) -> Result<()> {
+        let name = self.entries.len().to_string();
+        copy_tree(source, &self.dir.join(&name))?;
+        self.entries.push((name, target.to_path_buf()));
+        self.stage_delete(source);
+        Ok(())
+    }
+
+    /// Stages a file to publish after the other writes and deletions have been applied.
+    pub(crate) fn stage_final_bytes(&mut self, target: &Path, bytes: &[u8]) -> Result<()> {
+        let name = format!("final-{}", self.final_entries.len());
+        let path = self.dir.join(&name);
+        std::fs::write(&path, bytes).map_err(|error| Error::io(&path, error))?;
+        self.final_entries.push((name, target.to_path_buf()));
+        Ok(())
+    }
+
     /// Commits: writes the manifest and the commit marker, then moves every staged version
     /// into place and removes the journal entry.
     pub fn commit(self) -> Result<()> {
         let manifest = Manifest {
             entries: self.entries,
             deletions: self.deletions,
+            final_entries: self.final_entries,
         };
         let text = serde_json::to_vec(&manifest).map_err(|e| Error::Invalid(e.to_string()))?;
         let path = self.dir.join(MANIFEST);
@@ -123,6 +146,12 @@ fn apply(dir: &Path, manifest: &Manifest) -> Result<()> {
             Ok(_) => remove_path(target)?,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => return Err(Error::io(target, e)),
+        }
+    }
+    for (name, target) in &manifest.final_entries {
+        let staged = dir.join(name);
+        if staged.exists() {
+            place(&staged, target, &dir.join(format!("{name}.previous")))?;
         }
     }
     Ok(())
@@ -351,6 +380,7 @@ mod tests {
         let manifest = Manifest {
             entries: t.entries.clone(),
             deletions: t.deletions.clone(),
+            final_entries: t.final_entries.clone(),
         };
         std::fs::write(t.dir.join(MANIFEST), serde_json::to_vec(&manifest).unwrap()).unwrap();
         std::fs::write(t.dir.join(COMMITTED), b"").unwrap();

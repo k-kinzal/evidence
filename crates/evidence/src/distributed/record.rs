@@ -38,6 +38,8 @@ pub enum RecordKind {
 pub(crate) struct Acquisition {
     pub(crate) production: String,
     pub(crate) locator: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) proof: Option<crate::replay::AcquisitionProof>,
 }
 
 /// One immutable version of an evidence ID.
@@ -75,6 +77,9 @@ pub struct Record {
     pub local_only: Option<String>,
     #[serde(default, skip_serializing_if = "entry_empty")]
     pub(super) lock: Entry,
+    /// Public assessment archive IDs and their Ledger manifests, added by this version.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub assessments: BTreeMap<ObjectId, ObjectId>,
     /// Last common version for a conflict, if one exists.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[serde(rename = "base")]
@@ -89,6 +94,12 @@ fn entry_empty(entry: &Entry) -> bool {
 }
 
 impl Record {
+    pub(super) fn assessment_objects(&self) -> impl Iterator<Item = ObjectRoot> + '_ {
+        self.assessments
+            .values()
+            .map(|&id| ObjectRoot::plain(id, evidence_ledger::objects::ObjectKind::Blob))
+    }
+
     pub(super) fn new(id: String, path: String, definition: String) -> Self {
         Self {
             version: 1,
@@ -105,6 +116,7 @@ impl Record {
             deleted: false,
             local_only: None,
             lock: Entry::default(),
+            assessments: BTreeMap::new(),
             ancestor: None,
             conflicts: Vec::new(),
         }
@@ -127,7 +139,9 @@ impl evidence_ledger::Record for Record {
     }
 
     fn objects(&self) -> Vec<ObjectRoot> {
-        self.lock.objects()
+        let mut roots = self.lock.objects();
+        roots.extend(self.assessment_objects());
+        roots
     }
 
     fn path_alias(&self) -> Option<&str> {
@@ -144,6 +158,18 @@ impl evidence_ledger::Record for Record {
             || !portable_path(&self.path)
             || document::subject_path(path).is_none()
             || self.lock.plain.is_some() && self.lock.replay.is_some()
+            || self.lock.public_run.as_ref().is_some_and(|run| {
+                self.lock.plain.is_none()
+                    || run.subject.is_none()
+                    || run.run.is_some()
+                    || run.claims.is_some()
+                    || !run.locator.is_empty()
+                    || run.subject_storage != Some(format::SnapshotStorage::Plain)
+                    || run.inputs.values().any(|input| {
+                        input.storage != Some(format::SnapshotStorage::Plain)
+                            || !self.dependencies.contains(&input.id)
+                    })
+            })
             || (self.kind == RecordKind::Conflict) == self.conflicts.is_empty()
             || self.kind == RecordKind::Conflict && self.parents.len() < 2
         {
@@ -215,11 +241,9 @@ impl evidence_ledger::Record for Record {
 }
 
 fn valid_evidence_id(id: &str) -> bool {
-    const MAX_ID_BYTES: usize = 128;
-    let valid_base = |id: &str| document::valid_id(id) && id.len() <= MAX_ID_BYTES;
-    valid_base(id)
+    document::valid_id(id)
         || id.split_once('#').is_some_and(|(parent, member)| {
-            valid_base(parent)
+            document::valid_id(parent)
                 && !member.is_empty()
                 && member.len() <= 256
                 && !member.chars().any(char::is_control)

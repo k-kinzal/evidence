@@ -493,12 +493,12 @@ evidence = ['wide']
     assert_eq!(usage["matched_ratio"], 0.25);
     assert_eq!(usage["narrow_ratio"], 0.75);
     p.cmd(&[
-        "coverage", "--used", "proof", "--from", "first", "--min", "75",
+        "coverage", "--used", "proof", "--from", "first", "--min", "25",
     ])
     .assert()
     .success();
     p.cmd(&[
-        "coverage", "--used", "proof", "--from", "first", "--min", "75.1",
+        "coverage", "--used", "proof", "--from", "first", "--min", "25.1",
     ])
     .assert()
     .code(1)

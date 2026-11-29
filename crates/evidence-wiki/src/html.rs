@@ -264,9 +264,8 @@ fn error_box(text: &str) -> String {
 fn page_link(w: &Wiki, i: usize, prefix: &str) -> String {
     let p = w.page(i);
     format!(
-        "<a href=\"{}\" title=\"{}\">{}</a>",
+        "<a href=\"{}\">{}</a>",
         page_href(prefix, &p.id),
-        esc(&p.path),
         esc(&p.title)
     )
 }
@@ -559,6 +558,19 @@ impl Site<'_> {
         body
     }
 
+    pub(crate) fn published_file(&self, path: &str) -> Option<std::path::PathBuf> {
+        let file = self.wiki.servable_file(path)?;
+        self.wiki
+            .publication_files
+            .get_or_init(|| {
+                (0..self.wiki.pages().len())
+                    .flat_map(|index| self.page(index).files)
+                    .collect()
+            })
+            .contains(path)
+            .then_some(file)
+    }
+
     /// The front page: the configured home page, or an overview.
     pub fn home(&self) -> Output {
         let w = self.wiki;
@@ -595,13 +607,17 @@ impl Site<'_> {
         let is_home = current == "index.html";
         let mut files = Vec::new();
         let mut needs = Needs::default();
-        let status = w.project().pair(&p.id).map(|pair| w.project().status(pair));
+        let status = w
+            .project()
+            .pair(&p.id)
+            .filter(|_| p.view != View::Withheld)
+            .map(|pair| w.project().status(pair));
         let claims: &[ClaimStatus] = status.as_ref().map_or(&[], |s| &s.claims);
         let mut toc: Vec<(u8, String, String)> = Vec::new();
 
         let mut body = String::new();
         match &status {
-            Some(s) => body.push_str(&health_box(s)),
+            Some(s) => body.push_str(&health_box(s, !w.publishing())),
             None if p.view == View::Missing => {
                 body.push_str(&error_box("The file of this page does not exist."));
             }
@@ -710,6 +726,11 @@ impl Site<'_> {
                 );
             }
             View::Missing => {}
+            View::Withheld => body.push_str(&message_box(
+                "warning",
+                "Confidential content is withheld.",
+                "",
+            )),
         }
 
         // Members of a category: subcategories, then pages, each with what it is about.
@@ -877,7 +898,11 @@ impl Site<'_> {
         let w = self.wiki;
         let p = w.page(i);
         let prefix = "../";
-        let mut events = w.project().history(&p.id).unwrap_or_default();
+        let mut events = if p.view == View::Withheld {
+            Vec::new()
+        } else {
+            w.project().history(&p.id).unwrap_or_default()
+        };
         events.reverse();
         // Claims by the section they are about.
         let sections: BTreeMap<String, String> = w
@@ -932,7 +957,9 @@ impl Site<'_> {
                             .join(", "),
                     );
                 }
-                if let Some(m) = &e.message {
+                if !w.publishing()
+                    && let Some(m) = &e.message
+                {
                     details.push(esc(m));
                 }
                 let _ = write!(
@@ -1030,28 +1057,46 @@ impl Site<'_> {
         } else if let Some(Selector::Lines(l)) = &selector {
             place = format!(", lines {l}");
         }
-        let passage = match sp.view {
-            View::Table(_) => w.table(src).ok().map(|t| {
+        let quote = |text: &str| {
+            let part = match &selector {
+                Some(sel) => sel.extract(text).ok()?,
+                None => text,
+            };
+            let plain = plain_passage(part, QUOTE_CHARS);
+            (!plain.is_empty()).then(|| {
                 format!(
-                    "<p class=\"evidence-data\">{} with {}: {}</p>",
-                    plural(t.rows.len(), "row", "rows"),
-                    plural(t.columns.len(), "column", "columns"),
-                    esc(&t.columns.join(", "))
+                    "<blockquote class=\"evidence-quote\">{}</blockquote>",
+                    esc(&plain)
                 )
-            }),
-            _ => sp.text.as_deref().and_then(|text| {
-                let part = match &selector {
-                    Some(sel) => sel.extract(text).ok()?,
-                    None => text,
-                };
-                let plain = plain_passage(part, QUOTE_CHARS);
-                (!plain.is_empty()).then(|| {
-                    format!(
-                        "<blockquote class=\"evidence-quote\">{}</blockquote>",
-                        esc(&plain)
-                    )
+            })
+        };
+        let passage = if let Some(revision) = &r.revision {
+            let path = r
+                .key
+                .strip_prefix(&r.id)
+                .and_then(|key| key.strip_prefix(':'))
+                .and_then(|key| key.split(['#', '@']).next());
+            revision
+                .parse()
+                .ok()
+                .and_then(|rev| {
+                    w.project()
+                        .revision_text(&r.id, rev, path, w.publishing())
+                        .ok()
                 })
-            }),
+                .and_then(|text| quote(&text))
+        } else {
+            match sp.view {
+                View::Table(_) => w.table(src).ok().map(|t| {
+                    format!(
+                        "<p class=\"evidence-data\">{} with {}: {}</p>",
+                        plural(t.rows.len(), "row", "rows"),
+                        plural(t.columns.len(), "column", "columns"),
+                        esc(&t.columns.join(", "))
+                    )
+                }),
+                _ => sp.text.as_deref().and_then(quote),
+            }
         };
         format!(
             "{}<p class=\"evidence-source\">— <a href=\"{href}\">{}</a>{place}</p>",
@@ -1067,7 +1112,7 @@ impl Site<'_> {
         let mut items = Vec::new();
         for pair in w.project().dependents(id) {
             let Some(d) = w.by_id(&pair.id) else { continue };
-            if d == i || w.page(d).hidden {
+            if d == i || w.page(d).hidden || w.page(d).view == View::Withheld {
                 continue;
             }
             let dp = w.page(d);
@@ -1642,7 +1687,7 @@ fn reference_marker(n: usize, health: ClaimHealth) -> String {
 }
 
 /// What the page's evidence says, as a message box above the text.
-fn health_box(s: &PairStatus) -> String {
+fn health_box(s: &PairStatus, show_diagnostics: bool) -> String {
     let title = match s.health {
         Health::Ok => return String::new(),
         Health::Due => "A production of this page is due to run again.",
@@ -1653,7 +1698,7 @@ fn health_box(s: &PairStatus) -> String {
         Health::Broken => "Some evidence of this page cannot be resolved.",
     };
     let mut detail = String::new();
-    if !s.reasons.is_empty() {
+    if show_diagnostics && !s.reasons.is_empty() {
         detail.push_str("<ul>");
         for r in s.reasons.iter().take(5) {
             let _ = write!(detail, "<li>{}</li>", esc(&r.message));
@@ -1707,6 +1752,7 @@ fn view_label(kind: PageKind, view: View) -> String {
         (_, View::Directory) => "directory".into(),
         (_, View::Binary) => "file".into(),
         (_, View::Missing) => "missing".into(),
+        (_, View::Withheld) => "withheld".into(),
     }
 }
 

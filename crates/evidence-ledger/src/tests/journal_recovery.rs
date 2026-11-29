@@ -17,6 +17,7 @@ fn replayed_deletions_tolerate_a_target_that_is_already_absent() {
     let manifest = Manifest {
         entries: transaction.entries.clone(),
         deletions: transaction.deletions.clone(),
+        final_entries: transaction.final_entries.clone(),
     };
     std::fs::write(
         transaction.dir.join(MANIFEST),

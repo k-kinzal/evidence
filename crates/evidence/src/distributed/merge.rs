@@ -34,6 +34,7 @@ pub(super) fn combine(
         .ok_or_else(|| Error::Invalid("merge requires versions".into()))?;
     let mut result = (*first).clone();
     result.parents = parents;
+    result.assessments.clear();
     result.kind = RecordKind::Merge;
     line.clone_into(&mut result.line);
     branch.clone_into(&mut result.branch);
@@ -105,6 +106,7 @@ pub(super) fn combine(
             .is_some_and(format::Production::is_acquisition)
         {
             result.lock.plain = None;
+            result.lock.public_run = None;
             result.lock.replay = None;
             if matches!(result.lock.pins, Some(Pins::Plain { .. })) {
                 result.lock.pins = None;
@@ -348,74 +350,65 @@ fn merge_lock(
         before
     };
     let acquisitions: Vec<_> = sides.iter().map(|r| r.lock.acquisition.clone()).collect();
-    let acquisition = if let Ok(acquisition) = choose(ancestor.acquisition.as_ref(), &acquisitions)
-    {
-        acquisition
-    } else if acquisitions.iter().all(Option::is_some) {
-        let ordered: Option<Vec<_>> = acquisitions
-            .iter()
-            .map(|a| {
-                let a = a.as_ref()?;
-                let version = a
-                    .locator
-                    .get("version")
-                    .or_else(|| a.locator.get("as_of"))?;
-                if let Ok(number) = version.parse::<i64>() {
-                    Some((Some(number), None))
-                } else {
-                    version
-                        .parse::<jiff::Timestamp>()
-                        .ok()
-                        .map(|at| (None, Some(at)))
-                }
-            })
-            .collect();
-        if let Some(ordered) = ordered
-            && ordered
-                .iter()
-                .all(|x| x.0.is_some() == ordered[0].0.is_some())
-            && let Some((index, _)) = ordered.iter().enumerate().max_by_key(|(_, key)| *key)
-        {
-            acquisitions[index].clone()
-        } else {
-            conflicts.push("acquisition".into());
-            ancestor.acquisition.clone()
-        }
-    } else {
+    let acquisition = choose(ancestor.acquisition.as_ref(), &acquisitions).unwrap_or_else(|()| {
         conflicts.push("acquisition".into());
         ancestor.acquisition.clone()
-    };
+    });
     let pins: Vec<_> = sides.iter().map(|r| r.lock.pins.clone()).collect();
     let pins = choose(ancestor.pins.as_ref(), &pins).unwrap_or_else(|()| {
-        let mut merged = BTreeMap::<String, crate::format::PinRecord>::new();
-        if pins
-            .iter()
-            .all(|p| matches!(p, None | Some(Pins::Plain { .. })))
-        {
-            for pin in &pins {
-                if let Some(Pins::Plain { claims }) = pin {
-                    for (id, value) in claims {
-                        if merged
-                            .get(id)
-                            .is_none_or(|old| value.recorded_at > old.recorded_at)
-                        {
-                            merged.insert(id.clone(), value.clone());
-                        }
-                    }
+        if let (Some(Pins::Plain { .. }) | None, true) = (
+            ancestor.pins.as_ref(),
+            pins.iter()
+                .all(|pin| matches!(pin, Some(Pins::Plain { .. }) | None)),
+        ) {
+            let claims = |pin: &Option<Pins>| match pin {
+                Some(Pins::Plain { claims }) => claims.clone(),
+                _ => BTreeMap::new(),
+            };
+            let base = claims(&ancestor.pins);
+            let sides: Vec<_> = pins.iter().map(claims).collect();
+            let ids: BTreeSet<_> = base
+                .keys()
+                .chain(sides.iter().flat_map(BTreeMap::keys))
+                .collect();
+            let mut merged = BTreeMap::new();
+            for id in ids {
+                let values: Vec<_> = sides.iter().map(|side| side.get(id).cloned()).collect();
+                let value = choose(base.get(id), &values).unwrap_or_else(|()| {
+                    conflicts.push(format!("pins.{id}"));
+                    base.get(id).cloned()
+                });
+                if let Some(value) = value {
+                    merged.insert(id.clone(), value);
                 }
             }
-            Some(Pins::Plain { claims: merged })
-        } else {
-            // Replay contains authenticated private pins. Keep the selected snapshot's
-            // matching pin object if the public references cannot be compared.
-            sides
-                .iter()
-                .find(|r| subject(&r.lock) == shared)
-                .and_then(|r| r.lock.pins.clone())
+            return (!merged.is_empty()).then_some(Pins::Plain { claims: merged });
         }
+        if let Some(record) = preferred {
+            return record.lock.pins.clone();
+        }
+        conflicts.push("pins".into());
+        ancestor.pins.clone()
+    });
+    let runs: Vec<_> = sides
+        .iter()
+        .filter(|record| record.lock.plain == shared.0)
+        .map(|record| record.lock.public_run.clone())
+        .collect();
+    let public_run = choose(
+        ancestor
+            .public_run
+            .as_ref()
+            .filter(|_| ancestor.plain == shared.0),
+        &runs,
+    )
+    .unwrap_or_else(|()| {
+        conflicts.push("production inputs".into());
+        None
     });
     Ok(Entry {
         plain: shared.0,
+        public_run,
         replay: shared.1,
         pins,
         acquisition,
@@ -447,11 +440,6 @@ fn merge_plain(
         return Ok(None);
     };
     if file.subject_writer().is_some() {
-        if sides.iter().all(|r| {
-            r.definition == definition && r.lock.plain.is_some() && r.dependencies.is_empty()
-        }) {
-            return Ok(sides[0].lock.plain);
-        }
         return Ok(None);
     }
     let Some(ancestor) = ancestor.and_then(read) else {

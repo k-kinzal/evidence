@@ -777,9 +777,14 @@ fn make_symlink(target: &str, dest: &Path) -> Result<(), Error> {
 }
 
 #[cfg(not(unix))]
-fn make_symlink(target: &str, dest: &Path) -> Result<(), Error> {
-    // Without portable symlinks, materialize the link target as a plain file.
-    fs::write(dest, target).map_err(|e| Error::io(dest, e))
+fn make_symlink(_target: &str, dest: &Path) -> Result<(), Error> {
+    Err(Error::io(
+        dest,
+        io::Error::new(
+            io::ErrorKind::Unsupported,
+            "symbolic links are unsupported on this platform",
+        ),
+    ))
 }
 
 #[cfg(test)]

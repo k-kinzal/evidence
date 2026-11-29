@@ -40,6 +40,8 @@ pub(crate) struct Entry {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) plain: Option<PlainSnapshot>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) public_run: Option<format::RunRecord>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) replay: Option<ReplayState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) pins: Option<Pins>,
@@ -186,6 +188,7 @@ impl LockFile {
             .map_or_else(SharedSnapshots::default, |entry| SharedSnapshots {
                 plain: entry.plain,
                 replay: entry.replay.clone(),
+                acquisition: entry.acquisition.clone(),
             }))
     }
 
@@ -202,11 +205,12 @@ impl LockFile {
         let prior = self.state(layout, text).map_err(Error::Invalid)?;
         let previous = self.entries.get(&id);
         let pins = if let Some(previous) = previous
-            && (prior.pins == state.pins || state.pins_locked)
+            && (state.pins_locked
+                || prior.pins == state.pins
+                    && (previous.plain == shared.plain
+                        || !matches!(previous.pins, Some(Pins::Plain { .. }))))
         {
             previous.pins.clone()
-        } else if !layout.config().config.store.encryption_enabled() {
-            None
         } else {
             let mut checked = BTreeMap::new();
             publish_pins(layout, &id, text, &state.pins, |name, snapshot| {
@@ -221,11 +225,31 @@ impl LockFile {
                 *digest == Some(snapshot)
             })?
         };
+        let public_run = shared.plain.and_then(|_| {
+            let file = format::parse(text, Path::new("definition.evid")).file?;
+            let writer = file.subject_writer()?;
+            let mut run = state.runs.get(&writer.name)?.clone();
+            if state.content.as_ref()?.snapshot != run.subject?
+                || run.subject_storage != Some(SnapshotStorage::Plain)
+                || run
+                    .inputs
+                    .values()
+                    .any(|input| input.storage != Some(SnapshotStorage::Plain))
+                || writer.is_acquisition()
+            {
+                return None;
+            }
+            run.run = None;
+            run.locator.clear();
+            run.claims = None;
+            Some(run)
+        });
         let entry = Entry {
             plain: shared.plain,
+            public_run,
             replay: shared.replay,
             pins,
-            acquisition: previous.and_then(|entry| entry.acquisition.clone()),
+            acquisition: shared.acquisition,
         };
         let next = (entry != Entry::default()).then_some(entry);
         if previous != next.as_ref() {
@@ -277,6 +301,7 @@ impl LockFile {
         self.entries.values().map(|entry| SharedSnapshots {
             plain: entry.plain,
             replay: entry.replay.clone(),
+            acquisition: entry.acquisition.clone(),
         })
     }
 
@@ -315,6 +340,7 @@ impl Entry {
             lock_revision: ObjectId::of(auth),
             plain: self.plain,
             replay: self.replay.clone(),
+            public_run: self.public_run.clone(),
         })
     }
 
@@ -438,9 +464,9 @@ fn publish_pins(
         }
         return Ok(Some(Pins::Plain { claims }));
     }
-    let key = layout
-        .key()
-        .ok_or_else(|| Error::Invalid("project key unavailable".into()))?;
+    let Some(key) = layout.key() else {
+        return Ok(None);
+    };
     let payload = Zeroizing::new(serde_json::to_vec(&pins).map_err(json_error)?);
     let encrypted = key
         .seal(&pin_context(subject), &payload)

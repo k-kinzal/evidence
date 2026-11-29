@@ -36,9 +36,12 @@ evidence = [{ ref = "spec.updating", select = { heading = "## Propagation" } }, 
 
 [[claims]]
 id = "run-codes"
-select = { lines = "205-214" }
-note = "The status reasons that make a plain update run a production, so that planning and reporting are one decision."
-evidence = [{ ref = "spec.updating", select = { heading = "## Choosing What Runs" } }]
+select = { lines = "204-213" }
+note = "These reason codes schedule a production during an ordinary update."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "code.evidence.status", select = { lines = "408-533" } },
+]
 
 [[claims]]
 id = "update-select-targets"

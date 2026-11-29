@@ -87,7 +87,8 @@ The full set of record fields:
 | `lock` | How a peer can restore the subject: `plain`, `replay`, `pins`, or `acquisition` locator values |
 | `local_only` | Why a peer cannot restore the subject, if it cannot |
 | `deleted` | `true` when this version removes the evidence file |
-| `base`, `conflicts` | For a conflict: the last common version and the entries that couldn't be combined |
+| `base` | The last common version for a merge or conflict, when one exists |
+| `conflicts` | Entries that could not be combined in a conflict |
 
 A record is at most 4 MiB.
 

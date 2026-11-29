@@ -162,6 +162,9 @@ impl LoadedConfig {
                     });
                 format!("{layer} ({})", path.display())
             }
+            _ if meta.name.as_ref() == "`EVIDENCE_` environment variable(s)" => {
+                "environment".into()
+            }
             Some(figment::Source::Code(_)) | None => "default".into(),
             Some(figment::Source::Custom(c)) => c.clone(),
             Some(_) => meta.name.to_string(),
@@ -388,7 +391,11 @@ impl Layout {
 
     /// Path relative to the root, with `/` separators.
     pub(crate) fn relative(&self, path: &Path) -> String {
-        let rel = path.strip_prefix(&self.root).unwrap_or(path);
+        let Ok(rel) = path.strip_prefix(&self.root) else {
+            return path
+                .to_string_lossy()
+                .replace(std::path::MAIN_SEPARATOR, "/");
+        };
         rel.components()
             .map(|c| c.as_os_str().to_string_lossy())
             .collect::<Vec<_>>()

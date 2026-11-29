@@ -37,12 +37,10 @@ evidence = [
 [[claims]]
 id = "test-clone-infers-name-and-preserves-occupied-destination"
 select = { lines = "92-134" }
-note = "`clone` refuses a non-empty destination or a missing peer with exit 2 and touches nothing, and otherwise names the copy after the peer and holds the same version."
+note = "The test checks clone destination naming, the exit status for an occupied destination or missing source, and preservation of the original contents."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "62-109" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "39-51" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "47-94" } },
 ]
 
 [[claims]]

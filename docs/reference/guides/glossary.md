@@ -175,7 +175,7 @@ health `ok` are not listed. See [Checking Status](../../book/basics/checking-sta
 ## Input
 
 A [reference](#reference) in a production's `inputs` naming a pair the command reads. The
-command receives a read-only copy of the version captured for the run through
+command receives a writable copy of the version captured for the run through
 `{input.NAME}`, and a change to the input's selected part makes the production
 [stale](#stale). Inputs are also dependencies for the subject's [storage
 policy](#storage-policy). See [`inputs`](evid-format.md#inputs).

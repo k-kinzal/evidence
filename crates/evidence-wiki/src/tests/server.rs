@@ -28,16 +28,28 @@ impl TestSite {
         .unwrap();
         std::fs::write(
             root.path().join("wiki/home.md"),
-            "# Home\n\nA citrus orchard.\n",
+            "# Home\n\nA citrus orchard.\n\n[Download](download.csv)\n",
         )
         .unwrap();
         std::fs::write(root.path().join("wiki/data.csv"), "fruit,count\npear,2\n").unwrap();
         std::fs::write(
             root.path().join("wiki/data.csv.evid"),
-            "version = 1\nid = \"harvest\"\ntitle = \"Harvest\"\n",
+            "version = 1\nid = \"harvest\"\ntitle = \"Harvest\"\n[storage]\nencryption = false\n",
         )
         .unwrap();
-        let wiki = Wiki::open(root.path()).unwrap();
+        let home_evid = root.path().join("wiki/home.md.evid");
+        let home = std::fs::read_to_string(&home_evid).unwrap();
+        std::fs::write(
+            home_evid,
+            format!("{home}\n[storage]\nencryption = false\n"),
+        )
+        .unwrap();
+        std::fs::write(
+            root.path().join("wiki/download.csv"),
+            "fruit,count\npear,2\n",
+        )
+        .unwrap();
+        let wiki = Wiki::publication(root.path()).unwrap();
         let server = Server::http("127.0.0.1:0").unwrap();
         let addr = server.server_addr().to_ip().unwrap();
         Self {
@@ -187,7 +199,8 @@ fn serves_pages_assets_and_page_metadata_over_http() {
     );
     assert_eq!(vendor.headers["x-content-type-options"], "nosniff");
     assert!(vendor.body.contains("KaTeX"));
-    let csv = site.get("/files/wiki/data.csv", 200);
+    let csv = site.get("/files/wiki/download.csv", 200);
+    site.get("/files/wiki/data.csv", 404);
     assert_eq!(csv.headers["content-type"], "text/csv; charset=utf-8");
     assert!(csv.headers["content-security-policy"].contains("sandbox"));
     assert_eq!(csv.body, "fruit,count\npear,2\n");
@@ -206,7 +219,10 @@ fn serves_pages_assets_and_page_metadata_over_http() {
     assert!(ids.contains(&"home"));
     let page = site.get("/api/page/%48ome", 200).json();
     assert_eq!(page["id"], "home");
-    assert_eq!(page["text"], "# Home\n\nA citrus orchard.\n");
+    assert_eq!(
+        page["text"],
+        "# Home\n\nA citrus orchard.\n\n[Download](download.csv)\n"
+    );
     assert_eq!(
         site.get("/api/page/no-page", 404).json()["error"],
         "no such page"
@@ -223,6 +239,33 @@ fn serves_pages_assets_and_page_metadata_over_http() {
     let report = site.get("/api/check", 200).json();
     assert_eq!(report["summary"]["pages"], 2);
     assert_eq!(site.get("/api/check", 200).json(), report);
+}
+
+#[test]
+fn publication_withholds_confidential_subjects_and_unlinked_files() {
+    let site = TestSite::new();
+    let root = site.root.path();
+    std::fs::write(root.join(".env"), "PRIVATE_ENV_VALUE").unwrap();
+    std::fs::write(root.join("wiki/secret.txt"), "PRIVATE_SUBJECT_VALUE").unwrap();
+    std::fs::write(
+        root.join("wiki/secret.txt.evid"),
+        "version = 1\nid = 'secret'\n",
+    )
+    .unwrap();
+    site.shared.wiki.write().unwrap().reload().unwrap();
+
+    let page = site.get("/p/secret.html", 200);
+    assert!(page.body.contains("Confidential content is withheld."));
+    assert!(!page.body.contains("PRIVATE_SUBJECT_VALUE"));
+    assert!(site.get("/api/page/secret", 200).json()["text"].is_null());
+    assert!(
+        !site
+            .get("/search-index.js", 200)
+            .body
+            .contains("PRIVATE_SUBJECT_VALUE")
+    );
+    site.get("/files/.env", 404);
+    site.get("/files/wiki/secret.txt", 404);
 }
 
 #[test]

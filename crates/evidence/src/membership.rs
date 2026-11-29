@@ -103,9 +103,8 @@ pub(crate) fn sync(
                 refresh(layout, ws, &evid, entry);
                 continue;
             }
-            Some(f) => {
-                move_member(&f.evid_path, &evid, parent.evid_dir()).map(|()| MemberAction::Moved)
-            }
+            Some(f) => move_member(layout, &f.evid_path, &evid, parent.evid_dir())
+                .map(|()| MemberAction::Moved),
             None => create(layout, &evid, parent_id, entry).map(|()| MemberAction::Added),
         };
         changes.push(match result {
@@ -268,19 +267,29 @@ fn refresh(layout: &Layout, ws: &Workspace, evid: &Path, entry: &Entry) {
 }
 
 /// Moves a member's evidence file and subject to a new location.
-fn move_member(from: &Path, to: &Path, stop: &Path) -> Result<(), String> {
+fn move_member(layout: &Layout, from: &Path, to: &Path, stop: &Path) -> Result<(), String> {
     let to_subject = document::subject_path(to).ok_or("invalid member path")?;
-    if to.exists() || to_subject.exists() {
+    if to.symlink_metadata().is_ok() || to_subject.symlink_metadata().is_ok() {
         return Err(format!("{} already exists", to_subject.display()));
     }
-    if let Some(dir) = to.parent() {
-        std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let mut tx = layout
+        .journal()
+        .begin("member-move")
+        .map_err(|e| e.to_string())?;
+    let staged = (|| {
+        tx.stage_move(to, from)?;
+        if let Some(from_subject) =
+            document::subject_path(from).filter(|s| s.symlink_metadata().is_ok())
+        {
+            tx.stage_move(&to_subject, &from_subject)?;
+        }
+        Ok::<_, evidence_ledger::Error>(())
+    })();
+    if let Err(error) = staged {
+        tx.abort();
+        return Err(error.to_string());
     }
-    if let Some(from_subject) = document::subject_path(from).filter(|s| s.exists()) {
-        std::fs::rename(&from_subject, &to_subject)
-            .map_err(|e| format!("{}: {e}", from_subject.display()))?;
-    }
-    std::fs::rename(from, to).map_err(|e| format!("{}: {e}", from.display()))?;
+    tx.commit().map_err(|e| e.to_string())?;
     prune_empty_dirs(from, stop);
     Ok(())
 }

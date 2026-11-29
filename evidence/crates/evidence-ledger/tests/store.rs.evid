@@ -73,8 +73,11 @@ note = "Checks that verification reports a tampered object and that collection r
 [[claims]]
 id = "test-incomplete-replica"
 select = { lines = "317-349" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.cas-fs.chunks", select = { lines = "91-103" } }, { ref = "code.cas-fs.chunks", select = { lines = "105-145" } }]
-note = "Checks that a replica missing parts passes partial verification but not full verification, and that damage is always reported."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Versioned object formats" } },
+  { ref = "code.cas-fs.chunks", select = { lines = "116-145" } },
+]
+note = "The test shows that a missing chunk is allowed in partial verification, and that a present damaged chunk is still reported."
 
 [[claims]]
 id = "test-storage-classes"

@@ -83,11 +83,11 @@ fn line_edits_accept_a_four_million_cell_matrix_and_reject_a_larger_one() {
 }
 
 #[test]
-fn reconciles_only_comparable_acquisition_versions() {
+fn concurrent_acquisitions_conflict_even_when_locators_are_ordered() {
     use super::super::record::Acquisition;
 
-    for (key, versions, winner) in [
-        ("version", ["1", "2", "10"], Some("10")),
+    for (key, versions) in [
+        ("version", ["1", "2", "10"]),
         (
             "as_of",
             [
@@ -95,10 +95,9 @@ fn reconciles_only_comparable_acquisition_versions() {
                 "2025-01-02T00:00:00Z",
                 "2025-02-01T00:00:00Z",
             ],
-            Some("2025-02-01T00:00:00Z"),
         ),
-        ("version", ["1", "2", "2025-02-01T00:00:00Z"], None),
-        ("version", ["1", "2", "preview"], None),
+        ("version", ["1", "2", "2025-02-01T00:00:00Z"]),
+        ("version", ["1", "2", "preview"]),
     ] {
         let root = tempfile::tempdir().unwrap();
         let store = evidence_ledger::Ledger::at(root.path());
@@ -118,6 +117,7 @@ locator = {{ {key} = "observed" }}
         let version = |value: &str| Acquisition {
             production: "fetch".into(),
             locator: BTreeMap::from([(key.to_owned(), value.to_owned())]),
+            proof: None,
         };
         ancestor.lock.acquisition = Some(version(versions[0]));
         let ancestor_id = store.save(&ancestor).unwrap();
@@ -131,15 +131,9 @@ locator = {{ {key} = "observed" }}
         let records = store.records().unwrap();
         let merged = combine(&records, heads, "main", "main", &store.object_store(), None).unwrap();
         assert_eq!(merged.ancestor, Some(ancestor_id));
-        if let Some(winner) = winner {
-            assert_eq!(merged.kind, RecordKind::Merge, "{versions:?}");
-            assert!(merged.conflicts.is_empty());
-            assert_eq!(merged.lock.acquisition, Some(version(winner)));
-        } else {
-            assert_eq!(merged.kind, RecordKind::Conflict, "{versions:?}");
-            assert_eq!(merged.conflicts, ["acquisition"]);
-            assert_eq!(merged.lock, ancestor.lock);
-        }
+        assert_eq!(merged.kind, RecordKind::Conflict, "{versions:?}");
+        assert_eq!(merged.conflicts, ["acquisition"]);
+        assert_eq!(merged.lock, ancestor.lock);
         assert_eq!(
             store.record(store.save(&merged).unwrap()).unwrap(),
             Some(merged)

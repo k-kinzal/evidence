@@ -27,7 +27,7 @@ pub struct EvidenceFile {
     /// Format version. Must be `1`.
     pub version: u32,
     /// Stable identifier, unique within the project.
-    #[schemars(regex(pattern = r"^[a-z0-9][a-z0-9._-]*$"))]
+    #[schemars(length(max = 128), regex(pattern = r"^[a-z0-9][a-z0-9._-]*$"))]
     pub id: String,
     /// Short human-readable title.
     #[serde(default, skip_serializing_if = "Option::is_none")]

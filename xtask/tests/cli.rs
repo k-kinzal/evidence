@@ -13,7 +13,7 @@ fn rejects_unknown_or_missing_tasks_with_usage() {
         assert_eq!(output.status.code(), Some(1));
         assert!(output.stdout.is_empty());
         let diagnostic = String::from_utf8(output.stderr).unwrap();
-        assert!(diagnostic.contains("usage: cargo xtask schemas [--check] | vocabulary"));
+        assert!(diagnostic.contains("usage: cargo xtask schemas [--check]"));
         assert!(diagnostic.contains("unknown or missing task"));
     }
 }

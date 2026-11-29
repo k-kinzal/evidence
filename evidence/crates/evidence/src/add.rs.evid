@@ -23,5 +23,8 @@ evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
 [[claims]]
 id = "subject-entry"
 select = { lines = "181-198" }
-note = "The `subject` value: relative to the evidence file's directory inside the project, absolute outside it."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
+note = "The helper writes a path relative to the evidence file within the project and an absolute path for an external subject."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
+  { ref = "code.evidence.add", select = { lines = "65-179" } },
+]

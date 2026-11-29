@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used)]
 
-use std::io::{ErrorKind, Read};
+use std::io::Read;
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::Path;
 use std::process::{Child, Command, Output, Stdio};
@@ -80,7 +80,7 @@ fn reports_the_bind_error_when_the_peer_address_is_in_use() {
 }
 
 #[test]
-fn accepts_thirty_two_sessions_and_closes_the_next_connection() {
+fn accepts_thirty_two_sessions_and_reports_the_limit_to_the_next_connection() {
     let relay = tempfile::tempdir().unwrap();
     evidence::distributed::initialize_bare(relay.path()).unwrap();
     let (_daemon, addr, initial) = start_daemon(relay.path());
@@ -105,11 +105,13 @@ fn accepts_thirty_two_sessions_and_closes_the_next_connection() {
     }
     let mut extra = TcpStream::connect_timeout(&addr, timeout).unwrap();
     extra.set_read_timeout(Some(timeout)).unwrap();
-    let result = extra.read(&mut [0]);
-    assert!(
-        matches!(&result, Ok(0))
-            || matches!(&result, Err(error) if error.kind() == ErrorKind::ConnectionReset),
-        "session 33 should be closed without a Ready reply: {result:?}"
+    let mut size = [0; 4];
+    extra.read_exact(&mut size).unwrap();
+    let mut busy = vec![0; u32::from_be_bytes(size) as usize];
+    extra.read_exact(&mut busy).unwrap();
+    assert_eq!(
+        busy,
+        br#"{"Error":"peer connection limit reached; retry later"}"#
     );
 }
 

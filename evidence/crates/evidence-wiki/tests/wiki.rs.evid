@@ -139,15 +139,13 @@ evidence = [
 
 [[claims]]
 id = "test-mcp-tools"
-select = { lines = "874-956" }
-note = "Verifies MCP initialization, notifications, the tool list, and the overview, search, read_page, links, query_table and evidence tools, with errors for unknown pages, pages without evidence files, unknown tools and methods."
+select = { lines = "883-965" }
+note = "The integration test checks MCP initialization, notifications, representative tools, and errors for unknown methods or targets."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "24-196" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "272-287" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "304-404" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "424-609" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "655-765" } },
+  { ref = "code.evidence-wiki.mcp", select = { lines = "150-196" } },
+  { ref = "code.evidence-wiki.mcp", select = { lines = "408-410" } },
+  { ref = "code.evidence-wiki.mcp", select = { lines = "425-449" } },
 ]
 
 [[claims]]

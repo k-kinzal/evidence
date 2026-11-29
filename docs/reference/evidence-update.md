@@ -222,9 +222,12 @@ With `--json`, the result key is `update`. Its object contains `dry_run`, `runs`
 (`id`, `code`, `message`), and `restored` when non-empty. Each entry in `runs` contains
 `id`, `production`, `writes`, `reasons` (`code`, `message`), `status`, `run`, `content`
 (`changed`, `snapshot`, `previous`), `claims`, `pinned`, `inputs` (`name`, `id`,
-`snapshot`, `fixed`), `message`, and `duration_ms`. With `--pin`, the result key is
+`snapshot`, `fixed`, and optional `fragment`), `message`, and `duration_ms`. With `--pin`, the result key is
 `pin`, containing `dry_run`, `recorded`, and `pairs` (`id`, `pinned`, and `failed` with
-`claim` and `reasons`).
+`claim` and `reasons`). A pinned claim carries `claim`, `subject`, `fragment`, and
+`evidence` (each entry has `key`, `snapshot`, and optional `fragment`). A pin rejected
+before planning can return `{ "recorded": false, "error": "…" }` under `pin`.
+Each member change has `parent`, `key`, `action`, `evid`, and an optional `message`.
 
 ## Exit Status
 

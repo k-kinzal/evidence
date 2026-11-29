@@ -23,8 +23,8 @@ parts (`subject`, `definition`, `acquisition`, and so on).
 [evidence status](evidence-status.md) reports the ID as `conflict`, and
 `evidence diff ID` shows what each side changed.
 
-`resolve` first acquires the project lock, completes any interrupted adoption, and
-connects to configured peers. If the ID has several current versions without a `conflict`
+`resolve` first acquires the project lock and completes any interrupted adoption. It uses
+local records and asks reachable peers when required objects are missing. If the ID has several current versions without a `conflict`
 version yet, they are combined first, recording a `conflict` version (or a `merge`
 version if they turn out to be compatible, in which case nothing remains to resolve).
 
@@ -87,6 +87,9 @@ version, or `null` when markers were written).
 `0` on success. `2` if the ID has no conflict (`no recorded conflict for ID; run update
 first`), `SIDE` is not a side of the conflict, markers cannot be written for the
 conflict, the worktree has unrecorded edits, or the project is a bare peer.
+
+A hexadecimal prefix with no matching version reports ``no evidence matches `ID@PREFIX```. A unique matching version
+outside the conflict reports `unknown side`. An ambiguous prefix reports `ambiguous version`.
 
 ## Examples
 

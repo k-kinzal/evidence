@@ -54,8 +54,7 @@ changed before you run [evidence resolve](evidence-resolve.md).
 : `ID[:PATH][@VERSION]`, the new side. Must have the same ID and path as `TARGET`.
 
 `--definition`
-: Show only changes to the evidence file: TOML keys, pins, and acquisitions. With
-  `--stat`, list only the changed keys. Cannot be combined with `--subject`.
+: Show only the TOML key changes. With `--stat`, list only the changed keys. Cannot be combined with `--subject`.
 
 `--subject`
 : Show only changes to the subject. With `--stat`, print `subject` if it changed.
@@ -80,7 +79,8 @@ The text output has up to four parts, in this order:
    lines starting with `---` and `+++`, followed by one `@@` hunk per changed run of
    lines. When the diff cannot be computed, `Text subject changed (N to M lines).` is
    printed instead. For a directory subject, one line per changed file: `+ FILE`,
-   `- FILE`, or `~ FILE`.
+   `- FILE`, or `~ FILE`. An unreadable version, a changed binary subject, or a change
+   between subject kinds is described in a one-line message.
 3. **Claims.** Claims in the new version whose selected ranges were touched by the subject
    change.
 4. **Pins and acquisitions.** `pin:CLAIM`, `pins (encrypted)`, or `acquisition`.

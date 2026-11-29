@@ -18,7 +18,7 @@ evidence = [
 [[claims]]
 id = "different-questions"
 select = { lines = "9-13" }
-note = "Evidence versions knowledge through evidence relationships rather than files and commits, as the vision of AGENTS.md and the model's knowledge graph describe."
+note = "Evidence tracks knowledge through dependency relations on its grounds rather than through files and commits, as the vision of AGENTS.md and the model's knowledge graph describe."
 evidence = [
   { ref = "agents", select = { heading = "## Vision" } },
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },

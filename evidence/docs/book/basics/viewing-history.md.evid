@@ -61,15 +61,11 @@ evidence = [
 [[claims]]
 id = "comparing-versions"
 select = { lines = "149-206" }
-note = "`diff ID` compares the current version with the working files, `diff ID@VERSION` that version with the current one, and `diff ID@A ID@B` two versions, with subject text as a unified diff."
+note = "The two optional revisions distinguish a diff against the worktree, against the current version, or between two historical versions."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "doc.reference.evidence-diff", select = { heading = "## Description" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "470-504" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "114-136" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
 ]
 
 [[claims]]

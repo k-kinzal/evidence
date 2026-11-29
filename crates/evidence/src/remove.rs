@@ -1,4 +1,4 @@
-//! `evidence remove`: removing a pair.
+//! Removing evidence definitions from the worktree.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -29,13 +29,7 @@ pub struct Removed {
 /// keep working from the object store and do not block. A parent
 /// (`[members]`) is removed together with its members; a member its parent still lists is
 /// refused unless `force`, because the next update would bring it back.
-pub(crate) fn remove(
-    layout: &Layout,
-    cwd: &Path,
-    target: &str,
-    keep_subject: bool,
-    force: bool,
-) -> Result<Removed> {
+pub(crate) fn remove(layout: &Layout, cwd: &Path, target: &str, force: bool) -> Result<Removed> {
     let _lock = layout.lock()?;
     let layout = &layout.writable()?;
     layout.journal().recover()?;
@@ -86,7 +80,7 @@ pub(crate) fn remove(
     let now = jiff::Timestamp::now();
     let mut files = Vec::new();
     for member in &members {
-        files.extend(delete(layout, member, keep_subject, now)?.0);
+        files.extend(delete(layout, member, true, now)?.0);
     }
     // Member files whose definition could not be composed.
     for f in ws.member_files() {
@@ -95,7 +89,7 @@ pub(crate) fn remove(
             files.push(layout.relative(&f.evid_path));
         }
     }
-    let (own, kept_outside) = delete(layout, pair, keep_subject, now)?;
+    let (own, kept_outside) = delete(layout, pair, true, now)?;
     files.splice(0..0, own);
     Ok(Removed {
         id: pair.id.clone(),

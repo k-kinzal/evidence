@@ -20,15 +20,15 @@ through the parents.
 
 In order, `merge`:
 
-1. Acquires the project lock, completes any interrupted adoption, and connects to every
-   configured peer. If any peer cannot be reached, the merge fails.
+1. Acquires the project lock and completes any interrupted adoption.
 2. For each evidence ID on `BRANCH`:
-   - Refuses the entire merge with `record or preserve local edits in FILE` if the ID's
-     evidence file or editable subject has unrecorded edits.
+   - Stops with `record or preserve local edits in FILE` if the ID's evidence file or
+     editable subject has unrecorded edits. Versions recorded for earlier IDs remain in
+     the history.
    - Skips the ID if every current version on `BRANCH` is already an ancestor of the
      current version on the current branch.
-   - Otherwise fetches the objects for both sides and their common ancestor (retrieving
-     any missing objects from peers) and combines the two versions.
+   - Otherwise looks for the objects of both sides and their common ancestor. Locally
+     available objects take priority, and missing objects can be fetched from reachable peers.
 3. Writes the resulting versions into the worktree and restores subjects, as
    [evidence update](evidence-update.md) does when adopting versions, and reports any
    issues.
@@ -42,17 +42,17 @@ Each part of a version is merged three-way against the common ancestor of the tw
 If only one side changed a part, or both sides made the same change, that change is taken.
 
 - **Evidence file**: Merged key by key as TOML. Different changes to the same key produce
-  a conflict on `definition`. A merged file that fails to parse is also a conflict.
+  a conflict named for that key. A merged file that fails to parse produces a conflict
+  on `definition`.
 - **Subject**: A plaintext text subject is merged line by line; changes to different lines
   combine, while changes to the same lines produce a conflict on `subject`. When both
-  sides ran the same production definition on the same replay inputs and got different
-  results, one result is selected by its content address so that every peer chooses the
-  same one, provided this worktree can read them. Any other subject changed on both sides
-  produces a conflict.
-- **Acquisition locator**: When both sides recorded an acquisition with a `version` or
-  `as_of` locator, the newer one is taken; otherwise, a conflict on `acquisition` is
-  recorded.
-- **Pins**: Combined per claim.
+  sides ran the same production definition, the merge may reuse an equivalent replay
+  result or the only result that matches the accepted inputs. Two readable results with
+  different content produce a conflict.
+- **Acquisition locator**: Different acquisitions recorded on both sides produce a
+  conflict on `acquisition`.
+- **Pins**: Plaintext pins are combined per claim. A claim with different pins on both
+  sides produces a conflict.
 - **Path, deletion, and availability**: Any disagreement between the sides produces a
   conflict.
 
@@ -72,11 +72,6 @@ with `evidence update --branch BRANCH`. Merging does not run productions; run
 : The branch to merge into the current branch. It cannot be the current branch.
 
 See [Global Options](setup.md#global-options).
-
-## Configuration
-
-`remote.NAME.url`
-: The peers contacted for missing objects.
 
 `branch.NAME.remote`
 : Which received versions count as current on each branch.

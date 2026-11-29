@@ -31,6 +31,10 @@ mean the same thing on every participant's system. Configuration is local, since
 each participant record and work independently. Anything that could make one definition behave
 differently from one participant to another therefore belongs in the definition, or nowhere.
 
+Evidence IDs contain at most 128 ASCII characters. JSON Pointer selection checks the
+entire JSON document before extracting a range. It rejects duplicate object keys, invalid
+number syntax, trailing content, and nesting deeper than 256 levels.
+
 ## The Evidence File
 
 An evidence file is a TOML document holding the definition of exactly one pair. It is normally
@@ -218,10 +222,16 @@ the knowledge nor anything else the run does not own.
 | `{input.NAME.snapshot}` | the snapshot ID of that version |
 | `{root}`, `{dir}`, `{id}` | the project root, the evidence file's directory, the evidence ID |
 | `{cache}` | a directory that persists between runs of this pair |
-| `{context}` | a JSON file describing the run: the pair, the production, and every input with its path and snapshot |
+| `{context}` | a JSON file describing the run and the versions used |
 | `{env.NAME}` | the environment variable `NAME`; a run fails if it is unset |
 | `{locator.KEY}` | in `reconstruct` only: the recorded locator value `KEY` |
 | `{{`, `}}` | a literal brace |
+
+The context contains `version` (currently 1), `id`, `run`, `production`, `writes`,
+`content` (editable or produced), `subject`, `evidence_file`, `output`, `claims`, and
+`inputs`. It includes `namespace`, `title`, and `subject_snapshot` when available.
+`previous` holds the prior snapshot, locator, and generated claims when available.
+A program name with a relative path resolves from `cwd`. A bare name resolves using `PATH`.
 
 Placeholders are expanded in `run`, `env`, `cwd`, `stdin`, and `locator`. A placeholder that is
 unknown, malformed, or unavailable where it is used is an error: `{output}` in a production that
@@ -315,7 +325,9 @@ segment or a backslash, so it cannot place a member outside its directory. A mem
 evidence file holds `version`, `member_of`, and `member`. It may override any part of the
 template except `id`, `subject`, and `members`. `on_removed` decides whether a member whose entry
 disappears is kept and reported, or deleted. A member that other knowledge depends on is kept
-and reported even when deletion is requested.
+and reported even when deletion is requested. A member key can be a nonempty string
+or a number. A repeated key keeps the first entry and produces a warning. The template
+reserves `member_of` and `member`, and a member subject must be outside `.evidence/`.
 
 ### Durations
 
@@ -393,6 +405,11 @@ missing from `PATH` is a warning because it may exist only on the machine that r
 hand-written subject that does not exist yet is a warning because it may not have been written
 yet.
 
+Moved-text matching retains an anchor up to 4,096 bytes when pinning a range. Larger
+ranges still have a pin and its normal comparison semantics. Subject schema validation
+reports at most 20 violations per validation. Diagnostic counts are bounded so large
+invalid inputs can be reported without producing unbounded output.
+
 ## Configuration
 
 ### Layers and Precedence
@@ -441,9 +458,10 @@ replaceable.
 
 ### Strict Validation
 
-Every layer is validated against the configuration schema. An unknown key, a value of the wrong
-type, or an invalid duration in any layer, including the environment, stops every command except
-`status` with exit status 2:
+Each layer must conform to the configuration schema. An unknown key, wrong type, or invalid
+duration stops commands that require effective configuration with exit status 2. `status`
+reports the problem. `config path` locates the layers, and `config set` can repair a value when
+its layer can be parsed as TOML:
 
 ```console
 $ evidence update
@@ -461,6 +479,9 @@ can be seen next to everything else. It reports the configuration error as a dia
 with `--local` or `--global`. The value is read as TOML when it parses as TOML (`4`, `true`,
 `["drafts/"]`) and as a string otherwise. The file keeps its formatting and comments. The result
 is validated before anything is written, so `config set` never leaves an invalid layer behind.
+
+Canonical TOML can omit the default `[daemon]` and `[gc]` sections. Their absence
+has the same semantics as the default values.
 
 ## The Command Line
 

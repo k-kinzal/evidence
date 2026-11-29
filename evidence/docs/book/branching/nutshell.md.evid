@@ -58,15 +58,9 @@ evidence = [
 [[claims]]
 id = "merging-per-part"
 select = { heading = "## Merging Is per Knowledge and per Part" }
-note = "A merge decides each ID and each part on its own, merges plaintext subjects line by line, records disagreements as conflicts, writes a `merge` record with both heads as parents, and carries adopted results over without running, as the merge rules and the combination code show."
+note = "The receiving worktree merges per evidence ID and field. Record parents preserve the merged histories, and conflicts retain their conflicting parts."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "64-90" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "124-151" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "425-481" } },
-  { ref = "test.evidence.distributed.merge", select = { lines = "274-299" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1765-1810" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-124" } },
 ]

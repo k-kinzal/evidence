@@ -94,9 +94,13 @@ impl Graph {
                     graph.reference(&id, input, "INPUT")?;
                 }
             }
-            for claim in &pair.file.claims {
+            for (claim, source) in pair.file.all_claims() {
                 let id = format!("{}#claim:{}", pair.id, claim.id);
-                graph.node(&id, "Claim", serde_json::to_value(claim)?);
+                let mut properties = serde_json::to_value(claim)?;
+                if let evidence::format::ClaimSource::Generated(production) = source {
+                    properties["generated_by"] = json!(production);
+                }
+                graph.node(&id, "Claim", properties);
                 graph.edge(&pair.id, &id, "HAS_CLAIM", json!({}));
                 for reference in &claim.evidence {
                     graph.reference(&id, reference, "CITES")?;

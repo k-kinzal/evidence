@@ -50,8 +50,9 @@ note, and either when the claim was pinned or whether its source has changed sin
 page cited by other pages lists those statements under *Evidence for*.
 
 Pages link with `[[Title]]`, `[[Title|text]]`, `[[Title#Section]]`, and relative Markdown
-links. Link targets resolve by ID, title, alias, and then path—ignoring case, `_` versus
-space, and repeated spaces. Links to missing pages are marked as missing and navigate to
+links. Exact IDs and exact paths come first. Normalized names are ranked by
+ID, title, alias, path, and filename stem. Normalization ignores case and collapses
+underscores and repeated spaces. Links to missing pages are marked as missing and navigate to
 search.
 
 Pages under the `pages` directory (default `wiki/`) are the wiki's own pages; pairs
@@ -77,26 +78,28 @@ sources that no page links to or cites.
   Endpoints that execute code or modify state (SQL queries, running agents, and MCP)
   require a `POST` request with `Content-Type: application/json` and, if an `Origin`
   header is present, a matching origin. Every page sends a Content Security Policy
-  allowing scripts, styles, fonts, images, and requests only from the wiki itself.
+  restricting which resources pages may load. Confidential subjects are withheld.
+  The `/files/` endpoint serves attachments linked or shown by published pages.
 
 `build`
 : Write the wiki as a static site into a directory for hosting or viewing via `file://`.
   The static site includes pages, search, categories, tags, and the maintenance report;
   data grids embed their first 20,000 rows. SQL queries, live reload, MCP, the JSON API,
   and agents are available only through `serve`. The output directory must not be the
-  project root.
+  project root. The public site withholds confidential subjects, including from search
+  results and cited passages. It copies attachments linked or shown by public pages.
 
 `check`
 : Report maintenance findings across the wiki. Each finding names the skill that
   addresses it: `problems` (evidence files that fail to parse), `stale` (pages whose
-  evidence health is not `ok`), `unpaired` (Markdown files in the `pages` directory
+  health needs attention, excluding hidden pages and pages whose only status is `due`), `unpaired` (Markdown files in the `pages` directory
   without an evidence file), `wanted_pages` (links to missing pages), `ambiguous` (link
   names matching multiple pages), `wanted_categories`, `outdated_categories` (category
   pages that do not list all of their members), `uncategorized`, `unused_sources`,
   `term_candidates` (words used across multiple pages without a dedicated page),
   `unlinked_mentions` (occurrences of a page's title or alias in another page without a
-  link), `orphans` (pages with no incoming links), and `uncited` (articles without
-  claims).
+  link), `orphans` (pages with no incoming links or category), and `uncited` (pages in the
+  configured pages directory with neither claims nor primary ranges).
 
 `search`
 : Search page titles, aliases, descriptions, and body text. Every word must match;
@@ -289,6 +292,40 @@ endpoint).
 `--list`
 : List available tools.
 
+## HTTP routes
+
+| Method and path | Response |
+|---|---|
+| `GET /`, `/index.html`, `/all.html`, `/categories.html`, `/tags.html`, `/search.html`, `/maintenance.html`, `/agents.html` | Website pages |
+| `GET /p/ID.html`, `/history/ID.html` | Page or history by exact ID |
+| `GET /assets/PATH`, `/files/PATH`, `/search-index.js` | Bundled asset, published attachment, or generated search index |
+| `GET /api/version`, `/api/pages`, `/api/page/NAME`, `/api/check` | Version string, visible page metadata, resolved page with `text`, or maintenance report |
+| `GET /api/search?q=…` | `hits`, with optional `category`, `tag`, `under`, and `limit` (default 20, capped at 200) |
+| `GET /api/agents`, `/api/agents/NAME/log` | Scheduler status, or `log` with up to 64 KiB from the latest log |
+| `POST /api/query` | SQL results in `columns`, `rows`, `total`, and `truncated` (up to 5,000 rows) |
+| `POST /api/agents/NAME/run` | `202` with `queued`, `404` for an unknown agent, or `409` when scheduling is disabled |
+| `POST /mcp` | JSON-RPC reply, or an empty `202` response for a notification |
+
+`HEAD` serves the same routes as `GET` with no response body. `/mcp` accepts
+`POST` only and advertises it in the `Allow` header. POST requests require the
+same origin and `Content-Type: application/json`. A body larger than 8 MiB or an
+unreadable body receives `413`. JSON route errors have an `error` field except
+where MCP sends a JSON-RPC error.
+
+Responses set a content type, `X-Content-Type-Options: nosniff`, and
+`Cache-Control: no-cache`. Versioned library assets use
+`Cache-Control: public, max-age=31536000, immutable`. HTML adds
+`X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer`, and the Content
+Security Policy. The static HTML includes the policy as a meta tag. Scripts,
+fonts and network requests are restricted to the wiki origin. Inline styles,
+local WebAssembly compilation, and `data:` or `blob:` images are permitted.
+The server constrains attachment responses with a separate sandboxed policy.
+
+The search box suggests visible titles and aliases. The static search index
+includes up to 4,000 characters of body text per page. The live agents page
+refreshes its status automatically. The generated home overview shows up to ten
+recently modified visible pages with a modification time.
+
 ## Configuration
 
 `evidence wiki` reads `.evidence/wiki.toml`; if the file does not exist, defaults apply.
@@ -341,7 +378,7 @@ reads.
 
 ## Output
 
-`init` and `skills install` print `wrote PATH` or `kept  PATH` for each file. `new`
+`init` and `skills install` print `wrote PATH` or `kept  PATH (use --force to replace)` for each file. `new`
 prints `created PAGE (new|kept) and EVID`, or with `--json`, an object containing `page`,
 `evid`, `id`, and `existed`.
 

@@ -41,6 +41,7 @@ pub(crate) fn writable(mut state: State) -> Result<State, String> {
 pub(crate) struct SharedSnapshots {
     pub(crate) replay: Option<ReplayState>,
     pub(crate) plain: Option<PlainSnapshot>,
+    pub(crate) acquisition: Option<crate::distributed::Acquisition>,
 }
 
 pub(crate) fn open_state(

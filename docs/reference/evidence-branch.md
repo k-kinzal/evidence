@@ -76,7 +76,8 @@ Listing prints one branch per line: `* NAME` for the current branch and `  NAME`
 others. Creating and deleting print nothing.
 
 With `--json`, listing prints the `branches` key, containing `current` (the current
-branch) and `names` (all known branches, sorted). Creating and deleting print nothing.
+branch) and `names` (all known branches, sorted). Creation and deletion return a
+`branch` result containing `name` and the boolean `deleted`.
 
 ```console
 $ evidence --json branch

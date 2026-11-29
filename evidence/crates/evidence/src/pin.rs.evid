@@ -114,12 +114,12 @@ evidence = [
 
 [[claims]]
 id = "subject-for-pin"
-select = { lines = "388-447" }
-note = "The version claims are pinned against: the captured file of a hand-written subject, or the adopted version of generated knowledge, refused when the working file is missing or is not the adopted version; also refused while the shared pins are encrypted and unavailable."
+select = { lines = "387-446" }
+note = "Editable subjects use a working snapshot, generated subjects use the adopted snapshot, and sealed pins require a usable key."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+  { ref = "code.evidence.lockfile", select = { lines = "123-174" } },
 ]
 
 [[claims]]

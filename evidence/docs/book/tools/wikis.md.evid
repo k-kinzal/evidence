@@ -34,17 +34,11 @@ evidence = [
 [[claims]]
 id = "setting-up-a-wiki"
 select = { heading = "## Setting Up a Wiki" }
-note = "`init` writes `.evidence/wiki.toml`, a home page declared primary with its evidence file, the ignore rules for agent logs, and the skills unless `--no-skills`; the home page is then made plaintext and pinned under the storage policy."
+note = "Wiki init creates its config, home pair, local ignore rule and optional skills. The example then declares the front page plaintext and pins it."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence-wiki.scaffold", select = { lines = "85-168" } },
-  { ref = "code.evidence-wiki.config", select = { lines = "123-143" } },
-  { ref = "code.evidence-wiki.config", select = { lines = "201-240" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "49-83" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "241-285" } },
-  { ref = "test.evidence-wiki.cli", select = { lines = "35-155" } },
-  { ref = "test.evidence-wiki.wiki", select = { lines = "1583-1639" } },
+  { ref = "code.evidence-wiki.scaffold", select = { lines = "95-168" } },
 ]
 
 [[claims]]

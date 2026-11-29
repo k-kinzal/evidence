@@ -329,11 +329,24 @@ pub fn serve<R: Record + Send + 'static>(
     });
     let slots = Arc::new(());
     for conn in listener.incoming() {
-        let stream = conn.map_err(network)?;
+        let mut stream = match conn {
+            Ok(stream) => stream,
+            Err(error) => {
+                tracing::warn!(%error, "could not accept peer connection");
+                std::thread::sleep(Duration::from_millis(100));
+                continue;
+            }
+        };
         if Arc::strong_count(&slots) > 32 {
+            let _ = send(
+                &mut stream,
+                &Reply::Error("peer connection limit reached; retry later".into()),
+            );
             continue;
         }
-        let address = stream.peer_addr().map_err(network)?;
+        let Ok(address) = stream.peer_addr() else {
+            continue;
+        };
         let server = Arc::clone(&server);
         let slot = Arc::clone(&slots);
         std::thread::spawn(move || {

@@ -43,7 +43,7 @@ evidence = [
 [[claims]]
 id = "finding-things"
 select = { heading = "## Finding things" }
-note = "The commands and tools an agent uses to read the wiki: the report, search, grep, a page's content, and the MCP tools, also served by the server."
+note = "These are the local CLI commands and MCP tools for finding and reading wiki pages and inspecting maintenance findings."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
   { ref = "spec.extensions", select = { heading = "### Search and Grep" } },

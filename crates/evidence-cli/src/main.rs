@@ -20,7 +20,7 @@ fn main() -> ExitCode {
     if let cli::Command::Extension(args) = &cli.command
         && let Some((name, args)) = args.split_first()
     {
-        return match extensions::run(cli.directory.as_deref(), name, args) {
+        return match extensions::run(&cli, name, args) {
             Ok(status) => status,
             Err(error) => {
                 warn_line!("error: {error:#}");

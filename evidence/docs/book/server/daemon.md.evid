@@ -84,12 +84,12 @@ evidence = [
 [[claims]]
 id = "limiting-what-clients-send"
 select = { heading = "## Limiting What Clients Send" }
-note = "`push_bytes` (256 MiB) and `peer_bytes` (4 GiB) cap the bytes of records and parts per push and per address, the per-address total is kept in a file under `distributed/local/daemon/`, and exceeding either fails with `daemon push size limit exceeded`, as the charge and policy implement and the byte-limit test verifies."
+note = "The daemon limits uploaded record and object data and persists per-address accounting."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "490-518" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
-  { ref = "test.evidence.distributed.transport", select = { lines = "276-356" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "503-530" } },
+  { ref = "doc.reference.guides.config-file", select = { heading = "### daemon.push_bytes" } },
+  { ref = "doc.reference.guides.config-file", select = { heading = "### daemon.peer_bytes" } },
 ]
 
 [[claims]]

@@ -7,8 +7,11 @@ subject = "../../../../crates/evidence-wiki/src/config.rs"
 [[claims]]
 id = "module-header"
 select = { lines = "1-11" }
-note = "Header, imports, and the file name of `.evidence/wiki.toml`, one of the wiki's own files."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } }]
+note = "The module owns the configuration of the wiki, stored in .evidence/wiki.toml."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
+  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
+]
 
 [[claims]]
 id = "wiki-config"

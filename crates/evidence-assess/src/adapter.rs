@@ -99,6 +99,23 @@ pub(crate) struct Connection {
     pub(crate) model: String,
 }
 
+impl Connection {
+    pub(crate) fn is_loopback(&self) -> bool {
+        self.endpoint
+            .parse::<ureq::http::Uri>()
+            .ok()
+            .is_some_and(|uri| {
+                uri.host().is_some_and(|host| {
+                    host.eq_ignore_ascii_case("localhost")
+                        || host
+                            .trim_matches(['[', ']'])
+                            .parse::<std::net::IpAddr>()
+                            .is_ok_and(|ip| ip.is_loopback())
+                })
+            })
+    }
+}
+
 pub(crate) struct Adapter {
     pub(crate) connection: Connection,
     agent: ureq::Agent,
@@ -161,6 +178,9 @@ impl Adapter {
             .timeout_global(Some(timeout))
             .max_redirects(0)
             .http_status_as_error(false);
+        if connection.is_loopback() {
+            config = config.proxy(None);
+        }
         if uri.scheme_str() == Some("https") {
             let native = rustls_native_certs::load_native_certs();
             ensure!(

@@ -93,12 +93,15 @@ fn a_replay_ancestor_needs_exact_inputs_without_an_applied_record() {
     worktree.view.applied.remove("report").unwrap();
     fs::remove_file(root.join("report.txt")).unwrap();
     assert_eq!(
-        worktree.read_ancestor(ancestor).unwrap(),
+        worktree
+            .read_version(ancestor)
+            .unwrap()
+            .map(|version| (version.snapshot, version.storage)),
         Some((expected, format::SnapshotStorage::Encrypted))
     );
 
     fs::write(&input, b"different local bytes\n").unwrap();
-    assert_eq!(worktree.read_ancestor(ancestor).unwrap(), None);
+    assert!(worktree.read_version(ancestor).unwrap().is_none());
     assert!(!root.join("report.txt").exists());
 }
 

@@ -80,7 +80,8 @@ The text output is either a Graphviz DOT graph or a table.
 
 The DOT graph has the form `digraph evidence { ... }`, with one line per node
 (`"ID" [label="LABEL: ID"];`), followed by one line per edge
-(`"FROM" -> "TO" [label="LABEL"];`). A query that matches nothing prints an empty graph.
+(`"FROM" -> "TO" [label="LABEL"];`). A query with no matches prints an empty graph
+when it has no `RETURN` clause. A `RETURN` with no rows prints its column headers.
 
 With `--json`, the result key is `graph`, containing `nodes` (each with `id`, `labels`,
 and `props`), `edges` (each with `id`, `labels`, `endpoints`, `directionality`, and

@@ -5,7 +5,7 @@ use std::process::Command;
 #[test]
 fn each_shell_gets_its_own_dynamic_completion_script() {
     for (shell, registration) in [
-        ("bash", "complete -F _evidence_complete evidence"),
+        ("bash", "complete -F __evidence_complete evidence"),
         ("zsh", "#compdef evidence"),
         ("fish", "complete --command evidence --no-files"),
     ] {

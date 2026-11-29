@@ -49,15 +49,12 @@ evidence = [
 [[claims]]
 id = "output-and-probabilities"
 select = { lines = "31-36" }
-note = "The terminal shows the label and P(supported), and each record keeps all four probabilities and the provider's confidence; the evaluation specification requires a full distribution and keeps confidence as the evaluator's, the outcome reader, distribution check and printer implement it, and the adapter tests check answers and distributions."
+note = "Successful outcomes retain the distribution and any valid provider confidence, while the text output prints the chosen label and probability of support."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.main", select = { lines = "362-389" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "308-357" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "359-395" } },
-  { ref = "code.evidence.assessment", select = { lines = "63-93" } },
-  { ref = "test.evidence-assess.unit.adapter", select = { lines = "214-265" } },
-  { ref = "test.evidence-assess.unit.adapter", select = { lines = "301-340" } },
+  { ref = "code.evidence-assess.main", select = { lines = "395-422" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "328-376" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "379-415" } },
 ]
 
 [[claims]]

@@ -76,19 +76,13 @@ evidence = [
 
 [[claims]]
 id = "layout"
-select = { lines = "49-55" }
-note = "The layout summarized from DESIGN.md: a header with search and lists, the page at a readable width with its contents beside it, then evidence, Evidence for, categories and tags, the History tab, no files or paths, lists in columns, and both color schemes; the design document and the evidence section of the specification define it, and the layout, footer, history and list code and the stylesheet implement it."
+select = { lines = "50-56" }
+note = "The page and history views, lists, evidence footer, and light and dark rendering follow the Wiki design."
 evidence = [
   { ref = "design.evidence-wiki", select = { heading = "## A page" } },
-  { ref = "design.evidence-wiki", select = { heading = "## Rules" } },
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "78-101" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "371-489" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "807-873" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "875-960" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "286-315" } },
-  { ref = "code.evidence-wiki.assets.wiki-js", select = { lines = "364-405" } },
-  { ref = "test.evidence-wiki.wiki", select = { lines = "353-441" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "305-314" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "829-894" } },
 ]
 
 [[claims]]
@@ -162,23 +156,12 @@ evidence = [
 [[claims]]
 id = "server-and-static-site"
 select = { heading = "## Server and static site" }
-note = "What `serve` adds over `build` (SQL, live reload, MCP and JSON API, agents; 20 000 embedded rows), the default address, the Host check, and the same-origin JSON POST rule for anything that runs code, plus the API routes; the Static Site and Server and security model sections define this, the server, export and row limit code implement it, and the server and static site tests check it."
+note = "The static site and server share their rendering. The server adds SQL, live reload, API and agents and enforces Host, origin and content type checks."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "30-33" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "31-51" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "52-66" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "46-94" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "96-169" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "269-301" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "303-351" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "353-408" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "502-515" } },
-  { ref = "code.evidence-wiki.config", select = { lines = "56-71" } },
-  { ref = "test.evidence-wiki.unit.server", select = { lines = "228-332" } },
-  { ref = "test.evidence-wiki.unit.server", select = { lines = "334-389" } },
-  { ref = "test.evidence-wiki.wiki", select = { lines = "842-867" } },
+  { ref = "doc.reference.evidence-wiki", select = { heading = "## HTTP routes" } },
+  { ref = "code.evidence-wiki.export", select = { lines = "33-122" } },
+  { ref = "code.evidence-wiki.server", select = { lines = "308-462" } },
 ]
 
 [[claims]]

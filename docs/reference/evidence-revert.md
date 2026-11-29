@@ -27,16 +27,16 @@ if the current version is a merge, or its first parent otherwise.
 
 In order, `revert`:
 
-1. Acquires the project lock, completes any interrupted adoption, and connects to every
-   configured peer. If any peer cannot be reached, the revert fails.
+1. Acquires the project lock and completes any interrupted adoption.
 2. Refuses with `record or preserve local edits in FILE` if the evidence file or editable
    subject has unrecorded edits.
 3. Refuses if `ID` has concurrent versions on the current branch or has no previous
    version.
-4. Ensures the earlier version's snapshot is available, fetching it from peers if needed.
-   A `conflict` version, or one whose snapshot cannot be obtained, is refused with
-   `version VERSION cannot be restored`.
-5. Records the `revert` version, writes it into the worktree, and restores the subject.
+4. Verifies that the earlier version's snapshot can be restored. It uses locally available
+   objects or exact replay inputs, and asks reachable peers when objects are missing.
+   A `conflict` version or unavailable snapshot is refused.
+5. Stages the definition, subject, state, and `revert` record in one adoption. The record
+   becomes visible to peers after the worktree changes have been applied.
 
 Reverting does not run productions and does not change the pins of other pairs. Pairs
 that cite the reverted ID become `stale` if the cited content changed; see

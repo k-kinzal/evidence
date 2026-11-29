@@ -17,17 +17,14 @@ evidence = [
 [[claims]]
 id = "how-assessment-works"
 select = { heading = "## How Assessment Works" }
-note = "Texts are captured from present versions, sent with the four labels and contradiction taking precedence, answered as a probability distribution printed with P(supported), and the text leaves the machine, as the evaluation and credentials sections define."
+note = "The evaluator receives captured excerpts as data with four outcome labels. Confidential excerpts require authorization for a non-loopback endpoint."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence.assessment", select = { lines = "182-245" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "11-28" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "193-239" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "359-395" } },
-  { ref = "code.evidence-assess.main", select = { lines = "362-389" } },
-  { ref = "test.evidence-assess.unit.adapter", select = { lines = "150-212" } },
+  { ref = "code.evidence.assessment", select = { lines = "283-346" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "213-259" } },
+  { ref = "code.evidence-assess.main", select = { lines = "160-243" } },
+  { ref = "code.evidence-assess.main", select = { lines = "395-422" } },
 ]
 
 [[claims]]
@@ -52,16 +49,11 @@ evidence = [
 [[claims]]
 id = "assessment-records"
 select = { heading = "## Assessment Records" }
-note = "The `.asse` record beside the evidence file holds the run ID, claims, versions, text identities, and outcomes with the same ID across pairs, while the archive with every exchange is stored under the project's encryption setting."
+note = "The sidecar gives the pair-specific results. The shared run ID identifies the full exchange. Input confidentiality determines archive storage and whether it can be shared."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence.assessment", select = { lines = "19-50" } },
-  { ref = "code.evidence.assessment", select = { lines = "95-149" } },
-  { ref = "code.evidence.assessment", select = { lines = "151-180" } },
-  { ref = "code.evidence.assessment", select = { lines = "330-377" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "95-123" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "526-576" } },
+  { ref = "code.evidence.assessment", select = { lines = "389-500" } },
+  { ref = "code.evidence.assessment", select = { lines = "633-672" } },
 ]
 
 [[claims]]

@@ -8,6 +8,10 @@ Extensions that are not part of verification: the wiki, the daemon, and shell co
 fourth, `evidence assess`, measures coverage and records evaluations of citations; it is
 specified in [Verification](verification.md).
 
+The CLI exposes explicitly supplied global options to extensions through
+`EVIDENCE_JSON`, `EVIDENCE_COLOR`, and `EVIDENCE_VERBOSE`. The `-C` option sets the
+extension process's working directory.
+
 ## What Makes Something an Extension
 
 An Extension is a feature that the Core does not need in order to keep knowledge current,
@@ -272,7 +276,8 @@ The wiki can be written out as a static site with `evidence-wiki build` or serve
 with `evidence-wiki serve`. Both produce the same pages from the same HTML, and every URL is
 relative, so the static site works when opened from the file system. A build writes into its
 output directory, which must not be the project root, overwrites the files it writes there,
-and removes nothing. The server adds what a set of files cannot have:
+and withdraws obsolete files listed in its previous export inventory. The server adds
+what a set of files cannot have:
 
 | | Static site | Server |
 |---|---|---|

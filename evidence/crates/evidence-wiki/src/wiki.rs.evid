@@ -6,9 +6,14 @@ subject = "../../../../crates/evidence-wiki/src/wiki.rs"
 
 [[claims]]
 id = "module-header"
-select = { lines = "1-17" }
-note = "Module documentation and imports: every pair is a page, `[wiki]` adds aliases, categories, and kind, and names resolve by ID, title, alias, then path."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }]
+select = { lines = "1-5" }
+note = "The module describes included pages, the wiki metadata, and name lookup. Exact IDs and paths are handled before normalized candidates."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+  { ref = "spec.extensions", select = { heading = "### Names and Links" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "364-373" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "324-343" } },
+]
 
 [[claims]]
 id = "size-limits"

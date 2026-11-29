@@ -12,7 +12,7 @@ use crate::workspace::{Pair, Workspace};
 /// Version of the `--json` output shapes.
 pub const JSON_VERSION: u32 = 1;
 
-/// `evidence show`: one pair with its definition, status, and neighbors.
+/// `Project::show`: one pair with its definition, status, and neighbors.
 #[derive(Debug, Clone, Serialize)]
 pub struct PairView {
     /// Evidence id.
@@ -64,8 +64,13 @@ fn definition_with_state<S: serde::Serializer>(
 
 impl PairView {
     /// Builds the view of `pair`.
-    pub(crate) fn new(ws: &Workspace, pair: &Pair, now: jiff::Timestamp) -> Self {
-        let (assessments, assessment_problem) = match AssessmentFile::read(pair) {
+    pub(crate) fn new(
+        layout: &crate::layout::Layout,
+        ws: &Workspace,
+        pair: &Pair,
+        now: jiff::Timestamp,
+    ) -> Self {
+        let (assessments, assessment_problem) = match crate::assessment::linked_file(layout, pair) {
             Ok(record) => (record, None),
             Err(e) => (None, Some(e.to_string())),
         };

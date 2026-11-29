@@ -61,11 +61,13 @@ wrote .claude/skills/evidence-wiki-refresh/SKILL.md
 next: `evidence-wiki serve`, or `claude -p /evidence-wiki` to let an agent fill the wiki
 ```
 
-`init` writes three things:
+`init` writes the following:
 
 - `.evidence/wiki.toml`, the wiki's configuration. It sets the front page (`home`), the
   directory where wiki pages live (`pages`, `wiki` by default), and the server's address.
 - A front page, `wiki/home.md`, with its evidence file.
+- `.evidence/.gitignore`, with a rule to keep the scheduler logs and state local.
+
 - A set of skills in `.claude/skills/` for agents that maintain the wiki. Pass
   `--no-skills` if you don't want them.
 

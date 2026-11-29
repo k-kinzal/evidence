@@ -69,6 +69,12 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
             let project = ctx.project()?;
             if let Some(name) = name {
                 project.change_branch(&name, delete)?;
+                if ctx.out.json {
+                    ctx.out.emit(
+                        "branch",
+                        &serde_json::json!({ "name": name, "deleted": delete }),
+                    )?;
+                }
             } else {
                 let (current, branches) = project.branches()?;
                 if ctx.out.json {
@@ -87,7 +93,10 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
         }
         Command::Switch { branch } => {
             ctx.project()?.switch_branch(&branch)?;
-            if !ctx.out.json {
+            if ctx.out.json {
+                ctx.out
+                    .emit("switch", &serde_json::json!({ "branch": branch }))?;
+            } else {
                 say!("Switched to {branch}.");
             }
             Ok(0)
@@ -179,14 +188,28 @@ fn init(ctx: &Ctx, path: Option<&Path>, bare: bool) -> Result<i32> {
 
 fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
     if !args.pin.is_empty() {
-        let report = ctx.project()?.pin_with_sync(
+        let report = match ctx.project()?.pin_with_sync(
             &PinOptions {
                 targets: args.pin,
                 dry_run: args.dry_run,
                 ..PinOptions::default()
             },
             args.offline,
-        )?;
+        ) {
+            Ok(report) => report,
+            Err(evidence::Error::Conflict(message)) => {
+                if ctx.out.json {
+                    ctx.out.emit(
+                        "pin",
+                        &serde_json::json!({ "recorded": false, "error": message }),
+                    )?;
+                } else {
+                    crate::warn_line!("Cannot pin: {message}");
+                }
+                return Ok(EXIT_PROBLEMS);
+            }
+            Err(error) => return Err(error.into()),
+        };
         if ctx.out.json {
             ctx.out.emit("pin", &report)?;
         } else {
@@ -345,7 +368,15 @@ fn show_status(ctx: &Ctx) -> Result<i32> {
         .filter(|status| status.health != Health::Ok)
         .collect();
     let mut diagnostics = project.validate(&[])?;
-    diagnostics.extend(config_error);
+    if !diagnostics.iter().any(|diagnostic| {
+        matches!(diagnostic.code, "config" | "toml")
+            && diagnostic
+                .file
+                .as_ref()
+                .is_some_and(|path| path.extension().is_some_and(|ext| ext == "toml"))
+    }) {
+        diagnostics.extend(config_error);
+    }
     let pending = project.pending_adoptions();
     let distributed = project.distributed_status()?;
     if ctx.out.json {
@@ -503,8 +534,11 @@ fn show_diff(
 }
 
 fn config(ctx: &Ctx, cmd: ConfigCommand) -> Result<i32> {
-    let project = match Project::open(&ctx.cwd) {
-        Ok(project) => Some(project),
+    let project = match Project::open_for_status(&ctx.cwd) {
+        Ok((_, Some(error))) if !matches!(cmd, ConfigCommand::Set { .. } | ConfigCommand::Path) => {
+            bail!("{}", error.message);
+        }
+        Ok((project, _)) => Some(project),
         Err(evidence::Error::NoProject(_)) => None,
         Err(error) => return Err(error.into()),
     };
@@ -566,7 +600,10 @@ fn config(ctx: &Ctx, cmd: ConfigCommand) -> Result<i32> {
                 bail!("not inside an evidence project; use --global");
             }
             let path = loaded.set(layer, &key, &value)?;
-            if !ctx.out.json {
+            if ctx.out.json {
+                ctx.out
+                    .emit("config", &serde_json::json!({ "key": key, "path": path }))?;
+            } else {
                 say!("Set {key} in {}", path.display());
             }
             Ok(0)

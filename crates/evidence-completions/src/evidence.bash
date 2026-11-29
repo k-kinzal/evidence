@@ -1,4 +1,4 @@
-_evidence_complete() {
+__evidence_complete() {
     local current="${COMP_WORDS[COMP_CWORD]}" cmd="" sub="" word i
     for ((i = 1; i < COMP_CWORD; i++)); do
         word=${COMP_WORDS[i]}
@@ -23,19 +23,19 @@ _evidence_complete() {
     [[ -z $cmd ]] || command_path+=("$cmd")
     [[ -z $sub ]] || command_path+=("$sub")
     case ${COMP_WORDS[COMP_CWORD-1]} in
-        -C|--directory) _evidence_complete_paths -d; return ;;
-        --color) _evidence_complete_lines printf '%s\n' auto always never; return ;;
+        -C|--directory) __evidence_complete_paths -d; return ;;
+        --color) __evidence_complete_lines printf '%s\n' auto always never; return ;;
     esac
     if [[ $current == -* ]]; then
-        _evidence_complete_lines command evidence "${command_path[@]}" --completion-helper
+        __evidence_complete_lines command evidence "${command_path[@]}" --completion-helper
     elif [[ -z $cmd || ( $cmd == config && -z $sub ) ]]; then
-        _evidence_complete_lines command evidence "${command_path[@]}" --list-cmds
+        __evidence_complete_lines command evidence "${command_path[@]}" --list-cmds
     elif [[ $cmd == init || $cmd == update ]]; then
-        _evidence_complete_paths -f
+        __evidence_complete_paths -f
     fi
 }
 
-_evidence_complete_lines() {
+__evidence_complete_lines() {
     local candidate current="${COMP_WORDS[COMP_CWORD]}"
     while IFS= read -r candidate; do
         if [[ $candidate == "$current"* ]]; then
@@ -44,9 +44,9 @@ _evidence_complete_lines() {
     done < <("$@")
 }
 
-_evidence_complete_paths() {
+__evidence_complete_paths() {
     compopt -o filenames 2>/dev/null || :
-    _evidence_complete_lines compgen "$1" -- "${COMP_WORDS[COMP_CWORD]}"
+    __evidence_complete_lines compgen "$1" -- "${COMP_WORDS[COMP_CWORD]}"
 }
 
-complete -F _evidence_complete evidence
+complete -F __evidence_complete evidence

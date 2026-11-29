@@ -184,11 +184,12 @@ flowchart TB
 
 *Figure: A directory snapshot is a tree of trees and blobs.*
 
-A tree consists of a header line followed by one sorted line per entry giving its kind,
-ID, and name. There are no timestamps or permissions, so two directories with the same
-names and contents always produce the same ID. A tree's ID is the SHA-256 of this text,
-and the root tree's ID is the subject's snapshot ID—essentially a Git tree without file
-modes.
+A tree consists of a header and one sorted line per entry giving its kind, ID, and
+name. The kinds are `file`, `exec`, `link`, and `tree`. An executable and a regular
+file can share the same blob ID, but the different entry kind changes the tree ID.
+A symbolic link is represented by the blob of its target text. Timestamps and other
+permission bits are outside the identity. A tree's ID is the SHA-256 of this text,
+and the root tree's ID is the subject's snapshot ID.
 
 In the lockfile, a directory entry marks itself with `"directory": true`:
 

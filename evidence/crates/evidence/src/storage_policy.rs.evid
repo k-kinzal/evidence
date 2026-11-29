@@ -76,10 +76,10 @@ evidence = [
 
 [[claims]]
 id = "settle-cycle"
-select = { lines = "249-283" }
-note = "Within a component every member starts as plaintext and becomes encrypted once something it rests on is not plaintext, which is the largest assignment in which plaintext knowledge has only plaintext dependencies."
+select = { lines = "257-291" }
+note = "A citation component starts with plaintext assumptions, then iterates dependency classification to a fixed point. Encryption requests and unavailable dependencies constrain the result."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "agents", select = { heading = "#### Security" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-58" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "61-120" } },
 ]

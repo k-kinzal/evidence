@@ -53,7 +53,9 @@ pub enum SelectError {
         len: usize,
     },
     /// No heading matched.
-    #[error("heading `{0}` not found")]
+    #[error(
+        "heading `{0}` not found (use the rendered heading text, without inline Markdown markup)"
+    )]
     HeadingNotFound(String),
     /// More than one heading matched.
     #[error("heading `{0}` is ambiguous ({1} matches)")]

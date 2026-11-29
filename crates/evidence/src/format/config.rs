@@ -85,7 +85,7 @@ impl CoverageConfig {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct UserConfig {
-    /// Name recorded as `reviewed_by`.
+    /// Name recorded on authored versions and pins.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
 }

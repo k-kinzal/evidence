@@ -246,13 +246,12 @@ evidence = [
 
 [[claims]]
 id = "test-claim-only-runs-on-editable-subject"
-select = { lines = "868-892" }
-note = "A production that writes only claims and reads its own hand-written subject is valid, keeps the pair editable, runs once, then runs again only when the subject changes."
+select = { lines = "870-894" }
+note = "A claims-only production can read its own editable subject. The test runs it again after editing that subject."
 evidence = [
   { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "code.evidence.format.evid", select = { lines = "148-154" } },
-  { ref = "code.evidence.status", select = { lines = "409-578" } },
+  { ref = "code.evidence.status", select = { lines = "408-533" } },
 ]
 
 [[claims]]

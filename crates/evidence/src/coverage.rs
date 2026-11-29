@@ -190,8 +190,15 @@ pub(crate) fn coverage(
     config: &CoverageConfig,
 ) -> Result<CoverageReport> {
     let resolver = Resolver::new(ws);
-    let (version, text) =
-        subject_text(&resolver, pair).map_err(|e| Error::Invalid(format!("`{}`: {e}", pair.id)))?;
+    let (version, text) = subject_text(&resolver, pair).map_err(|error| {
+        let message = format!("`{}`: {error}", pair.id);
+        if matches!(error, crate::snapshot::ResolveError::NotText(_)) || pair.subject_path.is_dir()
+        {
+            Error::NonTextSubject(message)
+        } else {
+            Error::Invalid(message)
+        }
+    })?;
     let working_differs = pair.file.content_mode() == ContentMode::Produced
         && disk_snapshot(&pair.subject_path) != Some(version.snapshot());
     let evals = evaluate_claims(ws, pair);

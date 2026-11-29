@@ -206,15 +206,28 @@ fn print_broad(o: Out, b: &evidence::BroadRange) {
     );
 }
 
+#[allow(clippy::trivially_copy_pass_by_ref)] // serde passes a reference to the field.
+fn slice_empty(slice: &&[serde_json::Value]) -> bool {
+    slice.is_empty()
+}
+
 /// Subject coverage of several pairs: one row each and the total.
 fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Result<i32> {
     let project = ctx.project;
     let mut reports = Vec::new();
     let mut skipped = Vec::new();
+    let mut errors = Vec::new();
     for pair in project.select(targets)? {
         match project.coverage(pair) {
-            Ok(r) => reports.push(r),
-            Err(e) => skipped.push(serde_json::json!({ "id": pair.id, "reason": e.to_string() })),
+            Ok(report) => reports.push(report),
+            Err(e) => {
+                let item = serde_json::json!({ "id": pair.id, "reason": e.to_string() });
+                if matches!(e, evidence::Error::NonTextSubject(_)) {
+                    skipped.push(item);
+                } else {
+                    errors.push(item);
+                }
+            }
         }
     }
     let mut total = evidence::CoverageCounts::default();
@@ -239,13 +252,15 @@ fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Re
     let backed = ratio((total.matched + total.primary) as f64);
     #[allow(clippy::cast_precision_loss)]
     let evidence = ratio(total.matched as f64);
-    let below = min.is_some_and(|m| backed * 100.0 < m);
+    let below = min.is_some_and(|m| backed * 100.0 < m) || !errors.is_empty();
     let broad: usize = reports.iter().map(|r| r.broad.len()).sum();
     if ctx.out.json {
         #[derive(serde::Serialize)]
         struct Summary<'a> {
             reports: &'a [evidence::CoverageReport],
             skipped: &'a [serde_json::Value],
+            #[serde(skip_serializing_if = "slice_empty")]
+            errors: &'a [serde_json::Value],
             counts: &'a evidence::CoverageCounts,
             ratio: f64,
             evidence_ratio: f64,
@@ -258,6 +273,7 @@ fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Re
             &Summary {
                 reports: &reports,
                 skipped: &skipped,
+                errors: &errors,
                 counts: &total,
                 ratio: backed,
                 evidence_ratio: evidence,
@@ -298,9 +314,12 @@ fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Re
     );
     if !skipped.is_empty() {
         say!(
-            "{}",
-            o.paint(format!("  skipped {} pair(s) without a text subject (directories, binary files); see --used", skipped.len()), Style::Dim)
+            "  skipped {} pair(s) without a text subject; see --used",
+            skipped.len()
         );
+    }
+    for item in &errors {
+        warn_line!("cannot count {}: {}", item["id"], item["reason"]);
     }
     Ok(if below { EXIT_PROBLEMS } else { 0 })
 }
@@ -347,7 +366,7 @@ fn run_usage(
     } else {
         narrow as f64 / total.in_scope() as f64
     };
-    let below = min.is_some_and(|m| total.ratio() * 100.0 < m);
+    let below = min.is_some_and(|m| total.matched_ratio() * 100.0 < m);
     let broad: usize = reports.iter().map(|r| r.broad.len()).sum();
     if ctx.out.json {
         #[derive(serde::Serialize)]
@@ -472,17 +491,24 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
     let project = ctx.project;
     let pairs = project.select(targets)?;
     let mut found: Vec<evidence::BroadRange> = Vec::new();
+    let mut errors = Vec::new();
     for pair in &pairs {
-        if let Ok(r) = project.coverage(pair) {
-            found.extend(r.broad);
+        match project.coverage(pair) {
+            Ok(report) => found.extend(report.broad),
+            Err(evidence::Error::NonTextSubject(_)) => {}
+            Err(error) => {
+                errors.push(serde_json::json!({"id": pair.id, "reason": error.to_string()}))
+            }
         }
     }
     let located: Vec<_> = pairs.iter().map(|p| (*p, None)).collect();
-    for (_, r) in project.usage(&located, None) {
-        if let Ok(r) = r {
-            found.extend(r.broad);
+    for (id, result) in project.usage(&located, None) {
+        match result {
+            Ok(report) => found.extend(report.broad),
+            Err(error) => errors.push(serde_json::json!({"id": id, "reason": error.to_string()})),
         }
     }
+    let failed = !errors.is_empty();
     let open = found.iter().filter(|b| b.acknowledged.is_none()).count();
     let cfg = project.coverage_config();
     if ctx.out.json {
@@ -492,6 +518,8 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
             broad_min_lines: usize,
             broad: &'a [evidence::BroadRange],
             unacknowledged: usize,
+            #[serde(skip_serializing_if = "slice_empty")]
+            errors: &'a [serde_json::Value],
         }
         ctx.out.emit(
             "broad",
@@ -504,9 +532,10 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
                     .unwrap_or(evidence::format::CoverageConfig::DEFAULT_BROAD_MIN_LINES),
                 broad: &found,
                 unacknowledged: open,
+                errors: &errors,
             },
         )?;
-        return Ok(if open > 0 { EXIT_PROBLEMS } else { 0 });
+        return Ok(if open > 0 || failed { EXIT_PROBLEMS } else { 0 });
     }
     let o = &ctx.out;
     say!(
@@ -527,7 +556,10 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
         print_broad(*o, b);
     }
     say!("{} broad range(s), {open} not acknowledged", found.len());
-    Ok(if open > 0 { EXIT_PROBLEMS } else { 0 })
+    for item in &errors {
+        warn_line!("cannot count {}: {}", item["id"], item["reason"]);
+    }
+    Ok(if open > 0 || failed { EXIT_PROBLEMS } else { 0 })
 }
 
 fn run_requirements(

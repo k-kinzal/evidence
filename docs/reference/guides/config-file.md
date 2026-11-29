@@ -127,9 +127,14 @@ error[config] .evidence/config.local.toml /execution: Additional properties are 
 error[config] .evidence/config.toml /coverage/broad_share: 2 is greater than the maximum of 1.0
 ```
 
-An unknown key or a value of the wrong type also prevents every other command from
-running, exiting with status `2` and an `error: configuration:` message naming the key and
-file until fixed.
+Unknown keys, values of the wrong type, values outside the permitted ranges, and
+invalid durations can prevent a command from loading configuration. A command that
+cannot load it exits with status `2` and reports a configuration error. Use
+`evidence config path` to locate the layers even when configuration is invalid.
+Use `evidence config set --local KEY VALUE` to repair a value in the local layer.
+For other layers, choose `--global` or the default project layer. The resulting
+file must pass validation before it replaces the original. Edit the file found
+with `config path` to remove an unknown key or repair invalid TOML syntax.
 
 ## Variables
 
