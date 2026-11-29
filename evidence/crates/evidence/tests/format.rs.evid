@@ -21,8 +21,8 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "code.evidence.format.document", select = { lines = "86-143" } },
-  { ref = "code.evidence.format.evid", select = { lines = "113-135" } },
-  { ref = "code.evidence.format.evid", select = { lines = "158-169" } },
+  { ref = "code.evidence.format.evid", select = { lines = "106-128" } },
+  { ref = "code.evidence.format.evid", select = { lines = "173-184" } },
 ]
 
 [[claims]]
@@ -32,7 +32,7 @@ note = "Formats are inferred from the path case-insensitively (JSON, NDJSON as J
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "code.evidence.format.evid", select = { lines = "665-726" } },
+  { ref = "code.evidence.format.evid", select = { lines = "687-748" } },
 ]
 
 [[claims]]
@@ -43,9 +43,9 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
-  { ref = "code.evidence.format.evid", select = { lines = "203-228" } },
-  { ref = "code.evidence.format.evid", select = { lines = "365-381" } },
-  { ref = "code.evidence.format.evid", select = { lines = "565-664" } },
+  { ref = "code.evidence.format.evid", select = { lines = "218-243" } },
+  { ref = "code.evidence.format.evid", select = { lines = "380-396" } },
+  { ref = "code.evidence.format.evid", select = { lines = "580-686" } },
 ]
 
 [[claims]]
@@ -150,8 +150,18 @@ evidence = [
 ]
 
 [[claims]]
+id = "test-core-inspection-and-wire-round-trip"
+select = { lines = "508-577" }
+note = "Core inspection keeps citation and membership facts while the portable definition retains original annotations on round-trip."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
+  { ref = "code.evidence.format.evid", select = { lines = "145-170" } },
+  { ref = "code.evidence.format.v1", select = { lines = "30-59" } },
+]
+
+[[claims]]
 id = "test-published-schemas"
-select = { lines = "508-570" }
+select = { lines = "579-641" }
 note = "The published evidence-file and configuration schemas are valid JSON Schemas, and they reject an explicit null at an optional field while accepting the field's omission."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -163,7 +173,7 @@ evidence = [
 
 [[claims]]
 id = "test-configuration-default-policies-omitted"
-select = { lines = "572-605" }
+select = { lines = "643-676" }
 note = "Default `[daemon]` and `[gc]` sections are left out when configuration is serialized, and explicit values for them round-trip."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
@@ -173,7 +183,7 @@ evidence = [
 
 [[claims]]
 id = "test-diagnostics-snapshot"
-select = { lines = "607-639" }
+select = { lines = "678-710" }
 note = "The codes, locations, and wording of diagnostics for syntax, schema, file-rule, placeholder, namespace, and version errors are pinned by a snapshot, because diagnostics are part of the interface."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -184,7 +194,7 @@ evidence = [
 
 [[claims]]
 id = "test-published-schema-covers-member-files"
-select = { lines = "641-661" }
+select = { lines = "712-732" }
 note = "The published schema accepts both member files and complete definitions with `[members]`, rejects a definition without an ID, and a member file may not set `id`."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Members" } },

@@ -55,6 +55,7 @@ select = { heading = "## The Rust Client" }
 note = "Programs use the Rust client to open a project, inspect typed reports, and call registered extensions."
 evidence = [
   { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
 ]
 
 [[claims]]

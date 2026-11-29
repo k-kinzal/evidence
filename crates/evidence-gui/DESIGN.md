@@ -34,9 +34,10 @@ subject version. Pinning is a deliberate action that records exact evidence inpu
 Matching describes the freshness of that judgment.
 
 Coverage separates the ranges supported in a subject, the ranges used as evidence elsewhere,
-and declarations of requirements satisfied by claims. The display preserves the snapshot and
-coverage distinctions that Core reports. Evaluation archives show the method, timing, exact
-targets, and the outcome returned by the assessment extension.
+and declarations of requirements satisfied by claims. The assessment extension computes the
+coverage reports and interprets the requirement annotations. The Workbench combines those
+results with Core's resolved versions and selections. Evaluation archives show the method,
+timing, exact targets, and the outcome returned by the assessment extension.
 
 ## Updating and reproducing
 

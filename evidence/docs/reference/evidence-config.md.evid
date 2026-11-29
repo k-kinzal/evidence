@@ -41,7 +41,7 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "187-198" } },
   { ref = "code.evidence-cli.commands", select = { lines = "520-532" } },
   { ref = "code.evidence.project", select = { lines = "48-61" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]
 
 [[claims]]
@@ -59,8 +59,8 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
   { ref = "code.evidence.layout", select = { lines = "200-249" } },
   { ref = "code.evidence.format.config", select = { lines = "10-45" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } }]
 
 [[claims]]
 id = "options"
@@ -70,7 +70,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } }]
 
 [[claims]]
 id = "configuration"
@@ -97,7 +97,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } }]
 
 [[claims]]
 id = "exit-status"
@@ -107,8 +107,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } }]
 
 [[claims]]
 id = "examples"
@@ -122,8 +122,8 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "200-249" } },
   { ref = "code.evidence.validate", select = { lines = "49-77" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]
 
 [[claims]]

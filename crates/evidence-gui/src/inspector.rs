@@ -1,4 +1,5 @@
-use evidence_assess::{AssessmentFile, AssessmentOutcome, Assessments, report::cited_requirement};
+use evidence_assess::{AssessmentFile, AssessmentOutcome, Assessments};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use evidence_client::core::{
@@ -55,8 +56,8 @@ impl Workbench {
                             .flex_wrap()
                             .when_some(pair, |bar, pair| {
                                 let (label, color) = match &self.detail {
-                                    Some(Ok(Detail::Pair(details))) => {
-                                        health(details.status.health)
+                                    Some(Ok(Detail::Pair { pair, .. })) => {
+                                        health(pair.status.health)
                                     }
                                     _ => pair.health.map_or(("Pending", DIM), health),
                                 };
@@ -132,9 +133,12 @@ impl Workbench {
                         Some(Err(error)) => surface()
                             .child(chip("Details unavailable", AMBER))
                             .child(subtext(format!("{error:#}"))),
-                        Some(Ok(Detail::Pair(pair))) => match self.tab {
+                        Some(Ok(Detail::Pair {
+                            pair,
+                            cited_requirements,
+                        })) => match self.tab {
                             Tab::Overview => self.pair_overview(pair, cx),
-                            Tab::Claims => self.claims(pair, cx),
+                            Tab::Claims => self.claims(pair, cited_requirements, cx),
                             _ => div(),
                         },
                         Some(Ok(Detail::Assessments { pair, file })) => {
@@ -357,6 +361,7 @@ impl Workbench {
                                             self.reference_card(
                                                 input,
                                                 None,
+                                                None,
                                                 index * 1000 + ref_index,
                                                 cx,
                                             )
@@ -424,7 +429,12 @@ impl Workbench {
             })
     }
 
-    fn claims(&self, pair: &PairView, cx: &Context<Self>) -> Div {
+    fn claims(
+        &self,
+        pair: &PairView,
+        cited_requirements: &BTreeMap<String, Vec<Option<String>>>,
+        cx: &Context<Self>,
+    ) -> Div {
         let id = pair.id.clone();
         column().gap_3()
             .when(self.editable(), |body| body.child(row().flex_wrap()
@@ -471,7 +481,10 @@ impl Workbench {
                                 .and_then(|state| state.pins.get(&claim.id))
                                 .and_then(|pin| pin.evidence.iter().find(|item| item.key == reference.key()))
                                 .map(|pin| pin.snapshot.to_string());
-                            self.reference_card(reference, pinned, index * 1000 + ref_index, cx)
+                            let requirement = cited_requirements.get(&claim.id)
+                                .and_then(|requirements| requirements.get(ref_index))
+                                .and_then(Option::as_deref);
+                            self.reference_card(reference, pinned, requirement, index * 1000 + ref_index, cx)
                         })))
             }))
     }
@@ -480,6 +493,7 @@ impl Workbench {
         &self,
         reference: &Reference,
         pinned: Option<String>,
+        requirement: Option<&str>,
         index: usize,
         cx: &Context<Self>,
     ) -> Div {
@@ -508,7 +522,7 @@ impl Workbench {
             .when_some(reference.path(), |card, path| {
                 card.child(code(path.to_owned()))
             })
-            .when_some(cited_requirement(reference), |card, requirement| {
+            .when_some(requirement, |card, requirement| {
                 card.child(subtext(format!("Satisfies {requirement}")))
             })
             .when_some(request.revision.clone(), |card, revision| {

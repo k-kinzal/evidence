@@ -26,6 +26,7 @@ evidence = [
 id = "review"
 select = { heading = "## Reviewing claims and coverage" }
 evidence = [
+  { ref = "spec.extensions", select = { heading = "## Experimental Applications" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },

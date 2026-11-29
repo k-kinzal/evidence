@@ -57,7 +57,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
 ]
 
 [[claims]]
@@ -152,5 +152,5 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
   { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
   { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } },
 ]

@@ -24,8 +24,8 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## What an Update Is" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
-  { ref = "code.evidence.format.evid", select = { lines = "146-174" } },
+  { ref = "code.evidence.format.evid", select = { lines = "101-128" } },
+  { ref = "code.evidence.format.evid", select = { lines = "139-189" } },
   { ref = "code.evidence.update", select = { lines = "1459-1479" } },
 ]
 
@@ -40,7 +40,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence.format.evid", select = { lines = "248-311" } },
+  { ref = "code.evidence.format.evid", select = { lines = "263-326" } },
   { ref = "code.evidence.format.template", select = { lines = "41-70" } },
   { ref = "code.evidence.format.template", select = { lines = "91-123" } },
   { ref = "code.evidence.exec", select = { lines = "153-176" } },
@@ -53,7 +53,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "394-396" } },
   { ref = "code.evidence.format.template", select = { lines = "140-151" } },
   { ref = "code.evidence.exec", select = { lines = "396-409" } },
-  { ref = "test.evidence.format", select = { lines = "568-600" } },
+  { ref = "test.evidence.format", select = { lines = "639-671" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
 ]
 
@@ -98,7 +98,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
-  { ref = "code.evidence.format.evid", select = { lines = "527-553" } },
+  { ref = "code.evidence.format.evid", select = { lines = "542-568" } },
   { ref = "code.evidence.exec", select = { lines = "45-51" } },
   { ref = "code.evidence.workspace", select = { lines = "579-631" } },
   { ref = "code.evidence.workspace", select = { lines = "633-673" } },
@@ -152,8 +152,8 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence.format.evid", select = { lines = "383-415" } },
-  { ref = "code.evidence.format.evid", select = { lines = "427-460" } },
+  { ref = "code.evidence.format.evid", select = { lines = "398-430" } },
+  { ref = "code.evidence.format.evid", select = { lines = "442-475" } },
   { ref = "code.evidence.update", select = { lines = "696-719" } },
   { ref = "code.evidence.update", select = { lines = "948-976" } },
   { ref = "code.evidence.update", select = { lines = "1519-1548" } },
@@ -162,7 +162,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "306-346" } },
   { ref = "test.evidence.acceptance", select = { lines = "706-724" } },
   { ref = "test.evidence.project", select = { lines = "1152-1197" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "568-587" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "580-599" } },
 ]
 
 [[claims]]
@@ -196,9 +196,9 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
   { ref = "spec.reproduction", select = { heading = "## Three Kinds of Knowledge" } },
-  { ref = "code.evidence.format.evid", select = { lines = "248-311" } },
-  { ref = "code.evidence.format.evid", select = { lines = "313-332" } },
-  { ref = "code.evidence.format.evid", select = { lines = "728-786" } },
+  { ref = "code.evidence.format.evid", select = { lines = "263-326" } },
+  { ref = "code.evidence.format.evid", select = { lines = "328-347" } },
+  { ref = "code.evidence.format.evid", select = { lines = "750-808" } },
   { ref = "code.evidence.exec", select = { lines = "115-151" } },
   { ref = "code.evidence.exec", select = { lines = "304-331" } },
   { ref = "code.evidence.status", select = { lines = "459-476" } },

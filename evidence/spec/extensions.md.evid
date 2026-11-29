@@ -49,11 +49,22 @@ evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
 [[claims]]
 id = "core-boundary"
 select = { heading = "### Boundary of the Core" }
-note = "Core exposes common evidence operations. The owning Extension defines its metadata and reports."
+note = "Core inspections expose evidence facts. The portable document retains the annotations interpreted by their owners."
 evidence = [
   { ref = "agents", select = { heading = "## Architecture" } },
   { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
   { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
+]
+
+[[claims]]
+id = "experimental-applications"
+select = { heading = "## Experimental Applications" }
+note = "Applications interpret their own domain information and use Core's evidence relations for provenance and freshness."
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
 ]
 
 [[claims]]

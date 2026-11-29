@@ -23,9 +23,9 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
-  { ref = "code.evidence.format.evid", select = { lines = "248-311" } },
-  { ref = "code.evidence.format.evid", select = { lines = "462-504" } },
+  { ref = "code.evidence.format.evid", select = { lines = "101-128" } },
+  { ref = "code.evidence.format.evid", select = { lines = "263-326" } },
+  { ref = "code.evidence.format.evid", select = { lines = "477-519" } },
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
 ]
 
@@ -115,5 +115,5 @@ id = "free-and-open-source"
 select = { heading = "## Free and Open Source" }
 note = "The workspace declares the license `MIT OR Apache-2.0`."
 evidence = [
-  { ref = "manifest.workspace", select = { lines = "27-33" } },
+  { ref = "manifest.workspace", select = { lines = "28-32" } },
 ]

@@ -71,7 +71,7 @@ evidence = [
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-279" } },
   { ref = "test.evidence-cli.cli", select = { lines = "281-291" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "568-587" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "580-599" } },
 ]
 
 [[claims]]
@@ -84,15 +84,15 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "1-14" } },
   { ref = "code.evidence-client.graph", select = { lines = "15-47" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
-  { ref = "code.evidence-client.graph", select = { lines = "127-132" } },
-  { ref = "code.evidence-client.graph", select = { lines = "134-196" } },
-  { ref = "code.evidence-client.graph", select = { lines = "198-235" } },
-  { ref = "code.evidence-client.graph", select = { lines = "237-264" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
+  { ref = "code.evidence-client.graph", select = { lines = "130-135" } },
+  { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
+  { ref = "code.evidence-client.graph", select = { lines = "201-238" } },
+  { ref = "code.evidence-client.graph", select = { lines = "240-267" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "manifest.evidence-client", select = { lines = 14 } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-506" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "508-566" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "520-578" } },
 ]
 
 [[claims]]

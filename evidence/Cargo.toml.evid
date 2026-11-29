@@ -7,12 +7,18 @@ subject = "../Cargo.toml"
 
 [[claims]]
 id = "members"
-select = { lines = "3-31" }
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "manifest.evidence-knownledge" }]
-note = "One member per component and support crate, plus xtask; fuzz/ is excluded from the workspace."
+select = { lines = "3-30" }
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.extensions", select = { heading = "## Experimental Applications" } },
+  { ref = "manifest.evidence-knownledge" },
+  { ref = "manifest.evidence-wiki" },
+  { ref = "manifest.evidence-gui" },
+]
+note = "The workspace includes support crates and experimental extensions. Default builds select the regular commands and libraries."
 
 [[claims]]
 id = "dependencies"
-select = { lines = "68-73" }
+select = { lines = "67-72" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 note = "Shared declarations for support crates, Core, and the client, following the workspace dependency direction."

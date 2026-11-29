@@ -34,7 +34,7 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## Three Kinds of Knowledge" } },
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.format.evid", select = { lines = "313-332" } },
+  { ref = "code.evidence.format.evid", select = { lines = "328-347" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
   { ref = "doc.book.distributed.acquisitions", select = { lines = "1" } },
 ]
@@ -112,8 +112,8 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.format.evid", select = { lines = "462-504" } },
-  { ref = "code.evidence.format.evid", select = { lines = "176-199" } },
+  { ref = "code.evidence.format.evid", select = { lines = "477-519" } },
+  { ref = "code.evidence.format.evid", select = { lines = "191-214" } },
   { ref = "code.evidence.status", select = { lines = "98-128" } },
   { ref = "doc.book.basics.citing-knowledge", select = { lines = "1" } },
 ]
@@ -179,7 +179,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.format.evid", select = { lines = "19-97" } },
+  { ref = "code.evidence.format.evid", select = { lines = "20-90" } },
   { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "862-908" } },
   { ref = "doc.book.basics.recording-knowledge", select = { lines = "1" } },
@@ -197,7 +197,7 @@ evidence = [
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
   { ref = "code.evidence.workspace", select = { lines = "633-673" } },
   { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-125" } }]
+  { ref = "code.evidence-client.graph", select = { lines = "82-128" } }]
 
 [[claims]]
 id = "diagnostic"
@@ -219,7 +219,7 @@ note = "A subject no production writes is edited by hand, its present version is
 evidence = [
   { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
-  { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
+  { ref = "code.evidence.format.evid", select = { lines = "101-128" } },
   { ref = "code.evidence.pin", select = { lines = "391-469" } }]
 
 [[claims]]
@@ -230,7 +230,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
   { ref = "code.evidence.format.document", select = { lines = "18-36" } },
-  { ref = "code.evidence.format.evid", select = { lines = "19-97" } },
+  { ref = "code.evidence.format.evid", select = { lines = "20-90" } },
   { ref = "doc.reference.guides.evid-format", select = { lines = "1" } },
 ]
 
@@ -266,7 +266,7 @@ note = "A citation with `revision = \"sha256:…\"` names one snapshot permanent
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "code.evidence.format.evid", select = { lines = "555-563" } },
+  { ref = "code.evidence.format.evid", select = { lines = "570-578" } },
   { ref = "code.evidence.snapshot", select = { lines = "252-276" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### revision" } },
 ]
@@ -304,7 +304,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
   { ref = "code.evidence.status", select = { lines = "459-476" } },
-  { ref = "code.evidence.format.evid", select = { lines = "728-786" } },
+  { ref = "code.evidence.format.evid", select = { lines = "750-808" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### interval" } },
 ]
 
@@ -353,7 +353,7 @@ note = "Locator values, fixed or computed after a successful run, are published 
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence.format.evid", select = { lines = "417-425" } },
+  { ref = "code.evidence.format.evid", select = { lines = "432-440" } },
   { ref = "code.evidence.exec", select = { lines = "178-202" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### locator" } },
@@ -399,7 +399,7 @@ select = { heading = "## Namespace" }
 note = "A namespace owns the claim IDs beginning with it and a dot, each run returns its complete set, and hand-written claims may not use it, as the namespaces section defines and the namespace rule, file check and claims contract implement."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
-  { ref = "code.evidence.format.evid", select = { lines = "372-381" } },
+  { ref = "code.evidence.format.evid", select = { lines = "387-396" } },
   { ref = "code.evidence.format.document", select = { lines = "454-499" } },
   { ref = "code.evidence.update", select = { lines = "1140-1204" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### namespace" } },
@@ -479,7 +479,7 @@ select = { heading = "## Primary information" }
 note = "A `[[primary]]` range needs no evidence and counts as backed but separately from matched claims, as Claim Coverage defines and the primary type and line statuses implement."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence.format.evid", select = { lines = "506-514" } },
+  { ref = "code.evidence.format.evid", select = { lines = "521-529" } },
   { ref = "code.evidence.coverage", select = { lines = "361-431" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## [[primary]]" } },
 ]
@@ -491,7 +491,7 @@ note = "A produced subject's present version is the last adopted result, a hand 
 evidence = [
   { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
+  { ref = "code.evidence.format.evid", select = { lines = "101-128" } },
   { ref = "code.evidence.status", select = { lines = "499-518" } }]
 
 [[claims]]
@@ -501,7 +501,7 @@ note = "A production in `[[productions]]` writes the subject, claims or both, an
 evidence = [
   { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence.format.evid", select = { lines = "248-311" } },
+  { ref = "code.evidence.format.evid", select = { lines = "263-326" } },
   { ref = "code.evidence.format.state", select = { lines = "141-173" } },
   { ref = "doc.book.basics.recording-knowledge", select = { lines = "1" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## Productions" } },
@@ -549,8 +549,8 @@ select = { heading = "## Reference" }
 note = "A reference is a bare evidence ID or a table with `ref` and optional `select`, `path`, `revision`, `as` and `satisfies`, following the present version unless fixed, as Claims and Citations defines and the citation types implement."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "517-525" } },
-  { ref = "code.evidence.format.evid", select = { lines = "527-553" } },
+  { ref = "code.evidence.format.evid", select = { lines = "532-540" } },
+  { ref = "code.evidence.format.evid", select = { lines = "542-568" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## References" } },
 ]
 
@@ -663,7 +663,7 @@ note = "Whether a new snapshot is encrypted follows `[storage]` and its dependen
 evidence = [
   { ref = "agents", select = { heading = "#### Security" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.format.evid", select = { lines = "99-106" } },
+  { ref = "code.evidence.format.evid", select = { lines = "92-99" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
   { ref = "doc.book.customizing.storage-policy", select = { lines = "1" } },
@@ -697,7 +697,7 @@ select = { heading = "## Verify" }
 note = "The `[verify]` command is run on each candidate version before adoption and a non-zero exit rejects it, as Conditions for Adoption defines and the command type and output check implement."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-  { ref = "code.evidence.format.evid", select = { lines = "383-415" } },
+  { ref = "code.evidence.format.evid", select = { lines = "398-430" } },
   { ref = "code.evidence.update", select = { lines = "948-976" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## [verify]" } },
 ]

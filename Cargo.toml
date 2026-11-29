@@ -16,6 +16,7 @@ members = [
 ]
 # Fuzz targets need nightly and libFuzzer: `cargo +nightly fuzz run <target>` (see fuzz/).
 exclude = ["fuzz", "crates/evidence-gui"]
+# Experimental extensions are built explicitly with `-p` or `--workspace`.
 default-members = [
     "crates/evidence-assess",
     "crates/evidence-ledger",
@@ -26,8 +27,6 @@ default-members = [
     "crates/evidence-completions",
     "crates/evidence-daemon",
     "crates/evidence-reconcile",
-    "crates/evidence-knownledge",
-    "crates/evidence-wiki",
 ]
 
 [workspace.package]

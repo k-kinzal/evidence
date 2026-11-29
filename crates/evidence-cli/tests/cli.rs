@@ -417,7 +417,7 @@ fn verbosity_and_the_log_filter_keep_update_messages_on_stderr() {
 }
 
 #[test]
-fn graph_preserves_opaque_metadata_and_shared_unresolved_references() {
+fn graph_projects_evidence_and_shared_unresolved_references() {
     let p = Project::new();
     p.write("spec.md", "Peer signoff is required.\n");
     p.write(
@@ -429,6 +429,12 @@ id = "spec"
 id = "signoff"
 select = { lines = "1" }
 note = "Peer signoff"
+
+[extensions.wiki]
+kind = "term"
+
+[wiki]
+kind = "category"
 "#,
     );
     p.write("review.md", "Reviewer approved.\nFollow-up requested.\n");
@@ -440,7 +446,9 @@ id = "review"
 [[claims]]
 id = "first"
 select = { lines = "1" }
-evidence = [{ ref = "spec", select = { lines = "1" }, satisfies = "signoff" }, "pending"]
+evidence = [{ ref = "spec", select = { lines = "1" }, satisfies = "signoff", extensions = { assess = { satisfies = "signoff" } } }, "pending"]
+broad = "A legacy explanation."
+extensions = { assess = { broad = "A namespaced explanation." } }
 
 [[claims]]
 id = "second"
@@ -463,12 +471,16 @@ evidence = ["pending"]
             .all(|node| node["id"] != "spec#requirement:signoff")
     );
     let spec = nodes.iter().find(|node| node["id"] == "spec").unwrap();
-    assert_eq!(
-        spec["props"]["requirements"][0],
-        serde_json::json!({
-            "id": "signoff", "select": {"lines": "1"}, "note": "Peer signoff"
-        })
-    );
+    for key in ["requirements", "extensions", "wiki"] {
+        assert!(spec["props"].get(key).is_none(), "{spec:?}");
+    }
+    let claim = nodes
+        .iter()
+        .find(|node| node["id"] == "review#claim:first")
+        .unwrap();
+    for key in ["broad", "extensions"] {
+        assert!(claim["props"].get(key).is_none(), "{claim:?}");
+    }
     let edges = graph["edges"].as_array().unwrap();
     let citation = edges
         .iter()
@@ -479,7 +491,7 @@ evidence = ["pending"]
     assert_eq!(
         citation["props"],
         serde_json::json!({
-            "ref": "spec", "select": {"lines": "1"}, "satisfies": "signoff"
+            "ref": "spec", "select": {"lines": "1"}
         })
     );
     let pending_from: Vec<_> = edges

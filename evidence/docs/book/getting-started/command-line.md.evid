@@ -18,6 +18,6 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "259-267" } },
   { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
 ]

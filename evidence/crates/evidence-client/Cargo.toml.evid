@@ -10,7 +10,7 @@ select = { lines = "1-9" }
 note = "The client is a separate library crate in the Evidence workspace."
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "manifest.workspace", select = { lines = "3-27" } },
+  { ref = "manifest.workspace", select = { lines = "3-28" } },
 ]
 
 [[claims]]

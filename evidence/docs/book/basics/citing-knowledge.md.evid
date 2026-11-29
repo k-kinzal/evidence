@@ -36,10 +36,10 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "462-504" } },
-  { ref = "code.evidence.format.evid", select = { lines = "517-525" } },
-  { ref = "code.evidence.format.evid", select = { lines = "527-553" } },
-  { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
+  { ref = "code.evidence.format.evid", select = { lines = "477-519" } },
+  { ref = "code.evidence.format.evid", select = { lines = "532-540" } },
+  { ref = "code.evidence.format.evid", select = { lines = "542-568" } },
+  { ref = "code.evidence.format.evid", select = { lines = "101-128" } },
   { ref = "test.evidence.format", select = { lines = "72-141" } },
 ]
 
@@ -136,7 +136,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Versions and Identity" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "555-563" } },
+  { ref = "code.evidence.format.evid", select = { lines = "570-578" } },
   { ref = "code.evidence.status", select = { lines = "704-733" } },
   { ref = "code.evidence.status", select = { lines = "809-849" } },
   { ref = "test.evidence.acceptance", select = { lines = "271-383" } },
@@ -151,7 +151,7 @@ note = "`[[primary]]` with `select` and `note` declares parts that need no citat
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence.format.evid", select = { lines = "506-514" } },
+  { ref = "code.evidence.format.evid", select = { lines = "521-529" } },
   { ref = "code.evidence.status", select = { lines = "366-378" } },
   { ref = "test.evidence.acceptance" },
 ]

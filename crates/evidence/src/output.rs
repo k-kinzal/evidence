@@ -20,7 +20,7 @@ pub struct PairView {
     pub evid: String,
     /// Subject, relative to the project root.
     pub subject: String,
-    /// The parsed evidence file (definition and state).
+    /// The evidence definition and state as understood by Core.
     #[serde(serialize_with = "definition_with_state")]
     pub definition: crate::format::EvidenceFile,
     /// Freshness.
@@ -62,7 +62,7 @@ impl PairView {
             id: pair.id.clone(),
             evid: pair.evid_rel.clone(),
             subject: pair.subject_rel.clone(),
-            definition: pair.file.clone(),
+            definition: pair.file.evidence_definition(),
             status: status(ws, pair, now),
             working_differs: pair.file.content_mode() == crate::format::ContentMode::Produced
                 && pair

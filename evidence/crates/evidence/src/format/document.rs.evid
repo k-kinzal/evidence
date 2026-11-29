@@ -117,7 +117,7 @@ id = "check-marker-input"
 select = { lines = "383-396" }
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Command Markers" } },
-  { ref = "code.evidence.format.evid", select = { lines = "274-278" } },
+  { ref = "code.evidence.format.evid", select = { lines = "289-293" } },
 ]
 note = "Requires a subject-writing derivation and a named input covering its entire file."
 

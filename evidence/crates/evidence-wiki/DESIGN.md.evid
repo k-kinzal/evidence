@@ -9,7 +9,7 @@ id = "intro"
 select = { lines = "1-11" }
 note = "The design's premise: information architecture first, no brand or decoration, readers never shown files, paths, evidence files, IDs or commands, and evidence as part of what a page says; the Wiki section of the specification states the same purpose and delegates the visual design to this document, and the HTML module and stylesheet header follow it."
 evidence = [
-  { ref = "spec.extensions", select = { lines = "41-50" } },
+  { ref = "spec.extensions", select = { lines = "49-58" } },
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1-28" } },
   { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "1-5" } },

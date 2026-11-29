@@ -37,6 +37,10 @@ id = "source"
 title = "Measured rainfall"
 [[primary]]
 select = { whole = true }
+
+[[extensions.assess.requirements]]
+id = "measurement"
+select = { lines = 1 }
 "#,
     );
     write(root, "brief.md", "Rainfall was 18 mm in 2026.\n");
@@ -50,7 +54,7 @@ title = "Rainfall summary"
 [[claims]]
 id = "rainfall"
 select = { lines = 1 }
-evidence = [{ ref = "source", select = { lines = 1 } }]
+evidence = [{ ref = "source", select = { lines = 1 }, extensions = { assess = { satisfies = "measurement" } } }]
 "#,
     );
     write(
@@ -121,11 +125,20 @@ fn browse_preview_update_pin_and_review_a_changed_citation() {
     write(root, "source.txt", "2026: 21\n");
     let workspace = Workspace::load(root).unwrap();
     assert_eq!(workspace.rows["brief"].health, Some(Health::Stale));
-    let Detail::Pair(pair) = detail(root, "brief", Tab::Claims, false).unwrap() else {
+    let Detail::Pair {
+        pair,
+        cited_requirements,
+    } = detail(root, "brief", Tab::Claims, false).unwrap()
+    else {
         panic!("expected a pair");
     };
     assert_eq!(pair.status.claims[0].health, ClaimHealth::Stale);
     let (claim, _) = pair.definition.claim("rainfall").unwrap();
+    assert!(claim.evidence[0].extension("assess").is_none());
+    assert_eq!(
+        cited_requirements["rainfall"][0].as_deref(),
+        Some("measurement")
+    );
     let pin = &pair.definition.state().pins["rainfall"];
     let current = pair.status.claims[0].references[0]
         .snapshot

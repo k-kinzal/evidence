@@ -20,7 +20,7 @@ or tell it to change something. What the caller never has to know:
 |---|---|
 | `Extension` | Define the typed request, response, and error for an operation an application can register and call through `evidence-client`. |
 | `Project::add` and `Project::remove` | Create an evidence definition or remove the selected definition and its member definitions. Removal preserves subjects. The historical `keep_subject` argument has no effect. The project refreshes its loaded workspace after a successful operation. |
-| `Project::show` and `PairView` | Read the definition, status, and direct relationships. JSON omits absent optional fields and omits `working_differs` when false. That flag compares a produced subject on disk to its adopted snapshot. `membership` describes a list member when present. |
+| `Project::show` and `PairView` | Read Core's view of the definition, status, and direct relationships. JSON omits absent optional fields and omits `working_differs` when false. That flag compares a produced subject on disk to its adopted snapshot. `membership` describes a list member when present. |
 | `Project::inspect` | Resolve current or fixed subject versions, content and storage, and the ranges and freshness of claims. |
 | `Project::record` | Capture exact claim inputs and atomically adopt opaque payloads with their evidence inputs and companion files. |
 | `Project::history` | Read local run and pin events oldest first. The ID also works after its pair is removed. `version_log` reads the separate causal Ledger history. |
@@ -28,7 +28,7 @@ or tell it to change something. What the caller never has to know:
 | `Project::prune_store` | Keep snapshots required by current definitions and state, fixed citations, and registered derived records. Passing `true` for `drop_history` also permits dropping snapshots kept solely by local run/pin history. The history events and Ledger records are preserved. The default retention policy for CLI garbage collection keeps local history snapshots. |
 | `Project::fingerprint` | A process-local change hint over paths and metadata. A changed value prompts `reload`. Use snapshot IDs for content identity. |
 | `Project::at` | Set the project clock used for status, pinning, updates, and derived record timestamps. |
-| `format::render` | Encode a portable evidence definition as TOML. Keep runtime state in the worktree state store. |
+| `format::render` | Encode the original evidence definition as TOML, preserving opaque extension annotations. Keep runtime state in the worktree state store. |
 | `PinOptions::by` | Override the configured `user.name` for the local pin record. |
 
 The Rust package exports these APIs for extensions and embedders. Diagnostic prose,

@@ -131,8 +131,8 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
   { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
-  { ref = "code.evidence-client.graph", select = { lines = "134-196" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
+  { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence.update", select = { lines = "229-472" } },
   { ref = "code.evidence.update", select = { lines = "515-537" } },
@@ -153,32 +153,33 @@ evidence = [
 ]
 
 [[claims]]
-id = "test-graph-keeps-requirements-and-unresolved-references"
-select = { lines = "419-506" }
-note = "The graph has requirement nodes, citation edges with their selectors and `satisfies`, one shared node for an unknown reference, and the exact DOT output."
+id = "test-graph-projects-evidence-and-shares-unresolved-references"
+select = { lines = "419-518" }
+note = "Checks Core citation properties, annotation exclusion, one shared node for an unknown reference, and exact DOT output."
 evidence = [
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
 ]
 
 [[claims]]
 id = "test-graph-projects-typed-values"
-select = { lines = "508-566" }
+select = { lines = "520-578" }
 note = "GQL projections return typed JSON values and keep their columns when nothing matches."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-client.graph", select = { lines = "134-196" } },
-  { ref = "code.evidence-client.graph", select = { lines = "198-241" } },
+  { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
+  { ref = "code.evidence-client.graph", select = { lines = "201-244" } },
 ]
 
 [[claims]]
 id = "test-failed-runs-exit-1-and-keep-last-good-subject"
-select = { lines = "568-587" }
+select = { lines = "580-599" }
 note = "A failed run exits 1, keeps the adopted subject, and records the failed attempt; the dependent re-runs on the last good input unchanged."
 evidence = [
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
@@ -190,7 +191,7 @@ evidence = [
 
 [[claims]]
 id = "test-config-layers-show-their-origin"
-select = { lines = "589-630" }
+select = { lines = "601-642" }
 note = "Project overrides global, local values show their origin, the environment overrides files, and an invalid `config set` exits 2 and leaves the file unchanged."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
@@ -205,7 +206,7 @@ evidence = [
 
 [[claims]]
 id = "test-config-paths-follow-directory-and-layer"
-select = { lines = "632-714" }
+select = { lines = "644-726" }
 note = "Outside a project only `--global` can be set; `config get` of an unset key exits 1; a missing `-C` directory exits 2; `-C` selects the project; `config list` and `config path` show values, origins, and layer files."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
@@ -221,20 +222,20 @@ evidence = [
 
 [[claims]]
 id = "test-members-of-a-list"
-select = { lines = "716-762" }
+select = { lines = "728-774" }
 note = "One update creates and fetches the members of a list; a new entry adds a member, and the graph has its membership edge."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "code.evidence-cli.commands", select = { lines = "265-285" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
   { ref = "code.evidence.membership", select = { lines = "71-163" } },
   { ref = "code.evidence.update", select = { lines = "484-511" } },
 ]
 
 [[claims]]
 id = "test-interrupted-adoptions-recover"
-select = { lines = "768-815" }
+select = { lines = "780-827" }
 note = "An adoption stopped before the commit marker changes nothing and one stopped after it is reported by `status` and completed by the next update; the journal is cleaned up."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
@@ -248,7 +249,7 @@ evidence = [
 
 [[claims]]
 id = "test-encrypted-objects-and-replay-restore"
-select = { lines = "817-946" }
+select = { lines = "829-958" }
 note = "By default content, the lockfile, and history reveal no plaintext or identity; a fresh checkout with only the shared ciphertext waits while the input differs and restores the exact bytes once it matches, without running the producer; `store.encryption = false` stores plaintext."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
@@ -268,7 +269,7 @@ evidence = [
 
 [[claims]]
 id = "harness-run-git"
-select = { lines = "948-970" }
+select = { lines = "960-982" }
 note = "Runs git without hooks, signing, or compression, as a transport for the project's shared files."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
@@ -276,7 +277,7 @@ evidence = [
 
 [[claims]]
 id = "harness-commit-and-clone"
-select = { lines = "972-1005" }
+select = { lines = "984-1017" }
 note = "Commits `.evidence/` and the evidence files and clones the repository into a fresh checkout."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
@@ -284,7 +285,7 @@ evidence = [
 
 [[claims]]
 id = "test-git-clone-restores-public-directory"
-select = { lines = "1007-1099" }
+select = { lines = "1019-1111" }
 note = "A plaintext directory is published in parts of at most the chunk size, private and local stores are not committed, a clone restores it without running the producer, a missing part is reported as corrupt, and a fresh checkout missing a part fails and writes nothing."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
@@ -301,7 +302,7 @@ evidence = [
 
 [[claims]]
 id = "test-large-replay-stream-survives-git-clone"
-select = { lines = "1101-1153" }
+select = { lines = "1113-1165" }
 note = "A large encrypted result is published as a replay stream of bounded parts without the project key, and a clone that fetches the same input restores it."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
@@ -314,7 +315,7 @@ evidence = [
 
 [[claims]]
 id = "test-replay-restores-directory-from-mixed-inputs"
-select = { lines = "1155-1189" }
+select = { lines = "1167-1201" }
 note = "A directory result whose inputs are a directory and a file is restored by replay once a clone holds both inputs."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
@@ -324,7 +325,7 @@ evidence = [
 
 [[claims]]
 id = "test-restored-list-updates-members-in-one-run"
-select = { lines = "1191-1223" }
+select = { lines = "1203-1235" }
 note = "A list restored from the shared store creates its members and generates them in the same update."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
@@ -336,7 +337,7 @@ evidence = [
 
 [[claims]]
 id = "test-git-keeps-line-endings-of-shared-chunks"
-select = { lines = "1235-1256" }
+select = { lines = "1247-1268" }
 note = "With `core.autocrlf` the shared parts are not converted, so a clone restores the exact bytes and the store verifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
@@ -347,7 +348,7 @@ evidence = [
 
 [[claims]]
 id = "test-git-shares-pins-without-exposing-private-fragments"
-select = { lines = "1248-1368" }
+select = { lines = "1260-1380" }
 note = "Pins of a public subject are published in plaintext and those resting on confidential content sealed, definitions are not rewritten, a clone matches both claims after restoring the input, and removing one pair leaves the other's lockfile entry."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },

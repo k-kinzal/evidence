@@ -8,7 +8,7 @@ subject = "../../../crates/evidence/Cargo.toml"
 [[claims]]
 id = "package"
 select = { lines = "1-10" }
-note = "The `evidence` package is the Core: the library behind the CLI and the Extensions, recording provenance, currency, and coverage of knowledge."
+note = "The Core crate records provenance and maintains the freshness and reproducibility of knowledge."
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
   { ref = "spec.overview", select = { heading = "## Three Purposes" } },

@@ -18,7 +18,7 @@ id = "requirements"
 select = { heading = "## Requirements" }
 note = "The workspace declares `rust-version = \"1.92\"`."
 evidence = [
-  { ref = "manifest.workspace", select = { lines = "31-37" } }]
+  { ref = "manifest.workspace", select = { lines = "30-36" } }]
 
 [[claims]]
 id = "installing-the-cli"
@@ -35,7 +35,7 @@ select = { heading = "## Checking the Installation" }
 note = "`--version` prints the workspace version 0.1.0, and `--help` lists the built-in commands, with help on every subcommand."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "manifest.workspace", select = { lines = "31-37" } },
+  { ref = "manifest.workspace", select = { lines = "30-36" } },
   { ref = "code.evidence-cli.cli", select = { lines = "8-28" } },
   { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
   { ref = "test.evidence-cli.cli", select = { lines = "198-221" } }]

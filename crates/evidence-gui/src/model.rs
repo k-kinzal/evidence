@@ -254,7 +254,10 @@ pub(crate) struct Coverage {
 }
 
 pub(crate) enum Detail {
-    Pair(Box<PairView>),
+    Pair {
+        pair: Box<PairView>,
+        cited_requirements: BTreeMap<String, Vec<Option<String>>>,
+    },
     Assessments {
         pair: Box<PairView>,
         file: Result<Option<AssessmentFile>>,
@@ -314,7 +317,22 @@ pub(crate) fn inspect_pair(
             pair: Box::new(project.show(pair)),
             file: Assessments::new(&project).file(pair).map_err(Into::into),
         },
-        _ => Detail::Pair(Box::new(project.show(pair))),
+        _ => Detail::Pair {
+            pair: Box::new(project.show(pair)),
+            cited_requirements: pair
+                .file
+                .all_claims()
+                .into_iter()
+                .map(|(claim, _)| {
+                    let requirements = claim
+                        .evidence
+                        .iter()
+                        .map(|reference| report::cited_requirement(reference).map(str::to_owned))
+                        .collect();
+                    (claim.id.clone(), requirements)
+                })
+                .collect(),
+        },
     })
 }
 

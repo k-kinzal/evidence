@@ -12,3 +12,12 @@ evidence = [
   { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
   { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
 ]
+
+[[claims]]
+id = "citation-annotation-boundary"
+select = { lines = "128-141" }
+note = "Checks that the Workbench can show the requirement from assessment alongside Core freshness."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
+  { ref = "code.evidence-gui.model", select = { lines = "320-335" } },
+]

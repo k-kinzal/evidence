@@ -105,5 +105,5 @@ evidence = [
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "568-587" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "580-599" } },
 ]

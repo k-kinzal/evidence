@@ -25,7 +25,7 @@ evidence = [
   { ref = "code.evidence.workspace", select = { lines = "18-38" } },
   { ref = "code.evidence.workspace", select = { lines = "189-244" } },
   { ref = "code.evidence.workspace", select = { lines = "760-767" } },
-  { ref = "code.evidence.format.evid", select = { lines = "19-97" } },
+  { ref = "code.evidence.format.evid", select = { lines = "20-90" } },
 ]
 
 [[claims]]
@@ -36,10 +36,10 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
   { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
-  { ref = "code.evidence.format.evid", select = { lines = "248-311" } },
-  { ref = "code.evidence.format.evid", select = { lines = "462-504" } },
-  { ref = "code.evidence.format.evid", select = { lines = "527-553" } },
+  { ref = "code.evidence.format.evid", select = { lines = "101-128" } },
+  { ref = "code.evidence.format.evid", select = { lines = "263-326" } },
+  { ref = "code.evidence.format.evid", select = { lines = "477-519" } },
+  { ref = "code.evidence.format.evid", select = { lines = "542-568" } },
 ]
 
 [[claims]]
@@ -51,8 +51,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence.workspace", select = { lines = "40-72" } },
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-506" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } },
 ]
 
 [[claims]]

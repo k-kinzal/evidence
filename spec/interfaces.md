@@ -602,7 +602,9 @@ has the same semantics as the default values.
 `project()` opens a Core `Project`, which exposes typed operations for reading and changing
 evidence. The client uses the same directory for initialization, cloning, status, and graph
 inspection. Status returns structured findings. Graph inspection returns nodes and edges, an
-optional GQL result table, and any compiler warnings.
+optional GQL result table, and any compiler warnings. Graph properties describe the Core
+model. Extensions read their annotations from the portable definition, as described in
+[Boundary of the Core](extensions.md#boundary-of-the-core).
 
 The client registers implementations of Core's `Extension` trait by name. Each implementation
 declares its request, response, and error types. A call selects the registration by name and

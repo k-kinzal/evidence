@@ -81,18 +81,21 @@ impl Graph {
 
     fn load(project: &Project) -> Result<Self> {
         let mut graph = Self::default();
+        // Register every pair before resolving any reference targets.
         for pair in project.pairs() {
-            let mut props = serde_json::to_value(&pair.file)?;
-            if pair.file.subject.is_none() {
+            graph.node(&pair.id, "Evidence", Value::Null);
+        }
+        for (index, pair) in project.pairs().iter().enumerate() {
+            let definition = pair.file.evidence_definition();
+            let mut props = serde_json::to_value(&definition)?;
+            if definition.subject.is_none() {
                 props["subject"] = json!(pair.subject_rel);
             }
             props["resolved_subject"] = json!(pair.subject_rel);
             props["evid"] = json!(pair.evid_rel);
-            props["content"] = json!(pair.file.content_mode().as_str());
-            graph.node(&pair.id, "Evidence", props);
-        }
-        for pair in project.pairs() {
-            for production in &pair.file.productions {
+            props["content"] = json!(definition.content_mode().as_str());
+            graph.nodes[index].props = props;
+            for production in &definition.productions {
                 let id = format!("{}#production:{}", pair.id, production.name);
                 graph.node(&id, "Production", serde_json::to_value(production)?);
                 graph.edge(&pair.id, &id, "HAS_PRODUCTION", json!({}));
@@ -100,7 +103,7 @@ impl Graph {
                     graph.reference(&id, input, "INPUT")?;
                 }
             }
-            for (claim, source) in pair.file.all_claims() {
+            for (claim, source) in definition.all_claims() {
                 let id = format!("{}#claim:{}", pair.id, claim.id);
                 let mut properties = serde_json::to_value(claim)?;
                 if let evidence::format::ClaimSource::Generated(production) = source {

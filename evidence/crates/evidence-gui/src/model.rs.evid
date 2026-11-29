@@ -13,3 +13,13 @@ evidence = [
   { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
   { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
 ]
+
+[[claims]]
+id = "citation-annotations"
+select = { lines = "320-335" }
+note = "Builds Workbench citation labels using the assessment extension alongside the Core pair view."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
+  { ref = "code.evidence.output", select = { lines = "58-66" } },
+  { ref = "code.evidence.coverage", select = { lines = "82-94" } },
+]

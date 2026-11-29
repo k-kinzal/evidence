@@ -47,7 +47,7 @@ evidence = [
   { ref = "code.evidence.update", select = { lines = "1206-1275" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "689-759" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "716-762" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "728-774" } }]
 
 [[claims]]
 id = "which-productions-run"
@@ -144,7 +144,7 @@ evidence = [
   { ref = "code.evidence.update", select = { lines = "147-215" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "568-587" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "580-599" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "463-503" } }]
 
 [[claims]]
@@ -158,7 +158,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "306-346" } },
   { ref = "code.evidence.update", select = { lines = "539-615" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "568-587" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "580-599" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
   { ref = "test.evidence.project", select = { lines = "1222-1271" } },

@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use span_select::Selector;
 
 use crate::format::state::{SnapshotIdSchema, State};
+use crate::format::v1::{DefinitionFields, clear_template_annotations};
 use crate::format::{ExtensionData, member::Members};
 
 /// Format version written by this version of Evidence.
@@ -75,16 +76,8 @@ pub struct EvidenceFile {
     /// Opaque metadata keyed by its owning extension.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub extensions: ExtensionData,
-    #[serde(
-        default,
-        rename = "requirements",
-        skip_serializing_if = "Option::is_none"
-    )]
-    legacy_requirements: Option<serde_json::Value>,
-    #[serde(default, rename = "scope", skip_serializing_if = "Option::is_none")]
-    legacy_scope: Option<serde_json::Value>,
-    #[serde(default, rename = "wiki", skip_serializing_if = "Option::is_none")]
-    legacy_wiki: Option<serde_json::Value>,
+    #[serde(flatten)]
+    legacy: DefinitionFields,
 
     /// Makes the subject a list (a JSON array or JSONL) whose entries are kept as member
     /// pairs, each generated from a template and updated on its own.
@@ -146,12 +139,34 @@ pub enum ClaimSource<'a> {
 impl EvidenceFile {
     /// A legacy extension field carried through the version 1 format.
     pub fn legacy_extension_field(&self, field: &str) -> Option<&serde_json::Value> {
-        match field {
-            "requirements" => self.legacy_requirements.as_ref(),
-            "scope" => self.legacy_scope.as_ref(),
-            "wiki" => self.legacy_wiki.as_ref(),
-            _ => None,
+        self.legacy.get(field)
+    }
+
+    /// The definition and loaded state as understood by Core, for graph inspection.
+    ///
+    /// Use the original file with [`super::render`] to preserve opaque annotations.
+    pub fn evidence_definition(&self) -> Self {
+        let mut file = self.clone();
+        file.extensions.clear();
+        file.legacy = DefinitionFields::default();
+        if let Some(members) = &mut file.members {
+            clear_template_annotations(&mut members.template);
         }
+        for input in file.productions.iter_mut().flat_map(|p| &mut p.inputs) {
+            input.clear_annotations();
+        }
+        for claim in file.claims.iter_mut().chain(
+            file.state
+                .iter_mut()
+                .flat_map(|state| state.generated.values_mut().flatten()),
+        ) {
+            claim.extensions.clear();
+            claim.legacy_broad = None;
+            for reference in &mut claim.evidence {
+                reference.clear_annotations();
+            }
+        }
+        file
     }
 
     /// Whether the subject is editable or produced.
@@ -591,6 +606,13 @@ impl Reference {
         match self {
             Self::Id(_) => None,
             Self::Detailed(d) => Some(d),
+        }
+    }
+
+    fn clear_annotations(&mut self) {
+        if let Self::Detailed(detail) = self {
+            detail.extensions.clear();
+            detail.legacy_satisfies = None;
         }
     }
 

@@ -83,5 +83,5 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "manifest.cas-fs", select = { lines = "28" } },
   { ref = "code.cas-fs.id", select = { lines = "84-95" } },
-  { ref = "manifest.workspace", select = { lines = "31" } },
+  { ref = "manifest.workspace", select = { lines = "30" } },
 ]

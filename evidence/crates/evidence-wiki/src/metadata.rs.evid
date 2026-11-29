@@ -6,9 +6,11 @@ subject = "../../../../crates/evidence-wiki/src/metadata.rs"
 
 [[claims]]
 id = "wiki-policy"
-select = { lines = "13-68" }
-note = "Defines the wiki page vocabulary and validates its namespaced definition metadata."
+select = { lines = "9-71" }
+note = "Defines the wiki page vocabulary and decodes both the namespaced table and the version 1 shorthand in the portable definition."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
+  { ref = "spec.extensions", select = { heading = "## Experimental Applications" } },
   { ref = "spec.extensions", select = { heading = "### Pages" } },
+  { ref = "code.evidence.format.v1", select = { lines = "10-18" } },
 ]

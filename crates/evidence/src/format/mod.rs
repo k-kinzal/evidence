@@ -13,6 +13,7 @@ mod member;
 mod schema;
 mod state;
 pub(crate) mod template;
+mod v1;
 
 pub use config::{
     BranchConfig, Config, DiscoveryConfig, ExecutionConfig, GcConfig, RemoteConfig, StoreConfig,

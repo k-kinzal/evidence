@@ -15,16 +15,18 @@ evidence = [
 
 [[claims]]
 id = "load"
-select = { lines = "82-125" }
-note = "Pairs, productions, claims, and requirements become nodes. Inputs, citations, and memberships become edges."
+select = { lines = "82-128" }
+note = "Pairs, productions, and claims become nodes with Core properties. Inputs, citations, and memberships become edges."
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
+  { ref = "code.evidence.format.evid", select = { lines = "145-170" } },
   { ref = "code.evidence.project", select = { lines = "120-128" } },
 ]
 
 [[claims]]
 id = "query"
-select = { lines = "127-196" }
+select = { lines = "130-199" }
 note = "Select the whole graph or run a read-only GQL query and collect projected columns, selected paths, and compiler warnings."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
@@ -34,7 +36,7 @@ evidence = [
 
 [[claims]]
 id = "selection"
-select = { lines = "198-250" }
+select = { lines = "201-253" }
 note = "Select edge endpoints and convert projected graph values into JSON-compatible data."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
@@ -43,7 +45,7 @@ evidence = [
 
 [[claims]]
 id = "report"
-select = { lines = "252-290" }
+select = { lines = "255-293" }
 note = "Return selected nodes and edges in original graph order, the optional table, and warnings."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },

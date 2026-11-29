@@ -506,6 +506,77 @@ fn render_round_trips() {
 }
 
 #[test]
+fn evidence_inspection_preserves_core_fields_and_keeps_wire_annotations_intact() {
+    let path = Path::new("review.md.evid");
+    let text = r#"version = 1
+id = "review"
+title = "Review"
+
+[[claims]]
+id = "checked"
+select = { lines = 1 }
+evidence = [{ ref = "source", satisfies = "signoff" }]
+broad = "A historical explanation."
+
+[extensions.example]
+summary = "Added by an extension"
+
+[wiki]
+kind = "term"
+
+[members]
+key = "/name"
+id = "review-{member.name}"
+subject = "reviews/{member.name}.md"
+
+[members.template.extensions.wiki]
+kind = "term"
+
+[[members.template.claims]]
+id = "checked"
+select = { lines = 1 }
+evidence = [{ ref = "source-{member.name}", satisfies = "signoff" }]
+"#;
+    let mut original = parse(text, path).file.unwrap();
+    let mut generated = original.claims[0].clone();
+    generated.id = "findings.generated".into();
+    original
+        .state
+        .get_or_insert_default()
+        .generated
+        .insert("scan".into(), vec![generated]);
+
+    let view = original.evidence_definition();
+    assert_eq!(view.title.as_deref(), Some("Review"));
+    assert!(view.extensions.is_empty());
+    assert!(serde_json::to_value(&view).unwrap().get("wiki").is_none());
+    for (claim, _) in view.all_claims() {
+        assert_eq!(claim.evidence[0].id(), "source");
+        assert!(claim.legacy_extension_field("broad").is_none());
+        assert!(
+            claim.evidence[0]
+                .legacy_extension_field("satisfies")
+                .is_none()
+        );
+    }
+    assert!(view.claim("findings.generated").is_some());
+    let member = view.members.as_ref().unwrap();
+    assert!(!member.template.contains_key("extensions"));
+    assert_eq!(
+        member.template["claims"][0]["evidence"][0],
+        serde_json::json!({ "ref": "source-{member.name}" })
+    );
+
+    let rendered = render(&original).unwrap();
+    let original_doc: toml::Table = toml::from_str(text).unwrap();
+    let rendered_doc: toml::Table = toml::from_str(&rendered).unwrap();
+    assert_eq!(rendered_doc["wiki"], original_doc["wiki"]);
+    assert_eq!(rendered_doc["extensions"], original_doc["extensions"]);
+    assert_eq!(rendered_doc["members"], original_doc["members"]);
+    assert_eq!(parse(&rendered, path).file.unwrap().claims, original.claims);
+}
+
+#[test]
 fn schemas_are_valid_json_schema() {
     for schema in [
         evidence::format::evid_schema(),

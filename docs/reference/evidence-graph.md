@@ -22,7 +22,7 @@ for health and [evidence log](evidence-log.md) for history.
 
 | Label | Node ID | Properties |
 |-------|---------|------------|
-| `Evidence` | the evidence ID | every field of the evidence file (`id`, `version`, `title`, `subject`, `storage`, ...), plus `evid` (the path of the evidence file), `resolved_subject` (the subject path), and `content` (`editable` or `produced`) |
+| `Evidence` | the evidence ID | Core definition fields such as `id`, `version`, `title`, `subject`, and `storage`, plus `evid` (the path of the evidence file), `resolved_subject` (the subject path), and `content` (`editable` or `produced`) |
 | `Production` | `ID#production:NAME` | the fields of the production: `name`, `writes`, `inputs`, `run`, `interval`, ... |
 | `Claim` | `ID#claim:CLAIM` | the fields of the claim: `id`, `select`, `evidence`, ... |
 | `Unresolved` | the referenced ID | `id`; created for a reference whose target evidence ID does not exist |
@@ -36,11 +36,12 @@ does not declare it, `subject` holds the derived subject path.
 |-------|------|----|------------|
 | `HAS_PRODUCTION` | `Evidence` | its `Production` | none |
 | `HAS_CLAIM` | `Evidence` | its `Claim` | none |
-| `INPUT` | `Production` | `Evidence` or `Unresolved` node it reads | the reference as declared: `ref` for a plain ID, or the declared fields such as `ref`, `select`, `path`, and `revision` |
-| `CITES` | `Claim` | `Evidence` or `Unresolved` node it cites | the reference as declared |
+| `INPUT` | `Production` | `Evidence` or `Unresolved` node it reads | Core reference fields such as `ref`, `select`, `path`, `revision`, and `as` |
+| `CITES` | `Claim` | `Evidence` or `Unresolved` node it cites | Core reference fields |
 | `MEMBER_OF` | member `Evidence` | parent `Evidence` | `key`, the member's key in the list |
 
-All edges are directed. Extension metadata stays in the definition and reference properties.
+All edges are directed. Graph properties expose the evidence model. Extension annotations
+are available in the original evidence definitions.
 
 ### Queries
 

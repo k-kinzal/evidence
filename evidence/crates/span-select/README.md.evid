@@ -83,5 +83,5 @@ evidence = [
   { ref = "code.span-select.lib", select = { lines = "186-201" } },
   { ref = "test.span-select.serde", select = { lines = "68-83" } },
   { ref = "test.span-select.serde", select = { lines = "85-101" } },
-  { ref = "manifest.workspace", select = { lines = "31" } },
+  { ref = "manifest.workspace", select = { lines = "30" } },
 ]

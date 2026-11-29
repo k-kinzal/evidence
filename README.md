@@ -42,6 +42,8 @@ See [Getting Started](docs/book/getting-started/index.md).
 - [evidence-wiki](crates/evidence-wiki/README.md) presents an Evidence project as an agent-maintained wiki.
 - [evidence-knownledge](crates/evidence-knownledge/README.md) builds evidence-backed ontologies, knowledge graphs, and decision traces for agents to query.
 
+Build the experimental extensions explicitly with `cargo build -p evidence-wiki -p evidence-knownledge`.
+
 ## Development
 
 See [Benchmarking Core and Ledger](docs/performance.md) for performance workloads and profiling.

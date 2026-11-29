@@ -19,7 +19,7 @@ evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "age
 [[claims]]
 id = "requirements"
 select = { heading = "## Requirements" }
-evidence = [{ ref = "manifest.workspace", select = { lines = "27-33" } }]
+evidence = [{ ref = "manifest.workspace", select = { lines = "28-32" } }]
 
 [[claims]]
 id = "installation"
@@ -39,12 +39,14 @@ evidence = [{ ref = "doc.performance", select = { lines = "1-11" } }]
 [[claims]]
 id = "license"
 select = { heading = "## License" }
-evidence = [{ ref = "manifest.workspace", select = { lines = "27-33" } }]
+evidence = [{ ref = "manifest.workspace", select = { lines = "28-32" } }]
 
 [[claims]]
 id = "experimental-applications"
 select = { heading = "## Experimental applications" }
 evidence = [
+  { ref = "spec.extensions", select = { heading = "## Experimental Applications" } },
+  { ref = "manifest.workspace", select = { lines = "17-30" } },
   { ref = "readme.evidence-gui", select = { heading = "# Evidence Workbench" } },
   { ref = "readme.evidence-wiki", select = { heading = "# evidence-wiki" } },
   { ref = "readme.evidence-knownledge", select = { heading = "# evidence-knownledge" } },

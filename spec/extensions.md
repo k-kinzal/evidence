@@ -21,16 +21,24 @@ to its feature. Existing records keep their meaning.
 
 ### Boundary of the Core
 
-Core exposes the evidence graph as pairs, production inputs, claim selections, citations,
-resolved versions, freshness, and history. An Extension gets the same resolution of a current
-or fixed citation as Core. It uses that information to decide what to report or do. Coverage
-counts, requirement matches, wiki page kinds, and daemon admission rules belong to the
-Extensions that define them.
+Core owns evidence definitions, provenance, exact version and selection resolution,
+freshness, and adoption. A caller gets the same resolution of a current or fixed citation
+that Core uses. The caller constructs its own reports from those facts. Coverage counts,
+requirement matches, wiki page kinds, and daemon admission rules belong to the Extensions
+that define them.
+
+The evidence definition has two uses. As a portable document, it preserves the opaque
+annotations written by Extensions, including existing version 1 fields. As an inspection
+result, it describes the evidence graph with the fields that Core understands.
+`Project::show` and the Client's property graph use this inspection result for definitions,
+productions, claims, and references. An Extension that owns annotations reads them from the
+portable document and chooses how to interpret them.
 
 | Interface | What it provides |
 |---|---|
 | `Extension` and the Client | A typed contract implemented by the Extension and invoked in the caller's directory |
 | `Project::inspect` and claim capture | Subject bytes and file paths, snapshot and storage identities, claim ranges, resolved citations and freshness |
+| `Project::show` and Client graph inspection | Evidence definitions and relationships as understood by Core |
 | `Project::record` and public object links | Atomic adoption, retention of input versions, and access to explicitly linked opaque bytes |
 | `extensions` in definitions and configuration | Opaque values indexed by namespace. Each Extension validates and interprets its own values. |
 | CLI introspection | Command names from `--list-cmds` and options from `--completion-helper` |
@@ -60,6 +68,23 @@ namespaces.
 | daemon | `evidence-daemon` | serving the Ledger of one project over TCP | the `[extensions.daemon]` table of the configuration, and totals of what each address has sent |
 | reconcile | `evidence-reconcile`, `reconciled` | background updates for multiple registered working trees | local registry and last pass summaries under the user's state directory |
 | completions | `evidence-completions` | shell completion that follows what is installed | none |
+
+## Experimental Applications
+
+Experimental applications consume the same evidence facts as other clients. Each owns its
+presentation and the interpretation of its domain data.
+
+| Application | Evidence from Core | Application responsibility |
+|---|---|---|
+| Wiki | Pairs, subject versions, citations, and freshness | Page kinds, aliases, categories, links, and presentation |
+| Workbench | Subjects, graph relations, freshness, history, and operation results | Navigation, review screens, and combining Core facts with assessment results |
+| Knownledge | Production inputs, subject validation, citations, pins, and immutable history | Ontology, extraction and model policy, and queries over the domain graph |
+
+A Knownledge graph is an Evidence subject. Describing an entity or relationship in that
+graph requires an Evidence claim selecting that part of the subject and citing its source.
+When generation produces the graph, the production records the exact inputs and adopts the
+output with its generated claims. The same dependency and freshness rules apply to a graph
+written by hand and to other editable subjects.
 
 ## The Wiki
 

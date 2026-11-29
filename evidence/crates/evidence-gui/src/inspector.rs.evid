@@ -12,3 +12,12 @@ evidence = [
   { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
   { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
 ]
+
+[[claims]]
+id = "citation-requirement-label"
+select = { lines = "479-527" }
+note = "Displays assessment labels with citations, selectors, and pinned snapshots."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
+  { ref = "code.evidence-gui.model", select = { lines = "320-335" } },
+]

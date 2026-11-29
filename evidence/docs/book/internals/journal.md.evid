@@ -38,7 +38,7 @@ evidence = [
   { ref = "code.evidence.journal", select = { lines = "164-195" } },
   { ref = "code.evidence.project", select = { lines = "269-273" } },
   { ref = "code.evidence-cli.commands", select = { lines = "397-427" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "768-815" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "780-827" } },
   { ref = "code.evidence.journal", select = { lines = "328-369" } },
 ]
 
@@ -50,7 +50,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "code.evidence.journal", select = { lines = "164-195" } },
   { ref = "code.evidence.journal", select = { lines = "197-208" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "768-815" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "780-827" } },
 ]
 
 [[claims]]

@@ -1,6 +1,6 @@
 [package]
 name = "evidence"
-description = "Evidence: provenance, freshness, and coverage of everything you collect, derive, and write (library behind the CLI and the wiki)"
+description = "Evidence Core: provenance, freshness, and reproduction of knowledge built from files"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

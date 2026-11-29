@@ -24,9 +24,9 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "code.evidence-client.graph", select = { lines = "15-47" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-506" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "716-762" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "728-774" } },
 ]
 
 [[claims]]
@@ -35,9 +35,9 @@ select = { heading = "## Showing the Graph" }
 note = "Without a query the whole graph is printed as DOT with `Label: id` node labels and labelled edges, which the graph test pins byte for byte."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-client.graph", select = { lines = "127-132" } },
+  { ref = "code.evidence-client.graph", select = { lines = "130-135" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-506" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
 ]
 
@@ -48,11 +48,11 @@ note = "A query is compiled by froGQL read-only, results print as tab-separated 
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-client.graph", select = { lines = "134-196" } },
+  { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "manifest.evidence-client", select = { lines = 14 } },
-  { ref = "test.evidence-cli.cli", select = { lines = "508-566" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "520-578" } },
 ]
 
 [[claims]]
@@ -62,8 +62,8 @@ note = "Dependency questions are path patterns over the INPUT and CITES edges be
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
-  { ref = "code.evidence-client.graph", select = { lines = "134-196" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
+  { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
 ]
 
 [[claims]]
@@ -73,8 +73,8 @@ note = "A CITES edge carries the reference's own fields such as `select`, and Ev
 evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-506" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } },
 ]
 
 [[claims]]
@@ -85,7 +85,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
   { ref = "code.evidence.workspace", select = { lines = "402-437" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-506" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "419-518" } },
 ]
 
 [[claims]]
@@ -95,8 +95,8 @@ note = "Evidence and Production nodes carry the serialized fields of the evidenc
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
-  { ref = "code.evidence-client.graph", select = { lines = "198-235" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
+  { ref = "code.evidence-client.graph", select = { lines = "201-238" } },
 ]
 
 [[claims]]
@@ -105,8 +105,8 @@ select = { heading = "## Printing Part of the Graph" }
 note = "A query that returns paths or nothing selects the matched nodes and edges with their endpoints, and `run` prints that selection as DOT."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-client.graph", select = { lines = "134-196" } },
-  { ref = "code.evidence-client.graph", select = { lines = "198-235" } },
+  { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
+  { ref = "code.evidence-client.graph", select = { lines = "201-238" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
 ]
 
@@ -118,5 +118,5 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "508-566" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "520-578" } },
 ]

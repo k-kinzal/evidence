@@ -9,7 +9,7 @@ id = "intro"
 select = { lines = "1-17" }
 note = "Introduces the wiki as an agent-maintained presentation of the project in which every pair is a page shown by its format, described by its evidence file and `[wiki]`, with nothing stored outside the project, and shows init, serve, build and an agent run; the Wiki section of the Extensions chapter defines this, and the crate docs, page model and commands implement it."
 evidence = [
-  { ref = "spec.extensions", select = { lines = "41-50" } },
+  { ref = "spec.extensions", select = { lines = "49-58" } },
   { ref = "spec.extensions", select = { heading = "### Pages" } },
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
   { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
@@ -28,7 +28,7 @@ note = "A page's evidence file with the `[wiki]` keys kind, aliases, categories 
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "code.evidence.format.evid", select = { lines = "515" } },
+  { ref = "code.evidence.format.evid", select = { lines = "530" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "234-288" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "1583-1639" } },
 ]
@@ -277,5 +277,5 @@ evidence = [
   { ref = "code.evidence-wiki.scaffold", select = { lines = "1-9" } },
   { ref = "code.evidence-wiki.config", select = { lines = "1-11" } },
   { ref = "code.evidence-wiki.assets", select = { lines = "1-5" } },
-  { ref = "manifest.workspace", select = { lines = "31" } },
+  { ref = "manifest.workspace", select = { lines = "30" } },
 ]

@@ -38,7 +38,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
   { ref = "code.evidence.format.schema", select = { lines = "1-10" } },
   { ref = "code.evidence.format.schema", select = { lines = "60-80" } },
-  { ref = "test.evidence.format", select = { lines = "508-570" } }]
+  { ref = "test.evidence.format", select = { lines = "508-641" } }]
 
 [[claims]]
 id = "layers"
@@ -50,7 +50,7 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "38-82" } },
   { ref = "code.evidence.layout", select = { lines = "84-100" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } }]
 
 [[claims]]
 id = "environment-variables"
@@ -59,7 +59,7 @@ note = "Only variables whose first segment names a section are configuration, wi
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "code.evidence.layout", select = { lines = "38-82" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } }]
 
 [[claims]]
 id = "reading-and-writing-values"
@@ -73,8 +73,8 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
   { ref = "code.evidence.layout", select = { lines = "200-249" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "644-726" } }]
 
 [[claims]]
 id = "showing-origins"
@@ -84,7 +84,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "601-642" } }]
 
 [[claims]]
 id = "validation"
@@ -267,7 +267,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.format.config", select = { lines = "10-45" } },
   { ref = "code.evidence-daemon.lib" },
-  { ref = "test.evidence.format", select = { lines = "572-605" } }]
+  { ref = "test.evidence.format", select = { lines = "643-676" } }]
 
 [[claims]]
 id = "files"
