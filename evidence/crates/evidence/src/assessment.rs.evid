@@ -1,0 +1,102 @@
+version = 1
+id = "code.evidence.assessment"
+title = "crates/evidence/src/assessment.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/assessment.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-17" }
+note = "Module documentation, imports and the format version of assessment records and archives."
+evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
+
+[[claims]]
+id = "input-and-target"
+select = { lines = "19-50" }
+note = "What a run records of each claim: the identity of its definition, and for the claimed part and each cited part the pair, version, file and selector, and the identity of the exact text shown."
+evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
+
+[[claims]]
+id = "captured-claim"
+select = { lines = "52-61" }
+note = "The exact claimed and cited texts given to an evaluator, with the identities recorded for them."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
+]
+
+[[claims]]
+id = "outcome-and-result"
+select = { lines = "63-93" }
+note = "A claim's outcome is a value, a refusal, or a failure with its error, recorded with the request and question it came from."
+evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
+
+[[claims]]
+id = "method-run-file-archive"
+select = { lines = "95-149" }
+note = "The kind of evaluation, evaluator and model; a run named by the identity of its archive; the .asse record of one pair as runs in recorded order; and the archive holding all results and the complete exchange."
+evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
+
+[[claims]]
+id = "assessment-file"
+select = { lines = "151-180" }
+note = "The record sits beside the evidence file with .asse in place of .evid and must belong to the pair's evidence ID."
+evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
+
+[[claims]]
+id = "capture"
+select = { lines = "182-245" }
+note = "Captures the selected claims: resolves the present version or fixed revision of every subject once, keeps those versions, and extracts the exact texts; an unknown claim or a part that cannot be found stops everything before anything is sent."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+]
+
+[[claims]]
+id = "excerpt"
+select = { lines = "247-275" }
+note = "Extracts the exact text of a part and its identity, whitespace included."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+]
+
+[[claims]]
+id = "check-path"
+select = { lines = "277-286" }
+note = "Refuses to treat a .asse path as a record when it is the subject of a pair. The specification does not state this guard."
+evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
+
+[[claims]]
+id = "record-validate"
+select = { lines = "288-329" }
+note = "A run with no results is not recorded; every version it names must still be in the object store, and results are grouped by the pair whose claims were evaluated, so cited pairs get no record."
+evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
+
+[[claims]]
+id = "record-write"
+select = { lines = "330-377" }
+note = "Stores the archive first, encrypted when the project encrypts new content, under the identity that names the run, then appends the run to the record of every pair in one transaction."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+]
+
+[[claims]]
+id = "read-archive"
+select = { lines = "379-413" }
+note = "Reads an archive back only if it matches its identity and agrees with the record that names it."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
+]
+
+[[claims]]
+id = "roots"
+select = { lines = "415-431" }
+note = "The archives and versions named by a pair's record, which collection keeps as long as the record exists."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]

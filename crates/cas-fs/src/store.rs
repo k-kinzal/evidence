@@ -734,3 +734,41 @@ fn make_symlink(target: &str, dest: &Path) -> Result<(), Error> {
     // Without portable symlinks, materialize the link target as a plain file.
     fs::write(dest, target).map_err(|e| Error::io(dest, e))
 }
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use super::*;
+
+    #[test]
+    fn removing_an_object_twice_counts_the_bytes_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("object");
+        let contents = b"stored object\n";
+        fs::write(&path, contents).unwrap();
+
+        assert_eq!(remove(&path).unwrap(), contents.len() as u64);
+        assert!(!path.exists());
+        assert_eq!(remove(&path).unwrap(), 0);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn setting_executable_permissions_is_idempotent() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("run.sh");
+        fs::write(&path, b"#!/bin/sh\n").unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o640)).unwrap();
+
+        for _ in 0..2 {
+            set_executable(&path).unwrap();
+            assert_eq!(
+                fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+                0o751
+            );
+        }
+    }
+}

@@ -1,0 +1,117 @@
+version = 1
+id = "doc.reference.evidence-branch"
+title = "evidence branch"
+tags = ["docs"]
+subject = "../../../docs/reference/evidence-branch.md"
+
+[[claims]]
+id = "title"
+select = { lines = "1-2" }
+note = "The page title names the built-in `branch` command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } }]
+
+[[claims]]
+id = "name"
+select = { heading = "## Name" }
+note = "`branch` lists, creates, or deletes a local branch, as the command table and its clap doc comment say."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } }]
+
+[[claims]]
+id = "synopsis"
+select = { heading = "## Synopsis" }
+note = "The three forms follow the optional `NAME` and the `-d/--delete` flag that requires it."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } }]
+
+[[claims]]
+id = "description"
+select = { heading = "## Description" }
+note = "Branches as named lines with a fixed `main` line and random lines for created branches, listing of own, fetched, and `main` branches without deleted ones, creation that first records changed evidence files and is refused for invalid, known, or forked names, and deletion that only hides the name, as the Branches section and the branch code define and the tests verify."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "257-260" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "262-276" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1394-1401" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "226-238" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } }]
+
+[[claims]]
+id = "options"
+select = { heading = "## Options" }
+note = "`NAME` is optional and `-d`/`--delete` requires it, as declared in clap; the global options are described in the setup reference."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
+  { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
+]
+
+[[claims]]
+id = "configuration"
+select = { heading = "## Configuration" }
+note = "`user.name` is the author of the `define` records captured before branching, `branch.NAME.remote` restricts which records advance a branch but not the listed names, and `branch` never connects to peers, as the configuration and branch code show."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.format.config", select = { lines = "84-91" } },
+  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "257-276" } }]
+
+[[claims]]
+id = "output"
+select = { heading = "## Output" }
+note = "Listing prints `* NAME` or `  NAME` per branch and, with `--json`, the `branches` key with `current` and `names`; creating and deleting print nothing, as the CLI's `branch` arm prints and the listing test checks."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } }]
+
+[[claims]]
+id = "exit-status"
+select = { heading = "## Exit Status" }
+note = "Every refusal of `branch` is an error, which the CLI maps to exit status 2; the tests show an existing name and the current branch refused with 2."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1401" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } }]
+
+[[claims]]
+id = "examples"
+select = { heading = "## Examples" }
+note = "The transcripts show the moving current-branch marker, a branch listed after `update --branch` fetched it, deletion refused for the current branch, an invalid name, and a bare peer that lists but cannot create, which the listing, fetching, and worktree-requirement code produce and the tests verify."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1401" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the switch, merge, update, and log references and the branching chapters of the book."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "doc.reference.evidence-switch", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-merge", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-update", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-log", select = { lines = "1" } },
+  { ref = "doc.book.branching.nutshell", select = { lines = "1" } },
+  { ref = "doc.book.branching.branch-management", select = { lines = "1" } },
+]

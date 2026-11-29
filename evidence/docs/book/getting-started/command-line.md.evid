@@ -1,0 +1,23 @@
+version = 1
+id = "doc.book.getting-started.command-line"
+title = "The Command Line"
+tags = ["docs"]
+subject = "../../../../docs/book/getting-started/command-line.md"
+
+[[claims]]
+id = "the-command-line"
+select = { heading = "# The Command Line" }
+note = "Extensions run as `evidence NAME`, the project is the nearest directory upward containing `.evidence/`, `-C` selects another starting directory, and `--json` is a global option of every built-in command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "8-28" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "29-38" } },
+  { ref = "code.evidence.layout", select = { lines = "258-266" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
+  { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
+]

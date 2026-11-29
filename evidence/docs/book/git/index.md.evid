@@ -1,0 +1,46 @@
+version = 1
+id = "doc.book.git.index"
+title = "Evidence and Git"
+tags = ["docs"]
+subject = "../../../../docs/book/git/index.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-7" }
+note = "Committing the evidence files, the lockfile and the shared stores lets a checkout restore every shareable subject with an update that runs nothing, as Sharing Through Git defines and restoration implements."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1279-1303" } },
+  { ref = "code.evidence.lockfile", select = { lines = "1-21" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
+]
+
+[[claims]]
+id = "different-questions"
+select = { lines = "9-13" }
+note = "Evidence versions knowledge through evidence relationships rather than files and commits, as the vision of AGENTS.md and the model's knowledge graph describe."
+evidence = [
+  { ref = "agents", select = { heading = "## Vision" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+]
+
+[[claims]]
+id = "git-is-not-a-peer"
+select = { lines = "15-18" }
+note = "Peers exchange records under the Ledger's rules, acquired bytes never travel between them, and local private state is kept out of Git by the ignore rules Evidence writes, as the Ledger and the Git rules implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence.layout", select = { lines = "12-16" } },
+  { ref = "code.evidence.layout", select = { lines = "300-316" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+]
+
+[[claims]]
+id = "chapter-contents"
+select = { lines = "20-22" }
+note = "Navigational: introduces the chapter's one section."
+evidence = [
+  { ref = "doc.book.git.evidence-in-git", select = { lines = "1" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+]

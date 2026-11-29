@@ -1,0 +1,59 @@
+version = 1
+id = "doc.book.internals.index"
+title = "Evidence Internals"
+tags = ["docs"]
+subject = "../../../../docs/book/internals/index.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-6" }
+note = "Motivates the chapter with what the storage model explains: transfers that only add, tamper detection, what peers see, and atomic adoption."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+]
+
+[[claims]]
+id = "the-ledger"
+select = { lines = "8-14" }
+note = "The Ledger is a data model of immutable, content-identified records linked to their predecessors that handles only structure, with replaceable storage and transport, as AGENTS.md's foundation and the Ledger chapter state."
+evidence = [
+  { ref = "agents", select = { heading = "### The Foundation Supporting Evidence" } },
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+]
+
+[[claims]]
+id = "no-consensus"
+select = { lines = "16-18" }
+note = "The Ledger performs no consensus and each receiver decides what to adopt, as AGENTS.md's architecture and history sections say."
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "agents", select = { heading = "#### History" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+]
+
+[[claims]]
+id = "chapter-overview"
+select = { lines = "20-26" }
+note = "Navigational list of the chapter's pages, each summarized in one clause."
+evidence = [
+  { ref = "doc.book.internals.ledger", select = { lines = "1-6" } },
+  { ref = "doc.book.internals.objects", select = { lines = "1-6" } },
+  { ref = "doc.book.internals.records", select = { lines = "1-7" } },
+  { ref = "doc.book.internals.journal", select = { lines = "1-13" } },
+  { ref = "doc.book.internals.encryption", select = { lines = "1-8" } },
+  { ref = "doc.book.internals.replay", select = { lines = "1-14" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "running-example"
+select = { lines = "28-30" }
+note = "Names the running project of the chapter, whose pairs are introduced in Objects."
+evidence = [
+  { ref = "doc.book.internals.objects", select = { lines = "1-6" } },
+  { ref = "doc.book.internals.objects", select = { heading = "## Encrypted Material" } },
+]

@@ -1,0 +1,41 @@
+version = 1
+id = "code.evidence.output"
+title = "crates/evidence/src/output.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/output.rs"
+
+[[claims]]
+id = "json-envelope-version"
+select = { lines = "1-13" }
+note = "The version of the `--json` output shapes, independent of the evidence file format version."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Output" } }]
+
+[[claims]]
+id = "pair-view"
+select = { lines = "15-45" }
+note = "A view of one pair: its definition, its state, its assessment record, whether the working file differs from the adopted version, and its dependencies and dependents. Inconsistent: documented as the payload of `evidence show`, a command the specification does not define."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+]
+
+[[claims]]
+id = "definition-with-state"
+select = { lines = "47-63" }
+note = "Serializes the definition together with the separately loaded state, so the view shows what has been recorded beside what was declared."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "code.evidence.output", select = { lines = "15-45" } },
+]
+
+[[claims]]
+id = "pair-view-new"
+select = { lines = "65-105" }
+note = "Builds the view: status at the given time, the assessment sidecar, whether a generated subject's file differs from its adopted snapshot, and the edges to and from other pairs."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+]

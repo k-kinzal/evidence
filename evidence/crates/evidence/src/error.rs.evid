@@ -1,0 +1,46 @@
+version = 1
+id = "code.evidence.error"
+title = "crates/evidence/src/error.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/error.rs"
+
+[[claims]]
+id = "no-project-errors"
+select = { lines = "1-14" }
+note = "Errors for a directory outside any project and for `init` in a directory that already is one."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+]
+
+[[claims]]
+id = "io-config-store-errors"
+select = { lines = "15-32" }
+note = "Errors for I/O, invalid configuration (which stops commands), object store failures, and failed evidence file writes."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+]
+
+[[claims]]
+id = "request-errors"
+select = { lines = "33-51" }
+note = "Errors for a target that selects nothing, a cycle among inputs, the project lock held by another process, invalid requests and arguments, and a file that changed while a pin was being made."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Targets" } },
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+]
+
+[[claims]]
+id = "error-helpers"
+select = { lines = "53-63" }
+note = "A constructor for I/O errors with their path, and the Result alias used by every Project operation, whose errors make a command exit with a non-zero status."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence.error", select = { lines = "15-32" } },
+]

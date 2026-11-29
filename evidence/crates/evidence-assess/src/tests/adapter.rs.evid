@@ -1,0 +1,81 @@
+version = 1
+id = "test.evidence-assess.unit.adapter"
+title = "crates/evidence-assess/src/tests/adapter.rs"
+tags = ["test"]
+subject = "../../../../../crates/evidence-assess/src/tests/adapter.rs"
+
+[[claims]]
+id = "test-header-and-adapter-fixture"
+select = { lines = "1-15" }
+note = "Imports and an adapter for a provider with a fixed endpoint and model and no credential."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "95-123" } },
+]
+
+[[claims]]
+id = "test-provider-defaults"
+select = { lines = "17-58" }
+note = "Every provider has the default endpoint and model of the table, and none where the table has none."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "52-93" } },
+]
+
+[[claims]]
+id = "test-credential-header-per-protocol"
+select = { lines = "60-112" }
+note = "Rerunning itself with a credential in the environment, the test checks that the credential is sent only as a sensitive header: a bearer authorization header for openai and the default, x-goog-api-key for gemini, and api-key for azure-openai."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "83-92" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
+]
+
+[[claims]]
+id = "test-https-uses-system-roots"
+select = { lines = "114-148" }
+note = "Only an HTTPS endpoint configures the client with the system's trust roots; without loadable roots, connecting fails with an error."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
+]
+
+[[claims]]
+id = "test-request-shapes-keep-quoted-excerpts"
+select = { lines = "150-212" }
+note = "For each protocol, claims and citations travel in separate fields, there is one question per claim naming it by position with the four labels, and no instruction contains the claimed text."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "193-239" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "11-28" } },
+]
+
+[[claims]]
+id = "test-answers-by-question-refusal-and-confidence"
+select = { lines = "214-265" }
+note = "Answers are found by question for both answer shapes, a refusal is recorded as refused, a missing answer fails, and a confidence outside 0 to 1 is dropped."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "308-357" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "300-306" } },
+]
+
+[[claims]]
+id = "test-unusable-answers-fail-with-reason"
+select = { lines = "267-299" }
+note = "An unknown label, missing probabilities, a chosen label below another, or a sum far from 1 fails with the corresponding error naming the question."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "308-357" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "359-395" } },
+]
+
+[[claims]]
+id = "test-distribution-rounding-and-completeness"
+select = { lines = "301-340" }
+note = "A distribution rounded to two decimals is accepted and kept; three labels, a duplicated label, or a negative probability is rejected."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "359-395" } },
+]

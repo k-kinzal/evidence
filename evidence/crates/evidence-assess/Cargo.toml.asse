@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "evidence": "manifest.evidence-assess",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "dependencies",
+            "definition": "sha256:7ad4bc64ef2e2f9cd7f1b3a020d17b72d8fab142c30ed0f1f602f3963cb5cd0a",
+            "statement": {
+              "evidence": "manifest.evidence-assess",
+              "snapshot": "sha256:4ed80bf80fdbabf50f2171c098a8d2a574d0d57a164235ccc3099cae30de6750",
+              "storage": "plain",
+              "select": {
+                "lines": "11-19"
+              },
+              "fragment": "sha256:09b21a2790e35d347fef3cf5c601b6eb2696eb1407ae937a7817beeb1ca65748"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "## What Makes Something an Extension"
+                },
+                "fragment": "sha256:2f088d7f1a4201f8bd0e557e52266cbd1b29303ced4bd54a2a63033a60a8bd50"
+              },
+              {
+                "evidence": "spec.verification",
+                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Evaluators and Credentials"
+                },
+                "fragment": "sha256:ea60a817fca0b9e31bab5cd4721f590fdedcffa4df7d186acc2861328d00b08a"
+              }
+            ]
+          },
+          "request": 858,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.71,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.78,
+              "partial": 0.11,
+              "supported": 0.08
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "package",
+            "definition": "sha256:ea269b5b97cafce99574a3a6677ed706d660848e42db3382ccc5414cefad411b",
+            "statement": {
+              "evidence": "manifest.evidence-assess",
+              "snapshot": "sha256:4ed80bf80fdbabf50f2171c098a8d2a574d0d57a164235ccc3099cae30de6750",
+              "storage": "plain",
+              "select": {
+                "lines": "1-9"
+              },
+              "fragment": "sha256:4c9d01625e9eaeb4d2274bb5eb61c311a20ec0e5ff03a7942bdf43f8b6ea8a28"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "## What Makes Something an Extension"
+                },
+                "fragment": "sha256:2f088d7f1a4201f8bd0e557e52266cbd1b29303ced4bd54a2a63033a60a8bd50"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Extensions"
+                },
+                "fragment": "sha256:6d0d8ac0aa524aa3744aa7a7e12a7c86501308040a9ad1c6279d661c3c634f42"
+              }
+            ]
+          },
+          "request": 859,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.28,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.33,
+              "partial": 0.46,
+              "supported": 0.18
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

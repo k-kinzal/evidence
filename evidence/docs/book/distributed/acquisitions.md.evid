@@ -1,0 +1,104 @@
+version = 1
+id = "doc.book.distributed.acquisitions"
+title = "Acquisitions and Reconstruction"
+tags = ["docs"]
+subject = "../../../../docs/book/distributed/acquisitions.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-9" }
+note = "An acquisition brings data from outside the project, and peers never send each other its bytes, as the reproduction spec and the capture of acquisition records define."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Three Kinds of Knowledge" } },
+  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+]
+
+[[claims]]
+id = "everyone-collects"
+select = { heading = "## The Model: Everyone Collects for Themselves" }
+note = "Acquired content is fetched by every reader because the source and the reader's own access are the authority, and what travels is the definition plus, optionally, locator values, as the reproduction spec and AGENTS.md's evidence of generated knowledge state."
+evidence = [
+  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
+  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "37-42" } },
+]
+
+[[claims]]
+id = "which-productions"
+select = { heading = "## Which Productions Are Acquisitions" }
+note = "A subject writer without inputs is an acquisition unless `acquisition = false`, and one with inputs only with `acquisition = true`; an inputless result is encrypted unless plaintext is requested and is otherwise reported `the accepted subject has no portable snapshot`, as the production kind, the storage policy and the local-only reasons implement."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Productions" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
+  { ref = "code.evidence.format.evid", select = { lines = "298-317" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
+]
+
+[[claims]]
+id = "each-peer-runs-its-own"
+select = { heading = "## Each Peer Runs Its Own Acquisitions" }
+note = "Without a reconstruction command, a received acquisition arrives without content and the recipient's update runs the acquisition itself, possibly getting other data, as the capture of acquisition records and the reproduction spec's local-only versions describe."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "code.evidence.update", select = { lines = "835-881" } },
+]
+
+[[claims]]
+id = "reconstructing"
+select = { heading = "## Reconstructing a Published Version" }
+note = "`locator` values, fixed text or trimmed command output, are evaluated after each successful run and carried in the record; a recipient runs `reconstruct` with `{locator.KEY}` instead of `run` and gets the recorded snapshot; locator values are public, as the reproduction spec, locator evaluation and the reconstruction test show."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
+  { ref = "spec.interfaces", select = { heading = "### Productions" } },
+  { ref = "code.evidence.format.evid", select = { lines = "238-296" } },
+  { ref = "code.evidence.format.evid", select = { lines = "402-410" } },
+  { ref = "code.evidence.exec", select = { lines = "178-202" } },
+  { ref = "code.evidence.update", select = { lines = "835-881" } },
+  { ref = "code.evidence.update", select = { lines = "911-914" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1703-1843" } },
+  { ref = "code.evidence.exec", select = { lines = "436-456" } },
+]
+
+[[claims]]
+id = "cannot-rebuild"
+select = { heading = "## Acquisitions Peers Cannot Rebuild" }
+note = "An acquisition with an interval or locator but no `reconstruct` is local-only with `the acquisition has no reconstruction command`, reported by status and push, while its record still travels, as the local-only reason and push implement."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+]
+
+[[claims]]
+id = "encryption"
+select = { heading = "## Acquired Data and Encryption" }
+note = "An acquisition rests on no dependency and is encrypted by default, its derived knowledge too, and peers open derived knowledge by replay once they hold the exact acquired bytes, as the storage policy and replay define."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.replay", select = { lines = "248-316" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1703-1843" } },
+]
+
+[[claims]]
+id = "acquisitions-and-git"
+select = { heading = "## Acquisitions and Git" }
+note = "A plaintext acquisition's accepted snapshot is published in the lockfile for Git checkouts although its record never offers it to peers, as Sharing Through Git and the capture of acquisition records implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
+]

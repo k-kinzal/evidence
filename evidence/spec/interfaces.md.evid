@@ -1,0 +1,42 @@
+version = 1
+id = "spec.interfaces"
+title = "Interfaces"
+tags = ["spec"]
+subject = "../../spec/interfaces.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-32" }
+note = "Top-anchored: the title and the introduction."
+evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
+
+[[claims]]
+id = "the-evidence-file"
+select = { heading = "## The Evidence File" }
+broad = "The evidence file is one format; every subsection is the written form of the same model concepts, so citing them one by one would name no narrower source."
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]
+
+[[claims]]
+id = "selectors"
+select = { heading = "## Selectors" }
+evidence = [{ ref = "spec.model", select = { heading = "## Parts of Knowledge" } }]
+
+[[claims]]
+id = "validation"
+select = { heading = "## Validation" }
+evidence = [{ ref = "agents", select = { heading = "## Architecture" } }, { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]
+
+[[claims]]
+id = "configuration"
+select = { heading = "## Configuration" }
+evidence = [{ ref = "agents", select = { heading = "#### Decentralization" } }, { ref = "agents", select = { heading = "#### Security" } }]
+
+[[claims]]
+id = "the-command-line"
+select = { heading = "## The Command Line" }
+evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
+
+[[claims]]
+id = "extensions"
+select = { heading = "## Extensions" }
+evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]

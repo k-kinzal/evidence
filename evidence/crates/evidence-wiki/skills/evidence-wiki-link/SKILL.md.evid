@@ -1,0 +1,51 @@
+version = 1
+id = "code.evidence-wiki.skills.evidence-wiki-link"
+title = "crates/evidence-wiki/skills/evidence-wiki-link/SKILL.md"
+tags = ["code"]
+subject = "../../../../../crates/evidence-wiki/skills/evidence-wiki-link/SKILL.md"
+
+[[claims]]
+id = "front-matter-and-purpose"
+select = { lines = "1-9" }
+note = "Declares the skill for `unlinked_mentions`, `ambiguous`, and `orphans`, and for wanted pages that are misspelled links."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### Skills" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
+
+[[claims]]
+id = "findings"
+select = { heading = "## 1. Findings" }
+note = "The report entries this skill handles and what each means."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
+
+[[claims]]
+id = "unlinked-mentions"
+select = { heading = "## 2. Unlinked mentions" }
+note = "Links the first mention of another page's title or alias, and rechecks claim selectors because the link changes the claimed text."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
+  { ref = "spec.extensions", select = { heading = "### Names and Links" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+]
+
+[[claims]]
+id = "ambiguous-names"
+select = { heading = "## 3. Ambiguous names" }
+note = "Resolves an ambiguity by linking by ID or by giving pages more specific names, which is what clears the finding."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }]
+
+[[claims]]
+id = "broken-links"
+select = { heading = "## 4. Broken links" }
+note = "A wanted name that is a variant of an existing page is fixed in the link or added as an alias of that page."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
+
+[[claims]]
+id = "orphans"
+select = { heading = "## 5. Orphans" }
+note = "Connects an orphan by linking it from related pages or adding it to a category."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "### Categories" } }]
+
+[[claims]]
+id = "check"
+select = { heading = "## 6. Check" }
+note = "Reads the report again after the edits."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]

@@ -41,5 +41,29 @@ fn toml_inline_tables() {
         assert_eq!(again.select, want);
     }
     assert!(toml::from_str::<Wrapper>("select = { lines = \"0-1\" }").is_err());
+    assert!(
+        toml::from_str::<Wrapper>("select = { lines = 0 }")
+            .unwrap_err()
+            .to_string()
+            .contains("line numbers start at 1")
+    );
     assert!(toml::from_str::<Wrapper>("select = { nope = 1 }").is_err());
+}
+
+#[cfg(feature = "schemars")]
+#[test]
+fn line_range_schema_advertises_inclusive_text_ranges_and_positive_integers() {
+    use schemars::JsonSchema as _;
+    use serde_json::json;
+    use span_select::LineRange;
+
+    assert_eq!(LineRange::schema_name(), "LineRange");
+    let schema = serde_json::to_value(schemars::schema_for!(LineRange)).unwrap();
+    let types = schema["anyOf"].as_array().unwrap();
+    assert_eq!(types.len(), 2);
+    assert_eq!(
+        types[0],
+        json!({"type": "string", "pattern": r"^\s*[1-9][0-9]*\s*(-\s*[1-9][0-9]*\s*)?$"})
+    );
+    assert_eq!(types[1], json!({"type": "integer", "minimum": 1}));
 }

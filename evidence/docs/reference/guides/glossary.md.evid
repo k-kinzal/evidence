@@ -1,0 +1,737 @@
+version = 1
+id = "doc.reference.guides.glossary"
+title = "Glossary"
+tags = ["docs"]
+subject = "../../../../docs/reference/guides/glossary.md"
+
+[[claims]]
+id = "title"
+select = { lines = "1-2" }
+note = "Top-anchored: the page title of the glossary of terms the specification defines."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Organization of This Specification" } }]
+
+[[claims]]
+id = "name"
+select = { heading = "## Name" }
+note = "Names the page as the glossary of Evidence terms, the vocabulary the specification introduces."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Organization of This Specification" } }]
+
+[[claims]]
+id = "description"
+select = { heading = "## Description" }
+note = "Navigational: says the entries are the terms of Evidence in alphabetical order with links to the chapters that explain them, which are defined across the specification."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Organization of This Specification" } },
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]
+
+[[claims]]
+id = "acquisition"
+select = { heading = "## Acquisition" }
+note = "An acquisition is a subject writer without inputs unless `acquisition` says otherwise, its content never travels and it is rebuilt only by reconstruction, as the reproduction chapter defines and `is_acquisition` and the record capture implement."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Three Kinds of Knowledge" } },
+  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "code.evidence.format.evid", select = { lines = "298-317" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "doc.book.distributed.acquisitions", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "adoption"
+select = { heading = "## Adoption" }
+note = "Adoption commits subject, run record, generated claims and pins in one journal transaction and a failed run or a rejected `[verify]` or `[schema]` adopts nothing, as Updating defines and the update's adopt and failure paths implement."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
+  { ref = "code.evidence.update", select = { lines = "1112-1181" } },
+  { ref = "code.evidence.update", select = { lines = "1383-1420" } },
+  { ref = "code.evidence.update", select = { lines = "883-910" } },
+  { ref = "doc.reference.guides.glossary", select = { heading = "## Journal" } },
+]
+
+[[claims]]
+id = "assessment-record"
+select = { heading = "## Assessment record" }
+note = "The assessment record in the `.asse` sidecar with its archive of requests, replayable and not a certificate of correctness, follows Verification's Assessment Records and the Core's assessment types and the Extension's replay."
+evidence = [
+  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
+  { ref = "code.evidence.assessment", select = { lines = "95-149" } },
+  { ref = "code.evidence.assessment", select = { lines = "151-180" } },
+  { ref = "code.evidence-assess.main", select = { lines = "272-330" } },
+  { ref = "doc.book.tools.citation-assessment", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "bare-peer"
+select = { heading = "## Bare peer" }
+note = "A bare peer from `init --bare` holds records and shared content without working files and serves as the hub teams push to and clone from, as the Ledger's participants section and the bare-peer code define."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "doc.book.server.bare-peers", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "branch"
+select = { heading = "## Branch" }
+note = "A branch is a named line of records starting at `main`, a worktree is on one at a time, and other branches' records are kept until switch or merge, as the Ledger's Branches section and the local view and branch listing implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "1-15" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
+  { ref = "doc.reference.evidence-switch", select = { lines = "1" } },
+  { ref = "doc.book.branching.nutshell", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "broad-range"
+select = { heading = "## Broad range" }
+note = "A range over `coverage.broad_share` of the counted lines of a file with at least `coverage.broad_min_lines` is broad, reported apart and left out of narrow coverage unless acknowledged with `broad`, per Broad Ranges and the coverage configuration and report."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
+  { ref = "code.evidence.format.config", select = { lines = "47-82" } },
+  { ref = "code.evidence.coverage", select = { lines = "143-164" } },
+  { ref = "code.evidence.coverage", select = { lines = "260-307" } },
+  { ref = "doc.reference.guides.config-file", select = { lines = "1" } },
+  { ref = "doc.book.tools.coverage", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "claim"
+select = { heading = "## Claim" }
+note = "A claim relates a selected part of the subject to citations, written by hand or returned by a namespaced production, and is matched, stale or broken, as the model and the freshness chapter define and the claim type and claim states implement."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "code.evidence.format.evid", select = { lines = "420-441" } },
+  { ref = "code.evidence.format.evid", select = { lines = "166-189" } },
+  { ref = "code.evidence.status", select = { lines = "99-129" } },
+  { ref = "doc.book.basics.citing-knowledge", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "claims-document"
+select = { heading = "## Claims document" }
+note = "The `{\"claims\": [...]}` document written to `{claims}` is the complete set of the namespace and replaces the previous one, as the interfaces chapter defines and the update reads and adopts it."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
+  { ref = "code.evidence.update", select = { lines = "1027-1044" } },
+  { ref = "code.evidence.update", select = { lines = "1331-1361" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "### The Claims Document" } },
+]
+
+[[claims]]
+id = "conflict"
+select = { heading = "## Conflict" }
+note = "Concurrent versions that cannot be combined become a `conflict` record with both sides as parents, listed by status, written as markers or taken with `resolve --take`, as Merging and Conflicts defines and the merge, status and resolve code implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "109-140" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
+  { ref = "doc.book.branching.resolving-conflicts", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "coverage"
+select = { heading = "## Coverage" }
+note = "Coverage counts non-blank lines in scope backed by matched claims or primary parts, with usage and requirement coverage alongside, and measures citation rather than support, as Verification defines and the coverage reports implement."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
+  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
+  { ref = "code.evidence.coverage", select = { lines = "166-184" } },
+  { ref = "code.evidence.coverage", select = { lines = "309-328" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "55-87" } },
+  { ref = "doc.book.tools.coverage", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "daemon"
+select = { heading = "## Daemon" }
+note = "The daemon Extension serves a worktree or bare peer over TCP on port 7467 by default and receives pushes only with `daemon.receive` and an allowed address in `daemon.write`, as the Daemon section and the transport and write policy implement."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
+  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
+  { ref = "code.evidence-daemon.main", select = { lines = "1-16" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "17-20" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "483-526" } },
+  { ref = "doc.reference.guides.config-file", select = { lines = "1" } },
+  { ref = "doc.book.server.daemon", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "definition"
+select = { heading = "## Definition" }
+note = "The definition is the written evidence file, kept apart from the stored state, travels in every record even when content is encrypted, and an edit is a `define` record, as the Ledger's Records and Confidentiality sections and the definition and record types implement."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "code.evidence.format.evid", select = { lines = "19-97" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "857-902" } },
+  { ref = "doc.book.basics.recording-knowledge", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "dependency"
+select = { heading = "## Dependency" }
+note = "Dependencies are inputs, claim citations and a member's list; they order updates, propagate staleness, decide storage, and appear as graph edges, as the knowledge graph and updating chapters define and the workspace edges, run stages, storage policy and graph implement."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.updating", select = { heading = "## Propagation" } },
+  { ref = "code.evidence.workspace", select = { lines = "40-72" } },
+  { ref = "code.evidence.workspace", select = { lines = "109-143" } },
+  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
+  { ref = "code.evidence-cli.graph", select = { lines = "76-120" } }]
+
+[[claims]]
+id = "diagnostic"
+select = { heading = "## Diagnostic" }
+note = "A diagnostic has a severity `error` or `warning`, a code and a location, errors make the definition unusable and warnings do not, and `status` lists them, as Validation defines and the diagnostic type and status output implement."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+  { ref = "code.evidence.format.diagnostic", select = { lines = "1-25" } },
+  { ref = "code.evidence.format.diagnostic", select = { lines = "27-45" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "383-403" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "## Diagnostics" } },
+  { ref = "doc.book.basics.checking-status", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "editable-subject"
+select = { heading = "## Editable subject" }
+note = "A subject no production writes is edited by hand, its present version is the file, and `update --pin` records it and pins its claims, as Two Kinds of Knowledge defines and the content mode and pin subject implement."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
+  { ref = "code.evidence.pin", select = { lines = "388-447" } }]
+
+[[claims]]
+id = "evidence-file"
+select = { heading = "## Evidence file" }
+note = "An evidence file is a TOML `.evid` file defining one subject, usually its sidecar, and forming a pair with it, as One Subject per File defines and the sidecar paths and definition type implement."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "code.evidence.format.document", select = { lines = "18-36" } },
+  { ref = "code.evidence.format.evid", select = { lines = "19-97" } },
+  { ref = "doc.reference.guides.evid-format", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "evidence-id"
+select = { heading = "## Evidence ID" }
+note = "The evidence ID is lowercase letters, digits, `.`, `_` and `-`, unique in the project, and keys references, targets and per-ID history, as the interfaces and history sections define and the ID checks implement."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
+  { ref = "spec.interfaces", select = { heading = "### Targets" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.format.document", select = { lines = "646-654" } },
+  { ref = "code.evidence.workspace", select = { lines = "450-519" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "226-238" } }]
+
+[[claims]]
+id = "extension"
+select = { heading = "## Extension" }
+note = "An Extension is an `evidence-NAME` program on PATH run by `evidence NAME` with the remaining arguments, adding features outside the Core, as AGENTS.md and the Extensions sections define and the CLI dispatch implements."
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
+  { ref = "doc.book.customizing.extensions", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "fixed-revision"
+select = { heading = "## Fixed revision" }
+note = "A citation with `revision = \"sha256:…\"` names one snapshot permanently, so later changes to the cited subject do not make it stale, as the citations section defines and the fixed citation resolution implements."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "code.evidence.format.evid", select = { lines = "578-586" } },
+  { ref = "code.evidence.snapshot", select = { lines = "196-220" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "### revision" } },
+]
+
+[[claims]]
+id = "health"
+select = { heading = "## Health" }
+note = "The pair states `due`, `stale`, `modified`, `failed`, `missing` and `broken`, with `ok` pairs not listed by status, are the states The State of a Pair defines and the health type and status command implement."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence.status", select = { lines = "23-63" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "340-362" } },
+  { ref = "doc.book.basics.checking-status", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "input"
+select = { heading = "## Input" }
+note = "An input is a citation the command reads as a copy of the recorded version through `{input.NAME}`, its selected part decides staleness, and it is a dependency of storage, as What a Run Sees defines and input staging, input reasons and the storage policy implement."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "code.evidence.update", select = { lines = "695-766" } },
+  { ref = "code.evidence.status", select = { lines = "523-578" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "### inputs" } },
+]
+
+[[claims]]
+id = "interval"
+select = { heading = "## Interval" }
+note = "A production's `interval` makes the pair `due` once it has elapsed since the last run, and without one a production runs only on change or request, as Choosing What Runs defines and the due reason and duration type implement."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.interfaces", select = { heading = "### Durations" } },
+  { ref = "code.evidence.status", select = { lines = "451-467" } },
+  { ref = "code.evidence.format.evid", select = { lines = "731-789" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "### interval" } },
+]
+
+[[claims]]
+id = "journal"
+select = { heading = "## Journal" }
+note = "Adoptions are staged under `.evidence/journal/` with a commit marker, rolled back before the marker and completed after it, as Atomicity defines and the journal transactions and recovery implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
+  { ref = "code.evidence.journal", select = { lines = "1-18" } },
+  { ref = "code.evidence.journal", select = { lines = "83-98" } },
+  { ref = "code.evidence.journal", select = { lines = "133-157" } },
+  { ref = "doc.book.internals.journal", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "ledger"
+select = { heading = "## Ledger" }
+note = "The Ledger identifies records by content, keeps them immutable with per-ID history, transfers only by adding, separates structure from confidential content, and leaves acceptance to the receiver, as AGENTS.md and the Ledger chapter state and the distributed module implements."
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "1-28" } },
+  { ref = "doc.book.internals.ledger", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "local-only"
+select = { heading = "## Local-only" }
+note = "A version whose content cannot be restored elsewhere still travels as a record with its reason and is listed by status as `local-only`, as Structure Without Content defines and the local-only reasons and status issues implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
+  { ref = "doc.book.distributed.acquisitions", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "locator"
+select = { heading = "## Locator" }
+note = "Locator values, fixed or computed after a successful run, are published in the record of an acquisition with `reconstruct` and expanded as `{locator.KEY}`, as Reconstruction defines and the locator evaluation and acquisition record implement."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
+  { ref = "spec.interfaces", select = { heading = "### Productions" } },
+  { ref = "code.evidence.format.evid", select = { lines = "402-410" } },
+  { ref = "code.evidence.exec", select = { lines = "178-202" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "### locator" } },
+]
+
+[[claims]]
+id = "lockfile"
+select = { heading = "## Lockfile" }
+note = "`.evidence/evidence.lock` names each pair's plaintext snapshot, replay object or pins and is committed with the shared stores under `.evidence/objects/` so a checkout can restore, as Sharing Through Git defines and the lockfile module implements."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence.lockfile", select = { lines = "1-21" } },
+  { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
+  { ref = "doc.book.git.evidence-in-git", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "member"
+select = { heading = "## Member" }
+note = "A member is a pair per list entry of a parent with `[members]`, whose member file names `member_of` and `member` and whose definition is the template with the entry's fields and the file's overrides, as Members defines and the member format implements."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Members" } },
+  { ref = "spec.updating", select = { heading = "## Members" } },
+  { ref = "code.evidence.format.member", select = { lines = "53-71" } },
+  { ref = "code.evidence.format.member", select = { lines = "361-380" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "## Members" } },
+]
+
+[[claims]]
+id = "merge"
+select = { heading = "## Merge" }
+note = "`evidence merge BRANCH` records a `merge` with both sides as parents and turns what cannot be combined into a conflict, as Merging and Conflicts defines and the merge record and branch merge implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "37-81" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "doc.book.branching.basic-branching-and-merging", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "namespace"
+select = { heading = "## Namespace" }
+note = "A namespace owns the claim IDs beginning with it and a dot, each run returns its complete set, and hand-written claims may not use it, as the namespaces section defines and the namespace rule, file check and claims contract implement."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
+  { ref = "code.evidence.format.evid", select = { lines = "357-366" } },
+  { ref = "code.evidence.format.document", select = { lines = "449-502" } },
+  { ref = "code.evidence.update", select = { lines = "1046-1110" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "### namespace" } },
+]
+
+[[claims]]
+id = "object-store"
+select = { heading = "## Object store" }
+note = "The object store under `.evidence/objects` or `store.path` keeps its local blobs, trees and sealed objects in the worktree while the shared plaintext, replay and pin stores can be committed, as The Object Store and Sharing Through Git define and the layout and shared stores implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence.layout", select = { lines = "333-366" } },
+  { ref = "code.evidence.format.config", select = { lines = "105-123" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "206-239" } },
+  { ref = "doc.reference.guides.config-file", select = { heading = "### store.path" } },
+  { ref = "doc.book.internals.objects", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "origin"
+select = { heading = "## Origin" }
+note = "`clone` records the peer it cloned from as `remote.origin.url` in the local layer, as the participants section describes and the clone implementation writes."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "doc.reference.guides.glossary", select = { heading = "## Remote" } },
+]
+
+[[claims]]
+id = "pair"
+select = { heading = "## Pair" }
+note = "A pair is a subject with its evidence file under one evidence ID, the unit updated, pinned and reported, as Pieces of Knowledge defines and the workspace's pair type implements."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "code.evidence.workspace", select = { lines = "18-38" } }]
+
+[[claims]]
+id = "peer"
+select = { heading = "## Peer" }
+note = "A peer is a worktree or bare peer holding records, exchanged by push, clone and update through a remote, where transfer only adds, as AGENTS.md and the participants section define and the transport and push implement."
+evidence = [
+  { ref = "agents", select = { heading = "#### Decentralization" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "doc.book.basics.working-with-peers", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "pin"
+select = { heading = "## Pin" }
+note = "A pin records the subject version, the identity of the claimed part and each citation's version and part; `update --pin` pins hand-written claims and generated claims are pinned by their run, as Remembering a Judgment defines and the pin record, explicit pinning and run pinning implement."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "code.evidence.format.state", select = { lines = "210-234" } },
+  { ref = "code.evidence.pin", select = { lines = "207-251" } },
+  { ref = "code.evidence.update", select = { lines = "945-1025" } },
+  { ref = "doc.book.basics.citing-knowledge", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "placeholder"
+select = { heading = "## Placeholder" }
+note = "Placeholders are braced names such as `{output}` and `{input.raw}` expanded when a command runs, with `{{` and `}}` as literal braces, as the Placeholders section defines and the template parser implements."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
+  { ref = "code.evidence.format.template", select = { lines = "21-39" } },
+  { ref = "code.evidence.format.template", select = { lines = "91-123" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "## Placeholders" } },
+]
+
+[[claims]]
+id = "primary-information"
+select = { heading = "## Primary information" }
+note = "A `[[primary]]` range needs no evidence and counts as backed but separately from matched claims, as Claim Coverage defines and the primary type and line statuses implement."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
+  { ref = "code.evidence.format.evid", select = { lines = "443-452" } },
+  { ref = "code.evidence.coverage", select = { lines = "186-258" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "## [[primary]]" } },
+]
+
+[[claims]]
+id = "produced-subject"
+select = { heading = "## Produced subject" }
+note = "A produced subject's present version is the last adopted result, a hand edit makes it `modified`, and the next update replaces it, as the freshness chapter defines and the content mode and modified reason implement."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
+  { ref = "code.evidence.status", select = { lines = "490-509" } }]
+
+[[claims]]
+id = "production"
+select = { heading = "## Production" }
+note = "A production in `[[productions]]` writes the subject, claims or both, and its command, input versions and locator values are recorded with each run as the evidence of generated knowledge, as AGENTS.md and Productions define and the production and run record types implement."
+evidence = [
+  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
+  { ref = "spec.interfaces", select = { heading = "### Productions" } },
+  { ref = "code.evidence.format.evid", select = { lines = "238-296" } },
+  { ref = "code.evidence.format.state", select = { lines = "141-173" } },
+  { ref = "doc.book.basics.recording-knowledge", select = { lines = "1" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "## Productions" } },
+]
+
+[[claims]]
+id = "project"
+select = { heading = "## Project" }
+note = "A project is the nearest directory upward containing `.evidence/`, created by `init`, as Global Options states and discovery and creation implement."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "code.evidence.layout", select = { lines = "258-266" } },
+  { ref = "code.evidence.layout", select = { lines = "287-298" } },
+  { ref = "doc.book.basics.getting-a-project", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "reconstruction"
+select = { heading = "## Reconstruction" }
+note = "Reconstruction re-runs the `reconstruct` command with the recorded locator values to rebuild the published version of an acquisition, as Reconstruction defines and the reconstruct check and locator reuse implement."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
+  { ref = "code.evidence.format.document", select = { lines = "378-405" } },
+  { ref = "code.evidence.update", select = { lines = "911-914" } },
+  { ref = "doc.book.distributed.acquisitions", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "record"
+select = { heading = "## Record" }
+note = "A record is an immutable version identified by the hash of its content, holding definition, branch, parents, dependencies and content offers, of seven kinds with self-reported time and author, as the Ledger's Records, Identity and History sections define and the record type implements."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
+  { ref = "doc.book.internals.records", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "reference"
+select = { heading = "## Reference" }
+note = "A reference is a bare evidence ID or a table with `ref` and optional `select`, `path`, `revision`, `as` and `satisfies`, following the present version unless fixed, as Claims and Citations defines and the citation types implement."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
+  { ref = "code.evidence.format.evid", select = { lines = "541-549" } },
+  { ref = "code.evidence.format.evid", select = { lines = "551-576" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "## References" } },
+]
+
+[[claims]]
+id = "remote"
+select = { heading = "## Remote" }
+note = "A remote is `remote.NAME.url`, a path or a `tcp://` address, as the participants section defines and the remote configuration and peer opening implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "doc.reference.guides.config-file", select = { heading = "### remote.<name>.url" } },
+]
+
+[[claims]]
+id = "replay"
+select = { heading = "## Replay" }
+note = "Replay opens an encrypted accepted version with a key derived from the exact bytes of its inputs, and `evidence assess replay` is a different operation that resends recorded requests, as Replay and Replaying a Run define and the replay key derivation and restoration and the Extension's replay implement."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
+  { ref = "code.evidence.replay", select = { lines = "203-237" } },
+  { ref = "code.evidence.replay", select = { lines = "248-316" } },
+  { ref = "code.evidence-assess.main", select = { lines = "272-330" } },
+  { ref = "doc.book.internals.replay", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "requirement"
+select = { heading = "## Requirement" }
+note = "A `[[requirements]]` range is satisfied by a citation naming it in `satisfies`, and requirement coverage reports which are matched, as Requirement Coverage defines and the requirement type and states implement."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
+  { ref = "code.evidence.format.evid", select = { lines = "454-466" } },
+  { ref = "code.evidence.coverage", select = { lines = "452-491" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "## [[requirements]]" } },
+  { ref = "doc.book.tools.coverage", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "run"
+select = { heading = "## Run" }
+note = "A run is one execution of a production; a success records method, input versions and locator values and is adopted, a failure is kept as a failed attempt only, and an identical result is `unchanged`, as The Life of a Run and When a Run Fails define and the run record, failed attempt and run status implement."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## The Life of a Run" } },
+  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
+  { ref = "code.evidence.format.state", select = { lines = "141-173" } },
+  { ref = "code.evidence.format.state", select = { lines = "196-208" } },
+  { ref = "code.evidence.format.state", select = { lines = "283-310" } },
+  { ref = "code.evidence.update", select = { lines = "1422-1451" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "### When a Production Runs" } },
+]
+
+[[claims]]
+id = "scope"
+select = { heading = "## Scope" }
+note = "`[[scope]]` entries decide which parts coverage counts: everything without an including entry, minus `exclude = true` parts, as Counted Lines defines and the scope type and mask implement."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
+  { ref = "code.evidence.format.evid", select = { lines = "468-486" } },
+  { ref = "code.evidence.coverage", select = { lines = "507-553" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "## [[scope]]" } },
+]
+
+[[claims]]
+id = "selector"
+select = { heading = "## Selector" }
+note = "A selector is one of `whole`, `lines`, `heading`, `json_pointer` or `marker`, used by claims, citations, primary parts, requirements and scope, as Selectors and Parts of Knowledge define and the selector type implements."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Selectors" } },
+  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
+  { ref = "code.span-select.lib", select = { lines = "171-196" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "## Selectors" } },
+]
+
+[[claims]]
+id = "snapshot"
+select = { heading = "## Snapshot" }
+note = "A snapshot is identified as `sha256:` with the digest of a file's bytes, or of a tree built from its files' identities, independent of storage, as Identity defines and the identity and tree encoding implement."
+evidence = [
+  { ref = "agents", select = { heading = "#### Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
+  { ref = "code.cas-fs.id", select = { lines = "1-43" } },
+  { ref = "code.cas-fs.id", select = { lines = "45-55" } },
+  { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
+  { ref = "doc.book.internals.objects", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "stale"
+select = { heading = "## Stale" }
+note = "A pair is stale when an input, a definition, a claimed or cited part, its storage, or an unpinned claim has changed; update runs stale productions while stale hand-written claims wait for a new pin, as the freshness chapter defines and the status reasons implement."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "code.evidence.status", select = { lines = "451-467" } },
+  { ref = "code.evidence.status", select = { lines = "468-489" } },
+  { ref = "code.evidence.status", select = { lines = "726-744" } },
+  { ref = "code.evidence.status", select = { lines = "745-765" } },
+  { ref = "code.evidence.status", select = { lines = "766-787" } },
+  { ref = "doc.book.basics.checking-status", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "storage-policy"
+select = { heading = "## Storage policy" }
+note = "Whether a new snapshot is encrypted follows `[storage]` and its dependencies, with unknown or encrypted sources forcing encryption and plaintext only when all are plaintext, as Confidentiality defines and the storage policy implements."
+evidence = [
+  { ref = "agents", select = { heading = "#### Security" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "code.evidence.format.evid", select = { lines = "99-106" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "doc.book.customizing.storage-policy", select = { lines = "1" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "## [storage]" } },
+]
+
+[[claims]]
+id = "subject"
+select = { heading = "## Subject" }
+note = "The subject is the file or directory an evidence file describes, at the evidence file's path without `.evid` unless `subject` says otherwise, as One Subject per File defines and `subject_of` implements."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
+  { ref = "code.evidence.workspace", select = { lines = "756-763" } }]
+
+[[claims]]
+id = "upstream"
+select = { heading = "## Upstream" }
+note = "With `branch.NAME.remote`, only own records and those received from that remote advance the branch, as the participants section defines and the branch remote restriction implements."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "doc.reference.guides.config-file", select = { heading = "### branch.<name>.remote" } },
+  { ref = "doc.book.branching.branch-management", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "verify"
+select = { heading = "## Verify" }
+note = "The `[verify]` command is run on each candidate version before adoption and a non-zero exit rejects it, as Conditions for Adoption defines and the command type and output check implement."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+  { ref = "code.evidence.format.evid", select = { lines = "368-400" } },
+  { ref = "code.evidence.update", select = { lines = "883-910" } },
+  { ref = "doc.reference.guides.evid-format", select = { heading = "## [verify]" } },
+]
+
+[[claims]]
+id = "version"
+select = { heading = "## Version" }
+note = "A version is a record ID, shortened by `log` and written `ID@VERSION` as an unambiguous prefix in `diff` and `revert`, as History and Targets define and the log output and version prefix resolution implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.interfaces", select = { heading = "### Targets" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
+  { ref = "doc.book.basics.viewing-history", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "worktree"
+select = { heading = "## Worktree" }
+note = "A worktree is a project with working files where productions run, as opposed to a bare peer, as the participants section defines and the bare-peer check and worktree-only operations implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } }]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the evidence file and configuration file guides and the book's introduction."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Organization of This Specification" } },
+  { ref = "doc.reference.guides.evid-format", select = { lines = "1" } },
+  { ref = "doc.reference.guides.config-file", select = { lines = "1" } },
+  { ref = "doc.book.getting-started.what-is-evidence", select = { lines = "1" } },
+]

@@ -1,0 +1,22 @@
+version = 1
+id = "doc.book.toml"
+title = "docs/book.toml"
+tags = ["docs"]
+subject = "../../docs/book.toml"
+
+[[claims]]
+id = "book-title-and-authors"
+select = { lines = "1-3" }
+note = "The book is titled after the program and credits the workspace's author."
+evidence = [
+  { ref = "manifest.workspace", select = { lines = "27-33" } },
+  { ref = "manifest.evidence-cli", select = { lines = "1-11" } },
+]
+
+[[claims]]
+id = "repository-url"
+select = { lines = 12 }
+note = "The repository link is the workspace's declared repository."
+evidence = [
+  { ref = "manifest.workspace", select = { lines = "27-33" } },
+]

@@ -1,0 +1,62 @@
+version = 1
+id = "doc.book.getting-started.first-time-setup"
+title = "First-Time Setup"
+tags = ["docs"]
+subject = "../../../../docs/book/getting-started/first-time-setup.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-5" }
+note = "Top-anchored: configuration is per participant and can be changed at any time with `evidence config`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
+]
+
+[[claims]]
+id = "where-configuration-lives"
+select = { heading = "## Where Configuration Lives" }
+note = "The global, project, and local layers with their paths and precedence, the targets of `config set` with `--global` and `--local`, the local file ignored through `.evidence/.gitignore`, and the output of `config path`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
+  { ref = "code.evidence.layout", select = { lines = "12-16" } },
+  { ref = "code.evidence.layout", select = { lines = "18-36" } },
+  { ref = "code.evidence.layout", select = { lines = "83-99" } },
+  { ref = "code.evidence.layout", select = { lines = "186-197" } },
+  { ref = "code.evidence.layout", select = { lines = "300-316" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "574-598" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } },
+]
+
+[[claims]]
+id = "your-identity"
+select = { heading = "## Your Identity" }
+note = "`user.name` is recorded as the self-reported author of pins and records and shown by `evidence log`, and plays no part in identities or trust."
+evidence = [
+  { ref = "agents", select = { heading = "#### History" } },
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.format.config", select = { lines = "84-91" } },
+  { ref = "code.evidence.pin", select = { lines = "105-114" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+]
+
+[[claims]]
+id = "checking-your-settings"
+select = { heading = "## Checking Your Settings" }
+note = "`config list --show-origin` prints each effective value with its layer and file, `config get` prints one value, and the other sections of configuration have usable defaults."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "code.evidence.layout", select = { lines = "125-184" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "538-551" } },
+  { ref = "code.evidence.format.config", select = { lines = "93-103" } },
+  { ref = "code.evidence.format.config", select = { lines = "105-123" } },
+  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
+]

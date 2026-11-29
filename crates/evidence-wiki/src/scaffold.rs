@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use evidence_core::Project;
-use evidence_core::format::PageKind;
+use evidence::Project;
+use evidence::format::PageKind;
 
 use crate::config::{self, WikiConfig};
 
@@ -259,7 +259,7 @@ fn array(items: &[String]) -> String {
 
 fn evid_text(e: &EvidText<'_>) -> String {
     let mut out = format!(
-        "version = 2\nid = {}\ntitle = {}\n",
+        "version = 1\nid = {}\ntitle = {}\n",
         quote(e.id),
         quote(e.title)
     );
@@ -389,7 +389,7 @@ mod tests {
             aliases: &["Software Bill of Materials".into()],
             categories: &["Supply chain".into()],
         });
-        let parsed = evidence_core::format::parse(&text, Path::new("x.md.evid"));
+        let parsed = evidence::format::parse(&text, Path::new("x.md.evid"));
         let file = parsed.file.expect("parses");
         let wiki = file.wiki.expect("has [wiki]");
         assert_eq!(wiki.kind, Some(PageKind::Term));

@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "evidence": "code.evidence.graph_props",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "test-module-header",
+            "definition": "sha256:084a34fb2e4eec0da85eab734251c8c618aa0226b8fcaf89d2844eba075d0d63",
+            "statement": {
+              "evidence": "code.evidence.graph_props",
+              "snapshot": "sha256:30749626ee70abbe8606048cda8a1fe9c58e6ee1a00fa5641bd9f4c565bb4500",
+              "storage": "plain",
+              "select": {
+                "lines": "1-8"
+              },
+              "fragment": "sha256:6913507d5b1603147d61c2dc0244a06ac4333ecb0dd8a3c5b471f905e0bc54b7"
+            },
+            "citations": [
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Order and Parallelism"
+                },
+                "fragment": "sha256:b273d64d12b73c38d98bf685b7b2219699b1cf76cad2d444c432a5d27232bc03"
+              }
+            ]
+          },
+          "request": 412,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.31,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.41,
+              "partial": 0.48,
+              "supported": 0.06
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "graph-strategy",
+            "definition": "sha256:4acc1f98d204152f6c4383adb6afd41828630a3359a912ee23bbd304a3d8eead",
+            "statement": {
+              "evidence": "code.evidence.graph_props",
+              "snapshot": "sha256:30749626ee70abbe8606048cda8a1fe9c58e6ee1a00fa5641bd9f4c565bb4500",
+              "storage": "plain",
+              "select": {
+                "lines": "10-30"
+              },
+              "fragment": "sha256:84cea67be699065cb3eb8cbd5a2eda40139c16bc24ab7a3cf96103e7920d6094"
+            },
+            "citations": [
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Order and Parallelism"
+                },
+                "fragment": "sha256:b273d64d12b73c38d98bf685b7b2219699b1cf76cad2d444c432a5d27232bc03"
+              },
+              {
+                "evidence": "spec.model",
+                "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Knowledge Graph"
+                },
+                "fragment": "sha256:aefe95e1e0ab51e1dd8910f24577580bb4ba2fb2cbef3a5f25b27e351cbfc26f"
+              }
+            ]
+          },
+          "request": 419,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.49,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.28,
+              "partial": 0.62,
+              "supported": 0.05
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "write-project",
+            "definition": "sha256:99220e6034d768d18b019fa248397e63172200c8a2249a91440b5c77a63b7c38",
+            "statement": {
+              "evidence": "code.evidence.graph_props",
+              "snapshot": "sha256:30749626ee70abbe8606048cda8a1fe9c58e6ee1a00fa5641bd9f4c565bb4500",
+              "storage": "plain",
+              "select": {
+                "lines": "32-49"
+              },
+              "fragment": "sha256:024caf680e51083f0e0ab3158f35ea50bb414a0ba8c620c9e282f0eb022442e2"
+            },
+            "citations": [
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Order and Parallelism"
+                },
+                "fragment": "sha256:b273d64d12b73c38d98bf685b7b2219699b1cf76cad2d444c432a5d27232bc03"
+              },
+              {
+                "evidence": "spec.model",
+                "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Knowledge Graph"
+                },
+                "fragment": "sha256:aefe95e1e0ab51e1dd8910f24577580bb4ba2fb2cbef3a5f25b27e351cbfc26f"
+              }
+            ]
+          },
+          "request": 419,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.37,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.53,
+              "partial": 0.34,
+              "supported": 0.1
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-planning-respects-dependencies",
+            "definition": "sha256:24acb601baba94ed7ac1af5f2ec96edaa7b085e3ac998cfe0181d2b4d3e086ba",
+            "statement": {
+              "evidence": "code.evidence.graph_props",
+              "snapshot": "sha256:30749626ee70abbe8606048cda8a1fe9c58e6ee1a00fa5641bd9f4c565bb4500",
+              "storage": "plain",
+              "select": {
+                "lines": "65-90"
+              },
+              "fragment": "sha256:112e1aff1d82d679ce4b9ed641bf5a64a5798e537639f3098c75522e86b2139b"
+            },
+            "citations": [
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Order and Parallelism"
+                },
+                "fragment": "sha256:b273d64d12b73c38d98bf685b7b2219699b1cf76cad2d444c432a5d27232bc03"
+              },
+              {
+                "evidence": "spec.model",
+                "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Knowledge Graph"
+                },
+                "fragment": "sha256:aefe95e1e0ab51e1dd8910f24577580bb4ba2fb2cbef3a5f25b27e351cbfc26f"
+              },
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Propagation"
+                },
+                "fragment": "sha256:13993bed3ec845670be6a1a9e4e6c47055ddeaf76ab0b1ede32da026abd43f86"
+              },
+              {
+                "evidence": "code.evidence.workspace",
+                "snapshot": "sha256:d252fcab879316b0aefa9a119f42da747eb86c25c5a5ad35ce86725a9efee735",
+                "storage": "plain",
+                "select": {
+                  "lines": "569-581"
+                },
+                "fragment": "sha256:eca7a3da5594de4397e79289013a97c8198b79353a14e17b67980bee45c76b7f"
+              },
+              {
+                "evidence": "code.evidence.workspace",
+                "snapshot": "sha256:d252fcab879316b0aefa9a119f42da747eb86c25c5a5ad35ce86725a9efee735",
+                "storage": "plain",
+                "select": {
+                  "lines": "596-635"
+                },
+                "fragment": "sha256:4eda17e8de26522ec391acae1c49e6aa6b2df3223edcd1c026c4b0a0d0ddaf91"
+              },
+              {
+                "evidence": "code.evidence.workspace",
+                "snapshot": "sha256:d252fcab879316b0aefa9a119f42da747eb86c25c5a5ad35ce86725a9efee735",
+                "storage": "plain",
+                "select": {
+                  "lines": "637-677"
+                },
+                "fragment": "sha256:4973f4ff031ccad03c38ed9ef3641d070957ef822b31e59054678a5c7e56c315"
+              }
+            ]
+          },
+          "request": 420,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.29,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.06,
+              "partial": 0.47,
+              "supported": 0.43
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-back-edges-are-cycles",
+            "definition": "sha256:26971b4c610356ebbee08ce2418f12e42f04ab838af36fe659ceb0fa1f1a467d",
+            "statement": {
+              "evidence": "code.evidence.graph_props",
+              "snapshot": "sha256:30749626ee70abbe8606048cda8a1fe9c58e6ee1a00fa5641bd9f4c565bb4500",
+              "storage": "plain",
+              "select": {
+                "lines": "92-103"
+              },
+              "fragment": "sha256:78fc8a9110b07285e2e7fcbad864c68edf4b8c5cdc46fdc880243b8fd3a8e25e"
+            },
+            "citations": [
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Order and Parallelism"
+                },
+                "fragment": "sha256:b273d64d12b73c38d98bf685b7b2219699b1cf76cad2d444c432a5d27232bc03"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Validation"
+                },
+                "fragment": "sha256:034fbce05f9a4276b71148b41c3374348b1d8b3b423b02ff58caf7d78b2af3fb"
+              },
+              {
+                "evidence": "code.evidence.workspace",
+                "snapshot": "sha256:d252fcab879316b0aefa9a119f42da747eb86c25c5a5ad35ce86725a9efee735",
+                "storage": "plain",
+                "select": {
+                  "lines": "392-397"
+                },
+                "fragment": "sha256:0df70a8bc6f24a1e83106dd3ca2ad8208fa5aab6df27a12ddcace952e8651854"
+              },
+              {
+                "evidence": "code.evidence.workspace",
+                "snapshot": "sha256:d252fcab879316b0aefa9a119f42da747eb86c25c5a5ad35ce86725a9efee735",
+                "storage": "plain",
+                "select": {
+                  "lines": "637-677"
+                },
+                "fragment": "sha256:4973f4ff031ccad03c38ed9ef3641d070957ef822b31e59054678a5c7e56c315"
+              }
+            ]
+          },
+          "request": 421,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.55,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.05,
+              "partial": 0.27,
+              "supported": 0.66
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "reachable",
+            "definition": "sha256:66df2e0f82fc2340abf9abaf9d25710395992b183932848e8d63ecf243ac9871",
+            "statement": {
+              "evidence": "code.evidence.graph_props",
+              "snapshot": "sha256:30749626ee70abbe8606048cda8a1fe9c58e6ee1a00fa5641bd9f4c565bb4500",
+              "storage": "plain",
+              "select": {
+                "lines": "51-63"
+              },
+              "fragment": "sha256:73d7f2c510c7cbce0181062d792d72922605187c394d55de3a71ee55a671635c"
+            },
+            "citations": [
+              {
+                "evidence": "spec.model",
+                "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Knowledge Graph"
+                },
+                "fragment": "sha256:aefe95e1e0ab51e1dd8910f24577580bb4ba2fb2cbef3a5f25b27e351cbfc26f"
+              },
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Propagation"
+                },
+                "fragment": "sha256:13993bed3ec845670be6a1a9e4e6c47055ddeaf76ab0b1ede32da026abd43f86"
+              }
+            ]
+          },
+          "request": 678,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.24,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.17,
+              "partial": 0.34,
+              "supported": 0.43
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

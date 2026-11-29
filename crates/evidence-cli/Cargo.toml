@@ -13,11 +13,13 @@ categories = ["command-line-utilities"]
 [[bin]]
 name = "evidence"
 path = "src/main.rs"
+# Reserve the evidence rustdoc path for the library.
+doc = false
 
 [dependencies]
 anyhow.workspace = true
 clap.workspace = true
-evidence-core.workspace = true
+evidence.workspace = true
 frogql = { version = "0.6", default-features = false }
 serde.workspace = true
 serde_json.workspace = true

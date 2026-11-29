@@ -1,0 +1,290 @@
+version = 1
+id = "doc.reference.guides.config-file"
+title = "Configuration File"
+tags = ["docs"]
+subject = "../../../../docs/reference/guides/config-file.md"
+
+[[claims]]
+id = "title"
+select = { lines = "1-2" }
+note = "The page title names the configuration file the spec's Configuration section defines."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } }]
+
+[[claims]]
+id = "name"
+select = { heading = "## Name" }
+note = "`config.toml` configures the `evidence` command, as the configuration type declares."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "code.evidence.format.config", select = { lines = "10-45" } }]
+
+[[claims]]
+id = "synopsis"
+select = { heading = "## Synopsis" }
+note = "The three global locations, the project and local files, and `EVIDENCE_SECTION__KEY` are the layers the spec draws and the loader reads."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "code.evidence.layout", select = { lines = "38-81" } },
+  { ref = "code.evidence.layout", select = { lines = "83-99" } },
+  { ref = "code.evidence.layout", select = { lines = "186-197" } }]
+
+[[claims]]
+id = "description"
+select = { lines = "18-32" }
+note = "Configuration is layered TOML plus the environment, has a JSON Schema generated from the Core's types with its `$id`, and decides how one participant works rather than what a pair is, as the spec and the schema code say and the schema test checks."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
+  { ref = "code.evidence.format.schema", select = { lines = "1-10" } },
+  { ref = "code.evidence.format.schema", select = { lines = "60-80" } },
+  { ref = "test.evidence.format", select = { lines = "522-584" } }]
+
+[[claims]]
+id = "layers"
+select = { heading = "### Layers" }
+note = "The global, project, and local files, their merge order key by key, the global-only view outside a project, the local file listed in `.evidence/.gitignore`, and `clone` writing `remote.origin.url` locally follow the spec and the loader, Git rules, and clone code, and the CLI test checks the precedence."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "code.evidence.layout", select = { lines = "12-16" } },
+  { ref = "code.evidence.layout", select = { lines = "38-81" } },
+  { ref = "code.evidence.layout", select = { lines = "83-99" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } }]
+
+[[claims]]
+id = "environment-variables"
+select = { heading = "### Environment Variables" }
+note = "Only variables whose first segment names a section are configuration, with `__` separating keys, so `EVIDENCE_LOG` and `EVIDENCE_CONFIG_DIR` are not, as the spec and the loader's section filter define and the CLI test checks."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "code.evidence.layout", select = { lines = "38-81" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } }]
+
+[[claims]]
+id = "reading-and-writing-values"
+select = { heading = "### Reading and Writing Values" }
+note = "`config set` per layer with TOML-or-string values, formatting kept and validation before writing, `get` exiting 1 for an unset key, `list` showing only set keys, and `path` with `(not present)` follow Writing Configuration and the CLI and loader code, and the CLI tests check them."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "538-551" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "574-598" } },
+  { ref = "code.evidence.layout", select = { lines = "125-184" } },
+  { ref = "code.evidence.layout", select = { lines = "199-248" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
+
+[[claims]]
+id = "showing-origins"
+select = { heading = "### Showing Origins" }
+note = "`--show-origin` appends the layer and file of each value, as the loader's origin lookup and the list printing implement and the CLI test checks."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
+  { ref = "code.evidence.layout", select = { lines = "125-184" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } }]
+
+[[claims]]
+id = "validation"
+select = { heading = "### Validation" }
+note = "Every layer is checked against the schema and reported by `status` as `config` diagnostics, while unknown keys and wrong types stop other commands with exit 2, as Strict Validation and the validation and loader code define and the status test checks."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
+  { ref = "code.evidence.validate", select = { lines = "48-76" } },
+  { ref = "code.evidence.project", select = { lines = "52-65" } },
+  { ref = "code.evidence.error", select = { lines = "15-32" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]
+
+[[claims]]
+id = "user-name"
+select = { lines = "134-151" }
+note = "`user.name` is an optional string recorded as the self-reported author of records and pins and shown by `log`, as the configuration type and the spec's History section say."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.format.config", select = { lines = "84-91" } },
+  { ref = "code.evidence.pin", select = { lines = "105-114" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } }]
+
+[[claims]]
+id = "execution-jobs"
+select = { heading = "### execution.jobs" }
+note = "`execution.jobs` defaults to the number of CPUs, is overridden by `--jobs`, and 0 counts as 1, as Order and Parallelism and the update's job count define."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "code.evidence.format.config", select = { lines = "93-103" } },
+  { ref = "code.evidence.update", select = { lines = "269-273" } }]
+
+[[claims]]
+id = "execution-timeout"
+select = { heading = "### execution.timeout" }
+note = "`execution.timeout` is the default time limit of a production's command, a locator command, or a `[verify]` check, overridden by their own `timeout`, and an exceeded limit kills the command and fails the run, as the update and runner code implement and the timeout test checks."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
+  { ref = "spec.interfaces", select = { heading = "### Durations" } },
+  { ref = "code.evidence.format.config", select = { lines = "93-103" } },
+  { ref = "code.evidence.update", select = { lines = "835-881" } },
+  { ref = "code.evidence.exec", select = { lines = "115-151" } },
+  { ref = "code.evidence.exec", select = { lines = "304-331" } },
+  { ref = "test.evidence.project", select = { lines = "2823-2860" } }]
+
+[[claims]]
+id = "store-path"
+select = { heading = "### store.path" }
+note = "`store.path` places the object store, default `.evidence/objects`, relative to the root and with its own ignore rules, as the Object Store section and the store layout define and the configured-store test checks."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.evidence.format.config", select = { lines = "105-123" } },
+  { ref = "code.evidence.layout", select = { lines = "333-366" } },
+  { ref = "test.evidence.project", select = { lines = "404-454" } }]
+
+[[claims]]
+id = "store-encryption"
+select = { heading = "### store.encryption" }
+note = "`store.encryption` defaults to `true`; with it the storage policy and dependencies decide plaintext, and without it new content is plaintext, as the Confidentiality section and the storage decision define."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.model", select = { heading = "## Confidentiality" } },
+  { ref = "code.evidence.format.config", select = { lines = "105-123" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "test.evidence.project", select = { lines = "404-454" } }]
+
+[[claims]]
+id = "discovery-ignore"
+select = { heading = "### discovery.ignore" }
+note = "`discovery.ignore` adds gitignore-style patterns to `.evidenceignore` files and the always-skipped hidden paths, and an invalid pattern is an error naming it, as the spec and the discovery code define."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "code.evidence.format.config", select = { lines = "125-132" } },
+  { ref = "code.evidence.workspace", select = { lines = "189-244" } }]
+
+[[claims]]
+id = "coverage-broad-share"
+select = { heading = "### coverage.broad_share" }
+note = "`coverage.broad_share` (0 to 1, default 0.5) makes a range broad and excluded from narrow coverage unless acknowledged with `broad`, as Broad Ranges and the coverage configuration define."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
+  { ref = "code.evidence.format.config", select = { lines = "47-82" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "470-531" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "170-202" } }]
+
+[[claims]]
+id = "coverage-broad-min-lines"
+select = { heading = "### coverage.broad_min_lines" }
+note = "`coverage.broad_min_lines` (default 40) exempts short files from being broad, and the `--broad` report prints the share and minimum, as the coverage configuration and the broad report implement and the coverage test checks."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
+  { ref = "code.evidence.format.config", select = { lines = "47-82" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "470-531" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "170-202" } }]
+
+[[claims]]
+id = "remote-url"
+select = { lines = "237-256" }
+note = "`remote.NAME.url` is a path or `tcp://HOST[:PORT]` with default port 7467, every remote is fetched from unless offline, and `push` without a name uses the sole remote, as the spec and the transport and push code define and the distributed test checks."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "17-20" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
+
+[[claims]]
+id = "branch-remote"
+select = { lines = "257-272" }
+note = "`branch.NAME.remote` lets only local records and those received from that remote advance the branch, as the spec and the upstream restriction implement and the distributed test checks."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
+
+[[claims]]
+id = "daemon-receive"
+select = { heading = "### daemon.receive" }
+note = "Without `daemon.receive = true` the daemon is read-only and refuses every push, as Pushing Records and the server's offer handling define and the transport test checks."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
+  { ref = "code.evidence.format.config", select = { lines = "150-168" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "386-452" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "483-526" } },
+  { ref = "test.evidence.distributed.transport", select = { lines = "167-202" } }]
+
+[[claims]]
+id = "daemon-write"
+select = { lines = "285-309" }
+note = "`daemon.write.BRANCH` lists addresses and networks per branch with `*` as fallback, an unlisted push is denied, and an invalid address fails the daemon at start, as the write policy implements and the transport and daemon tests check."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
+  { ref = "code.evidence.format.config", select = { lines = "150-168" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "483-526" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "528-545" } },
+  { ref = "test.evidence.distributed.transport", select = { lines = "204-247" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } }]
+
+[[claims]]
+id = "daemon-push-bytes"
+select = { heading = "### daemon.push_bytes" }
+note = "`daemon.push_bytes` limits one push, 256 MiB by default, as Resource Limits and the write policy define and the byte-limit test checks."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
+  { ref = "code.evidence.format.config", select = { lines = "150-168" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "483-526" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "454-481" } },
+  { ref = "test.evidence.distributed.transport", select = { lines = "270-350" } }]
+
+[[claims]]
+id = "daemon-peer-bytes"
+select = { heading = "### daemon.peer_bytes" }
+note = "`daemon.peer_bytes` limits the bytes accepted from one address, 4 GiB by default, as Resource Limits and the write policy define and the byte-limit test checks."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
+  { ref = "code.evidence.format.config", select = { lines = "150-168" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "483-526" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "454-481" } },
+  { ref = "test.evidence.distributed.transport", select = { lines = "270-350" } }]
+
+[[claims]]
+id = "gc-auto"
+select = { heading = "### gc.auto" }
+note = "`gc.auto` (default false) runs the gc check after a non-dry-run update once 1024 records are held and the last check is more than a day old, as the Object Store section and the auto-collection code define."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.evidence.format.config", select = { lines = "170-182" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "554-568" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "156-186" } }]
+
+[[claims]]
+id = "examples"
+select = { heading = "## Examples" }
+note = "The example project, local, global, and bare-peer files use only the sections and keys of the configuration types and the spec's table."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "code.evidence.format.config", select = { lines = "10-45" } },
+  { ref = "code.evidence.format.config", select = { lines = "150-168" } },
+  { ref = "test.evidence.format", select = { lines = "586-619" } }]
+
+[[claims]]
+id = "files"
+select = { heading = "## Files" }
+note = "Extensions keep their own configuration; `evidence wiki init` creates `.evidence/wiki.toml`, which is outside this schema, as the Extensions chapter and the wiki's configuration code say."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
+  { ref = "code.evidence-wiki.config", select = { lines = "13-54" } }]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the config command, the evidence file format, the glossary, and first-time setup."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Configuration" } },
+  { ref = "doc.reference.evidence-config", select = { lines = "1" } },
+  { ref = "doc.reference.guides.evid-format", select = { lines = "1" } },
+  { ref = "doc.reference.guides.glossary", select = { lines = "1" } },
+  { ref = "doc.book.getting-started.first-time-setup", select = { lines = "1" } },
+]

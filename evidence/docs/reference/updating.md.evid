@@ -1,0 +1,17 @@
+version = 1
+id = "doc.reference.updating"
+title = "Updating Knowledge"
+tags = ["docs"]
+subject = "../../../docs/reference/updating.md"
+
+[[claims]]
+id = "commands"
+select = { lines = "1-8" }
+note = "Navigational: `update` (with `--pin`) and `status`, summarized from their reference pages and the command table."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.updating", select = { heading = "## What an Update Is" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
+  { ref = "doc.reference.evidence-update", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-status", select = { lines = "1" } },
+]

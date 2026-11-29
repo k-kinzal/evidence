@@ -1,0 +1,16 @@
+version = 1
+id = "doc.reference.administration"
+title = "Administration"
+tags = ["docs"]
+subject = "../../../docs/reference/administration.md"
+
+[[claims]]
+id = "commands"
+select = { lines = "1-7" }
+note = "Navigational: the administration group holds only `gc`, summarized from its reference page and the command table."
+evidence = [
+  { ref = "doc.reference.evidence-gc", select = { heading = "## Name" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "96-97" } },
+]

@@ -1,0 +1,59 @@
+version = 1
+id = "code.evidence.replay_archive"
+title = "crates/evidence/src/replay_archive.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/replay_archive.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-10" }
+note = "A deterministic stream of a directory snapshot inside a replay object, with limits on tree size and depth."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+]
+
+[[claims]]
+id = "write-archive"
+select = { lines = "12-40" }
+note = "Writes each canonical tree, checked against its identity, followed by its entries depth first, so equal directories always yield the same bytes for key derivation and encryption."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+]
+
+[[claims]]
+id = "read-archive"
+select = { lines = "42-48" }
+note = "Reads a whole archive and refuses trailing bytes."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "code.evidence.replay_archive", select = { lines = "50-83" } },
+]
+
+[[claims]]
+id = "read-tree"
+select = { lines = "50-83" }
+note = "Accepts only canonical trees whose identity is the one their parent names, and files whose content has the identity their tree names, storing them as they are verified."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+]
+
+[[claims]]
+id = "framing"
+select = { lines = "85-95" }
+note = "Length-prefixed frames of the archive."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "code.evidence.replay_archive", select = { lines = "12-40" } },
+]
+
+[[claims]]
+id = "archive-errors"
+select = { lines = "97-103" }
+note = "Errors for an invalid or unreadable archive."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "code.evidence.replay_archive", select = { lines = "50-83" } },
+]

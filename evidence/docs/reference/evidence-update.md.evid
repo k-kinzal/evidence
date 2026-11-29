@@ -1,0 +1,184 @@
+version = 1
+id = "doc.reference.evidence-update"
+title = "evidence update"
+tags = ["docs"]
+subject = "../../../docs/reference/evidence-update.md"
+
+[[claims]]
+id = "title"
+select = { lines = "1-2" }
+note = "The page title names the built-in `update` command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } }]
+
+[[claims]]
+id = "name"
+select = { heading = "## Name" }
+note = "`update` recovers, restores, and refreshes evidence in dependency order, as its declaration and the definition of an update say."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## What an Update Is" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } }]
+
+[[claims]]
+id = "synopsis"
+select = { heading = "## Synopsis" }
+note = "The two forms (running with targets and options, or `--pin TARGET…` with only `--dry-run` and `--offline`) follow the clap arguments, where `--pin` conflicts with targets, `--force`, `--isolated`, `--jobs`, and `--branch`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "114-139" } }]
+
+[[claims]]
+id = "description"
+select = { lines = "15-61" }
+note = "The order of an update (lock and recovery skipped by a dry run, recording definitions, fetching, adopting or holding back IDs, members, restoring, running in stages, recording runs and automatic gc) follows the Ledger's update and the Core's planner, and the tests check partial fetches, held-back versions, and members."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## What an Update Is" } },
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
+  { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "156-186" } },
+  { ref = "code.evidence.update", select = { lines = "257-268" } },
+  { ref = "code.evidence.update", select = { lines = "275-310" } },
+  { ref = "code.evidence.update", select = { lines = "378-405" } },
+  { ref = "code.evidence.update", select = { lines = "1112-1181" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "689-759" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "717-763" } }]
+
+[[claims]]
+id = "which-productions-run"
+select = { heading = "### Which Productions Run" }
+note = "The reason codes and messages, the selection of targets, `--isolated`, the note for a target without productions, and `Affected:` follow Choosing What Runs, the shared status reasons, and the planner, and the CLI test checks affected pairs."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.updating", select = { heading = "## Propagation" } },
+  { ref = "spec.interfaces", select = { heading = "### Targets" } },
+  { ref = "code.evidence.update", select = { lines = "205-214" } },
+  { ref = "code.evidence.update", select = { lines = "216-255" } },
+  { ref = "code.evidence.update", select = { lines = "508-584" } },
+  { ref = "code.evidence.update", select = { lines = "485-506" } },
+  { ref = "code.evidence.status", select = { lines = "407-450" } },
+  { ref = "code.evidence.status", select = { lines = "451-467" } },
+  { ref = "code.evidence.status", select = { lines = "468-489" } },
+  { ref = "code.evidence.status", select = { lines = "490-509" } },
+  { ref = "code.evidence.status", select = { lines = "510-521" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+  { ref = "test.evidence.project", select = { lines = "1910-1959" } }]
+
+[[claims]]
+id = "recording-pins"
+select = { heading = "### Recording Pins" }
+note = "`--pin` records the subject and pins the selected claims (all or `ID#CLAIM`) atomically, refusing while a conflict, local edit, missing object, or waiting version stands, as Updating and Pinning and the pin code define, and the acceptance tests check single-claim and all-or-nothing pins."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
+  { ref = "code.evidence.pin", select = { lines = "180-194" } },
+  { ref = "code.evidence.pin", select = { lines = "207-251" } },
+  { ref = "code.evidence.pin", select = { lines = "340-386" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
+  { ref = "test.evidence.acceptance", select = { lines = "473-490" } },
+  { ref = "test.evidence.acceptance", select = { lines = "1074-1093" } }]
+
+[[claims]]
+id = "options"
+select = { heading = "## Options" }
+note = "Each option and its exclusions are those of the clap arguments; `--force`, `--isolated`, `--dry-run`, `--jobs` (0 treated as 1), `--offline`, and `--branch` behave as the spec's option table and the update code define, and the tests check dry runs and fetching another branch."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "213-227" } },
+  { ref = "code.evidence.update", select = { lines = "35-50" } },
+  { ref = "code.evidence.update", select = { lines = "269-273" } },
+  { ref = "code.evidence.update", select = { lines = "352-377" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
+
+[[claims]]
+id = "configuration"
+select = { heading = "## Configuration" }
+note = "The keys an update reads (peers, branch upstream, jobs, timeout, store, user, gc.auto, discovery.ignore) are those of the configuration types and the spec's table."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "code.evidence.format.config", select = { lines = "84-91" } },
+  { ref = "code.evidence.format.config", select = { lines = "93-103" } },
+  { ref = "code.evidence.format.config", select = { lines = "105-123" } },
+  { ref = "code.evidence.format.config", select = { lines = "125-132" } },
+  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.format.config", select = { lines = "170-182" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "554-568" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
+
+[[claims]]
+id = "output"
+select = { heading = "## Output" }
+note = "The order of lines (received records, Ledger notices, members, notes, restored pairs, the up-to-date line, runs with their details, `Affected:`), the pin lines, and the JSON fields follow the CLI's update printing and the Core's report types."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "180-212" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "244-264" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "265-283" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "284-324" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "325-333" } },
+  { ref = "code.evidence.update", select = { lines = "71-145" } },
+  { ref = "code.evidence.update", select = { lines = "147-203" } },
+  { ref = "code.evidence.pin", select = { lines = "116-178" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } }]
+
+[[claims]]
+id = "exit-status"
+select = { heading = "## Exit Status" }
+note = "Exit 1 for a failed run, a refused pin, a locked snapshot, or a conflict, local edit, or missing object outside a dry run, and 2 when the update cannot run, follow the exit status table and the report's failure test, and the tests check failed runs and blocked versions."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
+  { ref = "code.evidence.update", select = { lines = "147-203" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "180-212" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "569-588" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "463-503" } }]
+
+[[claims]]
+id = "examples"
+select = { heading = "## Examples" }
+note = "The transcripts show first runs, input changes with affected pairs, isolated runs, restored produced subjects, definition changes, intervals, forced runs, pins and refused pins, a failed run, fetching a branch, a conflict, and an unreachable peer, as printed by the update code and checked by the CLI and distributed tests."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## The Example, Updated" } },
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "180-212" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "284-324" } },
+  { ref = "code.evidence.update", select = { lines = "508-584" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "569-588" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
+  { ref = "test.evidence.project", select = { lines = "1910-1959" } },
+  { ref = "test.evidence.acceptance", select = { lines = "1074-1093" } }]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the related command references and the book chapters on recording, citing, peers, acquisitions, the journal, and replay."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## What an Update Is" } },
+  { ref = "doc.reference.evidence-status", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-log", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-switch", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-resolve", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-push", select = { lines = "1" } },
+  { ref = "doc.book.basics.recording-knowledge", select = { lines = "1" } },
+  { ref = "doc.book.basics.citing-knowledge", select = { lines = "1" } },
+  { ref = "doc.book.basics.working-with-peers", select = { lines = "1" } },
+  { ref = "doc.book.distributed.acquisitions", select = { lines = "1" } },
+  { ref = "doc.book.internals.journal", select = { lines = "1" } },
+  { ref = "doc.book.internals.replay", select = { lines = "1" } },
+]

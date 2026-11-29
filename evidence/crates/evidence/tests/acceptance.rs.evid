@@ -1,0 +1,502 @@
+version = 1
+id = "test.evidence.acceptance"
+title = "crates/evidence/tests/acceptance.rs"
+tags = ["test"]
+subject = "../../../../crates/evidence/tests/acceptance.rs"
+
+[[claims]]
+id = "test-module-header"
+select = { lines = "1-11" }
+note = "Acceptance tests of project workflows (updates, pins, revisions, coverage), written against the public types the Core exports."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "code.evidence.lib", select = { lines = "59-86" } },
+]
+
+[[claims]]
+id = "test-fixture-project"
+select = { lines = "13-108" }
+note = "A temporary project opened through `Project`, with helpers to write files, update, pin as a named person, and read pair status, claim status and reason codes, recorded state, and the present snapshot; plus a requirements document and a design citing it."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "code.evidence.project", select = { lines = "44-86" } },
+  { ref = "code.evidence.project", select = { lines = "169-176" } },
+  { ref = "code.evidence.project", select = { lines = "356-385" } },
+]
+
+[[claims]]
+id = "test-fixture-produced-and-note"
+select = { lines = "110-126" }
+note = "Finds a pair's run in an update report, and builds a produced `raw` copied from outside the project with a hand-written `note` whose two claims cite JSON Pointers into it."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## A Running Example" } },
+  { ref = "code.evidence.update", select = { lines = "114-145" } },
+]
+
+[[claims]]
+id = "test-editing-produced-subject-keeps-adopted-version"
+select = { lines = "128-154" }
+note = "Editing a hand-written subject changes its present version, while editing a produced file leaves the adopted version as the present one, reports the pair modified, and keeps the claims citing it matched without touching any pin."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "code.evidence.snapshot", select = { lines = "147-180" } },
+  { ref = "code.evidence.status", select = { lines = "409-521" } },
+  { ref = "code.evidence.status", select = { lines = "643-787" } },
+]
+
+[[claims]]
+id = "test-subject-run-keeps-hand-written-pins-stale"
+select = { lines = "156-190" }
+note = "When a run adopts a new subject, the hand-written claim about it keeps its pin, is not pinned by the run, and becomes stale naming both the changed claimed part and the changed cited part."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "code.evidence.update", select = { lines = "1251-1420" } },
+  { ref = "code.evidence.status", select = { lines = "643-787" } },
+]
+
+[[claims]]
+id = "test-definition-pins-ignore-formatting"
+select = { lines = "192-228" }
+note = "Reformatting a claim's definition (whitespace, comments, inline tables) keeps it matched, while changing its note, its cited pair, or adding a citation makes it stale with `definition-changed`."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "code.evidence.fingerprint", select = { lines = "18-39" } },
+  { ref = "code.evidence.status", select = { lines = "643-787" } },
+]
+
+[[claims]]
+id = "test-update-never-pins-hand-written-claims"
+select = { lines = "230-247" }
+note = "An update runs nothing for a hand-written pair and leaves its claims unpinned; after pinning, a changed selector is `definition-changed` even after a forced update."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
+  { ref = "code.evidence.update", select = { lines = "217-448" } },
+  { ref = "code.evidence.status", select = { lines = "643-787" } },
+]
+
+[[claims]]
+id = "test-editing-claimed-part-stales-current-and-fixed-claims"
+select = { lines = "249-269" }
+note = "Editing the claimed part makes a claim stale with `subject-changed` whether its citation follows the present version or is fixed to a revision."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
+  { ref = "code.evidence.status", select = { lines = "643-787" } },
+]
+
+[[claims]]
+id = "test-current-and-fixed-citations-respond-differently"
+select = { lines = "271-383" }
+note = "A change outside a cited section affects neither claim; a change inside it makes the following claim stale while the fixed one stays matched with a `fragment-differs` notice; removing the section breaks the following claim and gives the fixed one a `range-missing` notice."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "code.evidence.status", select = { lines = "643-787" } },
+  { ref = "code.evidence.status", select = { lines = "834-887" } },
+]
+
+[[claims]]
+id = "test-unavailable-fixed-revision-is-broken"
+select = { lines = "385-403" }
+note = "A citation fixed to a revision that was never stored is broken with `revision-missing`, even when the working file has exactly that content."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "code.evidence.snapshot", select = { lines = "74-115" } },
+  { ref = "code.evidence.snapshot", select = { lines = "198-220" } },
+]
+
+[[claims]]
+id = "test-moved-sections-suggest-line-ranges"
+select = { lines = "405-426" }
+note = "After sections are reordered, a heading-selected claim stays matched, a line-selected claim is stale with a suggested new range where its pinned text now is, and the definition is not rewritten."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "code.evidence.status", select = { lines = "643-787" } },
+  { ref = "code.evidence.pin", select = { lines = "36-89" } },
+]
+
+[[claims]]
+id = "test-fixed-revisions-move-only-by-definition"
+select = { lines = "428-471" }
+note = "Fixed citations and fixed inputs keep naming their revision through forced updates and new pins; only editing the revision in the definition moves them, which makes the claim `definition-changed` until it is pinned again."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
+  { ref = "code.evidence.pin", select = { lines = "36-103" } },
+  { ref = "code.evidence.snapshot", select = { lines = "223-244" } },
+  { ref = "code.evidence.update", select = { lines = "698-1025" } },
+]
+
+[[claims]]
+id = "test-pinning-one-claim-changes-nothing-else"
+select = { lines = "473-490" }
+note = "Pinning one claim by `ID#CLAIM` records only that claim's pin and runs nothing: other pins, the recorded content and runs, and the cited produced pair stay as they were."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
+  { ref = "spec.interfaces", select = { heading = "### Targets" } },
+  { ref = "code.evidence.pin", select = { lines = "181-194" } },
+  { ref = "code.evidence.pin", select = { lines = "209-386" } },
+]
+
+[[claims]]
+id = "test-modified-produced-file-cannot-be-pinned"
+select = { lines = "492-507" }
+note = "A pin request against a generated subject whose file is not its adopted version is refused as a whole, records nothing, and leaves the pair modified."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
+  { ref = "code.evidence.pin", select = { lines = "390-447" } },
+  { ref = "code.evidence.pin", select = { lines = "209-386" } },
+]
+
+[[claims]]
+id = "test-fixture-generated-claims"
+select = { lines = "509-524" }
+note = "A pair whose production writes both its subject and claims in namespace `gen`, plus a hand-written claim, and a claims document returning two generated claims."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
+  { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
+]
+
+[[claims]]
+id = "test-generated-claims-pinned-by-their-run"
+select = { lines = "526-578" }
+note = "Claims returned by a run are pinned by that run and attributed to its production while the hand-written claim stays unpinned; an unchanged rerun renews the run record and the generated pins; a changed set reports updated and removed claims and drops the pins of removed ones, keeping the hand-written pin."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+  { ref = "code.evidence.update", select = { lines = "1251-1420" } },
+  { ref = "code.evidence.update", select = { lines = "1113-1236" } },
+]
+
+[[claims]]
+id = "test-contract-violations-adopt-nothing"
+select = { lines = "580-640" }
+note = "A claims document with an ID outside the namespace, a repeated ID, a collision with a hand-written claim, a citation the run did not read, no citation, `as` on a citation, an unresolvable range, or invalid JSON fails the run, and the subject, runs, generated claims, and pins stay while the failure is recorded."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
+  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
+  { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
+  { ref = "code.evidence.update", select = { lines = "1030-1110" } },
+  { ref = "code.evidence.update", select = { lines = "1423-1451" } },
+]
+
+[[claims]]
+id = "test-missing-claims-output-is-a-failure"
+select = { lines = "642-704" }
+note = "A command that succeeds without writing `{claims}` fails and keeps the adopted subject, runs, generated claims, and pins; an explicit empty claims document is then adopted, removes the generated claims with their pins, and clears the failure."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
+  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
+  { ref = "code.evidence.update", select = { lines = "698-1025" } },
+  { ref = "code.evidence.update", select = { lines = "1030-1044" } },
+  { ref = "code.evidence.update", select = { lines = "1251-1420" } },
+]
+
+[[claims]]
+id = "test-failed-verification-keeps-previous-result"
+select = { lines = "706-724" }
+note = "A candidate that the `[verify]` command rejects is not adopted: the file and recorded content stay at the previous result and the pair is reported failed."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
+  { ref = "code.evidence.update", select = { lines = "698-1025" } },
+  { ref = "code.evidence.update", select = { lines = "1423-1451" } },
+]
+
+[[claims]]
+id = "test-recorded-inputs-are-the-versions-used"
+select = { lines = "726-753" }
+note = "A command that edits its input's original while running still reads and records the captured version, and the pair is then both successfully run and stale with `input-changed`."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "code.evidence.snapshot", select = { lines = "348-372" } },
+  { ref = "code.evidence.update", select = { lines = "698-1025" } },
+  { ref = "code.evidence.status", select = { lines = "523-578" } },
+]
+
+[[claims]]
+id = "test-skipped-runs-change-nothing"
+select = { lines = "755-764" }
+note = "An update with no reason to run anything runs nothing and leaves the evidence file untouched."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "code.evidence.update", select = { lines = "516-584" } },
+]
+
+[[claims]]
+id = "test-generated-sets-replace-the-namespace"
+select = { lines = "766-866" }
+note = "Each run's claims replace its namespace as a whole and an empty set clears it, while a missing claims output fails and keeps the old set; changing or removing the namespace or the production leaves the generated claims reported as `generated-orphaned` instead of silently dropping them."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
+  { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "code.evidence.update", select = { lines = "1251-1420" } },
+  { ref = "code.evidence.status", select = { lines = "583-619" } },
+]
+
+[[claims]]
+id = "test-claim-only-runs-on-editable-subject"
+select = { lines = "868-892" }
+note = "A production that writes only claims and reads its own hand-written subject is valid, keeps the pair editable, runs once, then runs again only when the subject changes."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "code.evidence.format.evid", select = { lines = "148-154" } },
+  { ref = "code.evidence.status", select = { lines = "409-578" } },
+]
+
+[[claims]]
+id = "test-fixture-requirements-design-pipeline"
+select = { lines = "894-917" }
+note = "Fetched requirements with two requirements, a fetched design source, and a design generated from that source whose hand-written claim satisfies the login requirement."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
+]
+
+[[claims]]
+id = "test-citation-changes-do-not-run-dependent-productions"
+select = { lines = "919-958" }
+note = "Refetching a cited pair makes the citing claim stale but does not run the citing pair's production; changing that production's input runs it, and the run pins no hand-written claim."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.updating", select = { heading = "## Propagation" } },
+  { ref = "code.evidence.update", select = { lines = "516-584" } },
+  { ref = "code.evidence.workspace", select = { lines = "599-635" } },
+]
+
+[[claims]]
+id = "test-pin-runs-nothing-and-dry-run-writes-nothing"
+select = { lines = "960-994" }
+note = "A dry-run pin reports what it would pin and writes nothing; a real pin runs no due production; pinning without targets is an error."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence.pin", select = { lines = "209-386" } },
+]
+
+[[claims]]
+id = "test-pinning-clears-only-claim-reasons"
+select = { lines = "996-1022" }
+note = "Pinning a pair that is failed, due, stale by input, and has a stale claim removes only the claim reason; the production reasons remain."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "code.evidence.status", select = { lines = "278-395" } },
+  { ref = "code.evidence.status", select = { lines = "409-521" } },
+]
+
+[[claims]]
+id = "test-differences-from-fixed-revisions-are-notices"
+select = { lines = "1024-1045" }
+note = "When the present version of a pair cited at a fixed revision differs, the pair stays ok and carries a `reference-current-diff` notice."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "code.evidence.status", select = { lines = "834-887" } },
+]
+
+[[claims]]
+id = "test-produced-citations-use-adopted-version"
+select = { lines = "1047-1072" }
+note = "Citations of produced knowledge and runs that read it both resolve to its adopted version, not to an edit of its file."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
+  { ref = "code.evidence.snapshot", select = { lines = "147-180" } },
+  { ref = "code.evidence.update", select = { lines = "698-1025" } },
+]
+
+[[claims]]
+id = "test-broken-claim-blocks-every-pin"
+select = { lines = "1074-1093" }
+note = "A pin request in which one claim is broken records nothing, not even the claims that could be pinned, and names the broken claim."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
+  { ref = "code.evidence.pin", select = { lines = "209-386" } },
+]
+
+[[claims]]
+id = "test-prune-keeps-what-definitions-need"
+select = { lines = "1095-1121" }
+note = "Pruning the store with history dropped keeps pinned snapshots and revisions named by fixed citations, so an unpinned claim on such a revision is stale rather than broken."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.evidence.store", select = { lines = "71-100" } },
+  { ref = "code.evidence.project", select = { lines = "562-569" } },
+]
+
+[[claims]]
+id = "test-fixed-whole-requirement-survives-missing-subject"
+select = { lines = "1123-1174" }
+note = "A claim satisfying a whole-document requirement at a fixed revision stays matched when the present subject is deleted, with a `current-unavailable` notice; once the requirement is no longer declared the claim is broken with `unknown-requirement`."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "code.evidence.status", select = { lines = "791-887" } },
+]
+
+[[claims]]
+id = "test-removing-pair-referenced-only-by-revision"
+select = { lines = "1176-1203" }
+note = "A pair cited at its present version cannot be removed; once the only citation is fixed to a revision it can, and the fixed claim stays matched with a `current-unavailable` notice and no `unknown-ref`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "code.evidence.remove", select = { lines = "60-85" } }, { ref = "code.evidence.remove", select = { lines = "86-105" } },
+  { ref = "code.evidence.workspace", select = { lines = "404-448" } },
+]
+
+[[claims]]
+id = "test-modified-produced-list-does-not-change-members"
+select = { lines = "1205-1225" }
+note = "Members are read from a generated list's adopted version, so editing the list file adds no member and leaves the list modified."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Members" } },
+  { ref = "code.evidence.membership", select = { lines = "54-163" } },
+]
+
+[[claims]]
+id = "test-primary-is-explicit"
+select = { lines = "1227-1250" }
+note = "Lines count as primary only when declared so; an unresolvable primary covers nothing and is reported, a primary needs no pin, and an empty subject has zero coverage."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
+  { ref = "code.evidence.coverage", select = { lines = "187-328" } },
+]
+
+[[claims]]
+id = "test-primary-does-not-hide-modification"
+select = { lines = "1252-1263" }
+note = "A generated subject declared primary as a whole is still reported modified when its file is edited."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "code.evidence.status", select = { lines = "409-521" } },
+]
+
+[[claims]]
+id = "test-discovery-ignores-paths-and-reports-problems"
+select = { lines = "1265-1366" }
+note = "Discovery skips paths ignored by `.evidenceignore` and `discovery.ignore`; directory targets select every pair beneath, an ambiguous single target is an error; the graph answers dependencies and downstream; duplicate IDs, unknown requirements, and members without a parent are reported."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "spec.interfaces", select = { heading = "### Targets" } },
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+  { ref = "code.evidence.workspace", select = { lines = "255-400" } },
+  { ref = "code.evidence.workspace", select = { lines = "404-519" } },
+  { ref = "code.evidence.workspace", select = { lines = "683-719" } },
+  { ref = "code.evidence.project", select = { lines = "141-164" } },
+]
+
+[[claims]]
+id = "test-usage-of-adopted-directory"
+select = { lines = "1368-1480" }
+note = "Usage coverage of a generated directory is measured on its adopted version, file by file, honouring path-scoped include and exclude entries, classifying lines by the health of the citing claims, skipping binary files, and reporting unresolvable citations."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
+  { ref = "code.evidence.coverage", select = { lines = "726-811" } },
+  { ref = "code.evidence.coverage", select = { lines = "824-1009" } },
+  { ref = "code.evidence.project", select = { lines = "248-279" } },
+]
+
+[[claims]]
+id = "test-requirement-coverage-by-claim-health"
+select = { lines = "1482-1545" }
+note = "Only citations that state `satisfies` count for a requirement, whose state is the worst of its claims; claim coverage counts each line once with stale over matched over primary; a `satisfies` citation that selects another part is a `satisfies-mismatch`."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
+  { ref = "code.evidence.coverage", select = { lines = "405-491" } },
+  { ref = "code.evidence.coverage", select = { lines = "187-328" } },
+  { ref = "code.evidence.status", select = { lines = "791-831" } },
+]
+
+[[claims]]
+id = "test-fixed-claims-count-toward-referenced-revision"
+select = { lines = "1547-1575" }
+note = "A claim satisfying a requirement at a fixed revision counts as other-revision against the present requirements and as matched when coverage is measured at that revision."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
+  { ref = "code.evidence.coverage", select = { lines = "405-491" } },
+  { ref = "code.evidence.project", select = { lines = "293-305" } },
+]
+
+[[claims]]
+id = "test-design-claim-tracks-requirements-revision"
+select = { lines = "1577-1669" }
+note = "Through a requirements and design pipeline: nothing is pinned implicitly, unrelated requirement edits keep the claim matched, a related edit stales it without running the design, an input change runs the design and keeps the pin, re-pinning restores matched requirement coverage, and fixing the citation to the first revision gives other-revision coverage."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
+  { ref = "code.evidence.update", select = { lines = "217-448" } },
+  { ref = "code.evidence.status", select = { lines = "643-787" } },
+  { ref = "code.evidence.coverage", select = { lines = "405-491" } },
+]
+
+[[claims]]
+id = "test-generated-claims-cite-only-what-run-used"
+select = { lines = "1671-1707" }
+note = "A generated claim citing a pair the run did not read fails the run as an input-contract violation and adopts nothing; citing the subject itself is allowed."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
+  { ref = "code.evidence.update", select = { lines = "1049-1110" } },
+]
+
+[[claims]]
+id = "test-definition-edited-during-run-not-adopted"
+select = { lines = "1709-1748" }
+note = "When the evidence file changes while its production runs, the run fails, nothing is adopted or recorded, and the edit is kept."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+  { ref = "spec.updating", select = { heading = "## The Life of a Run" } },
+  { ref = "code.evidence.update", select = { lines = "1251-1420" } },
+]
+
+[[claims]]
+id = "test-fixed-inputs-do-not-follow-present-version"
+select = { lines = "1750-1799" }
+note = "An input fixed to a revision is given that revision even in a forced update, a change of the present version is no reason to run, and editing the revision in the definition runs it with `production-changed`."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "code.evidence.fingerprint", select = { lines = "45-91" } },
+  { ref = "code.evidence.status", select = { lines = "409-578" } },
+  { ref = "code.evidence.update", select = { lines = "698-1025" } },
+]
+
+[[claims]]
+id = "test-fixed-reference-without-revision-diagnosed"
+select = { lines = "1801-1815" }
+note = "A citation with an empty `revision` is an error diagnosed in the citing evidence file."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
+  { ref = "code.evidence.format.document", select = { lines = "86-178" } },
+  { ref = "code.evidence.workspace", select = { lines = "255-400" } },
+]
+
+[[claims]]
+id = "test-pinning-unknown-claim-is-error"
+select = { lines = "1817-1833" }
+note = "Pinning `ID#CLAIM` with an unknown claim is a not-found error, and the other claims named in the same request are not pinned."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Targets" } },
+  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
+  { ref = "code.evidence.pin", select = { lines = "181-194" } },
+  { ref = "code.evidence.pin", select = { lines = "209-386" } },
+]

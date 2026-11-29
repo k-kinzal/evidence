@@ -1,0 +1,300 @@
+version = 1
+id = "code.evidence.project"
+title = "crates/evidence/src/project.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/project.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-29" }
+note = "The Project as the one entry point of the Core: callers never deal with discovery, configuration, the lock, or the object store layout."
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
+
+[[claims]]
+id = "project-type"
+select = { lines = "31-42" }
+note = "The opened project: its layout, its loaded pairs, the directory targets are relative to, and an optional fixed clock."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.interfaces", select = { heading = "### Targets" } },
+]
+
+[[claims]]
+id = "open"
+select = { lines = "44-50" }
+note = "Opens the project found from a directory by searching upward for `.evidence/`, loading its configuration."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+]
+
+[[claims]]
+id = "open-for-status"
+select = { lines = "52-65" }
+note = "For `status`: when the configuration is invalid, opens the project with built-in defaults and returns the configuration error as a diagnostic."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Strict Validation" } }]
+
+[[claims]]
+id = "initialize"
+select = { lines = "67-76" }
+note = "Creates `.evidence/` in a directory, making it a project, and optionally opens it."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Commands" } }]
+
+[[claims]]
+id = "load"
+select = { lines = "78-86" }
+note = "Loads the pairs of the project from its evidence files."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+]
+
+[[claims]]
+id = "clock-and-reload"
+select = { lines = "88-105" }
+note = "A fixed evaluation time (for due intervals), re-reading configuration and evidence files after a change, and the clock used by every decision."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+]
+
+[[claims]]
+id = "root-and-config"
+select = { lines = "107-122" }
+note = "The project root, root-relative paths, and the effective configuration with the origin of each value."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+]
+
+[[claims]]
+id = "pairs-and-problems"
+select = { lines = "124-137" }
+note = "The pairs of the project, lookup by evidence ID, and the diagnostics found while reading evidence files."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+]
+
+[[claims]]
+id = "select-and-find"
+select = { lines = "139-164" }
+note = "Resolves targets to pairs, by evidence ID or path relative to the working directory; no targets select every pair, and `find` demands exactly one."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Targets" } }]
+
+[[claims]]
+id = "status-and-show"
+select = { lines = "166-181" }
+note = "The state of one pair or of every pair at the project's clock, and a view of a pair with its neighbors. Inconsistent: `show` names no command of the specification."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+]
+
+[[claims]]
+id = "assessment"
+select = { lines = "183-209" }
+note = "Reads a pair's assessment record and a run's archive, freezes the inputs of an evaluation, and records an assessment run across the records of the pairs involved."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
+]
+
+[[claims]]
+id = "locate"
+select = { lines = "211-242" }
+note = "Resolves coverage targets, where a path may also name a file or directory inside a directory subject."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
+  { ref = "spec.interfaces", select = { heading = "### Targets" } },
+]
+
+[[claims]]
+id = "usage"
+select = { lines = "244-279" }
+note = "Usage coverage of targets by the citations of the given pairs' claims, honoring scope, and the text of a present version for display."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
+]
+
+[[claims]]
+id = "claim-coverage"
+select = { lines = "281-289" }
+note = "The `[coverage]` configuration and claim coverage of a pair's present version."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
+]
+
+[[claims]]
+id = "requirement-coverage"
+select = { lines = "291-305" }
+note = "Requirement coverage of a pair, in its present version or in a given revision."
+evidence = [{ ref = "spec.verification", select = { heading = "## Requirement Coverage" } }]
+
+[[claims]]
+id = "pending-adoptions"
+select = { lines = "307-311" }
+note = "Counts committed adoptions that were interrupted; reading leaves them for the next changing operation."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+]
+
+[[claims]]
+id = "validate"
+select = { lines = "313-322" }
+note = "Validates the evidence files of the targets, or of every pair, against the project rules."
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
+
+[[claims]]
+id = "graph-queries"
+select = { lines = "324-339" }
+note = "What a pair depends on, what depends on it, and everything downstream of it."
+evidence = [{ ref = "spec.model", select = { heading = "## The Knowledge Graph" } }]
+
+[[claims]]
+id = "history"
+select = { lines = "341-351" }
+note = "Reads the local log of runs and pins of a pair, also by the ID of a removed pair."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+
+[[claims]]
+id = "update"
+select = { lines = "353-371" }
+note = "Runs an update, fetching records from peers first, and reloads unless it was a dry run."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## What an Update Is" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
+]
+
+[[claims]]
+id = "pin"
+select = { lines = "373-385" }
+note = "Records pins of the selected claims against the versions resolved now, optionally offline."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+]
+
+[[claims]]
+id = "push-and-sync-status"
+select = { lines = "387-395" }
+note = "Sends records and shared content to a peer, and reports content that stays local and distributed conflicts."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+]
+
+[[claims]]
+id = "branches"
+select = { lines = "397-418" }
+note = "Lists, creates, and deletes branches, switches the working tree, and merges another branch."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+]
+
+[[claims]]
+id = "resolve"
+select = { lines = "420-425" }
+note = "Resolves a conflict by writing conflict markers or by taking one side."
+evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
+
+[[claims]]
+id = "revert"
+select = { lines = "427-432" }
+note = "Takes back an earlier version by recording a new one."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Immutability" } }]
+
+[[claims]]
+id = "log-and-diff"
+select = { lines = "434-447" }
+note = "Lists the versions of an evidence ID and compares two versions, or a version with the working files."
+evidence = [{ ref = "spec.ledger", select = { heading = "## History" } }]
+
+[[claims]]
+id = "gc"
+select = { lines = "449-452" }
+note = "Verifies the stores and collects unreferenced local objects."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "object"
+select = { lines = "468-509" }
+note = "Reads or streams a stored snapshot by its identity, optionally a path inside a directory snapshot, or lists one level of a tree."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
+]
+
+[[claims]]
+id = "snapshot-text"
+select = { lines = "511-528" }
+note = "A snapshot as text for comparing versions: a file's content, or a listing of a directory's files with their identities."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+]
+
+[[claims]]
+id = "verify-store"
+select = { lines = "530-558" }
+note = "Checks that local objects, replay parts, pins of the lockfile, and shared plaintext snapshots still match their identities."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "prune-store"
+select = { lines = "560-569" }
+note = "Removes local objects nothing references. Unspecified: a library-only collection outside `gc`, whose `drop_history` option can remove snapshots named only by the local history, which the specification retains."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "fingerprint"
+select = { lines = "571-602" }
+note = "A cheap change detector over evidence files, subjects, and history, used by a server to notice changed files and reload."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
+
+[[claims]]
+id = "list-tree"
+select = { lines = "604-619" }
+note = "Lists the files of a directory snapshot recursively with their short identities."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence.project", select = { lines = "511-528" } },
+]
+
+[[claims]]
+id = "object-types"
+select = { lines = "621-639" }
+note = "A stored snapshot as file content or one level of directory entries with their identities."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.evidence.project", select = { lines = "468-509" } },
+]
+
+[[claims]]
+id = "store-check"
+select = { lines = "641-648" }
+note = "Result of verifying the stores: objects checked and those whose content no longer matches their identity."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence.project", select = { lines = "530-558" } },
+]
+
+[[claims]]
+id = "pruned"
+select = { lines = "650-659" }
+note = "Result of pruning: objects kept, removed, and bytes freed."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.evidence.project", select = { lines = "560-569" } },
+]

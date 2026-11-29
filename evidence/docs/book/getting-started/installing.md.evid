@@ -1,0 +1,19 @@
+version = 1
+id = "doc.book.getting-started.installing"
+title = "Installing Evidence"
+tags = ["docs"]
+subject = "../../../../docs/book/getting-started/installing.md"
+
+[[claims]]
+id = "installing-evidence"
+select = { heading = "# Installing Evidence" }
+note = "The workspace requires Rust 1.92 and has version 0.1.0, the `evidence-cli` package builds the `evidence` binary among several member packages, and the CLI reports its version; the full instructions are in Install."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "manifest.workspace", select = { lines = "3-25" } },
+  { ref = "manifest.workspace", select = { lines = "27-33" } },
+  { ref = "manifest.evidence-cli", select = { lines = "1-11" } },
+  { ref = "manifest.evidence-cli", select = { lines = "13-17" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "8-28" } },
+  { ref = "doc.install", select = { lines = 1 } },
+]

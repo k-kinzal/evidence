@@ -1,0 +1,123 @@
+version = 1
+id = "doc.reference.evidence-resolve"
+title = "evidence resolve"
+tags = ["docs"]
+subject = "../../../docs/reference/evidence-resolve.md"
+
+[[claims]]
+id = "title"
+select = { lines = "1-2" }
+note = "The page title names the built-in `resolve` command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } }]
+
+[[claims]]
+id = "name"
+select = { heading = "## Name" }
+note = "`resolve` writes conflict markers or takes a recorded side, as its clap doc comment says."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } }]
+
+[[claims]]
+id = "synopsis"
+select = { heading = "## Synopsis" }
+note = "`resolve` takes an ID and an optional `--take SIDE`."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } }]
+
+[[claims]]
+id = "description"
+select = { heading = "## Description" }
+note = "How conflicts arise and are recorded, the joining of forked heads first, taking a side as a `resolve` record whose parent is the conflict, and writing definition markers as comments and subject markers as text for plaintext subjects only, refused with local edits, then pinning the result, follow the Merging and Conflicts section and the resolve code, and the tests show each path."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1403-1426" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1428-1439" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1170-1174" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1610-1649" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1651-1701" } }]
+
+[[claims]]
+id = "options"
+select = { heading = "## Options" }
+note = "`--take` accepts `ours` (the applied side), `theirs` (the other parent), or a version prefix of a parent, and anything else is an unknown side, as the resolve code decides and the deletion-conflict test shows."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } },
+  { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
+]
+
+[[claims]]
+id = "configuration"
+select = { heading = "## Configuration" }
+note = "`user.name` is the author of the `resolve` record and configured remotes are opened for the sides' objects."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.format.config", select = { lines = "84-91" } },
+  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } }]
+
+[[claims]]
+id = "output"
+select = { heading = "## Output" }
+note = "The CLI prints `Resolved ID at VERSION.` or `Wrote conflict markers for ID.`, and with `--json` the `resolve` key with `id` and `version` (null for markers); the tests read both."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } }]
+
+[[claims]]
+id = "exit-status"
+select = { heading = "## Exit Status" }
+note = "Every refusal of `resolve` is an error that exits 2, as the CLI error mapping and the resolve code show and the unknown-side and binary-marker tests verify."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-344" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1428-1439" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1610-1649" } }]
+
+[[claims]]
+id = "examples"
+select = { heading = "## Examples" }
+note = "The transcripts show taking the other side, inspecting the sides with `diff` and taking one by prefix, writing markers that block pinning until removed, and the refusal once no conflict remains, as the resolve, diff, log, and pin code produce and the conflict tests verify."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "425-503" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } }]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the merge, diff, status, and update references and the book chapters on conflicts and records."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "doc.reference.evidence-merge", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-diff", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-status", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-update", select = { lines = "1" } },
+  { ref = "doc.book.branching.resolving-conflicts", select = { lines = "1" } },
+  { ref = "doc.book.internals.records", select = { lines = "1" } },
+]

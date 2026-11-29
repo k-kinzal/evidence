@@ -1,0 +1,13 @@
+version = 1
+id = "agents"
+title = "AGENTS.md"
+description = "Vision, philosophy, and architecture of evidence: the only primary source of the project. Every other pair derives from it."
+tags = ["primary"]
+subject = "../AGENTS.md"
+
+[storage]
+encryption = false
+
+[[primary]]
+select = { whole = true }
+note = "Hand-written primary source. It depends on nothing."

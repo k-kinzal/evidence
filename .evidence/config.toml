@@ -1,0 +1,4 @@
+# Evidence for this repository: the pairs live under evidence/.
+[discovery]
+# Test fixtures and fuzz corpora contain .evid files that are not part of this project.
+ignore = ["/target/", "/fuzz/", "/crates/"]

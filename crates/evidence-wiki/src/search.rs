@@ -7,7 +7,7 @@
 use serde::Serialize;
 
 use crate::wiki::{CategoryRef, Wiki, normalize, truncate_chars};
-use evidence_core::format::PageKind;
+use evidence::format::PageKind;
 
 /// Narrows a search or a listing.
 #[derive(Debug, Clone, Default)]

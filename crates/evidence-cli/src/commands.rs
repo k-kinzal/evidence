@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use evidence_core::distributed::{self, SyncOptions};
-use evidence_core::format::{ObjectId, RunStatus, Severity};
-use evidence_core::{
+use evidence::distributed::{self, SyncOptions};
+use evidence::format::{ObjectId, RunStatus, Severity};
+use evidence::{
     ClaimHealth, Health, Layer, LoadedConfig, MemberAction, PinOptions, Project, UpdateOptions,
 };
 
@@ -226,7 +226,7 @@ fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
     show_update(ctx, &report)
 }
 
-fn show_update(ctx: &Ctx, report: &evidence_core::UpdateReport) -> Result<i32> {
+fn show_update(ctx: &Ctx, report: &evidence::UpdateReport) -> Result<i32> {
     let code = if report.has_failures() {
         EXIT_PROBLEMS
     } else {
@@ -505,7 +505,7 @@ fn show_diff(
 fn config(ctx: &Ctx, cmd: ConfigCommand) -> Result<i32> {
     let project = match Project::open(&ctx.cwd) {
         Ok(project) => Some(project),
-        Err(evidence_core::Error::NoProject(_)) => None,
+        Err(evidence::Error::NoProject(_)) => None,
         Err(error) => return Err(error.into()),
     };
     let loaded = match &project {

@@ -1,0 +1,71 @@
+version = 1
+id = "spec.reproduction"
+title = "Reproduction"
+tags = ["spec"]
+subject = "../../spec/reproduction.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-16" }
+note = "Top-anchored: the title and the introduction."
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+
+[[claims]]
+id = "what-it-is-to-reproduce-a-version"
+select = { heading = "## What It Is to Reproduce a Version" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Identity" } }]
+
+[[claims]]
+id = "a-running-example"
+select = { heading = "## A Running Example" }
+evidence = [{ ref = "spec.freshness", select = { heading = "## A Running Example" } }]
+
+[[claims]]
+id = "three-kinds-of-knowledge"
+select = { heading = "## Three Kinds of Knowledge" }
+evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+
+[[claims]]
+id = "what-a-record-offers"
+select = { heading = "## What a Record Offers" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Decentralization" } }]
+
+[[claims]]
+id = "replay"
+select = { heading = "## Replay" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Security" } }]
+
+[[claims]]
+id = "reconstruction"
+select = { heading = "## Reconstruction" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+
+[[claims]]
+id = "knowledge-that-cannot-be-reproduced"
+select = { heading = "## Knowledge That Cannot Be Reproduced" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Decentralization" } }]
+
+[[claims]]
+id = "how-a-recipient-obtains-content"
+select = { heading = "## How a Recipient Obtains Content" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Decentralization" } }, { ref = "agents", select = { heading = "#### Security" } }]
+
+[[claims]]
+id = "waiting-for-content"
+select = { heading = "## Waiting for Content" }
+evidence = [{ ref = "agents", select = { heading = "#### Decentralization" } }]
+
+[[claims]]
+id = "reproduction-and-confidentiality"
+select = { heading = "## Reproduction and Confidentiality" }
+evidence = [{ ref = "agents", select = { heading = "#### Security" } }]
+
+[[claims]]
+id = "a-worked-example"
+select = { heading = "## A Worked Example" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Decentralization" } }]
+
+[[claims]]
+id = "what-is-guaranteed"
+select = { heading = "## What Is Guaranteed" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Identity" } }]

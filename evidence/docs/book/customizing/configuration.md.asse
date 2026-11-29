@@ -1,0 +1,613 @@
+{
+  "version": 1,
+  "evidence": "doc.book.customizing.configuration",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "layers",
+            "definition": "sha256:3e8dccfae2c250fc59c61a5e2bacf74ff17bfc4c1ec10fdfb56501be4ec4c8d0",
+            "statement": {
+              "evidence": "doc.book.customizing.configuration",
+              "snapshot": "sha256:16f066e0dde6493cbe966cb6b6200302e19138c6c34259ce2d0574704c61dc11",
+              "storage": "plain",
+              "select": {
+                "heading": "## Layers"
+              },
+              "fragment": "sha256:eb9ce54f3610a3c7b61aede60da656194f116e81996a9b6d3348dd4383fd1ebe"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Layers and Precedence"
+                },
+                "fragment": "sha256:58a080b3b2b1e96d01601690c8a88a51b5192aad21081960c96a52f64467579b"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Sharing Through Git"
+                },
+                "fragment": "sha256:8edd7cb752a3494bcfa66970f6eb0e2dc51f60f920620c6c8c475be3ede78337"
+              },
+              {
+                "evidence": "code.evidence.layout",
+                "snapshot": "sha256:44cb70d2a6dcee21bb4ff41c2ac452d7e0885556687b738bc4fc5efb46c0d423",
+                "storage": "plain",
+                "select": {
+                  "lines": "12-16"
+                },
+                "fragment": "sha256:dd4b712befecbcbac7f965f4d454364e7def163e9962aa5cb657468637a4550a"
+              },
+              {
+                "evidence": "code.evidence.layout",
+                "snapshot": "sha256:44cb70d2a6dcee21bb4ff41c2ac452d7e0885556687b738bc4fc5efb46c0d423",
+                "storage": "plain",
+                "select": {
+                  "lines": "18-36"
+                },
+                "fragment": "sha256:4de8e848a1acbee538ad3a98cdeb6c6ed6acfb7c463ce7a2d422e7cecc237858"
+              },
+              {
+                "evidence": "code.evidence.layout",
+                "snapshot": "sha256:44cb70d2a6dcee21bb4ff41c2ac452d7e0885556687b738bc4fc5efb46c0d423",
+                "storage": "plain",
+                "select": {
+                  "lines": "83-99"
+                },
+                "fragment": "sha256:c9dfaf0bc6178065f62463b4f2f55bb70dcc4597d5a7cb78cf8a472de18fb091"
+              },
+              {
+                "evidence": "code.evidence.layout",
+                "snapshot": "sha256:44cb70d2a6dcee21bb4ff41c2ac452d7e0885556687b738bc4fc5efb46c0d423",
+                "storage": "plain",
+                "select": {
+                  "lines": "186-197"
+                },
+                "fragment": "sha256:2444f2472900b5a2977b0c412575611cd09aa8a390d4f3333fda5014bee8ee8c"
+              },
+              {
+                "evidence": "code.evidence-cli.commands",
+                "snapshot": "sha256:730e2bfac6287a9d593eb42ab0251e8da02831d18c8388f08cdee943ee52a810",
+                "storage": "plain",
+                "select": {
+                  "lines": "574-598"
+                },
+                "fragment": "sha256:b5b74e13a49f0dd21d0121dc33fd01efd68579cb7788e24ebc3f8f742997974d"
+              },
+              {
+                "evidence": "test.evidence-cli.cli",
+                "snapshot": "sha256:e38d8d2b98e3d1ab2d574fcb310ea045de868165c9819be5385641f16ee9dbdf",
+                "storage": "plain",
+                "select": {
+                  "lines": "633-715"
+                },
+                "fragment": "sha256:c2a66a3f1611fb63c97a0911a18134ae7e481528ce9cfc872fec49e0d73999fa"
+              }
+            ]
+          },
+          "request": 1055,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.33,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.19,
+              "insufficient": 0.02,
+              "partial": 0.5,
+              "supported": 0.29
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "reading-values",
+            "definition": "sha256:9d07568d95de79dbafbc48469c6edb8b01d3a386226d36f26bc898e23d072bb6",
+            "statement": {
+              "evidence": "doc.book.customizing.configuration",
+              "snapshot": "sha256:16f066e0dde6493cbe966cb6b6200302e19138c6c34259ce2d0574704c61dc11",
+              "storage": "plain",
+              "select": {
+                "heading": "## Reading Values"
+              },
+              "fragment": "sha256:7eb6cf8b56168e39ae1b3ffc0367c758cd83f33ac1df77235cfd9bcb15bb81b0"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Layers and Precedence"
+                },
+                "fragment": "sha256:58a080b3b2b1e96d01601690c8a88a51b5192aad21081960c96a52f64467579b"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Exit Status"
+                },
+                "fragment": "sha256:a70fb84eecb96c0ca53f64884182eaaf878930dc8380f3233ab994199b794420"
+              },
+              {
+                "evidence": "code.evidence.layout",
+                "snapshot": "sha256:44cb70d2a6dcee21bb4ff41c2ac452d7e0885556687b738bc4fc5efb46c0d423",
+                "storage": "plain",
+                "select": {
+                  "lines": "125-184"
+                },
+                "fragment": "sha256:8bdc0ce58b86f8850957c6641e06345e6f97c5f412fa25a406f24e463328349a"
+              },
+              {
+                "evidence": "code.evidence-cli.commands",
+                "snapshot": "sha256:730e2bfac6287a9d593eb42ab0251e8da02831d18c8388f08cdee943ee52a810",
+                "storage": "plain",
+                "select": {
+                  "lines": "515-537"
+                },
+                "fragment": "sha256:e3bcba6cfac4171bda1448c5ff4afd27c526de0cda20fec97b127a8abad0d7ee"
+              },
+              {
+                "evidence": "code.evidence-cli.commands",
+                "snapshot": "sha256:730e2bfac6287a9d593eb42ab0251e8da02831d18c8388f08cdee943ee52a810",
+                "storage": "plain",
+                "select": {
+                  "lines": "538-551"
+                },
+                "fragment": "sha256:0cf71993f141d9983cd0c815f00cef0c250cbf7eafac65f8e98fe763425b23f3"
+              },
+              {
+                "evidence": "test.evidence-cli.cli",
+                "snapshot": "sha256:e38d8d2b98e3d1ab2d574fcb310ea045de868165c9819be5385641f16ee9dbdf",
+                "storage": "plain",
+                "select": {
+                  "lines": "590-631"
+                },
+                "fragment": "sha256:b39af8eddf615f80de77a126e22cd4262c74e1422584752bf57181fbb26afa71"
+              },
+              {
+                "evidence": "test.evidence-cli.cli",
+                "snapshot": "sha256:e38d8d2b98e3d1ab2d574fcb310ea045de868165c9819be5385641f16ee9dbdf",
+                "storage": "plain",
+                "select": {
+                  "lines": "633-715"
+                },
+                "fragment": "sha256:c2a66a3f1611fb63c97a0911a18134ae7e481528ce9cfc872fec49e0d73999fa"
+              }
+            ]
+          },
+          "request": 1058,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.19,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.21,
+              "insufficient": 0.02,
+              "partial": 0.38,
+              "supported": 0.39
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "intro",
+            "definition": "sha256:ddf2f0ccbd49fb5b0e79f4b35c114cc31b05eabf4768089db751e48be5857ab6",
+            "statement": {
+              "evidence": "doc.book.customizing.configuration",
+              "snapshot": "sha256:16f066e0dde6493cbe966cb6b6200302e19138c6c34259ce2d0574704c61dc11",
+              "storage": "plain",
+              "select": {
+                "lines": "1-6"
+              },
+              "fragment": "sha256:d9b3a8289c80dd81d9c1a7c1b0fe0057548f7ab778ba3c66f8055e3804dbc2be"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Layers and Precedence"
+                },
+                "fragment": "sha256:58a080b3b2b1e96d01601690c8a88a51b5192aad21081960c96a52f64467579b"
+              },
+              {
+                "evidence": "code.evidence.layout",
+                "snapshot": "sha256:44cb70d2a6dcee21bb4ff41c2ac452d7e0885556687b738bc4fc5efb46c0d423",
+                "storage": "plain",
+                "select": {
+                  "lines": "18-36"
+                },
+                "fragment": "sha256:4de8e848a1acbee538ad3a98cdeb6c6ed6acfb7c463ce7a2d422e7cecc237858"
+              },
+              {
+                "evidence": "doc.book.getting-started.first-time-setup",
+                "snapshot": "sha256:f6c95a06ff79b50f8b5ace0c2d1ad3673d593c694fba3a1a0a595a27c22b9899",
+                "storage": "plain",
+                "select": {
+                  "lines": "1"
+                },
+                "fragment": "sha256:e2fab8ef963c0e31541ded951987bbcc7f2851a262668d06d5f97c083c3dcf54"
+              }
+            ]
+          },
+          "request": 1067,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.44,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.12,
+              "partial": 0.58,
+              "supported": 0.29
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "environment-variables",
+            "definition": "sha256:89df178c5d6f999cb72a4b9d34be56e09634669389f1b64b681c3d6a603a4294",
+            "statement": {
+              "evidence": "doc.book.customizing.configuration",
+              "snapshot": "sha256:16f066e0dde6493cbe966cb6b6200302e19138c6c34259ce2d0574704c61dc11",
+              "storage": "plain",
+              "select": {
+                "heading": "## Environment Variables"
+              },
+              "fragment": "sha256:84ed108978a09156d90c8e40e816e9f7f8a70e2bdbee33e453bf58c5173fbec8"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Layers and Precedence"
+                },
+                "fragment": "sha256:58a080b3b2b1e96d01601690c8a88a51b5192aad21081960c96a52f64467579b"
+              },
+              {
+                "evidence": "code.evidence.layout",
+                "snapshot": "sha256:44cb70d2a6dcee21bb4ff41c2ac452d7e0885556687b738bc4fc5efb46c0d423",
+                "storage": "plain",
+                "select": {
+                  "lines": "38-81"
+                },
+                "fragment": "sha256:512ca9e8531338a0f372d0538591ef994fd5c1c1aca6b4fdc0b4d4d714e43f05"
+              },
+              {
+                "evidence": "test.evidence-cli.cli",
+                "snapshot": "sha256:e38d8d2b98e3d1ab2d574fcb310ea045de868165c9819be5385641f16ee9dbdf",
+                "storage": "plain",
+                "select": {
+                  "lines": "590-631"
+                },
+                "fragment": "sha256:b39af8eddf615f80de77a126e22cd4262c74e1422584752bf57181fbb26afa71"
+              }
+            ]
+          },
+          "request": 1069,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.29,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.33,
+              "insufficient": 0.01,
+              "partial": 0.47,
+              "supported": 0.19
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "example-keeping-drafts-out",
+            "definition": "sha256:1a4b0dd1cb1d72d6edb54d9cffb201b117c48c9abc42bfc40552fd1bc8f4a089",
+            "statement": {
+              "evidence": "doc.book.customizing.configuration",
+              "snapshot": "sha256:16f066e0dde6493cbe966cb6b6200302e19138c6c34259ce2d0574704c61dc11",
+              "storage": "plain",
+              "select": {
+                "heading": "## Example: Keeping Drafts Out of the Project"
+              },
+              "fragment": "sha256:da59f29aff4ea7447093db349a1cf038a06d13884c3a0fa2c6d9ba6a96504ee6"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### What Belongs in Configuration"
+                },
+                "fragment": "sha256:bbf43fba4a610b4ad078641bbe2f73817b0aaccbd92f1a92cc43ba2535bafbd1"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Structure Without Content"
+                },
+                "fragment": "sha256:41deadd3b42804fd7c8c8a35d1d164d6218918c5dbbbd9ec2ff63264a4ec6118"
+              },
+              {
+                "evidence": "code.evidence.workspace",
+                "snapshot": "sha256:d252fcab879316b0aefa9a119f42da747eb86c25c5a5ad35ce86725a9efee735",
+                "storage": "plain",
+                "select": {
+                  "lines": "189-244"
+                },
+                "fragment": "sha256:a544c9659037641e7784207f4d77e531c7b1c1cfdcdfdf0ef4a571a97da0b209"
+              },
+              {
+                "evidence": "code.evidence.distributed.worktree",
+                "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
+                "storage": "plain",
+                "select": {
+                  "lines": "1031-1054"
+                },
+                "fragment": "sha256:fbfd7ee51aa4e48fb1834f34753d0f71a68c5f7e21419101f8f9cbfdc62dc2a0"
+              },
+              {
+                "evidence": "test.evidence.acceptance",
+                "snapshot": "sha256:81d385ae553e9b1e08eb62b5b3a8abba83eea64c7b82cba053ab333d51412b71",
+                "storage": "plain",
+                "select": {
+                  "lines": "1265-1366"
+                },
+                "fragment": "sha256:56aec8bf6125faab6d379fd5709b1a70f0378d0e1b7f9f32b4c8580d7cb06f1e"
+              }
+            ]
+          },
+          "request": 1319,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.57,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.08,
+              "insufficient": 0.02,
+              "partial": 0.22,
+              "supported": 0.68
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "settings-you-are-likely-to-use",
+            "definition": "sha256:8812892d1dbedc696581b74ccfb4569578e170f156b3b1ec09e4d1bfe2edc754",
+            "statement": {
+              "evidence": "doc.book.customizing.configuration",
+              "snapshot": "sha256:16f066e0dde6493cbe966cb6b6200302e19138c6c34259ce2d0574704c61dc11",
+              "storage": "plain",
+              "select": {
+                "heading": "## Settings You Are Likely to Use"
+              },
+              "fragment": "sha256:d87b8ed1324b6d5f96570115694e0398cac87e3932a5fdd45b27836d2f71faea"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### What Belongs in Configuration"
+                },
+                "fragment": "sha256:bbf43fba4a610b4ad078641bbe2f73817b0aaccbd92f1a92cc43ba2535bafbd1"
+              },
+              {
+                "evidence": "code.evidence.format.config",
+                "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+                "storage": "plain",
+                "select": {
+                  "lines": "10-45"
+                },
+                "fragment": "sha256:ad5bf383f114233e438f967f2afa753d8b69555980855de38f1aa97e53af6078"
+              },
+              {
+                "evidence": "code.evidence.format.config",
+                "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+                "storage": "plain",
+                "select": {
+                  "lines": "47-82"
+                },
+                "fragment": "sha256:78a9926590f96a9ce07b8edbaf0fa99a33de7d8ebb8af1ea1e2dbb37ca3f031d"
+              },
+              {
+                "evidence": "code.evidence.format.config",
+                "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+                "storage": "plain",
+                "select": {
+                  "lines": "84-91"
+                },
+                "fragment": "sha256:2169692fb00cd9cd3029f4ce295523d5788a497be27fe27c08b2d7c18f2153ba"
+              },
+              {
+                "evidence": "code.evidence.format.config",
+                "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+                "storage": "plain",
+                "select": {
+                  "lines": "93-103"
+                },
+                "fragment": "sha256:8f262c72cb221629a921a76fc014dc78904eee4df712202e08465faf7019ad2a"
+              },
+              {
+                "evidence": "code.evidence.format.config",
+                "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+                "storage": "plain",
+                "select": {
+                  "lines": "105-123"
+                },
+                "fragment": "sha256:fc62db78eb3f2b87880c0e2536f71a5cd882dcfd8646b12dbcbbf73abc6cf7b2"
+              },
+              {
+                "evidence": "code.evidence.format.config",
+                "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+                "storage": "plain",
+                "select": {
+                  "lines": "125-132"
+                },
+                "fragment": "sha256:3bbbeb70c6d4f6a15e53e55a35099fb3b19d2f2e7f20fc4579890d707cc074a3"
+              },
+              {
+                "evidence": "code.evidence.format.config",
+                "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+                "storage": "plain",
+                "select": {
+                  "lines": "134-148"
+                },
+                "fragment": "sha256:bd11024a221e468810f053d04385f4f3a80a1b10aea67ed4795510e47bff8d8e"
+              },
+              {
+                "evidence": "code.evidence.format.config",
+                "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+                "storage": "plain",
+                "select": {
+                  "lines": "150-168"
+                },
+                "fragment": "sha256:796779f1a3377311470d209d4dcf447f9e98930a5bd8a133d2d667927f5b3eab"
+              },
+              {
+                "evidence": "code.evidence.format.config",
+                "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+                "storage": "plain",
+                "select": {
+                  "lines": "170-182"
+                },
+                "fragment": "sha256:37de83ceb671726b28260db92051a5122fba728857249d761fb80752ad3c5906"
+              }
+            ]
+          },
+          "request": 1322,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.36,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.2,
+              "insufficient": 0.02,
+              "partial": 0.26,
+              "supported": 0.52
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "setting-values",
+            "definition": "sha256:d4b33d98e3afe16af5db197971b267c3caa04f12eda64df20f95e773b997defe",
+            "statement": {
+              "evidence": "doc.book.customizing.configuration",
+              "snapshot": "sha256:16f066e0dde6493cbe966cb6b6200302e19138c6c34259ce2d0574704c61dc11",
+              "storage": "plain",
+              "select": {
+                "heading": "## Setting Values"
+              },
+              "fragment": "sha256:72b3858a8fd57fd8a788df0291ca4e2b4f61398a134c0428af8215f355bb0795"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Writing Configuration"
+                },
+                "fragment": "sha256:18c56b8ee4b74cdd4ab486a4b67c5a6e497d309aa6e63cd346c525644eee618b"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Strict Validation"
+                },
+                "fragment": "sha256:1156033f8aac2686bd0be066fede521bad467170193c10b34af23dba21858f97"
+              },
+              {
+                "evidence": "code.evidence.layout",
+                "snapshot": "sha256:44cb70d2a6dcee21bb4ff41c2ac452d7e0885556687b738bc4fc5efb46c0d423",
+                "storage": "plain",
+                "select": {
+                  "lines": "199-248"
+                },
+                "fragment": "sha256:82ff40075d1bd373f68b5b3798b80b6892a74064763b17430723bbe7d8ebdad6"
+              },
+              {
+                "evidence": "code.evidence-cli.commands",
+                "snapshot": "sha256:730e2bfac6287a9d593eb42ab0251e8da02831d18c8388f08cdee943ee52a810",
+                "storage": "plain",
+                "select": {
+                  "lines": "552-573"
+                },
+                "fragment": "sha256:4cb66222f0d0fd00f46f599caf4f973d73c015ee769fac2caf4f0e20ff715165"
+              },
+              {
+                "evidence": "code.evidence-cli.cli",
+                "snapshot": "sha256:d9eb704c2e2e31653cfa72b09a82b6f7fba362948dbf772a0cc7fb80e4f46844",
+                "storage": "plain",
+                "select": {
+                  "lines": "141-169"
+                },
+                "fragment": "sha256:67cc65e27324cee67a74cfa3b71a5cb15e2006dbe489a92ca6f6a287c65afa4f"
+              },
+              {
+                "evidence": "test.evidence-cli.cli",
+                "snapshot": "sha256:e38d8d2b98e3d1ab2d574fcb310ea045de868165c9819be5385641f16ee9dbdf",
+                "storage": "plain",
+                "select": {
+                  "lines": "590-631"
+                },
+                "fragment": "sha256:b39af8eddf615f80de77a126e22cd4262c74e1422584752bf57181fbb26afa71"
+              },
+              {
+                "evidence": "test.evidence-cli.cli",
+                "snapshot": "sha256:e38d8d2b98e3d1ab2d574fcb310ea045de868165c9819be5385641f16ee9dbdf",
+                "storage": "plain",
+                "select": {
+                  "lines": "633-715"
+                },
+                "fragment": "sha256:c2a66a3f1611fb63c97a0911a18134ae7e481528ce9cfc872fec49e0d73999fa"
+              }
+            ]
+          },
+          "request": 1338,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.28,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.16,
+              "insufficient": 0.01,
+              "partial": 0.46,
+              "supported": 0.37
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

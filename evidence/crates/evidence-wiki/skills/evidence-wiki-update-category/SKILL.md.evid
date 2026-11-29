@@ -1,0 +1,47 @@
+version = 1
+id = "code.evidence-wiki.skills.evidence-wiki-update-category"
+title = "crates/evidence-wiki/skills/evidence-wiki-update-category/SKILL.md"
+tags = ["code"]
+subject = "../../../../../crates/evidence-wiki/skills/evidence-wiki-update-category/SKILL.md"
+
+[[claims]]
+id = "front-matter-and-purpose"
+select = { lines = "1-14" }
+note = "Declares the skill for `wanted_categories`, `outdated_categories`, and `uncategorized`; members declare their categories, the wiki lists them, and the skill writes the category's own text."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### Skills" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "### Categories" } }]
+
+[[claims]]
+id = "what-to-do"
+select = { heading = "## 1. What to do" }
+note = "The report entries this skill handles, including the members an outdated category page does not link to."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "### Categories" } }]
+
+[[claims]]
+id = "create-missing-category-pages"
+select = { heading = "## 2. Create missing category pages" }
+note = "Creates a page of kind category for a wanted category, keeps other spellings as aliases, and nests categories by naming a broader category."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Categories" } },
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+]
+
+[[claims]]
+id = "write-or-update-the-page"
+select = { heading = "## 3. Write or update the page" }
+note = "Writes the category's text so that it links every member, which clears the outdated finding, and declares the curated overview primary."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Categories" } },
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+]
+
+[[claims]]
+id = "assign-categories"
+select = { heading = "## 4. Assign categories to uncategorized articles" }
+note = "Adds fitting existing categories to the `[wiki] categories` of uncategorized articles."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Categories" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
+
+[[claims]]
+id = "check"
+select = { heading = "## 5. Check" }
+note = "Reads the report again to see the categories leave the findings."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]

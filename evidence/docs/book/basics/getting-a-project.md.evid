@@ -1,0 +1,134 @@
+version = 1
+id = "doc.book.basics.getting-a-project"
+title = "Getting an Evidence Project"
+tags = ["docs"]
+subject = "../../../../docs/book/basics/getting-a-project.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-10" }
+note = "Top-anchored: the two ways of getting a project, initializing a directory or cloning from a peer, which are the `init` and `clone` commands."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "41-50" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
+]
+
+[[claims]]
+id = "what-a-project-is"
+select = { heading = "## What a Project Is" }
+note = "A project is the nearest directory upward holding `.evidence/`, which keeps one record per version and the objects with their content, each identifier with its own history and no tree-wide commit."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "spec.interfaces", select = { lines = "34-40" } },
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "agents", select = { heading = "#### History" } },
+  { ref = "code.evidence.layout", select = { lines = "258-266" } },
+  { ref = "code.evidence.project", select = { lines = "44-50" } },
+]
+
+[[claims]]
+id = "initializing-a-project"
+select = { heading = "## Initializing a Project in a Directory" }
+note = "`evidence init` creates an empty `.evidence/`, refuses a directory that already is a project, and a nested directory becomes its own project because discovery stops at the nearest `.evidence/`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence.layout", select = { lines = "287-298" } },
+  { ref = "code.evidence.layout", select = { lines = "258-266" } },
+  { ref = "code.evidence.project", select = { lines = "67-76" } },
+  { ref = "test.evidence.project", select = { lines = "134-154" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
+]
+
+[[claims]]
+id = "your-first-evidence-file"
+select = { lines = "74-123" }
+note = "A pair is a subject and a sidecar TOML evidence file; `version` (must be 1) and `id` (lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit) are required, `title`, `description`, `tags`, `author` are descriptive, and `subject` places the subject elsewhere relative to the evidence file."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.interfaces", select = { lines = "34-40" } },
+  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
+  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
+  { ref = "code.evidence.format.evid", select = { lines = "1-17" } },
+  { ref = "code.evidence.format.evid", select = { lines = "19-97" } },
+  { ref = "code.evidence.workspace", select = { lines = "756-763" } },
+  { ref = "test.evidence.format", select = { lines = "158-180" } },
+  { ref = "test.evidence.format", select = { lines = "449-461" } },
+  { ref = "test.evidence.project", select = { lines = "2912-3014" } },
+]
+
+[[claims]]
+id = "how-evidence-finds-evidence-files"
+select = { heading = "### How Evidence Finds Evidence Files" }
+note = "Pairs are discovered by walking the project for `.evid` files, skipping hidden paths, `.evidence/`, the content of directory subjects, `.evidenceignore` patterns, and `discovery.ignore`, never `.gitignore`; the CLI has no `add` command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence.workspace", select = { lines = "189-244" } },
+  { ref = "code.evidence.workspace", select = { lines = "255-295" } },
+  { ref = "code.evidence.format.config", select = { lines = "125-132" } },
+  { ref = "test.evidence.acceptance", select = { lines = "1265-1366" } },
+  { ref = "test.evidence.project", select = { lines = "2062-2073" } },
+]
+
+[[claims]]
+id = "your-first-status"
+select = { heading = "## Your First Status" }
+note = "An editable subject is encrypted by default and so reported local-only, since only its record and not its content can be shared; `[storage] encryption = false` permits plaintext, which knowledge computed only from plaintext inherits."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Confidentiality" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
+  { ref = "agents", select = { heading = "#### Security" } },
+  { ref = "code.evidence.format.evid", select = { lines = "99-106" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "121-161" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "100-102" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "404-412" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "265-283" } },
+  { ref = "test.evidence.project", select = { lines = "941-1063" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
+]
+
+[[claims]]
+id = "recording-the-first-version"
+select = { heading = "## Recording the First Version" }
+note = "Pinning records an editable subject's current content as a version, which `evidence log` lists with its kind, time and changed fields, and the first changing operation writes `.evidence/` with its Git rules, objects, and the private project key."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "180-212" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
+  { ref = "code.evidence.layout", select = { lines = "300-316" } },
+  { ref = "code.evidence.protection", select = { lines = "12-82" } },
+  { ref = "test.evidence.acceptance", select = { lines = "960-994" } },
+]
+
+[[claims]]
+id = "cloning-an-existing-project"
+select = { heading = "## Cloning an Existing Project" }
+note = "A bare peer from `init --bare` receives records and shared objects by `push`, and `clone` creates a worktree, configures the peer as `origin`, and restores every plaintext subject without running anything, verified against its identity."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-98" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
+]

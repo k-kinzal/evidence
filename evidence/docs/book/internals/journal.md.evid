@@ -1,0 +1,66 @@
+version = 1
+id = "doc.book.internals.journal"
+title = "The Journal"
+tags = ["docs"]
+subject = "../../../../docs/book/internals/journal.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-13" }
+note = "An adoption changes several files together, so it is a journal transaction, as Atomicity motivates."
+evidence = [
+  { ref = "agents", select = { heading = "#### Atomicity" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "code.evidence.journal", select = { lines = "1-18" } },
+]
+
+[[claims]]
+id = "the-model-stage-commit-apply"
+select = { heading = "## The Model: Stage, Commit, Apply" }
+note = "Entries are staged in their own directory under `.evidence/journal/`, the manifest and then the commit marker are written, entries are moved into place, and changing commands recover while read-only ones only count."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "code.evidence.journal", select = { lines = "32-46" } },
+  { ref = "code.evidence.journal", select = { lines = "48-81" } },
+  { ref = "code.evidence.journal", select = { lines = "83-98" } },
+  { ref = "code.evidence.journal", select = { lines = "133-157" } },
+  { ref = "code.evidence.journal", select = { lines = "159-170" } },
+]
+
+[[claims]]
+id = "interrupted-after-the-commit"
+select = { heading = "## Interrupted After the Commit" }
+note = "A transaction stopped after its marker is reported by status as an interrupted adoption (`pending_adoptions` in JSON) and completed by the next update without running again, as the Atomicity table and the recovery test show."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "code.evidence.journal", select = { lines = "111-131" } },
+  { ref = "code.evidence.journal", select = { lines = "133-157" } },
+  { ref = "code.evidence.project", select = { lines = "307-311" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "404-412" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "769-816" } },
+  { ref = "code.evidence.journal", select = { lines = "274-315" } },
+]
+
+[[claims]]
+id = "interrupted-before-the-commit"
+select = { heading = "## Interrupted Before the Commit" }
+note = "Without the marker nothing is applied, status shows only the ordinary stale pair, and the next update discards the transaction and runs again."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "code.evidence.journal", select = { lines = "133-157" } },
+  { ref = "code.evidence.journal", select = { lines = "159-170" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "769-816" } },
+]
+
+[[claims]]
+id = "what-this-guarantees"
+select = { heading = "## What This Guarantees, and What It Does Not" }
+note = "After recovery the files of one adoption are all old or all new, and `.evidence/journal/` is Git-ignored local work in progress."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence.journal", select = { lines = "172-200" } },
+  { ref = "code.evidence.layout", select = { lines = "12-16" } },
+  { ref = "test.evidence.unit.journal_recovery", select = { lines = "34-65" } },
+]

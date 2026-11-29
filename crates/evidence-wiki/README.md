@@ -20,7 +20,7 @@ claude -p /evidence-wiki                     # let an agent check and maintain t
 
 ```toml
 # wiki/terms/sbom.md.evid
-version = 2
+version = 1
 id = "terms.sbom"
 title = "SBOM"
 tags = ["supply-chain"]

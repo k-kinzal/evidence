@@ -4,8 +4,6 @@
 all-features = true
 
 [advisories]
-# Unmaintained crates reached only through GPUI (the desktop app) are reviewed when GPUI is
-# upgraded; everything else must be maintained.
 unmaintained = "workspace"
 yanked = "deny"
 
@@ -31,8 +29,6 @@ allow = [
 ignore = true
 
 [bans]
-# Duplicate versions are reported, not fatal: several come from GPUI and gix and cannot be
-# unified from this workspace.
 multiple-versions = "warn"
 wildcards = "deny"
 allow-wildcard-paths = true

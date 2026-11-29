@@ -1,0 +1,113 @@
+version = 1
+id = "doc.reference.evidence-init"
+title = "evidence init"
+tags = ["docs"]
+subject = "../../../docs/reference/evidence-init.md"
+
+[[claims]]
+id = "title"
+select = { lines = "1-2" }
+note = "The page title names the built-in `init` command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "41-50" } }]
+
+[[claims]]
+id = "name"
+select = { heading = "## Name" }
+note = "`init` creates a project or, with `--bare`, a bare peer, as the command table and its declaration say."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "41-50" } }]
+
+[[claims]]
+id = "synopsis"
+select = { heading = "## Synopsis" }
+note = "`init [--bare] [PATH]` is the clap declaration of the command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "41-50" } }]
+
+[[claims]]
+id = "description"
+select = { heading = "## Description" }
+note = "`init` resolves PATH against the working directory, creates missing directories and only an empty `.evidence/`, fails on an existing one without looking upward, and `--bare` adds the `bare` marker and the record directory, after which worktree commands are refused; the code of `init`, the layout, the bare peer, and the write guard implements this and the read-only test shows `.evidence/` stays empty."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence.project", select = { lines = "67-76" } },
+  { ref = "code.evidence.layout", select = { lines = "287-298" } },
+  { ref = "code.evidence.layout", select = { lines = "258-266" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "223-238" } }]
+
+[[claims]]
+id = "options"
+select = { heading = "## Options" }
+note = "`--bare` writes the marker and the record directory, and PATH defaults to and is resolved against the working directory, as the declaration and `init` show."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "41-50" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
+]
+
+[[claims]]
+id = "configuration"
+select = { heading = "## Configuration" }
+note = "`init` only creates the directory and reads no configuration, so a new project starts from the defaults, the global layer, and the environment."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence.layout", select = { lines = "38-81" } }]
+
+[[claims]]
+id = "output"
+select = { heading = "## Output" }
+note = "The `Initialized evidence project in ROOT` line and the `init` JSON key with `root` and `bare` are printed by `init`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence-cli.output", select = { lines = "70-81" } }]
+
+[[claims]]
+id = "exit-status"
+select = { heading = "## Exit Status" }
+note = "An existing project or an uncreatable path is an error, which exits 2."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence.layout", select = { lines = "287-298" } },
+  { ref = "code.evidence.error", select = { lines = "1-14" } },
+  { ref = "code.evidence-cli.main", select = { lines = "45-61" } }]
+
+[[claims]]
+id = "examples"
+select = { heading = "## Examples" }
+note = "The transcripts show the empty `.evidence/`, nested creation, the `already an evidence project` error, the bare peer's `bare` and `distributed` entries, and `this operation requires a worktree`, which come from the layout, error, bare-peer, and write-guard code; the read-only test checks the empty directory."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence.project", select = { lines = "67-76" } },
+  { ref = "code.evidence.error", select = { lines = "1-14" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "223-238" } }]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the clone, config, and update references and the book chapters on getting a project and bare peers."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "doc.reference.evidence-clone", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-config", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-update", select = { lines = "1" } },
+  { ref = "doc.book.basics.getting-a-project", select = { lines = "1" } },
+  { ref = "doc.book.server.bare-peers", select = { lines = "1" } },
+]

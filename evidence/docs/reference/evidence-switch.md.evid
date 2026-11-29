@@ -1,0 +1,115 @@
+version = 1
+id = "doc.reference.evidence-switch"
+title = "evidence switch"
+tags = ["docs"]
+subject = "../../../docs/reference/evidence-switch.md"
+
+[[claims]]
+id = "title"
+select = { lines = "1-2" }
+note = "The page title names the built-in `switch` command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } }]
+
+[[claims]]
+id = "name"
+select = { heading = "## Name" }
+note = "`switch` changes to a branch, as the command table and its clap doc comment say."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } }]
+
+[[claims]]
+id = "synopsis"
+select = { heading = "## Synopsis" }
+note = "`switch` takes exactly one branch name."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } }]
+
+[[claims]]
+id = "description"
+select = { heading = "## Description" }
+note = "The order of `switch` (lock and recovery, connecting to peers, refusing unrecorded edits, unresolved versions, or missing objects before writing, applying the branch, removing evidence files of pairs absent from it, restoring) follows the Branches section and the switch code, and the tests show the refusals, the hidden definitions, and the restored content."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "278-283" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1441-1463" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "631-691" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1114-1164" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } }]
+
+[[claims]]
+id = "options"
+select = { heading = "## Options" }
+note = "`BRANCH` names `main`, a local branch, or one known from fetched records, as branch resolution accepts; the global options are described in the setup reference."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1316-1357" } },
+  { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
+]
+
+[[claims]]
+id = "configuration"
+select = { heading = "## Configuration" }
+note = "Configured remotes are opened for missing objects and `branch.NAME.remote` restricts which versions advance the target branch."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } }]
+
+[[claims]]
+id = "output"
+select = { heading = "## Output" }
+note = "The CLI prints `Switched to BRANCH.` and nothing with `--json`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } }]
+
+[[claims]]
+id = "exit-status"
+select = { heading = "## Exit Status" }
+note = "Switching to the current branch returns at once, and every refusal is an error that exits 2, as the switch code and CLI error mapping show and the refused-switch tests verify."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
+
+[[claims]]
+id = "examples"
+select = { heading = "## Examples" }
+note = "The transcripts show branch content restored on switching, unrecorded edits blocking a switch, a fetched branch reviewed by switching, a pair hidden on `main` whose remaining subject blocks switching back, and a bare peer refused, as the switch and apply code behave and the branch tests verify."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "631-691" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1114-1164" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } }]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the branch, merge, and update references and the branching chapters of the book."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "doc.reference.evidence-branch", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-merge", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-update", select = { lines = "1" } },
+  { ref = "doc.book.branching.basic-branching-and-merging", select = { lines = "1" } },
+  { ref = "doc.book.branching.branch-management", select = { lines = "1" } },
+]

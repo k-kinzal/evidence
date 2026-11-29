@@ -1,0 +1,62 @@
+version = 1
+id = "code.evidence.graph_props"
+title = "crates/evidence/src/graph_props.rs"
+tags = ["test"]
+subject = "../../../../crates/evidence/src/graph_props.rs"
+
+[[claims]]
+id = "test-module-header"
+select = { lines = "1-8" }
+note = "Module documentation and imports of the property tests of planning on random dependency graphs."
+evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
+
+[[claims]]
+id = "graph-strategy"
+select = { lines = "10-30" }
+note = "Generates random acyclic dependency graphs and names their pairs so that alphabetical order never matches dependency order."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+]
+
+[[claims]]
+id = "write-project"
+select = { lines = "32-49" }
+note = "Writes each node as an evidence file whose production reads its dependencies as inputs."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+]
+
+[[claims]]
+id = "reachable"
+select = { lines = "51-63" }
+note = "The expected downstream set: every pair a change reaches along input edges."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.updating", select = { heading = "## Propagation" } },
+]
+
+[[claims]]
+id = "test-planning-respects-dependencies"
+select = { lines = "65-90" }
+note = "Verifies that every production lies in a later stage than the productions it reads, and that downstream equals every pair a change reaches."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.updating", select = { heading = "## Propagation" } },
+  { ref = "code.evidence.workspace", select = { lines = "569-581" } },
+  { ref = "code.evidence.workspace", select = { lines = "596-635" } },
+  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
+]
+
+[[claims]]
+id = "test-back-edges-are-cycles"
+select = { lines = "92-103" }
+note = "Verifies that a back edge among inputs is reported as a cycle diagnostic and that no stages can be formed."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+  { ref = "code.evidence.workspace", select = { lines = "392-397" } },
+  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
+]

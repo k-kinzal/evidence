@@ -1,0 +1,72 @@
+version = 1
+id = "doc.book.branching.basic-branching-and-merging"
+title = "Basic Branching and Merging"
+tags = ["docs"]
+subject = "../../../../docs/book/branching/basic-branching-and-merging.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-9" }
+note = "Motivates working on a branch so that `main` stays usable until a change is ready to merge, which is what branches are for in the Ledger."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+]
+
+[[claims]]
+id = "working-on-a-branch"
+select = { heading = "## Working on a Branch" }
+note = "`evidence switch` prints `Switched to NAME.`, the listing stars the current branch, and pins and updates on the branch rebuild and stale downstream knowledge exactly as on main, as the switch, pin and update output and the status of claims show."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "180-212" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "284-333" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "363-382" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "code.evidence.status", select = { lines = "766-787" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
+]
+
+[[claims]]
+id = "switching-back"
+select = { heading = "## Switching Back" }
+note = "Switching back writes main's recorded versions without running productions, and is refused with `record or preserve local edits in …` (exit status 2) while an edit is unrecorded, as the switch and clean check implement and the disjoint-edits test verifies."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1441-1463" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
+]
+
+[[claims]]
+id = "merging"
+select = { heading = "## Merging" }
+note = "`evidence merge NAME` merges into the current branch, prints nothing and exits 0 when clean, takes each ID from the side that changed it, brings adopted results without rebuilding, and records a `merge` whose parents are both heads, as the merge and log code show and the merge tests verify."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "414-453" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "37-81" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
+]
+
+[[claims]]
+id = "finishing-the-merge"
+select = { heading = "## Finishing the Merge" }
+note = "Claims citing merged knowledge are stale until a person revises and pins them, and `evidence branch -d` removes the merged branch from the list, as claim status, pinning and branch deletion implement."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence.status", select = { lines = "766-787" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "180-212" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "404-412" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1394-1401" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
+]

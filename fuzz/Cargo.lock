@@ -313,7 +313,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "evidence-core"
+name = "evidence"
 version = "0.1.0"
 dependencies = [
  "argon2",
@@ -338,9 +338,9 @@ dependencies = [
 
 [[package]]
 name = "evidence-fuzz"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
- "evidence-core",
+ "evidence",
  "libfuzzer-sys",
  "span-select",
 ]

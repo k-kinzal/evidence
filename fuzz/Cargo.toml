@@ -1,6 +1,6 @@
 [package]
 name = "evidence-fuzz"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 publish = false
 
@@ -9,7 +9,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-evidence-core = { path = "../crates/evidence-core", default-features = false }
+evidence = { path = "../crates/evidence", default-features = false }
 span-select = { path = "../crates/span-select" }
 
 # Not part of the main workspace (needs nightly + libFuzzer).

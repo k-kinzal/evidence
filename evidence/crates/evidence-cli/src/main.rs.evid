@@ -1,0 +1,42 @@
+version = 1
+id = "code.evidence-cli.main"
+title = "crates/evidence-cli/src/main.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-cli/src/main.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-12" }
+note = "The `evidence` binary of the CLI component and the modules that make up its command line."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Command Line" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+]
+
+[[claims]]
+id = "extension-dispatch"
+select = { lines = "14-30" }
+note = "Answers the introspection flags first, then hands a name that is not built in to the Extension `evidence-NAME` with the selected directory, exiting 2 when it cannot be started."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
+]
+
+[[claims]]
+id = "log-filter"
+select = { lines = "31-44" }
+note = "`-v` raises the log level step by step and `EVIDENCE_LOG` sets the filter directly; logging is written to standard error."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+]
+
+[[claims]]
+id = "exit-status-and-error-envelope"
+select = { lines = "45-61" }
+note = "Maps the command's result to its exit status and reports a failure as `error: …`, or as the JSON error envelope on standard error with `--json`, exiting 2."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+]

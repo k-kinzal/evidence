@@ -1,0 +1,85 @@
+version = 1
+id = "code.evidence.storage_policy"
+title = "crates/evidence/src/storage_policy.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/storage_policy.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-7" }
+note = "Whether new content is kept in plaintext or encrypted follows the versions it rests on."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.model", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "dependency-storage"
+select = { lines = "9-26" }
+note = "Collects the dependencies of a new version; the first one that is encrypted or whose storage cannot be determined blocks plaintext."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.model", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "decide-storage"
+select = { lines = "28-48" }
+note = "Plaintext when encryption is off for the project; with `[storage] encryption = false`, plaintext only when every dependency is known plaintext, else refused with the reason; otherwise plaintext only with at least one dependency and all known plaintext, else encrypted."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.model", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "subject-dependencies"
+select = { lines = "50-109" }
+note = "The versions a new version rests on: the list it is a member of, the inputs its production read, the versions its claims cite (as pinned, for returned claims), and its own previous state when a claims-writing production must read it."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+
+[[claims]]
+id = "reference-storage"
+select = { lines = "111-119" }
+note = "The storage of a cited version: known directly, or decided for the current version of a hand-written subject."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
+]
+
+[[claims]]
+id = "editable-storage"
+select = { lines = "121-133" }
+note = "The storage of a hand-written subject's current version follows from its dependencies once their classes are settled; a refused plaintext request is reported with its reason."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.model", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "citation-targets"
+select = { lines = "135-161" }
+note = "A citation's storage is known for a fixed revision and for adopted generated content, unknown for an absent subject or pair, and otherwise rests on the cited hand-written subject."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+]
+
+[[claims]]
+id = "settle-components"
+select = { lines = "163-247" }
+note = "Classes are decided once per evidence ID, one strongly connected component of the citation graph at a time with dependencies first, so cycles are allowed and the work is bounded by the size of the graph."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "agents", select = { heading = "#### Security" } },
+]
+
+[[claims]]
+id = "settle-cycle"
+select = { lines = "249-283" }
+note = "Within a component every member starts as plaintext and becomes encrypted once something it rests on is not plaintext, which is the largest assignment in which plaintext knowledge has only plaintext dependencies."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "agents", select = { heading = "#### Security" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+]

@@ -1,0 +1,179 @@
+version = 1
+id = "doc.summary"
+title = "Summary"
+tags = ["docs"]
+subject = "../../docs/SUMMARY.md"
+
+[[claims]]
+id = "front-matter"
+select = { lines = "1-4" }
+note = "Navigational: the unnumbered front pages About Evidence and Install."
+evidence = [
+  { ref = "doc.about", select = { lines = 1 } },
+  { ref = "doc.install", select = { lines = 1 } },
+  { ref = "spec.overview", select = { heading = "## Three Purposes" } }]
+
+[[claims]]
+id = "getting-started"
+select = { lines = "6-15" }
+note = "Navigational: the Book part and the Getting Started chapter."
+evidence = [
+  { ref = "doc.book.getting-started.index", select = { lines = 1 } },
+  { ref = "doc.book.getting-started.summary", select = { lines = 1 } },
+  { ref = "doc.book.getting-started.about-version-control", select = { lines = 1 } },
+  { ref = "doc.book.getting-started.what-is-evidence", select = { lines = 1 } },
+  { ref = "doc.book.getting-started.command-line", select = { lines = 1 } },
+  { ref = "doc.book.getting-started.installing", select = { lines = 1 } },
+  { ref = "doc.book.getting-started.first-time-setup", select = { lines = 1 } },
+  { ref = "doc.book.getting-started.getting-help", select = { lines = 1 } },
+  { ref = "spec.overview", select = { heading = "## The Problem" } }]
+
+[[claims]]
+id = "basics"
+select = { lines = "16-24" }
+note = "Navigational: the Evidence Basics chapter."
+evidence = [
+  { ref = "doc.book.basics.index", select = { lines = 1 } },
+  { ref = "doc.book.basics.summary", select = { lines = 1 } },
+  { ref = "doc.book.basics.getting-a-project", select = { lines = 1 } },
+  { ref = "doc.book.basics.recording-knowledge", select = { lines = 1 } },
+  { ref = "doc.book.basics.citing-knowledge", select = { lines = 1 } },
+  { ref = "doc.book.basics.checking-status", select = { lines = 1 } },
+  { ref = "doc.book.basics.viewing-history", select = { lines = 1 } },
+  { ref = "doc.book.basics.undoing", select = { lines = 1 } },
+  { ref = "doc.book.basics.working-with-peers", select = { lines = 1 } },
+  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } }]
+
+[[claims]]
+id = "branching"
+select = { lines = "25-30" }
+note = "Navigational: the Branching chapter."
+evidence = [
+  { ref = "doc.book.branching.index", select = { lines = 1 } },
+  { ref = "doc.book.branching.summary", select = { lines = 1 } },
+  { ref = "doc.book.branching.nutshell", select = { lines = 1 } },
+  { ref = "doc.book.branching.basic-branching-and-merging", select = { lines = 1 } },
+  { ref = "doc.book.branching.resolving-conflicts", select = { lines = 1 } },
+  { ref = "doc.book.branching.branch-management", select = { lines = 1 } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } }]
+
+[[claims]]
+id = "server"
+select = { lines = "31-35" }
+note = "Navigational: the Evidence on a Server chapter."
+evidence = [
+  { ref = "doc.book.server.index", select = { lines = 1 } },
+  { ref = "doc.book.server.summary", select = { lines = 1 } },
+  { ref = "doc.book.server.protocols", select = { lines = 1 } },
+  { ref = "doc.book.server.bare-peers", select = { lines = 1 } },
+  { ref = "doc.book.server.daemon", select = { lines = 1 } },
+  { ref = "spec.extensions", select = { heading = "## The Daemon" } }]
+
+[[claims]]
+id = "distributed"
+select = { lines = "36-41" }
+note = "Navigational: the Distributed Evidence chapter."
+evidence = [
+  { ref = "doc.book.distributed.index", select = { lines = 1 } },
+  { ref = "doc.book.distributed.summary", select = { lines = 1 } },
+  { ref = "doc.book.distributed.workflows", select = { lines = 1 } },
+  { ref = "doc.book.distributed.contributing", select = { lines = 1 } },
+  { ref = "doc.book.distributed.maintaining", select = { lines = 1 } },
+  { ref = "doc.book.distributed.acquisitions", select = { lines = 1 } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
+
+[[claims]]
+id = "tools"
+select = { lines = "42-47" }
+note = "Navigational: the Evidence Tools chapter."
+evidence = [
+  { ref = "doc.book.tools.index", select = { lines = 1 } },
+  { ref = "doc.book.tools.summary", select = { lines = 1 } },
+  { ref = "doc.book.tools.querying-the-graph", select = { lines = 1 } },
+  { ref = "doc.book.tools.coverage", select = { lines = 1 } },
+  { ref = "doc.book.tools.citation-assessment", select = { lines = 1 } },
+  { ref = "doc.book.tools.wikis", select = { lines = 1 } },
+  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } }]
+
+[[claims]]
+id = "customizing"
+select = { lines = "48-52" }
+note = "Navigational: the Customizing Evidence chapter."
+evidence = [
+  { ref = "doc.book.customizing.index", select = { lines = 1 } },
+  { ref = "doc.book.customizing.summary", select = { lines = 1 } },
+  { ref = "doc.book.customizing.configuration", select = { lines = 1 } },
+  { ref = "doc.book.customizing.storage-policy", select = { lines = 1 } },
+  { ref = "doc.book.customizing.extensions", select = { lines = 1 } },
+  { ref = "spec.interfaces", select = { heading = "## Configuration" } }]
+
+[[claims]]
+id = "git"
+select = { lines = "53-55" }
+note = "Navigational: the Evidence and Git chapter."
+evidence = [
+  { ref = "doc.book.git.index", select = { lines = 1 } },
+  { ref = "doc.book.git.summary", select = { lines = 1 } },
+  { ref = "doc.book.git.evidence-in-git", select = { lines = 1 } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+
+[[claims]]
+id = "internals"
+select = { lines = "56-64" }
+note = "Navigational: the Evidence Internals chapter."
+evidence = [
+  { ref = "doc.book.internals.index", select = { lines = 1 } },
+  { ref = "doc.book.internals.summary", select = { lines = 1 } },
+  { ref = "doc.book.internals.ledger", select = { lines = 1 } },
+  { ref = "doc.book.internals.objects", select = { lines = 1 } },
+  { ref = "doc.book.internals.records", select = { lines = 1 } },
+  { ref = "doc.book.internals.journal", select = { lines = 1 } },
+  { ref = "doc.book.internals.encryption", select = { lines = 1 } },
+  { ref = "doc.book.internals.replay", select = { lines = 1 } },
+  { ref = "spec.ledger", select = { heading = "## Records" } }]
+
+[[claims]]
+id = "cheat-sheet"
+select = { heading = "# Cheat Sheet" }
+note = "Navigational: the Cheat Sheet page."
+evidence = [
+  { ref = "doc.cheat-sheet", select = { lines = 1 } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } }]
+
+[[claims]]
+id = "reference"
+select = { heading = "# Reference" }
+note = "Navigational: the command reference pages and the guides."
+evidence = [
+  { ref = "doc.reference.setup", select = { lines = 1 } },
+  { ref = "doc.reference.projects", select = { lines = 1 } },
+  { ref = "doc.reference.updating", select = { lines = 1 } },
+  { ref = "doc.reference.inspection", select = { lines = 1 } },
+  { ref = "doc.reference.branching", select = { lines = 1 } },
+  { ref = "doc.reference.sharing", select = { lines = 1 } },
+  { ref = "doc.reference.administration", select = { lines = 1 } },
+  { ref = "doc.reference.guides.index", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-init", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-config", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-clone", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-update", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-status", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-log", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-diff", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-graph", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-branch", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-switch", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-merge", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-resolve", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-revert", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-push", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-gc", select = { lines = 1 } },
+  { ref = "doc.reference.extensions", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-assess", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-wiki", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-daemon", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-completions", select = { lines = 1 } },
+  { ref = "doc.reference.guides.evid-format", select = { lines = 1 } },
+  { ref = "doc.reference.guides.config-file", select = { lines = 1 } },
+  { ref = "doc.reference.guides.glossary", select = { lines = 1 } },
+  { ref = "spec.interfaces", select = { heading = "## The Command Line" } }]

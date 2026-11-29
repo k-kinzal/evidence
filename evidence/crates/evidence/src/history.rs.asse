@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "evidence": "code.evidence.history",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "pin-event",
+            "definition": "sha256:c942207dd98adbafe333f8e6bc73012d29e5dfa7312f58e859608829786ffb02",
+            "statement": {
+              "evidence": "code.evidence.history",
+              "snapshot": "sha256:587c8bf73463bd66f0b1199a1970be5d8edf7d132b289761ebe00fd8ff04fad5",
+              "storage": "plain",
+              "select": {
+                "lines": "59-90"
+              },
+              "fragment": "sha256:68e408410be2092de3b6c144d35afec0428d52a45a3dc9bbe33d3d40daef5127"
+            },
+            "citations": [
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Remembering a Judgment"
+                },
+                "fragment": "sha256:32e86ef446586338f9bb3d72e1de39bd67130c8732b8506cfd9d066a8d095ece"
+              }
+            ]
+          },
+          "request": 530,
+          "question": "q3",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.28,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.46,
+              "partial": 0.37,
+              "supported": 0.15
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "module-header",
+            "definition": "sha256:7f903ca94871fd732cc87993fb3b4b13e239861fe91c569ff60565ecd12cca6b",
+            "statement": {
+              "evidence": "code.evidence.history",
+              "snapshot": "sha256:587c8bf73463bd66f0b1199a1970be5d8edf7d132b289761ebe00fd8ff04fad5",
+              "storage": "plain",
+              "select": {
+                "lines": "1-10"
+              },
+              "fragment": "sha256:081347d0987c3add512354c64ccb1f99ccc0df01732e4e0fcf1d1a23f0adb9ca"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Sharing Through Git"
+                },
+                "fragment": "sha256:8edd7cb752a3494bcfa66970f6eb0e2dc51f60f920620c6c8c475be3ede78337"
+              },
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Adopting Atomically"
+                },
+                "fragment": "sha256:05369dd5f6ee474724cad6e544a2ed304bb29d358117c4445cb138f9ea6c73c3"
+              }
+            ]
+          },
+          "request": 618,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.71,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.13,
+              "partial": 0.78,
+              "supported": 0.03
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "append",
+            "definition": "sha256:db2a0fd1795f9fa1d57ce442eaa5f1e935eaaad1eb79a2019647e66f7167e7b6",
+            "statement": {
+              "evidence": "code.evidence.history",
+              "snapshot": "sha256:587c8bf73463bd66f0b1199a1970be5d8edf7d132b289761ebe00fd8ff04fad5",
+              "storage": "plain",
+              "select": {
+                "lines": "115-143"
+              },
+              "fragment": "sha256:5df92c21f99de3b41a7c0272cdf7fdd56905c91294034ec1f339e29c6030233c"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Sharing Through Git"
+                },
+                "fragment": "sha256:8edd7cb752a3494bcfa66970f6eb0e2dc51f60f920620c6c8c475be3ede78337"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Confidentiality"
+                },
+                "fragment": "sha256:ad6dba46e44c579b29a20fde8748bb33534510c8226b7e3c507b1f28da6ed672"
+              }
+            ]
+          },
+          "request": 619,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.51,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.12,
+              "partial": 0.23,
+              "supported": 0.63
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "read",
+            "definition": "sha256:50cdc68a221b89d9fcffe28324b66a737fb5ea4dbf10b64d4aa9a0fdd6fda9c3",
+            "statement": {
+              "evidence": "code.evidence.history",
+              "snapshot": "sha256:587c8bf73463bd66f0b1199a1970be5d8edf7d132b289761ebe00fd8ff04fad5",
+              "storage": "plain",
+              "select": {
+                "lines": "145-180"
+              },
+              "fragment": "sha256:91b9ab1212d9c37de3a4e64f4365eaf9b188d1dae5ced3d3139fee444d6d8b66"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Sharing Through Git"
+                },
+                "fragment": "sha256:8edd7cb752a3494bcfa66970f6eb0e2dc51f60f920620c6c8c475be3ede78337"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Confidentiality"
+                },
+                "fragment": "sha256:ad6dba46e44c579b29a20fde8748bb33534510c8226b7e3c507b1f28da6ed672"
+              }
+            ]
+          },
+          "request": 619,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.36,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.12,
+              "partial": 0.52,
+              "supported": 0.31
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "referenced-snapshots",
+            "definition": "sha256:54d870237324cfdc097e7a5d52d0f93534308a3db8f2c2fd974bd6a0dfb17582",
+            "statement": {
+              "evidence": "code.evidence.history",
+              "snapshot": "sha256:587c8bf73463bd66f0b1199a1970be5d8edf7d132b289761ebe00fd8ff04fad5",
+              "storage": "plain",
+              "select": {
+                "lines": "182-207"
+              },
+              "fragment": "sha256:cd408789da754473b93827b95f08683aed45dcc8adadc2c828ec3ce6189f9a14"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Object Store"
+                },
+                "fragment": "sha256:4dac6317fe5640781f1e52b271d072ac0e595fc095a55fbb854182ae65d28869"
+              }
+            ]
+          },
+          "request": 690,
+          "question": "q3",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.43,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.57,
+              "partial": 0.23,
+              "supported": 0.14
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "event",
+            "definition": "sha256:18bfa7c3237651798fb34ed288d6ae201efbe624910cd79b3305b0705c89e80c",
+            "statement": {
+              "evidence": "code.evidence.history",
+              "snapshot": "sha256:587c8bf73463bd66f0b1199a1970be5d8edf7d132b289761ebe00fd8ff04fad5",
+              "storage": "plain",
+              "select": {
+                "lines": "12-57"
+              },
+              "fragment": "sha256:22beb241fa08fcf3224751fbcf41dab26332909a4d2d4f39401b264047bdec61"
+            },
+            "citations": [
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## When a Run Fails"
+                },
+                "fragment": "sha256:c903565ef3c2555ee00755b6526fa8c9598aa2be09f7854099d5aa4e37def873"
+              },
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Adopting Atomically"
+                },
+                "fragment": "sha256:05369dd5f6ee474724cad6e544a2ed304bb29d358117c4445cb138f9ea6c73c3"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Sharing Through Git"
+                },
+                "fragment": "sha256:8edd7cb752a3494bcfa66970f6eb0e2dc51f60f920620c6c8c475be3ede78337"
+              }
+            ]
+          },
+          "request": 890,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.36,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.52,
+              "partial": 0.31,
+              "supported": 0.11
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "event-new",
+            "definition": "sha256:2656d93d12a0ad1098df488b196518852ff9774fc6d352c3c65bd99411a983b2",
+            "statement": {
+              "evidence": "code.evidence.history",
+              "snapshot": "sha256:587c8bf73463bd66f0b1199a1970be5d8edf7d132b289761ebe00fd8ff04fad5",
+              "storage": "plain",
+              "select": {
+                "lines": "92-113"
+              },
+              "fragment": "sha256:71f6b4ccbb03f528630e5e579fd083b272acd9518d8751ed8a0b7a83c83fa038"
+            },
+            "citations": [
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## When a Run Fails"
+                },
+                "fragment": "sha256:c903565ef3c2555ee00755b6526fa8c9598aa2be09f7854099d5aa4e37def873"
+              },
+              {
+                "evidence": "code.evidence.history",
+                "snapshot": "sha256:587c8bf73463bd66f0b1199a1970be5d8edf7d132b289761ebe00fd8ff04fad5",
+                "storage": "plain",
+                "select": {
+                  "lines": "12-57"
+                },
+                "fragment": "sha256:22beb241fa08fcf3224751fbcf41dab26332909a4d2d4f39401b264047bdec61"
+              }
+            ]
+          },
+          "request": 893,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.45,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.17,
+              "partial": 0.2,
+              "supported": 0.59
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

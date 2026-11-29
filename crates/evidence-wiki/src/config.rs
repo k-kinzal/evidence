@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
-use evidence_core::format::Interval;
+use evidence::format::Interval;
 use serde::{Deserialize, Serialize};
 
 /// File name of the wiki configuration inside `.evidence/`.
@@ -244,11 +244,36 @@ mod tests {
     use super::*;
 
     #[test]
-    fn template_parses_with_defaults() {
-        let c = WikiConfig::parse(&template("wiki", "home")).unwrap();
-        assert_eq!(c.home.as_deref(), Some("home"));
-        assert_eq!(c.pages_prefix(), "wiki/");
-        assert!(c.agents.is_empty());
+    fn template_parses_with_defaults() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let scaffolded = WikiConfig::parse(&template("wiki", "home"))?;
+        assert_eq!(scaffolded.home.as_deref(), Some("home"));
+        let missing = WikiConfig::load(dir.path())?;
+        assert!(missing.home.is_none());
+        for config in [
+            scaffolded,
+            missing,
+            WikiConfig::parse("")?,
+            WikiConfig::parse("[server]\n[check]\n")?,
+        ] {
+            assert_eq!(config.lang, "en");
+            assert_eq!(config.pages_prefix(), "wiki/");
+            assert_eq!(config.server.addr, "127.0.0.1:4000");
+            assert_eq!(config.check.term_pages, 3);
+            assert_eq!(config.check.mention_chars, 3);
+            assert_eq!(config.check.limit, 50);
+            assert!(config.exclude.is_empty());
+            assert!(config.agents.is_empty());
+        }
+        for (pages, prefix) in [
+            (".", ""),
+            ("/", ""),
+            ("/reference/guides/", "reference/guides/"),
+        ] {
+            let config = WikiConfig::parse(&template(pages, "home"))?;
+            assert_eq!(config.pages_prefix(), prefix);
+        }
+        Ok(())
     }
 
     #[test]

@@ -1,0 +1,131 @@
+version = 1
+id = "readme.evidence-assess"
+title = "evidence-assess"
+tags = ["docs"]
+subject = "../../../crates/evidence-assess/README.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-10" }
+note = "Introduces the extension that evaluates whether a claim's citations support its text, with example invocations and the `.asse` sidecar; the Extensions chapter places it outside the Core, the Verification chapter defines the evaluation and its records, and the command definition implements them."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "code.evidence-assess.main", select = { lines = "1-22" } },
+  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
+  { ref = "manifest.evidence-assess", select = { lines = "1-9" } },
+]
+
+[[claims]]
+id = "targets-and-versions"
+select = { lines = "12-15" }
+note = "Targets are IDs, paths or directories with `#claim` for one claim, and the texts come from the present versions (the current subject, the adopted version, or the fixed revision) resolved against the captured snapshot; the evaluation specification defines this, the claim selection and the Core's capture implement it, and the CLI test checks unknown or empty selections."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "code.evidence-assess.main", select = { lines = "212-236" } },
+  { ref = "code.evidence.assessment", select = { lines = "182-245" } },
+  { ref = "code.evidence.assessment", select = { lines = "247-275" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "246-272" } },
+]
+
+[[claims]]
+id = "grouping-and-labels"
+select = { lines = "17-29" }
+note = "Grouping of claims with identical citation texts into one request with separate `claims` and `citations` fields, the defaults of `--questions-per-request`, `--jobs` and `--timeout`, and the four labels with contradiction taking precedence; the evaluation specification defines them, the grouping, options and request builder implement them, and the grouping and request-shape tests check them."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "code.evidence-assess.main", select = { lines = "24-56" } },
+  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
+  { ref = "code.evidence-assess.main", select = { lines = "238-270" } },
+  { ref = "code.evidence-assess.main", select = { lines = "332-360" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "11-28" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "193-239" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "526-639" } },
+  { ref = "test.evidence-assess.unit.adapter", select = { lines = "150-212" } },
+]
+
+[[claims]]
+id = "output-and-probabilities"
+select = { lines = "31-36" }
+note = "The terminal shows the label and P(supported), and each record keeps all four probabilities and the provider's confidence; the evaluation specification requires a full distribution and keeps confidence as the evaluator's, the outcome reader, distribution check and printer implement it, and the adapter tests check answers and distributions."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "code.evidence-assess.main", select = { lines = "362-389" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "308-357" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "359-395" } },
+  { ref = "code.evidence.assessment", select = { lines = "63-93" } },
+  { ref = "test.evidence-assess.unit.adapter", select = { lines = "214-265" } },
+  { ref = "test.evidence-assess.unit.adapter", select = { lines = "301-340" } },
+]
+
+[[claims]]
+id = "exit-status"
+select = { lines = "38-40" }
+note = "Refusals, failed requests and invalid distributions exit 1 after the outcome and response are saved, and input, configuration or storage errors exit 2; the exit status specification defines this, the main function and failed outcomes implement it, and the CLI tests check recorded failures and invalid distributions."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
+  { ref = "code.evidence-assess.main", select = { lines = "144-153" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "397-399" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "183-244" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "318-457" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "765-807" } },
+]
+
+[[claims]]
+id = "coverage"
+select = { heading = "## Coverage" }
+note = "The coverage reports (claim lines, `--used` usage, `--requirements`, `--broad`) read the local project, and `--min` sets a threshold for exit 1; the coverage sections of Verification define them, the coverage module implements them, and the coverage tests check each report and the minimum."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
+  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "21-53" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "55-87" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "308-468" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "470-531" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "533-579" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "141-168" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "170-202" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "327-391" } },
+]
+
+[[claims]]
+id = "decision-api-adapters"
+select = { heading = "## Decision API adapters" }
+note = "Provider, model and endpoint options with their `ASSESS_*` defaults, `jev` as default provider, `--api-key-env`, and the provider table of default models, endpoints and credential variables, with credentials sent only in headers; the evaluator specification has the same table, the provider defaults and connection code implement it, and the adapter and CLI tests check defaults, missing configuration and credentials. The endpoint suffixes given for foundry and azure-openai are guidance; the code does not check them."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
+  { ref = "code.evidence-assess.main", select = { lines = "24-56" } },
+  { ref = "code.evidence-assess.main", select = { lines = "101-142" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "30-50" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "52-93" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
+  { ref = "test.evidence-assess.unit.adapter", select = { lines = "17-58" } },
+  { ref = "test.evidence-assess.unit.adapter", select = { lines = "150-212" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "459-524" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "89-181" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "183-244" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "707-763" } },
+]
+
+[[claims]]
+id = "records-and-replay"
+select = { heading = "## Records and replay" }
+note = "The `.asse` sidecar and its contents, one run ID across pairs, the archive of the full exchange in the object store under the project's encryption, and replay resending the original requests and appending new results; the assessment record and replay specifications define them, the Core's assessment module and the replay plan implement them, and the replay and multi-pair tests check them."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
+  { ref = "code.evidence.assessment", select = { lines = "95-149" } },
+  { ref = "code.evidence.assessment", select = { lines = "151-180" } },
+  { ref = "code.evidence.assessment", select = { lines = "330-377" } },
+  { ref = "code.evidence.assessment", select = { lines = "379-413" } },
+  { ref = "code.evidence-assess.main", select = { lines = "80-99" } },
+  { ref = "code.evidence-assess.main", select = { lines = "272-330" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "318-457" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "526-639" } },
+]

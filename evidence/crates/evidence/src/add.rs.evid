@@ -1,0 +1,27 @@
+version = 1
+id = "code.evidence.add"
+title = "crates/evidence/src/add.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/add.rs"
+
+[[claims]]
+id = "add-checks"
+select = { lines = "64-108" }
+note = "Places a new evidence file beside its subject or where requested, requires the `.evid` name and a place inside the project, and refuses an existing file, an invalid ID, or an ID already used."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
+  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
+  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
+]
+
+[[claims]]
+id = "add-validate-and-write"
+select = { lines = "168-179" }
+note = "Validates the new file and writes it only if it has no errors."
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
+
+[[claims]]
+id = "subject-entry"
+select = { lines = "181-198" }
+note = "The `subject` value: relative to the evidence file's directory inside the project, absolute outside it."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]

@@ -17,9 +17,9 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use evidence_core::format::PageKind;
-use evidence_core::format::Selector;
-use evidence_core::{ClaimHealth, ClaimStatus, Health, PairStatus, ReferenceStatus};
+use evidence::format::PageKind;
+use evidence::format::Selector;
+use evidence::{ClaimHealth, ClaimStatus, Health, PairStatus, ReferenceStatus};
 use serde_json::json;
 
 use crate::assets;
@@ -920,7 +920,6 @@ impl Site<'_> {
                     ("run", "unchanged") => "Updated from its sources, no change".to_owned(),
                     ("run", "failed") => status_label("Update from its sources failed", "error"),
                     ("remove", _) => "Removed".to_owned(),
-                    ("migrate", _) => continue,
                     (op, st) => esc(&format!("{op} ({st})")),
                 };
                 let mut details = Vec::new();

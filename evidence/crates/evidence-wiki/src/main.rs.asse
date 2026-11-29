@@ -1,0 +1,700 @@
+{
+  "version": 1,
+  "evidence": "code.evidence-wiki.main",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "cli-and-kind",
+            "definition": "sha256:c59d73c9aebb89aab53b95da45867b97c9f14d2d35c4015585a29e8996f1b4f4",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "18-47"
+              },
+              "fragment": "sha256:9c9c59024145ee7daac4806a19c8a75db004e3deb7940695013ff548751e8fc1"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Extensions"
+                },
+                "fragment": "sha256:6d0d8ac0aa524aa3744aa7a7e12a7c86501308040a9ad1c6279d661c3c634f42"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pages"
+                },
+                "fragment": "sha256:ee3e20d8ec3de87c9312dadc9e4d6fe91e93babaec4c2dcafdc1a7f2e5652f4b"
+              }
+            ]
+          },
+          "request": 276,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.37,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.41,
+              "partial": 0.53,
+              "supported": 0.02
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "module-header",
+            "definition": "sha256:773536f94f392ffa6763c8b1ac41e7c446b23b44baf1a8a659637088c19e1770",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "1-16"
+              },
+              "fragment": "sha256:253af695abd3a98e03db6247e0c0710936ce9942f7ed82e3d56d12194f104681"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "## What Makes Something an Extension"
+                },
+                "fragment": "sha256:2f088d7f1a4201f8bd0e557e52266cbd1b29303ced4bd54a2a63033a60a8bd50"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Extensions"
+                },
+                "fragment": "sha256:6d0d8ac0aa524aa3744aa7a7e12a7c86501308040a9ad1c6279d661c3c634f42"
+              }
+            ]
+          },
+          "request": 859,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.57,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.07,
+              "partial": 0.24,
+              "supported": 0.68
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "commands-search-grep",
+            "definition": "sha256:d0b7d357a7dcdf52d761648275f788c7db89680167682d201f9be0d8f904139d",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "84-121"
+              },
+              "fragment": "sha256:9301f1a695935bf9ba9b7ce7d0bfc304a1cae44ee6b0c1fff9011aa470b6e923"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Search and Grep"
+                },
+                "fragment": "sha256:de93c46cced074ec7973d0e559f7e381d5a95def26854c2d01a8429ae990827b"
+              }
+            ]
+          },
+          "request": 1246,
+          "question": "q3",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.56,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.21,
+              "partial": 0.08,
+              "supported": 0.67
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "run-search-grep",
+            "definition": "sha256:f87a411ef7bbb916b97bb9a7ae0e0ab26c999fcb808df2b8c02dd479bddc2c94",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "311-369"
+              },
+              "fragment": "sha256:c652a0265436e43b4c2a1477d049dfd10ce735213e3ea7dee797e73cff58bec1"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Search and Grep"
+                },
+                "fragment": "sha256:de93c46cced074ec7973d0e559f7e381d5a95def26854c2d01a8429ae990827b"
+              }
+            ]
+          },
+          "request": 1246,
+          "question": "q4",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.59,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.18,
+              "partial": 0.09,
+              "supported": 0.69
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "output-and-exit",
+            "definition": "sha256:f604b02d2b6de4b0227f1bdd1b67011cabc212374728d3be3a4e7c909ba00a09",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "217-239"
+              },
+              "fragment": "sha256:8a4d37f30e4a946b68d18e33b5549937935f1e375921230de4ea32b65b82ff61"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              }
+            ]
+          },
+          "request": 1374,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.23,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.28,
+              "partial": 0.42,
+              "supported": 0.28
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "run-init-serve-build",
+            "definition": "sha256:c0f375bf5fcdc77022cd66627946d78e11bfadf48d334219ee39e74948a01596",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "241-285"
+              },
+              "fragment": "sha256:6d4d05b121a304304663fbcfe8ff45c3429a78d68fef3b9cb701a70aa8bfdad6"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Static Site and Server"
+                },
+                "fragment": "sha256:8a72f87b1e3117847c707ad90e8c581f6ace5287074d2f7ee396e71a030b92e6"
+              }
+            ]
+          },
+          "request": 1381,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.2,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.24,
+              "partial": 0.3,
+              "supported": 0.4
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "commands-init-serve-build-check",
+            "definition": "sha256:d66cf7df1ee705de621b872a615f7573dc60e47d19cf7909edd1992cca84b440",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "49-83"
+              },
+              "fragment": "sha256:5bf945c57e6f99a5a608ec963c3379e659a5e582f7893ec083b98fd574e67e9a"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Static Site and Server"
+                },
+                "fragment": "sha256:8a72f87b1e3117847c707ad90e8c581f6ace5287074d2f7ee396e71a030b92e6"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1382,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.48,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.32,
+              "insufficient": 0.04,
+              "partial": 0.61,
+              "supported": 0.03
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "run-skills",
+            "definition": "sha256:ff994c815610290f8059bf12a386a82b447cecdd09933eec68bfb12f0724338b",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "472-500"
+              },
+              "fragment": "sha256:913d747353d1b698d07d1475f4758f827207697c25127496a411244f9a4a6186"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Skills"
+                },
+                "fragment": "sha256:e239ce1bb1402851173950c96f7d8ba356544bd33567e0f8bdc90e56b6cb80db"
+              }
+            ]
+          },
+          "request": 1391,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.56,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.11,
+              "partial": 0.19,
+              "supported": 0.67
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "run-check",
+            "definition": "sha256:45d3a83664be1977b3c590846f52dec45a5b72c161db26ea6aa5f2ef05d09f04",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "286-310"
+              },
+              "fragment": "sha256:494fe3b152d2e263362e78e39e1333545612cf160f5ec2e82b7f45b44d928cdd"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              }
+            ]
+          },
+          "request": 1413,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.44,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.05,
+              "partial": 0.34,
+              "supported": 0.58
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "run-agents",
+            "definition": "sha256:7b46b81c43cef362107f261965727db1a3ff47ac9538d5ad860b021d4524d0fb",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "420-471"
+              },
+              "fragment": "sha256:5ed38feef7b8293da23b848ac79689f6bcc5ebaed74f24a1b3af5495ea458411"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              }
+            ]
+          },
+          "request": 1424,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.4,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.27,
+              "partial": 0.55,
+              "supported": 0.15
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "commands-agents-skills-mcp-tool",
+            "definition": "sha256:e28dd9fb0ee3083149b62f7c51af102b7c64a956c13ba891fd1cbf693197b8cd",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "165-215"
+              },
+              "fragment": "sha256:d54b0d143367599a212e08a220cbeb5bf07662fb09e77ea6bdd74dc1fff296fb"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Skills"
+                },
+                "fragment": "sha256:e239ce1bb1402851173950c96f7d8ba356544bd33567e0f8bdc90e56b6cb80db"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Tools for Agents"
+                },
+                "fragment": "sha256:cba72da057e4a23eb538c78fc0b3d04ce77337ecc74faac7e247079308bcaea5"
+              }
+            ]
+          },
+          "request": 1426,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.28,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.12,
+              "partial": 0.46,
+              "supported": 0.4
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "mcp-stdio",
+            "definition": "sha256:7e1d3d61329a2924b7792fd6844d9ede53c356e4f5d77e8159bf197940ceaab7",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "519-546"
+              },
+              "fragment": "sha256:1d662b5af9ef39a9d75ac63f9a612e4b68df4bd5e802b3ec1b73ab80963be5fc"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Tools for Agents"
+                },
+                "fragment": "sha256:cba72da057e4a23eb538c78fc0b3d04ce77337ecc74faac7e247079308bcaea5"
+              }
+            ]
+          },
+          "request": 1434,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.87,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.01,
+              "partial": 0.06,
+              "supported": 0.9
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "run-mcp-and-tool",
+            "definition": "sha256:c1ca2471533de25c923c4fb8919975c42e8de6b9ab11e7d55509e0f1f2074721",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "501-517"
+              },
+              "fragment": "sha256:fa6fe62e0478d38d2bc40172f759fc831b75465e626c8c593025ca1cf6ed8c06"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Tools for Agents"
+                },
+                "fragment": "sha256:cba72da057e4a23eb538c78fc0b3d04ce77337ecc74faac7e247079308bcaea5"
+              }
+            ]
+          },
+          "request": 1434,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.45,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.17,
+              "partial": 0.2,
+              "supported": 0.59
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "commands-show-new",
+            "definition": "sha256:c84097bed018e5264f3b140efdfd8f4bd89c4a4b5958246d23850f123a6667a7",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "122-164"
+              },
+              "fragment": "sha256:1416c5f1483adf1c0b7a730f093e6fbb91a4f0bb704a2905b646903f3b3c18d3"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Tools for Agents"
+                },
+                "fragment": "sha256:cba72da057e4a23eb538c78fc0b3d04ce77337ecc74faac7e247079308bcaea5"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pages"
+                },
+                "fragment": "sha256:ee3e20d8ec3de87c9312dadc9e4d6fe91e93babaec4c2dcafdc1a7f2e5652f4b"
+              }
+            ]
+          },
+          "request": 1441,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.64,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.05,
+              "partial": 0.19,
+              "supported": 0.73
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "run-show-new",
+            "definition": "sha256:ac829259372c7182ca997ca2cc4868c1d02f06d8eab61dafcc9923813771f404",
+            "statement": {
+              "evidence": "code.evidence-wiki.main",
+              "snapshot": "sha256:ec34dd4c78485394fd8881605e0c2f2616b69a13285caa8688053d7c98b36a8e",
+              "storage": "plain",
+              "select": {
+                "lines": "370-419"
+              },
+              "fragment": "sha256:36e724f818e17c51e042eb384023e17bd93aa55f2d06376fa6106ddf6103d38b"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Tools for Agents"
+                },
+                "fragment": "sha256:cba72da057e4a23eb538c78fc0b3d04ce77337ecc74faac7e247079308bcaea5"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pages"
+                },
+                "fragment": "sha256:ee3e20d8ec3de87c9312dadc9e4d6fe91e93babaec4c2dcafdc1a7f2e5652f4b"
+              }
+            ]
+          },
+          "request": 1441,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.24,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.15,
+              "partial": 0.38,
+              "supported": 0.43
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

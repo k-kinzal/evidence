@@ -1,0 +1,48 @@
+version = 1
+id = "doc.book.branching.summary"
+title = "Summary"
+tags = ["docs"]
+subject = "../../../../docs/book/branching/summary.md"
+
+[[claims]]
+id = "branches-switching-merging"
+select = { lines = "1-8" }
+note = "Navigational: restates the model of branches, switching and per-ID, per-part merging from the chapter's first sections."
+evidence = [
+  { ref = "doc.book.branching.nutshell", select = { heading = "## What a Branch Is" } },
+  { ref = "doc.book.branching.nutshell", select = { heading = "## Switching Rewrites Your Files" } },
+  { ref = "doc.book.branching.nutshell", select = { heading = "## Merging Is per Knowledge and per Part" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
+
+[[claims]]
+id = "after-a-merge"
+select = { lines = "10-13" }
+note = "Navigational: restates that a merge carries results over without rebuilding or revising documents and leaves stale claims for the status, revise and pin loop."
+evidence = [
+  { ref = "doc.book.branching.basic-branching-and-merging", select = { heading = "## Merging" } },
+  { ref = "doc.book.branching.basic-branching-and-merging", select = { heading = "## Finishing the Merge" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } }]
+
+[[claims]]
+id = "conflicts"
+select = { lines = "15-20" }
+note = "Navigational: restates how a conflict is recorded per ID and part and the two ways of resolving it."
+evidence = [
+  { ref = "doc.book.branching.resolving-conflicts", select = { heading = "### Resolving with Conflict Markers" } },
+  { ref = "doc.book.branching.resolving-conflicts", select = { heading = "### Taking One Side" } },
+  { ref = "doc.book.branching.resolving-conflicts", select = { heading = "### Combining by Hand" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
+
+[[claims]]
+id = "branches-travel"
+select = { lines = "22-27" }
+note = "Navigational: restates that push publishes the current branch and `update --branch` fetches another, and points to the following chapters."
+evidence = [
+  { ref = "doc.book.branching.branch-management", select = { lines = "112-137" } },
+  { ref = "doc.book.branching.branch-management", select = { lines = "139-176" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "doc.book.server.index", select = { lines = "1" } },
+  { ref = "doc.book.distributed.index", select = { lines = "1" } },
+  { ref = "doc.book.tools.index", select = { lines = "1" } },
+]

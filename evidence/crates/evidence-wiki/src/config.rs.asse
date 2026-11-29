@@ -1,0 +1,466 @@
+{
+  "version": 1,
+  "evidence": "code.evidence-wiki.config",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "module-header",
+            "definition": "sha256:b4a716d03c23c51328d0c92187a646d82f1883b6025f231d447f26f914fda198",
+            "statement": {
+              "evidence": "code.evidence-wiki.config",
+              "snapshot": "sha256:92eccfbbc3a4ed64e5ece3fc3b3ef17364e7c53cbeb3c52d6a9d155e785e62e5",
+              "storage": "plain",
+              "select": {
+                "lines": "1-11"
+              },
+              "fragment": "sha256:b3f1f4d96322f752423d4bf081c99370c09175b44a112b065413a397a3fd9e94"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "## What Makes Something an Extension"
+                },
+                "fragment": "sha256:2f088d7f1a4201f8bd0e557e52266cbd1b29303ced4bd54a2a63033a60a8bd50"
+              }
+            ]
+          },
+          "request": 1377,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.48,
+            "label": "contradicted",
+            "probabilities": {
+              "contradicted": 0.61,
+              "insufficient": 0.03,
+              "partial": 0.32,
+              "supported": 0.04
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "wiki-config",
+            "definition": "sha256:7139a8a85d4b117111d3a0c67ca7a23a1c125ae1279ae5a07506d38ae1a9c377",
+            "statement": {
+              "evidence": "code.evidence-wiki.config",
+              "snapshot": "sha256:92eccfbbc3a4ed64e5ece3fc3b3ef17364e7c53cbeb3c52d6a9d155e785e62e5",
+              "storage": "plain",
+              "select": {
+                "lines": "13-54"
+              },
+              "fragment": "sha256:a768c68701c01e43ced3f82f4018acb7aab1fd893a2bab89b4e66c2e39956c08"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pages"
+                },
+                "fragment": "sha256:ee3e20d8ec3de87c9312dadc9e4d6fe91e93babaec4c2dcafdc1a7f2e5652f4b"
+              }
+            ]
+          },
+          "request": 1378,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.25,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.12,
+              "partial": 0.44,
+              "supported": 0.41
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "server-config",
+            "definition": "sha256:8b8e7440656c991c9e1d816ddcfc75f7641803a8ee68ebc75a8a4e04e0c0bb41",
+            "statement": {
+              "evidence": "code.evidence-wiki.config",
+              "snapshot": "sha256:92eccfbbc3a4ed64e5ece3fc3b3ef17364e7c53cbeb3c52d6a9d155e785e62e5",
+              "storage": "plain",
+              "select": {
+                "lines": "56-71"
+              },
+              "fragment": "sha256:07deff1b55d56e8f60f9aaaeac6192d14be611cccfeeb9e59456d0bffac73525"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### The Server's Security Model"
+                },
+                "fragment": "sha256:ce7ef89c00203980a1dedb93b66bdbaa3e3a781cf49c56bf500634891f8e13c5"
+              }
+            ]
+          },
+          "request": 1383,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.56,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.15,
+              "partial": 0.67,
+              "supported": 0.14
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "check-config",
+            "definition": "sha256:54724196715d5459c4f8d93bcdcbcef63cd0a55e294340553b16f5a079a679aa",
+            "statement": {
+              "evidence": "code.evidence-wiki.config",
+              "snapshot": "sha256:92eccfbbc3a4ed64e5ece3fc3b3ef17364e7c53cbeb3c52d6a9d155e785e62e5",
+              "storage": "plain",
+              "select": {
+                "lines": "73-96"
+              },
+              "fragment": "sha256:e1a86c1bf222c36bee38e2a4e01cb3cb7a35787c4502aab590c5eae41f390889"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1386,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.43,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.1,
+              "partial": 0.3,
+              "supported": 0.57
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "defaults",
+            "definition": "sha256:0a030074d2e3e2f2d30b33ac81bff19f03b5d58d2fe24fbaa96e4a10059e9e69",
+            "statement": {
+              "evidence": "code.evidence-wiki.config",
+              "snapshot": "sha256:92eccfbbc3a4ed64e5ece3fc3b3ef17364e7c53cbeb3c52d6a9d155e785e62e5",
+              "storage": "plain",
+              "select": {
+                "lines": "123-143"
+              },
+              "fragment": "sha256:d206b39aabe9ea4e92afbb6c1376fdec5b8fa61723ccaa8bb4b6b4340a552efe"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              }
+            ]
+          },
+          "request": 1387,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.4,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.13,
+              "partial": 0.29,
+              "supported": 0.55
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "template",
+            "definition": "sha256:c3df4f23b5569a7f71de27b77ae6ea0a4a18bda7ecb0014b0f5c60d055717d9b",
+            "statement": {
+              "evidence": "code.evidence-wiki.config",
+              "snapshot": "sha256:92eccfbbc3a4ed64e5ece3fc3b3ef17364e7c53cbeb3c52d6a9d155e785e62e5",
+              "storage": "plain",
+              "select": {
+                "lines": "201-240"
+              },
+              "fragment": "sha256:a9a7d0747981a916bf8dd0b4b767c514c501069be5cb36fa5b6555ee89a74da3"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              }
+            ]
+          },
+          "request": 1387,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.19,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.19,
+              "insufficient": 0.08,
+              "partial": 0.34,
+              "supported": 0.39
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "load-and-parse",
+            "definition": "sha256:807f9be1d538a3b9a9cae79d1d2b9c654b67e78a1d80f328d51bdbc7c12bad97",
+            "statement": {
+              "evidence": "code.evidence-wiki.config",
+              "snapshot": "sha256:92eccfbbc3a4ed64e5ece3fc3b3ef17364e7c53cbeb3c52d6a9d155e785e62e5",
+              "storage": "plain",
+              "select": {
+                "lines": "145-199"
+              },
+              "fragment": "sha256:bf1aeaf6e02dad5db13a1075652f22db2806bab47305044de42791a9833e09e7"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pages"
+                },
+                "fragment": "sha256:ee3e20d8ec3de87c9312dadc9e4d6fe91e93babaec4c2dcafdc1a7f2e5652f4b"
+              }
+            ]
+          },
+          "request": 1388,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.48,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.27,
+              "partial": 0.61,
+              "supported": 0.1
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "tests",
+            "definition": "sha256:4688f12be332a084ec808a03c9bde5bc1adbb9b24108a1d45394985568d7e0c6",
+            "statement": {
+              "evidence": "code.evidence-wiki.config",
+              "snapshot": "sha256:92eccfbbc3a4ed64e5ece3fc3b3ef17364e7c53cbeb3c52d6a9d155e785e62e5",
+              "storage": "plain",
+              "select": {
+                "lines": "242-296"
+              },
+              "fragment": "sha256:59e58701fc00fd5a7e3cb43f592613f4936f32fa766a04c0ee51dd2641aac4c4"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Setting Up a Wiki"
+                },
+                "fragment": "sha256:4aa96488d87c0c61e04f3eb7fb2bffaa2dca35e4529d4b2e999c3a642dca6482"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              },
+              {
+                "evidence": "code.evidence-wiki.config",
+                "snapshot": "sha256:92eccfbbc3a4ed64e5ece3fc3b3ef17364e7c53cbeb3c52d6a9d155e785e62e5",
+                "storage": "plain",
+                "select": {
+                  "lines": "145-199"
+                },
+                "fragment": "sha256:bf1aeaf6e02dad5db13a1075652f22db2806bab47305044de42791a9833e09e7"
+              },
+              {
+                "evidence": "code.evidence-wiki.config",
+                "snapshot": "sha256:92eccfbbc3a4ed64e5ece3fc3b3ef17364e7c53cbeb3c52d6a9d155e785e62e5",
+                "storage": "plain",
+                "select": {
+                  "lines": "201-240"
+                },
+                "fragment": "sha256:a9a7d0747981a916bf8dd0b4b767c514c501069be5cb36fa5b6555ee89a74da3"
+              }
+            ]
+          },
+          "request": 1389,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.21,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.12,
+              "insufficient": 0.12,
+              "partial": 0.35,
+              "supported": 0.41
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "agent-config",
+            "definition": "sha256:0f6d4460e7bd530a16b04995de656d55d7c346cd0567105ce5cb70db37607847",
+            "statement": {
+              "evidence": "code.evidence-wiki.config",
+              "snapshot": "sha256:92eccfbbc3a4ed64e5ece3fc3b3ef17364e7c53cbeb3c52d6a9d155e785e62e5",
+              "storage": "plain",
+              "select": {
+                "lines": "98-121"
+              },
+              "fragment": "sha256:c9b63460848d1644818dc01a771e6bdcb4245cd2272d91b14dddab24acd9744d"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              }
+            ]
+          },
+          "request": 1419,
+          "question": "q12",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.25,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.44,
+              "partial": 0.14,
+              "supported": 0.38
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

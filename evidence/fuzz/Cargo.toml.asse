@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "evidence": "manifest.fuzz",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "dependencies",
+            "definition": "sha256:dd74bb62339ddcaf4cb7184e4f09e72f383e1eda6ffa35020ff556d309edc386",
+            "statement": {
+              "evidence": "manifest.fuzz",
+              "snapshot": "sha256:888da5f240e466b24d860e37de66bdc526b750298f5297f746793b2d49f47aba",
+              "storage": "plain",
+              "select": {
+                "lines": "10-13"
+              },
+              "fragment": "sha256:31f6af036cd849e771ea993c3c0b2fb32d4928d12078998a2b329eef51c73a3b"
+            },
+            "citations": [
+              {
+                "evidence": "spec.overview",
+                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Components"
+                },
+                "fragment": "sha256:f8e77ba8250c37c14d7955e5e260f419d4cc9c23b15992925dd9d0afba01e63a"
+              }
+            ]
+          },
+          "request": 132,
+          "question": "q14",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.47,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.6,
+              "partial": 0.14,
+              "supported": 0.23
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "bin-selectors",
+            "definition": "sha256:e55b557228bce1278b5d8f5ca6953e7498b47785e1cda9bc5420bf9836331586",
+            "statement": {
+              "evidence": "manifest.fuzz",
+              "snapshot": "sha256:888da5f240e466b24d860e37de66bdc526b750298f5297f746793b2d49f47aba",
+              "storage": "plain",
+              "select": {
+                "lines": "25-30"
+              },
+              "fragment": "sha256:b9ec256384cf6ddead4fee8f43bf55129553a1d6ace2ad010d588e24e0c37ee7"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Selectors"
+                },
+                "fragment": "sha256:ded8cd97583af24e2060e12a8e1e98c05ab8976fb0c8033bb83eeb01b193d857"
+              }
+            ]
+          },
+          "request": 583,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.89,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.92,
+              "partial": 0.03,
+              "supported": 0.04
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "bin-evid-parse",
+            "definition": "sha256:2f0445eec0d4571b2d4133ae88e6d9aa6c5051947fae0b2676f2577a739425fd",
+            "statement": {
+              "evidence": "manifest.fuzz",
+              "snapshot": "sha256:888da5f240e466b24d860e37de66bdc526b750298f5297f746793b2d49f47aba",
+              "storage": "plain",
+              "select": {
+                "lines": "18-23"
+              },
+              "fragment": "sha256:384c60daa5d19cac367e0432a80c82f45cb61885c4d529f056bcb2ecb0cd9b2c"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Validation"
+                },
+                "fragment": "sha256:034fbce05f9a4276b71148b41c3374348b1d8b3b423b02ff58caf7d78b2af3fb"
+              }
+            ]
+          },
+          "request": 801,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.83,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.87,
+              "partial": 0.07,
+              "supported": 0.04
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

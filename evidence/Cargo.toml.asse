@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "evidence": "manifest.workspace",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "dependencies",
+            "definition": "sha256:9bced6a743672d1d7efd0ac8f142c5054d9c366992c7355f5c3eaebb5fab4812",
+            "statement": {
+              "evidence": "manifest.workspace",
+              "snapshot": "sha256:8cc2eb55b610721a097fc5379ade66944235f43938f65907a4761322f3834337",
+              "storage": "plain",
+              "select": {
+                "lines": "62-66"
+              },
+              "fragment": "sha256:e679136a772eb3acbfedd3353f18a4904e36395dbe8e913855f29f60af82cf2f"
+            },
+            "citations": [
+              {
+                "evidence": "spec.overview",
+                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Components"
+                },
+                "fragment": "sha256:f8e77ba8250c37c14d7955e5e260f419d4cc9c23b15992925dd9d0afba01e63a"
+              }
+            ]
+          },
+          "request": 133,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.63,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.72,
+              "partial": 0.15,
+              "supported": 0.11
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "members",
+            "definition": "sha256:194bb1e576f9b3757a09e7004900ca55d6bfa134cca22a54faf1cbae25acc5b9",
+            "statement": {
+              "evidence": "manifest.workspace",
+              "snapshot": "sha256:8cc2eb55b610721a097fc5379ade66944235f43938f65907a4761322f3834337",
+              "storage": "plain",
+              "select": {
+                "lines": "3-25"
+              },
+              "fragment": "sha256:332ae4d93c981770cb8fda62bb0ef50f32b9602c0ba6b393b889608b5e8a9047"
+            },
+            "citations": [
+              {
+                "evidence": "spec.overview",
+                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Components"
+                },
+                "fragment": "sha256:f8e77ba8250c37c14d7955e5e260f419d4cc9c23b15992925dd9d0afba01e63a"
+              }
+            ]
+          },
+          "request": 133,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.41,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.56,
+              "partial": 0.13,
+              "supported": 0.26
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+version = 1
+id = "test.evidence-completions.cli"
+title = "crates/evidence-completions/tests/cli.rs"
+tags = ["test"]
+subject = "../../../../crates/evidence-completions/tests/cli.rs"
+
+[[claims]]
+id = "test-module-header"
+select = { lines = "1-3" }
+note = "Tests of the completions program."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+  { ref = "code.evidence-completions.main", select = { lines = "1-5" } },
+]
+
+[[claims]]
+id = "test-each-shell-gets-dynamic-script"
+select = { lines = "5-23" }
+note = "Each shell gets its own script that asks `--list-cmds` and `--completion-helper`."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+  { ref = "code.evidence-completions.main", select = { lines = "22-29" } },
+  { ref = "code.evidence-completions.evidence-bash", select = { lines = "29-36" } },
+  { ref = "code.evidence-completions.evidence-bash", select = { lines = "52" } },
+  { ref = "code.evidence-completions._evidence", select = { lines = "1" } },
+  { ref = "code.evidence-completions._evidence", select = { lines = "29-37" } },
+  { ref = "code.evidence-completions.evidence-fish", select = { lines = "38-48" } },
+]
+
+[[claims]]
+id = "test-rejects-unknown-shells"
+select = { lines = "25-38" }
+note = "Any other shell exits 2, prints no script, and names the supported shells."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+  { ref = "code.evidence-completions.main", select = { lines = "7-20" } },
+]

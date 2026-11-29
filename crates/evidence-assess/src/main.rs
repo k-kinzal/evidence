@@ -10,8 +10,8 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, ensure};
 use clap::{Parser, Subcommand, ValueEnum as _, value_parser};
-use evidence_core::format::ObjectId;
-use evidence_core::{
+use evidence::format::ObjectId;
+use evidence::{
     AssessmentMethod, AssessmentOutcome, AssessmentResult, AssessmentTarget, CapturedClaim, Project,
 };
 use serde::{Deserialize, Serialize};

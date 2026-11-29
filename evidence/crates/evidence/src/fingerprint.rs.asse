@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "evidence": "code.evidence.fingerprint",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "module-header",
+            "definition": "sha256:55b33d793ad6bbbe4e1cf387b9eaa2fb1879703e02ec8f150d6f2d60e926ead0",
+            "statement": {
+              "evidence": "code.evidence.fingerprint",
+              "snapshot": "sha256:0aef202df096f36e383a17f06b32531fa4180f4bfc19a43417b585130a728c6e",
+              "storage": "plain",
+              "select": {
+                "lines": "1-16"
+              },
+              "fragment": "sha256:9e25d9084118e9eab5de4d63fd0523be035fc46eaf52a21f185832896f7ebe52"
+            },
+            "citations": [
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Judgments and What They Depend On"
+                },
+                "fragment": "sha256:f4df3a40ed92dda8a6ed92d40fbb5b8cdd8c9c337322c2cbbc55eb7d98a2c363"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Remembering a Judgment"
+                },
+                "fragment": "sha256:32e86ef446586338f9bb3d72e1de39bd67130c8732b8506cfd9d066a8d095ece"
+              }
+            ]
+          },
+          "request": 389,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.45,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.07,
+              "insufficient": 0.59,
+              "partial": 0.33,
+              "supported": 0.01
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-claim-fingerprint-ignores-formatting",
+            "definition": "sha256:7ec96fe352b409108f591e36df1a89855075a904328945c75964fef8dfa5ae79",
+            "statement": {
+              "evidence": "code.evidence.fingerprint",
+              "snapshot": "sha256:0aef202df096f36e383a17f06b32531fa4180f4bfc19a43417b585130a728c6e",
+              "storage": "plain",
+              "select": {
+                "lines": "93-114"
+              },
+              "fragment": "sha256:8109960c899187d39268ba8e601e6ab9083a62ee2138a764e0cff59c56c53106"
+            },
+            "citations": [
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Judgments and What They Depend On"
+                },
+                "fragment": "sha256:f4df3a40ed92dda8a6ed92d40fbb5b8cdd8c9c337322c2cbbc55eb7d98a2c363"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Remembering a Judgment"
+                },
+                "fragment": "sha256:32e86ef446586338f9bb3d72e1de39bd67130c8732b8506cfd9d066a8d095ece"
+              },
+              {
+                "evidence": "code.evidence.fingerprint",
+                "snapshot": "sha256:0aef202df096f36e383a17f06b32531fa4180f4bfc19a43417b585130a728c6e",
+                "storage": "plain",
+                "select": {
+                  "lines": "18-39"
+                },
+                "fragment": "sha256:563517ccdf63d4b3684bdb0b3a61c49a4e70cdf01c1f0b05c949f581e974583e"
+              }
+            ]
+          },
+          "request": 390,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.29,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.09,
+              "partial": 0.47,
+              "supported": 0.41
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "digest-and-reference",
+            "definition": "sha256:e3a7bd76876966092a01c55bf4898073586fa4d4c5665d98cb5b08fddcc43e64",
+            "statement": {
+              "evidence": "code.evidence.fingerprint",
+              "snapshot": "sha256:0aef202df096f36e383a17f06b32531fa4180f4bfc19a43417b585130a728c6e",
+              "storage": "plain",
+              "select": {
+                "lines": "18-28"
+              },
+              "fragment": "sha256:8b9d3f5bad14d02cd2f86ea0b042d30b3030bc567f4df595ffb30e9ecec44eda"
+            },
+            "citations": [
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Remembering a Judgment"
+                },
+                "fragment": "sha256:32e86ef446586338f9bb3d72e1de39bd67130c8732b8506cfd9d066a8d095ece"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Identity"
+                },
+                "fragment": "sha256:91d60ec800a8fe6bd93787f9b09badb4e4ddfc786d83ccccc888d9d7183aced8"
+              }
+            ]
+          },
+          "request": 533,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.31,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.17,
+              "insufficient": 0.33,
+              "partial": 0.48,
+              "supported": 0.02
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "claim",
+            "definition": "sha256:84d623eb5539c48537c04e1ab193266180a7abe3c3aef4a74e7078291f2acfc6",
+            "statement": {
+              "evidence": "code.evidence.fingerprint",
+              "snapshot": "sha256:0aef202df096f36e383a17f06b32531fa4180f4bfc19a43417b585130a728c6e",
+              "storage": "plain",
+              "select": {
+                "lines": "30-39"
+              },
+              "fragment": "sha256:03c056b2fecfe15f8933e860f6d2666a84967e60221a2480e6c41b504d60fe27"
+            },
+            "citations": [
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Remembering a Judgment"
+                },
+                "fragment": "sha256:32e86ef446586338f9bb3d72e1de39bd67130c8732b8506cfd9d066a8d095ece"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Judgments and What They Depend On"
+                },
+                "fragment": "sha256:f4df3a40ed92dda8a6ed92d40fbb5b8cdd8c9c337322c2cbbc55eb7d98a2c363"
+              },
+              {
+                "evidence": "spec.verification",
+                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Broad Ranges"
+                },
+                "fragment": "sha256:791e4fa0a6c0256ce4051216b1b4eac42a4a1e6c7991d08dee905dcf18874ae9"
+              }
+            ]
+          },
+          "request": 534,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.2,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.32,
+              "partial": 0.4,
+              "supported": 0.24
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "production",
+            "definition": "sha256:37435c75d93e969e758cc8f05d2d45713b1f0a982581c8d4c6f8fbeb6b06a9a5",
+            "statement": {
+              "evidence": "code.evidence.fingerprint",
+              "snapshot": "sha256:0aef202df096f36e383a17f06b32531fa4180f4bfc19a43417b585130a728c6e",
+              "storage": "plain",
+              "select": {
+                "lines": "41-91"
+              },
+              "fragment": "sha256:6c9cbcd2de0b991553054b7d8806b5d6a6fa2ffb4995946dfb920420bf7a941c"
+            },
+            "citations": [
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Currency of Generated Knowledge"
+                },
+                "fragment": "sha256:a29d6b6d3c872439adc18c7a2bd1eb5665f195b19888c97f14bc7b19f89f76ee"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Productions"
+                },
+                "fragment": "sha256:ddc55a61ae402237ac899e7edc78b0e21732bb4c3ff5593b5da84a63335f1a4d"
+              }
+            ]
+          },
+          "request": 661,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.49,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.08,
+              "insufficient": 0.03,
+              "partial": 0.27,
+              "supported": 0.62
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-production-fingerprint-ignores-interval",
+            "definition": "sha256:b64f6b06372704a2d5ebd03a47062bcd0fddf328e9340012587fdf425f5723d6",
+            "statement": {
+              "evidence": "code.evidence.fingerprint",
+              "snapshot": "sha256:0aef202df096f36e383a17f06b32531fa4180f4bfc19a43417b585130a728c6e",
+              "storage": "plain",
+              "select": {
+                "lines": "116-135"
+              },
+              "fragment": "sha256:6c269cfcd3ae8d527c97b39fd1e193e469bbbed3f31c93788f76077e70de23cc"
+            },
+            "citations": [
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Currency of Generated Knowledge"
+                },
+                "fragment": "sha256:a29d6b6d3c872439adc18c7a2bd1eb5665f195b19888c97f14bc7b19f89f76ee"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Productions"
+                },
+                "fragment": "sha256:ddc55a61ae402237ac899e7edc78b0e21732bb4c3ff5593b5da84a63335f1a4d"
+              },
+              {
+                "evidence": "code.evidence.fingerprint",
+                "snapshot": "sha256:0aef202df096f36e383a17f06b32531fa4180f4bfc19a43417b585130a728c6e",
+                "storage": "plain",
+                "select": {
+                  "lines": "41-91"
+                },
+                "fragment": "sha256:6c9cbcd2de0b991553054b7d8806b5d6a6fa2ffb4995946dfb920420bf7a941c"
+              }
+            ]
+          },
+          "request": 663,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.88,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.02,
+              "partial": 0.06,
+              "supported": 0.91
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-production-fingerprint-follows-schema",
+            "definition": "sha256:19541b6c31cd0b2353218c6d0274bc91495d285dca11df560f210f0d025e5d0c",
+            "statement": {
+              "evidence": "code.evidence.fingerprint",
+              "snapshot": "sha256:0aef202df096f36e383a17f06b32531fa4180f4bfc19a43417b585130a728c6e",
+              "storage": "plain",
+              "select": {
+                "lines": "137-150"
+              },
+              "fragment": "sha256:b182e29e69be760c8017e22d151841022b62fd5e75f53dee0be88204c14af3b0"
+            },
+            "citations": [
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Currency of Generated Knowledge"
+                },
+                "fragment": "sha256:a29d6b6d3c872439adc18c7a2bd1eb5665f195b19888c97f14bc7b19f89f76ee"
+              },
+              {
+                "evidence": "code.evidence.fingerprint",
+                "snapshot": "sha256:0aef202df096f36e383a17f06b32531fa4180f4bfc19a43417b585130a728c6e",
+                "storage": "plain",
+                "select": {
+                  "lines": "41-91"
+                },
+                "fragment": "sha256:6c9cbcd2de0b991553054b7d8806b5d6a6fa2ffb4995946dfb920420bf7a941c"
+              }
+            ]
+          },
+          "request": 664,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.65,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.05,
+              "partial": 0.2,
+              "supported": 0.74
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

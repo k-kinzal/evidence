@@ -1,0 +1,454 @@
+{
+  "version": 1,
+  "evidence": "doc.book.branching.basic-branching-and-merging",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "finishing-the-merge",
+            "definition": "sha256:2b4d794a645fbb1c88b2837bc08f867a0ef945b6d528af42282786c98f8f70e1",
+            "statement": {
+              "evidence": "doc.book.branching.basic-branching-and-merging",
+              "snapshot": "sha256:0cf7d3bdd16377b1d0b53462b43c3b1d923a6aecad72f114bd562868144fe5f9",
+              "storage": "plain",
+              "select": {
+                "heading": "## Finishing the Merge"
+              },
+              "fragment": "sha256:aa609e89a473984dfae703d98ca21e940ce88e86e162c8581b7e144047cfd2c7"
+            },
+            "citations": [
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The State of a Claim"
+                },
+                "fragment": "sha256:8eb07e0b59b61d1c7a03b146a4db82f6366cc816af5fc65e46ebf857e8b153a9"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Branches"
+                },
+                "fragment": "sha256:a2f262d347f0fc4c8694c433a0c11fac443cf103ac6e2235eb3b3da9e7d65328"
+              },
+              {
+                "evidence": "code.evidence.status",
+                "snapshot": "sha256:e50bfda709ba8afa1455b61f317b3283fb6e5c72a4599f161fd6961ac4dabe77",
+                "storage": "plain",
+                "select": {
+                  "lines": "766-787"
+                },
+                "fragment": "sha256:0220d48ead78d3afd96269b7e04da278d43ef56022a32898cc961dee474c43ff"
+              },
+              {
+                "evidence": "code.evidence-cli.commands",
+                "snapshot": "sha256:730e2bfac6287a9d593eb42ab0251e8da02831d18c8388f08cdee943ee52a810",
+                "storage": "plain",
+                "select": {
+                  "lines": "180-212"
+                },
+                "fragment": "sha256:c0a516fc6da7be99f0e734460cefd82128c4b2cf82a3bdcd65280eb26cc2cb61"
+              },
+              {
+                "evidence": "code.evidence-cli.commands",
+                "snapshot": "sha256:730e2bfac6287a9d593eb42ab0251e8da02831d18c8388f08cdee943ee52a810",
+                "storage": "plain",
+                "select": {
+                  "lines": "404-412"
+                },
+                "fragment": "sha256:0ba49c4a3410448407925c493e488fe3d77008f3ef1eb1f3408455851822255f"
+              },
+              {
+                "evidence": "code.evidence.distributed.worktree",
+                "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
+                "storage": "plain",
+                "select": {
+                  "lines": "1394-1401"
+                },
+                "fragment": "sha256:d20ca4dcc178bca929d186d4696dae835d2cde49b3b13b6000f54596c7881c40"
+              },
+              {
+                "evidence": "test.evidence-cli.distributed",
+                "snapshot": "sha256:724df224e33a2e3362fdf479cabc10c1a9233059da1a62b072e999272f2be172",
+                "storage": "plain",
+                "select": {
+                  "lines": "1016-1061"
+                },
+                "fragment": "sha256:d9131018a58810338e102428a883d6a1f18065c0b6fa8ae91907389bcb5bd204"
+              }
+            ]
+          },
+          "request": 748,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.37,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.07,
+              "insufficient": 0.13,
+              "partial": 0.53,
+              "supported": 0.27
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "intro",
+            "definition": "sha256:9ecdea0207fd5a5421b92f0e95cc27f20e6310309a8a99a4c244f60406bc7604",
+            "statement": {
+              "evidence": "doc.book.branching.basic-branching-and-merging",
+              "snapshot": "sha256:0cf7d3bdd16377b1d0b53462b43c3b1d923a6aecad72f114bd562868144fe5f9",
+              "storage": "plain",
+              "select": {
+                "lines": "1-9"
+              },
+              "fragment": "sha256:9a8d47d1ffcc12db45cd4b5eeecfbac07fdb5ab3d1fa63a34986aff4dc8d923e"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Branches"
+                },
+                "fragment": "sha256:a2f262d347f0fc4c8694c433a0c11fac443cf103ac6e2235eb3b3da9e7d65328"
+              }
+            ]
+          },
+          "request": 896,
+          "question": "q6",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.53,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.65,
+              "partial": 0.2,
+              "supported": 0.14
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "working-on-a-branch",
+            "definition": "sha256:1e0322da10cf1c6b4da70bfa87a9bbd4be8f7ea2877151c61f3ee8b3ae16924a",
+            "statement": {
+              "evidence": "doc.book.branching.basic-branching-and-merging",
+              "snapshot": "sha256:0cf7d3bdd16377b1d0b53462b43c3b1d923a6aecad72f114bd562868144fe5f9",
+              "storage": "plain",
+              "select": {
+                "heading": "## Working on a Branch"
+              },
+              "fragment": "sha256:ab9079b005f0959465ad49e0450a0d93405a60eb3be0a41315ff440187d642ca"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Branches"
+                },
+                "fragment": "sha256:a2f262d347f0fc4c8694c433a0c11fac443cf103ac6e2235eb3b3da9e7d65328"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The State of a Claim"
+                },
+                "fragment": "sha256:8eb07e0b59b61d1c7a03b146a4db82f6366cc816af5fc65e46ebf857e8b153a9"
+              },
+              {
+                "evidence": "code.evidence-cli.commands",
+                "snapshot": "sha256:730e2bfac6287a9d593eb42ab0251e8da02831d18c8388f08cdee943ee52a810",
+                "storage": "plain",
+                "select": {
+                  "lines": "68-113"
+                },
+                "fragment": "sha256:00d8ee5d649cd965c08efe31cc45d51756679b6282ec6729bb24a2d88dcc1be5"
+              },
+              {
+                "evidence": "code.evidence-cli.commands",
+                "snapshot": "sha256:730e2bfac6287a9d593eb42ab0251e8da02831d18c8388f08cdee943ee52a810",
+                "storage": "plain",
+                "select": {
+                  "lines": "180-212"
+                },
+                "fragment": "sha256:c0a516fc6da7be99f0e734460cefd82128c4b2cf82a3bdcd65280eb26cc2cb61"
+              },
+              {
+                "evidence": "code.evidence-cli.commands",
+                "snapshot": "sha256:730e2bfac6287a9d593eb42ab0251e8da02831d18c8388f08cdee943ee52a810",
+                "storage": "plain",
+                "select": {
+                  "lines": "284-333"
+                },
+                "fragment": "sha256:db63a3caf064897f2ac70a131637b100a193f40c662fd184d4da53846ee77430"
+              },
+              {
+                "evidence": "code.evidence-cli.commands",
+                "snapshot": "sha256:730e2bfac6287a9d593eb42ab0251e8da02831d18c8388f08cdee943ee52a810",
+                "storage": "plain",
+                "select": {
+                  "lines": "363-382"
+                },
+                "fragment": "sha256:7f6fbb44b8ddfdda9046727da1e2a365fbb489b18cef82b57a7f6e960e4ad89e"
+              },
+              {
+                "evidence": "code.evidence.distributed.worktree",
+                "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
+                "storage": "plain",
+                "select": {
+                  "lines": "1465-1528"
+                },
+                "fragment": "sha256:81a08b769e2f21145b398db3ae7d79a76792ec976c58d83363abd960c6bdee7e"
+              },
+              {
+                "evidence": "code.evidence.status",
+                "snapshot": "sha256:e50bfda709ba8afa1455b61f317b3283fb6e5c72a4599f161fd6961ac4dabe77",
+                "storage": "plain",
+                "select": {
+                  "lines": "766-787"
+                },
+                "fragment": "sha256:0220d48ead78d3afd96269b7e04da278d43ef56022a32898cc961dee474c43ff"
+              },
+              {
+                "evidence": "test.evidence-cli.distributed",
+                "snapshot": "sha256:724df224e33a2e3362fdf479cabc10c1a9233059da1a62b072e999272f2be172",
+                "storage": "plain",
+                "select": {
+                  "lines": "923-1014"
+                },
+                "fragment": "sha256:826ae68b1bbecd250b507a80e3422f951a68ec3f26d1b58860261aa34a184a8e"
+              }
+            ]
+          },
+          "request": 910,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.47,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.1,
+              "insufficient": 0.13,
+              "partial": 0.6,
+              "supported": 0.17
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "switching-back",
+            "definition": "sha256:a05289d2824d7f2b1a654ea215b8c1c4c0aa7f9a7e935b672c1a8f3e18740f32",
+            "statement": {
+              "evidence": "doc.book.branching.basic-branching-and-merging",
+              "snapshot": "sha256:0cf7d3bdd16377b1d0b53462b43c3b1d923a6aecad72f114bd562868144fe5f9",
+              "storage": "plain",
+              "select": {
+                "heading": "## Switching Back"
+              },
+              "fragment": "sha256:cd4d3c9a81252a8abd5a47c1e3c35b8790fdadf380c424942ec62c5913be9659"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Branches"
+                },
+                "fragment": "sha256:a2f262d347f0fc4c8694c433a0c11fac443cf103ac6e2235eb3b3da9e7d65328"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Exit Status"
+                },
+                "fragment": "sha256:a70fb84eecb96c0ca53f64884182eaaf878930dc8380f3233ab994199b794420"
+              },
+              {
+                "evidence": "code.evidence.distributed.worktree",
+                "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
+                "storage": "plain",
+                "select": {
+                  "lines": "1441-1463"
+                },
+                "fragment": "sha256:f43bcbbdd298b24f26556914805d0ce9392531fca30259a46f3b72a068366696"
+              },
+              {
+                "evidence": "code.evidence.distributed.worktree",
+                "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
+                "storage": "plain",
+                "select": {
+                  "lines": "1465-1528"
+                },
+                "fragment": "sha256:81a08b769e2f21145b398db3ae7d79a76792ec976c58d83363abd960c6bdee7e"
+              },
+              {
+                "evidence": "code.evidence-cli.main",
+                "snapshot": "sha256:19f1ffc1ac29cb085b49d2fb8b7b11ab584c22854c9f133aeca35b9b15014cc7",
+                "storage": "plain",
+                "select": {
+                  "lines": "45-61"
+                },
+                "fragment": "sha256:80bbf1417d58a4142f33ed64b53e9a3edc396f328fedff028a0be173b504daf5"
+              },
+              {
+                "evidence": "test.evidence-cli.distributed",
+                "snapshot": "sha256:724df224e33a2e3362fdf479cabc10c1a9233059da1a62b072e999272f2be172",
+                "storage": "plain",
+                "select": {
+                  "lines": "1166-1213"
+                },
+                "fragment": "sha256:892fdecd39550db4fc6b4eb4f104ca66a65ea7564306f2838c55637b48da44d6"
+              }
+            ]
+          },
+          "request": 911,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.36,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.14,
+              "insufficient": 0.07,
+              "partial": 0.52,
+              "supported": 0.27
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "merging",
+            "definition": "sha256:ea42c973a42ef990af5cfff992dd16b3ce30d713205f0e7eb4c98dd5fd54e562",
+            "statement": {
+              "evidence": "doc.book.branching.basic-branching-and-merging",
+              "snapshot": "sha256:0cf7d3bdd16377b1d0b53462b43c3b1d923a6aecad72f114bd562868144fe5f9",
+              "storage": "plain",
+              "select": {
+                "heading": "## Merging"
+              },
+              "fragment": "sha256:087675fe9879f39a38f80f270b02caa32502fac50bdd32bd510b9fdfc2fdd2d7"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Merging and Conflicts"
+                },
+                "fragment": "sha256:3ab85ea2aab11098d841d507f66d16a0b7cecb8401820f3e2836f9609373bb5f"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## History"
+                },
+                "fragment": "sha256:4f9b77bf7375c44d7d9d22f23e4f564cd56783956c774329585e6b7d67886a43"
+              },
+              {
+                "evidence": "code.evidence-cli.commands",
+                "snapshot": "sha256:730e2bfac6287a9d593eb42ab0251e8da02831d18c8388f08cdee943ee52a810",
+                "storage": "plain",
+                "select": {
+                  "lines": "68-113"
+                },
+                "fragment": "sha256:00d8ee5d649cd965c08efe31cc45d51756679b6282ec6729bb24a2d88dcc1be5"
+              },
+              {
+                "evidence": "code.evidence-cli.commands",
+                "snapshot": "sha256:730e2bfac6287a9d593eb42ab0251e8da02831d18c8388f08cdee943ee52a810",
+                "storage": "plain",
+                "select": {
+                  "lines": "414-453"
+                },
+                "fragment": "sha256:ada82f2c514e460259dc385cf2620227f5fce9936c0f747389396301ea44cb99"
+              },
+              {
+                "evidence": "code.evidence.distributed.worktree",
+                "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
+                "storage": "plain",
+                "select": {
+                  "lines": "1530-1573"
+                },
+                "fragment": "sha256:a25413dfae7e74b4b58f407732ab2977d37afda68de70791db62d0209cf948b5"
+              },
+              {
+                "evidence": "code.evidence.distributed.merge",
+                "snapshot": "sha256:8b63cdd181a753050391b14122fa5f4de0a5a6db4e909ead673eadf6be5e4519",
+                "storage": "plain",
+                "select": {
+                  "lines": "37-81"
+                },
+                "fragment": "sha256:1f4f1653621647d14ce533794c03ee7da1e40610dc57dafd5b1614d60fd59b81"
+              },
+              {
+                "evidence": "code.evidence.distributed.record",
+                "snapshot": "sha256:fd96c44eaf09a72c001bb840c06e7221040fab03416f4940790b2e05e002fdf3",
+                "storage": "plain",
+                "select": {
+                  "lines": "44-90"
+                },
+                "fragment": "sha256:bae718def9c1b605fbe56143c85345cccaa50ff8b5bbd2e050b546d3bd8ff9db"
+              },
+              {
+                "evidence": "test.evidence-cli.distributed",
+                "snapshot": "sha256:724df224e33a2e3362fdf479cabc10c1a9233059da1a62b072e999272f2be172",
+                "storage": "plain",
+                "select": {
+                  "lines": "1166-1213"
+                },
+                "fragment": "sha256:892fdecd39550db4fc6b4eb4f104ca66a65ea7564306f2838c55637b48da44d6"
+              },
+              {
+                "evidence": "test.evidence-cli.distributed",
+                "snapshot": "sha256:724df224e33a2e3362fdf479cabc10c1a9233059da1a62b072e999272f2be172",
+                "storage": "plain",
+                "select": {
+                  "lines": "923-1014"
+                },
+                "fragment": "sha256:826ae68b1bbecd250b507a80e3422f951a68ec3f26d1b58860261aa34a184a8e"
+              }
+            ]
+          },
+          "request": 1090,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.4,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.21,
+              "insufficient": 0.1,
+              "partial": 0.55,
+              "supported": 0.14
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+version = 1
+id = "doc.book.internals.summary"
+title = "Summary"
+tags = ["docs"]
+subject = "../../../../docs/book/internals/summary.md"
+
+[[claims]]
+id = "recap"
+select = { lines = "1-9" }
+note = "Restates the chapter: SHA-256 identified records with per-ID histories, content-addressed and chunked objects, the journal, graph-driven encryption, and replay without the key."
+evidence = [
+  { ref = "doc.book.internals.ledger", select = { heading = "## Records Are Identified by Their Content" } },
+  { ref = "doc.book.internals.ledger", select = { heading = "## History Belongs to Each Evidence ID" } },
+  { ref = "doc.book.internals.objects", select = { heading = "## The Model: Content-Addressed Storage, Twice" } },
+  { ref = "doc.book.internals.journal", select = { heading = "## The Model: Stage, Commit, Apply" } },
+  { ref = "doc.book.internals.encryption", select = { heading = "## The Model: Confidentiality Flows Downstream" } },
+  { ref = "doc.book.internals.replay", select = { heading = "## The Model: The Inputs Are the Key" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## History" } }]
+
+[[claims]]
+id = "guarantees-and-next"
+select = { lines = "11-14" }
+note = "Lists the Ledger guarantees AGENTS.md requires (transfers only add, tampering detected, receiver decides, structure public) and points to the Reference."
+evidence = [
+  { ref = "agents", select = { heading = "#### Decentralization" } },
+  { ref = "agents", select = { heading = "#### History" } },
+  { ref = "agents", select = { heading = "#### Security" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "doc.reference.setup", select = { lines = "1" } },
+]

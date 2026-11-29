@@ -2,8 +2,8 @@
 
 use anyhow::Result;
 use clap::Args;
-use evidence_core::Project;
-use evidence_core::format::ObjectId;
+use evidence::Project;
+use evidence::format::ObjectId;
 
 use crate::{say, warn_line};
 
@@ -14,7 +14,7 @@ struct Coverage<'a> {
     out: Out,
 }
 
-use evidence_core::{ClaimHealth, JSON_VERSION, LineStatus, UsageStatus};
+use evidence::{ClaimHealth, JSON_VERSION, LineStatus, UsageStatus};
 use serde::Serialize;
 use std::io::Write as _;
 
@@ -182,7 +182,7 @@ fn pct(x: f64) -> String {
     format!("{:5.1}%", x * 100.0)
 }
 
-fn print_broad(o: Out, b: &evidence_core::BroadRange) {
+fn print_broad(o: Out, b: &evidence::BroadRange) {
     let at = b
         .path
         .as_deref()
@@ -217,7 +217,7 @@ fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Re
             Err(e) => skipped.push(serde_json::json!({ "id": pair.id, "reason": e.to_string() })),
         }
     }
-    let mut total = evidence_core::CoverageCounts::default();
+    let mut total = evidence::CoverageCounts::default();
     let (mut n_backed, mut n_matched) = (0.0, 0.0);
     for r in &reports {
         let c = &r.counts;
@@ -244,9 +244,9 @@ fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Re
     if ctx.out.json {
         #[derive(serde::Serialize)]
         struct Summary<'a> {
-            reports: &'a [evidence_core::CoverageReport],
+            reports: &'a [evidence::CoverageReport],
             skipped: &'a [serde_json::Value],
-            counts: &'a evidence_core::CoverageCounts,
+            counts: &'a evidence::CoverageCounts,
             ratio: f64,
             evidence_ratio: f64,
             narrow_ratio: f64,
@@ -330,7 +330,7 @@ fn run_usage(
             Err(e) => skipped.push(serde_json::json!({ "id": id, "reason": e.to_string() })),
         }
     }
-    let mut total = evidence_core::UsageCounts::default();
+    let mut total = evidence::UsageCounts::default();
     let mut narrow = 0usize;
     for r in &reports {
         let c = &r.counts;
@@ -352,9 +352,9 @@ fn run_usage(
     if ctx.out.json {
         #[derive(serde::Serialize)]
         struct Summary<'a> {
-            reports: &'a [evidence_core::UsageReport],
+            reports: &'a [evidence::UsageReport],
             skipped: &'a [serde_json::Value],
-            counts: &'a evidence_core::UsageCounts,
+            counts: &'a evidence::UsageCounts,
             ratio: f64,
             matched_ratio: f64,
             narrow_ratio: f64,
@@ -382,7 +382,7 @@ fn run_usage(
             Style::Dim
         )
     );
-    let row = |c: &evidence_core::UsageCounts, n: f64, b: usize, name: String| {
+    let row = |c: &evidence::UsageCounts, n: f64, b: usize, name: String| {
         say!(
             "{}   {}   {}  {:>8}  {:>8}  {:>5}  {name}",
             pct(c.ratio()),
@@ -471,7 +471,7 @@ fn run_usage(
 fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
     let project = ctx.project;
     let pairs = project.select(targets)?;
-    let mut found: Vec<evidence_core::BroadRange> = Vec::new();
+    let mut found: Vec<evidence::BroadRange> = Vec::new();
     for pair in &pairs {
         if let Ok(r) = project.coverage(pair) {
             found.extend(r.broad);
@@ -490,7 +490,7 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
         struct Summary<'a> {
             broad_share: f64,
             broad_min_lines: usize,
-            broad: &'a [evidence_core::BroadRange],
+            broad: &'a [evidence::BroadRange],
             unacknowledged: usize,
         }
         ctx.out.emit(
@@ -498,10 +498,10 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
             &Summary {
                 broad_share: cfg
                     .broad_share
-                    .unwrap_or(evidence_core::format::CoverageConfig::DEFAULT_BROAD_SHARE),
+                    .unwrap_or(evidence::format::CoverageConfig::DEFAULT_BROAD_SHARE),
                 broad_min_lines: cfg
                     .broad_min_lines
-                    .unwrap_or(evidence_core::format::CoverageConfig::DEFAULT_BROAD_MIN_LINES),
+                    .unwrap_or(evidence::format::CoverageConfig::DEFAULT_BROAD_MIN_LINES),
                 broad: &found,
                 unacknowledged: open,
             },
@@ -515,10 +515,10 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
             format!(
                 "broad: a range over {:.0}% of the counted lines of a file of at least {} lines",
                 cfg.broad_share
-                    .unwrap_or(evidence_core::format::CoverageConfig::DEFAULT_BROAD_SHARE)
+                    .unwrap_or(evidence::format::CoverageConfig::DEFAULT_BROAD_SHARE)
                     * 100.0,
                 cfg.broad_min_lines
-                    .unwrap_or(evidence_core::format::CoverageConfig::DEFAULT_BROAD_MIN_LINES)
+                    .unwrap_or(evidence::format::CoverageConfig::DEFAULT_BROAD_MIN_LINES)
             ),
             Style::Dim
         )
@@ -661,7 +661,7 @@ impl Out {
         self.paint(format!("{:<9}", s.as_str()), style)
     }
 
-    /// Prints `{"version": 2, "<key>": value}`.
+    /// Prints `{"version": 1, "<key>": value}`.
     #[allow(clippy::unused_self)] // keeps call sites uniform: `ctx.out.emit(..)`
     fn emit<T: Serialize>(self, key: &str, value: &T) -> anyhow::Result<()> {
         let mut obj = serde_json::Map::new();
@@ -673,3 +673,7 @@ impl Out {
         Ok(())
     }
 }
+
+#[cfg(test)]
+#[path = "tests/coverage.rs"]
+mod tests;

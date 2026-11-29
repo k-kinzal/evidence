@@ -1,0 +1,65 @@
+version = 1
+id = "code.evidence-completions.evidence-bash"
+title = "crates/evidence-completions/src/evidence.bash"
+tags = ["code"]
+subject = "../../../../crates/evidence-completions/src/evidence.bash"
+
+[[claims]]
+id = "parse-words"
+select = { lines = "1-14" }
+note = "Finds the command and the `config` subcommand being completed, skipping options and the values of `-C`, `--directory`, and `--color`."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+]
+
+[[claims]]
+id = "extension-hook"
+select = { lines = "15-20" }
+note = "A command that `evidence --list-cmds=builtins` does not list is an Extension: `_evidence_NAME` is called if defined, else nothing is offered. Bug: an Extension named `complete`, `complete_lines`, or `complete_paths` would call the script's own helper functions."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+]
+
+[[claims]]
+id = "option-values"
+select = { lines = "22-28" }
+note = "The values of `-C` and `--directory` are completed as directories, those of `--color` as `auto`, `always`, `never`."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+]
+
+[[claims]]
+id = "ask-the-binary"
+select = { lines = "29-36" }
+note = "Options come from `--completion-helper`, command and `config` subcommand names from `--list-cmds`, and the targets of `init` and `update` are paths."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+]
+
+[[claims]]
+id = "complete-lines"
+select = { lines = "38-45" }
+note = "Adds each line of a command's output that matches the current word to `COMPREPLY`."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+  { ref = "code.evidence-completions.evidence-bash", select = { lines = "22-36" } },
+]
+
+[[claims]]
+id = "complete-paths"
+select = { lines = "47-50" }
+note = "Completes file or directory names."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+  { ref = "code.evidence-completions.evidence-bash", select = { lines = "22-36" } },
+]
+
+[[claims]]
+id = "registration"
+select = { lines = "52" }
+note = "Registers the completion function for `evidence`."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+]

@@ -1,0 +1,43 @@
+version = 1
+id = "doc.book.customizing.index"
+title = "Customizing Evidence"
+tags = ["docs"]
+subject = "../../../../docs/book/customizing/index.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-6" }
+note = "Evidence runs on built-in defaults, configuration only adjusting how one participant works, and the chapter covers three ways to change its behavior."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "doc.book.getting-started.first-time-setup", select = { lines = "1" } }]
+
+[[claims]]
+id = "configuration"
+select = { lines = "8-13" }
+note = "Navigational summary of Evidence Configuration: settings such as jobs, timeout, ignored paths, and peers come in global, project, and local layers."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "doc.book.customizing.configuration", select = { heading = "## Layers" } }]
+
+[[claims]]
+id = "storage-policy"
+select = { lines = "15-20" }
+note = "Navigational summary of Storage Policy: each piece of knowledge is encrypted or shareable plaintext, the choice propagates along the graph, as introduced with the score table in Evidence Basics."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "doc.book.customizing.storage-policy", select = { heading = "## The Rule: Content Must Not Leak" } },
+  { ref = "doc.book.basics.index", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "extensions"
+select = { lines = "22-26" }
+note = "Navigational summary of Writing Extensions: coverage, assessment, and the wiki are separate programs `evidence` runs, found on PATH and integrated with completion."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "doc.book.customizing.extensions", select = { heading = "## How Extensions Are Found" } },
+  { ref = "doc.book.tools.index", select = { lines = "17-25" } },
+]

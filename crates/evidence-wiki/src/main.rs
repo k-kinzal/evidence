@@ -7,7 +7,7 @@ use std::process::ExitCode;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
-use evidence_core::format::PageKind;
+use evidence::format::PageKind;
 use evidence_wiki::check;
 use evidence_wiki::scaffold::{self, InitOptions, NewPage};
 use evidence_wiki::search::{self, Filter};
@@ -486,7 +486,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 }
             }
             SkillsAction::Install { dir: target, force } => {
-                let root = evidence_core::Project::open(&dir)
+                let root = evidence::Project::open(&dir)
                     .map_or_else(|_| dir.clone(), |p| p.root().to_path_buf());
                 let target = target.unwrap_or_else(|| root.join(".claude").join("skills"));
                 let w = scaffold::install_skills(&root, &target, force)?;

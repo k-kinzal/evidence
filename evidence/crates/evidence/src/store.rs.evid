@@ -1,0 +1,41 @@
+version = 1
+id = "code.evidence.store"
+title = "crates/evidence/src/store.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/store.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-10" }
+note = "Collection of the local object store. Inconsistent: documented as `evidence store prune`, a command the specification does not define; collection is part of `gc`."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "roots-definitions-and-content"
+select = { lines = "12-42" }
+note = "Collection roots: fixed revisions written in definitions and the adopted content of every pair."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "roots-runs-and-pins"
+select = { lines = "43-68" }
+note = "Collection roots: the results and inputs of runs and the versions named by pins."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "prune"
+select = { lines = "70-75" }
+note = "Library-only collection under the lock after recovering the journal. Unspecified: `drop_history` can remove snapshots that only the local history names."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+]
+
+[[claims]]
+id = "prune-locked"
+select = { lines = "77-100" }
+note = "Removes local objects not reached from the roots, the versions named by assessment records and, unless dropped, by the local history, and the local-only content `gc` passes in; called by `gc` once verification found nothing corrupt."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+]

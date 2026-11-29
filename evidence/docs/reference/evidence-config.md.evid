@@ -1,0 +1,148 @@
+version = 1
+id = "doc.reference.evidence-config"
+title = "evidence config"
+tags = ["docs"]
+subject = "../../../docs/reference/evidence-config.md"
+
+[[claims]]
+id = "title"
+select = { lines = "1-2" }
+note = "The page title names the built-in `config` command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } }]
+
+[[claims]]
+id = "name"
+select = { heading = "## Name" }
+note = "`config` inspects or changes configuration, as its declaration and the command table say."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } }]
+
+[[claims]]
+id = "synopsis"
+select = { heading = "## Synopsis" }
+note = "The four subcommands and their options are those of the clap `ConfigCommand`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "141-169" } }]
+
+[[claims]]
+id = "description"
+select = { lines = "16-43" }
+note = "The layers and their files, the environment sections, the global-only view outside a project, and strict validation that `status` reports as a diagnostic follow the spec's configuration sections and the Core's loader, and the CLI tests check the precedence and the diagnostic."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
+  { ref = "code.evidence.layout", select = { lines = "18-36" } },
+  { ref = "code.evidence.layout", select = { lines = "38-81" } },
+  { ref = "code.evidence.layout", select = { lines = "83-99" } },
+  { ref = "code.evidence.layout", select = { lines = "186-197" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "505-514" } },
+  { ref = "code.evidence.project", select = { lines = "52-65" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]
+
+[[claims]]
+id = "commands"
+select = { heading = "## Commands" }
+note = "`list` prints only explicitly set values, `get` prints one value or exits 1, `set` writes one layer after validating and keeps formatting, and `path` lists the layer files, as the CLI and the Core's layered configuration implement and the CLI tests check."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "538-551" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "574-598" } },
+  { ref = "code.evidence.layout", select = { lines = "101-123" } },
+  { ref = "code.evidence.layout", select = { lines = "125-184" } },
+  { ref = "code.evidence.layout", select = { lines = "199-248" } },
+  { ref = "code.evidence.format.config", select = { lines = "10-45" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
+
+[[claims]]
+id = "options"
+select = { heading = "## Options" }
+note = "`--show-origin`, `--global` (exclusive with `--local`, required outside a project), and `--local` are the clap options of `list` and `set`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
+
+[[claims]]
+id = "configuration"
+select = { heading = "## Configuration" }
+note = "The keys and their defaults are those of the spec's configuration table and the configuration types, including the daemon's limits."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "code.evidence.format.config", select = { lines = "47-82" } },
+  { ref = "code.evidence.format.config", select = { lines = "84-91" } },
+  { ref = "code.evidence.format.config", select = { lines = "93-103" } },
+  { ref = "code.evidence.format.config", select = { lines = "105-123" } },
+  { ref = "code.evidence.format.config", select = { lines = "125-132" } },
+  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.format.config", select = { lines = "150-168" } },
+  { ref = "code.evidence.format.config", select = { lines = "170-182" } }]
+
+[[claims]]
+id = "output"
+select = { heading = "## Output" }
+note = "`Set KEY in FILE`, the `path` lines with `(not present)`, and the JSON keys `config`, `value`, and `files` (nothing for `set`) are what the CLI prints, as the path test checks."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "538-551" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "574-598" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
+
+[[claims]]
+id = "exit-status"
+select = { heading = "## Exit Status" }
+note = "Exit 1 for `get` of an unset key and 2 for an invalid value, failed validation, or `set` outside a project without `--global`, per the exit status table and the CLI tests."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "538-551" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
+
+[[claims]]
+id = "examples"
+select = { heading = "## Examples" }
+note = "The transcripts show `set` into each layer, TOML or string values, JSON-formatted arrays and tables, origins, environment overrides, rejected values, an unset key exiting 1, the layer paths, and `status` reporting an invalid file that stops `update`, as the CLI and Core implement and the CLI tests check."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
+  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "538-551" } },
+  { ref = "code.evidence.layout", select = { lines = "199-248" } },
+  { ref = "code.evidence.validate", select = { lines = "48-76" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]
+
+[[claims]]
+id = "files"
+select = { heading = "## Files" }
+note = "The global, project, and local configuration files are the paths of the three layers."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "code.evidence.layout", select = { lines = "83-99" } },
+  { ref = "code.evidence.layout", select = { lines = "186-197" } }]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the configuration chapter, first-time setup, the configuration file guide, and the global options."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Configuration" } },
+  { ref = "doc.book.customizing.configuration", select = { lines = "1" } },
+  { ref = "doc.book.getting-started.first-time-setup", select = { lines = "1" } },
+  { ref = "doc.reference.guides.config-file", select = { lines = "1" } },
+  { ref = "doc.reference.setup", select = { lines = "1" } },
+]

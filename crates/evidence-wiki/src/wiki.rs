@@ -8,8 +8,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
 use anyhow::{Context, Result};
-use evidence_core::Project;
-use evidence_core::format::{Format, PageKind};
+use evidence::Project;
+use evidence::format::{Format, PageKind};
 use serde::Serialize;
 
 use crate::config::WikiConfig;
@@ -573,7 +573,7 @@ impl Wiki {
     }
 }
 
-fn load_page(pair: &evidence_core::Pair) -> Page {
+fn load_page(pair: &evidence::Pair) -> Page {
     let f = &pair.file;
     let wiki = f.wiki.clone().unwrap_or_default();
     let meta = std::fs::metadata(&pair.subject_path).ok();
@@ -695,5 +695,49 @@ mod tests {
         assert_eq!(join_rel("", "../x"), None);
         assert_eq!(stem("wiki/a/b.md"), "b");
         assert_eq!(parent_dir("b.md"), "");
+    }
+
+    #[test]
+    fn displays_text_at_the_size_limit_and_keeps_a_valid_utf8_preview() -> Result<()> {
+        const TEXT_LIMIT: usize = 8 * 1024 * 1024;
+        const PREVIEW_LIMIT: usize = 256 * 1024;
+        let dir = tempfile::tempdir()?;
+        let root = dir.path();
+        Project::init(root)?;
+
+        let prefix = "a".repeat(PREVIEW_LIMIT - 1);
+        let mut text = prefix.clone();
+        text.push('é');
+        text.push_str(&"b".repeat(TEXT_LIMIT - text.len()));
+        std::fs::write(root.join("at-limit.txt"), &text)?;
+        std::fs::write(
+            root.join("at-limit.txt.evid"),
+            "version = 1\nid = \"at-limit\"\n",
+        )?;
+        text.push('b');
+        std::fs::write(root.join("over-limit.txt"), &text)?;
+        std::fs::write(
+            root.join("over-limit.txt.evid"),
+            "version = 1\nid = \"over-limit\"\n",
+        )?;
+        text.pop();
+
+        let wiki = Wiki::open(root)?;
+        let visible: Vec<_> = wiki.visible().map(|index| wiki.page(index)).collect();
+        assert_eq!(visible.len(), 2);
+        let at_limit = visible[0];
+        let over_limit = visible[1];
+        assert_eq!(at_limit.id, "at-limit");
+        assert_eq!(at_limit.view, View::Text);
+        assert_eq!(at_limit.bytes, Some(TEXT_LIMIT as u64));
+        assert!(at_limit.text.as_deref() == Some(text.as_str()));
+        assert!(at_limit.plain == prefix);
+
+        assert_eq!(over_limit.id, "over-limit");
+        assert_eq!(over_limit.view, View::Binary);
+        assert_eq!(over_limit.bytes, Some(TEXT_LIMIT as u64 + 1));
+        assert!(over_limit.text.is_none());
+        assert!(over_limit.plain.is_empty());
+        Ok(())
     }
 }

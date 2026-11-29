@@ -1,0 +1,42 @@
+version = 1
+id = "code.evidence.subject_schema"
+title = "crates/evidence/src/subject_schema.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/subject_schema.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-5" }
+note = "Module documentation and imports: subjects are checked against their declared JSON Schema."
+evidence = [{ ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }]
+
+[[claims]]
+id = "validate-load-schema"
+select = { lines = "7-31" }
+note = "Loads the schema named by [schema], relative to the evidence file, and builds a validator; an unreadable or invalid schema is a problem."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
+]
+
+[[claims]]
+id = "validate-instances"
+select = { lines = "32-54" }
+note = "Checks the subject, or every line of a JSON Lines subject, against the schema and reports each problem with its JSON Pointer, at most 20."
+evidence = [{ ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }]
+
+[[claims]]
+id = "well-formed"
+select = { lines = "56-66" }
+note = "Without a schema, a JSON, JSON Lines or TOML subject must parse as its format; other formats and directories are accepted."
+evidence = [{ ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }]
+
+[[claims]]
+id = "load"
+select = { lines = "68-92" }
+note = "Parses a JSON, JSON Lines or TOML subject into values for checking; other formats cannot be checked against a schema."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+  { ref = "code.evidence.subject_schema", select = { lines = "32-54" } },
+  { ref = "code.evidence.subject_schema", select = { lines = "56-66" } },
+]

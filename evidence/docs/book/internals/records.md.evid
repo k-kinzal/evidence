@@ -1,0 +1,100 @@
+version = 1
+id = "doc.book.internals.records"
+title = "Records"
+tags = ["docs"]
+subject = "../../../../docs/book/internals/records.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-7" }
+note = "A record is one immutable version of one evidence ID written for pins, runs, merges, conflicts, and resolutions, and the worktree keeps which record it applied."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
+]
+
+[[claims]]
+id = "the-model"
+select = { heading = "## The Model: A Version Is a Small Signed-by-Hash Document" }
+note = "A record names its parents, kind, definition text, dependencies, and how to restore the content without holding the bytes, as the Records class diagram and the record structure define."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+]
+
+[[claims]]
+id = "looking-at-a-record"
+select = { heading = "## Looking at a Record" }
+note = "Inaccurate: the location, canonical compact JSON, 4 MiB limit, and fields match the record code, but the table limits `base` to conflicts while `merge` records carry it too, as the Records diagram (\"base, for merge and conflict\") and the merge code show."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "1-15" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "296-299" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "37-81" } },
+  { ref = "test.evidence.distributed.record", select = { lines = "14-66" } },
+]
+
+[[claims]]
+id = "kinds-of-records"
+select = { heading = "## Kinds of Records" }
+note = "The seven kinds are those of the Records table, the kind is chosen from what happened when a version is captured, and `evidence log` prints each version with its kind, time, changed parts, and parents."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "857-902" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
+]
+
+[[claims]]
+id = "histories-with-several-parents"
+select = { heading = "## Histories with Several Parents" }
+note = "Merge and conflict records have all concurrent heads as parents and carry no time or author, a resolve record follows the conflict, and a parent must be a present record of the same ID."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "37-81" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "109-140" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "50-74" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "92-123" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+]
+
+[[claims]]
+id = "what-each-working-copy-keeps"
+select = { heading = "## What Each Working Copy Keeps for Itself" }
+note = "The applied versions and branch live in `distributed/local/view.json` and receipts per remote with `_authored` for own records, local and never transferred, which `branch.NAME.remote` consults."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1-21" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "76-83" } },
+  { ref = "code.evidence.layout", select = { lines = "12-16" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
+]
+
+[[claims]]
+id = "tampering"
+select = { heading = "## Tampering" }
+note = "Every load of a record, local or received, checks its digest and canonical form and rejects a mismatch."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "19-48" } },
+  { ref = "test.evidence.distributed.record", select = { lines = "14-66" } },
+]

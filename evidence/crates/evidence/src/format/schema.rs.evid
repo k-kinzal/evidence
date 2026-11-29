@@ -1,0 +1,49 @@
+version = 1
+id = "code.evidence.format.schema"
+title = "crates/evidence/src/format/schema.rs"
+tags = ["code"]
+subject = "../../../../../crates/evidence/src/format/schema.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-10" }
+note = "The JSON Schemas of the evidence file and configuration formats and their identifiers."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+]
+
+[[claims]]
+id = "evid-schema"
+select = { lines = "12-58" }
+note = "The evidence file schema: a full definition, or a member file holding `version`, `member_of`, and `member`, which may not set `state`, `id`, `subject`, or `members`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+  { ref = "spec.interfaces", select = { heading = "### Members" } },
+  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } }, { ref = "spec.interfaces", select = { heading = "### Members" } },
+]
+
+[[claims]]
+id = "generated-schemas"
+select = { lines = "60-80" }
+note = "Schemas generated from the types the Core reads: a complete definition, with the format version fixed, and configuration."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
+]
+
+[[claims]]
+id = "strip-null"
+select = { lines = "82-127" }
+note = "Removes `null` alternatives, which TOML cannot express, so validators report errors at the offending field."
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
+
+[[claims]]
+id = "test-strip-null"
+select = { lines = "129-173" }
+note = "Tests that optional alternatives are normalized and that the result still accepts and rejects the right values."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+  { ref = "code.evidence.format.schema", select = { lines = "82-127" } },
+]

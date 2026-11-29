@@ -5,7 +5,7 @@ use std::process::{Command, Output};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-use evidence_core::{AssessmentOutcome, Project};
+use evidence::{AssessmentOutcome, Project};
 use serde_json::{Value, json};
 use tiny_http::{Header, Method, Response, Server};
 
@@ -21,7 +21,7 @@ fn insufficient() -> Value {
 fn workspace(root: &Path) -> Project {
     let project = Project::init(root).unwrap();
     std::fs::write(root.join("log.md"), SOURCE).unwrap();
-    std::fs::write(root.join("log.md.evid"), "version = 2\nid = 'log'\n").unwrap();
+    std::fs::write(root.join("log.md.evid"), "version = 1\nid = 'log'\n").unwrap();
     std::fs::write(
         root.join("foo.md"),
         "13:42 に復旧した。\n13:50 に復旧した。\n",
@@ -31,7 +31,7 @@ fn workspace(root: &Path) -> Project {
     std::fs::write(
         root.join("foo.evid"),
         r"
-version = 2
+version = 1
 id = 'foo'
 subject = 'foo.md'
 
@@ -50,7 +50,7 @@ evidence = [{ ref = 'log', select = { lines = '2' } }]
     std::fs::write(
         root.join("bar.md.evid"),
         r"
-version = 2
+version = 1
 id = 'bar'
 
 [[claims]]
@@ -68,14 +68,207 @@ evidence = [{ ref = 'log', select = { lines = '1' } }]
     project
 }
 
-fn assess(root: &Path, endpoint: &str) -> Command {
+fn assess_cli(root: &Path) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_evidence-assess"));
     command
         .current_dir(root)
         .env_clear()
-        .env("ASSESS_TEST_KEY", "fixture-key")
-        .args(["--endpoint", endpoint, "--timeout", "5", "--json"]);
+        .env("ASSESS_TEST_KEY", "fixture-key");
+    if let Some(profile_file) = std::env::var_os("LLVM_PROFILE_FILE") {
+        command.env("LLVM_PROFILE_FILE", profile_file);
+    }
     command
+}
+
+fn assess(root: &Path, endpoint: &str) -> Command {
+    let mut command = assess_cli(root);
+    command.args(["--endpoint", endpoint, "--timeout", "5", "--json"]);
+    command
+}
+
+#[test]
+fn rejects_incomplete_provider_configuration_without_recording_an_assessment() {
+    let dir = tempfile::tempdir().unwrap();
+    workspace(dir.path());
+    for (options, error) in [
+        (
+            ["--provider", "system-one"].as_slice(),
+            "this provider requires --endpoint",
+        ),
+        (
+            &[
+                "--provider",
+                "system-one",
+                "--endpoint",
+                "http://localhost/decision",
+            ],
+            "this provider requires --model",
+        ),
+        (
+            &[
+                "--provider",
+                "system-one",
+                "--model",
+                "evaluation",
+                "--endpoint",
+                "ftp://localhost/decision",
+            ],
+            "endpoint must be an HTTP(S) URL",
+        ),
+        (
+            &[
+                "--provider",
+                "system-one",
+                "--model",
+                "evaluation",
+                "--endpoint",
+                "file:///decision",
+            ],
+            "invalid Decision API endpoint",
+        ),
+        (
+            &[
+                "--provider",
+                "cloudflare",
+                "--model",
+                "first",
+                "--endpoint",
+                "http://localhost/run/second",
+            ],
+            "--model does not match the Workers AI endpoint",
+        ),
+        (
+            &[
+                "--provider",
+                "cloudflare",
+                "--endpoint",
+                "http://localhost/run/",
+            ],
+            "the Workers AI endpoint must include /run/<model>",
+        ),
+        (
+            &[
+                "--provider",
+                "system-one",
+                "--model",
+                "evaluation",
+                "--endpoint",
+                "http://127.0.0.1:1/decision?trace=1",
+            ],
+            "the endpoint must be an HTTP(S) URL without credentials or query parameters",
+        ),
+        (
+            &[
+                "--provider",
+                "openai",
+                "--endpoint",
+                "http://localhost/decision",
+            ],
+            "set OPENAI_API_KEY to the API credential",
+        ),
+    ] {
+        let output = assess_cli(dir.path())
+            .args(options)
+            .args(["citation-correctness", "foo"])
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(2), "{options:?}");
+        assert!(output.stdout.is_empty(), "{options:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert!(stderr.contains(error), "{stderr}");
+        assert!(!dir.path().join("foo.asse").exists());
+    }
+}
+
+#[test]
+fn rejects_missing_and_malformed_credentials_without_recording_an_assessment() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut project = workspace(dir.path());
+    for (provider, env, token, error) in [
+        (
+            "jev",
+            "TYPESAFE_API_KEY",
+            None,
+            "set TYPESAFE_API_KEY to the API credential",
+        ),
+        (
+            "gemini",
+            "GEMINI_API_KEY",
+            Some("  "),
+            "GEMINI_API_KEY is empty",
+        ),
+        (
+            "azure-openai",
+            "AZURE_API_KEY",
+            Some("first\nsecond"),
+            "AZURE_API_KEY is not a valid HTTP header value",
+        ),
+        (
+            "cloudflare",
+            "CLOUDFLARE_API_TOKEN",
+            None,
+            "set CLOUDFLARE_API_TOKEN to the API credential",
+        ),
+    ] {
+        let mut command = assess(dir.path(), "http://127.0.0.1:1/run/evaluation");
+        if let Some(token) = token {
+            command.env(env, token);
+        }
+        let output = command
+            .args([
+                "--provider",
+                provider,
+                "--model",
+                "evaluation",
+                "citation-correctness",
+                "foo",
+            ])
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(2), "{provider}: {output:?}");
+        assert!(output.stdout.is_empty(), "{provider}: {output:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert!(stderr.contains(error), "{stderr}");
+        assert!(
+            !stderr.contains("first") && !stderr.contains("second"),
+            "{stderr}"
+        );
+    }
+    project.reload().unwrap();
+    assert!(
+        project
+            .assessment_file(project.pair("foo").unwrap())
+            .unwrap()
+            .is_none()
+    );
+}
+
+#[test]
+fn rejects_unknown_or_empty_claim_selections_without_recording_an_assessment() {
+    let dir = tempfile::tempdir().unwrap();
+    workspace(dir.path());
+    for (target, error) in [
+        ("foo#missing", "unknown claim foo#missing"),
+        ("log", "the selected evidence has no claims"),
+    ] {
+        let output = assess(dir.path(), "http://127.0.0.1:1/decision")
+            .args([
+                "--provider",
+                "system-one",
+                "--model",
+                "evaluation",
+                "citation-correctness",
+                target,
+            ])
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(2), "{target}");
+        assert!(output.stdout.is_empty(), "{target}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert!(stderr.contains(error), "{stderr}");
+        assert!(!dir.path().join("foo.asse").exists());
+        assert!(!dir.path().join("log.md.asse").exists());
+    }
 }
 
 fn server(
@@ -120,6 +313,214 @@ fn output_value(output: &Output, exit_code: i32) -> Value {
         String::from_utf8_lossy(&output.stderr)
     );
     serde_json::from_slice(&output.stdout).unwrap()
+}
+
+#[test]
+fn a_real_connection_failure_preserves_each_request_for_replay() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut project = workspace(dir.path());
+    let unavailable = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = unavailable.local_addr().unwrap();
+    drop(unavailable);
+    let endpoint = format!("http://{addr}/decision");
+    let output = assess(dir.path(), &endpoint)
+        .args([
+            "citation-correctness",
+            "--provider",
+            "system-one",
+            "--model",
+            "evaluation",
+            "--api-key-env",
+            "ASSESS_TEST_KEY",
+            "--questions-per-request",
+            "1",
+            "foo",
+            "bar",
+        ])
+        .output()
+        .unwrap();
+    let original = output_value(&output, 1);
+    let original_id = original["id"].as_str().unwrap();
+    let results = original["results"].as_array().unwrap();
+    assert_eq!(results.len(), 4);
+    for (index, result) in results.iter().enumerate() {
+        assert_eq!(result["status"], "failed");
+        assert_eq!(result["request"], index);
+        assert_eq!(result["question"], "q0");
+        assert!(
+            result["error"]
+                .as_str()
+                .unwrap()
+                .to_ascii_lowercase()
+                .contains("refused"),
+            "{result}"
+        );
+    }
+    project.reload().unwrap();
+    let pair = project.find("foo").unwrap();
+    let archive = project
+        .assessment_archive(pair, original_id.parse().unwrap())
+        .unwrap();
+    let requests = archive.exchange["requests"].as_array().unwrap();
+    assert_eq!(requests.len(), 4);
+    for request in requests {
+        assert_eq!(request["request"]["model"], "evaluation");
+        assert_eq!(
+            request["request"]["questions"].as_object().unwrap().len(),
+            1
+        );
+        assert_eq!(
+            request["request"]["state"]["claims"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(request["response"], Value::Null);
+        assert_eq!(request["http_status"], Value::Null);
+        assert!(!request.to_string().contains("fixture-key"));
+    }
+    assert_eq!(archive.method.model.as_deref(), Some("evaluation"));
+
+    std::fs::write(dir.path().join("log.md"), "Different source\n").unwrap();
+    project.prune_store(true).unwrap();
+    for (options, message) in [
+        (
+            ["--endpoint", &endpoint, "--model", "different"].as_slice(),
+            "--model must match the recorded run",
+        ),
+        (
+            &["--endpoint", &endpoint, "--provider", "ollama"],
+            "--provider must match the recorded run",
+        ),
+        (
+            &["--endpoint", "http://127.0.0.1:1/other"],
+            "set --endpoint to the original endpoint",
+        ),
+        (&[], "set --endpoint to the original endpoint"),
+    ] {
+        let bad = assess_cli(dir.path())
+            .args(options)
+            .args(["replay", "foo", original_id])
+            .output()
+            .unwrap();
+        assert_eq!(bad.status.code(), Some(2), "{options:?}");
+        assert!(bad.stdout.is_empty(), "{options:?}");
+        let stderr = String::from_utf8(bad.stderr).unwrap();
+        assert!(stderr.contains(message), "{stderr}");
+    }
+    assert_eq!(
+        project.assessment_file(pair).unwrap().unwrap().runs.len(),
+        1
+    );
+
+    let resent = assess_cli(dir.path())
+        .args([
+            "--endpoint",
+            &endpoint,
+            "--timeout",
+            "5",
+            "--api-key-env",
+            "ASSESS_TEST_KEY",
+            "replay",
+            "foo",
+            original_id,
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(resent.status.code(), Some(1));
+    let printed = String::from_utf8(resent.stdout).unwrap();
+    let mut lines = printed.lines();
+    let replay_id = lines.next().unwrap().strip_prefix("Assessment ").unwrap();
+    assert_ne!(replay_id, original_id);
+    for result in &archive.results {
+        let line = lines.next().unwrap();
+        let prefix = format!(
+            "{}#{}  failed (",
+            result.target.statement.evidence, result.target.claim
+        );
+        assert!(
+            line.starts_with(&prefix) && line.contains("refused"),
+            "{line}"
+        );
+    }
+    assert!(lines.next().is_none(), "{printed}");
+    let replayed_archive = project
+        .assessment_archive(pair, replay_id.parse().unwrap())
+        .unwrap();
+    assert_eq!(replayed_archive.exchange["replay_of"], original_id);
+    assert_eq!(
+        replayed_archive.exchange["requests"],
+        archive.exchange["requests"]
+    );
+    assert_eq!(replayed_archive.results, archive.results);
+}
+
+#[test]
+fn https_uses_system_trust_before_reporting_a_refused_local_connection() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut project = workspace(dir.path());
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = format!("https://{}/decision", listener.local_addr().unwrap());
+    drop(listener);
+    let mut command = assess(dir.path(), &endpoint);
+    for name in ["SSL_CERT_FILE", "SSL_CERT_DIR"] {
+        if let Some(value) = std::env::var_os(name) {
+            command.env(name, value);
+        }
+    }
+    let output = command
+        .args([
+            "citation-correctness",
+            "--provider",
+            "system-one",
+            "--model",
+            "evaluation",
+            "--api-key-env",
+            "ASSESS_TEST_KEY",
+            "foo",
+        ])
+        .output()
+        .unwrap();
+    project.reload().unwrap();
+    let pair = project.find("foo").unwrap();
+    if output.status.code() == Some(2) {
+        assert!(output.stdout.is_empty());
+        assert!(
+            String::from_utf8(output.stderr)
+                .unwrap()
+                .contains("could not load system TLS roots")
+        );
+        assert!(project.assessment_file(pair).unwrap().is_none());
+        return;
+    }
+
+    let result = output_value(&output, 1);
+    let evaluations = result["results"].as_array().unwrap();
+    assert_eq!(evaluations.len(), 2);
+    for evaluation in evaluations {
+        assert_eq!(evaluation["status"], "failed");
+        assert!(
+            evaluation["error"]
+                .as_str()
+                .unwrap()
+                .to_ascii_lowercase()
+                .contains("refused")
+        );
+    }
+    let id = result["id"].as_str().unwrap().parse().unwrap();
+    let archive = project.assessment_archive(pair, id).unwrap();
+    let requests = archive.exchange["requests"].as_array().unwrap();
+    assert_eq!(requests.len(), 2);
+    for request in requests {
+        assert_eq!(request["request"]["model"], "evaluation");
+        assert_eq!(
+            request["request"]["questions"].as_object().unwrap().len(),
+            1
+        );
+        assert!(request.get("http_status").is_none());
+        assert!(request.get("response").is_none());
+    }
 }
 
 #[test]

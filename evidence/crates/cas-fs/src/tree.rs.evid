@@ -1,0 +1,53 @@
+version = 1
+id = "code.cas-fs.tree"
+title = "crates/cas-fs/src/tree.rs"
+tags = ["code"]
+subject = "../../../../crates/cas-fs/src/tree.rs"
+
+[[claims]]
+id = "tree-header"
+select = { lines = "1-6" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "The header line `cas-fs-tree 1` that starts every tree encoding."
+
+[[claims]]
+id = "entry-kind"
+select = { lines = "8-50" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "The four entry kinds of a tree, written `file`, `exec`, `link`, and `tree`."
+
+[[claims]]
+id = "tree-entries"
+select = { lines = "52-95" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "A tree holds named entries kept sorted by name, so that equal directories have equal identities; duplicates are rejected."
+
+[[claims]]
+id = "encode-and-id"
+select = { lines = "97-114" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Encodes the header and one line per entry with its kind, identity, and name, and identifies the tree by the digest of that encoding."
+
+[[claims]]
+id = "decode"
+select = { lines = "116-143" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Parses a tree encoding and rejects malformed content instead of guessing."
+
+[[claims]]
+id = "validate-name"
+select = { lines = "145-150" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "An entry name is a single path component: not empty, `.`, or `..`, and without `/`, newline, or NUL."
+
+[[claims]]
+id = "test-encode-sorted"
+select = { lines = "152-176" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.tree", select = { lines = "52-95" } }, { ref = "code.cas-fs.tree", select = { lines = "97-114" } }, { ref = "code.cas-fs.tree", select = { lines = "116-143" } }]
+note = "Checks that entries are sorted by name and that the encoding round-trips to the same identity."
+
+[[claims]]
+id = "test-rejects-names"
+select = { lines = "178-190" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.tree", select = { lines = "52-95" } }, { ref = "code.cas-fs.tree", select = { lines = "145-150" } }]
+note = "Checks that duplicate names and names that are not single components are rejected."

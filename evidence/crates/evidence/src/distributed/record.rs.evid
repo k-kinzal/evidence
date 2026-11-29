@@ -1,0 +1,146 @@
+version = 1
+id = "code.evidence.distributed.record"
+title = "crates/evidence/src/distributed/record.rs"
+tags = ["code"]
+subject = "../../../../../crates/evidence/src/distributed/record.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-15" }
+note = "Imports, the 4 MiB record size limit, and the name and line `main` of the main branch."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+]
+
+[[claims]]
+id = "record-kind"
+select = { lines = "17-35" }
+note = "The seven kinds of record: define, run, pin, merge, conflict, resolve, revert."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Records" } }]
+
+[[claims]]
+id = "acquisition-locator"
+select = { lines = "37-42" }
+note = "The production name and locator values an acquisition record carries in place of its content."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+]
+
+[[claims]]
+id = "record-structure"
+select = { lines = "44-90" }
+note = "The fields of a record: ID, branch name and line, parents, kind, self-reported time and author, path, definition text, dependencies, deleted, local_only, the content it names, base, and conflicting parts."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+]
+
+[[claims]]
+id = "record-new"
+select = { lines = "92-112" }
+note = "A first define record of an ID on branch main, with no parents and no content."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+]
+
+[[claims]]
+id = "encode-decode"
+select = { lines = "114-134" }
+note = "Encodes a record as compact JSON within 4 MiB, and decodes only bytes whose digest is the given identity and that are exactly the canonical encoding (`invalid record hash`, `noncanonical record`)."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+
+[[claims]]
+id = "validate-structure"
+select = { lines = "136-161" }
+note = "Checks the structural well-formedness the Ledger can check: version, IDs, branch name and line, portable relative path, sorted unique parents, dependencies, one content offer, and that a conflict has conflicting parts and at least two parents."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+]
+
+[[claims]]
+id = "validate-definition"
+select = { lines = "162-190" }
+note = "Checks the definition text against the record: a member names its list as a dependency, the file ID matches, and an acquisition offers neither a snapshot, a replay object nor plaintext pins, only locator values whose keys and reconstruction command match the definition."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
+]
+
+[[claims]]
+id = "validate-content-offers"
+select = { lines = "191-220" }
+note = "Plaintext pins are accepted only with a plaintext snapshot and plaintext citations; a replay object must name between 1 and 256 sorted, unique replay inputs that are dependencies of the record."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+]
+
+[[claims]]
+id = "invalid-json"
+select = { lines = "222-224" }
+note = "Maps a JSON error while encoding or decoding a record to an I/O error."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
+]
+
+[[claims]]
+id = "valid-names-and-ids"
+select = { lines = "226-238" }
+note = "Branch names and evidence IDs are well formed and bounded; a member ID is the list ID, `#`, and a non-empty member name without control characters."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+]
+
+[[claims]]
+id = "portable-path"
+select = { lines = "240-251" }
+note = "A path in a record must be a relative path inside the project, never absolute, never with `.` or `..`, and never inside `.git` or `.evidence`."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Records" } }]
+
+[[claims]]
+id = "bounded-read"
+select = { lines = "253-270" }
+note = "Reads a stored record or object only when it is a regular file within the size limit."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "create-only-put"
+select = { lines = "272-294" }
+note = "Writes a record or object create-only through a temporary file; writing an existing one succeeds only when its bytes are identical."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "addressed-path"
+select = { lines = "296-299" }
+note = "Addresses a stored item by the first two hexadecimal digits of its identity and the remaining 62."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "list-addressed"
+select = { lines = "301-325" }
+note = "Lists the identities stored in an addressed directory, skipping names that are not identities."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+
+[[claims]]
+id = "unit-tests-module"
+select = { lines = "327-329" }
+note = "Includes the unit tests kept in `tests/record.rs`."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]

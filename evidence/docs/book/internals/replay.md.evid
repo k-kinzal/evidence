@@ -1,0 +1,78 @@
+version = 1
+id = "doc.book.internals.replay"
+title = "Replay"
+tags = ["docs"]
+subject = "../../../../docs/book/internals/replay.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-14" }
+note = "Re-running a method yields a result rather than the accepted one, so the accepted version is published encrypted under a key derived from the exact inputs, as Replay specifies."
+evidence = [
+  { ref = "agents", select = { heading = "#### Security" } },
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "the-model-the-inputs-are-the-key"
+select = { heading = "## The Model: The Inputs Are the Key" }
+note = "The key is Argon2id (64 MiB, 3 passes, 4 lanes) over a 16-byte salt, the ID and input list, and the exact input bytes, the object holds the content with its portable state, and guessable inputs give weak secrecy."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "code.evidence.replay", select = { lines = "1-20" } },
+  { ref = "code.evidence.replay", select = { lines = "99-147" } },
+  { ref = "code.evidence.replay", select = { lines = "194-197" } },
+  { ref = "code.evidence.replay", select = { lines = "203-237" } },
+  { ref = "test.evidence.unit.replay_integrity", select = { lines = "37-56" } },
+]
+
+[[claims]]
+id = "when-a-replay-object-is-created"
+select = { heading = "## When a Replay Object Is Created" }
+note = "The eligibility conditions (encryption on, a confidential dependency without plaintext, one version per input, at most 256, not a list, member, or self-reading production) are those of `replay::publish`, and push lists the local-only pairs."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
+  { ref = "code.evidence.replay", select = { lines = "22-98" } },
+  { ref = "code.evidence.replay", select = { lines = "171-192" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "test.evidence.distributed.record", select = { lines = "139-238" } },
+]
+
+[[claims]]
+id = "opening-a-version"
+select = { heading = "## Opening a Version" }
+note = "A clone restores public content and leaves replay versions waiting with `needs the exact input versions` and exit 1, and once the exact inputs are present the next update restores them without running anything."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
+  { ref = "code.evidence.replay", select = { lines = "248-316" } },
+  { ref = "code.evidence.replay", select = { lines = "406-424" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "818-947" } },
+]
+
+[[claims]]
+id = "the-wrong-bytes"
+select = { heading = "## The Wrong Bytes" }
+note = "Different input bytes derive a different key, a failed authentication is indistinguishable from missing inputs, and the version keeps waiting."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
+  { ref = "code.evidence.replay", select = { lines = "438-468" } },
+  { ref = "test.evidence.distributed.worktree", select = { lines = "68-103" } },
+  { ref = "test.evidence.unit.replay_integrity", select = { lines = "5-35" } },
+]
+
+[[claims]]
+id = "rebuilt-inputs"
+select = { heading = "## Rebuilt Inputs" }
+note = "Inputs can come from a rerun or a `reconstruct` command, and a Git checkout with the lockfile and replay store opens the version the same way, as Reconstruction and Sharing Through Git state."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence.replay", select = { lines = "363-395" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1703-1843" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1102-1154" } },
+]

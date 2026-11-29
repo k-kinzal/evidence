@@ -1,0 +1,125 @@
+version = 1
+id = "doc.about"
+title = "About Evidence"
+tags = ["docs"]
+subject = "../../docs/about.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-12" }
+note = "Top-anchored: documents fall out of date silently when what they rest on changes, and Evidence applies version control and dependency tracking to knowledge, as the vision and the overview state."
+evidence = [
+  { ref = "agents", select = { heading = "## Vision" } },
+  { ref = "spec.overview", select = { heading = "## The Problem" } },
+]
+
+[[claims]]
+id = "knowledge-carries-its-evidence"
+select = { heading = "## Knowledge Carries Its Evidence" }
+note = "A subject paired with an evidence file; generated knowledge declares a production, written knowledge declares claims citing parts of sources, and together they form one graph."
+evidence = [
+  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
+  { ref = "code.evidence.format.evid", select = { lines = "238-296" } },
+  { ref = "code.evidence.format.evid", select = { lines = "420-441" } },
+  { ref = "code.evidence.workspace", select = { lines = "109-143" } },
+]
+
+[[claims]]
+id = "knowledge-stays-current"
+select = { heading = "## Knowledge Stays Current" }
+note = "Affected productions run in dependency order, written knowledge is reported stale per claim and citation, and a pin records the versions it was confirmed against."
+evidence = [
+  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.updating", select = { heading = "## Propagation" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
+  { ref = "code.evidence.update", select = { lines = "485-506" } },
+  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
+  { ref = "code.evidence.status", select = { lines = "766-787" } },
+  { ref = "code.evidence.pin", select = { lines = "34-89" } },
+]
+
+[[claims]]
+id = "distributed-like-git"
+select = { heading = "## Distributed, Like Git" }
+note = "Each participant holds its own records and works without a server, peers exchange records directly or through a shared peer, and the receiver decides what to accept; the Ledger has no consensus."
+evidence = [
+  { ref = "agents", select = { heading = "#### Decentralization" } },
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "156-186" } },
+]
+
+[[claims]]
+id = "a-history-that-cannot-be-rewritten"
+select = { heading = "## A History That Cannot Be Rewritten" }
+note = "Records are content-addressed and checked against their IDs, never change, point to their parent, and branch and merge with conflicts kept as records."
+evidence = [
+  { ref = "agents", select = { heading = "#### Identity" } },
+  { ref = "agents", select = { heading = "#### Immutability" } },
+  { ref = "agents", select = { heading = "#### History" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "92-123" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "109-140" } },
+]
+
+[[claims]]
+id = "correctness-you-can-check"
+select = { heading = "## Correctness You Can Check" }
+note = "Evidence does not claim truth; claim and usage coverage show what is backed and used, and citation assessments are kept as assessment records anyone can inspect and repeat."
+evidence = [
+  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
+  { ref = "spec.overview", select = { heading = "## What Evidence Does Not Do" } },
+  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "code.evidence.coverage", select = { lines = "309-328" } },
+  { ref = "code.evidence.coverage", select = { lines = "992-1009" } },
+  { ref = "code.evidence.assessment", select = { lines = "95-149" } },
+]
+
+[[claims]]
+id = "secrets-stay-secret"
+select = { heading = "## Secrets Stay Secret" }
+note = "Confidentiality propagates to derived knowledge and to unknown dependencies, shared records never expose encrypted content, and a recipient can obtain content by acquiring inputs and running the same method."
+evidence = [
+  { ref = "agents", select = { heading = "#### Security" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "spec.reproduction", select = { heading = "## Reproduction and Confidentiality" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "121-161" } },
+]
+
+[[claims]]
+id = "a-small-core-open-to-extension"
+select = { heading = "## A Small Core, Open to Extension" }
+note = "Features the Core does not need are standalone Extensions on the Core, such as assess for coverage and citation evaluation and wiki for publishing pages with their claims."
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
+  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
+]
+
+[[claims]]
+id = "free-and-open-source"
+select = { heading = "## Free and Open Source" }
+note = "The workspace declares the license `MIT OR Apache-2.0`."
+evidence = [
+  { ref = "manifest.workspace", select = { lines = "27-33" } },
+]

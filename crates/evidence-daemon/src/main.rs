@@ -15,15 +15,14 @@ struct Args {
     listen: String,
 }
 
-fn main() -> evidence_core::Result<()> {
+fn main() -> evidence::Result<()> {
     let args = Args::parse();
-    let dir =
-        std::fs::canonicalize(&args.directory).map_err(|source| evidence_core::Error::Io {
-            path: args.directory,
-            source,
-        })?;
+    let dir = std::fs::canonicalize(&args.directory).map_err(|source| evidence::Error::Io {
+        path: args.directory,
+        source,
+    })?;
     let filter = tracing_subscriber::EnvFilter::try_from_env("EVIDENCE_LOG")
         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("warn"));
     tracing_subscriber::fmt().with_env_filter(filter).init();
-    evidence_core::distributed::serve(&dir, &args.listen)
+    evidence::distributed::serve(&dir, &args.listen)
 }

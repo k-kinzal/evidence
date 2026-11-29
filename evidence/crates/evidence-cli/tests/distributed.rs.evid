@@ -1,0 +1,399 @@
+version = 1
+id = "test.evidence-cli.distributed"
+title = "crates/evidence-cli/tests/distributed.rs"
+tags = ["test"]
+subject = "../../../../crates/evidence-cli/tests/distributed.rs"
+
+[[claims]]
+id = "test-module-header"
+select = { lines = "1-11" }
+note = "End-to-end checks of the Ledger commands between participants."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+]
+
+[[claims]]
+id = "harness-participants"
+select = { lines = "13-68" }
+note = "Creates worktrees and bare peers, configures `remote.peer.url` in the local layer, and clones, all with an isolated global configuration."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "505-598" } },
+]
+
+[[claims]]
+id = "harness-public-pair"
+select = { lines = "70-77" }
+note = "Writes a hand-written pair that requests plaintext storage so its content can be shared."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "test-clone-infers-name-and-preserves-occupied-destination"
+select = { lines = "92-134" }
+note = "`clone` refuses a non-empty destination or a missing peer with exit 2 and touches nothing, and otherwise names the copy after the peer and holds the same version."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "39-51" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "47-94" } },
+]
+
+[[claims]]
+id = "test-fetch-is-partial-and-dry-run-restores-nothing"
+select = { lines = "136-182" }
+note = "An update for a target fetches that ID and its dependencies only; a dry run fetches records without restoring subjects or objects."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "213-227" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "104-186" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1187-1213" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "91-116" } },
+]
+
+[[claims]]
+id = "test-deletion-replicates-and-revert-revives"
+select = { lines = "184-246" }
+note = "Removing an evidence file is a `define` record marked deleted with the last version as parent; a receiver removes the definition and keeps the subject; reverting to the earlier version restores both as a `revert` record."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "114-136" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-503" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "764-1029" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "631-762" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
+]
+
+[[claims]]
+id = "test-concurrent-deletion-and-edit-conflict"
+select = { lines = "248-321" }
+note = "A deletion concurrent with an edit is a conflict on `deleted` with both as parents and the ancestor as base; `status` reports it; only a parent version can be taken, and the resolution is a `resolve` record."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "340-412" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "37-140" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1125" } },
+]
+
+[[claims]]
+id = "test-upstream-policy-and-push-destination"
+select = { lines = "323-384" }
+note = "`branch.main.remote` adopts only the selected peer's versions; `push` needs a configured remote and sends records and objects only to the one named."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+]
+
+[[claims]]
+id = "test-fetching-another-branch-preserves-main"
+select = { lines = "386-461" }
+note = "`update --branch` fetches a branch without applying it; `switch` shows it; a second branch of the same name with another line makes `switch` refuse."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "104-186" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1316-1357" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+]
+
+[[claims]]
+id = "test-incoming-snapshot-preserves-untracked-subject"
+select = { lines = "463-503" }
+note = "An incoming version is not adopted over an unrecorded local file, the update exits 1, and it is adopted once the file is moved away."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "229-333" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "255-429" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "631-762" } },
+]
+
+[[claims]]
+id = "test-moved-definition-waits-for-occupied-destination"
+select = { lines = "505-638" }
+note = "A version that moves the evidence file waits while its new paths hold local files, and is adopted at the new path once they are moved away."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "631-762" } },
+]
+
+[[claims]]
+id = "test-incoming-versions-never-write-through-symlinks"
+select = { lines = "640-687" }
+note = "An incoming version is refused while its parent directory is a symbolic link out of the project, and adopted into a real directory."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "631-762" } },
+]
+
+[[claims]]
+id = "test-missing-peer-objects-block-dependents"
+select = { lines = "689-759" }
+note = "A version whose object is missing from the peer is not adopted and its dependents wait, the update exits 1, and both are restored once the object is back."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
+  { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "229-333" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "255-429" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "580-595" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+]
+
+[[claims]]
+id = "test-dry-run-reports-divergence-and-update-merges-heads"
+select = { lines = "761-863" }
+note = "A dry run reports concurrent heads without merging; the online update joins them with a `merge` record whose content has both line edits and both heads as parents."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "255-429" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "37-140" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "443-524" } },
+]
+
+[[claims]]
+id = "test-resolving-fetched-concurrent-versions"
+select = { lines = "865-921" }
+note = "`resolve --take ours` records a conflict with both versions as parents and a `resolve` record on it, keeping the local snapshot, which peers then receive."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "37-140" } },
+]
+
+[[claims]]
+id = "test-branch-switch-and-revert-restore-content"
+select = { lines = "923-1014" }
+note = "Switching shows each branch's content, merging takes the branch's edit, and `revert` after the merge records a `revert` that restores the base."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "114-136" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
+]
+
+[[claims]]
+id = "test-branch-list-create-and-delete"
+select = { lines = "1016-1061" }
+note = "`branch` lists branches with the current one marked, refuses an existing name, and deletes only a branch that is not current."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1394-1401" } },
+]
+
+[[claims]]
+id = "test-switching-restores-private-snapshots-without-export"
+select = { lines = "1063-1112" }
+note = "A confidential hand-written subject is local-only; switching branches restores its private versions; `push` sends records but no object and lists it as local."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+]
+
+[[claims]]
+id = "test-switching-hides-definitions-of-other-branch"
+select = { lines = "1114-1164" }
+note = "Evidence files of pairs absent from the target branch are removed while their subjects stay, and they return on switching back."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+]
+
+[[claims]]
+id = "test-merging-disjoint-edits"
+select = { lines = "1166-1213" }
+note = "`switch` is refused while a local edit is unrecorded; merging disjoint line edits records a `merge` with both parents and plaintext content; merging again changes nothing; merging the current branch is refused."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1441-1463" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "443-524" } },
+]
+
+[[claims]]
+id = "test-working-tree-diff-of-directory"
+select = { lines = "1215-1273" }
+note = "`diff` of a directory subject lists added, removed, and changed files, ignores a top-level `.git`, shows a nested file's text with `ID:PATH`, and rejects a path leaving the subject. The `ID:PATH` form is not described in the spec."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-503" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
+]
+
+[[claims]]
+id = "test-large-text-diff-reports-line-counts"
+select = { lines = "1275-1300" }
+note = "A large text difference is summarized by line counts."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-503" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "470-504" } },
+]
+
+[[claims]]
+id = "test-diff-reports-claim-ranges"
+select = { lines = "1302-1360" }
+note = "`diff` reports changed definition values, the subject text, and claims whose selection changed or no longer resolves."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-503" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "450-468" } },
+]
+
+[[claims]]
+id = "test-binary-diff-reports-sizes"
+select = { lines = "1362-1385" }
+note = "A binary difference reports sizes without bytes."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-503" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
+]
+
+[[claims]]
+id = "test-gc-reports-corrupt-shared-chunks"
+select = { lines = "1387-1443" }
+note = "`gc` reports a damaged shared part and the snapshot it belongs to, exits 1, removes nothing, and `status` lists them until repaired."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "137-152" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "340-412" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "517-552" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1125" } },
+]
+
+[[claims]]
+id = "test-diff-and-revert-select-recorded-revision"
+select = { lines = "1445-1509" }
+note = "`diff ID@VERSION` with another version, `--stat`, `--definition`, `--subject`, `log --all`, and `revert ID@VERSION` act on the named version; versions of different IDs cannot be compared."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "114-136" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-503" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
+]
+
+[[claims]]
+id = "test-overlapping-branch-edits-require-resolution"
+select = { lines = "1511-1608" }
+note = "Overlapping edits make a conflict on `subject` (exit 1) that keeps the working file; no branch can be created meanwhile; `resolve` writes markers and a pin is refused while they remain; `--take theirs` records the resolution."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1782" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
+]
+
+[[claims]]
+id = "test-binary-conflicts-need-explicit-choice"
+select = { lines = "1610-1649" }
+note = "A binary conflict cannot be resolved with markers and keeps the bytes until a side is taken."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1782" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
+]
+
+[[claims]]
+id = "test-definition-conflicts-write-both-alternatives"
+select = { lines = "1651-1701" }
+note = "A conflicting definition value is written as commented alternatives, and pinning the edited definition records the `resolve`."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "171-247" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1782" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
+]
+
+[[claims]]
+id = "test-reconstruct-source-and-replay-encrypted-directory"
+select = { lines = "1703-1843" }
+note = "A clone reconstructs the acquisition from the recorded locator and replays the encrypted directory without running it; an unreadable version is reported as such; a missing replay manifest is corrupt; local content in the subject directory is never replaced."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-503" } },
+  { ref = "code.evidence.replay", select = { lines = "250-316" } },
+  { ref = "code.evidence.replay", select = { lines = "550-591" } },
+  { ref = "code.evidence.exec", select = { lines = "179-202" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
+  { ref = "code.evidence.project", select = { lines = "531-558" } },
+]
+
+[[claims]]
+id = "test-merging-replay-results-uses-decodable-version"
+select = { lines = "1845-1941" }
+note = "Concurrent encrypted results of the same definition are not a conflict: the merge keeps the one that opens with the inputs held."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "454-542" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "37-140" } },
+]
+
+[[claims]]
+id = "test-equivalent-replay-inputs-choose-deterministically"
+select = { lines = "1943-2046" }
+note = "While no concurrent result can be opened the ID waits; once inputs are held every participant keeps the same, deterministically chosen result."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "255-429" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "454-542" } },
+]

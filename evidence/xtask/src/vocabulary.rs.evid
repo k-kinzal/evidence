@@ -1,0 +1,5 @@
+version = 1
+id = "code.xtask.vocabulary"
+title = "xtask/src/vocabulary.rs"
+tags = ["code"]
+subject = "../../../xtask/src/vocabulary.rs"

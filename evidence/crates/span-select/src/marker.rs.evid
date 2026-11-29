@@ -1,0 +1,41 @@
+version = 1
+id = "code.span-select.marker"
+title = "crates/span-select/src/marker.rs"
+tags = ["code"]
+subject = "../../../../crates/span-select/src/marker.rs"
+
+[[claims]]
+id = "has-token"
+select = { lines = "1-11" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+note = "Matches a marker name as a whole word, so `span:intro` does not match `span:intro-2`, whatever comment syntax surrounds it."
+
+[[claims]]
+id = "resolve-scan"
+select = { lines = "13-35" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.model", select = { heading = "## Parts of Knowledge" } }]
+note = "Finds the line of the `span:NAME` marker and of the `/span:NAME` marker and fails when either occurs twice."
+
+[[claims]]
+id = "resolve-range"
+select = { lines = "36-53" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+note = "Fails when a marker is missing or the markers enclose no line, and otherwise selects the lines strictly between them."
+
+[[claims]]
+id = "test-between-markers"
+select = { lines = "55-65" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.marker", select = { lines = "13-35" } }, { ref = "code.span-select.marker", select = { lines = "36-53" } }]
+note = "Checks that the lines strictly between the markers are selected."
+
+[[claims]]
+id = "test-whole-names"
+select = { lines = "67-72" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.marker", select = { lines = "1-11" } }]
+note = "Checks that marker names do not match by prefix."
+
+[[claims]]
+id = "test-missing-end"
+select = { lines = "74-78" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.marker", select = { lines = "36-53" } }]
+note = "Checks that a missing end marker fails."

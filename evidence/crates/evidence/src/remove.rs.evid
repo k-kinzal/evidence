@@ -1,0 +1,29 @@
+version = 1
+id = "code.evidence.remove"
+title = "crates/evidence/src/remove.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/remove.rs"
+
+[[claims]]
+id = "imports"
+select = { lines = "3-11" }
+note = "Imports, shared with the deletion of members."
+evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }]
+
+[[claims]]
+id = "delete"
+select = { lines = "108-135" }
+note = "Deletes a member's evidence file and subject, never a subject outside the project, and records the removal in the local history."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Members" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+]
+
+[[claims]]
+id = "remove-files"
+select = { lines = "137-148" }
+note = "Removes the lockfile entries and the files through one journal transaction."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+]

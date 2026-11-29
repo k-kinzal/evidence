@@ -1,0 +1,776 @@
+{
+  "version": 1,
+  "evidence": "spec.model",
+  "runs": [
+    {
+      "id": "sha256:6212f793be59506e2f5da9ce5a030ea8b2095c0da5eb3456ce679bd96893083d",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:11:11.170953Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "two-kinds-of-knowledge",
+            "definition": "sha256:5e9eb9bdbc50311d902d44194540bafd13d659d6c8d51a3f99ea1e5aaa713181",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## Two Kinds of Knowledge"
+              },
+              "fragment": "sha256:000267cfd14e4b330e6aaf9361058e1339f0456103c370063fbeea4d352d9dbf"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Vision"
+                },
+                "fragment": "sha256:3a0a42ccee6d834ca21ce8aa70722e2a34e00da50ff3d3cf320747599fe86247"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              }
+            ]
+          },
+          "request": 0,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.44,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.08,
+              "partial": 0.58,
+              "supported": 0.31
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "the-knowledge-graph",
+            "definition": "sha256:d52dee65b1b0d459d65987025cebd6111892e9aad51e3c9f21ac09405baab15e",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## The Knowledge Graph"
+              },
+              "fragment": "sha256:aefe95e1e0ab51e1dd8910f24577580bb4ba2fb2cbef3a5f25b27e351cbfc26f"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              }
+            ]
+          },
+          "request": 1,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.39,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.15,
+              "insufficient": 0.16,
+              "partial": 0.54,
+              "supported": 0.15
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "intro",
+            "definition": "sha256:0a0adb2e9cbe7fd9d567296f4ab0c75f64e0d01c58e012918445e9a6daf0787c",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "lines": "1-47"
+              },
+              "fragment": "sha256:b266eebfc634fc85dbadef79b21d70f22769aa7c00d7ee8e923733ee503fef0f"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## A Running Example"
+                },
+                "fragment": "sha256:6416807d509672f815948881952e6ac329b9317c32ac2c1b0404f8694e922eb6"
+              }
+            ]
+          },
+          "request": 2,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.39,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.16,
+              "partial": 0.24,
+              "supported": 0.54
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "pieces-of-knowledge",
+            "definition": "sha256:1d6c942ae8d40df3e543acf1483d4bbf5c25fb61c9ecb32cf2ec69a0864e4857",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## Pieces of Knowledge"
+              },
+              "fragment": "sha256:c4c346a14ec6ae45e28964e1cbfa7698ada11f138655cc2261f01e577799806d"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### The Foundation Supporting Evidence"
+                },
+                "fragment": "sha256:773380dec41647e9cdcbac81843eb7af711094f43214f9cd2f59e4f43c0e06f3"
+              }
+            ]
+          },
+          "request": 3,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.44,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.58,
+              "partial": 0.35,
+              "supported": 0.02
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "claims-and-citations",
+            "definition": "sha256:14d2b36ca65dcc65aba7599c5f4bb734898038f26a42cf2930d5b168d9f501cf",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## Claims and Citations"
+              },
+              "fragment": "sha256:2662174f82039d34c75e1056d8f6ef6d66f8ec2e5aa7707426c76572c32c2df2"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Verification of Evidence Correctness"
+                },
+                "fragment": "sha256:ec14d47b306bf40be2342caad2a87683e0ed15cf99567e48ad86d57bdbe29257"
+              }
+            ]
+          },
+          "request": 4,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.43,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.08,
+              "insufficient": 0.24,
+              "partial": 0.11,
+              "supported": 0.57
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "parts-of-knowledge",
+            "definition": "sha256:64c6396a995722b0ddcf093a31438b9b6b94ec001132effc1346d4d2efd386a9",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## Parts of Knowledge"
+              },
+              "fragment": "sha256:9c3f6d53647658ea32801e1911c1c9c0adabc3c17812225e80f9360d56bf5d94"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Verification of Evidence Correctness"
+                },
+                "fragment": "sha256:ec14d47b306bf40be2342caad2a87683e0ed15cf99567e48ad86d57bdbe29257"
+              }
+            ]
+          },
+          "request": 4,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.23,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.07,
+              "insufficient": 0.42,
+              "partial": 0.15,
+              "supported": 0.36
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "versions-and-identity",
+            "definition": "sha256:6ee61642b814c4c8e0425b21271824209e1809bddc4c1295855dff7efe8009c9",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## Versions and Identity"
+              },
+              "fragment": "sha256:cb580703c1760437b77ff933ab006f17662a4b170a55c0fdf4f82b50fa20f53c"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Identity"
+                },
+                "fragment": "sha256:b969852f9812b3b5a6b178f0e72374572aaa78c523b7484907d49d5c9af78e85"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Immutability"
+                },
+                "fragment": "sha256:17f335c1e88cd36a09a95ce64768b70bee56179bfdf3c9d6a43b017472b580be"
+              }
+            ]
+          },
+          "request": 5,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.53,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.04,
+              "partial": 0.65,
+              "supported": 0.3
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "confidentiality",
+            "definition": "sha256:70ad0c3e6adfdb8241b2a9c7f978df283bd5ef75da1d51865d9934fe8f55e527",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## Confidentiality"
+              },
+              "fragment": "sha256:c539e9bba274cf8806105cdfacf48f9af821257deb724a5a1bff7b96cffaea39"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Security"
+                },
+                "fragment": "sha256:cdc590656447ee9a1b7fdd597db9cb536ad17e6975808628f7d2f972750cb19e"
+              }
+            ]
+          },
+          "request": 6,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.61,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.02,
+              "partial": 0.24,
+              "supported": 0.71
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "two-kinds-of-knowledge",
+            "definition": "sha256:5e9eb9bdbc50311d902d44194540bafd13d659d6c8d51a3f99ea1e5aaa713181",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## Two Kinds of Knowledge"
+              },
+              "fragment": "sha256:000267cfd14e4b330e6aaf9361058e1339f0456103c370063fbeea4d352d9dbf"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Vision"
+                },
+                "fragment": "sha256:3a0a42ccee6d834ca21ce8aa70722e2a34e00da50ff3d3cf320747599fe86247"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              }
+            ]
+          },
+          "request": 841,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.69,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.11,
+              "partial": 0.77,
+              "supported": 0.09
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "the-knowledge-graph",
+            "definition": "sha256:d52dee65b1b0d459d65987025cebd6111892e9aad51e3c9f21ac09405baab15e",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## The Knowledge Graph"
+              },
+              "fragment": "sha256:aefe95e1e0ab51e1dd8910f24577580bb4ba2fb2cbef3a5f25b27e351cbfc26f"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              }
+            ]
+          },
+          "request": 1035,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.24,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.43,
+              "partial": 0.25,
+              "supported": 0.27
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "intro",
+            "definition": "sha256:0a0adb2e9cbe7fd9d567296f4ab0c75f64e0d01c58e012918445e9a6daf0787c",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "lines": "1-47"
+              },
+              "fragment": "sha256:b266eebfc634fc85dbadef79b21d70f22769aa7c00d7ee8e923733ee503fef0f"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## A Running Example"
+                },
+                "fragment": "sha256:6416807d509672f815948881952e6ac329b9317c32ac2c1b0404f8694e922eb6"
+              }
+            ]
+          },
+          "request": 1036,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.39,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.17,
+              "partial": 0.23,
+              "supported": 0.54
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "pieces-of-knowledge",
+            "definition": "sha256:1d6c942ae8d40df3e543acf1483d4bbf5c25fb61c9ecb32cf2ec69a0864e4857",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## Pieces of Knowledge"
+              },
+              "fragment": "sha256:c4c346a14ec6ae45e28964e1cbfa7698ada11f138655cc2261f01e577799806d"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### The Foundation Supporting Evidence"
+                },
+                "fragment": "sha256:773380dec41647e9cdcbac81843eb7af711094f43214f9cd2f59e4f43c0e06f3"
+              }
+            ]
+          },
+          "request": 1044,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.43,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.57,
+              "partial": 0.35,
+              "supported": 0.04
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "claims-and-citations",
+            "definition": "sha256:14d2b36ca65dcc65aba7599c5f4bb734898038f26a42cf2930d5b168d9f501cf",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## Claims and Citations"
+              },
+              "fragment": "sha256:2662174f82039d34c75e1056d8f6ef6d66f8ec2e5aa7707426c76572c32c2df2"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Verification of Evidence Correctness"
+                },
+                "fragment": "sha256:ec14d47b306bf40be2342caad2a87683e0ed15cf99567e48ad86d57bdbe29257"
+              }
+            ]
+          },
+          "request": 1045,
+          "question": "q4",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.15,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.35,
+              "partial": 0.24,
+              "supported": 0.36
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "parts-of-knowledge",
+            "definition": "sha256:64c6396a995722b0ddcf093a31438b9b6b94ec001132effc1346d4d2efd386a9",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## Parts of Knowledge"
+              },
+              "fragment": "sha256:9c3f6d53647658ea32801e1911c1c9c0adabc3c17812225e80f9360d56bf5d94"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Verification of Evidence Correctness"
+                },
+                "fragment": "sha256:ec14d47b306bf40be2342caad2a87683e0ed15cf99567e48ad86d57bdbe29257"
+              }
+            ]
+          },
+          "request": 1045,
+          "question": "q5",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.31,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.48,
+              "partial": 0.18,
+              "supported": 0.29
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "versions-and-identity",
+            "definition": "sha256:6ee61642b814c4c8e0425b21271824209e1809bddc4c1295855dff7efe8009c9",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## Versions and Identity"
+              },
+              "fragment": "sha256:cb580703c1760437b77ff933ab006f17662a4b170a55c0fdf4f82b50fa20f53c"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Identity"
+                },
+                "fragment": "sha256:b969852f9812b3b5a6b178f0e72374572aaa78c523b7484907d49d5c9af78e85"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Immutability"
+                },
+                "fragment": "sha256:17f335c1e88cd36a09a95ce64768b70bee56179bfdf3c9d6a43b017472b580be"
+              }
+            ]
+          },
+          "request": 1361,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.6,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.04,
+              "partial": 0.7,
+              "supported": 0.25
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "confidentiality",
+            "definition": "sha256:70ad0c3e6adfdb8241b2a9c7f978df283bd5ef75da1d51865d9934fe8f55e527",
+            "statement": {
+              "evidence": "spec.model",
+              "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+              "storage": "plain",
+              "select": {
+                "heading": "## Confidentiality"
+              },
+              "fragment": "sha256:c539e9bba274cf8806105cdfacf48f9af821257deb724a5a1bff7b96cffaea39"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Security"
+                },
+                "fragment": "sha256:cdc590656447ee9a1b7fdd597db9cb536ad17e6975808628f7d2f972750cb19e"
+              }
+            ]
+          },
+          "request": 1369,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.76,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.04,
+              "partial": 0.1,
+              "supported": 0.82
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

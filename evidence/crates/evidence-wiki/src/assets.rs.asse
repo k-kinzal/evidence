@@ -1,0 +1,364 @@
+{
+  "version": 1,
+  "evidence": "code.evidence-wiki.assets",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "asset-type",
+            "definition": "sha256:bba401b53a889ef4fd098444bcc787cfe4ea07953fee79e8fa29a437186b39c4",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets",
+              "snapshot": "sha256:4a82fd70342e8b7c92e349ab4a2185165614c9019ba76abba78e8e9a1948d848",
+              "storage": "plain",
+              "select": {
+                "lines": "7-35"
+              },
+              "fragment": "sha256:22f732f01c93062974da9602493599494e39e75a6972fb4fc9b824b96472c271"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Rendering and Safety"
+                },
+                "fragment": "sha256:12abad5e5f0c55f1c7529a5c0ad74e1c9a0074379530f102b530cf93e10b8803"
+              }
+            ]
+          },
+          "request": 1226,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.23,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.07,
+              "insufficient": 0.36,
+              "partial": 0.15,
+              "supported": 0.42
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "diagram-libraries",
+            "definition": "sha256:c99ba79f855dba747af76d98ab92c548e1d509ec8784a688f12e150cdd002303",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets",
+              "snapshot": "sha256:4a82fd70342e8b7c92e349ab4a2185165614c9019ba76abba78e8e9a1948d848",
+              "storage": "plain",
+              "select": {
+                "lines": "53-63"
+              },
+              "fragment": "sha256:7d36247b1e3f4f144cf9d5eb75d61cd7bc137916c623f06dc02a92f43079e3cd"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Rendering and Safety"
+                },
+                "fragment": "sha256:12abad5e5f0c55f1c7529a5c0ad74e1c9a0074379530f102b530cf93e10b8803"
+              }
+            ]
+          },
+          "request": 1226,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.27,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.08,
+              "insufficient": 0.31,
+              "partial": 0.16,
+              "supported": 0.45
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "lookup-and-needs",
+            "definition": "sha256:c305c274816a51fdaf0d1dd62a4b07f27d44002e540cb4d61d5736037b74d146",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets",
+              "snapshot": "sha256:4a82fd70342e8b7c92e349ab4a2185165614c9019ba76abba78e8e9a1948d848",
+              "storage": "plain",
+              "select": {
+                "lines": "168-198"
+              },
+              "fragment": "sha256:0bb29bd2ec2ebf59c49a41677ff8e2135a5099aa62c1106e10d88d071d4a4249"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Rendering and Safety"
+                },
+                "fragment": "sha256:12abad5e5f0c55f1c7529a5c0ad74e1c9a0074379530f102b530cf93e10b8803"
+              }
+            ]
+          },
+          "request": 1226,
+          "question": "q2",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.53,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.15,
+              "partial": 0.14,
+              "supported": 0.65
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "math-library",
+            "definition": "sha256:e65f32d458dcab3394dd4246e9f93b049b90d3eb288d59035a913a9e1107ac00",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets",
+              "snapshot": "sha256:4a82fd70342e8b7c92e349ab4a2185165614c9019ba76abba78e8e9a1948d848",
+              "storage": "plain",
+              "select": {
+                "lines": "64-166"
+              },
+              "fragment": "sha256:8d1fd8d78ad32f75b20509f6830b1449156d9e1040dfb541171d8c865e1f1d6c"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Rendering and Safety"
+                },
+                "fragment": "sha256:12abad5e5f0c55f1c7529a5c0ad74e1c9a0074379530f102b530cf93e10b8803"
+              }
+            ]
+          },
+          "request": 1226,
+          "question": "q3",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.37,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.33,
+              "partial": 0.09,
+              "supported": 0.53
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "module-header",
+            "definition": "sha256:d9d9aa11aec28b69d4d41fa0908669872d871e546ca7ccecb6b9e5d25d4f4a5f",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets",
+              "snapshot": "sha256:4a82fd70342e8b7c92e349ab4a2185165614c9019ba76abba78e8e9a1948d848",
+              "storage": "plain",
+              "select": {
+                "lines": "1-5"
+              },
+              "fragment": "sha256:6b10fe36e983a636f4b57f01d428e73a860f68a717d6ec7bfb25e42c3ba94238"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Rendering and Safety"
+                },
+                "fragment": "sha256:12abad5e5f0c55f1c7529a5c0ad74e1c9a0074379530f102b530cf93e10b8803"
+              }
+            ]
+          },
+          "request": 1226,
+          "question": "q4",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.71,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.05,
+              "partial": 0.13,
+              "supported": 0.78
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "own-assets",
+            "definition": "sha256:ac7dc6eccdf2cc0af0157d5c06143641e20fcf266843dad82801f35123dde86c",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets",
+              "snapshot": "sha256:4a82fd70342e8b7c92e349ab4a2185165614c9019ba76abba78e8e9a1948d848",
+              "storage": "plain",
+              "select": {
+                "lines": "50-52"
+              },
+              "fragment": "sha256:c951c09453c488aa4d6f576188907840b435a44ca176b519ff2fab32e1eb1069"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Rendering and Safety"
+                },
+                "fragment": "sha256:12abad5e5f0c55f1c7529a5c0ad74e1c9a0074379530f102b530cf93e10b8803"
+              }
+            ]
+          },
+          "request": 1226,
+          "question": "q5",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.52,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.07,
+              "insufficient": 0.17,
+              "partial": 0.12,
+              "supported": 0.64
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "vendor-paths",
+            "definition": "sha256:9061bfb760279ae3ba69d6cddd927a3e25233f4aa9e9523ff9ce72b944eec2ee",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets",
+              "snapshot": "sha256:4a82fd70342e8b7c92e349ab4a2185165614c9019ba76abba78e8e9a1948d848",
+              "storage": "plain",
+              "select": {
+                "lines": "37-48"
+              },
+              "fragment": "sha256:bc670a3fd369b70d5f59d820eb08d6879907af307af0f51e2d6b88b8bdc7d7e7"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Rendering and Safety"
+                },
+                "fragment": "sha256:12abad5e5f0c55f1c7529a5c0ad74e1c9a0074379530f102b530cf93e10b8803"
+              }
+            ]
+          },
+          "request": 1226,
+          "question": "q6",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.57,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.08,
+              "insufficient": 0.12,
+              "partial": 0.12,
+              "supported": 0.68
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-every-referenced-file-is-bundled",
+            "definition": "sha256:a89fd15f7c7a7217023c757f970214fc55fa9fa5a439db51b3436d4bce2a02f8",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets",
+              "snapshot": "sha256:4a82fd70342e8b7c92e349ab4a2185165614c9019ba76abba78e8e9a1948d848",
+              "storage": "plain",
+              "select": {
+                "lines": "200-225"
+              },
+              "fragment": "sha256:df2bcbf4488ad7756de98f363291419fdfd33bd66d422c5e57eed909de4cf69f"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Rendering and Safety"
+                },
+                "fragment": "sha256:12abad5e5f0c55f1c7529a5c0ad74e1c9a0074379530f102b530cf93e10b8803"
+              },
+              {
+                "evidence": "code.evidence-wiki.assets",
+                "snapshot": "sha256:4a82fd70342e8b7c92e349ab4a2185165614c9019ba76abba78e8e9a1948d848",
+                "storage": "plain",
+                "select": {
+                  "lines": "168-198"
+                },
+                "fragment": "sha256:0bb29bd2ec2ebf59c49a41677ff8e2135a5099aa62c1106e10d88d071d4a4249"
+              },
+              {
+                "evidence": "code.evidence-wiki.assets",
+                "snapshot": "sha256:4a82fd70342e8b7c92e349ab4a2185165614c9019ba76abba78e8e9a1948d848",
+                "storage": "plain",
+                "select": {
+                  "lines": "50-52"
+                },
+                "fragment": "sha256:c951c09453c488aa4d6f576188907840b435a44ca176b519ff2fab32e1eb1069"
+              },
+              {
+                "evidence": "code.evidence-wiki.assets",
+                "snapshot": "sha256:4a82fd70342e8b7c92e349ab4a2185165614c9019ba76abba78e8e9a1948d848",
+                "storage": "plain",
+                "select": {
+                  "lines": "53-63"
+                },
+                "fragment": "sha256:7d36247b1e3f4f144cf9d5eb75d61cd7bc137916c623f06dc02a92f43079e3cd"
+              },
+              {
+                "evidence": "code.evidence-wiki.assets",
+                "snapshot": "sha256:4a82fd70342e8b7c92e349ab4a2185165614c9019ba76abba78e8e9a1948d848",
+                "storage": "plain",
+                "select": {
+                  "lines": "64-166"
+                },
+                "fragment": "sha256:8d1fd8d78ad32f75b20509f6830b1449156d9e1040dfb541171d8c865e1f1d6c"
+              }
+            ]
+          },
+          "request": 1238,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.19,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.07,
+              "insufficient": 0.16,
+              "partial": 0.39,
+              "supported": 0.38
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

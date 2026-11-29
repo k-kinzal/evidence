@@ -1,0 +1,91 @@
+version = 1
+id = "doc.book.customizing.configuration"
+title = "Evidence Configuration"
+tags = ["docs"]
+subject = "../../../../docs/book/customizing/configuration.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-6" }
+note = "Introduces where settings live and which layer wins, following on from setting the name in First-Time Setup."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "code.evidence.layout", select = { lines = "18-36" } },
+  { ref = "doc.book.getting-started.first-time-setup", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "layers"
+select = { heading = "## Layers" }
+note = "The global path order, project and local files, environment on top, the local file being Git-ignored, and `config path` listing the three files match the layer spec, the layout code, and the config tests."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence.layout", select = { lines = "12-16" } },
+  { ref = "code.evidence.layout", select = { lines = "18-36" } },
+  { ref = "code.evidence.layout", select = { lines = "83-99" } },
+  { ref = "code.evidence.layout", select = { lines = "186-197" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "574-598" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
+
+[[claims]]
+id = "setting-values"
+select = { heading = "## Setting Values" }
+note = "`config set` writes the project layer or `--global`/`--local`, reads the value as TOML or else a string, keeps formatting, validates before writing, and outside a project requires `--global`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
+  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
+  { ref = "code.evidence.layout", select = { lines = "199-248" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
+
+[[claims]]
+id = "reading-values"
+select = { heading = "## Reading Values" }
+note = "`config list --show-origin` prints every effective value with its layer, and `config get` prints one value or a section as JSON and exits 1 when the key is not set."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence.layout", select = { lines = "125-184" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "538-551" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
+
+[[claims]]
+id = "environment-variables"
+select = { heading = "## Environment Variables" }
+note = "`EVIDENCE_SECTION__KEY` variables form the strongest layer, only when the first segment names a section, as the layer spec and the loader define and the config test checks."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "code.evidence.layout", select = { lines = "38-81" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } }]
+
+[[claims]]
+id = "settings-you-are-likely-to-use"
+select = { heading = "## Settings You Are Likely to Use" }
+note = "Each key and default in the table is a field of the configuration types (`gc.auto` defaulting to false, jobs to the CPU count, encryption to true), as the spec's section table lists."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "code.evidence.format.config", select = { lines = "10-45" } },
+  { ref = "code.evidence.format.config", select = { lines = "47-82" } },
+  { ref = "code.evidence.format.config", select = { lines = "84-91" } },
+  { ref = "code.evidence.format.config", select = { lines = "93-103" } },
+  { ref = "code.evidence.format.config", select = { lines = "105-123" } },
+  { ref = "code.evidence.format.config", select = { lines = "125-132" } },
+  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.format.config", select = { lines = "150-168" } },
+  { ref = "code.evidence.format.config", select = { lines = "170-182" } }]
+
+[[claims]]
+id = "example-keeping-drafts-out"
+select = { heading = "## Example: Keeping Drafts Out of the Project" }
+note = "Discovery skips `discovery.ignore` and `.evidenceignore` patterns but not `.gitignore`, so the ignored pairs leave the project, as the configuration spec and the discovery code and test show."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "code.evidence.workspace", select = { lines = "189-244" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
+  { ref = "test.evidence.acceptance", select = { lines = "1265-1366" } }]

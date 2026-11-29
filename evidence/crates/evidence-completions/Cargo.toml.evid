@@ -1,0 +1,22 @@
+version = 1
+id = "manifest.evidence-completions"
+title = "crates/evidence-completions/Cargo.toml"
+tags = ["manifest"]
+subject = "../../../crates/evidence-completions/Cargo.toml"
+
+[[claims]]
+id = "package"
+select = { lines = "1-9" }
+note = "The `evidence-completions` crate is the completions Extension."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+]
+
+[[claims]]
+id = "dependencies"
+select = { lines = "11-12" }
+note = "clap parses the SHELL argument."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+]

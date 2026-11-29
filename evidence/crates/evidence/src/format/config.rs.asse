@@ -1,0 +1,487 @@
+{
+  "version": 1,
+  "evidence": "code.evidence.format.config",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "coverage-config",
+            "definition": "sha256:b4b7c57937835211b39d876f6f55ffda8d6bc09024c199766302e43ab948f156",
+            "statement": {
+              "evidence": "code.evidence.format.config",
+              "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+              "storage": "plain",
+              "select": {
+                "lines": "47-82"
+              },
+              "fragment": "sha256:78a9926590f96a9ce07b8edbaf0fa99a33de7d8ebb8af1ea1e2dbb37ca3f031d"
+            },
+            "citations": [
+              {
+                "evidence": "spec.verification",
+                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Broad Ranges"
+                },
+                "fragment": "sha256:791e4fa0a6c0256ce4051216b1b4eac42a4a1e6c7991d08dee905dcf18874ae9"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### What Belongs in Configuration"
+                },
+                "fragment": "sha256:bbf43fba4a610b4ad078641bbe2f73817b0aaccbd92f1a92cc43ba2535bafbd1"
+              }
+            ]
+          },
+          "request": 75,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.33,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.22,
+              "insufficient": 0.02,
+              "partial": 0.26,
+              "supported": 0.5
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "module-header",
+            "definition": "sha256:8a0a348ecb5a3251f9ac1d59b3c41920db25e89df37bb3c356462d83e4a8a867",
+            "statement": {
+              "evidence": "code.evidence.format.config",
+              "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+              "storage": "plain",
+              "select": {
+                "lines": "1-9"
+              },
+              "fragment": "sha256:d2aa94e5487765aef568d74340474fe32c195c85794f4619ab41520369bb9803"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Configuration"
+                },
+                "fragment": "sha256:906c52859ca65376d579b83b0ab01bbd890a80a9fbe25bc19f4220b4c23a45d9"
+              }
+            ]
+          },
+          "request": 213,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.44,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.58,
+              "partial": 0.24,
+              "supported": 0.15
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "discovery-config",
+            "definition": "sha256:ef88ec9295f2d3b04886aefa97390b4b7efec89bafb89337bc2f27c3080ca139",
+            "statement": {
+              "evidence": "code.evidence.format.config",
+              "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+              "storage": "plain",
+              "select": {
+                "lines": "125-132"
+              },
+              "fragment": "sha256:3bbbeb70c6d4f6a15e53e55a35099fb3b19d2f2e7f20fc4579890d707cc074a3"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### What Belongs in Configuration"
+                },
+                "fragment": "sha256:bbf43fba4a610b4ad078641bbe2f73817b0aaccbd92f1a92cc43ba2535bafbd1"
+              }
+            ]
+          },
+          "request": 1305,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.47,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.07,
+              "partial": 0.31,
+              "supported": 0.6
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "user-config",
+            "definition": "sha256:5e98af49db0ab09690e9289e2384d2709bc31030a779d47e03cb267280d81e1a",
+            "statement": {
+              "evidence": "code.evidence.format.config",
+              "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+              "storage": "plain",
+              "select": {
+                "lines": "84-91"
+              },
+              "fragment": "sha256:2169692fb00cd9cd3029f4ce295523d5788a497be27fe27c08b2d7c18f2153ba"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### What Belongs in Configuration"
+                },
+                "fragment": "sha256:bbf43fba4a610b4ad078641bbe2f73817b0aaccbd92f1a92cc43ba2535bafbd1"
+              }
+            ]
+          },
+          "request": 1305,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.6,
+            "label": "contradicted",
+            "probabilities": {
+              "contradicted": 0.7,
+              "insufficient": 0.04,
+              "partial": 0.2,
+              "supported": 0.06
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "execution-config",
+            "definition": "sha256:e84aaf968c95cfc6819c26d23a879ea46881ba015e58651d23fb817055a2547f",
+            "statement": {
+              "evidence": "code.evidence.format.config",
+              "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+              "storage": "plain",
+              "select": {
+                "lines": "93-103"
+              },
+              "fragment": "sha256:8f262c72cb221629a921a76fc014dc78904eee4df712202e08465faf7019ad2a"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### What Belongs in Configuration"
+                },
+                "fragment": "sha256:bbf43fba4a610b4ad078641bbe2f73817b0aaccbd92f1a92cc43ba2535bafbd1"
+              },
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Order and Parallelism"
+                },
+                "fragment": "sha256:b273d64d12b73c38d98bf685b7b2219699b1cf76cad2d444c432a5d27232bc03"
+              }
+            ]
+          },
+          "request": 1307,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.71,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.05,
+              "partial": 0.14,
+              "supported": 0.78
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "remote-and-branch-config",
+            "definition": "sha256:5cc081b5e56db39943581c21e74388f603e6c9ef1a95244984e8e9a7de7dbe78",
+            "statement": {
+              "evidence": "code.evidence.format.config",
+              "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+              "storage": "plain",
+              "select": {
+                "lines": "134-148"
+              },
+              "fragment": "sha256:bd11024a221e468810f053d04385f4f3a80a1b10aea67ed4795510e47bff8d8e"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### What Belongs in Configuration"
+                },
+                "fragment": "sha256:bbf43fba4a610b4ad078641bbe2f73817b0aaccbd92f1a92cc43ba2535bafbd1"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Participants and Synchronization"
+                },
+                "fragment": "sha256:67ec128f4ac44c49f3a0e5ebd7c1480ad69c869bdeac3da95101450e86272d8e"
+              }
+            ]
+          },
+          "request": 1308,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.56,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.1,
+              "partial": 0.2,
+              "supported": 0.67
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "gc-config",
+            "definition": "sha256:07224ec36bf7821efdf96802f5240146f4df27909bf159b806d27a9898be7def",
+            "statement": {
+              "evidence": "code.evidence.format.config",
+              "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+              "storage": "plain",
+              "select": {
+                "lines": "170-182"
+              },
+              "fragment": "sha256:37de83ceb671726b28260db92051a5122fba728857249d761fb80752ad3c5906"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### What Belongs in Configuration"
+                },
+                "fragment": "sha256:bbf43fba4a610b4ad078641bbe2f73817b0aaccbd92f1a92cc43ba2535bafbd1"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Object Store"
+                },
+                "fragment": "sha256:4dac6317fe5640781f1e52b271d072ac0e595fc095a55fbb854182ae65d28869"
+              }
+            ]
+          },
+          "request": 1310,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.61,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.03,
+              "partial": 0.23,
+              "supported": 0.71
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "store-config",
+            "definition": "sha256:751d585f4a0329b97f832c50766c3539ce7fb8da6312fd92a21e0985046ef210",
+            "statement": {
+              "evidence": "code.evidence.format.config",
+              "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+              "storage": "plain",
+              "select": {
+                "lines": "105-123"
+              },
+              "fragment": "sha256:fc62db78eb3f2b87880c0e2536f71a5cd882dcfd8646b12dbcbbf73abc6cf7b2"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### What Belongs in Configuration"
+                },
+                "fragment": "sha256:bbf43fba4a610b4ad078641bbe2f73817b0aaccbd92f1a92cc43ba2535bafbd1"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Object Store"
+                },
+                "fragment": "sha256:4dac6317fe5640781f1e52b271d072ac0e595fc095a55fbb854182ae65d28869"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Confidentiality"
+                },
+                "fragment": "sha256:ad6dba46e44c579b29a20fde8748bb33534510c8226b7e3c507b1f28da6ed672"
+              }
+            ]
+          },
+          "request": 1311,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.53,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.26,
+              "insufficient": 0.04,
+              "partial": 0.65,
+              "supported": 0.05
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "daemon-config",
+            "definition": "sha256:84eb1a50aaa174b3140c960de5c2e80430e70cef2924d6b498dc64b1e8fc2384",
+            "statement": {
+              "evidence": "code.evidence.format.config",
+              "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+              "storage": "plain",
+              "select": {
+                "lines": "150-168"
+              },
+              "fragment": "sha256:796779f1a3377311470d209d4dcf447f9e98930a5bd8a133d2d667927f5b3eab"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### What Belongs in Configuration"
+                },
+                "fragment": "sha256:bbf43fba4a610b4ad078641bbe2f73817b0aaccbd92f1a92cc43ba2535bafbd1"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pushing Records"
+                },
+                "fragment": "sha256:25cf0bdd28493d1e8bd672f406590802dbdb8ae9cdf404e0bff6ab329387320f"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Resource Limits"
+                },
+                "fragment": "sha256:35c94d4e89a8ebb880b611cc676a9b789ed00f0aee49b80300ded7d63d40dd4f"
+              }
+            ]
+          },
+          "request": 1316,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.21,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.35,
+              "insufficient": 0.17,
+              "partial": 0.41,
+              "supported": 0.07
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "config",
+            "definition": "sha256:2f140e6442ac2892d721998d74f59ff8e693d605e2db5d930dff310a005a2826",
+            "statement": {
+              "evidence": "code.evidence.format.config",
+              "snapshot": "sha256:52916f084a5dcc54ca4c337b3ceac50d7a7f35e35ac412c395f95d18e5c1175c",
+              "storage": "plain",
+              "select": {
+                "lines": "10-45"
+              },
+              "fragment": "sha256:ad5bf383f114233e438f967f2afa753d8b69555980855de38f1aa97e53af6078"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### What Belongs in Configuration"
+                },
+                "fragment": "sha256:bbf43fba4a610b4ad078641bbe2f73817b0aaccbd92f1a92cc43ba2535bafbd1"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Strict Validation"
+                },
+                "fragment": "sha256:1156033f8aac2686bd0be066fede521bad467170193c10b34af23dba21858f97"
+              }
+            ]
+          },
+          "request": 1318,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.39,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.12,
+              "insufficient": 0.1,
+              "partial": 0.54,
+              "supported": 0.24
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

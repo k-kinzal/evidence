@@ -1,0 +1,16 @@
+version = 1
+id = "spec.readme"
+title = "Specification"
+tags = ["spec"]
+subject = "../../spec/README.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-6" }
+note = "Top-anchored: the title and the introduction."
+evidence = [{ ref = "spec.overview", select = { lines = 1 } }, { ref = "agents", select = { heading = "## Architecture" } }]
+
+[[claims]]
+id = "how-this-specification-is-traced"
+select = { heading = "## How This Specification Is Traced" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]

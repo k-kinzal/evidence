@@ -39,10 +39,6 @@ pub(crate) const BANNED: &[&str] = &[
     "controller",
 ];
 
-/// The one exception: the domain crate may be called `core` (AGENTS.md "Vocabulary"). It is
-/// allowed only as this exact name, so `core` stays banned in every name inside it.
-pub(crate) const ALLOWED: &[&str] = &["evidence-core", "evidence_core"];
-
 /// One offending name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Finding {
@@ -93,9 +89,6 @@ pub(crate) fn words(name: &str) -> Vec<String> {
 
 /// The banned word `name` contains, if any.
 pub(crate) fn banned_word(name: &str) -> Option<&'static str> {
-    if ALLOWED.contains(&name) {
-        return None;
-    }
     words(name).iter().find_map(|w| {
         BANNED
             .iter()
@@ -315,53 +308,5 @@ impl<'ast> Visit<'ast> for Names {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn splits_names_into_words() {
-        assert_eq!(words("HTTPServerData"), ["http", "server", "data"]);
-        assert_eq!(words("base_dir"), ["base", "dir"]);
-        assert_eq!(words("evidence-model"), ["evidence", "model"]);
-        assert_eq!(words("RunContext"), ["run", "context"]);
-    }
-
-    #[test]
-    fn finds_banned_words_and_plurals() {
-        assert_eq!(banned_word("UserManager"), Some("manager"));
-        assert_eq!(banned_word("evidence-engine"), Some("engine"));
-        assert_eq!(banned_word("helpers"), Some("helper"));
-        assert_eq!(banned_word("Services"), Some("service"));
-        assert_eq!(banned_word("database"), None, "whole words only");
-        assert_eq!(banned_word("RunReport"), None);
-        assert_eq!(banned_word("evidence-core"), None, "the one allowed name");
-        assert_eq!(banned_word("evidence_core"), None);
-        assert_eq!(banned_word("core_utils"), Some("core"));
-        assert_eq!(banned_word("evidence-core-ext"), Some("core"));
-    }
-
-    #[test]
-    fn finds_definitions_not_uses() {
-        let file: syn::File = syn::parse_str(
-            "use x::Model as M; use y::{Thing as DataThing};
-             struct Pair { base_dir: u8 }
-             fn run() { let info = other::core::thing(); handler(); }",
-        )
-        .unwrap();
-        let mut names = Names::default();
-        names.visit_file(&file);
-        let banned: Vec<_> = names
-            .0
-            .iter()
-            .filter_map(|(_, n)| banned_word(n).map(|w| (n.as_str(), w)))
-            .collect();
-        assert_eq!(
-            banned,
-            [
-                ("DataThing", "data"),
-                ("base_dir", "base"),
-                ("info", "info")
-            ]
-        );
-    }
-}
+#[path = "tests/vocabulary.rs"]
+mod tests;

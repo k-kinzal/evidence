@@ -1,0 +1,47 @@
+version = 1
+id = "code.cas-fs.id"
+title = "crates/cas-fs/src/id.rs"
+tags = ["code"]
+subject = "../../../../crates/cas-fs/src/id.rs"
+
+[[claims]]
+id = "object-id"
+select = { lines = "1-43" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "An identity is the 32-byte SHA-256 digest of the identified bytes, with a lowercase hex and a short form."
+
+[[claims]]
+id = "display"
+select = { lines = "45-55" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Writes an identity as `sha256:` followed by 64 lowercase hexadecimal digits."
+
+[[claims]]
+id = "parse"
+select = { lines = "57-82" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Parses the textual form and rejects anything but `sha256:` with exactly 64 hex digits."
+
+[[claims]]
+id = "serde"
+select = { lines = "84-97" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Serializes an identity in its textual form and validates it when deserializing."
+
+[[claims]]
+id = "hasher"
+select = { lines = "99-129" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Computes an identity incrementally, so that streamed content is identified by the digest of all its bytes."
+
+[[claims]]
+id = "test-known-digest"
+select = { lines = "131-147" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.id", select = { lines = "1-43" } }, { ref = "code.cas-fs.id", select = { lines = "45-55" } }]
+note = "Checks the identity of `hello\\n` against the digest given in the specification, and its short and debug forms."
+
+[[claims]]
+id = "test-parse"
+select = { lines = "149-162" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.id", select = { lines = "57-82" } }]
+note = "Checks that the textual form round-trips and that other algorithms, bad digits, and empty digests are rejected."

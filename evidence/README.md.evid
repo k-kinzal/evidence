@@ -1,0 +1,37 @@
+version = 1
+id = "readme"
+title = "README"
+description = "The project's front page."
+tags = ["docs"]
+subject = "../README.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-10" }
+evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+note = "Top-anchored range: the title, badge, tagline, and summary."
+
+[[claims]]
+id = "use-cases"
+select = { heading = "## Use Cases" }
+evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+
+[[claims]]
+id = "requirements"
+select = { heading = "## Requirements" }
+evidence = [{ ref = "manifest.workspace", select = { lines = "27-33" } }]
+
+[[claims]]
+id = "installation"
+select = { heading = "## Installation" }
+evidence = [{ ref = "manifest.evidence-cli", select = { lines = "1-17" } }, { ref = "spec.overview", select = { heading = "## Components" } }]
+
+[[claims]]
+id = "getting-started"
+select = { heading = "## Getting Started" }
+evidence = [{ ref = "doc.book.getting-started.index", select = { lines = 1 } }]
+
+[[claims]]
+id = "license"
+select = { heading = "## License" }
+evidence = [{ ref = "manifest.workspace", select = { lines = "27-33" } }]

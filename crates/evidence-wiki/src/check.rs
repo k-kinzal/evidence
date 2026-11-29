@@ -6,8 +6,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use aho_corasick::{AhoCorasick, MatchKind};
-use evidence_core::Health;
-use evidence_core::format::PageKind;
+use evidence::Health;
+use evidence::format::PageKind;
 use serde::Serialize;
 
 use crate::wiki::{View, Wiki, normalize};

@@ -1,0 +1,23 @@
+version = 1
+id = "manifest.evidence-daemon"
+title = "crates/evidence-daemon/Cargo.toml"
+tags = ["manifest"]
+subject = "../../../crates/evidence-daemon/Cargo.toml"
+
+[[claims]]
+id = "package"
+select = { lines = "1-9" }
+note = "The package evidence-daemon, whose binary is the Extension program that serves a peer over TCP."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
+]
+
+[[claims]]
+id = "dependencies"
+select = { lines = "11-14" }
+note = "The Core as a library, whose Ledger the daemon serves, with argument parsing and logging."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
+]

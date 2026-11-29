@@ -1,0 +1,50 @@
+version = 1
+id = "doc.book.distributed.index"
+title = "Distributed Evidence"
+tags = ["docs"]
+subject = "../../../../docs/book/distributed/index.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-8" }
+note = "Each participant holds its records locally, records without asking anyone, and can both fetch from others and serve as a remote, as AGENTS.md's decentralization and the Ledger's participants state."
+evidence = [
+  { ref = "agents", select = { heading = "#### Decentralization" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+]
+
+[[claims]]
+id = "two-properties"
+select = { lines = "10-15" }
+note = "A transfer only adds records, the receiver decides what to adopt, and concurrent versions are joined by the next update with a `merge` or `conflict` record, as the Ledger states and the update's integration implements."
+evidence = [
+  { ref = "agents", select = { heading = "#### Decentralization" } },
+  { ref = "agents", select = { heading = "#### History" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "272-294" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "298-345" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
+]
+
+[[claims]]
+id = "acquisitions"
+select = { lines = "17-21" }
+note = "Acquired content never travels between peers; each participant runs the acquisition itself, as the Ledger's structure-without-content rule and the capture of acquisition records implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+]
+
+[[claims]]
+id = "chapter-contents"
+select = { lines = "23-33" }
+note = "Navigational: introduces the four sections of the chapter and its running example."
+evidence = [
+  { ref = "doc.book.distributed.workflows", select = { lines = "1" } },
+  { ref = "doc.book.distributed.contributing", select = { lines = "1" } },
+  { ref = "doc.book.distributed.maintaining", select = { lines = "1" } },
+  { ref = "doc.book.distributed.acquisitions", select = { lines = "1" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+]

@@ -515,20 +515,5 @@ fn post(shared: &Shared, path: &str, body: &[u8]) -> Reply {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn parses_hosts_and_queries() {
-        assert_eq!(host_of("localhost:4000"), "localhost");
-        assert_eq!(host_of("http://127.0.0.1:4000"), "127.0.0.1");
-        assert_eq!(host_of("[::1]:4000"), "::1");
-        assert_eq!(host_of("http://evil.example"), "evil.example");
-        let q = query_params("q=supply+chain&limit=5&x=%E8%84%86");
-        assert_eq!(q["q"], "supply chain");
-        assert_eq!(q["x"], "脆");
-        assert_eq!(mime("a/b.SVG"), "image/svg+xml");
-        assert_eq!(mime("x.html"), "text/plain; charset=utf-8");
-        assert_eq!(mime("a.png"), "image/png");
-    }
-}
+#[path = "tests/server.rs"]
+mod tests;

@@ -1,0 +1,83 @@
+version = 1
+id = "code.evidence-cli.graph"
+title = "crates/evidence-cli/src/graph.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-cli/src/graph.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-17" }
+note = "`graph` builds a read-only property graph of the loaded definitions for DOT output and GQL queries."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+]
+
+[[claims]]
+id = "graph-elements"
+select = { lines = "19-41" }
+note = "Nodes and directed edges with labels and properties, the shape a GQL store reads."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+]
+
+[[claims]]
+id = "graph-builders"
+select = { lines = "43-74" }
+note = "Adds nodes and edges; a reference to an ID that no pair defines becomes one shared `Unresolved` node. The labels and properties of the queried graph are not defined in the spec."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+]
+
+[[claims]]
+id = "load"
+select = { lines = "76-120" }
+note = "Every pair becomes an `Evidence` node with its productions, claims, and requirements, and the input, citation, and membership edges of the knowledge graph."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+]
+
+[[claims]]
+id = "full-graph"
+select = { lines = "122-127" }
+note = "Without a query, the whole graph is selected."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+]
+
+[[claims]]
+id = "query"
+select = { lines = "129-193" }
+note = "Compiles a read-only GQL query and runs it over the graph, selecting matched paths or projecting returned columns."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+]
+
+[[claims]]
+id = "select-and-project-values"
+select = { lines = "195-232" }
+note = "Selects the endpoints of matched edges and turns returned values into JSON."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.graph", select = { lines = "129-193" } },
+]
+
+[[claims]]
+id = "selection-and-table"
+select = { lines = "234-244" }
+note = "The selected nodes and edges and the result table of a query."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.graph", select = { lines = "129-193" } },
+]
+
+[[claims]]
+id = "run"
+select = { lines = "246-289" }
+note = "Prints the selection as Graphviz DOT, or a query's table as tab-separated rows, or everything as one JSON envelope."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+]

@@ -1,0 +1,29 @@
+version = 1
+id = "code.evidence-completions.main"
+title = "crates/evidence-completions/src/main.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-completions/src/main.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-5" }
+note = "Generates completion scripts that ask the installed binary instead of listing commands."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+]
+
+[[claims]]
+id = "shell-argument"
+select = { lines = "7-20" }
+note = "Accepts `bash`, `zsh`, or `fish`; any other shell is a usage error with exit status 2."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+]
+
+[[claims]]
+id = "main"
+select = { lines = "22-29" }
+note = "Prints the script for the chosen shell."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+]

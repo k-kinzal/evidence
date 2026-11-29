@@ -1,0 +1,35 @@
+version = 1
+id = "test.evidence.unit.plain_integrity"
+title = "crates/evidence/src/tests/plain_integrity.rs"
+tags = ["test"]
+subject = "../../../../../crates/evidence/src/tests/plain_integrity.rs"
+
+[[claims]]
+id = "test-module-header-and-fixtures"
+select = { lines = "1-31" }
+note = "Imports, a helper building a tree listing, and a helper framing a shared tree with its entry manifests."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence.plain", select = { lines = "143-176" } },
+]
+
+[[claims]]
+id = "test-shared-directory-round-trip-and-inconsistent-addresses"
+select = { lines = "33-88" }
+note = "A directory with two identical files is exported and restored with both entries; a tree whose entry identities disagree with the manifests is rejected on import, nothing is stored under it, and verification reports it corrupt."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.evidence.plain", select = { lines = "66-118" } },
+  { ref = "code.evidence.plain", select = { lines = "182-294" } },
+]
+
+[[claims]]
+id = "test-tree-headers-names-and-lengths"
+select = { lines = "90-146" }
+note = "Shared tree frames with a wrong marker, oversized metadata, trailing bytes, a noncanonical tree, or a missing manifest are rejected, as are entries named `.git`, `.evidence`, colliding by case, or containing a colon or backslash."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "code.evidence.plain", select = { lines = "128-176" } },
+]

@@ -1,0 +1,91 @@
+version = 1
+id = "spec.updating"
+title = "Updating"
+tags = ["spec"]
+subject = "../../spec/updating.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-10" }
+note = "Top-anchored: the title and the introduction."
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "#### Atomicity" } }]
+
+[[claims]]
+id = "what-an-update-is"
+select = { heading = "## What an Update Is" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "#### Atomicity" } }]
+
+[[claims]]
+id = "the-running-example-extended"
+select = { heading = "## The Running Example, Extended" }
+evidence = [{ ref = "spec.freshness", select = { heading = "## A Running Example" } }]
+
+[[claims]]
+id = "choosing-what-runs"
+select = { heading = "## Choosing What Runs" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+
+[[claims]]
+id = "order-and-parallelism"
+select = { heading = "## Order and Parallelism" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+
+[[claims]]
+id = "the-life-of-a-run"
+select = { heading = "## The Life of a Run" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+
+[[claims]]
+id = "what-a-run-sees"
+select = { heading = "## What a Run Sees" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+
+[[claims]]
+id = "collecting-the-result"
+select = { heading = "## Collecting the Result" }
+evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+
+[[claims]]
+id = "conditions-for-adoption"
+select = { heading = "## Conditions for Adoption" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "when-a-run-fails"
+select = { heading = "## When a Run Fails" }
+evidence = [{ ref = "agents", select = { heading = "#### Atomicity" } }]
+
+[[claims]]
+id = "adopting-atomically"
+select = { heading = "## Adopting Atomically" }
+evidence = [{ ref = "agents", select = { heading = "#### Atomicity" } }]
+
+[[claims]]
+id = "propagation"
+select = { heading = "## Propagation" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+
+[[claims]]
+id = "members"
+select = { heading = "## Members" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+
+[[claims]]
+id = "updating-and-pinning"
+select = { heading = "## Updating and Pinning" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "forced-offline-and-dry-run-updates"
+select = { heading = "## Forced, Offline, and Dry-Run Updates" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "#### Decentralization" } }]
+
+[[claims]]
+id = "the-boundary-with-reproduction"
+select = { heading = "## The Boundary with Reproduction" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+
+[[claims]]
+id = "the-example-updated"
+select = { heading = "## The Example, Updated" }
+evidence = [{ ref = "spec.freshness", select = { heading = "## The State of a Claim" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]

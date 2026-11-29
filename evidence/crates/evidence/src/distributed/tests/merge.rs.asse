@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "evidence": "test.evidence.distributed.merge",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "test-invalid-combined-definition-conflicts",
+            "definition": "sha256:32bc5537e049b87da869185526499750fab285f6049a52b8beacb43c5a9efd11",
+            "statement": {
+              "evidence": "test.evidence.distributed.merge",
+              "snapshot": "sha256:a27e2a0304ae57d5c20e7a373e785226d28e4453c4ed454fc7d5aa2186c0fe58",
+              "storage": "plain",
+              "select": {
+                "lines": "229-272"
+              },
+              "fragment": "sha256:928b625a3bb556fa7aa069b624e1e4b6f5331ce24d4e41de5f60e2408ed8035f"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Merging and Conflicts"
+                },
+                "fragment": "sha256:3ab85ea2aab11098d841d507f66d16a0b7cecb8401820f3e2836f9609373bb5f"
+              },
+              {
+                "evidence": "code.evidence.distributed.merge",
+                "snapshot": "sha256:8b63cdd181a753050391b14122fa5f4de0a5a6db4e909ead673eadf6be5e4519",
+                "storage": "plain",
+                "select": {
+                  "lines": "82-140"
+                },
+                "fragment": "sha256:463802a35ea822ae8714de092b424a71f33b6a17ccc70f8846d3b7a042ea2cdd"
+              }
+            ]
+          },
+          "request": 1087,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.25,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.14,
+              "insufficient": 0.14,
+              "partial": 0.44,
+              "supported": 0.28
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-comparable-acquisition-versions",
+            "definition": "sha256:cd962050f04ab7e75e7848153f4be40c43765955d7d387c7eccbbd54e1515f93",
+            "statement": {
+              "evidence": "test.evidence.distributed.merge",
+              "snapshot": "sha256:a27e2a0304ae57d5c20e7a373e785226d28e4453c4ed454fc7d5aa2186c0fe58",
+              "storage": "plain",
+              "select": {
+                "lines": "85-148"
+              },
+              "fragment": "sha256:62fa0046a72a460aa2b1b2927197518b5d20abed7a601dd2d577b1e59af62872"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Merging and Conflicts"
+                },
+                "fragment": "sha256:3ab85ea2aab11098d841d507f66d16a0b7cecb8401820f3e2836f9609373bb5f"
+              },
+              {
+                "evidence": "spec.reproduction",
+                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Reconstruction"
+                },
+                "fragment": "sha256:cbf1a2714e70776deefc57f9dbc2d14fbee27a79c496065685c518ff46bdcdc5"
+              },
+              {
+                "evidence": "code.evidence.distributed.merge",
+                "snapshot": "sha256:8b63cdd181a753050391b14122fa5f4de0a5a6db4e909ead673eadf6be5e4519",
+                "storage": "plain",
+                "select": {
+                  "lines": "37-140"
+                },
+                "fragment": "sha256:27e9268f2eb4321c663f12f9061d88f68f7e71ad884bf4a94473d819c49f6bdb"
+              },
+              {
+                "evidence": "code.evidence.distributed.merge",
+                "snapshot": "sha256:8b63cdd181a753050391b14122fa5f4de0a5a6db4e909ead673eadf6be5e4519",
+                "storage": "plain",
+                "select": {
+                  "lines": "368-405"
+                },
+                "fragment": "sha256:82a3b5a1cd667456613798ba1f35a4d939e46b078d48323e3e3677e24de84302"
+              }
+            ]
+          },
+          "request": 1094,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.56,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.07,
+              "partial": 0.23,
+              "supported": 0.67
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-independent-definition-changes",
+            "definition": "sha256:6dbe6c62976a429aa44d1db9e324c1d7fd55931f0e4e4406ff7825ced171f3e1",
+            "statement": {
+              "evidence": "test.evidence.distributed.merge",
+              "snapshot": "sha256:a27e2a0304ae57d5c20e7a373e785226d28e4453c4ed454fc7d5aa2186c0fe58",
+              "storage": "plain",
+              "select": {
+                "lines": "150-227"
+              },
+              "fragment": "sha256:c85a80ec25c1f27319567048360f54e874dc1272554209f1f26e734baa7a09f1"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Merging and Conflicts"
+                },
+                "fragment": "sha256:3ab85ea2aab11098d841d507f66d16a0b7cecb8401820f3e2836f9609373bb5f"
+              },
+              {
+                "evidence": "code.evidence.distributed.merge",
+                "snapshot": "sha256:8b63cdd181a753050391b14122fa5f4de0a5a6db4e909ead673eadf6be5e4519",
+                "storage": "plain",
+                "select": {
+                  "lines": "37-108"
+                },
+                "fragment": "sha256:18a2e441954bae168357fe7b77fce51507f568dcbdd46e9960dbda9b252fdee1"
+              },
+              {
+                "evidence": "code.evidence.distributed.merge",
+                "snapshot": "sha256:8b63cdd181a753050391b14122fa5f4de0a5a6db4e909ead673eadf6be5e4519",
+                "storage": "plain",
+                "select": {
+                  "lines": "171-343"
+                },
+                "fragment": "sha256:3a11c28579147bd7f02a4c946ae12dcb44ed8b94591c051b75a6b186ef0ce242"
+              }
+            ]
+          },
+          "request": 1113,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.32,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.14,
+              "insufficient": 0.12,
+              "partial": 0.25,
+              "supported": 0.49
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-line-merge",
+            "definition": "sha256:0e316b45acc34d8fb2197979d15e056876b4927e090cbf97b290a3656cd15e6b",
+            "statement": {
+              "evidence": "test.evidence.distributed.merge",
+              "snapshot": "sha256:a27e2a0304ae57d5c20e7a373e785226d28e4453c4ed454fc7d5aa2186c0fe58",
+              "storage": "plain",
+              "select": {
+                "lines": "274-299"
+              },
+              "fragment": "sha256:d6fe938b5806e8bb49d47a48cbe7e8928bdd6558e37028d075258b1975deaf52"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Merging and Conflicts"
+                },
+                "fragment": "sha256:3ab85ea2aab11098d841d507f66d16a0b7cecb8401820f3e2836f9609373bb5f"
+              },
+              {
+                "evidence": "code.evidence.distributed.merge",
+                "snapshot": "sha256:8b63cdd181a753050391b14122fa5f4de0a5a6db4e909ead673eadf6be5e4519",
+                "storage": "plain",
+                "select": {
+                  "lines": "501-565"
+                },
+                "fragment": "sha256:18fb4b12240c26501baad2496f6a795d6e5a5eb58ccb7fe62c02b81add2872a3"
+              }
+            ]
+          },
+          "request": 1116,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.19,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.13,
+              "insufficient": 0.15,
+              "partial": 0.39,
+              "supported": 0.33
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-module-header",
+            "definition": "sha256:94b7d9edb5e464dcd67419a8954569de75410b4f0858b59b08ff79e8df02ea97",
+            "statement": {
+              "evidence": "test.evidence.distributed.merge",
+              "snapshot": "sha256:a27e2a0304ae57d5c20e7a373e785226d28e4453c4ed454fc7d5aa2186c0fe58",
+              "storage": "plain",
+              "select": {
+                "lines": "1-3"
+              },
+              "fragment": "sha256:b14ef4e51737cfc14074c935b86d0ab128d7651f6813a3cc6492231340efe0b6"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Merging and Conflicts"
+                },
+                "fragment": "sha256:3ab85ea2aab11098d841d507f66d16a0b7cecb8401820f3e2836f9609373bb5f"
+              },
+              {
+                "evidence": "code.evidence.distributed.merge",
+                "snapshot": "sha256:8b63cdd181a753050391b14122fa5f4de0a5a6db4e909ead673eadf6be5e4519",
+                "storage": "plain",
+                "select": {
+                  "lines": "1-13"
+                },
+                "fragment": "sha256:1250159e72ddec7feeec303da6e6ec6a1340383a57dddb3c76c942bccb80cd7a"
+              }
+            ]
+          },
+          "request": 1117,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.85,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.89,
+              "partial": 0.06,
+              "supported": 0.02
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

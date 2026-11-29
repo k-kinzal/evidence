@@ -1,0 +1,141 @@
+version = 1
+id = "code.evidence.distributed.inspect"
+title = "crates/evidence/src/distributed/inspect.rs"
+tags = ["code"]
+subject = "../../../../../crates/evidence/src/distributed/inspect.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-16" }
+note = "Imports of `evidence log`, `evidence diff`, and `evidence gc`."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "log-and-difference-types"
+select = { lines = "18-40" }
+note = "A log entry is a version with its record and the parts it changed; a difference lists changed parts, definition values, the subject difference, and affected claims."
+evidence = [{ ref = "spec.ledger", select = { heading = "## History" } }]
+
+[[claims]]
+id = "log"
+select = { lines = "42-70" }
+note = "`evidence log ID` lists the versions of an ID from the newest, each with the parts changed since its base or first parent, or the disagreeing parts of a conflict."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+]
+
+[[claims]]
+id = "diff"
+select = { lines = "72-124" }
+note = "`evidence diff` compares two versions of one ID, a version and the newest version, or a version and the working files; for a conflict it shows each side against the base."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+]
+
+[[claims]]
+id = "version-spec"
+select = { lines = "126-134" }
+note = "Parses `ID[:PATH][@VERSION]`, a version given by a prefix of its identity."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+]
+
+[[claims]]
+id = "changed-parts"
+select = { lines = "136-180" }
+note = "The parts of a record that changed: definition values, subject content, plaintext pins by claim, sealed pins, and acquisition locator values."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "changed-definition-values"
+select = { lines = "182-243" }
+note = "Lists added, removed and changed definition values by dotted key, identifying claims, productions and inputs by name, with before and after values."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "136-180" } },
+]
+
+[[claims]]
+id = "plain-text"
+select = { lines = "245-261" }
+note = "Reads a shared plaintext snapshot as text when it is a file of at most 512 KiB without NUL bytes."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+]
+
+[[claims]]
+id = "snapshot-body"
+select = { lines = "263-324" }
+note = "Reads the subject a version names for comparison: a text, a binary digest and size, or a directory listing walked by tree identity, or locked when its content is not held."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+]
+
+[[claims]]
+id = "working-body"
+select = { lines = "326-363" }
+note = "Reads the working subject in the same form, excluding what is not part of a snapshot."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+]
+
+[[claims]]
+id = "compare-versions"
+select = { lines = "365-448" }
+note = "Compares the subjects of two versions; confidential content is read only through a replay object the worktree can already open, otherwise it is reported unreadable; text differences are shown as a unified diff, directories by entry."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+]
+
+[[claims]]
+id = "claim-changes"
+select = { lines = "450-468" }
+note = "Names the claims whose selected part changed or no longer resolves between two texts. The spec does not describe this part of `evidence diff`."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+]
+
+[[claims]]
+id = "unified-diff"
+select = { lines = "470-504" }
+note = "Formats the line edits between two texts as a unified diff."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
+]
+
+[[claims]]
+id = "gc-report"
+select = { lines = "506-515" }
+note = "The result of `evidence gc`: what was checked, what is corrupt, and how many snapshots were removed."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "gc"
+select = { lines = "517-552" }
+note = "`evidence gc` holds the project lock, recovers the journal, verifies records, local objects and shared parts, and removes unreachable local objects only when nothing is corrupt; records and shared objects are never removed."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+]
+
+[[claims]]
+id = "auto-gc"
+select = { lines = "554-568" }
+note = "With `gc.auto`, collection runs after an update at most once a day and only once the participant holds at least 1024 records."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]

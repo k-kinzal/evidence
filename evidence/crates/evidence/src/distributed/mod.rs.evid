@@ -1,0 +1,135 @@
+version = 1
+id = "code.evidence.distributed.mod"
+title = "crates/evidence/src/distributed/mod.rs"
+tags = ["code"]
+subject = "../../../../../crates/evidence/src/distributed/mod.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-28" }
+note = "The Ledger's versioning and synchronization: records, the record store, merging, inspection, transport, and the worktree, with their public types."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+]
+
+[[claims]]
+id = "sync-options"
+select = { lines = "30-37" }
+note = "`--offline` works from local records; `--branch NAME` fetches another branch without applying it."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
+]
+
+[[claims]]
+id = "initialize-bare"
+select = { lines = "39-44" }
+note = "`evidence init --bare` creates a bare peer that holds only records and shared content."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
+
+[[claims]]
+id = "clone"
+select = { lines = "46-94" }
+note = "`evidence clone REMOTE [DIR]` creates a worktree in an empty directory, records the remote as `origin`, and updates it."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
+
+[[claims]]
+id = "push"
+select = { lines = "96-98" }
+note = "`evidence push [REMOTE]` sends records and shared objects."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
+
+[[claims]]
+id = "status-issues"
+select = { lines = "100-102" }
+note = "The Ledger's diagnostics shown by `evidence status`, such as pairs whose content stays local."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
+]
+
+[[claims]]
+id = "update-fetch"
+select = { lines = "104-155" }
+note = "An update holds the project lock and recovers the journal before changing anything, records unrecorded edits, fetches the branch's records for the targets and their dependencies from every remote unless offline, and for another branch or a bare peer only fetches."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
+]
+
+[[claims]]
+id = "update-adopt-and-record"
+select = { lines = "156-186" }
+note = "Adopts, integrates, or holds back each evidence ID, runs the Core update without the held-back pairs, then records the adopted runs as versions and runs automatic collection."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } },
+  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "pin"
+select = { lines = "188-255" }
+note = "Pinning fetches first, is refused on a bare peer, while a local edit, missing object or waiting version stands in the way, and while conflict markers remain, then records the pins as versions."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+]
+
+[[claims]]
+id = "branches"
+select = { lines = "257-260" }
+note = "Lists the current branch and the participant's branches."
+evidence = [{ ref = "spec.ledger", select = { heading = "### Branches" } }]
+
+[[claims]]
+id = "branch-create-delete"
+select = { lines = "262-276" }
+note = "`evidence branch NAME` records the current state and creates a branch from it; `evidence branch -d NAME` deletes it from the participant's list."
+evidence = [{ ref = "spec.ledger", select = { heading = "### Branches" } }]
+
+[[claims]]
+id = "switch"
+select = { lines = "278-283" }
+note = "`evidence switch NAME` makes the working files show the branch."
+evidence = [{ ref = "spec.ledger", select = { heading = "### Branches" } }]
+
+[[claims]]
+id = "merge-branch"
+select = { lines = "285-290" }
+note = "`evidence merge NAME` integrates another branch into the current one."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+]
+
+[[claims]]
+id = "resolve"
+select = { lines = "292-322" }
+note = "`evidence resolve ID --take ours|theirs|VERSION` records a `resolve` taking one recorded side of the conflict; without `--take` both sides are written between conflict markers."
+evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
+
+[[claims]]
+id = "revert"
+select = { lines = "324-334" }
+note = "`evidence revert ID[@VERSION]` takes back an earlier version by recording a new one."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Immutability" } }]
+
+[[claims]]
+id = "write-operation"
+select = { lines = "336-344" }
+note = "Every changing operation requires a worktree, holds the exclusive project lock, and recovers the journal first."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
+
+[[claims]]
+id = "inspect-exports"
+select = { lines = "346" }
+note = "Exposes `log`, `diff`, and `gc`."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]

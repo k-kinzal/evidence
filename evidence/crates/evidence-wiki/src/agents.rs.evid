@@ -1,0 +1,83 @@
+version = 1
+id = "code.evidence-wiki.agents"
+title = "crates/evidence-wiki/src/agents.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-wiki/src/agents.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-19" }
+note = "Agents declared in the configuration run one at a time in the project root, with logs under .evidence/wiki/logs and last runs in .evidence/wiki/agents.json, the wiki's own files."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }, { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } }]
+
+[[claims]]
+id = "limits"
+select = { lines = "21-24" }
+note = "The latest 20 logs are kept per agent, and a run is killed after one hour by default."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
+
+[[claims]]
+id = "record-and-status"
+select = { lines = "26-62" }
+note = "The record of an agent's last run (start, finish, exit, reason, log) and the status shown on the agents page and the API."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
+
+[[claims]]
+id = "records-file"
+select = { lines = "64-91" }
+note = "Paths of the run records and logs, and reading and atomically writing .evidence/wiki/agents.json."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
+
+[[claims]]
+id = "run"
+select = { lines = "93-175" }
+note = "Runs an agent without a shell in the project root with standard input closed, its own env plus the server's variables and EVIDENCE_WIKI_AGENT, logging its output, killing it at its timeout, and recording the result."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
+
+[[claims]]
+id = "prune-logs"
+select = { lines = "177-195" }
+note = "Formats the timeout and keeps only the latest 20 logs of an agent."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
+
+[[claims]]
+id = "last-log"
+select = { lines = "197-203" }
+note = "The end of an agent's last log, for the agents page."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
+
+[[claims]]
+id = "scheduler-state"
+select = { lines = "205-220" }
+note = "The scheduler state: agents, the run in progress, the queue, and when the server started."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
+
+[[claims]]
+id = "scheduler-control"
+select = { lines = "222-271" }
+note = "Creates the scheduler, replaces the agent list when the configuration changes (taking effect without a restart), and queues a run on request."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
+
+[[claims]]
+id = "scheduler-status"
+select = { lines = "273-306" }
+note = "Every agent with its interval, whether it runs or is queued, its next run, and its last run; and starting the background thread."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
+
+[[claims]]
+id = "scheduler-work"
+select = { lines = "308-366" }
+note = "The background loop: queues agents that are due (or, at server start, those with at_start that never ran, are overdue, or have no interval) and runs one at a time."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
+
+[[claims]]
+id = "next-run"
+select = { lines = "368-385" }
+note = "A run is due its interval after the agent last started, or after the server started if it never ran; without an interval only on request."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
+
+[[claims]]
+id = "tests"
+select = { lines = "387-463" }
+note = "Unit tests: a run receives its environment, is logged and recorded, is killed at its timeout, and records a program that cannot start; runs are scheduled by interval and never without one."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }, { ref = "code.evidence-wiki.agents", select = { lines = "93-175" } }, { ref = "code.evidence-wiki.agents", select = { lines = "197-203" } }, { ref = "code.evidence-wiki.agents", select = { lines = "64-91" } }, { ref = "code.evidence-wiki.agents", select = { lines = "368-385" } }]

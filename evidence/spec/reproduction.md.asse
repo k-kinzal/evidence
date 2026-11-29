@@ -1,0 +1,604 @@
+{
+  "version": 1,
+  "evidence": "spec.reproduction",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "a-running-example",
+            "definition": "sha256:6795b64fd27879dcb768ea18be9a7f0e2d769ebcc90147b051e86df5fd30bcd2",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "heading": "## A Running Example"
+              },
+              "fragment": "sha256:90258a8185fda6e574c4c878900f63ec6e390c7d3de9dcfcda7ab5c15ff0ca6e"
+            },
+            "citations": [
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## A Running Example"
+                },
+                "fragment": "sha256:6416807d509672f815948881952e6ac329b9317c32ac2c1b0404f8694e922eb6"
+              }
+            ]
+          },
+          "request": 16,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.17,
+            "label": "contradicted",
+            "probabilities": {
+              "contradicted": 0.38,
+              "insufficient": 0.05,
+              "partial": 0.26,
+              "supported": 0.31
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "three-kinds-of-knowledge",
+            "definition": "sha256:a808e0cca4851ef91aa0331e7c346bacb7275265157149de33037b5a7a138491",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "heading": "## Three Kinds of Knowledge"
+              },
+              "fragment": "sha256:45c4745eb68ea0b7fc1d82da1237b7dcee430bf935e68dcf6cc32627707a8032"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Vision"
+                },
+                "fragment": "sha256:3a0a42ccee6d834ca21ce8aa70722e2a34e00da50ff3d3cf320747599fe86247"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              }
+            ]
+          },
+          "request": 844,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.12,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.29,
+              "insufficient": 0.07,
+              "partial": 0.34,
+              "supported": 0.3
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "intro",
+            "definition": "sha256:1b1c40df703580f0232d1f6900acb62e3f20ce3f19897c54bbbbf77950356766",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "lines": "1-16"
+              },
+              "fragment": "sha256:2c9b7ff305e3b4827af2216c27f97bd44f8fbf7ccb1b03e46805c35deae402fb"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              }
+            ]
+          },
+          "request": 1048,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.27,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.06,
+              "partial": 0.43,
+              "supported": 0.45
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "reconstruction",
+            "definition": "sha256:931b81ee2bd3f07a93db43c7eddc1c490ffb8f98df33bde610baf88a07b6c36e",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "heading": "## Reconstruction"
+              },
+              "fragment": "sha256:cbf1a2714e70776deefc57f9dbc2d14fbee27a79c496065685c518ff46bdcdc5"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              }
+            ]
+          },
+          "request": 1048,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.27,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.11,
+              "insufficient": 0.2,
+              "partial": 0.45,
+              "supported": 0.24
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "a-worked-example",
+            "definition": "sha256:18905544cfacddd8cb5a7cd433da82fe78150694ed30713b2a88c0fc78138f80",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "heading": "## A Worked Example"
+              },
+              "fragment": "sha256:6a9414efdf07cef190e6bffe5256b7e2b2b16675e64981c708480f547318cd49"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Decentralization"
+                },
+                "fragment": "sha256:60a4602dc5ec7ce361670f0020eee712eb301c0572bbd4ea03620431b4a318db"
+              }
+            ]
+          },
+          "request": 1050,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.48,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.14,
+              "partial": 0.19,
+              "supported": 0.61
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "knowledge-that-cannot-be-reproduced",
+            "definition": "sha256:4c603a630ded1b980e5f8532701a0748595d4fb88506d0e05e051b439f24b87c",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "heading": "## Knowledge That Cannot Be Reproduced"
+              },
+              "fragment": "sha256:b7411fa16f5f5e6b51397f47c9085369aed853bbe79dc725968c6165c84d514e"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Decentralization"
+                },
+                "fragment": "sha256:60a4602dc5ec7ce361670f0020eee712eb301c0572bbd4ea03620431b4a318db"
+              }
+            ]
+          },
+          "request": 1050,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.61,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.16,
+              "partial": 0.08,
+              "supported": 0.71
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "what-a-record-offers",
+            "definition": "sha256:a7acbe26c94cfd3bca3acbcbe6db16ba000e49773c8d0b0f092cca9304a6972a",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "heading": "## What a Record Offers"
+              },
+              "fragment": "sha256:4b35ea83d8927af316a79754ff6e1871d7ecd795fbc3dcd12a5acf113fff277c"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Decentralization"
+                },
+                "fragment": "sha256:60a4602dc5ec7ce361670f0020eee712eb301c0572bbd4ea03620431b4a318db"
+              }
+            ]
+          },
+          "request": 1050,
+          "question": "q2",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.35,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.27,
+              "partial": 0.16,
+              "supported": 0.51
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "how-a-recipient-obtains-content",
+            "definition": "sha256:117feb30f70b682be9dc45d3bc5bfea1cc1a2f553c5cba376a5fcd767412d1c4",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "heading": "## How a Recipient Obtains Content"
+              },
+              "fragment": "sha256:077a17d92f17c96378a941230df2088505947dd27b3ebafdb6ffae266c30d61a"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Decentralization"
+                },
+                "fragment": "sha256:60a4602dc5ec7ce361670f0020eee712eb301c0572bbd4ea03620431b4a318db"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Security"
+                },
+                "fragment": "sha256:cdc590656447ee9a1b7fdd597db9cb536ad17e6975808628f7d2f972750cb19e"
+              }
+            ]
+          },
+          "request": 1051,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.16,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.26,
+              "partial": 0.31,
+              "supported": 0.37
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "what-is-guaranteed",
+            "definition": "sha256:7901dad3784df45641ec0fb594cbc8220fe334f13f7c57b9940e3bed1a2a9a6c",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "heading": "## What Is Guaranteed"
+              },
+              "fragment": "sha256:cf93ff7c451f6c946062db845bf9197a9517308ddcfd1c45cc866e58f05cc928"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Identity"
+                },
+                "fragment": "sha256:b969852f9812b3b5a6b178f0e72374572aaa78c523b7484907d49d5c9af78e85"
+              }
+            ]
+          },
+          "request": 1052,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.6,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.11,
+              "partial": 0.7,
+              "supported": 0.16
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "what-it-is-to-reproduce-a-version",
+            "definition": "sha256:be0bf2b700d666d80d444a9f9e0b0c12bda87d053cc32a2100f5d9c78ce12b31",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "heading": "## What It Is to Reproduce a Version"
+              },
+              "fragment": "sha256:24dcc45599bda6b72f2bd5fe323c2d89469809e864336ffa2c680b2ece9f902b"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Identity"
+                },
+                "fragment": "sha256:b969852f9812b3b5a6b178f0e72374572aaa78c523b7484907d49d5c9af78e85"
+              }
+            ]
+          },
+          "request": 1052,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.24,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.11,
+              "insufficient": 0.1,
+              "partial": 0.43,
+              "supported": 0.36
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "replay",
+            "definition": "sha256:8a598afe7b33c6a0bb798e8c5cca95b208f82a27d3f5467ee83ddf99cf04e98e",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "heading": "## Replay"
+              },
+              "fragment": "sha256:859ed4e025a0c1fbb80d507c914edfc6b46551db9c230f242f4e9384cf251278"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Security"
+                },
+                "fragment": "sha256:cdc590656447ee9a1b7fdd597db9cb536ad17e6975808628f7d2f972750cb19e"
+              }
+            ]
+          },
+          "request": 1053,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.15,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.24,
+              "partial": 0.36,
+              "supported": 0.35
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "waiting-for-content",
+            "definition": "sha256:f96b47711dcfff76ae13c517893dd7d333bd21b519ab97a9f9bfb7e706aa1e05",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "heading": "## Waiting for Content"
+              },
+              "fragment": "sha256:eb95f7bb808ebb697ea6248e5e0a9037ad6f514e1ca275046447273ac3d29027"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Decentralization"
+                },
+                "fragment": "sha256:60a4602dc5ec7ce361670f0020eee712eb301c0572bbd4ea03620431b4a318db"
+              }
+            ]
+          },
+          "request": 1342,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.17,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.38,
+              "partial": 0.31,
+              "supported": 0.26
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "reproduction-and-confidentiality",
+            "definition": "sha256:07b3c46057e26cd819f10056de8fed53225636f052024f305e5880792765f592",
+            "statement": {
+              "evidence": "spec.reproduction",
+              "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+              "storage": "plain",
+              "select": {
+                "heading": "## Reproduction and Confidentiality"
+              },
+              "fragment": "sha256:f5e10cb4cebc4a46c97bdeb65595d4a9ffbbed18066a57e26a95dbeefce8db49"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Security"
+                },
+                "fragment": "sha256:cdc590656447ee9a1b7fdd597db9cb536ad17e6975808628f7d2f972750cb19e"
+              }
+            ]
+          },
+          "request": 1369,
+          "question": "q2",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.45,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.1,
+              "partial": 0.26,
+              "supported": 0.59
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

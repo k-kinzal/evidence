@@ -1,0 +1,123 @@
+version = 1
+id = "doc.reference.evidence-clone"
+title = "evidence clone"
+tags = ["docs"]
+subject = "../../../docs/reference/evidence-clone.md"
+
+[[claims]]
+id = "title"
+select = { lines = "1-2" }
+note = "The page title names the built-in `clone` command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "51-57" } }]
+
+[[claims]]
+id = "name"
+select = { heading = "## Name" }
+note = "`clone` creates a working copy from a peer and updates it, as the command table and the Core's clone say."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } }]
+
+[[claims]]
+id = "synopsis"
+select = { heading = "## Synopsis" }
+note = "`clone REMOTE [DESTINATION]` is the clap declaration of the command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "51-57" } }]
+
+[[claims]]
+id = "description"
+select = { heading = "## Description" }
+note = "The steps (resolve REMOTE, name the destination after its last component or `evidence`, refuse a non-empty one, initialize, write `remote.origin.url` to the local layer, update `main`) are those of the Core's clone, and content that stays local arrives as structure only and leaves dependents waiting, as the synchronization and reproduction chapters define and the clone tests verify."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
+  { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } }]
+
+[[claims]]
+id = "options"
+select = { heading = "## Options" }
+note = "REMOTE is a project path or `tcp://HOST[:PORT]` with port 7467 by default, any other scheme is refused, and DESTINATION defaults to a name taken from REMOTE, as the peer transport and the Core's clone show."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "17-20" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
+]
+
+[[claims]]
+id = "configuration"
+select = { heading = "## Configuration" }
+note = "`clone` writes `remote.origin.url` into the local layer, and the initial update reads the other settings from the global layer, environment, and defaults, as the clone code and the configuration sections define."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.format.config", select = { lines = "93-123" } },
+  { ref = "code.evidence.format.config", select = { lines = "134-148" } }]
+
+[[claims]]
+id = "output"
+select = { heading = "## Output" }
+note = "`Cloned evidence project in ROOT` is followed by the update's report, and with `--json` only the `update` envelope is written, as the CLI's clone dispatch shows."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "265-283" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
+
+[[claims]]
+id = "exit-status"
+select = { heading = "## Exit Status"}
+note = "A failed update exits 1, and a non-empty destination or a missing peer exits 2, as the exit status table, the clone code, and the clone test show."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
+
+[[claims]]
+id = "examples"
+select = { heading = "## Examples" }
+note = "Clones of a bare peer, a worktree, and a daemon restore the shared subject, a clone of private subjects reports `missing-object` and `waiting` and exits 1, and an occupied destination is refused, as the clone, daemon, and private-snapshot tests verify."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1279-1303" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "265-283" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } }]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the push, update, init, and daemon references and the book chapters on projects, peers, protocols, and encryption."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "doc.reference.evidence-push", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-update", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-init", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-daemon", select = { lines = "1" } },
+  { ref = "doc.book.basics.getting-a-project", select = { lines = "1" } },
+  { ref = "doc.book.basics.working-with-peers", select = { lines = "1" } },
+  { ref = "doc.book.server.protocols", select = { lines = "1" } },
+  { ref = "doc.book.internals.encryption", select = { lines = "1" } },
+]

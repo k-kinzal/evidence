@@ -1,0 +1,25 @@
+version = 1
+id = "doc.book.basics.summary"
+title = "Summary"
+tags = ["docs"]
+subject = "../../../../docs/book/basics/summary.md"
+
+[[claims]]
+id = "summary"
+select = { heading = "# Summary" }
+note = "Navigational: restates the ideas and habits of the chapter's pages and points to Branching, so it rests on those pages and on the parts of the specification the ideas restate."
+evidence = [
+  { ref = "doc.book.basics.getting-a-project", select = { lines = 1 } },
+  { ref = "doc.book.basics.recording-knowledge", select = { lines = 1 } },
+  { ref = "doc.book.basics.citing-knowledge", select = { lines = 1 } },
+  { ref = "doc.book.basics.checking-status", select = { lines = 1 } },
+  { ref = "doc.book.basics.viewing-history", select = { lines = 1 } },
+  { ref = "doc.book.basics.undoing", select = { lines = 1 } },
+  { ref = "doc.book.basics.working-with-peers", select = { lines = 1 } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.updating", select = { heading = "## Propagation" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "doc.book.branching.index", select = { lines = 1 } },
+]

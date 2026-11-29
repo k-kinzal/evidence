@@ -3,7 +3,10 @@
 use std::fs;
 use std::path::Path;
 
-use cas_fs::{EntryKind, ObjectKind, Store, hash_path, hash_path_filtered};
+use cas_fs::{
+    EntryKind, Error, ObjectId, ObjectKind, Storage, Store, Tree, TreeEntry, hash_path,
+    hash_path_filtered,
+};
 use proptest::prelude::*;
 
 fn write(path: &Path, bytes: &str) {
@@ -31,6 +34,13 @@ fn directory_snapshot_round_trips() {
     let (kind, b) = store.resolve(&id, "sub/b.txt").unwrap();
     assert_eq!(kind, ObjectKind::Blob);
     assert_eq!(store.read_blob(&b).unwrap(), b"beta");
+    assert_eq!(store.resolve(&id, "").unwrap(), (ObjectKind::Tree, id));
+    for path in ["not-in-tree", "sub/b.txt/child"] {
+        assert!(
+            matches!(store.resolve(&id, path), Err(Error::PathNotFound(found)) if found == path),
+            "{path}"
+        );
+    }
 
     let out = tmp.path().join("out");
     store.materialize(&id, &out).unwrap();
@@ -39,6 +49,213 @@ fn directory_snapshot_round_trips() {
         "gamma"
     );
     assert_eq!(hash_path(&out).unwrap(), id);
+}
+
+#[test]
+fn failures_preserve_existing_bytes_and_prune_clears_stale_temporary_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("store");
+    let store = Store::open(&root).unwrap();
+    let keep = store.put_bytes(b"retained").unwrap();
+    let target = dir.path().join("existing.txt");
+    fs::write(&target, "local content").unwrap();
+    assert!(matches!(
+        store.materialize(&keep, &target),
+        Err(Error::Io { path, source })
+            if path == target && source.kind() == std::io::ErrorKind::AlreadyExists
+    ));
+    assert_eq!(fs::read(&target).unwrap(), b"local content");
+    let unknown = ObjectId::of(b"absent");
+    assert!(matches!(store.open_blob(&unknown), Err(Error::NotFound(id)) if id == unknown));
+    assert!(matches!(
+        store.scoped(Storage::Encrypted).put_bytes(b"private"),
+        Err(Error::EncryptionUnavailable)
+    ));
+    assert_eq!(store.list(ObjectKind::Blob).unwrap(), [keep]);
+
+    let tmp = root.join("tmp/abandoned");
+    fs::write(&tmp, b"unfinished write").unwrap();
+    let report = store.prune([keep]).unwrap();
+    assert_eq!(report.kept, 1);
+    assert!(report.removed.is_empty());
+    assert!(!tmp.exists());
+    assert_eq!(store.read_blob(&keep).unwrap(), b"retained");
+}
+
+#[test]
+fn failed_stream_import_removes_staged_bytes_without_creating_an_object() {
+    use std::io::Read as _;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let store = Store::open(tmp.path().join("objects")).unwrap();
+    let mut write_only = fs::File::create(tmp.path().join("unreadable-source")).unwrap();
+    let read_error = write_only.read(&mut [0]).unwrap_err();
+    let prefix = b"a partial payload";
+    let writer = store.clone();
+    let (done, result) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        done.send(writer.put_reader(prefix.as_slice().chain(write_only)))
+            .unwrap();
+    });
+    let completed = result.recv_timeout(std::time::Duration::from_secs(5));
+    assert!(
+        completed.is_ok(),
+        "a terminal read error must abort the import"
+    );
+    assert!(matches!(
+        completed.unwrap(),
+        Err(Error::Io { path, source })
+            if path.parent() == Some(store.root().join("tmp").as_path())
+                && source.raw_os_error() == read_error.raw_os_error()
+    ));
+    worker.join().unwrap();
+    assert!(store.list(ObjectKind::Blob).unwrap().is_empty());
+    assert!(!store.contains(&ObjectId::of(prefix)));
+    assert_eq!(fs::read_dir(store.root().join("tmp")).unwrap().count(), 0);
+}
+
+#[test]
+fn invalid_storage_paths_are_reported_as_io_errors() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("objects");
+    let store = Store::at(&root);
+    assert!(store.list(ObjectKind::Blob).unwrap().is_empty());
+    assert!(!root.exists());
+
+    let blobs = root.join("blob");
+    write(&blobs, "a file where the object directory should be");
+    assert!(matches!(
+        store.list(ObjectKind::Blob),
+        Err(Error::Io { path, .. }) if path == blobs
+    ));
+    fs::remove_file(&blobs).unwrap();
+    write(&blobs.join("zz"), "unrelated metadata");
+    assert!(store.list(ObjectKind::Blob).unwrap().is_empty());
+
+    let payload = b"a colliding object";
+    let hex = ObjectId::of(payload).to_hex();
+    let conflict = blobs.join(&hex[..2]).join(&hex[2..]);
+    write(&conflict.join("local.txt"), "preserve this directory");
+    assert!(matches!(
+        store.put_bytes(payload),
+        Err(Error::Io { path, .. }) if path == conflict
+    ));
+    assert!(matches!(
+        store.prune([]),
+        Err(Error::Io { path, .. }) if path == conflict
+    ));
+    assert_eq!(
+        fs::read_to_string(conflict.join("local.txt")).unwrap(),
+        "preserve this directory"
+    );
+    assert_eq!(fs::read_dir(root.join("tmp")).unwrap().count(), 0);
+}
+
+#[cfg(unix)]
+#[test]
+fn tree_snapshots_distinguish_executable_files_with_identical_content() {
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let source = tmp.path().join("source");
+    let regular = source.join("data.txt");
+    let script = source.join("run.sh");
+    let content = "#!/bin/sh\nprintf 'hello\\n'\n";
+    write(&regular, content);
+    write(&script, content);
+    fs::set_permissions(&regular, fs::Permissions::from_mode(0o644)).unwrap();
+    fs::set_permissions(&script, fs::Permissions::from_mode(0o744)).unwrap();
+
+    let store = Store::open(tmp.path().join("objects")).unwrap();
+    let id = store.put_path(&source).unwrap();
+    let tree = store.read_tree(&id).unwrap();
+    assert_eq!(tree.entries().len(), 2);
+    assert_eq!(tree.entries()[0].name, "data.txt");
+    assert_eq!(tree.entries()[0].kind, EntryKind::File);
+    assert_eq!(tree.entries()[1].name, "run.sh");
+    assert_eq!(tree.entries()[1].kind, EntryKind::Executable);
+    assert_eq!(tree.entries()[0].id, tree.entries()[1].id);
+    let restored = tmp.path().join("restored");
+    store.materialize(&id, &restored).unwrap();
+    assert_eq!(hash_path(&restored).unwrap(), id);
+    assert_eq!(
+        fs::read_to_string(restored.join("run.sh")).unwrap(),
+        content
+    );
+}
+
+#[test]
+fn tree_parser_distinguishes_corrupt_encodings_and_invalid_names() {
+    let hash = ObjectId::of(b"contents").to_hex();
+    for (encoded, message) in [
+        ("wrong header\n".to_owned(), "missing tree header"),
+        (
+            format!("cas-fs-tree 1\nfile {hash}\n"),
+            "malformed tree entry",
+        ),
+        (
+            format!("cas-fs-tree 1\nsocket {hash} data\n"),
+            "unknown tree entry kind",
+        ),
+        (
+            "cas-fs-tree 1\nfile 1234 data\n".to_owned(),
+            "invalid id in tree entry",
+        ),
+    ] {
+        assert!(
+            matches!(Tree::decode(encoded.as_bytes()), Err(Error::Corrupt(error)) if error == message),
+            "{encoded:?}"
+        );
+    }
+    assert!(matches!(
+        Tree::decode(&[0xff]),
+        Err(Error::Corrupt("tree is not UTF-8"))
+    ));
+    let invalid = format!("cas-fs-tree 1\nfile {hash} ..\n");
+    assert!(
+        matches!(Tree::decode(invalid.as_bytes()), Err(Error::InvalidName(name)) if name == "..")
+    );
+    for name in ["", ".", "..", "nested/file", "line\nbreak", "null\0byte"] {
+        let tree = Tree::new(vec![TreeEntry {
+            name: name.to_owned(),
+            kind: EntryKind::File,
+            id: ObjectId::of(b"contents"),
+        }]);
+        assert!(
+            matches!(tree, Err(Error::InvalidName(rejected)) if rejected == name),
+            "{name:?}"
+        );
+    }
+    for (kind, encoded) in [
+        (EntryKind::File, "file"),
+        (EntryKind::Executable, "exec"),
+        (EntryKind::Symlink, "link"),
+        (EntryKind::Tree, "tree"),
+    ] {
+        assert_eq!(kind.to_string(), encoded);
+        assert_eq!(encoded.parse::<EntryKind>(), Ok(kind));
+    }
+}
+
+#[test]
+fn tree_verification_requires_both_a_matching_digest_and_a_valid_encoding() {
+    let tmp = tempfile::tempdir().unwrap();
+    let store = Store::open(tmp.path().join("objects")).unwrap();
+    let malformed = "not a tree\n";
+    let malformed_id = ObjectId::of(malformed.as_bytes());
+    let wrong_id = ObjectId::of(b"different content");
+    for (id, body) in [(malformed_id, malformed), (wrong_id, "cas-fs-tree 1\n")] {
+        let hash = id.to_hex();
+        write(
+            &store.root().join("tree").join(&hash[..2]).join(&hash[2..]),
+            body,
+        );
+    }
+    let report = store.verify().unwrap();
+    assert_eq!(report.checked, 2);
+    let mut expected = [malformed_id, wrong_id];
+    expected.sort_unstable();
+    assert_eq!(report.corrupt, expected);
 }
 
 #[test]
@@ -133,7 +350,7 @@ fn verifies_an_incomplete_replica_without_ignoring_corruption() {
 
 #[test]
 fn storage_classes_verify_and_prune_identical_trees_independently() {
-    use cas_fs::{EncryptionKey, ObjectId, Storage};
+    use cas_fs::EncryptionKey;
     use zeroize::Zeroizing;
 
     let tmp = tempfile::tempdir().unwrap();
@@ -154,20 +371,82 @@ fn storage_classes_verify_and_prune_identical_trees_independently() {
     assert!(encrypted.read_blob(&child).is_err());
     assert_eq!(encrypted.put_path(&tree).unwrap(), root);
     assert_eq!(store.verify().unwrap().checked, 4);
+    assert_eq!(plain.verify().unwrap().checked, 2);
+    assert_eq!(encrypted.verify().unwrap().checked, 2);
 
     let hex = child.to_hex();
     let raw = store.root().join("blob").join(&hex[..2]).join(&hex[2..]);
     fs::write(&raw, b"tampered").unwrap();
     assert_eq!(store.verify().unwrap().corrupt, vec![child]);
     assert_eq!(encrypted.read_blob(&child).unwrap(), b"identical");
+    let expected_plain_bytes = b"tampered".len() + plain.read_tree(&root).unwrap().encode().len();
     let report = store
         .prune_versions([(root, Some(Storage::Encrypted))])
         .unwrap();
-    assert_eq!(report.removed.len(), 2);
+    let mut removed = report.removed;
+    removed.sort_unstable();
+    let mut expected_removed = [child, root];
+    expected_removed.sort_unstable();
+    assert_eq!(removed, expected_removed);
+    assert_eq!(report.bytes_freed, expected_plain_bytes as u64);
+    assert_eq!(report.kept, 2);
     assert!(!plain.contains(&root));
     assert!(!plain.contains(&child));
     assert_eq!(encrypted.resolve(&root, "child.txt").unwrap().1, child);
     assert_eq!(store.verify().unwrap().checked, 2);
+    let retired = b"retired encrypted bytes";
+    let retired_id = encrypted.put_bytes(retired).unwrap();
+    let report = encrypted.prune([root]).unwrap();
+    assert_eq!(report.removed, [retired_id]);
+    assert_eq!(report.kept, 2);
+    assert_eq!(report.bytes_freed, 28 + retired.len() as u64 + 16);
+    assert_eq!(encrypted.read_blob(&child).unwrap(), b"identical");
+}
+
+#[test]
+fn damaged_encrypted_index_does_not_fall_back_to_plaintext() {
+    use cas_fs::EncryptionKey;
+    use zeroize::Zeroizing;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let lookup = tmp.path().join("lookup");
+    let store = Store::open(tmp.path().join("objects"))
+        .unwrap()
+        .with_encryption(
+            EncryptionKey::new(Zeroizing::new([42; 32])),
+            lookup.clone(),
+            true,
+        )
+        .unwrap();
+    let plain = store.scoped(Storage::Plain);
+    let payload = b"retained in both storage classes";
+    let id = plain.put_bytes(payload).unwrap();
+    assert_eq!(store.put_bytes(payload).unwrap(), id);
+    let hex = id.to_hex();
+    let index = lookup.join("blob").join(&hex[..2]).join(&hex[2..]);
+    let original = fs::read(&index).unwrap();
+    fs::write(&index, [0xff]).unwrap();
+    assert!(matches!(
+        store.read_blob(&id),
+        Err(Error::Io { path, source })
+            if path == index && source.kind() == std::io::ErrorKind::InvalidData
+    ));
+
+    fs::write(&index, b"not an object reference").unwrap();
+    assert!(matches!(
+        store.open_blob(&id),
+        Err(Error::Corrupt("invalid encrypted object index"))
+    ));
+    assert_eq!(plain.read_blob(&id).unwrap(), payload);
+    fs::remove_file(&index).unwrap();
+    assert!(matches!(
+        store.scoped(Storage::Encrypted).read_blob(&id),
+        Err(Error::NotFound(missing)) if missing == id
+    ));
+    assert_eq!(store.read_blob(&id).unwrap(), payload);
+    fs::write(index, original).unwrap();
+    assert_eq!(store.read_blob(&id).unwrap(), payload);
+    assert!(store.verify().unwrap().corrupt.is_empty());
 }
 
 #[cfg(unix)]
@@ -219,7 +498,7 @@ proptest! {
 
 #[test]
 fn encrypted_stream_authenticates_the_final_chunk_and_keeps_logical_ids() {
-    use cas_fs::{EncryptionKey, ObjectId};
+    use cas_fs::EncryptionKey;
     use zeroize::Zeroizing;
 
     let tmp = tempfile::tempdir().unwrap();
@@ -253,6 +532,17 @@ fn encrypted_stream_authenticates_the_final_chunk_and_keeps_logical_ids() {
     let sealed = objects.join("sealed/blob");
     let original_path = sealed.join(&original_hex[..2]).join(&original_hex[2..]);
     let mut object = fs::read(original_path).unwrap();
+    let wrong = ObjectId::of(b"different ciphertext identity");
+    let wrong_hex = wrong.to_hex();
+    let wrong_dir = sealed.join(&wrong_hex[..2]);
+    fs::create_dir_all(&wrong_dir).unwrap();
+    fs::write(wrong_dir.join(&wrong_hex[2..]), &object).unwrap();
+    fs::write(&index, wrong.to_string()).unwrap();
+    assert!(matches!(
+        store.read_blob(&id),
+        Err(Error::Corrupt("encrypted object digest mismatch"))
+    ));
+
     object.truncate(object.len() - 16);
     let damage = ObjectId::of(&object);
     let damage_hex = damage.to_hex();

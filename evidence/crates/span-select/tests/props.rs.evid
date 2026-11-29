@@ -1,0 +1,35 @@
+version = 1
+id = "test.span-select.props"
+title = "crates/span-select/tests/props.rs"
+tags = ["test"]
+subject = "../../../../crates/span-select/tests/props.rs"
+
+[[claims]]
+id = "test-line-ranges"
+select = { lines = "1-18" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "242-260" } }, { ref = "code.span-select.lines", select = { lines = "51-64" } }]
+note = "Checks that any range inside a document selects exactly its lines."
+
+[[claims]]
+id = "test-json-pointer"
+select = { lines = "20-29" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "242-260" } }, { ref = "code.span-select.json", select = { lines = "275-289" } }]
+note = "Checks that every pointer into a generated document selects text that parses to the value a JSON library finds."
+
+[[claims]]
+id = "test-reanchor"
+select = { lines = "31-40" }
+evidence = [{ ref = "spec.freshness", select = { heading = "## The State of a Claim" } }, { ref = "code.span-select.lib", select = { lines = "262-300" } }]
+note = "Checks that unique pinned text is found again after lines are inserted before it."
+
+[[claims]]
+id = "test-line-index"
+select = { lines = "42-51" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lines", select = { lines = "1-28" } }, { ref = "code.span-select.lines", select = { lines = "30-49" } }]
+note = "Checks that the line index agrees with the lines of the text."
+
+[[claims]]
+id = "json-generators"
+select = { lines = "53-86" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "244-273" } }]
+note = "Generates JSON values with escaped keys and every pointer into them, for the pointer property."

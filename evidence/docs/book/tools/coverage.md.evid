@@ -1,0 +1,119 @@
+version = 1
+id = "doc.book.tools.coverage"
+title = "Coverage"
+tags = ["docs"]
+subject = "../../../../docs/book/tools/coverage.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-11" }
+note = "Coverage measures what currency leaves open and belongs to the `evidence-assess` Extension, which only reads the project, as the verification spec and the Extension's subcommands state."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
+  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
+  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "1-19" } },
+]
+
+[[claims]]
+id = "three-questions"
+select = { heading = "## Three Questions" }
+note = "Claim, usage, and requirement coverage look at a citation from its three sides and count non-blank lines once each, as Counted Lines and the three coverage sections define and the report chooser implements."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
+  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "55-87" } },
+  { ref = "code.evidence.coverage", select = { lines = "166-184" } },
+]
+
+[[claims]]
+id = "claim-coverage"
+select = { heading = "## Claim Coverage" }
+note = "The detailed report, `--lines`, primary ranges, the backed and by-claims shares, and the per-pair table with its total over all counted lines follow the Claim Coverage spec and the assess report code, and the coverage tests check them."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "89-179" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "209-306" } },
+  { ref = "code.evidence.coverage", select = { lines = "17-57" } },
+  { ref = "code.evidence.coverage", select = { lines = "186-258" } },
+  { ref = "code.evidence.coverage", select = { lines = "309-328" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "302-325" } },
+  { ref = "test.evidence.acceptance", select = { lines = "1227-1250" } },
+]
+
+[[claims]]
+id = "usage-coverage"
+select = { heading = "## Usage Coverage" }
+note = "`--used` counts the lines citations select with the state of their claims, `--from` restricts the claims and `--files` adds per-file rows, as the Usage Coverage spec and the usage report implement."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "21-53" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "308-468" } },
+  { ref = "code.evidence.coverage", select = { lines = "713-751" } },
+  { ref = "code.evidence.coverage", select = { lines = "941-991" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "141-168" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "275-300" } },
+]
+
+[[claims]]
+id = "requirement-coverage"
+select = { heading = "## Requirement Coverage" }
+note = "Requirements are declared parts, a claim addresses one only through `satisfies` selecting its exact part or becomes broken, and `--requirements` reports each state and the matched share, optionally at `--revision`."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "533-579" } },
+  { ref = "code.evidence.coverage", select = { lines = "404-450" } },
+  { ref = "code.evidence.coverage", select = { lines = "452-491" } },
+  { ref = "code.evidence.status", select = { lines = "789-831" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "327-391" } },
+]
+
+[[claims]]
+id = "scope"
+select = { heading = "## Scope" }
+note = "Excluding `[[scope]]` entries remove lines from what counts, and including entries replace the default whole subject, as Counted Lines tabulates and the scope mask implements."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
+  { ref = "code.evidence.coverage", select = { lines = "507-553" } },
+  { ref = "code.evidence.coverage", select = { lines = "910-940" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "260-273" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "141-168" } },
+]
+
+[[claims]]
+id = "broad-claims"
+select = { heading = "## Broad Claims" }
+note = "A range over `broad_share` of a file with at least `broad_min_lines` counted lines is broad, `--broad` fails on unacknowledged ones, and `broad = \"…\"` acknowledges without restoring the narrow share, as Broad Ranges and the broad report implement."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "code.evidence.format.config", select = { lines = "47-82" } },
+  { ref = "code.evidence.coverage", select = { lines = "260-307" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "185-207" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "470-531" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "170-202" } },
+  { ref = "test.evidence.project", select = { lines = "1602-1727" } },
+]
+
+[[claims]]
+id = "coverage-changes-with-the-sources"
+select = { heading = "## Coverage Changes with the Sources" }
+note = "Stale lines are covered but not backed, so shares fall when a source changes, and `--min` exits 1 below the threshold; `revert` takes back the previous version, as the spec and the exit-status code define."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
+  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "89-179" } },
+  { ref = "code.evidence-assess.main", select = { lines = "144-153" } },
+  { ref = "code.evidence.coverage", select = { lines = "452-491" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "114-136" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "327-391" } },
+]

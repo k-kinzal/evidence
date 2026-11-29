@@ -1,0 +1,19 @@
+version = 1
+id = "code.evidence-wiki.lib"
+title = "crates/evidence-wiki/src/lib.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-wiki/src/lib.rs"
+
+[[claims]]
+id = "crate-doc"
+select = { lines = "1-15" }
+broad = "This range describes the wiki Extension as a whole, so it rests on the whole of the wiki section."
+note = "Crate documentation: the wiki presents every pair of the project as a page with links, categories, and traceable evidence, served or built, with tools and scheduled agents for maintenance."
+evidence = [{ ref = "spec.extensions", select = { heading = "## The Wiki" } }, { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } }]
+
+[[claims]]
+id = "modules"
+select = { lines = "17-32" }
+broad = "This range describes the wiki Extension as a whole, so it rests on the whole of the wiki section."
+note = "The modules of the wiki library and its public types; the wiki is a library and program outside the Core."
+evidence = [{ ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } }, { ref = "spec.extensions", select = { heading = "## The Wiki" } }]

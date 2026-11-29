@@ -1,0 +1,25 @@
+---
+source: crates/evidence/tests/format.rs
+assertion_line: 241
+expression: out
+---
+## schema.json.evid
+error[schema] schema.json.evid:8 (/productions/0/interval): invalid duration `soon`: use e.g. `30m`, `6h`, `1d`, `2weeks`, `1h 30m`
+## semantic.md.evid
+error[id] semantic.md.evid:2 (/id): invalid id `Bad Id`: use lowercase letters, digits, `.`, `_`, `-`
+error[duplicate] semantic.md.evid:9 (/claims/1): claim id `c` is used twice
+error[reference] semantic.md.evid:12 (/claims/1/evidence/0/as): `as` belongs in production inputs, not claim references
+## syntax.json.evid
+error[toml] syntax.json.evid:2: string values must be quoted, expected literal string
+## command.json.evid
+error[run] command.json.evid:8 (/productions/0/locator/commit): locator `commit` needs a program
+error[placeholder] command.json.evid:7 (/productions/0/run/3): `{input.sbom}` does not name an input of `t`
+error[placeholder] command.json.evid:7 (/productions/0/run/4): unknown placeholder `{outptu}` (known: output, claims, subject, root, dir, id, cache, context, input.NAME, input.NAME.snapshot, env.NAME)
+error[placeholder] command.json.evid:7 (/productions/0/run/5): `{claims}` is only available to productions that write claims
+error[placeholder] command.json.evid:8 (/productions/0/locator/token): `{env.NAME}` is not allowed in a locator value: the locator is written to the evidence file, and environment variables may hold secrets
+error[action-field] command.json.evid:11 (/verify/stdout): `stdout` is not allowed in `[verify]`: a check reads `{output}`
+## namespaces.json.evid
+error[namespace] namespaces.json.evid:11 (/productions/1/namespace): namespace `gen.sub` overlaps `gen` of production `a`
+error[namespace] namespaces.json.evid:14 (/claims/0/id): claim `gen.mine` lies in namespace `gen` of production `a`; hand-written claims must use other ids
+## invalid-version.json.evid
+error[schema] invalid-version.json.evid:1 (/version): 1 was expected

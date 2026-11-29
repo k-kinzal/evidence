@@ -1,0 +1,25 @@
+version = 1
+id = "code.evidence-daemon.main"
+title = "crates/evidence-daemon/src/main.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-daemon/src/main.rs"
+
+[[claims]]
+id = "options"
+select = { lines = "1-16" }
+note = "The directory of the worktree or bare peer to serve and the listen address, 127.0.0.1:7467 by default, so the daemon listens on loopback unless told otherwise."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
+  { ref = "spec.extensions", select = { heading = "### No Authentication" } },
+]
+
+[[claims]]
+id = "serve"
+select = { lines = "18-28" }
+note = "Resolves the directory, sets logging from EVIDENCE_LOG, and serves the project's Ledger through the Core; a missing directory or an address in use ends with status 1."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
+  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+]

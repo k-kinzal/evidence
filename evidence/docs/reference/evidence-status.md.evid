@@ -1,0 +1,133 @@
+version = 1
+id = "doc.reference.evidence-status"
+title = "evidence status"
+tags = ["docs"]
+subject = "../../../docs/reference/evidence-status.md"
+
+[[claims]]
+id = "title"
+select = { lines = "1-2" }
+note = "The page title names the built-in `status` command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } }]
+
+[[claims]]
+id = "name"
+select = { heading = "## Name" }
+note = "`status` shows what needs attention and the diagnostics, as the command table says."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } }]
+
+[[claims]]
+id = "synopsis"
+select = { heading = "## Synopsis" }
+note = "`status` takes no arguments, as its clap declaration shows."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } }]
+
+[[claims]]
+id = "description"
+select = { heading = "## Description" }
+note = "`status` is read-only and prints, in order, the pairs not `ok` with their reasons and claim reasons, the diagnostics, the Ledger notices (`conflict`, `local-only`, `corrupt-object`), and pending adoptions, with the pair and claim states of the freshness chapter, as the CLI's status and the Core's state code implement and the status and read-only tests verify."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "340-362" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "363-382" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "383-403" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "404-412" } },
+  { ref = "code.evidence.status", select = { lines = "23-63" } },
+  { ref = "code.evidence.status", select = { lines = "99-129" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "240-279" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "769-816" } }]
+
+[[claims]]
+id = "options"
+select = { heading = "## Options" }
+note = "`status` declares no options and inspects the whole project, with only the global options."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
+  { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
+]
+
+[[claims]]
+id = "configuration"
+select = { heading = "## Configuration" }
+note = "An invalid layer becomes a `config` diagnostic, `discovery.ignore` limits discovery, and `branch.NAME.remote` restricts the heads that decide a conflict, as the status-opening, discovery, and branch-remote code show and the status test verifies."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence.project", select = { lines = "52-65" } },
+  { ref = "code.evidence.workspace", select = { lines = "189-244" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]
+
+[[claims]]
+id = "output"
+select = { heading = "## Output" }
+note = "The `status` envelope holds `pairs`, `diagnostics`, `pending_adoptions`, and `distributed`, with the pair, claim, and reason fields of the Core's status types, as the Output section shows and the status tests read."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "340-362" } },
+  { ref = "code.evidence.status", select = { lines = "65-97" } },
+  { ref = "code.evidence.status", select = { lines = "131-159" } },
+  { ref = "code.evidence.status", select = { lines = "161-208" } },
+  { ref = "code.evidence.status", select = { lines = "227-260" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "240-279" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } }]
+
+[[claims]]
+id = "exit-status"
+select = { heading = "## Exit Status" }
+note = "`status` exits 0 whenever its inspection completes and 2 outside a project, as the exit status section, the CLI's status, and the outside-a-project test show."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "404-412" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "281-291" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]
+
+[[claims]]
+id = "examples"
+select = { heading = "## Examples" }
+note = "The transcripts show a stale citing claim, `local-only` notices, `due`, `broken`, and `modified` pairs with their reasons, `conflict`, and an invalid configuration reported as `error[config]`, all produced by the status and Ledger notice code and checked by the status, update, conflict, and private-snapshot tests."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "363-412" } },
+  { ref = "code.evidence.status", select = { lines = "407-450" } },
+  { ref = "code.evidence.status", select = { lines = "490-509" } },
+  { ref = "code.evidence.status", select = { lines = "694-724" } },
+  { ref = "code.evidence.status", select = { lines = "726-744" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "240-279" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } }]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the update, resolve, and gc references and the book chapters on status, citing, and encryption."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "doc.reference.evidence-update", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-resolve", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-gc", select = { lines = "1" } },
+  { ref = "doc.book.basics.checking-status", select = { lines = "1" } },
+  { ref = "doc.book.basics.citing-knowledge", select = { lines = "1" } },
+  { ref = "doc.book.internals.encryption", select = { lines = "1" } },
+]

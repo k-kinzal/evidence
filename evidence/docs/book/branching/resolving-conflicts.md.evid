@@ -1,0 +1,107 @@
+version = 1
+id = "doc.book.branching.resolving-conflicts"
+title = "Resolving Conflicts"
+tags = ["docs"]
+subject = "../../../../docs/book/branching/resolving-conflicts.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-7" }
+note = "Branches conflict only when both change the same lines of a subject or the same value of an evidence file differently, as the merge table and the three-way rule state."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "142-169" } },
+]
+
+[[claims]]
+id = "subject-conflict"
+select = { lines = "8-46" }
+note = "Edits of the same line on two branches make `evidence merge` print `conflict  ID  unresolved subject` and exit 1, with the conflict confined to that ID, as the merge, the conflict issue and its output show and the overlapping-edits test verifies."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "414-423" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "346-363" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "501-524" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+]
+
+[[claims]]
+id = "what-a-conflict-looks-like"
+select = { heading = "### What a Conflict Looks Like" }
+note = "A conflict keeps the working files, appears in `status` as `unresolved concurrent versions` and in `log` as a `conflict` record with both sides as parents, `diff` of a conflict compares each side with the base, and creating a branch is refused until it is resolved, as the conflict record, diff of a conflict and branch creation implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "109-140" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "470-504" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-503" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+]
+
+[[claims]]
+id = "resolving-with-markers"
+select = { heading = "### Resolving with Conflict Markers" }
+note = "`evidence resolve ID` writes each side's whole subject between `<<<<<<< evidence VERSION` and `>>>>>>>`, duplicated headings break the claims meanwhile, and pinning the combined text records a `resolve` on the conflict, as marker writing, heading selection and pinning implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
+  { ref = "code.span-select.markdown", select = { lines = "53-77" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+]
+
+[[claims]]
+id = "evidence-file-conflict"
+select = { lines = "197-221" }
+note = "A merge of disjoint changes is clean, while different values of the same definition key make a conflict named after that key, such as `title`, as the per-value definition merge implements and its tests verify."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "171-198" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "200-247" } },
+  { ref = "test.evidence.distributed.merge", select = { lines = "150-227" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1651-1701" } },
+]
+
+[[claims]]
+id = "taking-one-side"
+select = { heading = "### Taking One Side" }
+note = "`resolve --take ours|theirs|VERSION` writes the chosen side and records the resolution at once, printing `Resolved ID at VERSION.`; `ours` is the version the working files hold, as the resolve command implements and the resolving test verifies."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
+]
+
+[[claims]]
+id = "combining-by-hand"
+select = { lines = "242-317" }
+note = "For a definition conflict, `resolve` writes each side as commented lines labelled with its version above the combined definition, and a plain update records the edited definition as a `resolve` on the conflict listing the changed key, as marker writing and capture implement and the definition-conflict test verifies."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "857-902" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1651-1701" } },
+]
+
+[[claims]]
+id = "ways-to-resolve"
+select = { lines = "318-324" }
+note = "Summarizes the three ways to settle a conflict, markers then pin for a subject, markers then update for a definition, or taking one side, as the spec's conflict resolution describes."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
+]

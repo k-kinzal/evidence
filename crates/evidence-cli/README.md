@@ -23,7 +23,7 @@ extension name belong to the extension. The built-ins also accept `--json`,
 The built-ins use exit code `2` when a command cannot run and `1` for failed updates
 or missing configuration keys queried with `config get`. A completed `status` inspection
 exits with `0` and reports issues in its output. Its JSON result is
-`{"version": 2, "status": {"pairs": [], "diagnostics": [], "pending_adoptions": 0}}`
+`{"version": 1, "status": {"pairs": [], "diagnostics": [], "pending_adoptions": 0}}`
 when everything is current. Each pair listed has a health other than `ok`.
 
 ## Graph queries

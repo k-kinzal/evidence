@@ -1,0 +1,91 @@
+version = 1
+id = "doc.install"
+title = "Install"
+tags = ["docs"]
+subject = "../../docs/install.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-5" }
+note = "Top-anchored: the CLI is the single `evidence` executable and each Extension is a separate program."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "manifest.evidence-cli", select = { lines = "13-17" } }]
+
+[[claims]]
+id = "requirements"
+select = { heading = "## Requirements" }
+note = "The workspace declares `rust-version = \"1.92\"`."
+evidence = [
+  { ref = "manifest.workspace", select = { lines = "27-33" } }]
+
+[[claims]]
+id = "installing-the-cli"
+select = { heading = "## Installing the CLI" }
+note = "The workspace has several member packages with binaries, and the `evidence-cli` package builds the `evidence` binary from `crates/evidence-cli`; Cargo's own error text and install directory have no source in the project."
+evidence = [
+  { ref = "manifest.workspace", select = { lines = "3-25" } },
+  { ref = "manifest.evidence-cli", select = { lines = "1-11" } },
+  { ref = "manifest.evidence-cli", select = { lines = "13-17" } }]
+
+[[claims]]
+id = "checking-the-installation"
+select = { heading = "## Checking the Installation" }
+note = "`--version` prints the workspace version 0.1.0, and `--help` lists the built-in commands, with help on every subcommand."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "manifest.workspace", select = { lines = "27-33" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "8-28" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "198-221" } }]
+
+[[claims]]
+id = "installing-extensions"
+select = { heading = "## Installing Extensions" }
+note = "A name that is not built in runs `evidence-NAME` from PATH; the four Extension packages and what they add; `--list-cmds` lists built-in commands and Extensions found on PATH."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
+  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "103-126" } },
+  { ref = "manifest.evidence-assess", select = { lines = "1-9" } },
+  { ref = "manifest.evidence-wiki", select = { lines = "13-15" } },
+  { ref = "manifest.evidence-daemon", select = { lines = "1-9" } },
+  { ref = "manifest.evidence-completions", select = { lines = "1-9" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "107-181" } }]
+
+[[claims]]
+id = "shell-completion"
+select = { heading = "## Shell Completion" }
+note = "`evidence completions bash|zsh|fish` prints a script (the zsh one a `#compdef` function) that asks the installed binary for commands and options each time, so it follows upgrades and new Extensions."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+  { ref = "code.evidence-completions.main", select = { lines = "7-20" } },
+  { ref = "code.evidence-completions._evidence", select = { lines = 1 } },
+  { ref = "code.evidence-completions._evidence", select = { lines = "29-37" } },
+  { ref = "code.evidence-completions.evidence-bash", select = { lines = "29-36" } },
+  { ref = "code.evidence-completions.evidence-fish", select = { lines = "38-47" } },
+  { ref = "test.evidence-completions.cli", select = { lines = "5-23" } }]
+
+[[claims]]
+id = "upgrading-and-uninstalling"
+select = { heading = "## Upgrading and Uninstalling" }
+note = "Reinstalling and uninstalling are Cargo operations on the `evidence-cli` package; what is recorded stays in the evidence files and `.evidence/`, which belong to the project rather than to the program."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "manifest.evidence-cli", select = { lines = "1-11" } }]
+
+[[claims]]
+id = "next-steps"
+select = { heading = "## Next Steps" }
+note = "Navigational: links to the Getting Started and Evidence Basics chapters."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Organization of This Specification" } },
+  { ref = "doc.book.getting-started.index", select = { lines = 1 } },
+  { ref = "doc.book.basics.index", select = { lines = 1 } },
+]

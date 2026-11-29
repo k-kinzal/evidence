@@ -175,7 +175,7 @@ pub fn run(
 }
 
 fn humanize(d: Duration) -> String {
-    evidence_core::format::Interval(d).to_string()
+    evidence::format::Interval(d).to_string()
 }
 
 fn prune_logs(dir: &Path) {

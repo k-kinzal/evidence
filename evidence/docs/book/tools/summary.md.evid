@@ -1,0 +1,57 @@
+version = 1
+id = "doc.book.tools.summary"
+title = "Summary"
+tags = ["docs"]
+subject = "../../../../docs/book/tools/summary.md"
+
+[[claims]]
+id = "graph"
+select = { lines = "1-8" }
+note = "Restates Querying the Graph: `evidence graph` shows what depends on what and answers GQL queries, including unresolved references."
+evidence = [
+  { ref = "doc.book.tools.querying-the-graph", select = { heading = "## Asking Questions" } },
+  { ref = "doc.book.tools.querying-the-graph", select = { heading = "### Finding Mistakes" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } }]
+
+[[claims]]
+id = "coverage"
+select = { lines = "10-14" }
+note = "Restates Coverage: claim, usage, and requirement coverage count lines, `--min` fails a check, and `--broad` keeps whole-document claims from inflating shares."
+evidence = [
+  { ref = "doc.book.tools.coverage", select = { heading = "## Three Questions" } },
+  { ref = "doc.book.tools.coverage", select = { heading = "## Broad Claims" } },
+  { ref = "doc.book.tools.coverage", select = { heading = "## Coverage Changes with the Sources" } },
+  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
+  { ref = "spec.verification", select = { heading = "## Broad Ranges" } }]
+
+[[claims]]
+id = "citation-assessment"
+select = { lines = "16-19" }
+note = "Restates Citation Assessment: a decision API judges support, the answer goes to an assessment record with the run archived for replay, and text is sent to the chosen service."
+evidence = [
+  { ref = "doc.book.tools.citation-assessment", select = { heading = "## How Assessment Works" } },
+  { ref = "doc.book.tools.citation-assessment", select = { heading = "## Assessment Records" } },
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } }]
+
+[[claims]]
+id = "wikis"
+select = { lines = "21-24" }
+note = "Restates Wikis: the wiki is served or built, shows each statement's evidence and currency, and `check` with the skills drives agent maintenance."
+evidence = [
+  { ref = "doc.book.tools.wikis", select = { heading = "## Publishing the Wiki" } },
+  { ref = "doc.book.tools.wikis", select = { heading = "## Checking What the Wiki Lacks" } },
+  { ref = "doc.book.tools.wikis", select = { heading = "## Maintenance by Agents" } },
+  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
+  { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
+
+[[claims]]
+id = "closing-and-next"
+select = { lines = "26-29" }
+note = "Repeats that the tools show weakness rather than truth, as the verification guarantees state, and points to the Customizing chapter."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## What Verification Guarantees" } },
+  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
+  { ref = "doc.book.customizing.index", select = { lines = "1" } },
+]

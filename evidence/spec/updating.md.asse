@@ -1,0 +1,742 @@
+{
+  "version": 1,
+  "evidence": "spec.updating",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "the-running-example-extended",
+            "definition": "sha256:44ce27539f1cf99b3ad974f5acfb7b7c31443084cdf320a7c86498153f547c42",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## The Running Example, Extended"
+              },
+              "fragment": "sha256:fc302aae163cf880c4057d5b24aa096532dd46c7268e1fe561f5115da601e815"
+            },
+            "citations": [
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## A Running Example"
+                },
+                "fragment": "sha256:6416807d509672f815948881952e6ac329b9317c32ac2c1b0404f8694e922eb6"
+              }
+            ]
+          },
+          "request": 16,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.23,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.24,
+              "insufficient": 0.09,
+              "partial": 0.25,
+              "supported": 0.42
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "the-example-updated",
+            "definition": "sha256:d37c0292fc56cda815f2c72d5fc2ade707471603d75dbcc47d03a3ad965c6cae",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## The Example, Updated"
+              },
+              "fragment": "sha256:0f4cdcaccc2661eb2bc362788ed14fd545d6a85f3b320665fbdd196382503dc6"
+            },
+            "citations": [
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The State of a Claim"
+                },
+                "fragment": "sha256:8eb07e0b59b61d1c7a03b146a4db82f6366cc816af5fc65e46ebf857e8b153a9"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              }
+            ]
+          },
+          "request": 749,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.33,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.08,
+              "insufficient": 0.28,
+              "partial": 0.14,
+              "supported": 0.5
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "collecting-the-result",
+            "definition": "sha256:7cd8c8c2c42857f4cc5244299e968b24ae9b2c4417070ef4fe1e86345a39d680",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## Collecting the Result"
+              },
+              "fragment": "sha256:73b3fc1166045f1c6cb071ece935a0eb96da294690f4b26fb866493a4c3beac3"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Vision"
+                },
+                "fragment": "sha256:3a0a42ccee6d834ca21ce8aa70722e2a34e00da50ff3d3cf320747599fe86247"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              }
+            ]
+          },
+          "request": 840,
+          "question": "q2",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.55,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.66,
+              "partial": 0.22,
+              "supported": 0.08
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "choosing-what-runs",
+            "definition": "sha256:1b7887bbcac57acea1b2b47b59287209809e91e8f426947d24c6f6cbe2f69a8e",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## Choosing What Runs"
+              },
+              "fragment": "sha256:102657cceae685a5154bffbf714fb9c89f5fa0b4c0f50deb825c57dc0b761d0e"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              }
+            ]
+          },
+          "request": 1035,
+          "question": "q2",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.28,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.08,
+              "insufficient": 0.46,
+              "partial": 0.15,
+              "supported": 0.31
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "members",
+            "definition": "sha256:c3282b3b65dcd5765348c6d8b9c50ea270f275c146b8abb4f697d983da000f5a",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## Members"
+              },
+              "fragment": "sha256:cd0c81612fed150174207f2af821995a4cfac029335cda0e98de964c678ee6b1"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              }
+            ]
+          },
+          "request": 1035,
+          "question": "q3",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.4,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.55,
+              "partial": 0.14,
+              "supported": 0.26
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "order-and-parallelism",
+            "definition": "sha256:4001ea0a303d360087d1635b42f05a19819d3de2cb2484450b62c7024be193fa",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## Order and Parallelism"
+              },
+              "fragment": "sha256:b273d64d12b73c38d98bf685b7b2219699b1cf76cad2d444c432a5d27232bc03"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              }
+            ]
+          },
+          "request": 1035,
+          "question": "q4",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.33,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.5,
+              "partial": 0.15,
+              "supported": 0.29
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "propagation",
+            "definition": "sha256:3a054368f2aa433434b8c976f1b994f3afdda6e9ea922d7dd3742000e6921403",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## Propagation"
+              },
+              "fragment": "sha256:13993bed3ec845670be6a1a9e4e6c47055ddeaf76ab0b1ede32da026abd43f86"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              }
+            ]
+          },
+          "request": 1035,
+          "question": "q5",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.33,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.5,
+              "partial": 0.14,
+              "supported": 0.31
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "the-life-of-a-run",
+            "definition": "sha256:0ed4b3ecd4d118c3bd224d5350dd6fe2602c32bf4e37f0d14f4226526deb74d7",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## The Life of a Run"
+              },
+              "fragment": "sha256:418d19d7328d117559063c0c54b5099923e7a531a29008baa139cb539a7c4653"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              }
+            ]
+          },
+          "request": 1041,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.31,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.48,
+              "partial": 0.32,
+              "supported": 0.17
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "updating-and-pinning",
+            "definition": "sha256:d6a662ad08711c5e957c28c06e9d641d38a6658e46f65a60edd6d91badccc958",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## Updating and Pinning"
+              },
+              "fragment": "sha256:13592c0a44c8a0af64117b5f12df3c60100a7d07a919115d201d5258820a057b"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Verification of Evidence Correctness"
+                },
+                "fragment": "sha256:ec14d47b306bf40be2342caad2a87683e0ed15cf99567e48ad86d57bdbe29257"
+              }
+            ]
+          },
+          "request": 1045,
+          "question": "q7",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.25,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.44,
+              "partial": 0.16,
+              "supported": 0.35
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "intro",
+            "definition": "sha256:74be2405bf6838466689a04d7a199d656cc8aa01c69ce75f163813da3688857e",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "lines": "1-10"
+              },
+              "fragment": "sha256:27e20bee01e4796517fbeb41bef828482959480649405aa674f555b06fc85bd5"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Atomicity"
+                },
+                "fragment": "sha256:0a8858d4382bf0bb97d5293ef504310d4e8bbe94e7791526deb6dffe6a5fd0dd"
+              }
+            ]
+          },
+          "request": 1046,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.28,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.11,
+              "insufficient": 0.06,
+              "partial": 0.46,
+              "supported": 0.37
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "what-an-update-is",
+            "definition": "sha256:4df3b556daa60b5141add6a1e64b5e2b6bdcd2ef14566e7f2718ec68c51a72dd",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## What an Update Is"
+              },
+              "fragment": "sha256:789c5a4f2e0b477d87c57dc19bea9b8e82962bbec9a5476a9871a2d8ac7e1b77"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Atomicity"
+                },
+                "fragment": "sha256:0a8858d4382bf0bb97d5293ef504310d4e8bbe94e7791526deb6dffe6a5fd0dd"
+              }
+            ]
+          },
+          "request": 1046,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.32,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.09,
+              "insufficient": 0.11,
+              "partial": 0.31,
+              "supported": 0.49
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "forced-offline-and-dry-run-updates",
+            "definition": "sha256:b0a8a03fe816234a15d8eca75a68bdd5153cfd2c1abc77a16a7a020a0b8a7a05",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## Forced, Offline, and Dry-Run Updates"
+              },
+              "fragment": "sha256:044cc09d59b2eaaa8c4fd382980ddc51ad5fe9450cc744949824bbeae3dd0e76"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Decentralization"
+                },
+                "fragment": "sha256:60a4602dc5ec7ce361670f0020eee712eb301c0572bbd4ea03620431b4a318db"
+              }
+            ]
+          },
+          "request": 1047,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.21,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.1,
+              "insufficient": 0.41,
+              "partial": 0.3,
+              "supported": 0.19
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "the-boundary-with-reproduction",
+            "definition": "sha256:1c8d3af63f5d7f2daf1655e14e2eb2c15a795238e6c79132b5febbae8f42f46d",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## The Boundary with Reproduction"
+              },
+              "fragment": "sha256:1d0aab3251aeb53774b4b83aa8523b583d606e360dfa8f41ae0741c0281c7104"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              }
+            ]
+          },
+          "request": 1048,
+          "question": "q2",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.25,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.07,
+              "insufficient": 0.35,
+              "partial": 0.44,
+              "supported": 0.14
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "what-a-run-sees",
+            "definition": "sha256:d43ebd12dbece959f1ecd2831d771d197ce6f6921ce9a6a2b3134ccb79802253",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## What a Run Sees"
+              },
+              "fragment": "sha256:2fe3e8f96683a06280f0c78b854970517dbfa71c51b03c4e9de9f7884978934d"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              }
+            ]
+          },
+          "request": 1048,
+          "question": "q3",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.21,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.41,
+              "partial": 0.28,
+              "supported": 0.25
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "conditions-for-adoption",
+            "definition": "sha256:dd60e7c8b6244c1a87baa723872406b3d18c46940244027362556fd081c4c4f4",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## Conditions for Adoption"
+              },
+              "fragment": "sha256:cdb22f9ffa8a08c091cae29eceeb1a8c15350497e42c7966347f8bb990f85e98"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Verification of Evidence Correctness"
+                },
+                "fragment": "sha256:ec14d47b306bf40be2342caad2a87683e0ed15cf99567e48ad86d57bdbe29257"
+              }
+            ]
+          },
+          "request": 1298,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.24,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.1,
+              "insufficient": 0.43,
+              "partial": 0.27,
+              "supported": 0.2
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "adopting-atomically",
+            "definition": "sha256:30a7e168e6ee2d4a4885d2c15dc9bf12aa8b359624cf2f630d2874d3724e6633",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## Adopting Atomically"
+              },
+              "fragment": "sha256:05369dd5f6ee474724cad6e544a2ed304bb29d358117c4445cb138f9ea6c73c3"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Atomicity"
+                },
+                "fragment": "sha256:0a8858d4382bf0bb97d5293ef504310d4e8bbe94e7791526deb6dffe6a5fd0dd"
+              }
+            ]
+          },
+          "request": 1340,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.25,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.08,
+              "insufficient": 0.14,
+              "partial": 0.44,
+              "supported": 0.34
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "when-a-run-fails",
+            "definition": "sha256:686ede3128b5a6948a1431475f840b795132b798a697905b128dba4bd89f4845",
+            "statement": {
+              "evidence": "spec.updating",
+              "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+              "storage": "plain",
+              "select": {
+                "heading": "## When a Run Fails"
+              },
+              "fragment": "sha256:c903565ef3c2555ee00755b6526fa8c9598aa2be09f7854099d5aa4e37def873"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Atomicity"
+                },
+                "fragment": "sha256:0a8858d4382bf0bb97d5293ef504310d4e8bbe94e7791526deb6dffe6a5fd0dd"
+              }
+            ]
+          },
+          "request": 1340,
+          "question": "q2",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.29,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.07,
+              "insufficient": 0.3,
+              "partial": 0.47,
+              "supported": 0.16
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+version = 1
+id = "test.xtask.unit.schemas"
+title = "xtask/src/tests/schemas.rs"
+tags = ["test"]
+subject = "../../../../xtask/src/tests/schemas.rs"
+
+[[claims]]
+id = "test-writes-current-schemas"
+select = { lines = "1-26" }
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "code.xtask.main", select = { lines = "56-62" } }, { ref = "code.xtask.main", select = { lines = "64-82" } }]
+note = "Checks that the written schemas equal the generated ones and that a check of current files changes nothing."
+
+[[claims]]
+id = "test-check-reports-stale"
+select = { lines = "28-55" }
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "code.xtask.main", select = { lines = "64-82" } }, { ref = "code.xtask.main", select = { lines = "83-121" } }]
+note = "Checks that `--check` names every stale, missing, and orphaned schema and writes nothing."
+
+[[claims]]
+id = "test-write-repairs"
+select = { lines = "57-63" }
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "code.xtask.main", select = { lines = "64-82" } }, { ref = "code.xtask.main", select = { lines = "83-121" } }]
+note = "Checks that writing repairs the published schemas, removes orphans, and leaves other files."

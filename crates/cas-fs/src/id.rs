@@ -139,6 +139,11 @@ mod tests {
             id.to_string(),
             "sha256:5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"
         );
+        assert_eq!(id.short(), "sha256:5891b5b522d5");
+        assert_eq!(
+            format!("{id:?}"),
+            "ObjectId(sha256:5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03)"
+        );
     }
 
     #[test]

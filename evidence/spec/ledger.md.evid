@@ -1,0 +1,56 @@
+version = 1
+id = "spec.ledger"
+title = "The Ledger"
+tags = ["spec"]
+subject = "../../spec/ledger.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-10" }
+note = "Top-anchored: the title and the introduction."
+evidence = [{ ref = "agents", select = { heading = "### The Foundation Supporting Evidence" } }]
+
+[[claims]]
+id = "records"
+select = { heading = "## Records" }
+evidence = [{ ref = "agents", select = { heading = "### The Foundation Supporting Evidence" } }, { ref = "agents", select = { heading = "#### History" } }]
+
+[[claims]]
+id = "identity"
+select = { heading = "## Identity" }
+evidence = [{ ref = "agents", select = { heading = "#### Identity" } }]
+
+[[claims]]
+id = "immutability"
+select = { heading = "## Immutability" }
+evidence = [{ ref = "agents", select = { heading = "#### Immutability" } }]
+
+[[claims]]
+id = "history"
+select = { heading = "## History" }
+evidence = [{ ref = "agents", select = { heading = "#### History" } }]
+
+[[claims]]
+id = "participants-and-synchronization"
+select = { heading = "## Participants and Synchronization" }
+evidence = [{ ref = "agents", select = { heading = "#### Decentralization" } }]
+
+[[claims]]
+id = "atomicity"
+select = { heading = "## Atomicity" }
+evidence = [{ ref = "agents", select = { heading = "#### Atomicity" } }]
+
+[[claims]]
+id = "confidentiality"
+select = { heading = "## Confidentiality" }
+evidence = [{ ref = "agents", select = { heading = "#### Security" } }]
+
+[[claims]]
+id = "sharing-through-git"
+select = { heading = "## Sharing Through Git" }
+evidence = [{ ref = "agents", select = { heading = "#### Decentralization" } }, { ref = "agents", select = { heading = "#### Identity" } }, { ref = "agents", select = { heading = "#### Security" } }]
+
+[[claims]]
+id = "the-object-store"
+select = { heading = "## The Object Store" }
+evidence = [{ ref = "agents", select = { heading = "#### Identity" } }, { ref = "agents", select = { heading = "#### Immutability" } }, { ref = "agents", select = { heading = "#### Security" } }]

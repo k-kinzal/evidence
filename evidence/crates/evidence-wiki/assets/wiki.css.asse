@@ -1,0 +1,1642 @@
+{
+  "version": 1,
+  "evidence": "code.evidence-wiki.assets.wiki-css",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "print",
+            "definition": "sha256:9e7a68ac72170b9f779f9adba4d95612bec37c4e647783efa15e218fcb1be2f3",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "630-634"
+              },
+              "fragment": "sha256:224bd70c667a8dee14ff3cae60d96957071e6dea8c1a0e3b8c2318ea5ee3efbb"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "1-11"
+                },
+                "fragment": "sha256:04417c755cd5c3feea4751edabb3ac099393817c9680970eaf234f79e0457dc2"
+              }
+            ]
+          },
+          "request": 1,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.81,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.86,
+              "partial": 0.1,
+              "supported": 0.02
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "controls",
+            "definition": "sha256:c30d64f003e2a48d16066c484938db881abafb79ca081a231155d70cde2114ea",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "189-225"
+              },
+              "fragment": "sha256:c6f41444120d64fa8b4dcaf7220837404a812a750c6ed079074459edebf3005b"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "1-11"
+                },
+                "fragment": "sha256:04417c755cd5c3feea4751edabb3ac099393817c9680970eaf234f79e0457dc2"
+              },
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Who reads, and for what"
+                },
+                "fragment": "sha256:f5bb96a68d2d03c6d0526d45800858cfa57c7a65d1ae5214ace6b29705ee6808"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Search and Grep"
+                },
+                "fragment": "sha256:de93c46cced074ec7973d0e559f7e381d5a95def26854c2d01a8429ae990827b"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Static Site and Server"
+                },
+                "fragment": "sha256:8a72f87b1e3117847c707ad90e8c581f6ace5287074d2f7ee396e71a030b92e6"
+              }
+            ]
+          },
+          "request": 2,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.8,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.85,
+              "partial": 0.11,
+              "supported": 0.02
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "surface-and-ink-tokens",
+            "definition": "sha256:b95cbc17e4df2a99789bfe9dc7b23f21bf8b54076b09026ff242933d955915f3",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "7-26"
+              },
+              "fragment": "sha256:6c4e6f0948bacc26b4125115f3a9efd98965e3356f5eb5d56e2f380d0ccd462a"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "1-11"
+                },
+                "fragment": "sha256:04417c755cd5c3feea4751edabb3ac099393817c9680970eaf234f79e0457dc2"
+              },
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "61"
+                },
+                "fragment": "sha256:83a2f251f66ecd05ae06c1868f98d5e791a4649b2f835cddf5831fd71c36ba19"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Names and Links"
+                },
+                "fragment": "sha256:408f15ce3bbc46e25be6c5929a8ca9562870146c68e42d48452383b89e659f26"
+              }
+            ]
+          },
+          "request": 3,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.56,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.67,
+              "partial": 0.23,
+              "supported": 0.06
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "stylesheet-header",
+            "definition": "sha256:0c98204f3e8a1ce6778bd03e4829737c61979de8927ac3489e9ae3889103c657",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "1-5"
+              },
+              "fragment": "sha256:ffbb8f7948ae46c485c28df4d93382b5220bcb11e3832fd49065b21e47e1de04"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "1-11"
+                },
+                "fragment": "sha256:04417c755cd5c3feea4751edabb3ac099393817c9680970eaf234f79e0457dc2"
+              },
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "48-51"
+                },
+                "fragment": "sha256:b663c2a8d54211d6e848f61418d7904f9abe828a64729d129c0b82fb4500d7ba"
+              }
+            ]
+          },
+          "request": 4,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.55,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.22,
+              "insufficient": 0.02,
+              "partial": 0.66,
+              "supported": 0.1
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "collapsible-summaries",
+            "definition": "sha256:36470b5dafa0311cfe2e44959c3d8116dd6fc0f2ab3fba07892902df41882d4e",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "579-582"
+              },
+              "fragment": "sha256:649db09469493681b6a89f91a356f7fc70143847af4be702c4ba72641f161c2f"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Who reads, and for what"
+                },
+                "fragment": "sha256:f5bb96a68d2d03c6d0526d45800858cfa57c7a65d1ae5214ace6b29705ee6808"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Categories"
+                },
+                "fragment": "sha256:934e75e1940c716825adacd19e34c144061f11095e4b85162f1318f51d09ccdf"
+              }
+            ]
+          },
+          "request": 894,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.97,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.0,
+              "insufficient": 0.98,
+              "partial": 0.01,
+              "supported": 0.01
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "header",
+            "definition": "sha256:edcc422feebc4aacc054137482839ab96ac9e4638455e63f75d438f10b5be57a",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "227-264"
+              },
+              "fragment": "sha256:f876df62590430008eaf245a0c43ff174949f426976f3976cefff78dc01644de"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Who reads, and for what"
+                },
+                "fragment": "sha256:f5bb96a68d2d03c6d0526d45800858cfa57c7a65d1ae5214ace6b29705ee6808"
+              },
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "52-57"
+                },
+                "fragment": "sha256:19b49bb2357149df8a6a5fa1ba51567ce8e700d9ab600d3b058e670df92282f4"
+              }
+            ]
+          },
+          "request": 895,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.33,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.07,
+              "insufficient": 0.5,
+              "partial": 0.22,
+              "supported": 0.21
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "page-footer",
+            "definition": "sha256:b9265d49d97a137f2e608762e27c2feef7cacfbe78832ca7e1988b898dbb4997",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "493-504"
+              },
+              "fragment": "sha256:9e44b514ef0a24a56914210119a6c4e3e6b53b2a1bcda690d0704784cd00a92f"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Categories"
+                },
+                "fragment": "sha256:934e75e1940c716825adacd19e34c144061f11095e4b85162f1318f51d09ccdf"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Evidence on a Page"
+                },
+                "fragment": "sha256:f9b5122ae8760e2eaa5e79ba4d5f24e341a612dbedbc54ab562f8b4c891d47f1"
+              }
+            ]
+          },
+          "request": 918,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.67,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.75,
+              "partial": 0.19,
+              "supported": 0.04
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "trees",
+            "definition": "sha256:ea89a8393c759a6f9d6c8e3b7a140d83f4ff27a8d0dfc75e8a2f4a9a3df20ca0",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "525-534"
+              },
+              "fragment": "sha256:48c35cb67c912a9fb395d1e31d8b4f77720e2f6db15f60f5006c5e7fd323ba01"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Categories"
+                },
+                "fragment": "sha256:934e75e1940c716825adacd19e34c144061f11095e4b85162f1318f51d09ccdf"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pages"
+                },
+                "fragment": "sha256:ee3e20d8ec3de87c9312dadc9e4d6fe91e93babaec4c2dcafdc1a7f2e5652f4b"
+              }
+            ]
+          },
+          "request": 920,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.6,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.7,
+              "partial": 0.25,
+              "supported": 0.03
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "evidence-preview",
+            "definition": "sha256:fe160c3d5b9b0448f6ece80331e43b8ed6f201e559834307c6b256c86fda9760",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "484-491"
+              },
+              "fragment": "sha256:ca7410056c82f934ce92d47dee7d786593938a108053a6c1f5c7b0d174b942c1"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Evidence on a Page"
+                },
+                "fragment": "sha256:f9b5122ae8760e2eaa5e79ba4d5f24e341a612dbedbc54ab562f8b4c891d47f1"
+              }
+            ]
+          },
+          "request": 968,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.12,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.18,
+              "insufficient": 0.2,
+              "partial": 0.34,
+              "supported": 0.28
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "evidence-markers-and-list",
+            "definition": "sha256:45242b7042fcbd10565e51f9f090b6ff53641377ea1f8716d7a117ea31eb43c0",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "458-483"
+              },
+              "fragment": "sha256:78773ec507b194f73815fb69e81fad9920f5763ac0b931242e7d8a90054821a7"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Evidence on a Page"
+                },
+                "fragment": "sha256:f9b5122ae8760e2eaa5e79ba4d5f24e341a612dbedbc54ab562f8b4c891d47f1"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The State of a Claim"
+                },
+                "fragment": "sha256:8eb07e0b59b61d1c7a03b146a4db82f6366cc816af5fc65e46ebf857e8b153a9"
+              }
+            ]
+          },
+          "request": 974,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.51,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.63,
+              "partial": 0.22,
+              "supported": 0.1
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "status-tokens",
+            "definition": "sha256:f5c57b50919116f92bacdbf2865041a1bd853a1929c5546570403dd4bbfa2ebb",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "27-35"
+              },
+              "fragment": "sha256:e73e8e0c91e7406e4446fd16f44294d7d84ff0a7cac8057456f616e743ce2589"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Evidence on a Page"
+                },
+                "fragment": "sha256:f9b5122ae8760e2eaa5e79ba4d5f24e341a612dbedbc54ab562f8b4c891d47f1"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The State of a Claim"
+                },
+                "fragment": "sha256:8eb07e0b59b61d1c7a03b146a4db82f6366cc816af5fc65e46ebf857e8b153a9"
+              }
+            ]
+          },
+          "request": 974,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.28,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.11,
+              "insufficient": 0.21,
+              "partial": 0.22,
+              "supported": 0.46
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "message-boxes",
+            "definition": "sha256:c39f594d17393f32b1fe473a51cc342fb0168c535531f4fbae7c4ca82683be25",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "417-431"
+              },
+              "fragment": "sha256:6fb4b55bb22677aea0f3878e1ab3735df22e3cde267edfcde201ff86f5201fbd"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Evidence on a Page"
+                },
+                "fragment": "sha256:f9b5122ae8760e2eaa5e79ba4d5f24e341a612dbedbc54ab562f8b4c891d47f1"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The State of a Pair"
+                },
+                "fragment": "sha256:e0614f2c46fd753f65839f0d0b88b1775a33656fd16f5417ef74da886c1ab3b6"
+              }
+            ]
+          },
+          "request": 976,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.35,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.51,
+              "partial": 0.37,
+              "supported": 0.09
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "link-styles",
+            "definition": "sha256:0aa9118f67349defc1d5fc437f06bfb64448eb06ac9808fb7110380ad03d9010",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "131-146"
+              },
+              "fragment": "sha256:caff5824f560929b408cd8cf0fa48da5cfeb9fa5623e276631783fa95ecd8604"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Names and Links"
+                },
+                "fragment": "sha256:408f15ce3bbc46e25be6c5929a8ca9562870146c68e42d48452383b89e659f26"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Rendering and Safety"
+                },
+                "fragment": "sha256:12abad5e5f0c55f1c7529a5c0ad74e1c9a0074379530f102b530cf93e10b8803"
+              }
+            ]
+          },
+          "request": 1123,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.6,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.7,
+              "partial": 0.22,
+              "supported": 0.05
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "line-numbers",
+            "definition": "sha256:d6ed430a32718d1e75359765416b507ad6b5e2962961e5cfeefe3ccde4dd6afe",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "584-589"
+              },
+              "fragment": "sha256:60c1e1fd1eae64f7e31424c2047fad4d9738ec4b771875d0ad67c6b6c70c6909"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pages"
+                },
+                "fragment": "sha256:ee3e20d8ec3de87c9312dadc9e4d6fe91e93babaec4c2dcafdc1a7f2e5652f4b"
+              }
+            ]
+          },
+          "request": 1155,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.32,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.16,
+              "partial": 0.31,
+              "supported": 0.49
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "sortable-tables",
+            "definition": "sha256:583470d3f0ade5244211600f90fab4df54ae82ccd8a3a5aaf805e5785977d4e9",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "408-415"
+              },
+              "fragment": "sha256:e6e0d54bafba2b23ec2b399839f7a015f46053af364f2815b5af0be888b049bc"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pages"
+                },
+                "fragment": "sha256:ee3e20d8ec3de87c9312dadc9e4d6fe91e93babaec4c2dcafdc1a7f2e5652f4b"
+              }
+            ]
+          },
+          "request": 1155,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.13,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.35,
+              "partial": 0.35,
+              "supported": 0.28
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "page-header",
+            "definition": "sha256:eae3755a93a15a35fa758fd5747cc00ee3cca8cba41d18a5baa29abd41d2b85a",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "325-347"
+              },
+              "fragment": "sha256:f0d3c38fed9828faec20795125819898319ed9c7c91b8cef0bc6fed57f822732"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pages"
+                },
+                "fragment": "sha256:ee3e20d8ec3de87c9312dadc9e4d6fe91e93babaec4c2dcafdc1a7f2e5652f4b"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Evidence on a Page"
+                },
+                "fragment": "sha256:f9b5122ae8760e2eaa5e79ba4d5f24e341a612dbedbc54ab562f8b4c891d47f1"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The State of a Pair"
+                },
+                "fragment": "sha256:e0614f2c46fd753f65839f0d0b88b1775a33656fd16f5417ef74da886c1ab3b6"
+              }
+            ]
+          },
+          "request": 1162,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.8,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.85,
+              "partial": 0.12,
+              "supported": 0.02
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "data-grid",
+            "definition": "sha256:00dc2a5dd607ee06c43cb162d1fc66cdd3b3071f87b5fccb4d846f8500da7d03",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "551-578"
+              },
+              "fragment": "sha256:8ad56be8c8e61d63f75bff1bd13100877436be6c44727115771ea0d53628fe99"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pages"
+                },
+                "fragment": "sha256:ee3e20d8ec3de87c9312dadc9e4d6fe91e93babaec4c2dcafdc1a7f2e5652f4b"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Static Site and Server"
+                },
+                "fragment": "sha256:8a72f87b1e3117847c707ad90e8c581f6ace5287074d2f7ee396e71a030b92e6"
+              }
+            ]
+          },
+          "request": 1173,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.52,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.64,
+              "partial": 0.31,
+              "supported": 0.04
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "math-display",
+            "definition": "sha256:edbcad91fa760a9f68bacdd9968bf3126c9834ded7cbd963fb30b2effb633312",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "390"
+              },
+              "fragment": "sha256:f1524a3d1fc88924b0d3dc5039c6d0942dc65062a64ee468c52d251c7a87a77a"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Rendering and Safety"
+                },
+                "fragment": "sha256:12abad5e5f0c55f1c7529a5c0ad74e1c9a0074379530f102b530cf93e10b8803"
+              }
+            ]
+          },
+          "request": 1226,
+          "question": "q7",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.27,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.45,
+              "partial": 0.13,
+              "supported": 0.37
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "figures-and-diagrams",
+            "definition": "sha256:eaac04bcfd0381bac356bccd00b1141b73bc8e24e03a4e3d7450cff8ac623012",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "433-456"
+              },
+              "fragment": "sha256:cdf5644f3824deacf6138bab3c7f1a331f4447456e46978a57168369d41b2f34"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Rendering and Safety"
+                },
+                "fragment": "sha256:12abad5e5f0c55f1c7529a5c0ad74e1c9a0074379530f102b530cf93e10b8803"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Names and Links"
+                },
+                "fragment": "sha256:408f15ce3bbc46e25be6c5929a8ca9562870146c68e42d48452383b89e659f26"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pages"
+                },
+                "fragment": "sha256:ee3e20d8ec3de87c9312dadc9e4d6fe91e93babaec4c2dcafdc1a7f2e5652f4b"
+              }
+            ]
+          },
+          "request": 1232,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.73,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.8,
+              "partial": 0.15,
+              "supported": 0.02
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "search-page",
+            "definition": "sha256:1ec4c06e970dd16ad7223e4aabce83e89bb1062f3f2144a154d77ff2e56f9232",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "541-549"
+              },
+              "fragment": "sha256:3fffd2a58eecaa256cda0ab56aaf5c0f9bb19ec6b94c8b22bc36e32c5f86dfb5"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Search and Grep"
+                },
+                "fragment": "sha256:de93c46cced074ec7973d0e559f7e381d5a95def26854c2d01a8429ae990827b"
+              }
+            ]
+          },
+          "request": 1246,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.69,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.77,
+              "partial": 0.11,
+              "supported": 0.11
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "search-suggestions",
+            "definition": "sha256:cbccf773934f005899d87242dcbea558e02a7476adb76a672d4721bf8a39cdd1",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "266-279"
+              },
+              "fragment": "sha256:056bb65f8526a514701973d07756c657477ddefaa6b6508fbe3e40906b0c4da6"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Search and Grep"
+                },
+                "fragment": "sha256:de93c46cced074ec7973d0e559f7e381d5a95def26854c2d01a8429ae990827b"
+              }
+            ]
+          },
+          "request": 1246,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.45,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.59,
+              "partial": 0.15,
+              "supported": 0.25
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "page-listings",
+            "definition": "sha256:6f85ad97c1b8010c1a3abd1d96966036d1892c8e5fb49c4435751172fa82b7e2",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "506-515"
+              },
+              "fragment": "sha256:b1f8baa3bb74c6cf5b2e9e32fdea557af852395a1c0c28c756260633d025fdca"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Static Site and Server"
+                },
+                "fragment": "sha256:8a72f87b1e3117847c707ad90e8c581f6ace5287074d2f7ee396e71a030b92e6"
+              }
+            ]
+          },
+          "request": 1256,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.2,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.24,
+              "partial": 0.33,
+              "supported": 0.4
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "maintenance-findings",
+            "definition": "sha256:4b4f83727e6a5c27582a7d530ed03f527155e7c9376d1200cb0ead52080759d8",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "536-539"
+              },
+              "fragment": "sha256:41ef5c724f51023b90750f9d645deb5533882cace815c1d000deff31f376bc92"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.67,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.75,
+              "partial": 0.09,
+              "supported": 0.11
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "agents-log",
+            "definition": "sha256:344837bc9edda5886fa8b0257ceef0c80834b623ee1bc2e445bb840ae5d0e411",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "591-592"
+              },
+              "fragment": "sha256:de7b49af64f2fa49253e6c85af97495b727e41199ad4c57dd52bf932ba4c91a0"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              }
+            ]
+          },
+          "request": 1419,
+          "question": "q11",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.2,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.4,
+              "partial": 0.15,
+              "supported": 0.4
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "dark-theme",
+            "definition": "sha256:d8e2818bb973e6ea23379adf7bd3f187d73a769b06faa26072601ee0cea37204",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "79-110"
+              },
+              "fragment": "sha256:2728c72a7a4bcc06a1eb4d6c82037dc5d93e962bea20a0dd0d4794a157ab9999"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "61"
+                },
+                "fragment": "sha256:83a2f251f66ecd05ae06c1868f98d5e791a4649b2f835cddf5831fd71c36ba19"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Evidence on a Page"
+                },
+                "fragment": "sha256:f9b5122ae8760e2eaa5e79ba4d5f24e341a612dbedbc54ab562f8b4c891d47f1"
+              }
+            ]
+          },
+          "request": 1452,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.33,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.5,
+              "partial": 0.25,
+              "supported": 0.24
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "chart-tokens",
+            "definition": "sha256:2805914a50a5bfc610db6b303ac55710dc19cb91f0762e433da49f28f05234d1",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "36-40"
+              },
+              "fragment": "sha256:0c6185332bba5740e42ddcba58ed42cba44a61871cd9b97caaf78d56ede7e714"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "61"
+                },
+                "fragment": "sha256:83a2f251f66ecd05ae06c1868f98d5e791a4649b2f835cddf5831fd71c36ba19"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Rendering and Safety"
+                },
+                "fragment": "sha256:12abad5e5f0c55f1c7529a5c0ad74e1c9a0074379530f102b530cf93e10b8803"
+              }
+            ]
+          },
+          "request": 1453,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.33,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.46,
+              "partial": 0.5,
+              "supported": 0.01
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "page-information-and-scroll",
+            "definition": "sha256:70ff24a350406da483415323a268283326f2c479b70cb4bcf96c71c696f183ab",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "517-524"
+              },
+              "fragment": "sha256:f4cf874c3a0861bae280e8806577fbc372e83f188613e12ef06e00acea92339b"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "31-32"
+                },
+                "fragment": "sha256:76b60a1b162a95c6ec11224c221dc41ff0c5242ceed582846a3975919a601c32"
+              },
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "59-60"
+                },
+                "fragment": "sha256:ef5a7747f6e06fc8eab9591fe223a4f23ec3568129a4447c9e17492e642f6ec6"
+              }
+            ]
+          },
+          "request": 1454,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.48,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.08,
+              "insufficient": 0.61,
+              "partial": 0.15,
+              "supported": 0.16
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "narrow-screens",
+            "definition": "sha256:8a1fa86de631cfb8af4b7b8984b7bbff11de13201bffb8feba74e3f00dfda42f",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "594-629"
+              },
+              "fragment": "sha256:551aca243e82666b8e3a66eaf73ffadcb2f96ae0d1bdec953198be700543fbfc"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "52-57"
+                },
+                "fragment": "sha256:19b49bb2357149df8a6a5fa1ba51567ce8e700d9ab600d3b058e670df92282f4"
+              }
+            ]
+          },
+          "request": 1455,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.24,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.13,
+              "insufficient": 0.17,
+              "partial": 0.27,
+              "supported": 0.43
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "tables",
+            "definition": "sha256:3825c845fcf1e30b3fdd4382ba9c88670e6e871d201e2e9653e109331399b1a3",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "392-407"
+              },
+              "fragment": "sha256:4f21423cb150c7de58dd78a040d91c523708780a13cd8c9eb4ae0cb2ee0e53f2"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "52-57"
+                },
+                "fragment": "sha256:19b49bb2357149df8a6a5fa1ba51567ce8e700d9ab600d3b058e670df92282f4"
+              },
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "59-60"
+                },
+                "fragment": "sha256:ef5a7747f6e06fc8eab9591fe223a4f23ec3568129a4447c9e17492e642f6ec6"
+              }
+            ]
+          },
+          "request": 1456,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.28,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.33,
+              "insufficient": 0.46,
+              "partial": 0.21,
+              "supported": 0.0
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "page-layout-and-contents",
+            "definition": "sha256:6fa566779decab98d4c7fe72b989afa119c3416e0755a437526c3c47ff459e98",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "281-324"
+              },
+              "fragment": "sha256:655c4252dbc55b0d39e2136690a4904b9ac068635b811281c3de64ed5ac6f114"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "27-30"
+                },
+                "fragment": "sha256:cfcb29778d11f0a69df2dc9bdb3adc17ec6b591ae342469c395598dd0571d434"
+              },
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "52-57"
+                },
+                "fragment": "sha256:19b49bb2357149df8a6a5fa1ba51567ce8e700d9ab600d3b058e670df92282f4"
+              },
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "59-60"
+                },
+                "fragment": "sha256:ef5a7747f6e06fc8eab9591fe223a4f23ec3568129a4447c9e17492e642f6ec6"
+              }
+            ]
+          },
+          "request": 1457,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.52,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.13,
+              "insufficient": 0.02,
+              "partial": 0.21,
+              "supported": 0.64
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "article-typesetting",
+            "definition": "sha256:5de5bd0ec7a97bae60b54b7fd78a7adaba462046d6cf79540ac9791ebcbb4799",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "349-389"
+              },
+              "fragment": "sha256:433c289e149da75e90a701025c0ebbbb60f9488c3d80a2b7fdeb8c09d2750659"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "48-51"
+                },
+                "fragment": "sha256:b663c2a8d54211d6e848f61418d7904f9abe828a64729d129c0b82fb4500d7ba"
+              }
+            ]
+          },
+          "request": 1458,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.71,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.08,
+              "insufficient": 0.07,
+              "partial": 0.78,
+              "supported": 0.07
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "type-tokens",
+            "definition": "sha256:94772dde05728b13cbee8bd8413473422fee7b518245838cf36aee274f07cb79",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "41-54"
+              },
+              "fragment": "sha256:1f2cbd1411527b55a2e51878243a60b583ffa706fe0b8c16cd53f226a2559733"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "48-51"
+                },
+                "fragment": "sha256:b663c2a8d54211d6e848f61418d7904f9abe828a64729d129c0b82fb4500d7ba"
+              }
+            ]
+          },
+          "request": 1458,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.32,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.14,
+              "insufficient": 0.16,
+              "partial": 0.21,
+              "supported": 0.49
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "inline-text-and-utilities",
+            "definition": "sha256:562ade8eb7f02a747b7e1fb3bbebf5545d738eadb202222304426140b5362c50",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "147-187"
+              },
+              "fragment": "sha256:9a76f90bdf97de971408a8fcd9e980e8769c85a93a892d836ab371beff35f466"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "48-51"
+                },
+                "fragment": "sha256:b663c2a8d54211d6e848f61418d7904f9abe828a64729d129c0b82fb4500d7ba"
+              },
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "58"
+                },
+                "fragment": "sha256:5efc185550db7e08ed2ae51703e4600b5203cdadc4034efab7d662f8989d1705"
+              },
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "59-60"
+                },
+                "fragment": "sha256:ef5a7747f6e06fc8eab9591fe223a4f23ec3568129a4447c9e17492e642f6ec6"
+              }
+            ]
+          },
+          "request": 1459,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.79,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.84,
+              "partial": 0.1,
+              "supported": 0.05
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "space-and-frame-tokens",
+            "definition": "sha256:92e5b29d83414ad53e9895f6f1e5f613a8fece8966984a720e9b07d57784efae",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "55-77"
+              },
+              "fragment": "sha256:27958a9989ecf315421f743d2bc284a483661ea647d4735d9afb6d70796b7a52"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "48-51"
+                },
+                "fragment": "sha256:b663c2a8d54211d6e848f61418d7904f9abe828a64729d129c0b82fb4500d7ba"
+              },
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "52-57"
+                },
+                "fragment": "sha256:19b49bb2357149df8a6a5fa1ba51567ce8e700d9ab600d3b058e670df92282f4"
+              }
+            ]
+          },
+          "request": 1460,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.15,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.12,
+              "insufficient": 0.22,
+              "partial": 0.36,
+              "supported": 0.3
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "base",
+            "definition": "sha256:310e3f7be66dce901f460aedea73de7d8a408ec483f504383d10c48f325b3433",
+            "statement": {
+              "evidence": "code.evidence-wiki.assets.wiki-css",
+              "snapshot": "sha256:a2085b7643782357e68fb241170d0e7832ba8526a0f20c61469d5cb450a524d9",
+              "storage": "plain",
+              "select": {
+                "lines": "112-130"
+              },
+              "fragment": "sha256:44c1095e6048b528265fa6cc7988a7c6094af7b33c6336e7ec6d5156457ab066"
+            },
+            "citations": [
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "48-51"
+                },
+                "fragment": "sha256:b663c2a8d54211d6e848f61418d7904f9abe828a64729d129c0b82fb4500d7ba"
+              },
+              {
+                "evidence": "design.evidence-wiki",
+                "snapshot": "sha256:686809af43396de60eac49ef19233272303a3f3d3c1418eb70ba0f808ae3944f",
+                "storage": "plain",
+                "select": {
+                  "lines": "59-60"
+                },
+                "fragment": "sha256:ef5a7747f6e06fc8eab9591fe223a4f23ec3568129a4447c9e17492e642f6ec6"
+              }
+            ]
+          },
+          "request": 1461,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.44,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.11,
+              "partial": 0.58,
+              "supported": 0.27
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

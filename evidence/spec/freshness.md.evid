@@ -1,0 +1,56 @@
+version = 1
+id = "spec.freshness"
+title = "The Currency of Knowledge"
+tags = ["spec"]
+subject = "../../spec/freshness.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-7" }
+note = "Top-anchored: the title and the introduction."
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "a-running-example"
+select = { heading = "## A Running Example" }
+evidence = [{ ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } }, { ref = "spec.model", select = { heading = "## Claims and Citations" } }]
+
+[[claims]]
+id = "judgments-and-what-they-depend-on"
+select = { heading = "## Judgments and What They Depend On" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "sameness-of-content"
+select = { heading = "## Sameness of Content" }
+evidence = [{ ref = "agents", select = { heading = "#### Identity" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+
+[[claims]]
+id = "the-present-version"
+select = { heading = "## The Present Version" }
+evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+
+[[claims]]
+id = "remembering-a-judgment"
+select = { heading = "## Remembering a Judgment" }
+evidence = [{ ref = "agents", select = { heading = "#### Identity" } }, { ref = "agents", select = { heading = "#### Immutability" } }, { ref = "agents", select = { heading = "#### History" } }, { ref = "agents", select = { heading = "#### Atomicity" } }]
+
+[[claims]]
+id = "the-state-of-a-claim"
+select = { heading = "## The State of a Claim" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "the-currency-of-generated-knowledge"
+select = { heading = "## The Currency of Generated Knowledge" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+
+[[claims]]
+id = "the-state-of-a-pair"
+select = { heading = "## The State of a Pair" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+
+[[claims]]
+id = "what-is-guaranteed"
+select = { heading = "## What Is Guaranteed" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]

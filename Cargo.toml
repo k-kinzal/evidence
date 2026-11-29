@@ -4,7 +4,7 @@ members = [
     "crates/evidence-assess",
     "crates/cas-fs",
     "crates/span-select",
-    "crates/evidence-core",
+    "crates/evidence",
     "crates/evidence-cli",
     "crates/evidence-completions",
     "crates/evidence-daemon",
@@ -17,7 +17,7 @@ default-members = [
     "crates/evidence-assess",
     "crates/cas-fs",
     "crates/span-select",
-    "crates/evidence-core",
+    "crates/evidence",
     "crates/evidence-cli",
     "crates/evidence-completions",
     "crates/evidence-daemon",
@@ -29,8 +29,8 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.92"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/evidence-cli/evidence"
-authors = ["Evidence contributors"]
+repository = "https://github.com/k-kinzal/evidence"
+authors = ["k-kinzal <log@logn.in>"]
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -63,7 +63,7 @@ format_push_string = "allow"
 # internal
 cas-fs = { path = "crates/cas-fs", version = "0.1.0" }
 span-select = { path = "crates/span-select", version = "0.1.0" }
-evidence-core = { path = "crates/evidence-core", version = "0.1.0" }
+evidence = { path = "crates/evidence", version = "0.1.0" }
 
 # external
 anyhow = "1"

@@ -1,0 +1,37 @@
+version = 1
+id = "manifest.evidence-wiki"
+title = "crates/evidence-wiki/Cargo.toml"
+tags = ["manifest"]
+subject = "../../../crates/evidence-wiki/Cargo.toml"
+
+[[claims]]
+id = "package-name-and-description"
+select = { lines = "1-3" }
+broad = "This range describes the wiki Extension as a whole, so it rests on the whole of the wiki section."
+note = "Names the package `evidence-wiki` after the Extension it builds and describes what the wiki adds: pages, links, categories, search, tables, diagrams, a server with MCP and scheduled agents, and a static site."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "spec.extensions", select = { heading = "## The Wiki" } },
+]
+
+[[claims]]
+id = "extension-binary"
+select = { lines = "13-15" }
+note = "Builds the separate program `evidence-wiki`, which the CLI starts for `evidence wiki` because the name is not a built-in command."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+]
+
+[[claims]]
+id = "dependencies"
+select = { lines = "17-32" }
+note = "The wiki depends on the Core (`evidence`) as a library and on no other part of evidence; the rest serve its own features: pulldown-cmark for Markdown rendering, csv/serde_json/toml for table pages, regex and aho-corasick for grep and mentions, rusqlite for read-only SQL over tables, and tiny_http for the server."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+  { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
+  { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
+  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
+  { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
+]

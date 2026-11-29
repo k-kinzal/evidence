@@ -1,0 +1,36 @@
+version = 1
+id = "spec.overview"
+title = "Overview"
+tags = ["spec"]
+subject = "../../spec/overview.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-6" }
+note = "Top-anchored: the title and the introduction."
+evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "## Architecture" } }]
+
+[[claims]]
+id = "the-problem"
+select = { heading = "## The Problem" }
+evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+
+[[claims]]
+id = "three-purposes"
+select = { heading = "## Three Purposes" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "what-evidence-does-not-do"
+select = { heading = "## What Evidence Does Not Do" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "components"
+select = { heading = "## Components" }
+evidence = [{ ref = "agents", select = { heading = "## Architecture" } }, { ref = "agents", select = { heading = "### The Foundation Supporting Evidence" } }]
+
+[[claims]]
+id = "organization-of-this-specification"
+select = { heading = "## Organization of This Specification" }
+evidence = [{ ref = "spec.model", select = { lines = 1 } }, { ref = "spec.freshness", select = { lines = 1 } }, { ref = "spec.updating", select = { lines = 1 } }, { ref = "spec.reproduction", select = { lines = 1 } }, { ref = "spec.verification", select = { lines = 1 } }, { ref = "spec.ledger", select = { lines = 1 } }, { ref = "spec.interfaces", select = { lines = 1 } }, { ref = "spec.extensions", select = { lines = 1 } }]

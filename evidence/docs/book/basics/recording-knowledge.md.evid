@@ -1,0 +1,209 @@
+version = 1
+id = "doc.book.basics.recording-knowledge"
+title = "Recording Knowledge"
+tags = ["docs"]
+subject = "../../../../docs/book/basics/recording-knowledge.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-6" }
+note = "Top-anchored: the section adds produced knowledge that reacts to changes of the pinned table and shows what is recorded."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## What an Update Is" } },
+  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
+]
+
+[[claims]]
+id = "editable-and-produced-knowledge"
+select = { heading = "## Editable and Produced Knowledge" }
+note = "A pair is editable when no production writes its subject and is recorded by pinning, or produced when a production writes it, whose method is the evidence and whose adopted results are recorded with the exact input versions; the comparison with Make is the document's own framing."
+evidence = [
+  { ref = "agents", select = { heading = "## Vision" } },
+  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
+  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
+  { ref = "spec.updating", select = { heading = "## What an Update Is" } },
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
+  { ref = "code.evidence.format.evid", select = { lines = "146-164" } },
+  { ref = "code.evidence.update", select = { lines = "1362-1382" } },
+]
+
+[[claims]]
+id = "your-first-production"
+select = { lines = "48-131" }
+note = "A `[[productions]]` table with `name`, `writes`, `inputs`, `run`, and `stdout`; unescaped braces in `run` are a placeholder diagnostic until doubled, a never-run production makes the pair missing, and `update` (or `--dry-run`/`-n`) reports each run as `ID/NAME` with its status, the content-derived subject ID, and its reason, then nothing when up to date."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Productions" } },
+  { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence.format.evid", select = { lines = "238-296" } },
+  { ref = "code.evidence.format.template", select = { lines = "41-70" } },
+  { ref = "code.evidence.format.template", select = { lines = "91-123" } },
+  { ref = "code.evidence.exec", select = { lines = "153-176" } },
+  { ref = "code.evidence.status", select = { lines = "407-450" } },
+  { ref = "code.evidence.update", select = { lines = "352-377" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "265-283" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "284-324" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "363-382" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "383-403" } },
+  { ref = "code.evidence.format.template", select = { lines = "140-151" } },
+  { ref = "code.evidence.exec", select = { lines = "396-409" } },
+  { ref = "test.evidence.format", select = { lines = "582-614" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+]
+
+[[claims]]
+id = "what-was-recorded"
+select = { heading = "### What Was Recorded" }
+note = "The first update records a `define` version for the new evidence file and a `run` version for the adopted result whose parent is the `define`; every definition edit and every adopted run is a new record, shown by `evidence log`."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "156-186" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "857-902" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
+]
+
+[[claims]]
+id = "recording-changes"
+select = { heading = "## Recording Changes" }
+note = "An edited input makes the production stale with the old and new input IDs as reason and the update reruns it, while the edited editable table is not itself recorded or reported until it is pinned."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "code.evidence.status", select = { lines = "523-578" } },
+  { ref = "code.evidence.status", select = { lines = "277-312" } },
+  { ref = "code.evidence.update", select = { lines = "508-584" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "857-902" } },
+  { ref = "test.evidence.acceptance", select = { lines = "726-753" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+]
+
+[[claims]]
+id = "a-chain-of-productions"
+select = { heading = "## A Chain of Productions" }
+note = "Productions read other results; `{output}`, the `as` form of an input, and `[verify]` are introduced, the order follows the inputs stage by stage, and a pair downstream of a result changed in this run runs with an `upstream ... changed in this run` reason."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.updating", select = { heading = "## Propagation" } },
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.interfaces", select = { heading = "### Productions" } },
+  { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
+  { ref = "code.evidence.format.evid", select = { lines = "551-576" } },
+  { ref = "code.evidence.exec", select = { lines = "45-51" } },
+  { ref = "code.evidence.workspace", select = { lines = "583-635" } },
+  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
+  { ref = "code.evidence.update", select = { lines = "378-405" } },
+  { ref = "code.evidence.update", select = { lines = "508-584" } },
+  { ref = "code.evidence.graph_props", select = { lines = "65-90" } },
+  { ref = "test.evidence.project", select = { lines = "1381-1533" } },
+]
+
+[[claims]]
+id = "how-commands-are-run"
+select = { heading = "## How Commands Are Run" }
+note = "Commands run without a shell with the listed placeholders and `EVIDENCE_*` variables, write to a temporary `{output}` moved into place only after success, and see only declared inputs, which alone decide what runs."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
+  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
+  { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
+  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
+  { ref = "code.evidence.format.template", select = { lines = "1-19" } },
+  { ref = "code.evidence.exec", select = { lines = "53-93" } },
+  { ref = "code.evidence.exec", select = { lines = "95-113" } },
+  { ref = "code.evidence.exec", select = { lines = "251-302" } },
+  { ref = "code.evidence.update", select = { lines = "695-766" } },
+  { ref = "code.evidence.update", select = { lines = "1383-1420" } },
+  { ref = "test.evidence.project", select = { lines = "2839-2910" } },
+  { ref = "test.evidence.acceptance", select = { lines = "726-753" } },
+]
+
+[[claims]]
+id = "when-someone-edits-a-result"
+select = { heading = "## When Someone Edits a Result" }
+note = "A hand-edited produced subject is `modified` and the next update reruns and replaces it; a deleted one is `missing` and is restored from the stored adopted version without running."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "code.evidence.status", select = { lines = "490-509" } },
+  { ref = "code.evidence.update", select = { lines = "275-310" } },
+  { ref = "code.evidence.update", select = { lines = "311-351" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "265-283" } },
+  { ref = "test.evidence.project", select = { lines = "1937-1953" } },
+  { ref = "test.evidence.acceptance", select = { lines = "128-154" } },
+]
+
+[[claims]]
+id = "checking-results-before-they-are-adopted"
+select = { heading = "## Checking Results Before They Are Adopted" }
+note = "`[verify]` runs on the candidate as `{output}` and a rejection fails the run with a warning log and exit status 1 while the last good subject stays; `[schema] json_schema` checks JSON subjects the same way."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
+  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence.format.evid", select = { lines = "368-400" } },
+  { ref = "code.evidence.format.evid", select = { lines = "412-418" } },
+  { ref = "code.evidence.update", select = { lines = "664-687" } },
+  { ref = "code.evidence.update", select = { lines = "883-910" } },
+  { ref = "code.evidence.update", select = { lines = "1422-1451" } },
+  { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "284-324" } },
+  { ref = "test.evidence.acceptance", select = { lines = "706-724" } },
+  { ref = "test.evidence.project", select = { lines = "1840-1885" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "569-588" } },
+]
+
+[[claims]]
+id = "updating-part-of-a-project"
+select = { heading = "## Updating Part of a Project" }
+note = "Targets (IDs, paths, directories) always run as `requested` and their dependents run only when a target's result changes (early cutoff); `--isolated` reports dependents as `Affected:`, `--force` runs regardless, and `-j`/`--jobs` defaults to `execution.jobs` or the CPU count."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.updating", select = { heading = "## Propagation" } },
+  { ref = "spec.interfaces", select = { heading = "### Targets" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
+  { ref = "code.evidence.workspace", select = { lines = "679-720" } },
+  { ref = "code.evidence.update", select = { lines = "216-255" } },
+  { ref = "code.evidence.update", select = { lines = "269-273" } },
+  { ref = "code.evidence.update", select = { lines = "407-448" } },
+  { ref = "code.evidence.update", select = { lines = "508-584" } },
+  { ref = "code.evidence.update", select = { lines = "610-650" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "325-333" } },
+  { ref = "test.evidence.project", select = { lines = "1887-1935" } },
+  { ref = "test.evidence.acceptance", select = { lines = "1265-1366" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+]
+
+[[claims]]
+id = "other-production-settings"
+select = { heading = "## Other Production Settings" }
+note = "The remaining production keys `stdin`, `cwd`, `env`, `timeout` (default `execution.timeout`), `interval` (then `due`), and `acquisition` (default for a subject writer without inputs), and why acquisitions matter when sharing."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Productions" } },
+  { ref = "spec.interfaces", select = { heading = "### Durations" } },
+  { ref = "spec.reproduction", select = { heading = "## Three Kinds of Knowledge" } },
+  { ref = "code.evidence.format.evid", select = { lines = "238-296" } },
+  { ref = "code.evidence.format.evid", select = { lines = "298-317" } },
+  { ref = "code.evidence.format.evid", select = { lines = "731-789" } },
+  { ref = "code.evidence.exec", select = { lines = "115-151" } },
+  { ref = "code.evidence.exec", select = { lines = "304-331" } },
+  { ref = "code.evidence.status", select = { lines = "451-467" } },
+  { ref = "code.evidence.exec", select = { lines = "411-421" } },
+  { ref = "test.evidence.project", select = { lines = "2800-2837" } },
+  { ref = "test.evidence.project", select = { lines = "2839-2910" } },
+  { ref = "test.evidence.project", select = { lines = "1887-1935" } },
+]

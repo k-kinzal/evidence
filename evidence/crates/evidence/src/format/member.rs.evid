@@ -1,0 +1,95 @@
+version = 1
+id = "code.evidence.format.member"
+title = "crates/evidence/src/format/member.rs"
+tags = ["code"]
+subject = "../../../../../crates/evidence/src/format/member.rs"
+
+[[claims]]
+id = "module-docs-and-imports"
+select = { lines = "1-18" }
+note = "A parent whose subject is a list declares `[members]`; a member's evidence file names its parent and key, and its definition is composed from the template and the entry's fields."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "spec.updating", select = { heading = "## Members" } }]
+
+[[claims]]
+id = "members-table"
+select = { lines = "20-51" }
+note = "The `[members]` keys: the JSON Pointer to the stable key, the member ID and subject templates, the template, and `on_removed` with `keep` as default or `delete`."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "spec.updating", select = { heading = "## Members" } }]
+
+[[claims]]
+id = "member-file-fields"
+select = { lines = "53-71" }
+note = "The fields a member file holds (`version`, `member_of`, `member`) and the fields it may not override, with the remaining fields kept as overrides."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }]
+
+[[claims]]
+id = "member-file-parse"
+select = { lines = "73-143" }
+note = "Reads a member file, requiring `version = 1`, a parent ID, and a key, rejecting reserved fields and `state`, and keeping every other field as an override."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "spec.interfaces", select = { heading = "## Validation" } }]
+
+[[claims]]
+id = "member-file-render"
+select = { lines = "145-160" }
+note = "The entry recorded for a member, and the text of a new member's evidence file, which names only its parent and its key."
+evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "spec.interfaces", select = { heading = "### Members" } }]
+
+[[claims]]
+id = "list-entries"
+select = { lines = "162-243" }
+note = "Reads a JSON array or JSON Lines list into entries keyed by the pointer, with an identity of each whole entry and its top-level text, number, and boolean fields; entries without a usable or with a repeated key are reported and skipped."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "spec.updating", select = { heading = "## Members" } }, { ref = "spec.updating", select = { heading = "## Choosing What Runs" } }]
+
+[[claims]]
+id = "substitute-member-fields"
+select = { lines = "245-311" }
+note = "Replaces `{member.FIELD}` and keeps every other placeholder; in commands a value's braces are doubled so they stay literal, and in paths a value may not hold an empty, `.`, or `..` segment, a backslash, or NUL."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "spec.updating", select = { heading = "## Members" } }]
+
+[[claims]]
+id = "member-id-and-subject"
+select = { lines = "313-336" }
+note = "Composes a member's ID, which must be a valid ID, and its subject path relative to the parent's directory, which must be usable and not an evidence file."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }]
+
+[[claims]]
+id = "members-check"
+select = { lines = "338-359" }
+note = "Validates `[members]`: `id` and `subject` must use a `{member.FIELD}` placeholder, and the template may not set reserved fields."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "spec.interfaces", select = { heading = "## Validation" } }]
+
+[[claims]]
+id = "compose"
+select = { lines = "361-380" }
+note = "A member's definition is the template overridden by the member's additions, with the entry's fields filled in, and the composed ID and version."
+evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "spec.interfaces", select = { heading = "### Members" } }]
+
+[[claims]]
+id = "merge-and-expand"
+select = { lines = "382-424" }
+note = "Merges overrides into the template table by table, and fills in entry fields throughout, inserting them literally inside `productions` and `verify`."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "code.evidence.format.member", select = { lines = "361-380" } }]
+
+[[claims]]
+id = "compose-file"
+select = { lines = "426-441" }
+note = "Composes a member definition and validates it like any evidence file, attaching the member's separately loaded state."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "spec.interfaces", select = { heading = "## Validation" } }]
+
+[[claims]]
+id = "test-substitution-keeps-other-placeholders-and-escapes-commands"
+select = { lines = "443-470" }
+note = "Verifies that only `{member.FIELD}` is replaced, that braces in a value inserted into a command stay literal, and that a missing field is an error."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "code.evidence.format.member", select = { lines = "245-311" } }]
+
+[[claims]]
+id = "test-path-values-cannot-escape"
+select = { lines = "472-486" }
+note = "Verifies that values with `..`, empty or `.` segments, a leading slash, a backslash, or NUL cannot be used in a member path, while nested segments can."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "code.evidence.format.member", select = { lines = "245-311" } }]
+
+[[claims]]
+id = "test-entries-are-keyed-and-hashed"
+select = { lines = "488-550" }
+note = "Verifies keying of JSON and JSON Lines entries, that a nested change alters the entry's identity but not its fields, the problems reported for repeated and missing keys, and the errors for a list that is not an array or not valid."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "spec.updating", select = { heading = "## Members" } }, { ref = "code.evidence.format.member", select = { lines = "162-243" } }]

@@ -1,0 +1,53 @@
+version = 1
+id = "test.span-select.boundaries"
+title = "crates/span-select/tests/boundaries.rs"
+tags = ["test"]
+subject = "../../../../crates/span-select/tests/boundaries.rs"
+
+[[claims]]
+id = "test-coverage"
+select = { lines = "1-82" }
+evidence = [{ ref = "spec.verification", select = { heading = "## Claim Coverage" } }, { ref = "spec.verification", select = { heading = "## Counted Lines" } }, { ref = "code.span-select.coverage", select = { lines = "28-69" } }, { ref = "code.span-select.coverage", select = { lines = "71-83" } }, { ref = "code.span-select.coverage", select = { lines = "85-98" } }, { ref = "code.span-select.coverage", select = { lines = "100-116" } }]
+note = "Checks that overlapping spans give the higher status, that blank lines are not counted, and the runs of a report."
+
+[[claims]]
+id = "test-line-boundaries"
+select = { lines = "84-121" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "86-127" } }, { ref = "code.span-select.lib", select = { lines = "198-240" } }, { ref = "code.span-select.lines", select = { lines = "1-28" } }, { ref = "code.span-select.lines", select = { lines = "30-49" } }, { ref = "code.span-select.lines", select = { lines = "51-64" } }]
+note = "Checks line boundaries with CRLF and without a final newline, ranges past the end, invalid ranges, and the textual forms of selectors."
+
+[[claims]]
+id = "test-reanchor"
+select = { lines = "123-155" }
+evidence = [{ ref = "spec.freshness", select = { heading = "## The State of a Claim" } }, { ref = "code.span-select.lib", select = { lines = "262-300" } }]
+note = "Checks that exact content is preferred, that whitespace-tolerant matching is a fallback, and that missing or repeated content gives no suggestion."
+
+[[claims]]
+id = "test-json-whitespace"
+select = { lines = "157-172" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "15-40" } }, { ref = "code.span-select.json", select = { lines = "112-184" } }]
+note = "Checks that a pointer resolves through whitespace, escapes, and exponents without stalling."
+
+[[claims]]
+id = "test-markers"
+select = { lines = "174-193" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.marker", select = { lines = "1-11" } }, { ref = "code.span-select.marker", select = { lines = "13-35" } }, { ref = "code.span-select.marker", select = { lines = "36-53" } }]
+note = "Checks that marker names match whole words and that missing, empty, and duplicated markers fail with their reasons."
+
+[[claims]]
+id = "test-headings"
+select = { lines = "195-222" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.markdown", select = { lines = "1-40" } }, { ref = "code.span-select.markdown", select = { lines = "42-51" } }, { ref = "code.span-select.markdown", select = { lines = "53-77" } }]
+note = "Checks matching by text including inline code, level prefixes, and surrounding whitespace."
+
+[[claims]]
+id = "test-json-member-names"
+select = { lines = "224-261" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "42-110" } }, { ref = "code.span-select.json", select = { lines = "186-273" } }]
+note = "Checks that member names are decoded before comparison while the selected bytes are returned unchanged, and the pointers that name nothing or are malformed."
+
+[[claims]]
+id = "test-json-errors"
+select = { lines = "263-289" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "42-184" } }]
+note = "Checks that a document that is not JSON fails with the reason at the offending token."

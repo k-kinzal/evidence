@@ -1,0 +1,54 @@
+version = 1
+id = "manifest.evidence-cli"
+title = "crates/evidence-cli/Cargo.toml"
+tags = ["manifest"]
+subject = "../../../crates/evidence-cli/Cargo.toml"
+
+[[claims]]
+id = "package"
+select = { lines = "1-11" }
+note = "The `evidence-cli` crate is the CLI component."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+]
+
+[[claims]]
+id = "binary"
+select = { lines = "13-17" }
+note = "It builds the `evidence` command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Command Line" } },
+]
+
+[[claims]]
+id = "core-dependencies"
+select = { lines = "19-22" }
+note = "The CLI parses arguments with clap and uses the Core crate `evidence`."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.interfaces", select = { heading = "## The Command Line" } },
+]
+
+[[claims]]
+id = "gql-dependency"
+select = { lines = "23" }
+note = "frogql answers the read-only GQL queries of `graph`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+]
+
+[[claims]]
+id = "json-dependencies"
+select = { lines = "24-25" }
+note = "serde and serde_json produce the JSON output."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+]
+
+[[claims]]
+id = "logging-dependency"
+select = { lines = "26" }
+note = "tracing-subscriber implements `-v` and `EVIDENCE_LOG`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+]

@@ -1,0 +1,17 @@
+version = 1
+id = "doc.reference.projects"
+title = "Getting and Creating Projects"
+tags = ["docs"]
+subject = "../../../docs/reference/projects.md"
+
+[[claims]]
+id = "commands"
+select = { lines = "1-9" }
+note = "Navigational: `init` creates `.evidence/` or a bare peer and `clone` creates a working copy with `origin` and updates it, summarized from the two reference pages and the command table."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "41-57" } },
+  { ref = "doc.reference.evidence-init", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-clone", select = { lines = "1" } },
+]

@@ -1,0 +1,54 @@
+version = 1
+id = "code.evidence-cli.output"
+title = "crates/evidence-cli/src/output.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-cli/src/output.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-10" }
+note = "Terminal output and the JSON envelope, whose version is the Core's output version."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+]
+
+[[claims]]
+id = "styles"
+select = { lines = "12-33" }
+note = "The ANSI styles used for status words."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+]
+
+[[claims]]
+id = "color-decision"
+select = { lines = "35-59" }
+note = "Colors are used with `always`, never with `never`, and with `auto` only on a terminal without `NO_COLOR`."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+]
+
+[[claims]]
+id = "health-word"
+select = { lines = "61-68" }
+note = "The fixed-width status word of a pair's state, colored by severity."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+]
+
+[[claims]]
+id = "json-envelope"
+select = { lines = "70-81" }
+note = "Writes one JSON document `{\"version\": 1, \"<key>\": payload}` to standard output."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+]
+
+[[claims]]
+id = "output-streams"
+select = { lines = "83-99" }
+note = "Results go to standard output and warnings and errors to standard error."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+]

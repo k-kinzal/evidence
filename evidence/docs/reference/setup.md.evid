@@ -1,0 +1,143 @@
+version = 1
+id = "doc.reference.setup"
+title = "Setup and Config"
+tags = ["docs"]
+subject = "../../../docs/reference/setup.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-11" }
+note = "Navigational: the setup group is `init` and `config`, summarized from their reference pages and the command table."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "41-50" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
+  { ref = "doc.reference.evidence-init", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-config", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "global-options"
+select = { heading = "## Global Options" }
+note = "`-C`, `--json`, `--color`, and `-v` are global clap options; `-C` is canonicalized before anything else, failures print the JSON error envelope on standard error, `-v` steps warn/info/debug/trace unless `EVIDENCE_LOG` is set, and only `-C` reaches an Extension, as the spec, the CLI, and the verbosity and Extension tests show."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "8-28" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "30-39" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "29-38" } },
+  { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
+  { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
+  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
+  { ref = "code.evidence-cli.output", select = { lines = "35-59" } },
+  { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "362-417" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
+]
+
+[[claims]]
+id = "environment"
+select = { heading = "## Environment" }
+note = "`EVIDENCE_LOG` overrides `-v`, the global file lies in `EVIDENCE_CONFIG_DIR`, `XDG_CONFIG_HOME/evidence`, or `~/.config/evidence`, `EVIDENCE_SECTION__KEY` overrides every file, and `NO_COLOR` disables `auto` colors, as the layering code and the config-layer test show."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
+  { ref = "code.evidence.layout", select = { lines = "38-81" } },
+  { ref = "code.evidence.layout", select = { lines = "186-197" } },
+  { ref = "code.evidence-cli.output", select = { lines = "35-59" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "362-417" } },
+]
+
+[[claims]]
+id = "exit-status"
+select = { heading = "## Exit Status" }
+note = "0, 1 for partial failure, and 2 for a command that cannot run, with `status` never exiting 1 and an Extension's own status passed through, as the exit status table and the CLI's mapping define."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "16-27" } },
+  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
+  { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
+  { ref = "code.evidence.error", select = { lines = "53-63" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "569-588" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "281-291" } },
+]
+
+[[claims]]
+id = "project-discovery"
+select = { heading = "## Project Discovery" }
+note = "The nearest ancestor holding `.evidence/` is the project, outside one the documented error suggests `evidence init`, `config` falls back to the global layer, and discovery skips hidden paths and `discovery.ignore`, as the layout, error, and workspace discovery code and the outside-a-project test show."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "code.evidence.layout", select = { lines = "258-266" } },
+  { ref = "code.evidence.error", select = { lines = "1-14" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "505-514" } },
+  { ref = "code.evidence.workspace", select = { lines = "189-244" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "281-291" } },
+]
+
+[[claims]]
+id = "locking-and-recovery"
+select = { heading = "## Locking and Recovery" }
+note = "Changing commands take `.evidence/lock` without waiting (an offline or peerless dry run does not), and adoptions go through the journal with a commit marker, completed by the next locking command and only reported by `status`, as Atomicity, the lock and journal code, and the interrupted-adoption test show."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
+  { ref = "code.evidence.layout", select = { lines = "392-422" } },
+  { ref = "code.evidence.error", select = { lines = "33-51" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.journal", select = { lines = "83-98" } },
+  { ref = "code.evidence.journal", select = { lines = "133-157" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "769-816" } },
+]
+
+[[claims]]
+id = "project-files"
+select = { heading = "## Project Files" }
+note = "`init` creates only `.evidence/`; the first writing command adds the Git rules that ignore the local paths and keep shared objects byte-exact, and the table's paths are those of the layout, lockfile, history, key, and bare-peer code, as the Git-sharing and object-store sections describe and the Git clone test verifies."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "code.evidence.layout", select = { lines = "12-16" } },
+  { ref = "code.evidence.layout", select = { lines = "287-298" } },
+  { ref = "code.evidence.layout", select = { lines = "300-316" } },
+  { ref = "code.evidence.layout", select = { lines = "333-366" } },
+  { ref = "code.evidence.layout", select = { lines = "368-390" } },
+  { ref = "code.evidence.lockfile", select = { lines = "307-322" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
+  { ref = "doc.book.git.evidence-in-git", select = { lines = "1" } },
+  { ref = "doc.book.internals.objects", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "introspection"
+select = { heading = "## Introspection" }
+note = "`--list-cmds` (with the executables on PATH), `--list-cmds=builtins`, `COMMAND --list-cmds`, and `--completion-helper` print one name per line, as the introspection code implements and the Extension and completion tests use."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "103-126" } },
+  { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
+  { ref = "test.evidence-completions.cli", select = { lines = "5-23" } },
+]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the setup and configuration chapters, the configuration file guide, the Extension chapter, and the journal internals."
+evidence = [
+  { ref = "doc.book.getting-started.first-time-setup", select = { lines = "1" } },
+  { ref = "doc.book.customizing.configuration", select = { lines = "1" } },
+  { ref = "doc.reference.guides.config-file", select = { lines = "1" } },
+  { ref = "doc.book.customizing.extensions", select = { lines = "1" } },
+  { ref = "doc.book.internals.journal", select = { lines = "1" } },
+  { ref = "spec.interfaces", select = { heading = "## The Command Line" } },
+]

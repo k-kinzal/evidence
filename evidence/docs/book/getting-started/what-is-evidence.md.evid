@@ -1,0 +1,143 @@
+version = 1
+id = "doc.book.getting-started.what-is-evidence"
+title = "What Is Evidence?"
+tags = ["docs"]
+subject = "../../../../docs/book/getting-started/what-is-evidence.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-10" }
+note = "Top-anchored: versions, branches, merges, and synchronization with peers are what the Ledger provides, and productions are the methods of generated knowledge."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
+]
+
+[[claims]]
+id = "knowledge-not-just-files"
+select = { heading = "## Knowledge, Not Just Files" }
+note = "A subject paired with an evidence file named after it with `.evid`, identified by an evidence ID, with recorded state kept in `.evidence/` rather than in the subject; the model, the interface, and pair discovery define this."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
+  { ref = "code.evidence.workspace", select = { lines = "18-38" } },
+  { ref = "code.evidence.workspace", select = { lines = "189-244" } },
+  { ref = "code.evidence.workspace", select = { lines = "756-763" } },
+  { ref = "code.evidence.format.evid", select = { lines = "19-97" } },
+]
+
+[[claims]]
+id = "two-kinds-of-evidence"
+select = { heading = "## Two Kinds of Evidence" }
+note = "Generated knowledge is declared by a production with a command and inputs, written knowledge by claims that select parts and cite parts of sources, and one subject can have both."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
+  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+  { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
+  { ref = "code.evidence.format.evid", select = { lines = "238-296" } },
+  { ref = "code.evidence.format.evid", select = { lines = "420-441" } },
+  { ref = "code.evidence.format.evid", select = { lines = "551-576" } },
+]
+
+[[claims]]
+id = "knowledge-forms-a-graph"
+select = { heading = "## Knowledge Forms a Graph" }
+note = "Inputs and citations are directed edges forming one graph, which `evidence graph` shows."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence.workspace", select = { lines = "40-72" } },
+  { ref = "code.evidence.workspace", select = { lines = "109-143" } },
+  { ref = "code.evidence-cli.graph", select = { lines = "76-120" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "419-507" } },
+]
+
+[[claims]]
+id = "changes-flow-through-the-graph"
+select = { heading = "## Changes Flow Through the Graph" }
+note = "`update` reruns affected productions in dependency order and skips unchanged ones, while written knowledge becomes stale per claim until it is pinned with `update --pin`."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "code.evidence.update", select = { lines = "508-584" } },
+  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
+  { ref = "code.evidence.status", select = { lines = "726-787" } },
+  { ref = "code.evidence.pin", select = { lines = "340-386" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+]
+
+[[claims]]
+id = "nearly-every-operation-is-local"
+select = { heading = "## Nearly Every Operation Is Local" }
+note = "Records are held locally, `update` fetches from configured peers first, and `--offline` works from local records only."
+evidence = [
+  { ref = "agents", select = { heading = "#### Decentralization" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
+]
+
+[[claims]]
+id = "evidence-has-integrity"
+select = { heading = "## Evidence Has Integrity" }
+note = "Snapshots, trees, and records are identified by the SHA-256 of their content, shown shortened to twelve hex digits, and received content is checked against its identity."
+evidence = [
+  { ref = "agents", select = { heading = "#### Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.cas-fs.id", select = { lines = "1-43" } },
+  { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "19-48" } },
+]
+
+[[claims]]
+id = "evidence-only-adds-records"
+select = { heading = "## Evidence Only Adds Records" }
+note = "Every change, including a removal or revert, is a new record pointing to its parent; fetching never deletes, and divergence becomes a conflict whose resolution is another record."
+evidence = [
+  { ref = "agents", select = { heading = "#### Immutability" } },
+  { ref = "agents", select = { heading = "#### History" } },
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "272-294" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "978-1021" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
+]
+
+[[claims]]
+id = "the-states-of-knowledge"
+select = { heading = "## The States of Knowledge" }
+note = "The seven pair states and their meanings, `status` listing every pair not `ok`, and the edit-status-update-pin loop."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence.status", select = { lines = "23-63" } },
+  { ref = "code.evidence.status", select = { lines = "407-450" } },
+  { ref = "code.evidence.status", select = { lines = "451-467" } },
+  { ref = "code.evidence.status", select = { lines = "490-509" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "340-362" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
+]
+
+[[claims]]
+id = "correctness-is-checked-not-claimed"
+select = { heading = "## Correctness Is Checked, Not Claimed" }
+note = "Evidence does not certify truth; the assess Extension measures coverage and records citation assessments as reproducible records."
+evidence = [
+  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
+  { ref = "spec.overview", select = { heading = "## What Evidence Does Not Do" } },
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "code.evidence-assess.main", select = { lines = "58-78" } },
+  { ref = "code.evidence.assessment", select = { lines = "95-149" } },
+]

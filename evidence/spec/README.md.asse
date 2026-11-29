@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "evidence": "spec.readme",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "intro",
+            "definition": "sha256:41d3a952c76cd67f3388b7322a33af017d05256d20c0907f105998d74de3fe54",
+            "statement": {
+              "evidence": "spec.readme",
+              "snapshot": "sha256:1f4b560e870d22c5c177070132c9ec328d0ef6e30ef07faefa9ad1b5a1409858",
+              "storage": "plain",
+              "select": {
+                "lines": "1-6"
+              },
+              "fragment": "sha256:0ef9f3c6122ae8593a21a5975bce8841ceec2f177bf23fe14459873d50188d0e"
+            },
+            "citations": [
+              {
+                "evidence": "spec.overview",
+                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
+                "storage": "plain",
+                "select": {
+                  "lines": "1"
+                },
+                "fragment": "sha256:875dce0e99707525fd7cb06b8691ff5d783ef8e115ebd47164885edb2e40c905"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Architecture"
+                },
+                "fragment": "sha256:023c8a844df30f1e550a76658ea69ad5ed2d9530a2a378e7a9c2aeb8f20a4139"
+              }
+            ]
+          },
+          "request": 9,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.16,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.29,
+              "partial": 0.32,
+              "supported": 0.37
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "how-this-specification-is-traced",
+            "definition": "sha256:0627d07fadfa7cb32283d090fc43b1bbd05334d53ce87696afdcee0ebd3cba02",
+            "statement": {
+              "evidence": "spec.readme",
+              "snapshot": "sha256:1f4b560e870d22c5c177070132c9ec328d0ef6e30ef07faefa9ad1b5a1409858",
+              "storage": "plain",
+              "select": {
+                "heading": "## How This Specification Is Traced"
+              },
+              "fragment": "sha256:b9c8c57dc641311ea057c2929c8d1c75b9ec9cb18107c12c76668de66d5896c6"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Verification of Evidence Correctness"
+                },
+                "fragment": "sha256:ec14d47b306bf40be2342caad2a87683e0ed15cf99567e48ad86d57bdbe29257"
+              }
+            ]
+          },
+          "request": 1045,
+          "question": "q6",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.28,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.46,
+              "partial": 0.2,
+              "supported": 0.29
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

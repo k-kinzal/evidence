@@ -1,0 +1,35 @@
+version = 1
+id = "code.evidence-wiki.export"
+title = "crates/evidence-wiki/src/export.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-wiki/src/export.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-11" }
+note = "Module header and imports of the static-site build."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
+
+[[claims]]
+id = "built-summary"
+select = { lines = "13-29" }
+note = "What a build reports (pages and copied files) and the helper that writes a file, creating its directory."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
+
+[[claims]]
+id = "build-output-directory"
+select = { lines = "31-51" }
+note = "Starts a static build: refuses the project root as output directory, overwrites what it writes, removes nothing, and collects the files the pages show or link to."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
+
+[[claims]]
+id = "build-pages"
+select = { lines = "52-66" }
+note = "Writes the home page, listings, categories, tags, search page, maintenance report, and each page with its history.  Deviates: the content of confidential knowledge is written into the site like any other, and no page says its content is withheld."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }, { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }, { ref = "spec.model", select = { heading = "## Confidentiality" } }]
+
+[[claims]]
+id = "build-assets-and-files"
+select = { lines = "67-83" }
+note = "Writes the embedded assets and the browser search index, and copies only the project files that pages show or link to under files/.  Deviates: a linked file is copied whatever the confidentiality of its content."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }, { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }, { ref = "spec.extensions", select = { heading = "### Search and Grep" } }, { ref = "spec.model", select = { heading = "## Confidentiality" } }]

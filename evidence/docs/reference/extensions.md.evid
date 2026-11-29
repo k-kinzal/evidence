@@ -1,0 +1,33 @@
+version = 1
+id = "doc.reference.extensions"
+title = "Extensions"
+tags = ["docs"]
+subject = "../../../docs/reference/extensions.md"
+
+[[claims]]
+id = "extensions"
+select = { lines = "1-19" }
+note = "`evidence NAME ARGS…` execs `evidence-NAME` from PATH with the arguments unchanged, `-C` alone becomes its working directory, a program that cannot start exits 2, and `--list-cmds` adds the Extensions on PATH, as the spec, the dispatch code, and the Extension test show; the table summarizes the four Extension pages."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "14-51" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "53-101" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
+  { ref = "doc.install", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-assess", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-wiki", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-daemon", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-completions", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the book chapter on writing Extensions and the global options."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "doc.book.customizing.extensions", select = { lines = "1" } },
+  { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
+]

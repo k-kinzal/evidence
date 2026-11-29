@@ -1,0 +1,26 @@
+version = 1
+id = "code.evidence.lib"
+title = "crates/evidence/src/lib.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/lib.rs"
+
+[[claims]]
+id = "crate-docs"
+select = { lines = "1-26" }
+note = "Crate documentation and lints: the Core is used through one entry point, a Project, which is opened once and then asked questions or told to make changes."
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
+
+[[claims]]
+id = "core-modules"
+select = { lines = "28-59" }
+note = "The Core's internal modules, with the Ledger's record and synchronization layer exposed as `distributed` and the file formats as `format`."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+]
+
+[[claims]]
+id = "public-interface"
+select = { lines = "61-87" }
+note = "Re-exports that form the Core's public interface: the Project entry point and its result types, besides the file formats."
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]

@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "evidence": "code.evidence-wiki.lib",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "crate-doc",
+            "definition": "sha256:c6b21c3db286a11eb31a4f867d7d47b9a48f83c78b9db6b76b99a6cfc57389f4",
+            "statement": {
+              "evidence": "code.evidence-wiki.lib",
+              "snapshot": "sha256:2ad422cd3b495807238e06caf324d7a9b060924d6d7ee7519617d23c9d014492",
+              "storage": "plain",
+              "select": {
+                "lines": "1-15"
+              },
+              "fragment": "sha256:624139f3920fcc78ff89695e03752b0de6dae5443fbb151f50746edbd0ce758b"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Wiki"
+                },
+                "fragment": "sha256:a5632d8c5ea0fd2513393aaa2a8150fb3277acc31918e4e9d111d08fae4474cc"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "## What Makes Something an Extension"
+                },
+                "fragment": "sha256:2f088d7f1a4201f8bd0e557e52266cbd1b29303ced4bd54a2a63033a60a8bd50"
+              }
+            ]
+          },
+          "request": 769,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.21,
+            "label": "contradicted",
+            "probabilities": {
+              "contradicted": 0.41,
+              "insufficient": 0.01,
+              "partial": 0.32,
+              "supported": 0.26
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "modules",
+            "definition": "sha256:83dd80e86795c65ff283586831597d088c47bd78986cd03a34e203acaab7b852",
+            "statement": {
+              "evidence": "code.evidence-wiki.lib",
+              "snapshot": "sha256:2ad422cd3b495807238e06caf324d7a9b060924d6d7ee7519617d23c9d014492",
+              "storage": "plain",
+              "select": {
+                "lines": "17-32"
+              },
+              "fragment": "sha256:578d735b3b0ca5eb3227837f2689b0dc020bebac1c49af4c272d581706239e81"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "## What Makes Something an Extension"
+                },
+                "fragment": "sha256:2f088d7f1a4201f8bd0e557e52266cbd1b29303ced4bd54a2a63033a60a8bd50"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Wiki"
+                },
+                "fragment": "sha256:a5632d8c5ea0fd2513393aaa2a8150fb3277acc31918e4e9d111d08fae4474cc"
+              }
+            ]
+          },
+          "request": 861,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.53,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.65,
+              "partial": 0.29,
+              "supported": 0.05
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

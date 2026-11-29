@@ -1,0 +1,781 @@
+{
+  "version": 1,
+  "evidence": "code.evidence-wiki.check",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "check-orphans-uncategorized-uncited",
+            "definition": "sha256:ceb4c69b605eacc4bbcaf0f15df82ff2166e74f06645a884b600ef36718cd2ad",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "342-368"
+              },
+              "fragment": "sha256:064a7de447d2718d4481c8b6d6502506dd89dc0e75914f075dd09b4d2a6f94bd"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.41,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.09,
+              "insufficient": 0.22,
+              "partial": 0.13,
+              "supported": 0.56
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "check-summary-and-problems",
+            "definition": "sha256:60219955cfde95ecbdb753aa9fc33ef865ed75fed474f7808f330a35786eb9cd",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "179-209"
+              },
+              "fragment": "sha256:2e116a684fa62a8a18a46c75a1e4e9213c5422de2bd57a2417e1eaf2dc043891"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q2",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.35,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.29,
+              "partial": 0.14,
+              "supported": 0.51
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "check-unused-terms-mentions",
+            "definition": "sha256:3d9bc1187da2997cf28ee896d887338f49adb0395bac37b6042d959569e8d3ec",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "317-340"
+              },
+              "fragment": "sha256:a60fa8eb20c446571ec209a8405dacf44f253dbef509738b28e7ad97976fc555"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q3",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.45,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.1,
+              "insufficient": 0.15,
+              "partial": 0.16,
+              "supported": 0.59
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "finding-types",
+            "definition": "sha256:ab31b0d8ad6da71974d11e8d397456ab8e952fb6f090473c4632f037bc34e2e7",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "80-177"
+              },
+              "fragment": "sha256:8611b3ab17db2582b1293399fb6a67cc7fb3f98677ec3dff163efec8834736f5"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q4",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.23,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.36,
+              "partial": 0.16,
+              "supported": 0.42
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "module-header",
+            "definition": "sha256:30d93d29da5b3c392205e2edff6df922275b540bbae23300f8b231d67512cf57",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "1-13"
+              },
+              "fragment": "sha256:fbc2c968a2cb04228eababf2d801663763fe683f0ad256b49fa6bf3448ef014a"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q5",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.17,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.12,
+              "insufficient": 0.38,
+              "partial": 0.17,
+              "supported": 0.33
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "report",
+            "definition": "sha256:47cde6427516f9fc3c5c7ef300aacfb427435d298e95d7ec2545f6beb4f00eeb",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "15-48"
+              },
+              "fragment": "sha256:5993e44752299f24d70891feb0da318cbc848c9aa7c031d46df022bed9b01491"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q6",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.23,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.08,
+              "insufficient": 0.37,
+              "partial": 0.13,
+              "supported": 0.42
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "sorted-wanted",
+            "definition": "sha256:5f42e6453586067fbaa2987a5c4c70ebc0fd612dfe3d403f721fa7aa0a48ef13",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "370-375"
+              },
+              "fragment": "sha256:0be87ea5b0bd063bac25e9043743c305bb7591356c8715336eaf89299ddc041a"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q7",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.28,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.11,
+              "insufficient": 0.46,
+              "partial": 0.17,
+              "supported": 0.26
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "summary-and-action",
+            "definition": "sha256:3716758524ef20b0d9c362aee006792874bf1acd1dcb9bcb448130dc349e5f3c",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "50-78"
+              },
+              "fragment": "sha256:eadc416ed6809716b4cebecd7458ee0b977ab0f749418b982bbcafc11aeb51ce"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q8",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.32,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.11,
+              "insufficient": 0.49,
+              "partial": 0.16,
+              "supported": 0.24
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "term-candidates",
+            "definition": "sha256:9bcc48149ac0d77ad21a70ba4ebf7e70595c22f4039badd7499e7273459c79d3",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "521-586"
+              },
+              "fragment": "sha256:67d4f36cb636457eb5e535d83f56db48c43074cd89c24e777a7f938b1d2d4b0b"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q9",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.24,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.17,
+              "insufficient": 0.43,
+              "partial": 0.18,
+              "supported": 0.22
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "term-patterns",
+            "definition": "sha256:c9d39edad31e0622f2b5e72a0bfaf17aca6666ff65b87a67b667efd46eb5574b",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "506-519"
+              },
+              "fragment": "sha256:6e108aec9f158309834b11065cdcbf4a1900988ec54734989fa40fd30780235c"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q10",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.23,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.17,
+              "insufficient": 0.42,
+              "partial": 0.16,
+              "supported": 0.25
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "unlinked-mentions",
+            "definition": "sha256:2af326b10331a343563b4da69fc897c945ac157b1fb4741517c855cd42e8b765",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "588-643"
+              },
+              "fragment": "sha256:21f5ea69fde444ba637af6b457c2a8c135e09fbddd3b7530592af3aacb2e160b"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q11",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.25,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.17,
+              "insufficient": 0.44,
+              "partial": 0.18,
+              "supported": 0.21
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "word-bounded",
+            "definition": "sha256:c9dd47f5da1f241d83724cd29e0358d74d55c5c33f59bd07e3a0c6bc0857899c",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "645-654"
+              },
+              "fragment": "sha256:df7aeabc2e233954f3d71b77438060cb44f70dcb7b3cd7b91ffb2a26f230604b"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              }
+            ]
+          },
+          "request": 1402,
+          "question": "q12",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.31,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.12,
+              "insufficient": 0.48,
+              "partial": 0.18,
+              "supported": 0.22
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "check-stale",
+            "definition": "sha256:92e7e6ccabac116fcc817da330fce64898bdc824952a6e8fff53e14e6a1586cd",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "249-275"
+              },
+              "fragment": "sha256:ae5cfeab8245ea76855b12b3273ff4ab151faf2ee0f96a57634e890367ee5aa4"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The State of a Pair"
+                },
+                "fragment": "sha256:e0614f2c46fd753f65839f0d0b88b1775a33656fd16f5417ef74da886c1ab3b6"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Evidence on a Page"
+                },
+                "fragment": "sha256:f9b5122ae8760e2eaa5e79ba4d5f24e341a612dbedbc54ab562f8b4c891d47f1"
+              }
+            ]
+          },
+          "request": 1407,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.32,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.49,
+              "partial": 0.41,
+              "supported": 0.05
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "check-unpaired-and-categories",
+            "definition": "sha256:9f3587008eddb99de104278214c47b1ee0e27bdd40131769cfc0732a496410d4",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "277-315"
+              },
+              "fragment": "sha256:6f33080ae1d88cde1af9afcc4ec72370ca2bdb12353123499e8e0483e6f62509"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Categories"
+                },
+                "fragment": "sha256:934e75e1940c716825adacd19e34c144061f11095e4b85162f1318f51d09ccdf"
+              }
+            ]
+          },
+          "request": 1408,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.32,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.17,
+              "partial": 0.49,
+              "supported": 0.29
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "check-wanted-and-ambiguous",
+            "definition": "sha256:3b3ea0662e5d8b268a59da08ea2b33ddeccf4880bf8d272822901a2669e00740",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "211-247"
+              },
+              "fragment": "sha256:5c3e7f6d965ceb95372081fac79ad87fb9c017ad9cced7f652289db02134f9e2"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Names and Links"
+                },
+                "fragment": "sha256:408f15ce3bbc46e25be6c5929a8ca9562870146c68e42d48452383b89e659f26"
+              }
+            ]
+          },
+          "request": 1409,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.27,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.18,
+              "insufficient": 0.21,
+              "partial": 0.45,
+              "supported": 0.16
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "unpaired",
+            "definition": "sha256:771386d55a94a359194411dc06b7b79ece68af10a229fdf881013e948276d793",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "470-504"
+              },
+              "fragment": "sha256:1face1a781fd85b5f97873e87465cfcba1bb88426898e18ef87cd4cb0982b563"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Pages"
+                },
+                "fragment": "sha256:ee3e20d8ec3de87c9312dadc9e4d6fe91e93babaec4c2dcafdc1a7f2e5652f4b"
+              }
+            ]
+          },
+          "request": 1411,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.47,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.24,
+              "partial": 0.6,
+              "supported": 0.12
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "actions",
+            "definition": "sha256:e832a6addfa79f929389e5318778b41c313ac7ac1e6e3e4035f7c77447164677",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "377-468"
+              },
+              "fragment": "sha256:2dd704af03ee98c810eff100b0c8cf69efe047826c428ee5b4cd92663e9e20ee"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              },
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Skills"
+                },
+                "fragment": "sha256:e239ce1bb1402851173950c96f7d8ba356544bd33567e0f8bdc90e56b6cb80db"
+              }
+            ]
+          },
+          "request": 1414,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.6,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.08,
+              "partial": 0.16,
+              "supported": 0.7
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "tests",
+            "definition": "sha256:9f3b5ad8a39135cb034147814538f684190452e118ec7b1abfcdb414ccf9139f",
+            "statement": {
+              "evidence": "code.evidence-wiki.check",
+              "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+              "storage": "plain",
+              "select": {
+                "lines": "656-666"
+              },
+              "fragment": "sha256:8517b04df0b1340b4b8ee4e1c9d4671c203110c4268025e162eb5242bcf1cc90"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Maintenance Report"
+                },
+                "fragment": "sha256:dc9eed1278e2d09e547a06a7def2069f2c652cff3d3963b3e4e90a890f07ff69"
+              },
+              {
+                "evidence": "code.evidence-wiki.check",
+                "snapshot": "sha256:942e65c9ca4dcebb8c446494d24db1b83b325cfd4de94653cef358a218a30217",
+                "storage": "plain",
+                "select": {
+                  "lines": "645-654"
+                },
+                "fragment": "sha256:df7aeabc2e233954f3d71b77438060cb44f70dcb7b3cd7b91ffb2a26f230604b"
+              }
+            ]
+          },
+          "request": 1416,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.45,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.14,
+              "insufficient": 0.07,
+              "partial": 0.2,
+              "supported": 0.59
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+version = 1
+id = "code.evidence.format.diagnostic"
+title = "crates/evidence/src/format/diagnostic.rs"
+tags = ["code"]
+subject = "../../../../../crates/evidence/src/format/diagnostic.rs"
+
+[[claims]]
+id = "severity"
+select = { lines = "1-25" }
+note = "Severities: an error means the definition cannot be used as written; a warning never fails a command."
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
+
+[[claims]]
+id = "diagnostic"
+select = { lines = "27-45" }
+note = "A diagnostic: severity, a stable code, a message, and where known the file, the line, and a JSON Pointer."
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
+
+[[claims]]
+id = "constructors"
+select = { lines = "47-66" }
+note = "Creates errors and warnings."
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
+
+[[claims]]
+id = "builders"
+select = { lines = "68-94" }
+note = "Attaches the file, line, and JSON Pointer, and tells errors apart."
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
+
+[[claims]]
+id = "display"
+select = { lines = "96-110" }
+note = "The text form `severity[code] file:line pointer: message`, used in error messages."
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]

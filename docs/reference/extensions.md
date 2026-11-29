@@ -1,0 +1,23 @@
+# Extensions
+
+Extensions are standalone executables installed alongside `evidence` (see
+[Install](../install.md)). Running `evidence NAME ARGS...` invokes the `evidence-NAME`
+executable found on `PATH` with `ARGS...`. A global `-C DIR` option before `NAME` sets the
+extension's working directory; other global options before `NAME` are not forwarded.
+`evidence` exits with the extension's exit status, or with `2` if the extension cannot be
+started.
+
+`evidence --list-cmds` lists all built-in commands alongside the extensions found on
+`PATH`.
+
+| Command | Program | Description |
+|---------|---------|-------------|
+| [evidence assess](evidence-assess.md) | `evidence-assess` | Measure coverage and assess how well citations support claims |
+| [evidence wiki](evidence-wiki.md) | `evidence-wiki` | Browse, search, serve, and build a project as a wiki |
+| [evidence daemon](evidence-daemon.md) | `evidence-daemon` | Serve a worktree or bare peer over TCP |
+| [evidence completions](evidence-completions.md) | `evidence-completions` | Generate shell completion scripts |
+
+## See Also
+
+[Writing Extensions](../book/customizing/extensions.md),
+[Global Options](setup.md#global-options)

@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "evidence": "doc.book.git.summary",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "next-chapter",
+            "definition": "sha256:7d4ac4bf19a6e95b883012e89791d9217fd58d6e807137e028b5239583b124ca",
+            "statement": {
+              "evidence": "doc.book.git.summary",
+              "snapshot": "sha256:8d7f96ac8f99c6034c40fbcaaf5a38eda6606e3e55a243a99eea4686cc136d29",
+              "storage": "plain",
+              "select": {
+                "lines": "11-13"
+              },
+              "fragment": "sha256:680070ec60e47837420449b080b9e332c2e8d6ad2a792b17b17a16e46b37cf1a"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "lines": "1-10"
+                },
+                "fragment": "sha256:129e01cc1bd28926ebf329e5a47b5d530eb39bf9679e4f954299c089b8dc275d"
+              },
+              {
+                "evidence": "doc.book.internals.index",
+                "snapshot": "sha256:6536092eb36b5a4e621ad0d9ac2295e3440fb7ccfb4a4b526dddac198c57125c",
+                "storage": "plain",
+                "select": {
+                  "lines": "1"
+                },
+                "fragment": "sha256:8b4af2ed44fec7aa67442457ee9c3cd1f997a96ee61e3b6bf6f3d2eb05bd9dfd"
+              }
+            ]
+          },
+          "request": 11,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.69,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.11,
+              "insufficient": 0.06,
+              "partial": 0.77,
+              "supported": 0.06
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "keeping-a-project-in-git",
+            "definition": "sha256:84153182fffbe32ae9b07f8928e6a050f9f14356b46fa3ab46fb1fcdef62a49e",
+            "statement": {
+              "evidence": "doc.book.git.summary",
+              "snapshot": "sha256:8d7f96ac8f99c6034c40fbcaaf5a38eda6606e3e55a243a99eea4686cc136d29",
+              "storage": "plain",
+              "select": {
+                "lines": "1-9"
+              },
+              "fragment": "sha256:5ff4c621766804a0e7f03047789c7984898eec36b4cdb43471ccd6b59c2777d8"
+            },
+            "citations": [
+              {
+                "evidence": "doc.book.git.evidence-in-git",
+                "snapshot": "sha256:fabba41437327497fd7cb3b73eb89ae455a97c6f2afe2b1f0797bb912ce999d0",
+                "storage": "plain",
+                "select": {
+                  "heading": "## What Evidence Writes for Git"
+                },
+                "fragment": "sha256:b21d77c5ae7ce46835a07d3da050a9e3a2b077c41aebf595e7783a7deb74e95a"
+              },
+              {
+                "evidence": "doc.book.git.evidence-in-git",
+                "snapshot": "sha256:fabba41437327497fd7cb3b73eb89ae455a97c6f2afe2b1f0797bb912ce999d0",
+                "storage": "plain",
+                "select": {
+                  "heading": "## What to Commit"
+                },
+                "fragment": "sha256:d77373883bd37f8c496a21b63e17645d8bc5ee9d61f78b11ad430749aff82ea5"
+              },
+              {
+                "evidence": "doc.book.git.evidence-in-git",
+                "snapshot": "sha256:fabba41437327497fd7cb3b73eb89ae455a97c6f2afe2b1f0797bb912ce999d0",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Restoring a Fresh Checkout"
+                },
+                "fragment": "sha256:d2c4a4614849383c0cdee866ac21d1f1f57127ea1238c5eab956e07930a4c4d6"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Sharing Through Git"
+                },
+                "fragment": "sha256:8edd7cb752a3494bcfa66970f6eb0e2dc51f60f920620c6c8c475be3ede78337"
+              }
+            ]
+          },
+          "request": 855,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.15,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.33,
+              "insufficient": 0.01,
+              "partial": 0.3,
+              "supported": 0.36
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

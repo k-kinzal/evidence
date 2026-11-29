@@ -1,0 +1,224 @@
+version = 1
+id = "code.evidence.workspace"
+title = "crates/evidence/src/workspace.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/workspace.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-16" }
+note = "Discovery of pairs and the two graphs: relations between pairs, and the run graph of productions."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+]
+
+[[claims]]
+id = "pair"
+select = { lines = "18-38" }
+note = "A pair: evidence ID, evidence file, subject, the parsed definition, whether the subject lies outside the project, and its membership."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
+]
+
+[[claims]]
+id = "relation-and-edge"
+select = { lines = "40-72" }
+note = "The three kinds of edge, input, citation, and membership, and an edge that is only through fixed revisions."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+]
+
+[[claims]]
+id = "run-node"
+select = { lines = "74-79" }
+note = "A node of the run graph: one production of one pair."
+evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
+
+[[claims]]
+id = "membership"
+select = { lines = "81-101" }
+note = "A member's parent, key, whether the list still lists it, and member evidence files found on disk."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Members" } },
+  { ref = "spec.updating", select = { heading = "## Members" } },
+]
+
+[[claims]]
+id = "evid-dir"
+select = { lines = "103-107" }
+note = "The evidence file's directory, against which relative paths in a definition are resolved."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Productions" } },
+  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
+]
+
+[[claims]]
+id = "edges"
+select = { lines = "109-143" }
+note = "The edges of a pair: inputs, citations of written and generated claims, and its parent; citations of its own pair are not edges."
+evidence = [{ ref = "spec.model", select = { heading = "## The Knowledge Graph" } }]
+
+[[claims]]
+id = "dependencies"
+select = { lines = "145-165" }
+note = "The pairs this pair depends on, and those whose present version matters to it because the edge is not only fixed."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+]
+
+[[claims]]
+id = "format"
+select = { lines = "167-173" }
+note = "The subject's format: as stated, or inferred from its path."
+evidence = [{ ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]
+
+[[claims]]
+id = "workspace-type"
+select = { lines = "175-187" }
+note = "All pairs of a project with the object store, the encryption setting, and the diagnostics found while loading."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+]
+
+[[claims]]
+id = "discovery"
+select = { lines = "189-244" }
+note = "Finds evidence files below the root, skipping hidden paths, `.evidenceignore` patterns, `discovery.ignore`, the `.evidence` directory, and the contents of directory subjects; version control ignore files are not consulted."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+]
+
+[[claims]]
+id = "store-accessors"
+select = { lines = "246-253" }
+note = "The object store and whether new content is encrypted."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "load-definitions"
+select = { lines = "255-295" }
+note = "Parses every evidence file, leaves out files inside directory subjects, collects diagnostics, and adds each readable definition as a pair."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+]
+
+[[claims]]
+id = "member-listings"
+select = { lines = "297-329" }
+note = "Reads the present list of every parent and reports entries that cannot become members without affecting the others."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Members" } },
+  { ref = "spec.interfaces", select = { heading = "### Members" } },
+]
+
+[[claims]]
+id = "member-composition"
+select = { lines = "330-391" }
+note = "Composes each member's definition from its parent's template and its entry, as listed now or as last recorded, and reports a member file whose parent or entry is unknown."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Members" } },
+  { ref = "spec.updating", select = { heading = "## Members" } },
+]
+
+[[claims]]
+id = "load-checks"
+select = { lines = "392-400" }
+note = "Runs the project-level reference checks and reports a cycle among productions."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+]
+
+[[claims]]
+id = "check-references"
+select = { lines = "402-448" }
+note = "Reports citations of unknown evidence IDs, except fixed revisions, and `satisfies` naming a requirement the cited pair does not declare."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+]
+
+[[claims]]
+id = "insert"
+select = { lines = "450-519" }
+note = "Adds a pair unless its evidence ID or subject is already taken, warning when the subject is outside the project."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+]
+
+[[claims]]
+id = "accessors"
+select = { lines = "521-538" }
+note = "Member files on disk, the pairs in discovery order, and lookup by evidence ID."
+evidence = [{ ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]
+
+[[claims]]
+id = "graph-queries"
+select = { lines = "540-581" }
+note = "What a pair depends on, what depends on it directly, and everything transitively downstream of it through edges that follow the present version."
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.updating", select = { heading = "## Propagation" } },
+]
+
+[[claims]]
+id = "run-graph-edges"
+select = { lines = "583-635" }
+note = "The run graph: a production runs after the subject writer of each non-fixed input, of its member parent, and, for a claims-only production, of its own pair."
+evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
+
+[[claims]]
+id = "run-levels"
+select = { lines = "637-677" }
+note = "Divides the run graph into stages by depth, each depending only on earlier stages, and fails on a cycle."
+evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
+
+[[claims]]
+id = "select"
+select = { lines = "679-720" }
+note = "Resolves targets: an evidence ID first, otherwise a path that names a subject or evidence file, or a directory selecting every pair beneath it; a target selecting nothing is an error."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Targets" } }]
+
+[[claims]]
+id = "find-cycle"
+select = { lines = "722-754" }
+note = "Names one cycle of the run graph for the error message."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "code.evidence.workspace", select = { lines = "637-677" } },
+]
+
+[[claims]]
+id = "subject-of"
+select = { lines = "756-763" }
+note = "The subject of an evidence file: its own path without `.evid`, or `subject` relative to the evidence file's directory."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
+
+[[claims]]
+id = "inside"
+select = { lines = "765-772" }
+note = "Whether a path lies inside the project root, also through a symlinked parent."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
+
+[[claims]]
+id = "normalize"
+select = { lines = "774-789" }
+note = "Resolves `.` and `..` without touching the file system, since a subject may not exist yet."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
+
+[[claims]]
+id = "absolutize"
+select = { lines = "791-797" }
+note = "Makes a target path relative to the working directory absolute."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Targets" } }]

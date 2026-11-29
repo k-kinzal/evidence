@@ -1,0 +1,151 @@
+version = 1
+id = "code.evidence.plain"
+title = "crates/evidence/src/plain.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/plain.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-18" }
+note = "Plaintext snapshots published in the shared stores so that a checkout can restore public subjects; imports, the tree frame marker, and the depth limit."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "plain-store"
+select = { lines = "20-23" }
+note = "Plaintext snapshots are kept in the shared store `objects/plain/v1/`."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+
+[[claims]]
+id = "publish"
+select = { lines = "25-52" }
+note = "Publishes a plaintext snapshot only for content stored in plaintext, naming the identity of the definition it was accepted with. Deviates: with `store.encryption = false` nothing is published in the shared stores, so peers and checkouts have no shared form of that project's content."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "invalid-snapshot"
+select = { lines = "54-56" }
+note = "The error for a shared plaintext snapshot that fails its checks."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence.plain", select = { lines = "182-243" } },
+]
+
+[[claims]]
+id = "definition-identity"
+select = { lines = "58-64" }
+note = "The identity of the definition a snapshot was accepted with, as named in the lockfile."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+
+[[claims]]
+id = "export"
+select = { lines = "66-118" }
+note = "Exports a file as chunked parts under a manifest whose digest of the whole is the file's identity, and a directory as its canonical tree followed by the manifests of its entries, sharing identical children."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "entry-kind"
+select = { lines = "120-126" }
+note = "Maps a tree entry to the kind of object it names."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence.plain", select = { lines = "66-118" } },
+]
+
+[[claims]]
+id = "validate-tree"
+select = { lines = "128-141" }
+note = "A shared tree may not contain `.git` or `.evidence`, names that collide ignoring case, or names with backslashes or colons, so restoring it cannot write outside its place."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+]
+
+[[claims]]
+id = "read-tree"
+select = { lines = "143-176" }
+note = "Reads a shared tree frame and accepts it only when the tree is canonical and the frame has exactly one manifest per entry and nothing more."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+
+[[claims]]
+id = "stream-error"
+select = { lines = "178-180" }
+note = "The error for an unreadable shared snapshot stream."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence.plain", select = { lines = "143-176" } },
+]
+
+[[claims]]
+id = "import"
+select = { lines = "182-243" }
+note = "Imports a shared snapshot, checking reassembled files against the digest of the whole and every entry against the identity its tree names; content that fails is rejected and nothing is stored under it."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
+]
+
+[[claims]]
+id = "object-of"
+select = { lines = "245-252" }
+note = "The kind and manifest of a published snapshot."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence.plain", select = { lines = "182-243" } },
+]
+
+[[claims]]
+id = "snapshot-id"
+select = { lines = "254-265" }
+note = "The identity of a published snapshot, read from its manifest or tree without materializing its data."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+
+[[claims]]
+id = "import-snapshot"
+select = { lines = "267-277" }
+note = "Imports a published snapshot into the local plaintext store."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.evidence.plain", select = { lines = "182-243" } },
+]
+
+[[claims]]
+id = "verify"
+select = { lines = "279-294" }
+note = "Verifies the shared plaintext parts and every published root, and reports those that fail, as `evidence gc` does."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "restore-available"
+select = { lines = "296-359" }
+note = "Restores every pair whose accepted version is a published plaintext snapshot and whose subject is absent or being replaced by an applied version, verifying its identity and committing it through the journal."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+]
+
+[[claims]]
+id = "recovered-state"
+select = { lines = "361-391" }
+note = "The private state after restoring a plaintext version: the pins and the adopted snapshot of generated knowledge; local state recording a different snapshot is rejected."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "spec.reproduction", select = { heading = "## What It Is to Reproduce a Version" } },
+]
+
+[[claims]]
+id = "unit-tests-module"
+select = { lines = "393-395" }
+note = "Includes the unit tests kept in `tests/plain_integrity.rs`."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]

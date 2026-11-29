@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "evidence": "readme",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "getting-started",
+            "definition": "sha256:0952315b8243ab5b74e151936ba11dcf94f2970bf628a51741c848a09db54565",
+            "statement": {
+              "evidence": "readme",
+              "snapshot": "sha256:a9065798653854ec6deb3de199420950b9be131669e79ff25ed082d3fb0706e6",
+              "storage": "plain",
+              "select": {
+                "heading": "## Getting Started"
+              },
+              "fragment": "sha256:f46de39f0124b3d92de788319e90835ef5471664b66144db9587d2e70e365f01"
+            },
+            "citations": [
+              {
+                "evidence": "doc.book.getting-started.index",
+                "snapshot": "sha256:ce058712169fca9c14c398e27f6ef355fe66dd2152bb4bbb06a6d65a4fce93fe",
+                "storage": "plain",
+                "select": {
+                  "lines": "1"
+                },
+                "fragment": "sha256:cb275965f0e7758d7eaedf85e2f5ec5ad1b216a3fd25d9d3fcfab2b2f6485a26"
+              }
+            ]
+          },
+          "request": 6,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.44,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.58,
+              "partial": 0.06,
+              "supported": 0.35
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "intro",
+            "definition": "sha256:67ac8fad067fd63ad73ab7b76150d54c20aff44c588f14330486a2b1b870aa8b",
+            "statement": {
+              "evidence": "readme",
+              "snapshot": "sha256:a9065798653854ec6deb3de199420950b9be131669e79ff25ed082d3fb0706e6",
+              "storage": "plain",
+              "select": {
+                "lines": "1-10"
+              },
+              "fragment": "sha256:7925847f42a1b98cce127a67c8635186ca7068130bdde91dab681a57777b7498"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Vision"
+                },
+                "fragment": "sha256:3a0a42ccee6d834ca21ce8aa70722e2a34e00da50ff3d3cf320747599fe86247"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              }
+            ]
+          },
+          "request": 841,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.36,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.02,
+              "partial": 0.45,
+              "supported": 0.52
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "use-cases",
+            "definition": "sha256:9d936e78ee2cc2d308f1899de7d96fa44ecb86aa0653a1d5d5d99c49805597bd",
+            "statement": {
+              "evidence": "readme",
+              "snapshot": "sha256:a9065798653854ec6deb3de199420950b9be131669e79ff25ed082d3fb0706e6",
+              "storage": "plain",
+              "select": {
+                "heading": "## Use Cases"
+              },
+              "fragment": "sha256:d2a742dbbd633dfc769659ba645fdb9a0f5d24c5cba563e6e06d7deb3f37da19"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Vision"
+                },
+                "fragment": "sha256:3a0a42ccee6d834ca21ce8aa70722e2a34e00da50ff3d3cf320747599fe86247"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Verification of Evidence Correctness"
+                },
+                "fragment": "sha256:ec14d47b306bf40be2342caad2a87683e0ed15cf99567e48ad86d57bdbe29257"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Reproducibility Through Evidence"
+                },
+                "fragment": "sha256:24fa85655c5a137994819dd1d6576ad36b836cdf06d84efff259142971a06421"
+              }
+            ]
+          },
+          "request": 842,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.33,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.41,
+              "partial": 0.5,
+              "supported": 0.08
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "installation",
+            "definition": "sha256:16794b0e627ca8b93c7d24aa16a9a10f2d9402bf8f9e2044d4f6e461a2ed9062",
+            "statement": {
+              "evidence": "readme",
+              "snapshot": "sha256:a9065798653854ec6deb3de199420950b9be131669e79ff25ed082d3fb0706e6",
+              "storage": "plain",
+              "select": {
+                "heading": "## Installation"
+              },
+              "fragment": "sha256:8fe8c36a23144c4169ba5a532a4a0783922953d250e88d331e4d9741828a5de0"
+            },
+            "citations": [
+              {
+                "evidence": "manifest.evidence-cli",
+                "snapshot": "sha256:fc8fcad7a52ca81f215203fd16a9a0ecb45c44f40a4a8681f0770fb9827c40b4",
+                "storage": "plain",
+                "select": {
+                  "lines": "1-17"
+                },
+                "fragment": "sha256:b41c42812a177853126a0973b1eb50e67342624c2188ae49c30be532bc96c106"
+              },
+              {
+                "evidence": "spec.overview",
+                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Components"
+                },
+                "fragment": "sha256:f8e77ba8250c37c14d7955e5e260f419d4cc9c23b15992925dd9d0afba01e63a"
+              }
+            ]
+          },
+          "request": 1462,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.8,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.0,
+              "insufficient": 0.85,
+              "partial": 0.11,
+              "supported": 0.04
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "license",
+            "definition": "sha256:8857e05dded809368541674be85cbab750630313fc1d4f492071c4e9dd736b97",
+            "statement": {
+              "evidence": "readme",
+              "snapshot": "sha256:a9065798653854ec6deb3de199420950b9be131669e79ff25ed082d3fb0706e6",
+              "storage": "plain",
+              "select": {
+                "heading": "## License"
+              },
+              "fragment": "sha256:31538ae501084447099e3a93f6a227f24316583b83d662f711321aef5334ee2f"
+            },
+            "citations": [
+              {
+                "evidence": "manifest.workspace",
+                "snapshot": "sha256:8cc2eb55b610721a097fc5379ade66944235f43938f65907a4761322f3834337",
+                "storage": "plain",
+                "select": {
+                  "lines": "27-33"
+                },
+                "fragment": "sha256:dafb81db494d94a15c959b607e943b12076a29dd95163341dd0bc2a18b6171a1"
+              }
+            ]
+          },
+          "request": 1463,
+          "question": "q3",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.88,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.03,
+              "partial": 0.05,
+              "supported": 0.91
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "requirements",
+            "definition": "sha256:435ecf36ecf46fc0276184ad6fceda2dbdb4ed0ce70a543f470f0d03cb7eb68d",
+            "statement": {
+              "evidence": "readme",
+              "snapshot": "sha256:a9065798653854ec6deb3de199420950b9be131669e79ff25ed082d3fb0706e6",
+              "storage": "plain",
+              "select": {
+                "heading": "## Requirements"
+              },
+              "fragment": "sha256:3d4cf868a8b9808e35e2c7bba61f5ea147091afaf48dca237ede54a67f8992fb"
+            },
+            "citations": [
+              {
+                "evidence": "manifest.workspace",
+                "snapshot": "sha256:8cc2eb55b610721a097fc5379ade66944235f43938f65907a4761322f3834337",
+                "storage": "plain",
+                "select": {
+                  "lines": "27-33"
+                },
+                "fragment": "sha256:dafb81db494d94a15c959b607e943b12076a29dd95163341dd0bc2a18b6171a1"
+              }
+            ]
+          },
+          "request": 1463,
+          "question": "q4",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.96,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.0,
+              "insufficient": 0.02,
+              "partial": 0.01,
+              "supported": 0.97
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

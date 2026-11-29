@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "evidence": "code.fuzz.evid_parse",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "parse-never-panics",
+            "definition": "sha256:5d5a44acbfc294ca171780cb9f938c0e01d98c4247c696f24f5b34ae4a8f4d96",
+            "statement": {
+              "evidence": "code.fuzz.evid_parse",
+              "snapshot": "sha256:3e0871bd8dd346f2edfd28b2476d3f2cfc9164e4a563464cb4c47df2cc545e30",
+              "storage": "plain",
+              "select": {
+                "lines": "1-14"
+              },
+              "fragment": "sha256:0584eaf0524a0c17cbef8ffa32122c74c1a06f4afc46c1f693fa37caeee0d81f"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Validation"
+                },
+                "fragment": "sha256:034fbce05f9a4276b71148b41c3374348b1d8b3b423b02ff58caf7d78b2af3fb"
+              },
+              {
+                "evidence": "code.evidence.format.document",
+                "snapshot": "sha256:264a272a5b1437b80aeed98a341799956731f331a23bcb4d718131cbf1694659",
+                "storage": "plain",
+                "select": {
+                  "lines": "83-143"
+                },
+                "fragment": "sha256:cd76d0630f5bf219aee0a846ecdc9659c792d5c5ffc60e621d3f47f2b36491cd"
+              }
+            ]
+          },
+          "request": 826,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.72,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.16,
+              "partial": 0.79,
+              "supported": 0.02
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

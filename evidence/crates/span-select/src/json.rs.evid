@@ -1,0 +1,59 @@
+version = 1
+id = "code.span-select.json"
+title = "crates/span-select/src/json.rs"
+tags = ["code"]
+subject = "../../../../crates/span-select/src/json.rs"
+
+[[claims]]
+id = "scanner"
+select = { lines = "1-13" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+note = "A scanner that keeps byte positions, so the selected value is returned with its source text."
+
+[[claims]]
+id = "scanner-basics"
+select = { lines = "15-40" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+note = "Whitespace, lookahead, and the error for a document that is not JSON."
+
+[[claims]]
+id = "string"
+select = { lines = "42-110" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+note = "Decodes JSON strings with every escape and surrogate pairs, so pointer tokens are compared with decoded member names."
+
+[[claims]]
+id = "value"
+select = { lines = "112-184" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+note = "Skips one JSON value and returns its source range. Unspecified: numbers are scanned loosely and only the values on the pointer's path are parsed, so some documents that are not JSON still resolve."
+
+[[claims]]
+id = "child"
+select = { lines = "186-242" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+note = "Moves to the member or array element named by one pointer token; array indexes with leading zeros name nothing. Unspecified: with duplicate member names the first is taken instead of failing as ambiguous."
+
+[[claims]]
+id = "tokens"
+select = { lines = "244-273" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+note = "Splits an RFC 6901 pointer into tokens, decoding `~0` and `~1`, and rejects malformed pointers."
+
+[[claims]]
+id = "resolve"
+select = { lines = "275-289" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+note = "Resolves a pointer to the byte range of the value it names, or fails when it names nothing."
+
+[[claims]]
+id = "test-locates-values"
+select = { lines = "291-316" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "42-110" } }, { ref = "code.span-select.json", select = { lines = "186-242" } }, { ref = "code.span-select.json", select = { lines = "244-289" } }]
+note = "Checks values at nested pointers, escaped tokens, escaped member names, and the empty pointer."
+
+[[claims]]
+id = "test-missing-and-invalid"
+select = { lines = "318-334" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "186-242" } }, { ref = "code.span-select.json", select = { lines = "244-273" } }, { ref = "code.span-select.json", select = { lines = "112-184" } }]
+note = "Checks that missing elements, leading zeros, malformed pointers, and truncated documents fail."

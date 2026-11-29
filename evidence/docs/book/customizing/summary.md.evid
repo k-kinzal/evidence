@@ -1,0 +1,43 @@
+version = 1
+id = "doc.book.customizing.summary"
+title = "Summary"
+tags = ["docs"]
+subject = "../../../../docs/book/customizing/summary.md"
+
+[[claims]]
+id = "configuration"
+select = { lines = "1-8" }
+note = "Restates Evidence Configuration: global, project, and local layers with the environment on top, `config list --show-origin`, and which settings belong in which layer."
+evidence = [
+  { ref = "doc.book.customizing.configuration", select = { heading = "## Layers" } },
+  { ref = "doc.book.customizing.configuration", select = { heading = "## Reading Values" } },
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } }]
+
+[[claims]]
+id = "storage-policy"
+select = { lines = "10-13" }
+note = "Restates Storage Policy: knowledge without dependencies is encrypted, derived knowledge inherits, and `[storage] encryption` requests plaintext or forces encryption."
+evidence = [
+  { ref = "doc.book.customizing.storage-policy", select = { heading = "## The Rule: Content Must Not Leak" } },
+  { ref = "doc.book.customizing.storage-policy", select = { heading = "## Keeping Derived Knowledge Private" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+
+[[claims]]
+id = "extensions"
+select = { lines = "15-18" }
+note = "Restates Writing Extensions: programs `evidence-NAME` on PATH that read the project through `--json`, pass on their exit status, and add completion."
+evidence = [
+  { ref = "doc.book.customizing.extensions", select = { heading = "## How Extensions Are Found" } },
+  { ref = "doc.book.customizing.extensions", select = { heading = "## Reading the Project" } },
+  { ref = "doc.book.customizing.extensions", select = { heading = "## Shell Completion" } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } }]
+
+[[claims]]
+id = "next"
+select = { lines = "20-23" }
+note = "Points to the Git and Internals chapters."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "doc.book.git.index", select = { lines = "1" } },
+  { ref = "doc.book.internals.index", select = { lines = "1-6" } },
+]

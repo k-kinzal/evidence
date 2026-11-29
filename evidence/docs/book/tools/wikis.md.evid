@@ -1,0 +1,113 @@
+version = 1
+id = "doc.book.tools.wikis"
+title = "Wikis"
+tags = ["docs"]
+subject = "../../../../docs/book/tools/wikis.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-9" }
+note = "The `evidence-wiki` Extension presents every pair as a page that is served or built and shows each statement's evidence and currency, as the wiki's pages and evidence sections and crate documentation state."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
+  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
+  { ref = "code.evidence-wiki.lib", select = { lines = "1-15" } },
+]
+
+[[claims]]
+id = "a-wiki-over-a-project"
+select = { heading = "## A Wiki over a Project" }
+note = "Pages come from pairs and their evidence files with the `[wiki]` table, claims become numbered markers with quoted passages and their checked or changed state, and the wiki re-reads files rather than keeping state of its own."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "1-17" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "227-264" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "621-671" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "591-644" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "962-1005" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1546-1565" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "1172-1275" } },
+]
+
+[[claims]]
+id = "setting-up-a-wiki"
+select = { heading = "## Setting Up a Wiki" }
+note = "`init` writes `.evidence/wiki.toml`, a home page declared primary with its evidence file, the ignore rules for agent logs, and the skills unless `--no-skills`; the home page is then made plaintext and pinned under the storage policy."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "code.evidence-wiki.scaffold", select = { lines = "85-168" } },
+  { ref = "code.evidence-wiki.config", select = { lines = "123-143" } },
+  { ref = "code.evidence-wiki.config", select = { lines = "201-240" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "49-83" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "241-285" } },
+  { ref = "test.evidence-wiki.cli", select = { lines = "35-155" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "1583-1639" } },
+]
+
+[[claims]]
+id = "pages-and-sources"
+select = { heading = "## Pages and Sources" }
+note = "`new` writes a page and its evidence file with an ID from the path and a `[wiki]` table, wiki links resolve by ID, title, alias, and path ignoring case, `show` prints the read_page view, and `search` ranks every visible page, titles falling back to the file name."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+  { ref = "spec.extensions", select = { heading = "### Names and Links" } },
+  { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "122-164" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "370-419" } },
+  { ref = "code.evidence-wiki.scaffold", select = { lines = "206-232" } },
+  { ref = "code.evidence-wiki.scaffold", select = { lines = "234-288" } },
+  { ref = "code.evidence-wiki.scaffold", select = { lines = "290-362" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "301-351" } },
+  { ref = "code.evidence-wiki.mcp", select = { lines = "499-561" } },
+  { ref = "code.evidence-wiki.search", select = { lines = "137-216" } },
+  { ref = "test.evidence-wiki.cli", select = { lines = "35-155" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "93-135" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "137-167" } },
+]
+
+[[claims]]
+id = "checking-what-the-wiki-lacks"
+select = { heading = "## Checking What the Wiki Lacks" }
+note = "`check` prints a summary and one action per kind of finding with its skill and meaning, `stale` covers pages worse than due, and `--strict` exits 1 on any finding, as The Maintenance Report specifies."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
+  { ref = "code.evidence-wiki.check", select = { lines = "15-48" } },
+  { ref = "code.evidence-wiki.check", select = { lines = "249-275" } },
+  { ref = "code.evidence-wiki.check", select = { lines = "377-468" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "286-310" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "169-351" } },
+]
+
+[[claims]]
+id = "maintenance-by-agents"
+select = { heading = "## Maintenance by Agents" }
+note = "The installed skills each handle one kind of finding, `/evidence-wiki` dispatches a few tasks from `check`, and the server can schedule agents, as the Skills and Scheduler sections specify."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "#### Skills" } },
+  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
+  { ref = "code.evidence-wiki.scaffold", select = { lines = "11-45" } },
+  { ref = "code.evidence-wiki.agents", select = { lines = "1-19" } },
+  { ref = "code.evidence-wiki.skills.evidence-wiki", select = { lines = "1-14" } },
+]
+
+[[claims]]
+id = "publishing-the-wiki"
+select = { heading = "## Publishing the Wiki" }
+note = "`build --out` writes pages under `p/`, listings, search, maintenance, history, and assets with relative links and a Content Security Policy, and `serve` listens on 127.0.0.1:4000 by default with a JSON API and MCP at `/mcp`, `--addr`, and `--no-agents`."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
+  { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
+  { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
+  { ref = "code.evidence-wiki.export", select = { lines = "31-51" } },
+  { ref = "code.evidence-wiki.export", select = { lines = "52-66" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "35-49" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "78-101" } },
+  { ref = "code.evidence-wiki.server", select = { lines = "96-169" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "241-285" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "842-867" } },
+  { ref = "test.evidence-wiki.cli", select = { lines = "194-291" } },
+  { ref = "test.evidence-wiki.unit.server", select = { lines = "145-226" } },
+]

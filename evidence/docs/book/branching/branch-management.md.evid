@@ -1,0 +1,114 @@
+version = 1
+id = "doc.book.branching.branch-management"
+title = "Branch Management"
+tags = ["docs"]
+subject = "../../../../docs/book/branching/branch-management.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-6" }
+note = "Introduces the branch management commands and how branches travel with records, which the Ledger's branches and synchronization define."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
+
+[[claims]]
+id = "listing-and-creating"
+select = { heading = "## Listing and Creating Branches" }
+note = "`evidence branch` lists branches with `*` on the current one, `branch NAME` creates without switching, and names follow the evidence ID rules, with invalid and existing names refused by `invalid or existing branch`, as the listing, the name check and branch creation implement and the branch test verifies."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "226-238" } },
+  { ref = "code.evidence.format.document", select = { lines = "646-654" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } }]
+
+[[claims]]
+id = "looking-at-other-branches"
+select = { heading = "## Looking at Other Branches" }
+note = "`log --branch` and `log --all` show the versions of an ID on another branch or on all, and `diff ID@VERSION` compares that version with the current one, as the log and diff commands implement and the recorded-revision test verifies."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "470-504" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
+
+[[claims]]
+id = "deleting-branches"
+select = { heading = "## Deleting Branches" }
+note = "Inaccurate: `evidence log --branch NAME` is shown without the required ID argument; otherwise, `branch -d` refuses main and the current branch with `cannot delete local branch`, removes only the name, and the records stay reachable for `log --all` and `revert`, as branch deletion and revert implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1394-1401" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
+
+[[claims]]
+id = "peer-and-clone"
+select = { lines = "83-110" }
+note = "A bare peer, a local remote, `push` and `clone` print `Initialized …`, `Set …`, `Sent N record(s) and M object part(s).`, `Cloned …`, `Received N record(s).` and one `restored` line per pair, as these commands implement and the clone test verifies."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "229-283" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
+
+[[claims]]
+id = "push-current-branch"
+select = { lines = "112-137" }
+note = "`evidence push` from a worktree sends only the records of the current branch, so another branch is published by switching to it and pushing, as push selects the current branch's records."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "91-116" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
+
+[[claims]]
+id = "fetching-another-branch"
+select = { lines = "139-176" }
+note = "Inaccurate: `evidence log --branch lowest` is shown without the required ID argument; otherwise, `update --branch NAME` fetches another branch without changing the working files, the branch list includes branches named by received records, deletion is local, and switching then shows the fetched branch, as fetching, the branch list and switch implement and the fetch-another-branch test verifies."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
+
+[[claims]]
+id = "cleaning-up"
+select = { lines = "178-200" }
+note = "Removing a remote means editing the local configuration file, `config list` prints only values that are set, and `branch.NAME.remote` restricts which remote may advance a branch, as configuration listing and the branch-remote restriction implement."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Configuration" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
+  { ref = "code.evidence.layout", select = { lines = "125-184" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } },
+  { ref = "doc.book.distributed.maintaining", select = { heading = "## Controlling Which Peer Moves Main" } },
+]
+
+[[claims]]
+id = "working-with-branches"
+select = { heading = "## Working with Branches" }
+note = "Habits that follow from branches being cheap and merged per ID: a merge never revises documents and leaves stale claims to follow up, and conflicts are settled per ID, as the merge and conflict rules state."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "doc.book.branching.basic-branching-and-merging", select = { heading = "## Finishing the Merge" } },
+  { ref = "doc.book.branching.resolving-conflicts", select = { lines = "1" } },
+]

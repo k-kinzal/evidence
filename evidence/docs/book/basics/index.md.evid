@@ -1,0 +1,44 @@
+version = 1
+id = "doc.book.basics.index"
+title = "Evidence Basics"
+tags = ["docs"]
+subject = "../../../../docs/book/basics/index.md"
+
+[[claims]]
+id = "chapter-overview"
+select = { lines = "1-16" }
+note = "Navigational, top-anchored: what the chapter covers and the running project it builds, so it rests on the chapter's pages and on the two kinds of knowledge of the model."
+evidence = [
+  { ref = "doc.book.basics.getting-a-project", select = { lines = 1 } },
+  { ref = "doc.book.basics.recording-knowledge", select = { lines = 1 } },
+  { ref = "doc.book.basics.citing-knowledge", select = { lines = 1 } },
+  { ref = "doc.book.basics.checking-status", select = { lines = 1 } },
+  { ref = "doc.book.basics.viewing-history", select = { lines = 1 } },
+  { ref = "doc.book.basics.undoing", select = { lines = 1 } },
+  { ref = "doc.book.basics.working-with-peers", select = { lines = 1 } },
+  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
+]
+
+[[claims]]
+id = "project-graph"
+select = { lines = "18-40" }
+note = "Navigational: the graph of the chapter's project, with inputs and citations as edges, built in Recording Knowledge and Citing Knowledge; any command can be a production."
+evidence = [
+  { ref = "doc.book.basics.recording-knowledge", select = { lines = 1 } },
+  { ref = "doc.book.basics.citing-knowledge", select = { lines = 1 } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.overview", select = { heading = "## What Evidence Does Not Do" } },
+]
+
+[[claims]]
+id = "conventions"
+select = { lines = "42-49" }
+note = "Identifiers in the output are computed from content, so equal content gives equal IDs while version IDs depending on timestamps differ; the chapter assumes the installation and concepts pages."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.cas-fs.id", select = { lines = "1-43" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "doc.book.getting-started.installing", select = { lines = 1 } },
+  { ref = "doc.book.getting-started.what-is-evidence", select = { lines = 1 } },
+]

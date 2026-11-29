@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "evidence": "doc.book.getting-started.index",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "chapter-overview",
+            "definition": "sha256:a58a085204beff93827b083368515c1b7bcf2e00029cb7699d7c73b0be27c042",
+            "statement": {
+              "evidence": "doc.book.getting-started.index",
+              "snapshot": "sha256:ce058712169fca9c14c398e27f6ef355fe66dd2152bb4bbb06a6d65a4fce93fe",
+              "storage": "plain",
+              "select": {
+                "heading": "# Getting Started"
+              },
+              "fragment": "sha256:ce058712169fca9c14c398e27f6ef355fe66dd2152bb4bbb06a6d65a4fce93fe"
+            },
+            "citations": [
+              {
+                "evidence": "doc.book.getting-started.about-version-control",
+                "snapshot": "sha256:0dbb1d6c1cd9d2efee1ccfa1a2a7908c7ed91e41ee5a77861e2a834104c6715f",
+                "storage": "plain",
+                "select": {
+                  "lines": "1"
+                },
+                "fragment": "sha256:8f77d9c28b0077800831686005336d8a00d20074637ec13d2e09c09b6b7925de"
+              },
+              {
+                "evidence": "doc.book.getting-started.what-is-evidence",
+                "snapshot": "sha256:0b225c7cc706a12d093627d3f26af277fb7d3483cb9e303ca70199008a415d26",
+                "storage": "plain",
+                "select": {
+                  "lines": "1"
+                },
+                "fragment": "sha256:293c9d9cbb54605abe68004f115c560ca4d8f0e5e7ede2b6063df9f19005855b"
+              },
+              {
+                "evidence": "doc.book.getting-started.installing",
+                "snapshot": "sha256:ea15419b5fdc69feb274f8c0a7e8d646f84b81c21143426a64572122cc833ff2",
+                "storage": "plain",
+                "select": {
+                  "lines": "1"
+                },
+                "fragment": "sha256:3c05b4e9edc08a4836a898750418d62fac90e7abafe542dc3331beae52f7f954"
+              },
+              {
+                "evidence": "doc.book.getting-started.first-time-setup",
+                "snapshot": "sha256:f6c95a06ff79b50f8b5ace0c2d1ad3673d593c694fba3a1a0a595a27c22b9899",
+                "storage": "plain",
+                "select": {
+                  "lines": "1"
+                },
+                "fragment": "sha256:e2fab8ef963c0e31541ded951987bbcc7f2851a262668d06d5f97c083c3dcf54"
+              },
+              {
+                "evidence": "spec.overview",
+                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Problem"
+                },
+                "fragment": "sha256:9d61cebf3c74982ecf80563e43513a7c23219a3ec100a766c886b9f5b01aed53"
+              },
+              {
+                "evidence": "doc.book.basics.index",
+                "snapshot": "sha256:3feb459561fb8801f17c0f9ab3e78cb490b8b6d649985a0e69147c82cdb1b5c5",
+                "storage": "plain",
+                "select": {
+                  "lines": "1"
+                },
+                "fragment": "sha256:6bea4c6696e3a484c01101a0967257b5075a9ebcdac2b67dec719e062e218063"
+              }
+            ]
+          },
+          "request": 0,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.57,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.1,
+              "partial": 0.68,
+              "supported": 0.2
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

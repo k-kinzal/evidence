@@ -1,0 +1,89 @@
+version = 1
+id = "code.evidence.protection"
+title = "crates/evidence/src/protection.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/protection.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-10" }
+note = "The project key and the private state it seals."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+
+[[claims]]
+id = "project-key"
+select = { lines = "12-82" }
+note = "Loads the project key, or on a changing operation creates 32 random bytes in `.evidence/private/key` inside an owner-only directory ignored by Git, create-only so concurrent creators share one key; refuses to create a new key when encrypted objects already exist."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+]
+
+[[claims]]
+id = "git-rules"
+select = { lines = "84-118" }
+note = "Writes Git rules by appending them to rules a file already has rather than replacing them, recognizing rules already present with CRLF line endings."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+
+[[claims]]
+id = "read-key"
+select = { lines = "120-143" }
+note = "Accepts the key only as a 32-byte regular file readable only by its owner."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+
+[[claims]]
+id = "state-imports"
+select = { lines = "149-151" }
+note = "Imports for reading the private state of pairs from the lockfile."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "code.evidence.protection", select = { lines = "153-216" } },
+]
+
+[[claims]]
+id = "state-in"
+select = { lines = "153-157" }
+note = "The private state of the pair a definition text names, from the lockfile."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "writable-state"
+select = { lines = "159-174" }
+note = "Refuses to replace an accepted version that is not yet restored: a plaintext one until its chunks are restored, an encrypted one until its exact input versions are present."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+]
+
+[[claims]]
+id = "shared-snapshots"
+select = { lines = "176-180" }
+note = "The shared forms an accepted version can have: a replay object or a plaintext snapshot."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+]
+
+[[claims]]
+id = "open-state"
+select = { lines = "182-191" }
+note = "Opens private state sealed with the project key, distinguishing malformed ciphertext, failed authentication, and invalid content."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+
+[[claims]]
+id = "read-definition-with-state"
+select = { lines = "193-216" }
+note = "Parses a public definition and attaches the private state this participant can unlock, reporting a diagnostic when it cannot."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.model", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "unit-tests-module"
+select = { lines = "145-147" }
+note = "Includes the unit tests kept in `tests/protection.rs`."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]

@@ -1,0 +1,72 @@
+version = 1
+id = "doc.book.branching.nutshell"
+title = "Branches in a Nutshell"
+tags = ["docs"]
+subject = "../../../../docs/book/branching/nutshell.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-13" }
+note = "Every record names its parents and the branch it was recorded on, every project starts on `main`, and `evidence branch` lists the branches with the current one starred, as the record structure and the listing show."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "1-15" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
+]
+
+[[claims]]
+id = "what-a-branch-is"
+select = { heading = "## What a Branch Is" }
+note = "A branch tracks a latest version per ID; `evidence branch NAME` prints nothing, copies nothing, starts from the current version of every ID and does not switch, and `log --branch` shows the shared history, as branch creation and the log command implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "207-214" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
+]
+
+[[claims]]
+id = "recording-on-a-branch"
+select = { heading = "## Recording on a Branch" }
+note = "After `evidence switch`, every new record carries the current branch and the previous version as parent, so a pin and the runs it triggers diverge only the IDs they touch, as the record builder shows."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "163-205" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
+]
+
+[[claims]]
+id = "switching-rewrites-files"
+select = { heading = "## Switching Rewrites Your Files" }
+note = "Switching writes the recorded versions of the target branch without running anything and is refused while an edit is unrecorded, as the switch and the clean check implement and the switching tests verify."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1441-1463" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1114-1164" } },
+]
+
+[[claims]]
+id = "merging-per-part"
+select = { heading = "## Merging Is per Knowledge and per Part" }
+note = "A merge decides each ID and each part on its own, merges plaintext subjects line by line, records disagreements as conflicts, writes a `merge` record with both heads as parents, and carries adopted results over without running, as the merge rules and the combination code show."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "37-81" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "82-108" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "109-140" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "142-169" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "443-499" } },
+  { ref = "test.evidence.distributed.merge", select = { lines = "274-299" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
+]

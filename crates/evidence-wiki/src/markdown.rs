@@ -411,12 +411,6 @@ enum Open {
 /// A heading being rendered: level, explicit id, classes, and its inner events.
 type OpenHeading<'a> = (u8, Option<String>, Vec<String>, Vec<Event<'a>>);
 
-/// Renders Markdown with links resolved by `links`.
-#[cfg(test)]
-pub(crate) fn render(text: &str, links: &dyn Links) -> Rendered {
-    render_with_notes(text, links, &[])
-}
-
 /// Renders Markdown with links resolved by `links` and `notes` placed in the text.
 pub(crate) fn render_with_notes(text: &str, links: &dyn Links, notes: &[Note]) -> Rendered {
     let mut out = Rendered {
@@ -722,33 +716,6 @@ fn code_block(lang: &str, src: &str, links: &dyn Links, needs: &mut Needs) -> St
 mod tests {
     use super::*;
 
-    struct Fake;
-    impl Links for Fake {
-        fn wiki_link(&self, name: &str, anchor: Option<&str>) -> (String, bool) {
-            let href = format!(
-                "p/{}.html{}",
-                slug(name),
-                anchor.map(|a| format!("#{a}")).unwrap_or_default()
-            );
-            (href, name != "Nowhere")
-        }
-        fn path_link(
-            &self,
-            path: &str,
-            _: Option<&str>,
-            files: &mut Vec<String>,
-        ) -> (String, bool) {
-            files.push(path.to_owned());
-            (format!("files/{path}"), true)
-        }
-        fn embed(&self, _: &str, _: &mut Vec<String>) -> Option<Embed> {
-            None
-        }
-        fn table_values(&self, _: &str) -> Option<serde_json::Value> {
-            Some(serde_json::json!([{"a": 1}]))
-        }
-    }
-
     #[test]
     fn scans_headings_links_and_text() {
         let text = "---\ntitle: x\n---\n# Title\n\nIntro with [[Other Page|label]] and **SBOM**.\n\n## Part `A`\n\n[file](../a%20b.md#top) [web](https://x.y) `code`\n\n## Part A\n\n```\nnot text\n```\n";
@@ -776,64 +743,6 @@ mod tests {
         assert_eq!(s.first_paragraph, "Intro with label and SBOM.");
         assert!(!s.plain.contains("not text"));
         assert!(!s.plain.contains("title: x"));
-    }
-
-    #[test]
-    fn places_notes_at_the_end_of_their_block() {
-        let note = |first, last, n| Note {
-            first,
-            last,
-            html: format!("<sup>[{n}]</sup>"),
-        };
-        // 1: a section (its last paragraph); 2: a line inside a paragraph; 3: a list item;
-        // 4: nowhere.
-        let notes = [note(2, 7, 1), note(4, 4, 2), note(9, 9, 3), note(99, 99, 4)];
-        let text = "# T\n\nFirst line\nsecond line.\n\nLast paragraph.\n\n- item\n- other\n";
-        let r = render_with_notes(text, &Fake, &notes);
-        assert!(
-            r.html.contains("Last paragraph.<sup>[1]</sup></p>"),
-            "{}",
-            r.html
-        );
-        assert!(
-            r.html.contains("second line.<sup>[2]</sup></p>"),
-            "{}",
-            r.html
-        );
-        assert!(
-            r.html.contains("<li>other<sup>[3]</sup></li>"),
-            "{}",
-            r.html
-        );
-        assert_eq!(r.placed, [true, true, true, false]);
-    }
-
-    #[test]
-    fn renders_links_diagrams_and_escapes_html() {
-        let r = render(
-            "# Hi\n\n[[Some Page#Sec]] [[Nowhere]] [f](img.png) [bad](javascript:alert(1)) <script>x</script> <br>\n\n```mermaid\ngraph TD; A-->B\n```\n\n```vega-lite\n{\"data\":{\"page\":\"t\"},\"mark\":\"bar\"}\n```\n",
-            &Fake,
-        );
-        assert!(r.html.contains("<h1 id=\"hi\">"), "{}", r.html);
-        assert!(
-            r.html
-                .contains("<a class=\"wikilink\" href=\"p/some-page.html#Sec\">Some Page#Sec</a>")
-                || r.html.contains("href=\"p/some-page.html#Sec\""),
-            "{}",
-            r.html
-        );
-        assert!(r.html.contains("wikilink missing"));
-        assert!(r.html.contains("href=\"files/img.png\""));
-        assert!(!r.html.contains("javascript:"));
-        assert!(r.html.contains("&lt;script&gt;"));
-        assert!(r.html.contains("<br>"));
-        assert!(
-            r.html
-                .contains("<pre class=\"mermaid\">graph TD; A--&gt;B\n</pre>")
-        );
-        assert!(r.html.contains("&quot;values&quot;:[{&quot;a&quot;:1}]"));
-        assert!(r.needs.mermaid && r.needs.vega && !r.needs.graphviz);
-        assert_eq!(r.files, vec!["img.png"]);
     }
 
     #[test]

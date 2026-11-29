@@ -1,0 +1,23 @@
+version = 1
+id = "manifest.evidence-assess"
+title = "crates/evidence-assess/Cargo.toml"
+tags = ["manifest"]
+subject = "../../../crates/evidence-assess/Cargo.toml"
+
+[[claims]]
+id = "package"
+select = { lines = "1-9" }
+note = "The package evidence-assess, whose binary is the Extension program evidence-assess."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+]
+
+[[claims]]
+id = "dependencies"
+select = { lines = "11-19" }
+note = "The Core as a library, and an HTTP client with rustls and the system's trust roots for reaching evaluators."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
+]

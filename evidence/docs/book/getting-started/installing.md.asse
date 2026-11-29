@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "evidence": "doc.book.getting-started.installing",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "installing-evidence",
+            "definition": "sha256:e259b8c666954be98c491c98ada911d5c46a47fe5ad5fef616b7820758a7e3ee",
+            "statement": {
+              "evidence": "doc.book.getting-started.installing",
+              "snapshot": "sha256:ea15419b5fdc69feb274f8c0a7e8d646f84b81c21143426a64572122cc833ff2",
+              "storage": "plain",
+              "select": {
+                "heading": "# Installing Evidence"
+              },
+              "fragment": "sha256:ea15419b5fdc69feb274f8c0a7e8d646f84b81c21143426a64572122cc833ff2"
+            },
+            "citations": [
+              {
+                "evidence": "spec.overview",
+                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Components"
+                },
+                "fragment": "sha256:f8e77ba8250c37c14d7955e5e260f419d4cc9c23b15992925dd9d0afba01e63a"
+              },
+              {
+                "evidence": "manifest.workspace",
+                "snapshot": "sha256:8cc2eb55b610721a097fc5379ade66944235f43938f65907a4761322f3834337",
+                "storage": "plain",
+                "select": {
+                  "lines": "3-25"
+                },
+                "fragment": "sha256:332ae4d93c981770cb8fda62bb0ef50f32b9602c0ba6b393b889608b5e8a9047"
+              },
+              {
+                "evidence": "manifest.workspace",
+                "snapshot": "sha256:8cc2eb55b610721a097fc5379ade66944235f43938f65907a4761322f3834337",
+                "storage": "plain",
+                "select": {
+                  "lines": "27-33"
+                },
+                "fragment": "sha256:dafb81db494d94a15c959b607e943b12076a29dd95163341dd0bc2a18b6171a1"
+              },
+              {
+                "evidence": "manifest.evidence-cli",
+                "snapshot": "sha256:fc8fcad7a52ca81f215203fd16a9a0ecb45c44f40a4a8681f0770fb9827c40b4",
+                "storage": "plain",
+                "select": {
+                  "lines": "1-11"
+                },
+                "fragment": "sha256:062601d52f8077f9b6a7a365395fd959ccc8b79e12b1fa5233ccad5ff3c97d18"
+              },
+              {
+                "evidence": "manifest.evidence-cli",
+                "snapshot": "sha256:fc8fcad7a52ca81f215203fd16a9a0ecb45c44f40a4a8681f0770fb9827c40b4",
+                "storage": "plain",
+                "select": {
+                  "lines": "13-17"
+                },
+                "fragment": "sha256:b64b3f2152d637e8a8093dde45f4bc97ef5969383711bd848224c0509c585f88"
+              },
+              {
+                "evidence": "code.evidence-cli.cli",
+                "snapshot": "sha256:d9eb704c2e2e31653cfa72b09a82b6f7fba362948dbf772a0cc7fb80e4f46844",
+                "storage": "plain",
+                "select": {
+                  "lines": "8-28"
+                },
+                "fragment": "sha256:f8b0c4bbeb6bae6ee2e20c67536f8c5305bd84e51f729193185ee05fb3590526"
+              },
+              {
+                "evidence": "doc.install",
+                "snapshot": "sha256:8b3358f0da322976384882c55f78bd3456fbc349ebd1e699cc002556a5fcf3fd",
+                "storage": "plain",
+                "select": {
+                  "lines": "1"
+                },
+                "fragment": "sha256:b72fbb493364d985ffdbd2c3b9cc9efb3553ecf3946e0e5fdbc01a4ca3963e56"
+              }
+            ]
+          },
+          "request": 154,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.59,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.15,
+              "insufficient": 0.06,
+              "partial": 0.69,
+              "supported": 0.1
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

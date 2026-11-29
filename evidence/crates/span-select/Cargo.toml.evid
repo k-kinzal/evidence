@@ -1,0 +1,29 @@
+version = 1
+id = "manifest.span-select"
+title = "crates/span-select/Cargo.toml"
+tags = ["manifest"]
+subject = "../../../crates/span-select/Cargo.toml"
+
+[[claims]]
+id = "package"
+select = { lines = "1-11" }
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
+note = "Declares span-select, the generic crate that locates parts of text documents and knows nothing about evidence files."
+
+[[claims]]
+id = "dependencies"
+select = { lines = "13-17" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.overview", select = { heading = "## Components" } }]
+note = "A CommonMark parser so that headings inside code blocks are not headings, and optional serde and schemars for the written form of selectors and the generated schemas."
+
+[[claims]]
+id = "dev-dependencies"
+select = { lines = "19-22" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+note = "Property testing, JSON, and TOML used by the tests of selectors."
+
+[[claims]]
+id = "features"
+select = { lines = "24-27" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.overview", select = { heading = "## Components" } }]
+note = "Optional serialization of selectors as tables and JSON Schema generation from the same types."

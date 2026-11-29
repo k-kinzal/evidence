@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "evidence": "code.evidence.error",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "error-helpers",
+            "definition": "sha256:2b11ccd957e5f7cd68d61007e706ad14bb37ca558da0ea87053754558a83159b",
+            "statement": {
+              "evidence": "code.evidence.error",
+              "snapshot": "sha256:3b1788ef55d6df183220058261e4cf6aecf58586a9a71f0d20daabab9c1e943c",
+              "storage": "plain",
+              "select": {
+                "lines": "53-63"
+              },
+              "fragment": "sha256:ec2ebfb36b90be9999f72b5f3545b634525aecf2eebbef97b87bb1124a4cf6da"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Exit Status"
+                },
+                "fragment": "sha256:a70fb84eecb96c0ca53f64884182eaaf878930dc8380f3233ab994199b794420"
+              },
+              {
+                "evidence": "code.evidence.error",
+                "snapshot": "sha256:3b1788ef55d6df183220058261e4cf6aecf58586a9a71f0d20daabab9c1e943c",
+                "storage": "plain",
+                "select": {
+                  "lines": "15-32"
+                },
+                "fragment": "sha256:c7d936e67e8390ac09f3b000997fb0e40f73af923fa0f47f07189eabf10a1344"
+              }
+            ]
+          },
+          "request": 989,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.23,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.33,
+              "partial": 0.42,
+              "supported": 0.24
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "no-project-errors",
+            "definition": "sha256:88b896eb181c8afd4b8c2e15cebad3c6b442a422297ce81789d1d5a5f4fe3d9e",
+            "statement": {
+              "evidence": "code.evidence.error",
+              "snapshot": "sha256:3b1788ef55d6df183220058261e4cf6aecf58586a9a71f0d20daabab9c1e943c",
+              "storage": "plain",
+              "select": {
+                "lines": "1-14"
+              },
+              "fragment": "sha256:368f0aa71cafc4f4f9b03035fd684a32dfad9953695ff3461b888e0f9ad72d34"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Global Options"
+                },
+                "fragment": "sha256:c859ed1388a3e6420596d3cb5285753c79f430f47c34fd9cc678dee7f573c534"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Commands"
+                },
+                "fragment": "sha256:08cffa9e99295b1abf5546c6beafa1d5512d3438071dc67593f169a63460d8bb"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Exit Status"
+                },
+                "fragment": "sha256:a70fb84eecb96c0ca53f64884182eaaf878930dc8380f3233ab994199b794420"
+              }
+            ]
+          },
+          "request": 1006,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.23,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.42,
+              "partial": 0.23,
+              "supported": 0.31
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "io-config-store-errors",
+            "definition": "sha256:14c8b5963b5e32410952415165728fc554b4ef691372a54b9e143b73c91c40f3",
+            "statement": {
+              "evidence": "code.evidence.error",
+              "snapshot": "sha256:3b1788ef55d6df183220058261e4cf6aecf58586a9a71f0d20daabab9c1e943c",
+              "storage": "plain",
+              "select": {
+                "lines": "15-32"
+              },
+              "fragment": "sha256:c7d936e67e8390ac09f3b000997fb0e40f73af923fa0f47f07189eabf10a1344"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Strict Validation"
+                },
+                "fragment": "sha256:1156033f8aac2686bd0be066fede521bad467170193c10b34af23dba21858f97"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Object Store"
+                },
+                "fragment": "sha256:4dac6317fe5640781f1e52b271d072ac0e595fc095a55fbb854182ae65d28869"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Exit Status"
+                },
+                "fragment": "sha256:a70fb84eecb96c0ca53f64884182eaaf878930dc8380f3233ab994199b794420"
+              }
+            ]
+          },
+          "request": 1280,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.68,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.76,
+              "partial": 0.17,
+              "supported": 0.02
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "request-errors",
+            "definition": "sha256:30396ba200f31201f67525812cc15cef9cf5352c99c51ce7949674753b96bce0",
+            "statement": {
+              "evidence": "code.evidence.error",
+              "snapshot": "sha256:3b1788ef55d6df183220058261e4cf6aecf58586a9a71f0d20daabab9c1e943c",
+              "storage": "plain",
+              "select": {
+                "lines": "33-51"
+              },
+              "fragment": "sha256:8f455824ef0ce87f529dc137973c805768b6306083bd1d4ae04bd70b8febad5a"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Targets"
+                },
+                "fragment": "sha256:8b17e4ca0b914788e66b039ad81b6ed54b9526f8b3098da79d1b82099ba6cd23"
+              },
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Order and Parallelism"
+                },
+                "fragment": "sha256:b273d64d12b73c38d98bf685b7b2219699b1cf76cad2d444c432a5d27232bc03"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Atomicity"
+                },
+                "fragment": "sha256:63f863531f2d51ab2798827e5793e219404e75cb7c1389484d670806e900a575"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Remembering a Judgment"
+                },
+                "fragment": "sha256:32e86ef446586338f9bb3d72e1de39bd67130c8732b8506cfd9d066a8d095ece"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Exit Status"
+                },
+                "fragment": "sha256:a70fb84eecb96c0ca53f64884182eaaf878930dc8380f3233ab994199b794420"
+              }
+            ]
+          },
+          "request": 1287,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.6,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.08,
+              "partial": 0.16,
+              "supported": 0.7
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

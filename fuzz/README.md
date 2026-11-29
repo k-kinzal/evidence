@@ -8,7 +8,7 @@ because fuzzing needs a nightly toolchain and libFuzzer.
 
 | Target | Checks |
 |--------|--------|
-| `evid_parse` | `evidence_core::format::parse` never panics on arbitrary text. When a file parses, rewriting its `[state]` keeps it parseable |
+| `evid_parse` | `evidence::format::parse` never panics on arbitrary text. Parsing a rendered definition yields the same definition |
 | `selectors` | `span_select` never panics on any selector or document, including `find_unique`. A resolved span stays within the text and on character boundaries |
 
 ## Running
@@ -24,6 +24,6 @@ On macOS, add `-s none` (`cargo +nightly fuzz run -s none …`): AddressSanitize
 at startup there. Every crate forbids `unsafe`, so little is lost.
 
 Seed inputs can go into `corpus/<target>/`; the evidence files in
-`crates/evidence-core/tests/fixtures/` are good seeds. `corpus/`, `artifacts/`, and
+`crates/evidence/tests/fixtures/` are good seeds. `corpus/`, `artifacts/`, and
 `target/` are git-ignored. A crash is saved under `artifacts/<target>/`; reproduce it with
 `cargo +nightly fuzz run <target> <file>`.

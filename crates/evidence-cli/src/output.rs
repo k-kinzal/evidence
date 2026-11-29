@@ -2,12 +2,12 @@
 
 use std::io::{IsTerminal, Write};
 
-use evidence_core::Health;
+use evidence::Health;
 use serde::Serialize;
 
 use crate::cli::ColorChoice;
 
-pub(crate) use evidence_core::JSON_VERSION;
+pub(crate) use evidence::JSON_VERSION;
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Style {
@@ -67,7 +67,7 @@ impl Out {
         self.paint(format!("{:<8}", h.as_str()), style)
     }
 
-    /// Prints `{"version": 2, "<key>": value}`.
+    /// Prints `{"version": 1, "<key>": value}`.
     #[allow(clippy::unused_self)] // keeps call sites uniform: `ctx.out.emit(..)`
     pub(crate) fn emit<T: Serialize>(self, key: &str, value: &T) -> anyhow::Result<()> {
         let mut obj = serde_json::Map::new();

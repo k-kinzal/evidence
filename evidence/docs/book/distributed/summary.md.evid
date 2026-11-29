@@ -1,0 +1,26 @@
+version = 1
+id = "doc.book.distributed.summary"
+title = "Summary"
+tags = ["docs"]
+subject = "../../../../docs/book/distributed/summary.md"
+
+[[claims]]
+id = "what-you-can-do"
+select = { lines = "1-11" }
+note = "Navigational: restates the workflows, the contributor's and maintainer's sides, and why acquired data travels only as locator values."
+evidence = [
+  { ref = "doc.book.distributed.workflows", select = { lines = "1" } },
+  { ref = "doc.book.distributed.contributing", select = { heading = "## The Model: Concurrent Versions Are Normal" } },
+  { ref = "doc.book.distributed.maintaining", select = { heading = "## Controlling Which Peer Moves Main" } },
+  { ref = "doc.book.distributed.acquisitions", select = { heading = "## Reconstructing a Published Version" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } }]
+
+[[claims]]
+id = "next-chapter"
+select = { lines = "13-15" }
+note = "Navigational: points to the chapter on Evidence Tools."
+evidence = [
+  { ref = "spec.verification", select = { lines = "1-11" } },
+  { ref = "doc.book.tools.index", select = { lines = "1" } },
+]

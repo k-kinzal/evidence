@@ -1,0 +1,114 @@
+version = 1
+id = "code.evidence-assess.main"
+title = "crates/evidence-assess/src/main.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-assess/src/main.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-22" }
+note = "Modules, imports of the Core's assessment types and Project, and the name of the one kind of evaluation the Extension defines, citation-correctness."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+]
+
+[[claims]]
+id = "global-options"
+select = { lines = "24-56" }
+note = "The options shared by every subcommand: the project directory, provider, endpoint, model and credential variable with their ASSESS_* environment variables, --jobs (4, 1 to 64), --timeout (120 seconds), and --json."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+]
+
+[[claims]]
+id = "subcommands"
+select = { lines = "58-78" }
+note = "The three subcommands: coverage, citation-correctness with its targets and --questions-per-request (16, 1 to 64), and replay of a run named by its ID together with a pair whose record contains it."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
+]
+
+[[claims]]
+id = "plan-and-run-exchange"
+select = { lines = "80-99" }
+note = "A plan of requests with the question each target is bound to, and the exchange archived for a run: the connection, every request and response, and for a replay the run it refers to."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
+]
+
+[[claims]]
+id = "connection-from-options"
+select = { lines = "101-142" }
+note = "Resolves provider (default jev), endpoint and model from the options or the provider's defaults, failing when a required value is missing; for cloudflare the model is taken from the endpoint after /run/ and a separately given model must agree. Builds the adapter with the request deadline."
+evidence = [{ ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } }]
+
+[[claims]]
+id = "exit-status"
+select = { lines = "144-153" }
+note = "Exits 0 when every claim was assessed or no check failed, 1 when a claim was refused or failed or a coverage check failed, and 2 with the error on standard error when the command could not do its work."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+]
+
+[[claims]]
+id = "run-evaluation"
+select = { lines = "155-210" }
+note = "Captures the selected claims through the Core before anything is sent, sends the requests, reads each outcome, records the run with its kind, evaluator and model as one assessment, and prints results only after the run is recorded."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
+]
+
+[[claims]]
+id = "select-claims"
+select = { lines = "212-236" }
+note = "Resolves targets to claims: a pair, path or directory selects all its claims, and PAIR#CLAIM one claim; an unknown claim or a selection without claims is an error before anything is sent."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
+  { ref = "spec.interfaces", select = { heading = "### Targets" } },
+]
+
+[[claims]]
+id = "group-by-citations"
+select = { lines = "238-270" }
+note = "Groups claims whose cited texts are identical and in the same order, across pairs, and splits each group into requests of at most the given number of questions, naming each question by the claim's position."
+evidence = [{ ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } }]
+
+[[claims]]
+id = "replay-plan"
+select = { lines = "272-330" }
+note = "Reads the archived run, requires the recorded provider and model and the recorded endpoint given explicitly or as the provider default, and resends the archived requests with the original bindings, referring to the original run."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
+  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
+]
+
+[[claims]]
+id = "send-requests"
+select = { lines = "332-360" }
+note = "Sends the requests with at most --jobs in flight and returns the exchanges in request order."
+evidence = [{ ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } }]
+
+[[claims]]
+id = "print-run"
+select = { lines = "362-389" }
+note = "Prints the run ID and one line per claim with its label and P(supported), refusal, or failure; with --json the ID and results."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+]
+
+[[claims]]
+id = "output-macros"
+select = { lines = "391-407" }
+note = "Helpers that write results to standard output and warnings to standard error."
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Output" } }]

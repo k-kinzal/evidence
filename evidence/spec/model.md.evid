@@ -1,0 +1,46 @@
+version = 1
+id = "spec.model"
+title = "The Model"
+tags = ["spec"]
+subject = "../../spec/model.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-47" }
+note = "Top-anchored: the title and the introduction."
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "spec.freshness", select = { heading = "## A Running Example" } }]
+
+[[claims]]
+id = "pieces-of-knowledge"
+select = { heading = "## Pieces of Knowledge" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### The Foundation Supporting Evidence" } }]
+
+[[claims]]
+id = "versions-and-identity"
+select = { heading = "## Versions and Identity" }
+evidence = [{ ref = "agents", select = { heading = "#### Identity" } }, { ref = "agents", select = { heading = "#### Immutability" } }]
+
+[[claims]]
+id = "two-kinds-of-knowledge"
+select = { heading = "## Two Kinds of Knowledge" }
+evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+
+[[claims]]
+id = "parts-of-knowledge"
+select = { heading = "## Parts of Knowledge" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "claims-and-citations"
+select = { heading = "## Claims and Citations" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "the-knowledge-graph"
+select = { heading = "## The Knowledge Graph" }
+evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+
+[[claims]]
+id = "confidentiality"
+select = { heading = "## Confidentiality" }
+evidence = [{ ref = "agents", select = { heading = "#### Security" } }]

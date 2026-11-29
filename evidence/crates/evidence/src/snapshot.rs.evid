@@ -1,0 +1,152 @@
+version = 1
+id = "code.evidence.snapshot"
+title = "crates/evidence/src/snapshot.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/snapshot.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-17" }
+note = "Module documentation and imports: every reader of content chooses the present version, reads its bytes, applies a path and selector, and hashes the part from the same bytes."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
+]
+
+[[claims]]
+id = "snapshot-filter-and-disk-snapshot"
+select = { lines = "19-32" }
+note = "The identity of a subject as it is on disk, leaving out a .git directory at the top of a directory subject."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
+]
+
+[[claims]]
+id = "version"
+select = { lines = "34-70" }
+note = "A resolved version: one kept in the object store, or a hand-written subject captured from disk with its bytes read once, each with its protection."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
+]
+
+[[claims]]
+id = "resolve-error"
+select = { lines = "72-115" }
+note = "Why a version or part cannot be resolved, with stable codes: unknown knowledge, a missing subject, never generated, a revision not stored, a protection conflict, unreadable, not text, or a selector that does not resolve."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+]
+
+[[claims]]
+id = "resolved"
+select = { lines = "117-123" }
+note = "A resolved citation: its version and the identity of the selected part, none for a whole subject."
+evidence = [{ ref = "spec.freshness", select = { heading = "## Sameness of Content" } }]
+
+[[claims]]
+id = "resolver"
+select = { lines = "125-143" }
+note = "Reads versions from a workspace and its object store."
+evidence = [{ ref = "spec.freshness", select = { heading = "## The Present Version" } }]
+
+[[claims]]
+id = "current"
+select = { lines = "145-164" }
+note = "The present version of a pair: the adopted version of generated knowledge, the captured file of hand-written knowledge, or the version held while the pair is in conflict."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+]
+
+[[claims]]
+id = "current-snapshot"
+select = { lines = "166-180" }
+note = "The identity of the present version without reading content."
+evidence = [{ ref = "spec.freshness", select = { heading = "## The Present Version" } }]
+
+[[claims]]
+id = "stored"
+select = { lines = "182-194" }
+note = "A stored version is available only if the object store holds it."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "fixed"
+select = { lines = "196-220" }
+note = "A citation fixed to a revision names that content permanently; its protection is taken from what the pair recorded, and is left undecided when records disagree."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "version-of-and-resolve"
+select = { lines = "222-244" }
+note = "The version a citation resolves to, present or fixed, and the identity of its selected part."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+]
+
+[[claims]]
+id = "fragment"
+select = { lines = "246-262" }
+note = "The identity of the part a path and selector select: none for the whole subject, the object of a file inside a directory, or the hash of the selected text."
+evidence = [{ ref = "spec.freshness", select = { heading = "## Sameness of Content" } }]
+
+[[claims]]
+id = "text-and-bytes"
+select = { lines = "264-307" }
+note = "Reads the text or bytes of a version, or of a file inside a directory version."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+]
+
+[[claims]]
+id = "object-at"
+select = { lines = "309-323" }
+note = "The identity of the object at a path inside a version."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
+  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
+]
+
+[[claims]]
+id = "keep"
+select = { lines = "325-338" }
+note = "Stores a version in the object store, a captured file from the bytes already read, so that what was read is what is kept."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
+]
+
+[[claims]]
+id = "describe"
+select = { lines = "340-345" }
+note = "Names a version, or a file inside it, in error messages."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "code.evidence.snapshot", select = { lines = "264-323" } },
+]
+
+[[claims]]
+id = "capture"
+select = { lines = "347-372" }
+note = "Captures a hand-written subject from disk, reading a small file's bytes once so that its identity and every part come from the same bytes."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
+  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
+]
+
+[[claims]]
+id = "selected-hash"
+select = { lines = "374-388" }
+note = "The identity of a selected part: a JSON value independent of layout, other text without trailing whitespace."
+evidence = [{ ref = "spec.freshness", select = { heading = "## Sameness of Content" } }]

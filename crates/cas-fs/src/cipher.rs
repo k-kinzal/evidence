@@ -178,3 +178,7 @@ fn damaged() -> io::Error {
         "encrypted object authentication failed",
     )
 }
+
+#[cfg(test)]
+#[path = "tests/cipher.rs"]
+mod tests;

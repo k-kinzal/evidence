@@ -1,0 +1,457 @@
+{
+  "version": 1,
+  "evidence": "code.evidence.format.template",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "list-and-expand",
+            "definition": "sha256:03350eabc826a7fc292df7a0b6edadce6c6149d0fdaaa0a68ac9a8f11cbfc831",
+            "statement": {
+              "evidence": "code.evidence.format.template",
+              "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+              "storage": "plain",
+              "select": {
+                "lines": "72-89"
+              },
+              "fragment": "sha256:4835e3aeb51d4fcb2c072022a2c38e92acfc2158d4bf0c2bb1dad43a74ce1198"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Placeholders"
+                },
+                "fragment": "sha256:88b1f29e124bd7892dd4dcacc0b4b4cb953c600e794cd088f4231a05a3411de4"
+              }
+            ]
+          },
+          "request": 1186,
+          "question": "q2",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.29,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.38,
+              "partial": 0.13,
+              "supported": 0.47
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "walk-template",
+            "definition": "sha256:29c421eda52abcdaa0372749bee1a674c9b174eba91d2fc912743175ca32469b",
+            "statement": {
+              "evidence": "code.evidence.format.template",
+              "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+              "storage": "plain",
+              "select": {
+                "lines": "91-123"
+              },
+              "fragment": "sha256:7fa25871b279c214707d9bdd977d604466d5cb60d6f201867c0eb7288fc60b41"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Placeholders"
+                },
+                "fragment": "sha256:88b1f29e124bd7892dd4dcacc0b4b4cb953c600e794cd088f4231a05a3411de4"
+              }
+            ]
+          },
+          "request": 1186,
+          "question": "q3",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.36,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.52,
+              "partial": 0.08,
+              "supported": 0.38
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "placeholder-kinds",
+            "definition": "sha256:9d867a4c8efd057681850bb6aef6b800ecd65f47dd0b2e7a2e3cf60ef130570b",
+            "statement": {
+              "evidence": "code.evidence.format.template",
+              "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+              "storage": "plain",
+              "select": {
+                "lines": "21-39"
+              },
+              "fragment": "sha256:e9406a60a4800352ecdee89e6d8e04d5656c783f020be7ddd75f916802da4a24"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Placeholders"
+                },
+                "fragment": "sha256:88b1f29e124bd7892dd4dcacc0b4b4cb953c600e794cd088f4231a05a3411de4"
+              },
+              {
+                "evidence": "spec.reproduction",
+                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Reconstruction"
+                },
+                "fragment": "sha256:cbf1a2714e70776deefc57f9dbc2d14fbee27a79c496065685c518ff46bdcdc5"
+              }
+            ]
+          },
+          "request": 1189,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.21,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.18,
+              "insufficient": 0.41,
+              "partial": 0.12,
+              "supported": 0.29
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "module-docs",
+            "definition": "sha256:1afa20882718c1ed5407b1b9c36a70d18ad8f352c2ebe5159e7b411e4c11e6ab",
+            "statement": {
+              "evidence": "code.evidence.format.template",
+              "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+              "storage": "plain",
+              "select": {
+                "lines": "1-19"
+              },
+              "fragment": "sha256:6c10ebef73ba2a5c10e5b821d7f4d82e7b126aae0e67fd7432bbd6a65dd7f024"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Placeholders"
+                },
+                "fragment": "sha256:88b1f29e124bd7892dd4dcacc0b4b4cb953c600e794cd088f4231a05a3411de4"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Members"
+                },
+                "fragment": "sha256:43f8ddc8373d9e61ec445053ad537743c31a8e20575d129846c84b94c590eec7"
+              }
+            ]
+          },
+          "request": 1192,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.53,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.18,
+              "insufficient": 0.01,
+              "partial": 0.16,
+              "supported": 0.65
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "parse-placeholder",
+            "definition": "sha256:7b347b482430c4464cf19c31807156d4846611bb52ea3749f461430504a997dc",
+            "statement": {
+              "evidence": "code.evidence.format.template",
+              "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+              "storage": "plain",
+              "select": {
+                "lines": "41-70"
+              },
+              "fragment": "sha256:c636f9e5ff2885f0cd7bd536ef9ed31a2129b23458c81433b591be54145ce793"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Placeholders"
+                },
+                "fragment": "sha256:88b1f29e124bd7892dd4dcacc0b4b4cb953c600e794cd088f4231a05a3411de4"
+              },
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Members"
+                },
+                "fragment": "sha256:43f8ddc8373d9e61ec445053ad537743c31a8e20575d129846c84b94c590eec7"
+              },
+              {
+                "evidence": "spec.reproduction",
+                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Reconstruction"
+                },
+                "fragment": "sha256:cbf1a2714e70776deefc57f9dbc2d14fbee27a79c496065685c518ff46bdcdc5"
+              }
+            ]
+          },
+          "request": 1193,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.28,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.05,
+              "insufficient": 0.36,
+              "partial": 0.46,
+              "supported": 0.13
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-lists-placeholders",
+            "definition": "sha256:3a0db14e15b5a2e9c807a933d0d8de8aff09977a110cdb2667cf0b4c0c92abb9",
+            "statement": {
+              "evidence": "code.evidence.format.template",
+              "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+              "storage": "plain",
+              "select": {
+                "lines": "160-170"
+              },
+              "fragment": "sha256:d51ccc5d1badf1267c70479f46645e8157755bdb2265d542d218adc98f565840"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Placeholders"
+                },
+                "fragment": "sha256:88b1f29e124bd7892dd4dcacc0b4b4cb953c600e794cd088f4231a05a3411de4"
+              },
+              {
+                "evidence": "code.evidence.format.template",
+                "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+                "storage": "plain",
+                "select": {
+                  "lines": "72-89"
+                },
+                "fragment": "sha256:4835e3aeb51d4fcb2c072022a2c38e92acfc2158d4bf0c2bb1dad43a74ce1198"
+              }
+            ]
+          },
+          "request": 1194,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.27,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.02,
+              "insufficient": 0.2,
+              "partial": 0.45,
+              "supported": 0.33
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-lookup-fixture",
+            "definition": "sha256:f6f80ae0459a78f2b30efb06013e1a067e7c579892c7a0dc9db2bb4a23062ba7",
+            "statement": {
+              "evidence": "code.evidence.format.template",
+              "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+              "storage": "plain",
+              "select": {
+                "lines": "125-138"
+              },
+              "fragment": "sha256:c3dc2ed9df79076d453becb230c63baea9d9e9e5575f7737d70093a99e048dcd"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Placeholders"
+                },
+                "fragment": "sha256:88b1f29e124bd7892dd4dcacc0b4b4cb953c600e794cd088f4231a05a3411de4"
+              },
+              {
+                "evidence": "code.evidence.format.template",
+                "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+                "storage": "plain",
+                "select": {
+                  "lines": "72-89"
+                },
+                "fragment": "sha256:4835e3aeb51d4fcb2c072022a2c38e92acfc2158d4bf0c2bb1dad43a74ce1198"
+              }
+            ]
+          },
+          "request": 1194,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.31,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.04,
+              "insufficient": 0.48,
+              "partial": 0.3,
+              "supported": 0.18
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-expands-placeholders-and-escapes",
+            "definition": "sha256:af2408342a80bcd5a360e19869c2cd8cc624ad0befb4358b9d2ce078bf3b0222",
+            "statement": {
+              "evidence": "code.evidence.format.template",
+              "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+              "storage": "plain",
+              "select": {
+                "lines": "140-151"
+              },
+              "fragment": "sha256:694a72f7a1c5f8e64fb5034390ca354ca189df37b3b92e96ee1174dded3f12b9"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Placeholders"
+                },
+                "fragment": "sha256:88b1f29e124bd7892dd4dcacc0b4b4cb953c600e794cd088f4231a05a3411de4"
+              },
+              {
+                "evidence": "code.evidence.format.template",
+                "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+                "storage": "plain",
+                "select": {
+                  "lines": "41-70"
+                },
+                "fragment": "sha256:c636f9e5ff2885f0cd7bd536ef9ed31a2129b23458c81433b591be54145ce793"
+              },
+              {
+                "evidence": "code.evidence.format.template",
+                "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+                "storage": "plain",
+                "select": {
+                  "lines": "91-123"
+                },
+                "fragment": "sha256:7fa25871b279c214707d9bdd977d604466d5cb60d6f201867c0eb7288fc60b41"
+              }
+            ]
+          },
+          "request": 1195,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.35,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.09,
+              "insufficient": 0.14,
+              "partial": 0.51,
+              "supported": 0.26
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-rejects-unknown-and-malformed",
+            "definition": "sha256:9fbb3827f0814eb5a488b8b99abd19be393a38ebbe6ad3b7f46e04624a8b50ca",
+            "statement": {
+              "evidence": "code.evidence.format.template",
+              "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+              "storage": "plain",
+              "select": {
+                "lines": "153-158"
+              },
+              "fragment": "sha256:8779bfa48c4ea42d34dd6beeac2c2c4dcb8596ab28d1c3d9d03505542f75ba2b"
+            },
+            "citations": [
+              {
+                "evidence": "spec.interfaces",
+                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Placeholders"
+                },
+                "fragment": "sha256:88b1f29e124bd7892dd4dcacc0b4b4cb953c600e794cd088f4231a05a3411de4"
+              },
+              {
+                "evidence": "code.evidence.format.template",
+                "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+                "storage": "plain",
+                "select": {
+                  "lines": "41-70"
+                },
+                "fragment": "sha256:c636f9e5ff2885f0cd7bd536ef9ed31a2129b23458c81433b591be54145ce793"
+              },
+              {
+                "evidence": "code.evidence.format.template",
+                "snapshot": "sha256:003da7737076c26f5f468c6e58a0e02f76ebc9b40c6ffc0ce32c31bb7757a848",
+                "storage": "plain",
+                "select": {
+                  "lines": "91-123"
+                },
+                "fragment": "sha256:7fa25871b279c214707d9bdd977d604466d5cb60d6f201867c0eb7288fc60b41"
+              }
+            ]
+          },
+          "request": 1195,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.24,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.1,
+              "insufficient": 0.06,
+              "partial": 0.43,
+              "supported": 0.41
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

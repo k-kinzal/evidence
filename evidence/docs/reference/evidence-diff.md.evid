@@ -1,0 +1,126 @@
+version = 1
+id = "doc.reference.evidence-diff"
+title = "evidence diff"
+tags = ["docs"]
+subject = "../../../docs/reference/evidence-diff.md"
+
+[[claims]]
+id = "title"
+select = { lines = "1-2" }
+note = "The page title names the built-in `diff` command."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } }]
+
+[[claims]]
+id = "name"
+select = { heading = "## Name" }
+note = "`diff` compares recorded versions or a version and the working files, as the command table and its clap declaration say."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } }]
+
+[[claims]]
+id = "synopsis"
+select = { heading = "## Synopsis" }
+note = "`diff` takes a target, an optional other side, and `--definition` (conflicting with `--subject`), `--subject`, and `--stat`, as clap declares them."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } }]
+
+[[claims]]
+id = "description"
+select = { heading = "## Description" }
+note = "The `ID[:PATH][@VERSION]` form, case-insensitive prefixes, the default of the single current head, the three argument combinations, comparison against nothing for a deleted evidence file, and the per-side comparison of a conflict come from the Core's `diff`, version parsing, and prefix resolution, and the tests exercise them."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.interfaces", select = { heading = "### Targets" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1692-1698" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1215-1273" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } }]
+
+[[claims]]
+id = "options"
+select = { heading = "## Options" }
+note = "Inaccurate: `--definition` keeps only the `+`, `-`, and `~` key changes, so pins and acquisitions are not shown with it, as `show_diff` filters them out; `--subject` and `--stat` otherwise filter as described, and the revision test checks each flag."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-503" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
+
+[[claims]]
+id = "configuration"
+select = { heading = "## Configuration" }
+note = "`diff` reads only local records, objects, and working files, so no remote configuration is consulted."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } }]
+
+[[claims]]
+id = "output"
+select = { heading = "## Output" }
+note = "Definition lines with indented old and new values, the unified diff without context or the line-count summary, directory file marks, claims whose selection changed, the pin and acquisition names, the `side VERSION` layout of a conflict, and the `diff` JSON fields follow `show_diff` and the Core's comparison, and the tests check them; binary sizes and an unreadable version also have messages the page does not list."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.interfaces", select = { heading = "### Output" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-503" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "18-40" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "136-180" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "450-468" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "470-504" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1215-1273" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1275-1300" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1302-1360" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1362-1385" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } }]
+
+[[claims]]
+id = "exit-status"
+select = { heading = "## Exit Status"  }
+note = "Differences never change the exit status; an unknown or ambiguous version, an invalid prefix, mismatched IDs or paths, and concurrent heads without a version are errors that exit 2."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
+  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1692-1698" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
+
+[[claims]]
+id = "examples"
+select = { heading = "## Examples" }
+note = "The transcripts show working-file differences with `--stat` and `--definition`, two recorded versions, both sides of a conflict, the JSON form, and the errors for mismatched IDs and a non-hexadecimal version, behavior the comparison code produces and the distributed tests check."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-503" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "470-504" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1302-1360" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } }]
+
+[[claims]]
+id = "see-also"
+select = { heading = "## See Also" }
+note = "Navigational links to the log, revert, resolve, and status references and the history, conflict, and encryption chapters."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "doc.reference.evidence-log", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-revert", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-resolve", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-status", select = { lines = "1" } },
+  { ref = "doc.book.basics.viewing-history", select = { lines = "1" } },
+  { ref = "doc.book.branching.resolving-conflicts", select = { lines = "1" } },
+  { ref = "doc.book.internals.encryption", select = { lines = "1" } },
+]

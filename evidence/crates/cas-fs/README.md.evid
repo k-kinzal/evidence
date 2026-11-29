@@ -1,0 +1,87 @@
+version = 1
+id = "readme.cas-fs"
+title = "cas-fs"
+tags = ["docs"]
+subject = "../../../crates/cas-fs/README.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-8" }
+note = "Introduces the crate as a generic content-addressed store of SHA-256 blobs and Merkle trees that holds every snapshot for Evidence; the Ledger's identity and object store sections define that role, and the crate docs and manifest state the same scope."
+evidence = [
+  { ref = "agents", select = { heading = "#### Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.cas-fs.lib", select = { lines = "1-21" } },
+  { ref = "manifest.cas-fs", select = { lines = "1-11" } },
+]
+
+[[claims]]
+id = "what-it-does"
+select = { heading = "## What it does" }
+note = "Inaccurate: the list of operations (blobs, trees, atomic idempotent writes, reading back, verify/reachable/prune, hash_path, filters) matches the store and tree code and their tests, but it omits that the crate now also encrypts objects (`with_encryption`, `EncryptionKey`, `sealed/`) and splits shared content into chunks with manifests (`ChunkStore`), which the Ledger specification describes."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.cas-fs.id", select = { lines = "1-43" } },
+  { ref = "code.cas-fs.tree", select = { lines = "52-95" } },
+  { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
+  { ref = "code.cas-fs.store", select = { lines = "29-38" } },
+  { ref = "code.cas-fs.store", select = { lines = "88-131" } },
+  { ref = "code.cas-fs.store", select = { lines = "194-242" } },
+  { ref = "code.cas-fs.store", select = { lines = "284-293" } },
+  { ref = "code.cas-fs.store", select = { lines = "295-343" } },
+  { ref = "code.cas-fs.store", select = { lines = "365-387" } },
+  { ref = "code.cas-fs.store", select = { lines = "389-421" } },
+  { ref = "code.cas-fs.store", select = { lines = "438-469" } },
+  { ref = "code.cas-fs.store", select = { lines = "471-489" } },
+  { ref = "code.cas-fs.store", select = { lines = "491-521" } },
+  { ref = "code.cas-fs.store", select = { lines = "561-571" } },
+  { ref = "code.cas-fs.store", select = { lines = "607-615" } },
+  { ref = "code.cas-fs.chunks", select = { lines = "16-53" } },
+  { ref = "code.cas-fs.cipher", select = { lines = "23-49" } },
+  { ref = "test.cas-fs.store", select = { lines = "261-275" } },
+  { ref = "test.cas-fs.store", select = { lines = "277-295" } },
+  { ref = "test.cas-fs.store", select = { lines = "297-315" } },
+]
+
+[[claims]]
+id = "example"
+select = { heading = "## Example" }
+note = "A compiled doctest that stores a directory as a tree, checks that hash_path gives the same id, resolves a path inside it, and verifies the store; the README is included as a doctest and the round-trip test checks the same behavior."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.cas-fs.lib", select = { lines = "79-82" } },
+  { ref = "code.cas-fs.store", select = { lines = "284-293" } },
+  { ref = "code.cas-fs.store", select = { lines = "365-387" } },
+  { ref = "code.cas-fs.store", select = { lines = "438-469" } },
+  { ref = "code.cas-fs.store", select = { lines = "607-615" } },
+  { ref = "test.cas-fs.store", select = { lines = "17-52" } },
+]
+
+[[claims]]
+id = "layout-on-disk"
+select = { heading = "## Layout on disk" }
+note = "Inaccurate: the `blob/`, `tree/` and `tmp/` directories, the two-hex-digit fan-out and the `cas-fs-tree 1` tree encoding match the store and tree code, but the listing omits `sealed/`, where encrypted objects are stored under the digest of their ciphertext according to the object store specification and `sealed_path`."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.cas-fs.store", select = { lines = "60-86" } },
+  { ref = "code.cas-fs.store", select = { lines = "151-177" } },
+  { ref = "code.cas-fs.store", select = { lines = "556-559" } },
+  { ref = "code.cas-fs.tree", select = { lines = "1-6" } },
+  { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
+  { ref = "test.cas-fs.store", select = { lines = "187-238" } },
+]
+
+[[claims]]
+id = "features"
+select = { heading = "## Features" }
+note = "The optional `serde` feature serializes ObjectId as `sha256:<hex>`, the identity form the Ledger specifies; the manifest declares the feature, the id module implements it, and the license comes from the workspace manifest."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "manifest.cas-fs", select = { lines = "27-29" } },
+  { ref = "code.cas-fs.id", select = { lines = "84-97" } },
+  { ref = "manifest.workspace", select = { lines = "31" } },
+]

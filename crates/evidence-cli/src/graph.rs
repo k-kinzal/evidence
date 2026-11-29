@@ -4,7 +4,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::io::Write as _;
 
 use anyhow::{Context, Result};
-use evidence_core::{Project, format::Reference};
+use evidence::{Project, format::Reference};
 use frogql::Value as Gql;
 use frogql::model::graph::MemoryGraphStore;
 use frogql::model::value::{PathValue, format_date, format_datetime};

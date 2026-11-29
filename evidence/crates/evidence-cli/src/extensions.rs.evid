@@ -1,0 +1,48 @@
+version = 1
+id = "code.evidence-cli.extensions"
+title = "crates/evidence-cli/src/extensions.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-cli/src/extensions.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-12" }
+note = "Extension dispatch on PATH and the introspection used by shell completion."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+]
+
+[[claims]]
+id = "run-extension"
+select = { lines = "14-51" }
+note = "Runs `evidence-NAME` with the remaining arguments unchanged and in order, in the `-C` directory, and with that program's exit status; a name with `/` or `\\` or a program that cannot be started is an error."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+]
+
+[[claims]]
+id = "introspect"
+select = { lines = "53-101" }
+note = "`--list-cmds`, `--list-cmds=builtins`, and `COMMAND… --completion-helper` list commands, built-in commands only, or a command's options; `--list-cmds` at the top also lists Extensions on PATH."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "spec.extensions", select = { heading = "## Completions" } },
+]
+
+[[claims]]
+id = "extensions-on-path"
+select = { lines = "103-126" }
+note = "Collects the names of executable `evidence-*` programs on PATH."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+]
+
+[[claims]]
+id = "executable-name"
+select = { lines = "128-144" }
+note = "Decides per platform whether a PATH entry is an executable Extension."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "103-126" } },
+]

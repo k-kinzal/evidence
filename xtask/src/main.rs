@@ -6,6 +6,10 @@
 
 mod vocabulary;
 
+#[cfg(test)]
+#[path = "tests/schemas.rs"]
+mod tests;
+
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -14,7 +18,10 @@ use anyhow::{Context, Result, bail};
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
-        Some("schemas") => schemas(args.iter().any(|a| a == "--check")),
+        Some("schemas") => schemas(
+            &workspace_root().join("schemas"),
+            args.iter().any(|a| a == "--check"),
+        ),
         Some("vocabulary") => check_vocabulary(),
         _ => {
             let mut err = std::io::stderr().lock();
@@ -49,13 +56,12 @@ fn workspace_root() -> PathBuf {
 /// Every published schema: path under `schemas/` and its content.
 fn all_schemas() -> Vec<(&'static str, serde_json::Value)> {
     vec![
-        ("evid.schema.json", evidence_core::format::evid_schema()),
-        ("config.schema.json", evidence_core::format::config_schema()),
+        ("evid.schema.json", evidence::format::evid_schema()),
+        ("config.schema.json", evidence::format::config_schema()),
     ]
 }
 
-fn schemas(check: bool) -> Result<()> {
-    let dir = workspace_root().join("schemas");
+fn schemas(dir: &Path, check: bool) -> Result<()> {
     let mut stale: Vec<String> = Vec::new();
     for (name, schema) in all_schemas() {
         let path = dir.join(name);
@@ -77,7 +83,7 @@ fn schemas(check: bool) -> Result<()> {
     // Schemas no longer generated are not published.
     let published: Vec<&str> = all_schemas().iter().map(|(name, _)| *name).collect();
     let mut orphans = Vec::new();
-    for entry in std::fs::read_dir(&dir)? {
+    for entry in std::fs::read_dir(dir)? {
         let entry = entry?;
         let file = entry.file_name().to_string_lossy().into_owned();
         if entry.file_type()?.is_dir()

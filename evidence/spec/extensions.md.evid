@@ -1,0 +1,32 @@
+version = 1
+id = "spec.extensions"
+title = "Extensions"
+tags = ["spec"]
+subject = "../../spec/extensions.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-9" }
+note = "Top-anchored: the title and the introduction."
+evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
+
+[[claims]]
+id = "what-makes-something-an-extension"
+select = { heading = "## What Makes Something an Extension" }
+evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
+
+[[claims]]
+id = "the-wiki"
+select = { heading = "## The Wiki" }
+broad = "The wiki is one Extension; every subsection refines the same AGENTS.md sections, so citing them one by one would name no narrower source."
+evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }, { ref = "agents", select = { heading = "#### Security" } }]
+
+[[claims]]
+id = "the-daemon"
+select = { heading = "## The Daemon" }
+evidence = [{ ref = "agents", select = { heading = "#### Decentralization" } }, { ref = "agents", select = { heading = "#### Security" } }]
+
+[[claims]]
+id = "completions"
+select = { heading = "## Completions" }
+evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]

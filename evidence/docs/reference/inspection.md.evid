@@ -1,0 +1,21 @@
+version = 1
+id = "doc.reference.inspection"
+title = "Inspection and Comparison"
+tags = ["docs"]
+subject = "../../../docs/reference/inspection.md"
+
+[[claims]]
+id = "commands"
+select = { lines = "1-11" }
+note = "Navigational: `log`, `diff`, and `graph` read local records and definitions only, as their Core implementations show; the table summarizes their reference pages."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Commands" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
+  { ref = "code.evidence-cli.graph", select = { lines = "1-17" } },
+  { ref = "doc.reference.evidence-log", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-diff", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-graph", select = { lines = "1" } },
+]

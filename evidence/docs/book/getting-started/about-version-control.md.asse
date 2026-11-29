@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "evidence": "doc.book.getting-started.about-version-control",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "dated-copies",
+            "definition": "sha256:42f27a6406bcd991226bed8b2579cbcbd98aa2f069c3225e7756d57858f7c3ed",
+            "statement": {
+              "evidence": "doc.book.getting-started.about-version-control",
+              "snapshot": "sha256:0dbb1d6c1cd9d2efee1ccfa1a2a7908c7ed91e41ee5a77861e2a834104c6715f",
+              "storage": "plain",
+              "select": {
+                "heading": "## Dated Copies and \"Last Updated\" Fields"
+              },
+              "fragment": "sha256:40b8d07bc268ac6e872937dc963b47ceb3c792f47369d98126036db6066a1034"
+            },
+            "citations": [
+              {
+                "evidence": "spec.overview",
+                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Problem"
+                },
+                "fragment": "sha256:9d61cebf3c74982ecf80563e43513a7c23219a3ec100a766c886b9f5b01aed53"
+              },
+              {
+                "evidence": "spec.freshness",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Judgments and What They Depend On"
+                },
+                "fragment": "sha256:f4df3a40ed92dda8a6ed92d40fbb5b8cdd8c9c337322c2cbbc55eb7d98a2c363"
+              }
+            ]
+          },
+          "request": 727,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.29,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.23,
+              "partial": 0.47,
+              "supported": 0.29
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "intro",
+            "definition": "sha256:0558c7f4b981d8d99a6b396bbf7a9e3a6ff8a43b50be0124317a132d739a8dca",
+            "statement": {
+              "evidence": "doc.book.getting-started.about-version-control",
+              "snapshot": "sha256:0dbb1d6c1cd9d2efee1ccfa1a2a7908c7ed91e41ee5a77861e2a834104c6715f",
+              "storage": "plain",
+              "select": {
+                "lines": "1-16"
+              },
+              "fragment": "sha256:9f0dadc47fe8037326ba84e9f6dc93877d026e7fdab363953da6e2d9826ef103"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Vision"
+                },
+                "fragment": "sha256:3a0a42ccee6d834ca21ce8aa70722e2a34e00da50ff3d3cf320747599fe86247"
+              },
+              {
+                "evidence": "spec.overview",
+                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Problem"
+                },
+                "fragment": "sha256:9d61cebf3c74982ecf80563e43513a7c23219a3ec100a766c886b9f5b01aed53"
+              }
+            ]
+          },
+          "request": 838,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.45,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.03,
+              "partial": 0.59,
+              "supported": 0.35
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "version-control-for-knowledge",
+            "definition": "sha256:c72ab3e7a5c9dcf8933b39ee1d87eca4be46257d15798b328555cc587c41791d",
+            "statement": {
+              "evidence": "doc.book.getting-started.about-version-control",
+              "snapshot": "sha256:0dbb1d6c1cd9d2efee1ccfa1a2a7908c7ed91e41ee5a77861e2a834104c6715f",
+              "storage": "plain",
+              "select": {
+                "heading": "## Version Control for Knowledge"
+              },
+              "fragment": "sha256:5f0fdc8ea0cac626051a196f19c6dd941cf0559fe053b369e3e5c7cd47079c4b"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Vision"
+                },
+                "fragment": "sha256:3a0a42ccee6d834ca21ce8aa70722e2a34e00da50ff3d3cf320747599fe86247"
+              },
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### Decentralization"
+                },
+                "fragment": "sha256:60a4602dc5ec7ce361670f0020eee712eb301c0572bbd4ea03620431b4a318db"
+              },
+              {
+                "evidence": "spec.overview",
+                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Three Purposes"
+                },
+                "fragment": "sha256:2e0c035ad4c24a91e4ad41c25c9ee6f8d639f9f0dfa8cb127d2c55f0334bf937"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Participants and Synchronization"
+                },
+                "fragment": "sha256:67ec128f4ac44c49f3a0e5ebd7c1480ad69c869bdeac3da95101450e86272d8e"
+              },
+              {
+                "evidence": "code.evidence.update",
+                "snapshot": "sha256:d4d3fc78148871ad261206a7b3179b3871f3c475de85a835ba73ebb0b0ffff23",
+                "storage": "plain",
+                "select": {
+                  "lines": "485-506"
+                },
+                "fragment": "sha256:c6799dd5cbc57f875713603364167322b40bd1ccbbfd42edcb2f00f779db0b65"
+              },
+              {
+                "evidence": "code.evidence.update",
+                "snapshot": "sha256:d4d3fc78148871ad261206a7b3179b3871f3c475de85a835ba73ebb0b0ffff23",
+                "storage": "plain",
+                "select": {
+                  "lines": "508-584"
+                },
+                "fragment": "sha256:c3d38f6d621806bf58b9f5402155bcdd2cecf074acf869b5d7e93eda59d894a5"
+              },
+              {
+                "evidence": "code.evidence.status",
+                "snapshot": "sha256:e50bfda709ba8afa1455b61f317b3283fb6e5c72a4599f161fd6961ac4dabe77",
+                "storage": "plain",
+                "select": {
+                  "lines": "766-787"
+                },
+                "fragment": "sha256:0220d48ead78d3afd96269b7e04da278d43ef56022a32898cc961dee474c43ff"
+              }
+            ]
+          },
+          "request": 846,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.71,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.01,
+              "insufficient": 0.01,
+              "partial": 0.2,
+              "supported": 0.78
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "citations",
+            "definition": "sha256:b9b21d2a8996b09d0eb385481aa5940610465494b08ea4aa97c26a9c96e54555",
+            "statement": {
+              "evidence": "doc.book.getting-started.about-version-control",
+              "snapshot": "sha256:0dbb1d6c1cd9d2efee1ccfa1a2a7908c7ed91e41ee5a77861e2a834104c6715f",
+              "storage": "plain",
+              "select": {
+                "heading": "## Citations"
+              },
+              "fragment": "sha256:c581a789eb8e3e68a47c90640854e45c5c3f038b76070263528aaafced40061d"
+            },
+            "citations": [
+              {
+                "evidence": "agents",
+                "snapshot": "sha256:6949f40fb7d806f534e9f369694c66277ba73cc4a24a302fb9e785f39fc30e8a",
+                "storage": "plain",
+                "select": {
+                  "heading": "### Knowledge Relationships Through Evidence"
+                },
+                "fragment": "sha256:58f575f3c98ba83fb8de5b9b181b07035a2eb6425a972f1ad266df65921de75a"
+              },
+              {
+                "evidence": "spec.overview",
+                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Problem"
+                },
+                "fragment": "sha256:9d61cebf3c74982ecf80563e43513a7c23219a3ec100a766c886b9f5b01aed53"
+              },
+              {
+                "evidence": "spec.model",
+                "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Claims and Citations"
+                },
+                "fragment": "sha256:2662174f82039d34c75e1056d8f6ef6d66f8ec2e5aa7707426c76572c32c2df2"
+              },
+              {
+                "evidence": "spec.updating",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Propagation"
+                },
+                "fragment": "sha256:13993bed3ec845670be6a1a9e4e6c47055ddeaf76ab0b1ede32da026abd43f86"
+              }
+            ]
+          },
+          "request": 1040,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.13,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.26,
+              "insufficient": 0.06,
+              "partial": 0.33,
+              "supported": 0.35
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

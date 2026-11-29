@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::ValueEnum;
-use evidence_core::AssessmentOutcome;
+use evidence::AssessmentOutcome;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use ureq::tls::{Certificate, RootCerts, TlsConfig};
@@ -397,3 +397,7 @@ fn choice_probabilities(
 fn fail(error: String) -> AssessmentOutcome {
     AssessmentOutcome::Failed { error }
 }
+
+#[cfg(test)]
+#[path = "tests/adapter.rs"]
+mod tests;

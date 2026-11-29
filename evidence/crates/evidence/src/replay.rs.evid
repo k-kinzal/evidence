@@ -1,0 +1,187 @@
+version = 1
+id = "code.evidence.replay"
+title = "crates/evidence/src/replay.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/replay.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-20" }
+note = "Replay objects: imports, the salt length, and the 4 MiB limit of the portable state."
+evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]
+
+[[claims]]
+id = "publish-eligibility"
+select = { lines = "22-98" }
+note = "A replay object is offered only for encrypted content that is a function of dependencies at least one of which is confidential, and never for members or lists of members, a version computed from its own previous version or citing itself at a fixed revision, two versions of the same dependency, or more than 256 dependencies; an unchanged basis reuses the existing object."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "publish-encrypt"
+select = { lines = "99-147" }
+note = "Encrypts the adopted content with its portable state (runs with their inputs, pins with their citations, returned claims) but without run identifiers, failed attempts, who recorded a pin, and locator values, under a key derived from the exact content of the replay inputs, and stores it in the shared replay store."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+]
+
+[[claims]]
+id = "same-basis"
+select = { lines = "149-169" }
+note = "Whether a new state rests on the same content, judgments, runs and inputs as the one an existing replay object was made for."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "code.evidence.replay", select = { lines = "22-98" } },
+]
+
+[[claims]]
+id = "replay-dependencies"
+select = { lines = "171-192" }
+note = "The replay inputs and their versions: the inputs runs read and the versions pins cite; a version reading itself or two versions of the same knowledge has none."
+evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]
+
+[[claims]]
+id = "key-context"
+select = { lines = "194-197" }
+note = "Binds the key to the evidence ID and the list of replay inputs, so an object cannot be presented as the content of another ID."
+evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]
+
+[[claims]]
+id = "replay-io-error"
+select = { lines = "199-201" }
+note = "Maps a stream error while writing or reading a replay object."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "code.evidence.replay", select = { lines = "99-147" } },
+]
+
+[[claims]]
+id = "key-derivation"
+select = { lines = "203-237" }
+note = "Hashes the salt, the context and the exact bytes of every input, then derives the key with Argon2id, deliberately slow so that guessing inputs is expensive."
+evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]
+
+[[claims]]
+id = "replay-store"
+select = { lines = "239-246" }
+note = "Replay objects are kept in the shared store `objects/replay/v1/`."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+]
+
+[[claims]]
+id = "restore-available"
+select = { lines = "248-316" }
+note = "Restores accepted versions whose replay objects open with the inputs present, round after round in dependency order as long as something new opens, refusing malformed input lists."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
+]
+
+[[claims]]
+id = "safe-subject"
+select = { lines = "318-339" }
+note = "A path to restore or read lies inside the project, outside `.git` and `.evidence`, and passes through no symbolic link."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+]
+
+[[claims]]
+id = "snapshot-stream"
+select = { lines = "341-361" }
+note = "Streams a file snapshot as is and a directory snapshot as a canonical archive, as replay input or body."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "code.evidence.replay_archive", select = { lines = "12-40" } },
+]
+
+[[claims]]
+id = "input-files"
+select = { lines = "363-395" }
+note = "Reads the content of every replay input from the working files; a missing input means the object cannot be opened."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
+]
+
+[[claims]]
+id = "staging-dir"
+select = { lines = "397-404" }
+note = "A scratch directory inside the project for staging restored content."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "code.evidence.replay", select = { lines = "406-424" } },
+]
+
+[[claims]]
+id = "restore-one"
+select = { lines = "406-424" }
+note = "Opens one replay object, stages its content, and commits the restoration."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+]
+
+[[claims]]
+id = "open-snapshot"
+select = { lines = "426-436" }
+note = "Opens a replay object only to learn the snapshot it contains, without restoring it."
+evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]
+
+[[claims]]
+id = "decode-authenticate"
+select = { lines = "438-468" }
+note = "Derives the key from the inputs held and decrypts; a failed authentication is indistinguishable from inputs not held, and the version keeps waiting; the same inputs are not tried twice."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
+]
+
+[[claims]]
+id = "decode-verify-snapshot"
+select = { lines = "469-510" }
+note = "Decodes the portable state and content, requires the state's inputs to be exactly the replay inputs, and the decoded content of generated knowledge to have the snapshot ID recorded as its adopted version."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "spec.reproduction", select = { heading = "## What It Is to Reproduce a Version" } },
+]
+
+[[claims]]
+id = "decode-verify-inputs"
+select = { lines = "511-532" }
+note = "Each input used must have the snapshot ID recorded for it."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Replay" } },
+  { ref = "spec.reproduction", select = { heading = "## What It Is to Reproduce a Version" } },
+]
+
+[[claims]]
+id = "replaceable"
+select = { lines = "534-548" }
+note = "Whether working content consists only of files and directories that a snapshot would contain."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "code.evidence.replay", select = { lines = "550-591" } },
+]
+
+[[claims]]
+id = "commit-restored"
+select = { lines = "550-591" }
+note = "Never replaces local content that is not a version the worktree applied (`has local content; refusing to replace it with a recovered version`), and writes the subject and its private state through one journal transaction."
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+]
+
+[[claims]]
+id = "unit-tests-module"
+select = { lines = "593-595" }
+note = "Includes the unit tests kept in `tests/replay_integrity.rs`."
+evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]

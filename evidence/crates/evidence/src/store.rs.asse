@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "evidence": "code.evidence.store",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "module-header",
+            "definition": "sha256:505203259b285ca787e8c149960afc789fde940959259ddce5c75fdb904e7839",
+            "statement": {
+              "evidence": "code.evidence.store",
+              "snapshot": "sha256:6293420bbfec883dec32626f8d613c46260a9334d21002c255b4454edae9743f",
+              "storage": "plain",
+              "select": {
+                "lines": "1-10"
+              },
+              "fragment": "sha256:38fa3f5d4713e8cc94d3cf12763aa610bd48e9ca8028182a945dcd7f03c0eba1"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Object Store"
+                },
+                "fragment": "sha256:4dac6317fe5640781f1e52b271d072ac0e595fc095a55fbb854182ae65d28869"
+              }
+            ]
+          },
+          "request": 690,
+          "question": "q8",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.13,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.07,
+              "insufficient": 0.3,
+              "partial": 0.35,
+              "supported": 0.28
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "roots-definitions-and-content",
+            "definition": "sha256:a508c5bb9f55753fff3b1afe452d42a7b8c3749bb99be897e561e46bae7682cd",
+            "statement": {
+              "evidence": "code.evidence.store",
+              "snapshot": "sha256:6293420bbfec883dec32626f8d613c46260a9334d21002c255b4454edae9743f",
+              "storage": "plain",
+              "select": {
+                "lines": "12-42"
+              },
+              "fragment": "sha256:ae97a06bb5cc9d933803f9acda4a69dff1eb9b42bbed0049fcd183056a9f4cd6"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Object Store"
+                },
+                "fragment": "sha256:4dac6317fe5640781f1e52b271d072ac0e595fc095a55fbb854182ae65d28869"
+              }
+            ]
+          },
+          "request": 690,
+          "question": "q9",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.21,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.07,
+              "insufficient": 0.17,
+              "partial": 0.35,
+              "supported": 0.41
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "roots-runs-and-pins",
+            "definition": "sha256:c30efd05b76068819da916e2c530361da3bcd47cb87f1b423df9de577f2a7fe2",
+            "statement": {
+              "evidence": "code.evidence.store",
+              "snapshot": "sha256:6293420bbfec883dec32626f8d613c46260a9334d21002c255b4454edae9743f",
+              "storage": "plain",
+              "select": {
+                "lines": "43-68"
+              },
+              "fragment": "sha256:26787f5553a617c9b05792d9a4f64ac07e4efe78824203d4f0fc9d978ff1e209"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Object Store"
+                },
+                "fragment": "sha256:4dac6317fe5640781f1e52b271d072ac0e595fc095a55fbb854182ae65d28869"
+              }
+            ]
+          },
+          "request": 690,
+          "question": "q10",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.15,
+            "label": "supported",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.28,
+              "partial": 0.3,
+              "supported": 0.36
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "prune-locked",
+            "definition": "sha256:8c966786c1252ebdef6511f5aec7e6a7c2c1f7ce4c23bc3f745f5a10874a2e9d",
+            "statement": {
+              "evidence": "code.evidence.store",
+              "snapshot": "sha256:6293420bbfec883dec32626f8d613c46260a9334d21002c255b4454edae9743f",
+              "storage": "plain",
+              "select": {
+                "lines": "77-100"
+              },
+              "fragment": "sha256:99e2a98df8eec1b08a592585d8187996feed4413d491ab28b0f9e78fe89115f7"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Object Store"
+                },
+                "fragment": "sha256:4dac6317fe5640781f1e52b271d072ac0e595fc095a55fbb854182ae65d28869"
+              },
+              {
+                "evidence": "spec.verification",
+                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Assessment Records"
+                },
+                "fragment": "sha256:439d229ef5a9bf80017d4ca87ba1236ceae32585a3e0d9f01ee5f2d7de7f61cf"
+              }
+            ]
+          },
+          "request": 697,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.29,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.44,
+              "partial": 0.47,
+              "supported": 0.03
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "prune",
+            "definition": "sha256:b3709e490550da571d27a54cc176468bc747f62fbf291396f3de3a60d01b0eee",
+            "statement": {
+              "evidence": "code.evidence.store",
+              "snapshot": "sha256:6293420bbfec883dec32626f8d613c46260a9334d21002c255b4454edae9743f",
+              "storage": "plain",
+              "select": {
+                "lines": "70-75"
+              },
+              "fragment": "sha256:b132cc147f03754874ffa4027c845582d498c24def247de2746eaa5f542d45f1"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## The Object Store"
+                },
+                "fragment": "sha256:4dac6317fe5640781f1e52b271d072ac0e595fc095a55fbb854182ae65d28869"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Atomicity"
+                },
+                "fragment": "sha256:63f863531f2d51ab2798827e5793e219404e75cb7c1389484d670806e900a575"
+              }
+            ]
+          },
+          "request": 698,
+          "question": "q1",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.51,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.16,
+              "insufficient": 0.15,
+              "partial": 0.63,
+              "supported": 0.06
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

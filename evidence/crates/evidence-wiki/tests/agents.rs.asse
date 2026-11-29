@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "evidence": "test.evidence-wiki.agents",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "test-module-header",
+            "definition": "sha256:6f9eddc733b6f0f22ada05e640f58e4df7695b6c6a4d47fc4f161b2505eb102b",
+            "statement": {
+              "evidence": "test.evidence-wiki.agents",
+              "snapshot": "sha256:7598e44a48aa2e80636d3150f06ccb1cf53814dc92c4a08a129120dea3d0c044",
+              "storage": "plain",
+              "select": {
+                "lines": "1-8"
+              },
+              "fragment": "sha256:3154e2f284311de3a66d03d0d38d26dc1632cfa59de298489f4f816afdb1fe32"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              },
+              {
+                "evidence": "code.evidence-wiki.agents",
+                "snapshot": "sha256:f5549526a6b67d7fa0c19214bcfcde3547f358ae81bbab99165c547d53713a21",
+                "storage": "plain",
+                "select": {
+                  "lines": "1-24"
+                },
+                "fragment": "sha256:b2af0c4f5c86c0eb9c88df6a562074be7116adbc3c7d334ddbdfea28e4d8f382"
+              }
+            ]
+          },
+          "request": 1427,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.61,
+            "label": "insufficient",
+            "probabilities": {
+              "contradicted": 0.03,
+              "insufficient": 0.71,
+              "partial": 0.24,
+              "supported": 0.02
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "agent-fixture",
+            "definition": "sha256:52fc149da2c51b3d4d322446a7554dd01eaba19e0aac3889a4ee484916b29b2e",
+            "statement": {
+              "evidence": "test.evidence-wiki.agents",
+              "snapshot": "sha256:7598e44a48aa2e80636d3150f06ccb1cf53814dc92c4a08a129120dea3d0c044",
+              "storage": "plain",
+              "select": {
+                "lines": "10-20"
+              },
+              "fragment": "sha256:3d316a04be810c445c439fe0cee085e6b15eba169e7247d1bfb45fe0f83db7c0"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              },
+              {
+                "evidence": "code.evidence-wiki.config",
+                "snapshot": "sha256:92eccfbbc3a4ed64e5ece3fc3b3ef17364e7c53cbeb3c52d6a9d155e785e62e5",
+                "storage": "plain",
+                "select": {
+                  "lines": "98-121"
+                },
+                "fragment": "sha256:c9b63460848d1644818dc01a771e6bdcb4245cd2272d91b14dddab24acd9744d"
+              }
+            ]
+          },
+          "request": 1428,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.35,
+            "label": "contradicted",
+            "probabilities": {
+              "contradicted": 0.51,
+              "insufficient": 0.19,
+              "partial": 0.27,
+              "supported": 0.03
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-timeout-kills-logs-and-prunes-oldest",
+            "definition": "sha256:427c0d5ce970869ce585d07db65624f42828d8e680ef19927c7b1834fb8787a3",
+            "statement": {
+              "evidence": "test.evidence-wiki.agents",
+              "snapshot": "sha256:7598e44a48aa2e80636d3150f06ccb1cf53814dc92c4a08a129120dea3d0c044",
+              "storage": "plain",
+              "select": {
+                "lines": "22-70"
+              },
+              "fragment": "sha256:5a3579cf106a946d5f1630f21ceddfc6fbda72c2877d68f331d884f4df89c82c"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              },
+              {
+                "evidence": "code.evidence-wiki.agents",
+                "snapshot": "sha256:f5549526a6b67d7fa0c19214bcfcde3547f358ae81bbab99165c547d53713a21",
+                "storage": "plain",
+                "select": {
+                  "lines": "72-78"
+                },
+                "fragment": "sha256:f797b86ffd9843faf0cdec5583c4d1151b6b74a5e2c381419703d3fc3cc9154c"
+              },
+              {
+                "evidence": "code.evidence-wiki.agents",
+                "snapshot": "sha256:f5549526a6b67d7fa0c19214bcfcde3547f358ae81bbab99165c547d53713a21",
+                "storage": "plain",
+                "select": {
+                  "lines": "93-175"
+                },
+                "fragment": "sha256:9758a52d70a0987252f8c649badd228417a10799ebbb061e4b58c7e4c93a8094"
+              },
+              {
+                "evidence": "code.evidence-wiki.agents",
+                "snapshot": "sha256:f5549526a6b67d7fa0c19214bcfcde3547f358ae81bbab99165c547d53713a21",
+                "storage": "plain",
+                "select": {
+                  "lines": "181-195"
+                },
+                "fragment": "sha256:5a29bfaea5041f6b59b44c3db15f01003ef671a198669c57d09af250e8f9a1d0"
+              },
+              {
+                "evidence": "code.evidence-wiki.agents",
+                "snapshot": "sha256:f5549526a6b67d7fa0c19214bcfcde3547f358ae81bbab99165c547d53713a21",
+                "storage": "plain",
+                "select": {
+                  "lines": "197-203"
+                },
+                "fragment": "sha256:2af11feb85ae8f267a8dac06976b88c9ba9e80f270856c6fde41bd4dca79eecf"
+              }
+            ]
+          },
+          "request": 1430,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.28,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.26,
+              "insufficient": 0.02,
+              "partial": 0.46,
+              "supported": 0.26
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-startup-respects-recent-runs",
+            "definition": "sha256:e60eee9e6c0274ec190a1b09f4345d18a32038bd4f73e48e88188410940d0579",
+            "statement": {
+              "evidence": "test.evidence-wiki.agents",
+              "snapshot": "sha256:7598e44a48aa2e80636d3150f06ccb1cf53814dc92c4a08a129120dea3d0c044",
+              "storage": "plain",
+              "select": {
+                "lines": "137-198"
+              },
+              "fragment": "sha256:96671c57df64a1b7d704d15c51ad6326e046bbfda1604ac31794796aa0c10351"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              },
+              {
+                "evidence": "code.evidence-wiki.agents",
+                "snapshot": "sha256:f5549526a6b67d7fa0c19214bcfcde3547f358ae81bbab99165c547d53713a21",
+                "storage": "plain",
+                "select": {
+                  "lines": "72-91"
+                },
+                "fragment": "sha256:ade3f7af80f508c32daa97254d96680f9bc19117947875675726bd64eba88241"
+              },
+              {
+                "evidence": "code.evidence-wiki.agents",
+                "snapshot": "sha256:f5549526a6b67d7fa0c19214bcfcde3547f358ae81bbab99165c547d53713a21",
+                "storage": "plain",
+                "select": {
+                  "lines": "222-366"
+                },
+                "fragment": "sha256:fcf96558bc973bbfab3e93e55c489de647bbb947d6fb57a71993a87354177450"
+              }
+            ]
+          },
+          "request": 1431,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.4,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.17,
+              "insufficient": 0.07,
+              "partial": 0.55,
+              "supported": 0.21
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-scheduler-serializes-runs-and-drops-removed-agents",
+            "definition": "sha256:c32c7a50876c4661cb8b5538ddd965857d988fbc6241dacd018983d12de8027e",
+            "statement": {
+              "evidence": "test.evidence-wiki.agents",
+              "snapshot": "sha256:7598e44a48aa2e80636d3150f06ccb1cf53814dc92c4a08a129120dea3d0c044",
+              "storage": "plain",
+              "select": {
+                "lines": "72-135"
+              },
+              "fragment": "sha256:dbb3417a7810f10cc87bd72e7ac92277b1d28aa02af5b748bc6a2598db0fc46f"
+            },
+            "citations": [
+              {
+                "evidence": "spec.extensions",
+                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
+                "storage": "plain",
+                "select": {
+                  "heading": "#### The Scheduler"
+                },
+                "fragment": "sha256:692d7b07c16a3625562536b92485c1931d5ee0e25e018cf312cc388e15b95c75"
+              },
+              {
+                "evidence": "code.evidence-wiki.agents",
+                "snapshot": "sha256:f5549526a6b67d7fa0c19214bcfcde3547f358ae81bbab99165c547d53713a21",
+                "storage": "plain",
+                "select": {
+                  "lines": "222-366"
+                },
+                "fragment": "sha256:fcf96558bc973bbfab3e93e55c489de647bbb947d6fb57a71993a87354177450"
+              },
+              {
+                "evidence": "code.evidence-wiki.agents",
+                "snapshot": "sha256:f5549526a6b67d7fa0c19214bcfcde3547f358ae81bbab99165c547d53713a21",
+                "storage": "plain",
+                "select": {
+                  "lines": "375-381"
+                },
+                "fragment": "sha256:6e38303359c08963877dbbbba7df7f2bb26417a2439f32470669afe20fc23135"
+              }
+            ]
+          },
+          "request": 1433,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.35,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.22,
+              "insufficient": 0.05,
+              "partial": 0.51,
+              "supported": 0.22
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

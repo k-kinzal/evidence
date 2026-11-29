@@ -1,0 +1,130 @@
+version = 1
+id = "code.evidence.distributed.store"
+title = "crates/evidence/src/distributed/store.rs"
+tags = ["code"]
+subject = "../../../../../crates/evidence/src/distributed/store.rs"
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-10" }
+note = "Imports of the record store and the shared object store."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "record-store"
+select = { lines = "12-17" }
+note = "The record store under `.evidence/distributed/` and the map of records by identity."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "record-read-save"
+select = { lines = "19-48" }
+note = "Reads a record by its address, checking it against its identity and canonical form whenever it is loaded, and saves a record create-only under the digest of its encoding."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "load-with-parents"
+select = { lines = "50-74" }
+note = "Loads records together with their ancestors by address and checks that every parent exists and belongs to the same evidence ID."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+]
+
+[[claims]]
+id = "receipts"
+select = { lines = "76-83" }
+note = "Marks, in the worktree's local state, which records arrived from which remote."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
+
+[[claims]]
+id = "exchanged-object-store"
+select = { lines = "85-90" }
+note = "The store of parts exchanged with peers, `.evidence/distributed/objects/`."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+
+[[claims]]
+id = "validate-edges"
+select = { lines = "92-123" }
+note = "Checks the graph of records: every parent exists, is not the record itself, and has the same evidence ID, and a merge base is a common ancestor of every parent."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
+]
+
+[[claims]]
+id = "ancestors"
+select = { lines = "125-139" }
+note = "The ancestors of versions along the chain of parents."
+evidence = [{ ref = "spec.ledger", select = { heading = "## History" } }]
+
+[[claims]]
+id = "parent-first-order"
+select = { lines = "141-158" }
+note = "Orders records so that every record comes after its parents, the order in which records are transferred and stored."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
+
+[[claims]]
+id = "transitive-dependencies"
+select = { lines = "160-179" }
+note = "Extends a set of evidence IDs by everything they depend on, transitively, as recorded."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
+
+[[claims]]
+id = "object-domains-and-keys"
+select = { lines = "181-204" }
+note = "Shared objects are plaintext snapshots, replay objects, or sealed pins, each addressed as a manifest or a part."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "shared-objects"
+select = { lines = "206-239" }
+note = "The shared stores `objects/plain/v1/`, `objects/replay/v1/` and `objects/pins/v1/` of manifests and parts, read and imported by identity."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+]
+
+[[claims]]
+id = "verify-shared-objects"
+select = { lines = "241-250" }
+note = "Verifies the available shared parts of every domain and collects the corrupt ones, as `evidence gc` does."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "content-roots"
+select = { lines = "252-264" }
+note = "The shared objects a record names: its plaintext snapshot, its replay object, and its sealed pins."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+]
+
+[[claims]]
+id = "transfer-object-closure"
+select = { lines = "266-324" }
+note = "Copies the manifests and parts a record names, descending into directory trees, storing only what the receiver lacks; a missing part leaves the transfer incomplete instead of failing, so the record can travel without its content."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
+  { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
+]
+
+[[claims]]
+id = "test-loads-parents-missed-by-scan"
+select = { lines = "326-361" }
+note = "A record whose parents were missed by the inventory scan is loaded with its ancestors by address, and loading fails when an ancestor is missing."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "50-74" } },
+]

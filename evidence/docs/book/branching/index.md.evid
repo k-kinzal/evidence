@@ -1,0 +1,50 @@
+version = 1
+id = "doc.book.branching.index"
+title = "Branching"
+tags = ["docs"]
+subject = "../../../../docs/book/branching/index.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-8" }
+note = "A branch is a separate line of work on which versions are recorded, switched between and merged, as the Ledger's branches define and the branch commands implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "262-290" } },
+]
+
+[[claims]]
+id = "per-knowledge-merging"
+select = { lines = "10-17" }
+note = "Merging works per evidence ID and per part of the record, so disjoint changes never conflict and a conflict names one ID and part, as the merging rules and the per-part combination show."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "82-108" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "109-140" } },
+  { ref = "test.evidence.distributed.merge", select = { lines = "150-227" } },
+]
+
+[[claims]]
+id = "branches-and-the-graph"
+select = { lines = "19-22" }
+note = "Productions rebuild and claims go stale on a branch just as on main, because an update and the Core's judgments apply to whatever branch the working files show."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "156-186" } },
+  { ref = "code.evidence.status", select = { lines = "766-787" } },
+]
+
+[[claims]]
+id = "chapter-contents"
+select = { lines = "24-31" }
+note = "Navigational: introduces the four sections of the chapter, which it summarizes."
+evidence = [
+  { ref = "doc.book.branching.nutshell", select = { lines = "1" } },
+  { ref = "doc.book.branching.basic-branching-and-merging", select = { lines = "1" } },
+  { ref = "doc.book.branching.resolving-conflicts", select = { lines = "1" } },
+  { ref = "doc.book.branching.branch-management", select = { lines = "1" } },
+  { ref = "spec.ledger", select = { heading = "### Branches" } },
+]

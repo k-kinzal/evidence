@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "evidence": "test.cas-fs.unit.cipher",
+  "runs": [
+    {
+      "id": "sha256:365fa3d83bcfee2d4f730908d4e04a5119bb27d560b2149db908a1da66887df4",
+      "storage": "encrypted",
+      "at": "2026-11-29T04:12:27.422845Z",
+      "kind": "citation-correctness",
+      "evaluator": "jev",
+      "model": "jev-1.14.0",
+      "results": [
+        {
+          "target": {
+            "claim": "test-sealed-metadata",
+            "definition": "sha256:431fe29bdfad799f73df70df2b298453478ab5cc61e1f243c3873ad929d479da",
+            "statement": {
+              "evidence": "test.cas-fs.unit.cipher",
+              "snapshot": "sha256:aaf3492451a3104dbd27cba9854797ccb565556b5acc7917e108dd464aa620d4",
+              "storage": "plain",
+              "select": {
+                "lines": "1-28"
+              },
+              "fragment": "sha256:9234d4f1efb2dd3eb59a1d396ae2f954933075c74ede1ce72f0256e69daa7488"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Confidentiality"
+                },
+                "fragment": "sha256:ad6dba46e44c579b29a20fde8748bb33534510c8226b7e3c507b1f28da6ed672"
+              },
+              {
+                "evidence": "code.cas-fs.cipher",
+                "snapshot": "sha256:16baa886e0b6750409c14fda4de28d6c0631be5b40208ea8f63d1087cdceac59",
+                "storage": "plain",
+                "select": {
+                  "lines": "51-79"
+                },
+                "fragment": "sha256:9fc5d6e14177ac7a7b56622d9ba50c10288db43f3774bd38400d2911e98a0c5a"
+              }
+            ]
+          },
+          "request": 168,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.41,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.05,
+              "partial": 0.56,
+              "supported": 0.33
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-read-errors-and-nonces",
+            "definition": "sha256:13464c6b042be4aedc3feb04f1c93771a05608f114d4a56d9a2bedda62f3ebe6",
+            "statement": {
+              "evidence": "test.cas-fs.unit.cipher",
+              "snapshot": "sha256:aaf3492451a3104dbd27cba9854797ccb565556b5acc7917e108dd464aa620d4",
+              "storage": "plain",
+              "select": {
+                "lines": "66-113"
+              },
+              "fragment": "sha256:cfc469918a2f4bf2ff805add6095dd9cb01283e4572ec19c3a9775de721b4fbf"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Confidentiality"
+                },
+                "fragment": "sha256:ad6dba46e44c579b29a20fde8748bb33534510c8226b7e3c507b1f28da6ed672"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Identity"
+                },
+                "fragment": "sha256:91d60ec800a8fe6bd93787f9b09badb4e4ddfc786d83ccccc888d9d7183aced8"
+              },
+              {
+                "evidence": "code.cas-fs.cipher",
+                "snapshot": "sha256:16baa886e0b6750409c14fda4de28d6c0631be5b40208ea8f63d1087cdceac59",
+                "storage": "plain",
+                "select": {
+                  "lines": "81-154"
+                },
+                "fragment": "sha256:22966ab632e289b80f162154e681cabdcea0ecbfa3da98911f33cdffa2a8d018"
+              },
+              {
+                "evidence": "code.cas-fs.cipher",
+                "snapshot": "sha256:16baa886e0b6750409c14fda4de28d6c0631be5b40208ea8f63d1087cdceac59",
+                "storage": "plain",
+                "select": {
+                  "lines": "156-180"
+                },
+                "fragment": "sha256:8fd459f0f7cf4042491a2b526a7367b3d991c2f25b0d424e752f48e226085124"
+              }
+            ]
+          },
+          "request": 177,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.52,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.05,
+              "partial": 0.64,
+              "supported": 0.25
+            }
+          }
+        },
+        {
+          "target": {
+            "claim": "test-frames-and-header",
+            "definition": "sha256:1940c2e3d870763205a25c91b545ffe11dc9ed3bd8eccef267712024a8f62e4a",
+            "statement": {
+              "evidence": "test.cas-fs.unit.cipher",
+              "snapshot": "sha256:aaf3492451a3104dbd27cba9854797ccb565556b5acc7917e108dd464aa620d4",
+              "storage": "plain",
+              "select": {
+                "lines": "30-64"
+              },
+              "fragment": "sha256:ac7c706e66adff2912cd922561624e0311e2bfae265c702ee4bdcb69c6750d5c"
+            },
+            "citations": [
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Confidentiality"
+                },
+                "fragment": "sha256:ad6dba46e44c579b29a20fde8748bb33534510c8226b7e3c507b1f28da6ed672"
+              },
+              {
+                "evidence": "spec.ledger",
+                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
+                "storage": "plain",
+                "select": {
+                  "heading": "## Identity"
+                },
+                "fragment": "sha256:91d60ec800a8fe6bd93787f9b09badb4e4ddfc786d83ccccc888d9d7183aced8"
+              },
+              {
+                "evidence": "code.cas-fs.cipher",
+                "snapshot": "sha256:16baa886e0b6750409c14fda4de28d6c0631be5b40208ea8f63d1087cdceac59",
+                "storage": "plain",
+                "select": {
+                  "lines": "23-49"
+                },
+                "fragment": "sha256:a338b92d404b03ca1a29982094152d3182371a04ac4667dc96f9fea2e18660a1"
+              },
+              {
+                "evidence": "code.cas-fs.cipher",
+                "snapshot": "sha256:16baa886e0b6750409c14fda4de28d6c0631be5b40208ea8f63d1087cdceac59",
+                "storage": "plain",
+                "select": {
+                  "lines": "81-154"
+                },
+                "fragment": "sha256:22966ab632e289b80f162154e681cabdcea0ecbfa3da98911f33cdffa2a8d018"
+              }
+            ]
+          },
+          "request": 180,
+          "question": "q0",
+          "status": "assessed",
+          "value": {
+            "confidence": 0.56,
+            "label": "partial",
+            "probabilities": {
+              "contradicted": 0.06,
+              "insufficient": 0.1,
+              "partial": 0.67,
+              "supported": 0.17
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

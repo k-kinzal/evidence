@@ -1,0 +1,81 @@
+version = 1
+id = "spec.verification"
+title = "Verification"
+tags = ["spec"]
+subject = "../../spec/verification.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-10" }
+note = "Top-anchored: the title and the introduction."
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "what-currency-leaves-open"
+select = { heading = "## What Currency Leaves Open" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }, { ref = "agents", select = { heading = "## Architecture" } }]
+
+[[claims]]
+id = "a-running-example"
+select = { heading = "## A Running Example" }
+evidence = [{ ref = "spec.freshness", select = { heading = "## A Running Example" } }]
+
+[[claims]]
+id = "counted-lines"
+select = { heading = "## Counted Lines" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "claim-coverage"
+select = { heading = "## Claim Coverage" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "usage-coverage"
+select = { heading = "## Usage Coverage" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "requirement-coverage"
+select = { heading = "## Requirement Coverage" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "broad-ranges"
+select = { heading = "## Broad Ranges" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "coverage-as-a-check"
+select = { heading = "## Coverage as a Check" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "assessment-records"
+select = { heading = "## Assessment Records" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }, { ref = "agents", select = { heading = "#### Immutability" } }]
+
+[[claims]]
+id = "evaluating-citation-correctness"
+select = { heading = "## Evaluating Citation Correctness" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+
+[[claims]]
+id = "replaying-a-run"
+select = { heading = "## Replaying a Run" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+
+[[claims]]
+id = "evaluators-and-credentials"
+select = { heading = "## Evaluators and Credentials" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }, { ref = "agents", select = { heading = "#### Security" } }]
+
+[[claims]]
+id = "exit-statuses"
+select = { heading = "## Exit Statuses" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## The Command Line" } }]
+
+[[claims]]
+id = "what-verification-guarantees"
+select = { heading = "## What Verification Guarantees" }
+evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]

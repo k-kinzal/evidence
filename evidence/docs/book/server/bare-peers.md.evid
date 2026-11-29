@@ -1,0 +1,74 @@
+version = 1
+id = "doc.book.server.bare-peers"
+title = "Bare Peers"
+tags = ["docs"]
+subject = "../../../../docs/book/server/bare-peers.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-13" }
+note = "A bare peer holds records and shareable objects but no working files, so pushes only add to it, and content sealed with a project key is never shared, as the Ledger's participants and confidentiality and the shared object stores define."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "181-204" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "266-324" } }]
+
+[[claims]]
+id = "creating-a-bare-peer"
+select = { heading = "## Creating a Bare Peer" }
+note = "`init --bare` creates `.evidence/bare` and `distributed/records/`, a push stores records under addresses split after two hex digits and the subjects' shared manifests and parts, as bare initialization, addressing and the object transfer implement and the chunk store defines."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "296-299" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "85-90" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "266-324" } },
+  { ref = "code.cas-fs.chunks", select = { lines = "1-14" } },
+  { ref = "code.cas-fs.chunks", select = { lines = "147-177" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "69-89" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "13-68" } }]
+
+[[claims]]
+id = "does-and-refuses"
+select = { heading = "## What a Bare Peer Does and Refuses" }
+note = "Reading commands work in a bare peer, pinning is refused with `a bare peer has no working subjects to pin`, and every other changing operation with `this operation requires a worktree`, as the pin and write guards implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } }]
+
+[[claims]]
+id = "shared-filesystem"
+select = { heading = "## Putting a Bare Peer on a Shared Filesystem" }
+note = "A bare peer is a directory reached by path, so access follows file system permissions, and it can also be served by the daemon, as the path transport and the daemon spec show."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "69-89" } }]
+
+[[claims]]
+id = "mirroring"
+select = { heading = "## Mirroring Another Peer" }
+note = "A bare peer with remotes fetches records and their objects on `update` (main unless `--branch`), can be cloned like any peer, and pushes all its records across branches, as the update of a bare peer and push implement."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "82-126" } }]
+
+[[claims]]
+id = "reachable-over-network"
+select = { heading = "## Making It Reachable over the Network" }
+note = "Navigational: points to the daemon, which serves a peer over TCP so it can be reached without a shared file system."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
+  { ref = "doc.book.server.daemon", select = { lines = "1" } },
+]

@@ -311,3 +311,7 @@ impl Read for ChunkReader<'_> {
         self.bytes.read(out)
     }
 }
+
+#[cfg(test)]
+#[path = "tests/chunks.rs"]
+mod tests;
