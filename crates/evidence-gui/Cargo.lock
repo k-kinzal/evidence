@@ -1922,11 +1922,16 @@ dependencies = [
  "anyhow",
  "clap",
  "evidence",
+ "evidence-ledger",
+ "hex",
+ "jiff",
  "rustls",
  "rustls-native-certs",
  "serde",
  "serde_json",
+ "span-select",
  "ureq",
+ "zeroize",
 ]
 
 [[package]]

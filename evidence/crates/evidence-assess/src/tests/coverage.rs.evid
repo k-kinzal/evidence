@@ -10,7 +10,7 @@ select = { lines = "1" }
 note = "Imports the coverage module under test."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "1-19" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "1-20" } },
 ]
 
 [[claims]]
@@ -20,8 +20,8 @@ note = "Each line status of claim coverage has the same fixed-width word with an
 evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "586-630" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "641-651" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "591-635" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "646-656" } },
 ]
 
 [[claims]]
@@ -30,7 +30,7 @@ select = { lines = "27-39" }
 note = "Each line status of usage coverage has the same fixed-width word with and without color."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "653-662" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "658-667" } },
 ]
 
 [[claims]]
@@ -39,5 +39,5 @@ select = { lines = "40-51" }
 note = "Each claim state has the same fixed-width word with and without color."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "632-639" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "637-644" } },
 ]

@@ -16,8 +16,8 @@ evidence = [
   "bench.core-ledger",
   "data.performance.2026-11-29",
   { ref = "code.evidence.snapshot", select = { lines = "126-230" } },
-  { ref = "code.evidence.status", select = { lines = "272-279" } },
-  { ref = "code.evidence.workspace", select = { lines = "557-585" } },
+  { ref = "code.evidence.status", select = { lines = "261-268" } },
+  { ref = "code.evidence.workspace", select = { lines = "546-574" } },
   { ref = "code.evidence.update", select = { lines = "503-531" } },
   { ref = "code.evidence.distributed.store", select = { lines = "171-193" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "81-120" } },
@@ -29,7 +29,7 @@ id = "clone"
 select = { heading = "## Remaining cost of a local clone" }
 evidence = [
   "data.performance.2026-11-29",
-  { ref = "code.evidence.distributed.worktree", select = { lines = "640-714" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "645-719" } },
 ]
 
 [[claims]]

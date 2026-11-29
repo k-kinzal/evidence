@@ -342,13 +342,11 @@ fn references(
 }
 
 fn claim(namespace: &str, id: &str, pointer: String, evidence: Vec<Reference>) -> Claim {
-    Claim {
-        id: format!("{namespace}.{id}"),
-        select: Selector::JsonPointer(pointer),
+    Claim::new(
+        format!("{namespace}.{id}"),
+        Selector::JsonPointer(pointer),
         evidence,
-        note: None,
-        broad: None,
-    }
+    )
 }
 
 fn run_provider(options: &Generator, prompt: &str) -> Result<Extraction> {

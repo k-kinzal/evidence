@@ -1,11 +1,13 @@
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
+use evidence_assess::Assessments;
 use std::path::Path;
 use std::process::{Command, Output};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-use evidence::{AssessmentOutcome, Project};
+use evidence::Project;
+use evidence_assess::AssessmentOutcome;
 use serde_json::{Value, json};
 use tiny_http::{Header, Method, Response, Server};
 
@@ -236,8 +238,8 @@ fn rejects_missing_and_malformed_credentials_without_recording_an_assessment() {
     }
     project.reload().unwrap();
     assert!(
-        project
-            .assessment_file(project.pair("foo").unwrap())
+        Assessments::new(&project)
+            .file(project.pair("foo").unwrap())
             .unwrap()
             .is_none()
     );
@@ -358,8 +360,23 @@ fn a_real_connection_failure_preserves_each_request_for_replay() {
     }
     project.reload().unwrap();
     let pair = project.find("foo").unwrap();
-    let archive = project
-        .assessment_archive(pair, original_id.parse().unwrap())
+    let listed = assess_cli(dir.path())
+        .args(["--json", "show", "foo"])
+        .output()
+        .unwrap();
+    assert!(listed.status.success(), "{listed:?}");
+    let listed: serde_json::Value = serde_json::from_slice(&listed.stdout).unwrap();
+    assert_eq!(listed["runs"][0]["id"], original_id);
+    let shown = assess_cli(dir.path())
+        .args(["show", "foo", original_id])
+        .output()
+        .unwrap();
+    assert!(shown.status.success(), "{shown:?}");
+    let shown: serde_json::Value = serde_json::from_slice(&shown.stdout).unwrap();
+    assert_eq!(shown["results"], original["results"]);
+
+    let archive = Assessments::new(&project)
+        .archive(pair, original_id.parse().unwrap())
         .unwrap();
     let requests = archive.exchange["requests"].as_array().unwrap();
     assert_eq!(requests.len(), 4);
@@ -410,7 +427,12 @@ fn a_real_connection_failure_preserves_each_request_for_replay() {
         assert!(stderr.contains(message), "{stderr}");
     }
     assert_eq!(
-        project.assessment_file(pair).unwrap().unwrap().runs.len(),
+        Assessments::new(&project)
+            .file(pair)
+            .unwrap()
+            .unwrap()
+            .runs
+            .len(),
         1
     );
 
@@ -445,8 +467,8 @@ fn a_real_connection_failure_preserves_each_request_for_replay() {
         );
     }
     assert!(lines.next().is_none(), "{printed}");
-    let replayed_archive = project
-        .assessment_archive(pair, replay_id.parse().unwrap())
+    let replayed_archive = Assessments::new(&project)
+        .archive(pair, replay_id.parse().unwrap())
         .unwrap();
     assert_eq!(replayed_archive.exchange["replay_of"], original_id);
     assert_eq!(
@@ -491,7 +513,7 @@ fn https_uses_system_trust_before_reporting_a_refused_local_connection() {
                 .unwrap()
                 .contains("could not load system TLS roots")
         );
-        assert!(project.assessment_file(pair).unwrap().is_none());
+        assert!(Assessments::new(&project).file(pair).unwrap().is_none());
         return;
     }
 
@@ -509,7 +531,7 @@ fn https_uses_system_trust_before_reporting_a_refused_local_connection() {
         );
     }
     let id = result["id"].as_str().unwrap().parse().unwrap();
-    let archive = project.assessment_archive(pair, id).unwrap();
+    let archive = Assessments::new(&project).archive(pair, id).unwrap();
     let requests = archive.exchange["requests"].as_array().unwrap();
     assert_eq!(requests.len(), 2);
     for request in requests {
@@ -553,8 +575,8 @@ fn batches_across_evidence_and_replays_the_original_inputs_after_pruning() {
     project.reload().unwrap();
     let foo = project.find("foo").unwrap();
     let bar = project.find("bar").unwrap();
-    let foo_record = project.show(foo).assessments.unwrap();
-    let bar_record = project.assessment_file(bar).unwrap().unwrap();
+    let foo_record = Assessments::new(&project).file(foo).unwrap().unwrap();
+    let bar_record = Assessments::new(&project).file(bar).unwrap().unwrap();
     assert_eq!(foo_record.runs[0].id.to_string(), id);
     assert_eq!(bar_record.runs[0].id.to_string(), id);
     assert_eq!(foo_record.runs[0].results.len(), 2);
@@ -566,8 +588,8 @@ fn batches_across_evidence_and_replays_the_original_inputs_after_pruning() {
             .unwrap()
             .contains("復旧作業")
     );
-    let old = project
-        .assessment_archive(foo, id.parse().unwrap())
+    let old = Assessments::new(&project)
+        .archive(foo, id.parse().unwrap())
         .unwrap();
     assert_eq!(old.exchange["requests"][0]["request_id"], "request-123");
     assert_eq!(
@@ -584,8 +606,24 @@ fn batches_across_evidence_and_replays_the_original_inputs_after_pruning() {
         .unwrap();
     let next = output_value(&replay, 0);
     assert_ne!(next["id"], id);
-    assert_eq!(project.assessment_file(foo).unwrap().unwrap().runs.len(), 2);
-    assert_eq!(project.assessment_file(bar).unwrap().unwrap().runs.len(), 2);
+    assert_eq!(
+        Assessments::new(&project)
+            .file(foo)
+            .unwrap()
+            .unwrap()
+            .runs
+            .len(),
+        2
+    );
+    assert_eq!(
+        Assessments::new(&project)
+            .file(bar)
+            .unwrap()
+            .unwrap()
+            .runs
+            .len(),
+        2
+    );
 
     let requests = worker.join().unwrap();
     let request_order = |range: std::ops::Range<usize>| {
@@ -694,8 +732,8 @@ fn openai_matches_answers_by_name_and_records_refusals() {
         0.85
     );
     project.reload().unwrap();
-    let record = project
-        .assessment_file(project.find("bar").unwrap())
+    let record = Assessments::new(&project)
+        .file(project.find("bar").unwrap())
         .unwrap()
         .unwrap();
     assert!(matches!(
@@ -794,8 +832,8 @@ fn records_missing_or_invalid_distributions_as_failures_and_keeps_the_response()
         assert!(result["error"].as_str().unwrap().contains(expected));
     }
     let project = Project::open(dir.path()).unwrap();
-    let archive = project
-        .assessment_archive(
+    let archive = Assessments::new(&project)
+        .archive(
             project.find("bar").unwrap(),
             run["id"].as_str().unwrap().parse().unwrap(),
         )

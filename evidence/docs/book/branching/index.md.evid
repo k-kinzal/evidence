@@ -11,7 +11,7 @@ note = "A branch is a separate line of work on which versions are recorded, swit
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "262-290" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "253-281" } },
 ]
 
 [[claims]]
@@ -20,7 +20,7 @@ select = { lines = "10-17" }
 note = "Merging works per evidence ID and per part of the record, so disjoint changes never conflict and a conflict names one ID and part, as the merging rules and the per-part combination show."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "64-90" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
   { ref = "test.evidence.distributed.merge", select = { lines = "150-227" } },
@@ -33,8 +33,8 @@ note = "Productions rebuild and claims go stale on a branch just as on main, bec
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "156-186" } },
-  { ref = "code.evidence.status", select = { lines = "788-809" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } },
+  { ref = "code.evidence.status", select = { lines = "772-793" } },
 ]
 
 [[claims]]

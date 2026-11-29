@@ -19,7 +19,7 @@ note = "No command removes or rewinds versions; a revert is a new record repeati
 evidence = [
   { ref = "agents", select = { heading = "#### Immutability" } },
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1611-1646" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } },
 ]
 
@@ -31,10 +31,10 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "code.evidence.update", select = { lines = "287-322" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1279-1303" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1291-1315" } },
   { ref = "code.evidence-cli.commands", select = { lines = "286-305" } },
-  { ref = "code.evidence.status", select = { lines = "281-320" } },
-  { ref = "code.evidence.status", select = { lines = "716-746" } },
+  { ref = "code.evidence.status", select = { lines = "270-309" } },
+  { ref = "code.evidence.status", select = { lines = "704-733" } },
 ]
 
 [[claims]]
@@ -44,13 +44,13 @@ note = "`revert ID` takes back the version before the current one, prints `Recor
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "324-334" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "315-325" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1587-1609" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1611-1646" } },
   { ref = "code.evidence-cli.commands", select = { lines = "121-143" } },
   { ref = "code.evidence-cli.commands", select = { lines = "306-346" } },
   { ref = "code.evidence-cli.commands", select = { lines = "347-355" } },
-  { ref = "code.evidence.status", select = { lines = "543-598" } },
+  { ref = "code.evidence.status", select = { lines = "532-587" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
 ]
 
@@ -60,10 +60,10 @@ select = { heading = "### Reverting to a Specific Version" }
 note = "`revert ID@VERSION` restores a named version, its subject, evidence file, and pins together, so the claims match again."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
-  { ref = "code.evidence.status", select = { lines = "788-809" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1587-1609" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1611-1646" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
+  { ref = "code.evidence.status", select = { lines = "772-793" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
 ]
 
@@ -74,9 +74,9 @@ note = "Reverting a produced pair restores an old result while its inputs stay, 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
-  { ref = "code.evidence.status", select = { lines = "543-598" } },
-  { ref = "code.evidence.status", select = { lines = "788-809" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1587-1609" } },
+  { ref = "code.evidence.status", select = { lines = "532-587" } },
+  { ref = "code.evidence.status", select = { lines = "772-793" } },
 ]
 
 [[claims]]
@@ -85,10 +85,10 @@ select = { heading = "## Removing Knowledge" }
 note = "Deleting an evidence file records a `define` marked deleted with the last version as parent and leaves the subject; references to the removed ID become broken, and a restored evidence file is a new version."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "978-1021" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "984-1027" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
-  { ref = "code.evidence.workspace", select = { lines = "402-448" } },
-  { ref = "code.evidence.status", select = { lines = "418-469" } },
+  { ref = "code.evidence.workspace", select = { lines = "402-437" } },
+  { ref = "code.evidence.status", select = { lines = "407-458" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } },
 ]
 
@@ -98,8 +98,8 @@ select = { heading = "## When a Revert Is Refused" }
 note = "`revert` and `switch` refuse while a working file holds an unrecorded edit, with the message `record or preserve local edits in …`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1441-1463" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1587-1609" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
 ]

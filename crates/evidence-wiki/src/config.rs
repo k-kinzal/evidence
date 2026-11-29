@@ -203,7 +203,7 @@ pub fn template(pages: &str, home: &str) -> String {
     let pages = toml::Value::String(pages.to_owned());
     let home = toml::Value::String(home.to_owned());
     format!(
-        r#"# evidence-wiki configuration. Every pair of the project is a page; `[wiki]` in an
+        r#"# evidence-wiki configuration. Every pair of the project is a page; `[extensions.wiki]` in an
 # evidence file adds aliases, categories, and the kind of page.
 
 lang = "en"            # language of the pages: "en", "ja", …

@@ -44,10 +44,10 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
-  { ref = "code.evidence.layout", select = { lines = "38-81" } },
-  { ref = "code.evidence.layout", select = { lines = "186-197" } },
+  { ref = "code.evidence.layout", select = { lines = "38-82" } },
+  { ref = "code.evidence.layout", select = { lines = "187-198" } },
   { ref = "code.evidence-cli.output", select = { lines = "35-59" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } },
   { ref = "test.evidence-cli.cli", select = { lines = "362-417" } },
 ]
 
@@ -62,7 +62,7 @@ evidence = [
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
   { ref = "code.evidence.error", select = { lines = "53-63" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "569-588" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "568-587" } },
   { ref = "test.evidence-cli.cli", select = { lines = "281-291" } },
 ]
 
@@ -73,7 +73,7 @@ note = "The nearest ancestor holding `.evidence/` is the project, outside one th
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.layout", select = { lines = "258-266" } },
+  { ref = "code.evidence.layout", select = { lines = "259-267" } },
   { ref = "code.evidence.error", select = { lines = "1-14" } },
   { ref = "code.evidence-cli.commands", select = { lines = "520-532" } },
   { ref = "code.evidence.workspace", select = { lines = "189-244" } },
@@ -87,13 +87,13 @@ note = "Changing commands take `.evidence/lock` without waiting (an offline or p
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
-  { ref = "code.evidence.layout", select = { lines = "380" } }, { ref = "code.evidence.journal", select = { lines = "144-225" } },
+  { ref = "code.evidence.layout", select = { lines = "381" } }, { ref = "code.evidence.journal", select = { lines = "144-225" } },
   { ref = "code.evidence.error", select = { lines = "33-51" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
   { ref = "code.evidence.journal", select = { lines = "79-96" } },
   { ref = "code.evidence.journal", select = { lines = "164-195" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "769-816" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "768-815" } },
 ]
 
 [[claims]]
@@ -105,13 +105,13 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.layout", select = { lines = "12-16" } },
-  { ref = "code.evidence.layout", select = { lines = "287-298" } },
-  { ref = "code.evidence.layout", select = { lines = "300-316" } },
-  { ref = "code.evidence.layout", select = { lines = "333-354" } },
-  { ref = "code.evidence.layout", select = { lines = "356-378" } },
+  { ref = "code.evidence.layout", select = { lines = "288-299" } },
+  { ref = "code.evidence.layout", select = { lines = "301-317" } },
+  { ref = "code.evidence.layout", select = { lines = "334-355" } },
+  { ref = "code.evidence.layout", select = { lines = "357-379" } },
   { ref = "code.evidence.lockfile", select = { lines = "307-322" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1007-1099" } },
   { ref = "doc.book.git.evidence-in-git", select = { lines = "1" } },
   { ref = "doc.book.internals.objects", select = { lines = "1" } },
 ]

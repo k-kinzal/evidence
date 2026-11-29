@@ -18,7 +18,7 @@ id = "serve"
 select = { lines = "20-26" }
 note = "Configure logging and call the daemon extension with the selected directory and address."
 evidence = [
-  { ref = "code.evidence-daemon.lib", select = { lines = "12-24" } },
+  { ref = "code.evidence-daemon.lib", select = { lines = "14-40" } },
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },

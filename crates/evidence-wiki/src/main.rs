@@ -7,7 +7,8 @@ use std::process::ExitCode;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
-use evidence::{Extension, format::PageKind};
+use evidence::Extension;
+use evidence_wiki::PageKind;
 use evidence_wiki::check;
 use evidence_wiki::scaffold::{self, InitOptions, NewPage};
 use evidence_wiki::search::{self, Filter};
@@ -130,7 +131,7 @@ enum Command {
         #[arg(long)]
         outline: bool,
     },
-    /// Create a page: the Markdown file (unless it exists) and its evidence file with `[wiki]`.
+    /// Create a page: the Markdown file (unless it exists) and its evidence file with `[extensions.wiki]`.
     New {
         /// Markdown file, e.g. wiki/terms/sbom.md.
         path: PathBuf,

@@ -10,9 +10,9 @@ select = { lines = "1-7" }
 note = "Committing the evidence files, the lockfile and the shared stores lets a checkout restore every shareable subject with an update that runs nothing, as Sharing Through Git defines and restoration implements."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1279-1303" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1291-1315" } },
   { ref = "code.evidence.lockfile", select = { lines = "1-21" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1007-1099" } },
 ]
 
 [[claims]]
@@ -32,8 +32,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "code.evidence.layout", select = { lines = "12-16" } },
-  { ref = "code.evidence.layout", select = { lines = "300-316" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "code.evidence.layout", select = { lines = "301-317" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
 ]
 
 [[claims]]

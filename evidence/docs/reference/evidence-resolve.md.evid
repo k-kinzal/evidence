@@ -35,13 +35,13 @@ note = "How conflicts arise and are recorded, the joining of forked heads first,
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1403-1426" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1428-1439" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1170-1174" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1415-1438" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1440-1451" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1611-1646" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1712-1795" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1182-1186" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1610-1649" } },
@@ -54,8 +54,8 @@ note = "`--take` accepts `ours` (the applied side), `theirs` (the other parent),
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } },
   { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
 ]
@@ -66,9 +66,9 @@ select = { heading = "## Configuration" }
 note = "`user.name` is the author of the `resolve` record and configured remotes are opened for the sides' objects."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.format.config", select = { lines = "84-91" } },
-  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
+  { ref = "code.evidence.format.config", select = { lines = "48-55" } },
+  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1611-1646" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } }]
 
 [[claims]]
@@ -88,8 +88,8 @@ note = "Every refusal of `resolve` is an error that exits 2, as the CLI error ma
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "292-344" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1428-1439" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "283-335" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1440-1451" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1610-1649" } }]
 
@@ -101,9 +101,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence-cli.commands", select = { lines = "440-518" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1712-1795" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } }]

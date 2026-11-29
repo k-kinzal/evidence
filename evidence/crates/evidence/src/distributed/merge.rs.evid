@@ -127,7 +127,7 @@ evidence = [
 
 [[claims]]
 id = "line-edits"
-select = { lines = "508-547" }
+select = { lines = "508-534" }
 note = "Derives the line edits between two texts from a longest common subsequence, refusing texts whose matrix exceeds four million cells."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },

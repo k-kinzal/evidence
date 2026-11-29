@@ -11,8 +11,8 @@ note = "Navigational: fetching happens in `update` unless `--offline`, `clone` c
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
-  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
+  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
   { ref = "doc.reference.evidence-update", select = { lines = "1" } },
   { ref = "doc.reference.evidence-clone", select = { lines = "1" } },

@@ -752,15 +752,20 @@ dependencies = [
  "assert_fs",
  "clap",
  "evidence",
+ "evidence-ledger",
+ "hex",
  "insta",
+ "jiff",
  "predicates",
  "rustls",
  "rustls-native-certs",
  "serde",
  "serde_json",
+ "span-select",
  "tempfile",
  "tiny_http",
  "ureq",
+ "zeroize",
 ]
 
 [[package]]
@@ -807,6 +812,9 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "evidence",
+ "evidence-ledger",
+ "serde",
+ "serde_json",
  "tempfile",
  "tracing-subscriber",
 ]

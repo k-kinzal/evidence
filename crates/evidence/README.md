@@ -1,6 +1,6 @@
 # evidence
 
-The Core library for tracking provenance, freshness, and coverage of knowledge built from
+The Core library for tracking provenance, freshness, and reproduction of knowledge built from
 files. The [client](../evidence-client/README.md) and extensions use this crate to work with projects. The Core interprets
 evidence definitions and decides what to adopt. It uses [`evidence-ledger`](../evidence-ledger/README.md)
 for record histories, synchronization, object storage, and atomic adoption.
@@ -20,12 +20,14 @@ or tell it to change something. What the caller never has to know:
 |---|---|
 | `Extension` | Define the typed request, response, and error for an operation an application can register and call through `evidence-client`. |
 | `Project::add` and `Project::remove` | Create an evidence definition or remove the selected definition and its member definitions. Removal preserves subjects. The historical `keep_subject` argument has no effect. The project refreshes its loaded workspace after a successful operation. |
-| `Project::show` and `PairView` | Read the definition, status, direct relationships, and assessment records. JSON omits absent optional fields and omits `working_differs` when false. That flag compares a produced subject on disk to its adopted snapshot. `membership` describes a list member when present, and `assessment_problem` describes a read failure. |
+| `Project::show` and `PairView` | Read the definition, status, and direct relationships. JSON omits absent optional fields and omits `working_differs` when false. That flag compares a produced subject on disk to its adopted snapshot. `membership` describes a list member when present. |
+| `Project::inspect` | Resolve current or fixed subject versions, content and storage, and the ranges and freshness of claims. |
+| `Project::record` | Capture exact claim inputs and atomically adopt opaque payloads with their evidence inputs and companion files. |
 | `Project::history` | Read local run and pin events oldest first. The ID also works after its pair is removed. `version_log` reads the separate causal Ledger history. |
 | `Project::verify_store` | Check local objects and the shared roots in the Git lockfile. `StoreCheck` gives the count checked and sorted, deduplicated corrupt IDs. `Project::gc` also verifies the local Ledger replica. |
-| `Project::prune_store` | Keep snapshots required by current definitions and state, fixed citations, and local assessments. Passing `true` for `drop_history` also permits dropping snapshots kept solely by local run/pin history. The history events and Ledger records are preserved. The default retention policy for CLI garbage collection keeps local history snapshots. |
+| `Project::prune_store` | Keep snapshots required by current definitions and state, fixed citations, and registered derived records. Passing `true` for `drop_history` also permits dropping snapshots kept solely by local run/pin history. The history events and Ledger records are preserved. The default retention policy for CLI garbage collection keeps local history snapshots. |
 | `Project::fingerprint` | A process-local change hint over paths and metadata. A changed value prompts `reload`. Use snapshot IDs for content identity. |
-| `Project::at` | Set the project clock used for status, pinning, updates, and assessments. |
+| `Project::at` | Set the project clock used for status, pinning, updates, and derived record timestamps. |
 | `format::render` | Encode a portable evidence definition as TOML. Keep runtime state in the worktree state store. |
 | `PinOptions::by` | Override the configured `user.name` for the local pin record. |
 
@@ -56,24 +58,25 @@ project.pin(&PinOptions {                              // record claims (explici
 for status in project.statuses() {
     println!("{} {}", status.health, status.id);       // ok, due, stale, …
 }
-let notes = project.find("notes.md")?;                 // an id or a path
-assert_eq!(project.coverage(notes)?.ratio, 1.0);       // all primary
+let inspect = project.inspect();
+let notes = inspect.subject("notes", evidence::format::RefVersion::Current)?;
+assert_eq!(notes.text(None)?, "Written by hand.\n");
 # Ok(()) }
 ```
 
 | Ask | Change |
 |-----|--------|
 | `pairs`, `pair`, `find`, `select`, `problems` | `update` (with `UpdateOptions`: targets, force, isolated, dry run) |
-| `status`, `statuses`, `show`, `coverage`, `requirement_coverage`, `validate` | `pin` (with `PinOptions`: targets, by, dry run) |
+| `status`, `statuses`, `show`, `inspect`, `validate` | `pin` (with `PinOptions`: targets, by, dry run) |
 | `dependencies`, `dependents`, `downstream` | `add`, `remove` |
 | `history`, `open_object`, `snapshot_text`, `verify_store` | `gc`, `prune_store` |
 | `branches`, `version_log`, `version_diff` | `change_branch`, `switch_branch`, `merge_branch`, `resolve_version`, `revert_version` |
 | `config`, `fingerprint` | `reload` |
 
-Methods that change files take `&mut self`. They hold the project lock while they work and
-leave the project reloaded. `Project::at(time)` evaluates freshness at a fixed time.
+Worktree updates take `&mut self`, hold the project lock, and leave the project reloaded.
+Derived record transactions share that lock. `Project::at(time)` evaluates freshness at a fixed time.
 
-The result types (`PairStatus`, `CoverageReport`, `UpdateReport`, `PinReport`, …) serialize to
+The result types (`PairStatus`, `UpdateReport`, `PinReport`, …) serialize to
 the CLI's `--json` output.
 
 The `format` module is the public API of the file formats.
@@ -113,8 +116,8 @@ The public surface is defined in `lib.rs`, with public `format` and `distributed
 | `workspace` | Discovery (honors `.evidenceignore`; never enters directory subjects), typed edges (input, claim, member), the production graph and its levels |
 | `update`, `exec`, `subject_schema`, `snapshot` | Runs, inputs and outputs, checks, locators, and snapshots |
 | `distributed` | Evidence record schema, merge and adoption policy, branches, and peer operations |
-| `status`, `coverage`, `pin`, `fingerprint` | Health and reasons; claim evaluation against Current and Revision references, line and requirement coverage, pins |
-| `assessment`, `lockfile`, `protection`, `replay` | Evaluation archives, shared and local state, confidentiality, and restoration |
+| `status`, `inspection`, `pin`, `fingerprint` | Health and reasons; claim evaluation against Current and Revision references, resolved claim selections, pins |
+| `capture`, `attachments`, `lockfile`, `protection`, `replay` | Exact claim inputs, opaque derived records, shared and local state, confidentiality, and restoration |
 | `membership` | Discovery and synchronization of generated members |
 | `history` | Append-only local run and pin history |
 | `add`, `remove`, `store`, `validate`, `output` | Scaffolding, removal, pruning, validation, `--json` shapes |
@@ -125,7 +128,7 @@ The public surface is defined in `lib.rs`, with public `format` and `distributed
 These tests run real commands (`cp`, `sh`, `jq`, and `git` with local repositories), so they
 need a Unix-like system.
 
-- `tests/acceptance.rs` exercises updates, pinning, fixed revisions, and coverage through
+- `tests/acceptance.rs` exercises updates, pinning, and fixed revisions through
   project workflows.
 - `tests/project.rs`: end-to-end behavior through `Project` only. Covers:
   - pipelines, propagation, `force` / `isolated` / dry run;

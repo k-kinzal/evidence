@@ -6,8 +6,8 @@ use std::path::PathBuf;
 
 use evidence::format::{ContentMode, RunStatus, State};
 use evidence::{
-    ClaimHealth, ClaimStatus, Health, LineStatus, PairStatus, PinOptions, PinReport, Project,
-    RequirementState, UpdateOptions, UpdateReport, UsageStatus,
+    ClaimHealth, ClaimStatus, Health, PairStatus, PinOptions, PinReport, Project, UpdateOptions,
+    UpdateReport,
 };
 
 struct Fx {
@@ -1123,9 +1123,9 @@ fn prune_keeps_what_current_definitions_need() {
 }
 
 #[test]
-fn whole_requirement_references_keep_the_fixed_bytes_when_the_current_subject_is_missing() {
+fn whole_references_keep_the_fixed_bytes_when_the_current_subject_is_missing() {
     let fx = Fx::new();
-    fx.req_and_design(r#"{ ref = "req", satisfies = "all" }"#);
+    fx.req_and_design(r#"{ ref = "req" }"#);
     fx.write(
         "req.md.evid",
         "version = 1\nid = 'req'\n[[requirements]]\nid = 'all'\nselect = { whole = true }\n",
@@ -1137,8 +1137,8 @@ fn whole_requirement_references_keep_the_fixed_bytes_when_the_current_subject_is
     fx.write(
         "design.md.evid",
         &fx.read("design.md.evid").replace(
-            r#"ref = "req", satisfies = "all""#,
-            &format!(r#"ref = "req", revision = "{revision}", satisfies = "all""#),
+            r#"ref = "req""#,
+            &format!(r#"ref = "req", revision = "{revision}""#),
         ),
     );
     assert!(fx.pin(&["design"]).recorded);
@@ -1158,20 +1158,6 @@ fn whole_requirement_references_keep_the_fixed_bytes_when_the_current_subject_is
                     .message
                     .contains("the current version cannot be read")),
         "{fixed:?}"
-    );
-
-    fx.write("req.md.evid", "version = 1\nid = 'req'\n");
-    let broken = fx.claim("design", "totp");
-    assert_eq!(broken.health, ClaimHealth::Broken, "{broken:?}");
-    assert!(
-        broken
-            .reasons
-            .iter()
-            .any(|reason| reason.code == "unknown-requirement"
-                && reason
-                    .message
-                    .contains("`req` declares no requirement `all`")),
-        "{broken:?}"
     );
 }
 
@@ -1224,31 +1210,6 @@ fn modified_produced_lists_do_not_change_members() {
         "an unadopted list adds no members"
     );
     assert_eq!(fx.status("list").health, Health::Modified);
-}
-
-#[test]
-fn primary_is_explicit() {
-    let fx = Fx::new();
-    fx.write("plain.md", "# Plain\n\ntext\n");
-    fx.write("plain.md.evid", "version = 1\nid = \"plain\"\n");
-    fx.write("prim.md", "# Prim\n\ntext\n");
-    fx.write(
-        "prim.md.evid",
-        "version = 1\nid = \"prim\"\n[[primary]]\nselect = { whole = true }\n\n[[primary]]\nselect = { heading = \"## Missing\" }\n",
-    );
-    let p = fx.project();
-    let plain = p.coverage(p.pair("plain").unwrap()).unwrap();
-    assert_eq!(plain.counts.primary, 0);
-    assert_eq!(plain.counts.uncovered, 2);
-    let prim = p.coverage(p.pair("prim").unwrap()).unwrap();
-    assert_eq!(prim.counts.primary, 2);
-    assert_eq!(prim.unresolved_primary.len(), 1);
-    assert_eq!(fx.status("prim").health, Health::Ok, "primary needs no pin");
-    let empty = fx.root.join("empty.md");
-    std::fs::write(&empty, "").unwrap();
-    fx.write("empty.md.evid", "version = 1\nid = \"empty\"\n");
-    let p = fx.project();
-    assert!(p.coverage(p.pair("empty").unwrap()).unwrap().ratio.abs() < f64::EPSILON);
 }
 
 #[test]
@@ -1344,11 +1305,6 @@ evidence = [{ ref = "normal", satisfies = "missing" }]
     for (code, file, message) in [
         ("duplicate-id", "z.txt.evid", "already used by a.txt.evid"),
         (
-            "unknown-requirement",
-            "visible/claim.md.evid",
-            "declares no requirement `missing`",
-        ),
-        (
             "unknown-ref",
             "visible/orphan.txt.evid",
             "no evidence `normal` with `[members]`",
@@ -1365,309 +1321,6 @@ evidence = [{ ref = "normal", satisfies = "missing" }]
             p.problems()
         );
     }
-}
-
-#[test]
-fn usage_of_an_adopted_directory_respects_scope_and_claim_health() {
-    let fx = Fx::new();
-    fx.write(
-        "upstream/sub/data.txt",
-        "reviewed\nexcluded\nunreviewed\nbroken reference\nunused\noutside\n",
-    );
-    fx.write("upstream/README", "About this directory\n");
-    std::fs::write(fx.root.join("upstream/sub/raw.bin"), [0xff, 0xfe]).unwrap();
-    fx.write(
-        "collection.evid",
-        r#"version = 1
-id = "collection"
-format = "directory"
-
-[[productions]]
-name = "collect"
-writes = ["subject"]
-run = ["cp", "-R", "{root}/upstream", "{output}"]
-
-[[scope]]
-path = "sub"
-select = { lines = "1-5" }
-
-[[scope]]
-path = "sub/data.txt"
-select = { lines = "2" }
-exclude = true
-"#,
-    );
-    let updated = fx.update(|o| o.targets = vec!["collection".into()]);
-    assert_eq!(updated.runs[0].status, Some(RunStatus::Changed));
-    let adopted = fx.snapshot("collection");
-    fx.write("review.md", "The first line was checked.\n");
-    fx.write(
-        "review.md.evid",
-        r#"version = 1
-id = "review"
-
-[[claims]]
-id = "checked"
-select = { lines = "1" }
-evidence = [{ ref = "collection", path = "sub/data.txt", select = { lines = "1" } }]
-"#,
-    );
-    assert!(fx.pin(&["review"]).recorded);
-    fx.write("draft.md", "Unreviewed claim.\nBroken claim.\nBad range.\n");
-    fx.write(
-        "draft.md.evid",
-        r#"version = 1
-id = "draft"
-
-[[claims]]
-id = "new"
-select = { lines = "1" }
-evidence = [{ ref = "collection", path = "sub/data.txt", select = { lines = "3" } }]
-
-[[claims]]
-id = "missing"
-select = { lines = "2" }
-evidence = [{ ref = "collection", path = "sub/data.txt", select = { lines = "4" } }, "absent"]
-
-[[claims]]
-id = "range"
-select = { lines = "3" }
-evidence = [{ ref = "collection", path = "sub/data.txt", select = { lines = "99" } }]
-"#,
-    );
-    fx.write("collection/sub/data.txt", "Unadopted working edit\n");
-    let p = fx.project();
-    let pair = p.pair("collection").unwrap();
-    let mut reports = p.usage(&[(pair, None), (pair, Some("/sub/".into()))], None);
-    let report = reports.remove(0).1.unwrap();
-    let scoped = reports.remove(0).1.unwrap();
-    assert_eq!(report.snapshot, adopted);
-    assert_eq!(scoped.within.as_deref(), Some("sub"));
-    assert_eq!(scoped.files.len(), 1);
-    assert_eq!(report.files[0].path.as_deref(), Some("README"));
-    assert_eq!(report.files[0].lines, [UsageStatus::Excluded]);
-    let listing = &scoped.files[0];
-    assert_eq!(listing.path.as_deref(), Some("sub/data.txt"));
-    assert_eq!(
-        listing.lines,
-        [
-            UsageStatus::Matched,
-            UsageStatus::Excluded,
-            UsageStatus::Stale,
-            UsageStatus::Broken,
-            UsageStatus::Unused,
-            UsageStatus::Excluded,
-        ]
-    );
-    assert_eq!(listing.segments[0].claims, ["review#checked"]);
-    assert_eq!(listing.segments[2].claims, ["draft#new"]);
-    assert_eq!(listing.segments[3].claims, ["draft#missing"]);
-    assert_eq!(scoped.counts.in_scope(), 4);
-    assert_eq!(scoped.counts.unused, 1);
-    assert_eq!(scoped.counts.excluded, 2);
-    assert_eq!(report.counts.excluded, 3);
-    assert!((scoped.ratio - 0.75).abs() < f64::EPSILON);
-    assert!((scoped.matched_ratio - 0.25).abs() < f64::EPSILON);
-    assert_eq!(scoped.skipped.len(), 1);
-    assert_eq!(scoped.skipped[0].path.as_deref(), Some("sub/raw.bin"));
-    assert_eq!(scoped.skipped[0].reason, "not text");
-    assert!(
-        scoped
-            .unresolved
-            .iter()
-            .any(|s| s.starts_with("draft#range: sub/data.txt: ") && s.contains("99")),
-        "{:?}",
-        scoped.unresolved
-    );
-}
-
-#[test]
-fn requirement_coverage_counts_explicit_claims_by_health() {
-    let fx = Fx::new();
-    fx.write(
-        "req.md",
-        "# Requirements\n\n## Login MFA\n\nLogin needs MFA.\n\n## Audit logs\n\nAudit logs.\n\n## Notes\n\nnone\n",
-    );
-    fx.write(
-        "req.md.evid",
-        "version = 1\nid = \"req\"\n[[requirements]]\nid = \"login-mfa\"\nselect = { heading = \"## Login MFA\" }\n\n[[requirements]]\nid = \"audit-logs\"\nselect = { heading = \"## Audit logs\" }\n",
-    );
-    fx.write("design.md", "# Design\n\nTOTP.\n\nLogs.\n\nMore.\n");
-    fx.write(
-        "design.md.evid",
-        "version = 1\nid = \"design\"\n[[primary]]\nselect = { lines = \"1-3\" }\n\n[[claims]]\nid = \"ok\"\nselect = { lines = \"3\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Login MFA\" }, satisfies = \"login-mfa\" }]\n\n[[claims]]\nid = \"later\"\nselect = { lines = \"3-5\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Login MFA\" }, satisfies = \"login-mfa\" }]\n\n[[claims]]\nid = \"plain\"\nselect = { lines = \"5\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Audit logs\" } }]\n\n[[claims]]\nid = \"notes\"\nselect = { lines = \"7\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Notes\" } }]\n",
-    );
-    fx.pin(&["design"]);
-    fx.write("design.md", "# Design\n\nTOTP.\n\nLogs!\n\nMore.\n");
-    let p = fx.project();
-    let req = p
-        .requirement_coverage(p.pair("req").unwrap(), None)
-        .unwrap();
-    let login_mfa = &req.requirements[0];
-    let audit_logs = &req.requirements[1];
-    assert_eq!(login_mfa.claims.len(), 2);
-    assert_eq!(
-        login_mfa.state,
-        RequirementState::Stale,
-        "the worst claim wins: {login_mfa:?}"
-    );
-    assert!(
-        login_mfa
-            .claims
-            .iter()
-            .any(|c| c.health == ClaimHealth::Matched)
-    );
-    assert_eq!(
-        audit_logs.state,
-        RequirementState::None,
-        "a plain reference does not count"
-    );
-    assert!(audit_logs.claims.is_empty());
-
-    // Lines are counted once, by priority: stale > matched > primary.
-    let cov = p.coverage(p.pair("design").unwrap()).unwrap();
-    assert_eq!(cov.lines[2], LineStatus::Stale);
-    assert_eq!(cov.lines[0], LineStatus::Primary);
-    assert_eq!(cov.counts.total(), 4);
-
-    // A satisfies reference that selects something else is broken, not inferred.
-    fx.write(
-        "design.md.evid",
-        &fx.read("design.md.evid").replacen(
-            "heading = \"## Login MFA\" }, satisfies",
-            "heading = \"## Notes\" }, satisfies",
-            1,
-        ),
-    );
-    let st = fx.claim("design", "ok");
-    assert!(
-        st.reasons.iter().any(|r| r.code == "satisfies-mismatch"),
-        "{st:?}"
-    );
-}
-
-#[test]
-fn fixed_claims_count_toward_the_referenced_revision() {
-    let fx = Fx::new();
-    fx.write("req.md", "# R\n\n## Login MFA\n\nold\n");
-    fx.write(
-        "req.md.evid",
-        "version = 1\nid = \"req\"\n[[requirements]]\nid = \"login-mfa\"\nselect = { heading = \"## Login MFA\" }\n",
-    );
-    fx.write("other.md", "x\n");
-    fx.write("other.md.evid", "version = 1\nid = \"other\"\n[[claims]]\nid = \"keep\"\nselect = { lines = \"1\" }\nevidence = [\"req\"]\n");
-    fx.pin(&["other"]);
-    let old = fx.snapshot("req");
-    fx.write("design.md", "# D\n\nyes\n");
-    fx.write(
-        "design.md.evid",
-        &format!(
-            "version = 1\nid = \"design\"\n[[claims]]\nid = \"c\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", select = {{ heading = \"## Login MFA\" }}, revision = \"{old}\", satisfies = \"login-mfa\" }}]\n"
-        ),
-    );
-    fx.pin(&["design"]);
-    fx.write("req.md", "# R\n\n## Login MFA\n\nnew\n");
-    let p = fx.project();
-    let pair = p.pair("req").unwrap();
-    let now = p.requirement_coverage(pair, None).unwrap();
-    assert_eq!(now.requirements[0].state, RequirementState::OtherRevision);
-    assert!(now.ratio.abs() < f64::EPSILON);
-    let then = p.requirement_coverage(pair, Some(&old)).unwrap();
-    assert_eq!(then.requirements[0].state, RequirementState::Matched);
-}
-
-#[test]
-fn design_claim_tracks_and_can_pin_a_requirements_revision() {
-    let fx = Fx::new();
-    req_design_pipeline(&fx);
-
-    // First update runs everything; nothing is pinned implicitly.
-    let report = fx.update(|_| {});
-    assert_eq!(report.runs.len(), 3);
-    assert!(fx.codes("design", "login").contains(&"unpinned"));
-    fx.pin(&["design"]);
-    assert_eq!(fx.status("design").health, Health::Ok);
-    let pin = fx.state("design").pins["login"].clone();
-    let req_v1 = fx.snapshot("req");
-
-    // An unrelated section of the requirements changes.
-    fx.write(
-        "upstream/req.md",
-        "# Requirements\n\n## Login MFA\n\nLogin needs MFA.\n\n## Audit logs\n\nAudit logs for a year.\n",
-    );
-    let report = fx.update(|o| o.targets = vec!["req".into()]);
-    assert_eq!(
-        report
-            .runs
-            .iter()
-            .map(|r| r.id.as_str())
-            .collect::<Vec<_>>(),
-        vec!["req"]
-    );
-    assert_eq!(fx.claim("design", "login").health, ClaimHealth::Matched);
-
-    // The related section changes: the claim is stale, nothing else runs or is pinned.
-    fx.write(
-        "upstream/req.md",
-        "# Requirements\n\n## Login MFA\n\nLogin needs MFA or passkeys.\n\n## Audit logs\n\nAudit logs for a year.\n",
-    );
-    let report = fx.update(|o| o.targets = vec!["req".into()]);
-    assert!(run(&report, "design").is_none());
-    assert!(fx.codes("design", "login").contains(&"reference-changed"));
-    assert_eq!(fx.state("design").pins["login"], pin);
-    let p = fx.project();
-    assert_eq!(
-        p.requirement_coverage(p.pair("req").unwrap(), None)
-            .unwrap()
-            .requirements[0]
-            .state,
-        RequirementState::Stale
-    );
-
-    // The design's claimed section changes upstream: the conversion runs, the pin stays.
-    fx.write(
-        "upstream/design.md",
-        "# Design\n\n## Login\n\nTOTP or passkeys.\n\n## Misc\n\nOther.\n",
-    );
-    let report = fx.update(|o| o.targets = vec!["design-src".into()]);
-    assert_eq!(report.runs.len(), 2);
-    assert_eq!(fx.state("design").pins["login"], pin);
-    assert!(fx.codes("design", "login").contains(&"subject-changed"));
-
-    // A normal update has nothing left to do.
-    assert!(fx.update(|_| {}).runs.is_empty());
-
-    // Re-pin the claim: only it changes.
-    fx.pin(&["design#login"]);
-    assert_eq!(fx.status("design").health, Health::Ok);
-    let p = fx.project();
-    assert_eq!(
-        p.requirement_coverage(p.pair("req").unwrap(), None)
-            .unwrap()
-            .requirements[0]
-            .state,
-        RequirementState::Matched
-    );
-
-    // Fix the reference to the first requirements version.
-    let text = fx.read("design.md.evid").replace(
-        "satisfies = \"login-mfa\" }",
-        &format!("satisfies = \"login-mfa\", revision = \"{req_v1}\" }}"),
-    );
-    fx.write("design.md.evid", &text);
-    assert!(fx.codes("design", "login").contains(&"definition-changed"));
-    fx.pin(&["design"]);
-    let c = fx.claim("design", "login");
-    assert_eq!(c.health, ClaimHealth::Matched);
-    assert_eq!(c.notices[0].detail, Some("fragment-differs"));
-    let p = fx.project();
-    assert_eq!(
-        p.requirement_coverage(p.pair("req").unwrap(), None)
-            .unwrap()
-            .requirements[0]
-            .state,
-        RequirementState::OtherRevision
-    );
 }
 
 /// A generated claim may reference only what the run was given (its inputs, its own

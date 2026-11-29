@@ -12,7 +12,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "code.evidence.storage_policy", select = { lines = "1-7" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
 ]
 
 [[claims]]
@@ -26,7 +26,7 @@ evidence = [
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
   { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
-  { ref = "test.evidence.project", select = { lines = "941-1063" } },
+  { ref = "test.evidence.project", select = { lines = "449-571" } },
 ]
 
 [[claims]]
@@ -38,9 +38,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
   { ref = "code.evidence.storage_policy", select = { lines = "121-161" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "70-77" } },
-  { ref = "test.evidence.project", select = { lines = "941-1063" } },
+  { ref = "test.evidence.project", select = { lines = "449-571" } },
 ]
 
 [[claims]]
@@ -51,9 +51,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
-  { ref = "test.evidence.project", select = { lines = "456-499" } },
-  { ref = "test.evidence.project", select = { lines = "941-1063" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
+  { ref = "test.evidence.project", select = { lines = "385-427" } },
+  { ref = "test.evidence.project", select = { lines = "449-571" } },
 ]
 
 [[claims]]
@@ -64,7 +64,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-58" } },
-  { ref = "code.evidence.status", select = { lines = "419-553" } },
+  { ref = "code.evidence.status", select = { lines = "408-542" } },
 ]
 
 [[claims]]
@@ -75,9 +75,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
-  { ref = "code.evidence-ledger.local", select = { lines = "36-106" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
+  { ref = "code.evidence.layout", select = { lines = "445-467" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
 ]
 

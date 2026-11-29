@@ -70,7 +70,7 @@ settle). Never end with a half-written page: finish it or remove your new files.
 ## Rules
 
 - Keep evidence files declarative. Evidence stores execution state under `.evidence/`.
-- Never delete a page someone wrote. To retire one, set `hidden = true` in its `[wiki]`
+- Never delete a page someone wrote. To retire one, set `hidden = true` in its `[extensions.wiki]`
   and add its name as an alias of the page that replaces it.
 - Do not run `evidence update` without targets in a scheduled run unless the project's
   instructions say so: it may fetch sources and take long. `evidence update <id>` for a

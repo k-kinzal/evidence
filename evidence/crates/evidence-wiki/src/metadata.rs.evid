@@ -1,0 +1,14 @@
+version = 1
+id = "code.evidence-wiki.metadata"
+title = "crates/evidence-wiki/src/metadata.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-wiki/src/metadata.rs"
+
+[[claims]]
+id = "wiki-policy"
+select = { lines = "13-68" }
+note = "Defines the wiki page vocabulary and validates its namespaced definition metadata."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+]

@@ -9,10 +9,7 @@
 use std::path::{Path, PathBuf};
 
 use evidence::format::RunStatus;
-use evidence::{
-    AssessmentMethod, AssessmentOutcome, AssessmentResult, ClaimHealth, Health, LineStatus, Object,
-    PinOptions, Project, UpdateOptions, UpdateReport,
-};
+use evidence::{ClaimHealth, Health, Object, PinOptions, Project, UpdateOptions, UpdateReport};
 use serde_json::json;
 
 struct Fixture {
@@ -187,7 +184,12 @@ fn project_locates_files_inside_directory_subjects_and_reads_their_text() {
         Err(evidence::Error::NotFound(path)) if path == "notes.txt/child"
     ));
     assert_eq!(
-        project.usage_text("assets", Some("spec/proof.md")).unwrap(),
+        project
+            .inspect()
+            .subject("assets", evidence::format::RefVersion::Current)
+            .unwrap()
+            .text(Some("spec/proof.md"))
+            .unwrap(),
         "A recorded proof.\n"
     );
 }
@@ -281,14 +283,14 @@ evidence = ["source", "report"]
 }
 
 #[test]
-fn project_views_serialize_recorded_state_neighbors_and_assessment_problems() {
+fn project_views_serialize_state_and_neighbors_independently_of_companion_files() {
     let f = Fixture::new();
     f.pipeline();
     f.write(".evidence/config.toml", "[store]\nencryption = false\n");
     let report = f.update(|_| {});
     assert!(!report.has_failures());
 
-    let mut project = f.project();
+    let project = f.project();
     let high = project.pair("high").unwrap();
     let adopted = high.file.state().content.unwrap().snapshot;
     let view = serde_json::to_value(project.show(high)).unwrap();
@@ -307,86 +309,13 @@ fn project_views_serialize_recorded_state_neighbors_and_assessment_problems() {
         json!([{"id": "triage", "relation": "claim", "fixed": false}])
     );
     assert!(view.get("working_differs").is_none());
-    assert!(view.get("assessments").is_none());
 
-    let captured = project
-        .capture_assessment_inputs(&[("triage".into(), "findings".into())])
-        .unwrap();
-    let [claim] = captured.as_slice() else {
-        panic!("expected one captured claim, found {captured:?}");
-    };
-    assert!(claim.statement.contains("CVE-1 is high severity."));
-    let citation: serde_json::Value = serde_json::from_str(&claim.citations[0]).unwrap();
-    assert_eq!(citation["id"], "CVE-1");
-    let verdict = json!({"supported": citation["severity"] == "high"});
-    let assessment = project
-        .record_assessment(
-            AssessmentMethod {
-                kind: "severity-check".into(),
-                evaluator: "local-json-check".into(),
-                model: None,
-            },
-            json!({"severity": citation["severity"]}),
-            vec![AssessmentResult {
-                target: claim.target.clone(),
-                request: 0,
-                question: "severity".into(),
-                outcome: AssessmentOutcome::Assessed { value: verdict },
-            }],
-        )
-        .unwrap();
-    let triage = project.pair("triage").unwrap();
-    let view = serde_json::to_value(project.show(triage)).unwrap();
-    assert_eq!(view["assessments"]["runs"][0]["id"], assessment.to_string());
-    assert_eq!(
-        view["assessments"]["runs"][0]["results"][0]["value"],
-        json!({"supported": true})
-    );
-    assert!(view.get("assessment_problem").is_none());
-
-    let archive = project.assessment_archive(triage, assessment).unwrap();
-    assert_eq!(archive.results.len(), 1);
-    assert_eq!(archive.results[0].target, claim.target);
-    assert_eq!(archive.exchange, json!({"severity": "high"}));
-    assert_eq!(archive.method.evaluator, "local-json-check");
-    let sidecar = "reports/triage.md.asse";
-    let written: serde_json::Value = serde_json::from_str(&f.read(sidecar)).unwrap();
-    for (path, value) in [
-        ("/runs/0/results/0/value", json!({"supported": false})),
-        ("/runs/0/at", json!("2000-01-01T00:00:00Z")),
-        ("/runs/0/evaluator", json!("different-evaluator")),
-    ] {
-        let mut edited = written.clone();
-        *edited.pointer_mut(path).unwrap() = value;
-        f.write(sidecar, &edited.to_string());
-        let mismatch = project.assessment_archive(triage, assessment).unwrap_err();
-        assert_eq!(
-            mismatch.to_string(),
-            format!("triage: assessment sidecar does not match archive {assessment}")
-        );
-    }
-
-    let mut without_results = written;
-    without_results["evidence"] = json!("high");
-    without_results["runs"][0]["results"] = json!([]);
-    let wrong_sidecar = f.write("data/high.json.asse", &without_results.to_string());
-    let mismatch = project
-        .assessment_archive(project.pair("high").unwrap(), assessment)
-        .unwrap_err();
-    assert_eq!(
-        mismatch.to_string(),
-        format!("high: assessment sidecar does not match archive {assessment}")
-    );
-    std::fs::remove_file(wrong_sidecar).unwrap();
-
-    f.write(sidecar, "incomplete assessment");
-    f.write("data/high.json", "[]\n");
-    let project = f.project();
+    f.write("reports/triage.md.asse", "incomplete assessment");
     let triage = serde_json::to_value(project.show(project.pair("triage").unwrap())).unwrap();
     assert!(triage.get("assessments").is_none());
-    let problem = triage["assessment_problem"].as_str().unwrap();
-    assert!(problem.contains("triage.md.asse"), "{problem}");
-    assert!(problem.contains("expected value"), "{problem}");
+    assert!(triage.get("assessment_problem").is_none());
+    f.write("data/high.json", "[]\n");
+    let project = f.project();
     let high = serde_json::to_value(project.show(project.pair("high").unwrap())).unwrap();
     assert_eq!(high["working_differs"], true);
     assert_eq!(
@@ -470,12 +399,11 @@ fn circular_claim_references_propagate_an_explicit_encryption_requirement() {
                 &format!("version = 1\nid = {id:?}\n\n{explicit}[[claims]]\nid = 'paired'\nselect = {{ whole = true }}\nevidence = [{other:?}]\n"),
             );
         }
-        let mut project = f.project();
+        let project = f.project();
         let captured = project
-            .capture_assessment_inputs(&[
-                ("a".into(), "paired".into()),
-                ("b".into(), "paired".into()),
-            ])
+            .record(|tx| {
+                tx.capture_claims(&[("a".into(), "paired".into()), ("b".into(), "paired".into())])
+            })
             .unwrap();
         assert_eq!(captured.len(), 2);
         for (claim, other) in [(&captured[0], &captured[1]), (&captured[1], &captured[0])] {
@@ -499,7 +427,7 @@ fn circular_claim_references_propagate_an_explicit_encryption_requirement() {
             f.write("a.md.evid", &public);
             let diagnostic = f
                 .project()
-                .capture_assessment_inputs(&[("a".into(), "paired".into())])
+                .record(|tx| tx.capture_claims(&[("a".into(), "paired".into())]))
                 .unwrap_err()
                 .to_string();
             assert!(
@@ -510,426 +438,6 @@ fn circular_claim_references_propagate_an_explicit_encryption_requirement() {
             assert!(!plain_snapshot(&f.root, b"first note\n").exists());
         }
     }
-}
-
-#[test]
-fn assessment_capture_uses_the_exact_directory_revision_named_by_a_citation() {
-    let fx = Fixture::new();
-    let old = "# Manual\n\nUse the north door.\n";
-    let new = "# Manual\n\nUse the south door.\n";
-    fx.write("manual/notes.md", old);
-    fx.write(
-        "manual.evid",
-        "version = 1\nid = 'manual'\nformat = 'directory'\n",
-    );
-    fx.write("report.md", "The directions changed.\n");
-    let definition = r#"version = 1
-id = "report"
-
-[[claims]]
-id = "directions"
-select = { lines = "1" }
-evidence = [{ ref = "manual", path = "notes.md" }]
-"#;
-    fx.write("report.md.evid", definition);
-    let targets = [("report".into(), "directions".into())];
-    let first = fx.project().capture_assessment_inputs(&targets).unwrap();
-    assert_eq!(first[0].citations, [old]);
-    let historical = &first[0].target.citations[0];
-    assert_eq!(
-        historical.fragment,
-        evidence_ledger::objects::ObjectId::of(old.as_bytes())
-    );
-
-    fx.write("manual/notes.md", new);
-    fx.write(
-        "report.md.evid",
-        &definition.replace(
-            r#"{ ref = "manual", path = "notes.md" }"#,
-            &format!(
-                r#"{{ ref = "manual", path = "notes.md", revision = "{}" }}, {{ ref = "manual", path = "notes.md" }}"#,
-                historical.snapshot
-            ),
-        ),
-    );
-    let captured = fx.project().capture_assessment_inputs(&targets).unwrap();
-    assert_eq!(captured[0].citations, [old, new]);
-    let revisions = &captured[0].target.citations;
-    assert_eq!(revisions[0].snapshot, historical.snapshot);
-    assert_eq!(revisions[0].fragment, historical.fragment);
-    assert_eq!(revisions[0].path.as_deref(), Some("notes.md"));
-    assert_ne!(revisions[1].snapshot, historical.snapshot);
-    assert_eq!(
-        revisions[1].fragment,
-        evidence_ledger::objects::ObjectId::of(new.as_bytes())
-    );
-    assert_eq!(fx.read("manual/notes.md"), new);
-}
-
-#[test]
-fn assessment_capture_rejects_occupied_or_incompatible_sidecars() {
-    let fx = Fixture::new();
-    fx.pipeline();
-    let assess = || {
-        fx.project()
-            .capture_assessment_inputs(&[("triage".into(), "findings".into())])
-            .unwrap_err()
-            .to_string()
-    };
-    let path = fx.root.join("reports/triage.md.asse");
-    std::fs::create_dir(&path).unwrap();
-    let error = assess();
-    assert!(
-        error.contains("triage.md.asse is not a regular file"),
-        "{error}"
-    );
-    assert!(path.is_dir());
-    std::fs::remove_dir(&path).unwrap();
-
-    let incompatible = r#"{"version":1,"evidence":"another-report","runs":[]}"#;
-    fx.write("reports/triage.md.asse", incompatible);
-    let error = assess();
-    assert!(
-        error.contains("unsupported version or belongs to a different Evidence ID"),
-        "{error}"
-    );
-    assert_eq!(fx.read("reports/triage.md.asse"), incompatible);
-
-    fx.write(
-        "reports/history.evid",
-        "version = 1\nid = 'history'\nsubject = 'triage.md.asse'\n",
-    );
-    let error = assess();
-    assert!(
-        error.contains("triage.md.asse is already an Evidence subject"),
-        "{error}"
-    );
-    assert_eq!(fx.read("reports/triage.md.asse"), incompatible);
-}
-
-#[test]
-fn assessment_file_surfaces_directory_replacement_as_an_io_error() {
-    let fx = Fixture::new();
-    fx.pipeline();
-    let project = fx.project();
-    let pair = project.pair("triage").unwrap();
-    assert!(project.assessment_file(pair).unwrap().is_none());
-
-    std::fs::rename(fx.root.join("reports"), fx.root.join("previous-reports")).unwrap();
-    std::fs::write(fx.root.join("reports"), "replacement file\n").unwrap();
-    let error = project.assessment_file(pair).unwrap_err();
-    assert!(
-        matches!(&error, evidence::Error::Io { path, source }
-            if *path == fx.root.join("reports/triage.md.asse")
-                && source.kind() == std::io::ErrorKind::NotADirectory),
-        "{error:?}"
-    );
-    assert_eq!(fx.read("reports"), "replacement file\n");
-    assert_eq!(
-        fx.read("previous-reports/triage.md"),
-        "# Triage\n\n## Findings\n\nCVE-1 is high severity.\n\n## Background\n\nWritten by the team.\n\nUnbacked remark.\n"
-    );
-}
-
-#[test]
-fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
-    use evidence::Error;
-
-    let fx = Fixture::new();
-    fx.write(".evidence/config.toml", "[store]\nencryption = false\n");
-    fx.write("source.txt", "approved\n");
-    fx.write("source.txt.evid", "version = 1\nid = 'source'\n");
-    for (id, statement) in [("a", "approved\n"), ("b", "pending\n")] {
-        fx.write(&format!("{id}.txt"), statement);
-        fx.write(
-            &format!("{id}.txt.evid"),
-            &format!("version = 1\nid = {id:?}\n[[claims]]\nid = 'status'\nselect = {{ whole = true }}\nevidence = ['source']\n"),
-        );
-    }
-    let mut project = fx.project().at("2026-05-10T01:00:00Z".parse().unwrap());
-    let method = AssessmentMethod {
-        kind: "status-check".into(),
-        evaluator: "local-exact-match".into(),
-        model: None,
-    };
-    let exchange = json!({"operation": "exact-match"});
-    let empty = project
-        .record_assessment(method.clone(), exchange.clone(), vec![])
-        .unwrap_err();
-    assert!(
-        matches!(empty, Error::Invalid(message) if message == "an assessment must have at least one result")
-    );
-    let captured = project
-        .capture_assessment_inputs(&[("a".into(), "status".into()), ("b".into(), "status".into())])
-        .unwrap();
-    let mut results = captured
-        .into_iter()
-        .enumerate()
-        .map(|(index, capture)| AssessmentResult {
-            target: capture.target,
-            request: index,
-            question: "status".into(),
-            outcome: AssessmentOutcome::Assessed {
-                value: json!({"matches": capture.statement == capture.citations[0]}),
-            },
-        })
-        .collect::<Vec<_>>();
-    let missing = results[1].target.statement.snapshot;
-    let snapshot = plain_snapshot(&fx.root, b"pending\n");
-    assert_eq!(std::fs::read(&snapshot).unwrap(), b"pending\n");
-    assert_eq!(
-        missing,
-        evidence_ledger::objects::ObjectId::of(b"pending\n")
-    );
-    results[1].target.statement.storage = None;
-    std::fs::remove_file(&snapshot).unwrap();
-    let attempt = project
-        .record_assessment(method.clone(), exchange.clone(), results.clone())
-        .unwrap_err();
-    assert!(matches!(attempt, Error::Conflict(message)
-        if message == format!("b: snapshot {missing} is no longer available")));
-    for id in ["a", "b"] {
-        assert!(
-            project
-                .assessment_file(project.pair(id).unwrap())
-                .unwrap()
-                .is_none()
-        );
-    }
-
-    std::fs::write(snapshot, b"pending\n").unwrap();
-    results[1].target.statement.storage = Some(evidence::format::SnapshotStorage::Plain);
-    let recorded = project
-        .record_assessment(method.clone(), exchange.clone(), results.clone())
-        .unwrap();
-    let duplicate = project
-        .record_assessment(method.clone(), exchange.clone(), results.clone())
-        .unwrap();
-
-    let reader = Fixture::new();
-    reader.write("a.txt.evid", &fx.read("a.txt.evid"));
-    reader.write("b.txt.evid", &fx.read("b.txt.evid"));
-    reader.write("a.txt.asse", &fx.read("a.txt.asse"));
-    let archived = format!(".evidence/assessments/{}", recorded.to_hex());
-    reader.write(&archived, &fx.read(&archived));
-    let mut copy = reader.project().at("2026-05-10T02:00:00Z".parse().unwrap());
-    let replay = copy
-        .record_assessment_replay(
-            "a",
-            recorded,
-            method.clone(),
-            json!({"replay_of": recorded}),
-            results.clone(),
-        )
-        .unwrap();
-    assert_ne!(replay, recorded);
-    assert_eq!(
-        copy.assessment_archive(copy.pair("a").unwrap(), replay)
-            .unwrap()
-            .results,
-        results
-    );
-    assert_eq!(duplicate, recorded);
-    for (index, id) in ["a", "b"].into_iter().enumerate() {
-        let pair = project.pair(id).unwrap();
-        let file = project.assessment_file(pair).unwrap().unwrap();
-        assert_eq!(file.runs.len(), 1);
-        assert_eq!(file.runs[0].id, recorded);
-        assert_eq!(file.runs[0].results, [results[index].clone()]);
-        let archive = project.assessment_archive(pair, recorded).unwrap();
-        assert_eq!(archive.exchange, exchange);
-        assert_eq!(archive.results, results);
-    }
-    for id in ["source", "a", "b"] {
-        let path = format!("{id}.txt.evid");
-        let definition = fx.read(&path);
-        fx.write(
-            &path,
-            &format!("{definition}\n[storage]\nencryption = false\n"),
-        );
-    }
-    project.reload().unwrap();
-    assert!(
-        project
-            .pin(&evidence::PinOptions {
-                targets: vec!["source".into(), "a".into(), "b".into()],
-                ..evidence::PinOptions::default()
-            })
-            .unwrap()
-            .recorded
-    );
-    let peer = tempfile::tempdir().unwrap();
-    let (_, report) = evidence::distributed::clone_peer(
-        peer.path(),
-        fx.root.to_str().unwrap(),
-        Some(std::path::Path::new("reader")),
-    )
-    .unwrap();
-    assert!(!report.has_failures());
-    let mut copy = evidence::Project::open(&peer.path().join("reader")).unwrap();
-    assert!(!copy.root().join("a.txt.asse").exists());
-    assert!(!copy.root().join(".evidence/assessments").exists());
-    let pair = copy.pair("a").unwrap();
-    assert_eq!(
-        copy.assessment_file(pair).unwrap().unwrap().runs[0].id,
-        recorded
-    );
-    assert_eq!(
-        copy.assessment_archive(pair, recorded).unwrap().results,
-        results
-    );
-    copy.record_assessment_replay(
-        "a",
-        recorded,
-        method.clone(),
-        json!({"peer_replay_of": recorded}),
-        results.clone(),
-    )
-    .unwrap();
-
-    let later_exchange = json!({"operation": "exact-match", "attempt": 2});
-    let later = project
-        .record_assessment(method, later_exchange.clone(), results.clone())
-        .unwrap();
-    assert_ne!(later, recorded);
-    for id in ["a", "b"] {
-        let pair = project.pair(id).unwrap();
-        let file = project.assessment_file(pair).unwrap().unwrap();
-        assert_eq!(
-            file.runs.iter().map(|run| run.id).collect::<Vec<_>>(),
-            [recorded, later]
-        );
-        assert_eq!(
-            project.assessment_archive(pair, later).unwrap().exchange,
-            later_exchange
-        );
-    }
-    assert_eq!(
-        results[0].outcome,
-        AssessmentOutcome::Assessed {
-            value: json!({"matches": true})
-        }
-    );
-    assert_eq!(
-        results[1].outcome,
-        AssessmentOutcome::Assessed {
-            value: json!({"matches": false})
-        }
-    );
-
-    let store = evidence_ledger::objects::Store::at(fx.root.join(".evidence/objects"));
-    let unused = store.put_bytes(b"unreferenced draft\n").unwrap();
-    for (id, body) in [
-        ("source", "new source\n"),
-        ("a", "new first statement\n"),
-        ("b", "new second statement\n"),
-    ] {
-        fx.write(&format!("{id}.txt"), body);
-    }
-    let prune = project.prune_store(true).unwrap();
-    assert!(prune.removed >= 1, "{prune:?}");
-    assert!(!store.contains(&unused));
-    for (index, id) in ["a", "b"].into_iter().enumerate() {
-        let pair = project.pair(id).unwrap();
-        for run in [recorded, later] {
-            assert_eq!(
-                project.assessment_archive(pair, run).unwrap().results,
-                results
-            );
-        }
-        let target = &results[index].target;
-        let old_statement = project
-            .snapshot_text(&target.statement.snapshot.to_string())
-            .unwrap();
-        assert_eq!(old_statement, ["approved\n", "pending\n"][index]);
-        assert_eq!(
-            project
-                .snapshot_text(&target.citations[0].snapshot.to_string())
-                .unwrap(),
-            "approved\n"
-        );
-    }
-}
-
-#[test]
-fn assessment_replay_checks_the_archives_digest_and_schema_version() {
-    let f = Fixture::new();
-    f.pipeline();
-    f.write(".evidence/config.toml", "[store]\nencryption = false\n");
-    assert!(!f.update(|_| {}).has_failures());
-    let mut project = f.project();
-    let claim = project
-        .capture_assessment_inputs(&[("triage".into(), "findings".into())])
-        .unwrap()
-        .pop()
-        .unwrap();
-    let citation: serde_json::Value = serde_json::from_str(&claim.citations[0]).unwrap();
-    let assessment = project
-        .record_assessment(
-            AssessmentMethod {
-                kind: "severity-check".into(),
-                evaluator: "local-json-check".into(),
-                model: None,
-            },
-            json!({"citation": citation}),
-            vec![AssessmentResult {
-                target: claim.target,
-                request: 0,
-                question: "severity".into(),
-                outcome: AssessmentOutcome::Assessed {
-                    value: json!(citation["severity"] == "high"),
-                },
-            }],
-        )
-        .unwrap();
-    let triage = project.pair("triage").unwrap();
-    let mut archive = project.assessment_archive(triage, assessment).unwrap();
-    assert_eq!(archive.results.len(), 1);
-    assert_eq!(archive.exchange["citation"]["id"], "CVE-1");
-    let original = serde_json::to_vec(&archive).unwrap();
-    assert_eq!(
-        evidence_ledger::objects::ObjectId::of(&original),
-        assessment
-    );
-    let path = plain_snapshot(&f.root, &original);
-    std::fs::write(&path, b"damaged archive bytes").unwrap();
-    let error = project.assessment_archive(triage, assessment).unwrap_err();
-    assert!(
-        error.to_string().contains("does not match its digest"),
-        "{error}"
-    );
-    std::fs::write(path, original).unwrap();
-
-    archive.version = 99;
-    let sidecar = "reports/triage.md.asse";
-    let original_sidecar = f.read(sidecar);
-    let mut replaced: serde_json::Value = serde_json::from_str(&original_sidecar).unwrap();
-    let store = evidence_ledger::objects::Store::at(f.root.join(".evidence/objects"));
-    for (bytes, expected) in [
-        (b"malformed record".to_vec(), "expected value"),
-        (
-            serde_json::to_vec(&archive).unwrap(),
-            "unsupported assessment archive version",
-        ),
-    ] {
-        let id = store.put_bytes(&bytes).unwrap();
-        replaced["runs"][0]["id"] = json!(id.to_string());
-        f.write(sidecar, &replaced.to_string());
-        let error = project
-            .assessment_archive(triage, id)
-            .unwrap_err()
-            .to_string();
-        assert!(error.contains(expected), "{error}");
-        assert!(error.contains(&id.to_string()), "{error}");
-    }
-    f.write(sidecar, &original_sidecar);
-    assert_eq!(
-        project
-            .assessment_archive(triage, assessment)
-            .unwrap()
-            .version,
-        1
-    );
 }
 
 #[test]
@@ -1554,7 +1062,7 @@ fn an_unpinned_input_inherits_storage_from_its_current_citation() {
 }
 
 #[test]
-fn full_pipeline_update_pin_and_coverage() {
+fn full_pipeline_update_and_pin() {
     let fx = Fixture::new();
     fx.pipeline();
 
@@ -1596,27 +1104,6 @@ fn full_pipeline_update_pin_and_coverage() {
     assert_eq!(fx.health("triage"), Health::Stale);
     fx.pin(&["triage"]);
     assert_eq!(fx.health("triage"), Health::Ok);
-    let p = fx.project();
-    let cov = p.coverage(p.pair("triage").unwrap()).unwrap();
-    assert_eq!(cov.counts.matched, 2, "{:?}", cov.segments);
-    assert_eq!(cov.counts.primary, 1, "line 9 (line 10 is blank)");
-    assert_eq!(
-        cov.counts.uncovered, 3,
-        "title, the Background heading, and the unbacked remark"
-    );
-    assert_eq!(cov.counts.total(), 6);
-    assert!((cov.ratio - 0.5).abs() < f64::EPSILON);
-    assert!((cov.evidence_ratio - 1.0 / 3.0).abs() < f64::EPSILON);
-    assert_eq!(cov.lines[0], LineStatus::Uncovered);
-    assert_eq!(
-        [
-            cov.lines[0].as_str(),
-            cov.lines[4].as_str(),
-            cov.lines[8].as_str()
-        ],
-        ["uncovered", "matched", "primary"]
-    );
-
     // An upstream change irrelevant to the claimed fragment keeps the claim covered.
     fx.write(
         "upstream/vulns.json",
@@ -1647,186 +1134,11 @@ fn full_pipeline_update_pin_and_coverage() {
     assert_eq!(findings.health, ClaimHealth::Stale);
     assert_eq!(findings.health.to_string(), "stale");
     assert_eq!(findings.reasons[0].code, "reference-changed");
-    let stale = p.coverage(p.pair("triage").unwrap()).unwrap();
-    assert_eq!(stale.lines[4].as_str(), "stale");
-    assert_eq!(stale.counts.stale, 2);
-    assert_eq!(stale.counts.total(), 6);
-    assert!((stale.ratio - 1.0 / 6.0).abs() < f64::EPSILON);
-    assert_eq!(stale.evidence_ratio.to_bits(), 0.0_f64.to_bits());
     assert!(
         findings.reasons[0].message.contains("high#json_pointer=/0"),
         "{:?}",
         findings.reasons
     );
-}
-
-#[test]
-fn coverage_json_records_excluded_lines_only_when_they_exist() {
-    let fx = Fixture::new();
-    fx.write("scope.txt", "included\nsecond line\n\n");
-    let definition = r#"version = 1
-id = "scope"
-[[primary]]
-select = { lines = "1" }
-"#;
-    fx.write("scope.txt.evid", definition);
-    let coverage = || {
-        let project = fx.project();
-        project.coverage(project.pair("scope").unwrap()).unwrap()
-    };
-    let all = coverage();
-    assert_eq!(all.counts.total(), 2);
-    assert_eq!(all.lines[1], LineStatus::Uncovered);
-    assert!(
-        serde_json::to_value(&all).unwrap()["counts"]
-            .get("excluded")
-            .is_none()
-    );
-
-    fx.write(
-        "scope.txt.evid",
-        &format!(
-            "{definition}\n[[scope]]\nselect = {{ lines = '2' }}\nexclude = true\n\
-             \n[[primary]]\nselect = {{ lines = '2-3' }}\n"
-        ),
-    );
-    let scoped = coverage();
-    assert_eq!(scoped.counts.total(), 1);
-    assert_eq!(scoped.counts.primary, 1);
-    assert_eq!(scoped.lines[1].as_str(), "excluded");
-    assert!((scoped.ratio - 1.0).abs() < f64::EPSILON);
-    assert!((scoped.narrow_ratio - 1.0).abs() < f64::EPSILON);
-    assert_eq!(
-        serde_json::to_value(&scoped).unwrap()["counts"]["excluded"],
-        1
-    );
-}
-
-#[test]
-fn coverage_breadth_and_ratios_ignore_blank_and_excluded_lines() {
-    let fx = Fixture::new();
-    let set_breadth = |minimum, share| {
-        fx.write(
-            ".evidence/config.local.toml",
-            &format!("[coverage]\nbroad_min_lines = {minimum}\nbroad_share = {share}\n"),
-        );
-    };
-    set_breadth(8, 0.5);
-    fx.write("anchors.txt", "verified reference\n");
-    fx.write("anchors.txt.evid", "version = 1\nid = 'anchors'\n");
-    fx.write(
-        "report.txt",
-        "one\n\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
-    );
-    fx.write(
-        "report.txt.evid",
-        r"version = 1
-id = 'report'
-
-[[scope]]
-select = { lines = '4' }
-exclude = true
-
-[[primary]]
-select = { lines = '9' }
-
-[[claims]]
-id = 'broad'
-select = { lines = '1-7' }
-broad = 'Single reference for this section'
-evidence = [{ ref = 'anchors', select = { lines = '1' } }]
-
-[[claims]]
-id = 'narrow'
-select = { lines = '8' }
-evidence = [{ ref = 'anchors', select = { lines = '1' } }]
-",
-    );
-    fx.pin(&["report"]);
-    let coverage = || {
-        let project = fx.project();
-        project.coverage(project.pair("report").unwrap()).unwrap()
-    };
-    let report = coverage();
-    assert_eq!(report.counts.total(), 8);
-    assert_eq!(report.counts.excluded, 1);
-    assert_eq!(report.lines[3], LineStatus::Excluded);
-    assert_eq!(report.counts.matched, 6);
-    assert_eq!(report.counts.primary, 1);
-    assert_eq!(report.counts.uncovered, 1);
-    assert!((report.ratio - 0.875).abs() < f64::EPSILON);
-    assert!((report.evidence_ratio - 0.75).abs() < f64::EPSILON);
-    assert!((report.narrow_ratio - 0.25).abs() < f64::EPSILON);
-    assert!((report.narrow_evidence_ratio - 0.125).abs() < f64::EPSILON);
-    let segments: Vec<_> = report
-        .segments
-        .iter()
-        .map(|segment| {
-            (
-                segment.start,
-                segment.end,
-                segment.status,
-                segment
-                    .claims
-                    .iter()
-                    .map(String::as_str)
-                    .collect::<Vec<_>>(),
-            )
-        })
-        .collect();
-    assert_eq!(
-        segments,
-        [
-            (1, 3, LineStatus::Matched, vec!["broad"]),
-            (4, 4, LineStatus::Excluded, vec!["broad"]),
-            (5, 7, LineStatus::Matched, vec!["broad"]),
-            (8, 8, LineStatus::Matched, vec!["narrow"]),
-            (9, 9, LineStatus::Primary, vec![]),
-            (10, 10, LineStatus::Uncovered, vec![]),
-        ]
-    );
-    assert_eq!(report.broad.len(), 1, "{:?}", report.broad);
-    let wide = &report.broad[0];
-    assert_eq!(wide.claim, "report#broad");
-    assert_eq!(wide.target, "report");
-    assert_eq!(wide.path, None);
-    assert_eq!(wide.lines, (1, 7));
-    assert_eq!((wide.selected, wide.total), (5, 8));
-    assert!((wide.share - 0.625).abs() < f64::EPSILON);
-    assert_eq!(
-        wide.acknowledged.as_deref(),
-        Some("Single reference for this section")
-    );
-
-    set_breadth(9, 0.5);
-    let short = coverage();
-    assert!(short.broad.is_empty());
-    assert!((short.narrow_ratio - 0.875).abs() < f64::EPSILON);
-    set_breadth(8, 0.625);
-    let boundary = coverage();
-    assert!(boundary.broad.is_empty());
-    assert!((boundary.narrow_evidence_ratio - 0.75).abs() < f64::EPSILON);
-    set_breadth(8, 0.5);
-
-    std::fs::remove_file(fx.root.join("anchors.txt.evid")).unwrap();
-    let broken = coverage();
-    assert_eq!(broken.counts.total(), 8);
-    assert_eq!(broken.counts.broken, 6);
-    assert_eq!(broken.counts.matched, 0);
-    assert_eq!(broken.lines[4].as_str(), "broken");
-    assert!((broken.ratio - 0.125).abs() < f64::EPSILON);
-    assert!((broken.narrow_ratio - 0.125).abs() < f64::EPSILON);
-
-    let definition = fx.read("report.txt.evid");
-    fx.write(
-        "report.txt.evid",
-        &definition.replace("lines = '1-7'", "whole = true"),
-    );
-    let whole = coverage();
-    assert_eq!(whole.broad.len(), 1);
-    assert_eq!(whole.broad[0].lines, (1, 10));
-    assert_eq!((whole.broad[0].selected, whole.broad[0].total), (8, 8));
-    assert!((whole.broad[0].share - 1.0).abs() < f64::EPSILON);
 }
 
 #[test]

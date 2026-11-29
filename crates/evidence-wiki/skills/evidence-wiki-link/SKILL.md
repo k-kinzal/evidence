@@ -38,7 +38,7 @@ a more specific title or alias to the others instead.
 ## 4. Broken links
 
 For a wanted name that is a variant of an existing page (spelling, plural, translation),
-either fix the link or add the variant to that page's `[wiki] aliases` when readers are
+either fix the link or add the variant to that page's `[extensions.wiki] aliases` when readers are
 likely to use it again.
 
 ## 5. Orphans

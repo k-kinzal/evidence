@@ -5,7 +5,7 @@ use crate::format::{Action, ContentMode, Diagnostic, LocatorValue};
 use crate::exec::find_program;
 use crate::layout::{Layer, Layout};
 use crate::snapshot::Resolver;
-use crate::status::{ClaimHealth, evaluate_claims};
+use crate::status::{ClaimHealth, evaluate_claims_at};
 use crate::subject_schema;
 use crate::workspace::{Pair, Workspace};
 
@@ -125,7 +125,7 @@ fn validate_pair(
             .in_file(file),
         );
     }
-    for eval in evaluate_claims(resolver, pair) {
+    for eval in evaluate_claims_at(resolver, pair, jiff::Timestamp::now()) {
         if eval.status.health == ClaimHealth::Broken {
             out.push(
                 Diagnostic::error(

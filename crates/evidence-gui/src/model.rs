@@ -7,12 +7,12 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail};
 use core::distributed::{Difference, Issue, LogEntry, SyncOptions};
-use core::format::{ContentMode, Diagnostic, ObjectId, Selector};
-use core::{
-    AddOptions, CoverageReport, Edge, Event, Health, Layer, PairView, PinOptions, Project,
-    RequirementCoverage, UpdateOptions, UsageReport,
+use core::format::{ContentMode, Diagnostic, ObjectId, RefVersion, Selector};
+use core::{AddOptions, Edge, Event, Health, Layer, PairView, PinOptions, Project, UpdateOptions};
+use evidence_assess::report::{self, CoverageReport, RequirementCoverage, UsageReport};
+use evidence_assess::{
+    Assess, AssessReport, AssessRequest, AssessmentFile, AssessmentOutcome, Assessments,
 };
-use evidence_assess::{Assess, AssessReport, AssessRequest};
 use evidence_client::{Client, GraphReport, core};
 use serde::Serialize;
 use serde_json::Value;
@@ -255,6 +255,10 @@ pub(crate) struct Coverage {
 
 pub(crate) enum Detail {
     Pair(Box<PairView>),
+    Assessments {
+        pair: Box<PairView>,
+        file: Result<Option<AssessmentFile>>,
+    },
     Files {
         subject_path: PathBuf,
         definition_path: PathBuf,
@@ -294,19 +298,22 @@ pub(crate) fn inspect_pair(
             definition: preview(&pair.evid_path),
         },
         Tab::Coverage => {
-            let usage = project
-                .usage(&[(pair, None)], None)
+            let usage = report::usage(&project, &[(pair, None)], None)?
                 .into_iter()
                 .next()
                 .context("No usage report")?
                 .1
                 .map_err(Into::into);
             Detail::Coverage(Box::new(Coverage {
-                subject: project.coverage(pair).map_err(Into::into),
+                subject: report::coverage(&project, pair).map_err(Into::into),
                 usage,
-                requirements: project.requirement_coverage(pair, None).map_err(Into::into),
+                requirements: report::requirements(&project, pair, None).map_err(Into::into),
             }))
         }
+        Tab::Assessments => Detail::Assessments {
+            pair: Box::new(project.show(pair)),
+            file: Assessments::new(&project).file(pair).map_err(Into::into),
+        },
         _ => Detail::Pair(Box::new(project.show(pair))),
     })
 }
@@ -372,7 +379,10 @@ pub(crate) fn excerpt(root: &Path, request: Excerpt) -> Result<String> {
             false,
         )?
     } else {
-        project.usage_text(&request.id, request.path.as_deref())?
+        project
+            .inspect()
+            .subject(&request.id, RefVersion::Current)?
+            .text(request.path.as_deref())?
     };
     let text = match request.select {
         Some(select) => select.extract(&text)?,
@@ -686,7 +696,7 @@ fn assess(mut client: Client, settings: Assess, request: AssessRequest) -> Resul
         AssessReport::Evaluation { id, results } => {
             let needs_attention = results
                 .iter()
-                .any(|result| !matches!(result.outcome, core::AssessmentOutcome::Assessed { .. }));
+                .any(|result| !matches!(result.outcome, AssessmentOutcome::Assessed { .. }));
             Outcome::report(
                 format!("Recorded {} assessments", results.len()),
                 serde_json::json!({ "run": id, "results": results }),

@@ -19,27 +19,45 @@ its typed response. The CLI exposes these features through separate `evidence-NA
 using the [process adapter](interfaces.md#extensions). Removing an Extension removes access
 to its feature. Existing records keep their meaning.
 
-An Extension can rely on these public interfaces:
+### Boundary of the Core
 
-| It relies on | Which gives it |
+Core exposes the evidence graph as pairs, production inputs, claim selections, citations,
+resolved versions, freshness, and history. An Extension gets the same resolution of a current
+or fixed citation as Core. It uses that information to decide what to report or do. Coverage
+counts, requirement matches, wiki page kinds, and daemon admission rules belong to the
+Extensions that define them.
+
+| Interface | What it provides |
 |---|---|
-| the Core's `Extension` trait | the request and response contract and the directory from which to discover the project |
-| the Core, used as a library through a project | pairs, definitions, the state of every pair and claim, history, the knowledge graph in both directions, and the operations that change the record, such as pinning and transferring |
-| the file formats | evidence files, configuration, and the `[wiki]` table reserved for the wiki |
-| the CLI's description of itself | the names of commands and Extensions (`--list-cmds`) and the options of each command (`--completion-helper`) |
+| `Extension` and the Client | A typed contract implemented by the Extension and invoked in the caller's directory |
+| `Project::inspect` and claim capture | Subject bytes and file paths, snapshot and storage identities, claim ranges, resolved citations and freshness |
+| `Project::record` and public object links | Atomic adoption, retention of input versions, and access to explicitly linked opaque bytes |
+| `extensions` in definitions and configuration | Opaque values indexed by namespace. Each Extension validates and interprets its own values. |
+| CLI introspection | Command names from `--list-cmds` and options from `--completion-helper` |
 
-Two consequences follow. An Extension sees the project exactly as the Core sees it, so it
-cannot disagree with `evidence status` about whether knowledge is current; it shows the
-Core's answer rather than computing one of its own. And an Extension changes the record only
-through the Core, so every guarantee of the Core and the Ledger, from immutability to
-confidentiality, holds for what an Extension does. An Extension may keep state of its own,
-but that state lives in its own files and never becomes a record.
+### Derived Records
+
+An Extension submits its payload with a namespace, the Evidence IDs that own it, and the
+exact input snapshot identities and storage classes. Core stores the payload by its content
+identity and keeps its input versions reachable during collection. The project journal adopts
+the local registration with any companion files. Unknown or confidential input storage makes
+the payload confidential. A confidential payload stays local.
+
+During record capture, each owning pair's accepted history gains the new public object link.
+The record carries the namespace, content identity, and shared manifest. Sync transfers the
+manifest and object parts through Ledger. A reader resolves links through the pair's applied
+ancestry and verifies the content identity before passing bytes to the Extension. The
+Extension decides how to decode those bytes, whether they apply, and how to replay its work.
+
+Version 1 readers carry the original top-level fields and unnamespaced public object links
+for compatibility. The owning Extension reads those values. New definitions and links use
+namespaces.
 
 | Extension | Program | Adds | Its own files |
 |---|---|---|---|
 | assess | `evidence-assess` | coverage and evaluation of citations | see [Verification](verification.md) |
 | wiki | `evidence-wiki` | a readable presentation of the knowledge graph, and its maintenance by agents | `.evidence/wiki.toml`, `.evidence/wiki/agents.json`, `.evidence/wiki/logs/` |
-| daemon | `evidence-daemon` | serving the Ledger of one project over TCP | the `[daemon]` table of the configuration, and totals of what each address has sent |
+| daemon | `evidence-daemon` | serving the Ledger of one project over TCP | the `[extensions.daemon]` table of the configuration, and totals of what each address has sent |
 | reconcile | `evidence-reconcile`, `reconciled` | background updates for multiple registered working trees | local registry and last pass summaries under the user's state directory |
 | completions | `evidence-completions` | shell completion that follows what is installed | none |
 
@@ -75,10 +93,9 @@ evidence file. How the page shows its subject follows from the subject's format:
 | binary, or text larger than 8 MiB | a link to download it |
 | absent | a notice that the subject does not exist |
 
-What the rest of the definition cannot say about a page is said by the `[wiki]` table of the
-evidence file. The Core validates the table as part of the format but gives it no meaning, so
-changing it never affects whether any knowledge is current. `evidence-wiki new` writes a page
-and its evidence file together:
+The wiki reads its presentation fields from `[extensions.wiki]` in the evidence definition
+and validates those fields when it builds the wiki. It also reads the legacy `[wiki]` table.
+`evidence-wiki new` writes a page and its evidence file together:
 
 ```sh
 evidence-wiki new wiki/terms/offside-rule.md --title "Offside rule" --kind term \
@@ -94,7 +111,7 @@ title = "Offside rule"
 description = "When a player may not receive the ball."
 author = "ai:claude"
 
-[wiki]
+[extensions.wiki]
 kind = "term"
 aliases = ["Offside"]
 categories = ["Rules"]
@@ -506,13 +523,13 @@ sequenceDiagram
 ### Pushing Records
 
 A daemon receives records only when its configuration says so, and only from the addresses it
-names for a branch. The `[daemon]` table of the project's configuration is read once, when the
+names for a branch. The `[extensions.daemon]` table of the project's configuration is read once, when the
 daemon starts:
 
 ```toml
-[daemon]
+[extensions.daemon]
 receive = true
-[daemon.write]
+[extensions.daemon.write]
 main = ["127.0.0.0/8"]       # addresses or networks that may push to branch main
 "*" = ["192.0.2.10"]         # the fallback for every other branch
 ```

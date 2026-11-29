@@ -11,7 +11,7 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use evidence::format::PageKind;
+use crate::PageKind;
 use serde_json::{Value, json};
 
 use crate::search::{self, Filter};

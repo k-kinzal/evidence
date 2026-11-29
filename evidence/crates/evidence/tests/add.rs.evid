@@ -25,7 +25,7 @@ evidence = [
   { ref = "code.evidence.add", select = { lines = "65-108" } },
   { ref = "code.evidence.add", select = { lines = "110-179" } },
   { ref = "code.evidence.add", select = { lines = "201-224" } },
-  { ref = "code.evidence.project", select = { lines = "455-459" } },
+  { ref = "code.evidence.project", select = { lines = "387-391" } },
 ]
 
 [[claims]]
@@ -74,6 +74,6 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "code.evidence.add", select = { lines = "183-198" } },
   { ref = "code.evidence.remove", select = { lines = "32-49" } }, { ref = "code.evidence.remove", select = { lines = "86-105" } },
-  { ref = "code.evidence.remove", select = { lines = "111-148" } },
-  { ref = "code.evidence.project", select = { lines = "462-466" } },
+  { ref = "code.evidence.remove", select = { lines = "111-142" } },
+  { ref = "code.evidence.project", select = { lines = "394-398" } },
 ]

@@ -6,10 +6,20 @@ subject = "../../../../crates/evidence-daemon/src/lib.rs"
 
 [[claims]]
 id = "serve"
-select = { lines = "1-24" }
+select = { lines = "1-40" }
 note = "Resolve the caller directory and use Core to serve the project Ledger in the foreground on the requested address."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
   { ref = "code.evidence.extension", select = { lines = "9-19" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "35-52" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "35-42" } },
+]
+
+[[claims]]
+id = "listener-policy"
+select = { lines = "14-54" }
+note = "Reads the daemon configuration and chooses the Ledger transport policy."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
+  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
+  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
 ]

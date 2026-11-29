@@ -14,10 +14,10 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
   { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
   { ref = "code.evidence-wiki.lib", select = { lines = "1-15" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "1-17" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "24-42" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "44-99" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "49-83" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "1-18" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "25-43" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "45-100" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "50-84" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "85-168" } },
 ]
 
@@ -28,7 +28,7 @@ note = "A page's evidence file with the `[wiki]` keys kind, aliases, categories 
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "code.evidence.format.evid", select = { lines = "520-571" } },
+  { ref = "code.evidence.format.evid", select = { lines = "515" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "234-288" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "1583-1639" } },
 ]
@@ -39,9 +39,9 @@ select = { lines = "40-42" }
 note = "Link forms, name resolution ignoring case, `_` versus space and repeated spaces, and missing links shown red and leading to search; the Names and Links section defines resolution and missing names, the resolver and link rendering implement it, and the names-and-links test checks it."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Names and Links" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "154-158" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "301-351" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "533-574" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "155-159" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "302-352" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "534-575" } },
   { ref = "code.evidence-wiki.markdown", select = { lines = "524-588" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "93-135" } },
 ]
@@ -53,7 +53,7 @@ note = "Categories declared by members and listed on the category page below its
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Categories" } },
   { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "500-531" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "499-532" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1138-1191" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1193-1229" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1678-1707" } },
@@ -177,7 +177,7 @@ evidence = [
   { ref = "code.evidence-wiki.agents", select = { lines = "177-195" } },
   { ref = "code.evidence-wiki.agents", select = { lines = "308-366" } },
   { ref = "code.evidence-wiki.agents", select = { lines = "368-385" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "420-471" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "421-472" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1447-1456" } },
   { ref = "test.evidence-wiki.agents", select = { lines = "22-70" } },
   { ref = "test.evidence-wiki.agents", select = { lines = "72-135" } },
@@ -220,7 +220,7 @@ evidence = [
   { ref = "code.evidence-wiki.mcp", select = { lines = "92-147" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "149-212" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "406-422" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "519-546" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "520-547" } },
   { ref = "code.evidence-wiki.server", select = { lines = "464-476" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "874-956" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "1027-1125" } },
@@ -236,11 +236,11 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
   { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
   { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "18-47" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "49-83" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "84-121" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "122-164" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "165-215" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "19-48" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "50-84" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "85-122" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "123-165" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "166-216" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "35-155" } },
 ]
 
@@ -263,8 +263,8 @@ select = { heading = "## Structure" }
 note = "The modules of the crate and what each is responsible for, and the embedded assets and skills; the crate's module list and module headers state the same split, and the license comes from the workspace manifest."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "code.evidence-wiki.lib", select = { lines = "17-32" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "1-17" } },
+  { ref = "code.evidence-wiki.lib", select = { lines = "17-34" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "1-18" } },
   { ref = "code.evidence-wiki.markdown", select = { lines = "1-11" } },
   { ref = "code.evidence-wiki.table", select = { lines = "1-6" } },
   { ref = "code.evidence-wiki.search", select = { lines = "1-10" } },

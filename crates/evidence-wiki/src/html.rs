@@ -17,7 +17,7 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use evidence::format::PageKind;
+use crate::PageKind;
 use evidence::format::Selector;
 use evidence::{ClaimHealth, ClaimStatus, Health, PairStatus, ReferenceStatus};
 use serde_json::json;

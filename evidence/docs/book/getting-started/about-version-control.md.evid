@@ -44,5 +44,5 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.update", select = { lines = "513-537" } },
   { ref = "code.evidence.update", select = { lines = "539-615" } },
-  { ref = "code.evidence.status", select = { lines = "788-809" } },
+  { ref = "code.evidence.status", select = { lines = "772-793" } },
 ]

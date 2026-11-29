@@ -40,7 +40,7 @@ select = { lines = "216-225" }
 note = "These reason codes schedule a production during an ordinary update."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "code.evidence.status", select = { lines = "419-553" } },
+  { ref = "code.evidence.status", select = { lines = "408-542" } },
 ]
 
 [[claims]]
@@ -109,7 +109,7 @@ select = { lines = "503-531" }
 note = "Follows dependents of changed subjects along inputs, citations, and membership, counting a member reached only through its list when its own entry changed, and leaves out what ran."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "code.evidence.workspace", select = { lines = "557-567" } },
+  { ref = "code.evidence.workspace", select = { lines = "546-556" } },
 ]
 
 [[claims]]

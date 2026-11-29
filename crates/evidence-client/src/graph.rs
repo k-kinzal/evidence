@@ -112,11 +112,6 @@ impl Graph {
                     graph.reference(&id, reference, "CITES")?;
                 }
             }
-            for requirement in &pair.file.requirements {
-                let id = format!("{}#requirement:{}", pair.id, requirement.id);
-                graph.node(&id, "Requirement", serde_json::to_value(requirement)?);
-                graph.edge(&pair.id, &id, "HAS_REQUIREMENT", json!({}));
-            }
             if let Some(member) = &pair.membership {
                 graph.edge(
                     &pair.id,

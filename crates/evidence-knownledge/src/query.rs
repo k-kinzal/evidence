@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use anyhow::{Context as _, Result, ensure};
-use evidence::format::{Claim, ObjectId, SnapshotStorage};
+use evidence::format::{Claim, ObjectId, RefVersion, SnapshotStorage};
 use evidence::{ClaimStatus, Pair, PairStatus, Project};
 use jiff::civil::Date;
 use serde_json::{Value, json};
@@ -19,7 +19,10 @@ pub(crate) fn read(project: &Project, id: &str, local: bool, request: Read) -> R
         "graph `{id}` has no publishable current subject"
     );
     let status = project.status(pair);
-    let text = project.usage_text(id, None)?;
+    let text = project
+        .inspect()
+        .subject(id, RefVersion::Current)?
+        .text(None)?;
     let snapshot = ObjectId::of(text.as_bytes()).to_string();
     ensure!(
         status.snapshot.as_deref() == Some(&snapshot),

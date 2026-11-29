@@ -22,8 +22,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence-cli.commands", select = { lines = "429-438" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "346-363" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "351-368" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "483-506" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
 ]
@@ -36,12 +36,12 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "470-504" } },
   { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1371-1404" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
 ]
 
@@ -52,10 +52,10 @@ note = "`evidence resolve ID` writes each side's whole subject between `<<<<<<< 
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1712-1795" } },
   { ref = "code.span-select.markdown", select = { lines = "61-85" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
 ]
 
@@ -77,8 +77,8 @@ select = { heading = "### Taking One Side" }
 note = "`resolve --take ours|theirs|VERSION` writes the chosen side and records the resolution at once, printing `Resolved ID at VERSION.`; `ours` is the version the working files hold, as the resolve command implements and the resolving test verifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1611-1646" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
 ]
@@ -89,9 +89,9 @@ select = { lines = "242-317" }
 note = "For a definition conflict, `resolve` writes each side as commented lines labelled with its version above the combined definition, and a plain update records the edited definition as a `resolve` on the conflict listing the changed key, as marker writing and capture implement and the definition-conflict test verifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "857-902" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1712-1795" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "862-908" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1651-1701" } },
 ]
@@ -102,6 +102,6 @@ select = { lines = "318-324" }
 note = "Summarizes the three ways to settle a conflict, markers then pin for a subject, markers then update for a definition, or taking one side, as the spec's conflict resolution describes."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1712-1795" } },
 ]

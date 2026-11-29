@@ -834,7 +834,7 @@ from matched claims.
 
 ## `[[requirements]]`
 
-A requirement this subject defines. A claim elsewhere satisfies it with a reference to this
+In new definitions, write `[[extensions.assess.requirements]]`. The Assessment Extension also accepts the version 1 shorthand below. A requirement names a part of the subject. A claim elsewhere satisfies it with a reference to this
 subject that names the requirement in `satisfies`; requirement coverage then reports which
 requirements are matched.
 
@@ -873,15 +873,13 @@ policy sha256:8eb6e718645f  100.0% of 1 requirement(s) matched
   matched        sla-high             lines 6-6      triage#deadline (matched)
 ```
 
-A `satisfies` value that names a requirement the target does not declare is an error:
-
-```text
-error[unknown-requirement] err.md.evid: `src` declares no requirement `nope`
-```
+Use `extensions = { assess = { satisfies = "sla-high" } }` in a new citation. The
+Assessment Extension reports a broken requirement citation when its metadata names an
+undeclared requirement or the selected text differs from the declared range.
 
 ## `[[scope]]`
 
-The parts of the subject that coverage counts. Without any including entry, the whole
+Use `[[extensions.assess.scope]]` for new definitions. These entries say which parts of the subject coverage counts. Without any including entry, the whole
 subject counts; entries with `exclude = true` then remove parts, such as front matter or
 chapters nothing depends on. When including entries are present, only the parts they name
 count.
@@ -1057,9 +1055,7 @@ error[member] cves/101.md.evid:6 /id: `id` of a member comes from its parent's `
 
 ## `[wiki]`
 
-Configures how the subject appears in a wiki built by `evidence-wiki`. Evidence itself does
-not read this table; every pair is a page in the wiki, and the table adds metadata that
-the rest of the evidence file does not specify.
+Use `[extensions.wiki]` to configure how the subject appears in a wiki. The Wiki Extension reads that table and the legacy `[wiki]` shorthand.
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
@@ -1472,7 +1468,7 @@ is still used.
 | `id` | error | The ID is not a valid evidence ID. |
 | `subject` | error | `subject` is empty or names an evidence file. |
 | `subject-writers` | error | More than one production writes the subject. |
-| `duplicate` | error | A production name, input name, claim ID, or requirement ID is used twice. |
+| `duplicate` | error | A production name, input name, or claim ID is used twice. |
 | `production` | error | `writes` lists an output twice or names nothing. |
 | `namespace` | error | A missing, unneeded, or overlapping namespace, or a claim in `[[claims]]` inside one. |
 | `reference` | error | `as` in a claim reference, `satisfies` in an input, or an empty `satisfies`. |
@@ -1487,7 +1483,6 @@ is still used.
 | `member` | error | An invalid member file, or one that sets a key reserved for the parent. |
 | `member-list` | warning | An entry of the parent's list was skipped. |
 | `unknown-ref` | error | A reference names no pair. |
-| `unknown-requirement` | error | `satisfies` names a requirement the target does not declare. |
 | `duplicate-id` | error | Another evidence file already uses the ID. |
 | `duplicate-subject` | error | Another evidence file already describes the subject. |
 | `subject-outside-project` | warning | The subject lies outside the project. |

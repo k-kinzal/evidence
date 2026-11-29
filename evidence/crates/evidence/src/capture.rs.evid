@@ -1,0 +1,25 @@
+version = 1
+id = "code.evidence.capture"
+title = "crates/evidence/src/capture.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/capture.rs"
+
+[[claims]]
+id = "selected-text"
+select = { lines = "13-63" }
+note = "Records the exact locations and hashes of a statement and its cited parts."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
+  { ref = "agents", select = { heading = "#### Identity" } },
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+]
+
+[[claims]]
+id = "freeze"
+select = { lines = "67-156" }
+note = "Freezes current and fixed subjects and extracts the exact text of every selected claim and citation."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
+  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
+  { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
+]

@@ -1,6 +1,16 @@
 //! Citation assessment and replay through the Core extension interface.
 
 mod adapter;
+/// Configuration for assessment coverage policy.
+pub mod coverage_config;
+mod records;
+/// Coverage of evidence ranges, citations, and requirements.
+pub mod report;
+
+pub use records::{
+    AssessmentArchive, AssessmentFile, AssessmentMethod, AssessmentOutcome, AssessmentResult,
+    AssessmentRun, Assessments,
+};
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -10,9 +20,7 @@ use std::time::Duration;
 use anyhow::{Context, Result, ensure};
 use clap::ValueEnum as _;
 use evidence::format::ObjectId;
-use evidence::{
-    AssessmentMethod, AssessmentResult, AssessmentTarget, CapturedClaim, Extension, Project,
-};
+use evidence::{CapturedClaim, ClaimVersion, Extension, Project};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -99,7 +107,7 @@ struct Plan {
 }
 
 struct Binding {
-    target: AssessmentTarget,
+    target: ClaimVersion,
     request: usize,
     question: String,
 }
@@ -164,7 +172,7 @@ impl Extension for Assess {
     type Error = anyhow::Error;
 
     fn call(&self, directory: &Path, request: AssessRequest) -> Result<AssessReport> {
-        let mut project = Project::open(directory)?;
+        let project = Project::open(directory)?;
         let (adapter, plan) = match &request {
             AssessRequest::CitationCorrectness {
                 targets,
@@ -180,12 +188,12 @@ impl Extension for Assess {
                 );
                 let adapter = self.adapter(self.connection()?)?;
                 let targets = select(&project, targets)?;
-                let captures = project.capture_assessment_inputs(&targets)?;
+                let captures = Assessments::new(&project).capture(&targets)?;
                 let plan = prepare(&adapter, captures, usize::from(*questions_per_request));
                 (adapter, plan)
             }
             AssessRequest::MigrateSidecars => {
-                let sealed = project.migrate_assessment_sidecars()?;
+                let sealed = Assessments::new(&project).migrate()?;
                 return Ok(AssessReport::Migrated { sealed });
             }
             AssessRequest::Replay { target, run } => replay(self, &project, target, *run)?,
@@ -236,10 +244,14 @@ impl Extension for Assess {
         };
         let exchange = serde_json::to_value(exchange)?;
         let id = match &request {
-            AssessRequest::Replay { target, run } => {
-                project.record_assessment_replay(target, *run, method, exchange, results.clone())?
-            }
-            _ => project.record_assessment(method, exchange, results.clone())?,
+            AssessRequest::Replay { target, run } => Assessments::new(&project).record_replay(
+                target,
+                *run,
+                method,
+                exchange,
+                results.clone(),
+            )?,
+            _ => Assessments::new(&project).record(method, exchange, results.clone())?,
         };
         Ok(AssessReport::Evaluation { id, results })
     }
@@ -306,7 +318,7 @@ fn prepare(adapter: &Adapter, captures: Vec<CapturedClaim>, batch_size: usize) -
 }
 
 fn replay(args: &Assess, project: &Project, target: &str, id: ObjectId) -> Result<(Adapter, Plan)> {
-    let old = project.assessment_archive(project.find(target)?, id)?;
+    let old = Assessments::new(project).archive(project.find(target)?, id)?;
     ensure!(
         old.method.kind == CITATION_CORRECTNESS,
         "unsupported assessment kind {:?}",

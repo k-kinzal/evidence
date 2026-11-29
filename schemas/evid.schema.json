@@ -52,11 +52,7 @@
       "additionalProperties": false,
       "description": "A claim: a range of the subject and the references it relates to.",
       "properties": {
-        "broad": {
-          "description": "Why this claim's range, or a range it references, is broad on purpose (`[coverage]`\nof the configuration says when a range is broad). Acknowledged broad ranges are still\nreported and still left out of narrow coverage.",
-          "minLength": 1,
-          "type": "string"
-        },
+        "broad": true,
         "evidence": {
           "description": "References the range relates to (at least one).",
           "items": {
@@ -64,6 +60,11 @@
           },
           "minItems": 1,
           "type": "array"
+        },
+        "extensions": {
+          "additionalProperties": true,
+          "description": "Opaque metadata keyed by its owning extension.",
+          "type": "object"
         },
         "id": {
           "description": "Identifier, unique within the file.",
@@ -124,6 +125,11 @@
           "description": "Longer description (Markdown).",
           "type": "string"
         },
+        "extensions": {
+          "additionalProperties": true,
+          "description": "Opaque metadata keyed by its owning extension.",
+          "type": "object"
+        },
         "format": {
           "$ref": "#/$defs/Format",
           "description": "Subject format. Inferred from the subject's extension when omitted."
@@ -152,24 +158,12 @@
           },
           "type": "array"
         },
-        "requirements": {
-          "description": "Requirements this subject defines (for requirement coverage).",
-          "items": {
-            "$ref": "#/$defs/Requirement"
-          },
-          "type": "array"
-        },
+        "requirements": true,
         "schema": {
           "$ref": "#/$defs/SchemaSpec",
           "description": "Schema every new version of the subject must conform to."
         },
-        "scope": {
-          "description": "The parts of the subject that coverage counts. Without an including entry the whole\nsubject counts; entries with `exclude = true` then remove parts (front matter, chapters\nthat nothing depends on).",
-          "items": {
-            "$ref": "#/$defs/Scope"
-          },
-          "type": "array"
-        },
+        "scope": true,
         "storage": {
           "$ref": "#/$defs/StoragePolicy",
           "description": "Storage policy for new snapshots of this subject."
@@ -201,10 +195,7 @@
           "minimum": 0,
           "type": "integer"
         },
-        "wiki": {
-          "$ref": "#/$defs/WikiPage",
-          "description": "How the subject appears in a wiki (`evidence-wiki`): other names, categories, and the\nkind of page. Evidence itself does not read it."
-        }
+        "wiki": true
       },
       "required": [
         "version",
@@ -405,26 +396,6 @@
         }
       ]
     },
-    "PageKind": {
-      "description": "The kind of a wiki page.",
-      "oneOf": [
-        {
-          "const": "article",
-          "description": "An ordinary page.",
-          "type": "string"
-        },
-        {
-          "const": "category",
-          "description": "A category page: lists the pages that name it in `categories`.",
-          "type": "string"
-        },
-        {
-          "const": "term",
-          "description": "A term (glossary) page: explains a word used across several pages.",
-          "type": "string"
-        }
-      ]
-    },
     "Primary": {
       "additionalProperties": false,
       "description": "A range declared as primary information (`[[primary]]`).",
@@ -559,6 +530,11 @@
           "description": "Inputs only: name used in placeholders (`{input.<name>}`); defaults to the id.",
           "type": "string"
         },
+        "extensions": {
+          "additionalProperties": true,
+          "description": "Opaque metadata keyed by its owning extension.",
+          "type": "object"
+        },
         "path": {
           "description": "For directory subjects: path of the file inside the directory.",
           "type": "string"
@@ -572,10 +548,7 @@
           "$ref": "#/$defs/SnapshotIdSchema",
           "description": "A fixed version (`sha256:…`). Without it, the reference follows the current version."
         },
-        "satisfies": {
-          "description": "Claims only: id of the requirement (declared by the referenced evidence) that this\nreference satisfies.",
-          "type": "string"
-        },
+        "satisfies": true,
         "select": {
           "$ref": "#/$defs/Selector",
           "description": "Part of the referenced subject; only changes of this part count."
@@ -583,30 +556,6 @@
       },
       "required": [
         "ref"
-      ],
-      "type": "object"
-    },
-    "Requirement": {
-      "additionalProperties": false,
-      "description": "A requirement defined by this subject (`[[requirements]]`).",
-      "properties": {
-        "id": {
-          "description": "Stable id, unique within the file.",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
-          "type": "string"
-        },
-        "note": {
-          "description": "Free-form note.",
-          "type": "string"
-        },
-        "select": {
-          "$ref": "#/$defs/Selector",
-          "description": "The range of the subject stating the requirement."
-        }
-      },
-      "required": [
-        "id",
-        "select"
       ],
       "type": "object"
     },
@@ -648,30 +597,6 @@
       "required": [
         "json_schema"
       ],
-      "type": "object"
-    },
-    "Scope": {
-      "additionalProperties": false,
-      "description": "A part of the subject that coverage counts, or (with `exclude`) leaves out (`[[scope]]`).",
-      "properties": {
-        "exclude": {
-          "description": "Leave the part out of coverage instead of counting it.",
-          "type": "boolean"
-        },
-        "note": {
-          "description": "Free-form note (why the part counts or does not).",
-          "type": "string"
-        },
-        "path": {
-          "description": "For directory subjects: a file, or a directory (every file under it), inside the\nsubject. Without it the entry is about every file.",
-          "minLength": 1,
-          "type": "string"
-        },
-        "select": {
-          "$ref": "#/$defs/Selector",
-          "description": "The range of each file the entry is about. Without it, whole files."
-        }
-      },
       "type": "object"
     },
     "Selector": {
@@ -881,35 +806,6 @@
       "const": true,
       "description": "Must be `true`.",
       "type": "boolean"
-    },
-    "WikiPage": {
-      "additionalProperties": false,
-      "description": "How a subject appears in a wiki (`[wiki]`).\n\nEvery pair is a page of the wiki. This table only adds what the evidence file does not say\nalready: the title, description, and tags are the evidence file's own.",
-      "properties": {
-        "aliases": {
-          "description": "Other names the page is found and linked by (`[[alias]]` links to it).",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "categories": {
-          "description": "Categories the page belongs to. Each names a category page by its title, an alias, or\nits id, the same way a `[[link]]` does; a category without a page is *wanted*.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "hidden": {
-          "description": "Leave the page out of navigation, listings, and search (it can still be linked).",
-          "type": "boolean"
-        },
-        "kind": {
-          "$ref": "#/$defs/PageKind",
-          "description": "What the page is. Defaults to `article`."
-        }
-      },
-      "type": "object"
     }
   },
   "$id": "https://evidence-cli.github.io/schemas/evid.schema.json",

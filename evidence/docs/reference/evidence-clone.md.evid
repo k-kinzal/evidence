@@ -19,7 +19,7 @@ note = "`clone` creates a working copy from a peer and updates it, as the comman
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } }]
 
 [[claims]]
 id = "synopsis"
@@ -38,9 +38,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } }]
 
@@ -54,7 +54,7 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "20-23" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
 ]
 
@@ -65,9 +65,9 @@ note = "`clone` writes `remote.origin.url` into the local layer, and the initial
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
-  { ref = "code.evidence.format.config", select = { lines = "93-123" } },
-  { ref = "code.evidence.format.config", select = { lines = "134-148" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
+  { ref = "code.evidence.format.config", select = { lines = "57-87" } },
+  { ref = "code.evidence.format.config", select = { lines = "98-112" } }]
 
 [[claims]]
 id = "output"
@@ -87,7 +87,7 @@ note = "A failed update exits 1, and a non-empty destination or a missing peer e
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
 
@@ -98,9 +98,9 @@ note = "Clones of a bare peer, a worktree, and a daemon restore the shared subje
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1279-1303" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1291-1315" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
   { ref = "code.evidence-cli.commands", select = { lines = "286-305" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },

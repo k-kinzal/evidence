@@ -11,63 +11,6 @@
       },
       "type": "object"
     },
-    "CoverageConfig": {
-      "additionalProperties": false,
-      "description": "`[coverage]`\n\nA claim whose range, or a reference whose selection, takes more than `broad_share` of a\nfile's non-blank lines is *broad*: one claim backing a whole document, or one reference\nusing a whole document, raises coverage without saying which part supports what. Broad\nclaims and references are reported, and coverage is also given without them (`narrow`).",
-      "properties": {
-        "broad_min_lines": {
-          "description": "Files with fewer non-blank lines are never broad (selecting all of a short file is\nprecise). Defaults to `40`.",
-          "format": "uint",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "broad_share": {
-          "description": "Share (0.0–1.0) of a file's non-blank lines above which a range is broad. Defaults to\n`0.5`.",
-          "format": "double",
-          "maximum": 1.0,
-          "minimum": 0.0,
-          "type": "number"
-        }
-      },
-      "type": "object"
-    },
-    "DaemonConfig": {
-      "additionalProperties": false,
-      "description": "TCP write policy. The listener is read-only by default.",
-      "properties": {
-        "peer_bytes": {
-          "default": null,
-          "description": "Maximum cumulative bytes accepted from one IP address (default: 4 GiB).",
-          "format": "uint64",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "push_bytes": {
-          "default": null,
-          "description": "Maximum bytes accepted per push (default: 256 MiB).",
-          "format": "uint64",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "receive": {
-          "default": false,
-          "description": "Enable incoming pushes for the addresses in `write`.",
-          "type": "boolean"
-        },
-        "write": {
-          "additionalProperties": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "default": {},
-          "description": "Per-branch IP addresses or CIDRs. `*` is the fallback.",
-          "type": "object"
-        }
-      },
-      "type": "object"
-    },
     "DiscoveryConfig": {
       "additionalProperties": false,
       "description": "`[discovery]`",
@@ -169,15 +112,8 @@
       "description": "Optional upstream for each branch.",
       "type": "object"
     },
-    "coverage": {
-      "$ref": "#/$defs/CoverageConfig",
-      "default": {},
-      "description": "Coverage: when a claim or a reference is too broad to count as precise evidence."
-    },
-    "daemon": {
-      "$ref": "#/$defs/DaemonConfig",
-      "description": "TCP listener settings."
-    },
+    "coverage": true,
+    "daemon": true,
     "discovery": {
       "$ref": "#/$defs/DiscoveryConfig",
       "default": {},
@@ -187,6 +123,11 @@
       "$ref": "#/$defs/ExecutionConfig",
       "default": {},
       "description": "How runs are executed."
+    },
+    "extensions": {
+      "additionalProperties": true,
+      "description": "Opaque configuration keyed by its owning extension.",
+      "type": "object"
     },
     "gc": {
       "$ref": "#/$defs/GcConfig",

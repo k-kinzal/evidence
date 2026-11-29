@@ -21,9 +21,9 @@ note = "Run Core's ordinary update and report working schema diagnostics by evid
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
   { ref = "spec.extensions", select = { heading = "### Local Control" } },
-  { ref = "code.evidence.project", select = { lines = "169-176" } },
-  { ref = "code.evidence.project", select = { lines = "439-455" } },
-  { ref = "code.evidence.project", select = { lines = "696-699" } },
+  { ref = "code.evidence.project", select = { lines = "165-172" } },
+  { ref = "code.evidence.project", select = { lines = "371-387" } },
+  { ref = "code.evidence.project", select = { lines = "628-631" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
 ]
 

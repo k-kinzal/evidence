@@ -12,6 +12,11 @@ authors.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 evidence.workspace = true
+evidence-ledger.workspace = true
+hex.workspace = true
+jiff.workspace = true
+zeroize.workspace = true
+span-select.workspace = true
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 rustls-native-certs = "0.8"
 serde.workspace = true

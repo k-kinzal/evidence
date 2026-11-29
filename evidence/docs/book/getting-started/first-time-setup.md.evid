@@ -22,13 +22,13 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "code.evidence.layout", select = { lines = "12-16" } },
   { ref = "code.evidence.layout", select = { lines = "18-36" } },
-  { ref = "code.evidence.layout", select = { lines = "83-99" } },
-  { ref = "code.evidence.layout", select = { lines = "186-197" } },
-  { ref = "code.evidence.layout", select = { lines = "300-316" } },
+  { ref = "code.evidence.layout", select = { lines = "84-100" } },
+  { ref = "code.evidence.layout", select = { lines = "187-198" } },
+  { ref = "code.evidence.layout", select = { lines = "301-317" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } },
 ]
 
 [[claims]]
@@ -39,9 +39,9 @@ evidence = [
   { ref = "agents", select = { heading = "#### History" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.format.config", select = { lines = "84-91" } },
+  { ref = "code.evidence.format.config", select = { lines = "48-55" } },
   { ref = "code.evidence.pin", select = { lines = "106-115" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
   { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
 ]
 
@@ -52,11 +52,11 @@ note = "`config list --show-origin` prints each effective value with its layer a
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.layout", select = { lines = "125-184" } },
+  { ref = "code.evidence.layout", select = { lines = "126-185" } },
   { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
   { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
-  { ref = "code.evidence.format.config", select = { lines = "93-103" } },
-  { ref = "code.evidence.format.config", select = { lines = "105-123" } },
-  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
+  { ref = "code.evidence.format.config", select = { lines = "57-67" } },
+  { ref = "code.evidence.format.config", select = { lines = "69-87" } },
+  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } },
 ]

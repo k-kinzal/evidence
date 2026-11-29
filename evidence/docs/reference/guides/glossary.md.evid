@@ -34,8 +34,8 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## Three Kinds of Knowledge" } },
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.format.evid", select = { lines = "303-322" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "code.evidence.format.evid", select = { lines = "313-332" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
   { ref = "doc.book.distributed.acquisitions", select = { lines = "1" } },
 ]
 
@@ -61,9 +61,9 @@ evidence = [
   { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence.assessment", select = { lines = "95-149" } },
-  { ref = "code.evidence.assessment", select = { lines = "151-180" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "308-366" } },
+  { ref = "code.evidence.assessment", select = { lines = "49-103" } },
+  { ref = "code.evidence.assessment", select = { lines = "105-134" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "320-378" } },
   { ref = "doc.book.tools.citation-assessment", select = { lines = "1" } },
 ]
 
@@ -73,8 +73,8 @@ select = { heading = "## Bare peer" }
 note = "A bare peer from `init --bare` holds records and shared content without working files and serves as the hub teams push to and clone from, as the Ledger's participants section and the bare-peer code define."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
   { ref = "doc.book.server.bare-peers", select = { lines = "1" } },
 ]
 
@@ -84,9 +84,9 @@ select = { heading = "## Branch" }
 note = "A branch is a named line of records starting at `main`, a worktree is on one at a time, and other branches' records are kept until switch or merge, as the Ledger's Branches section and the local view and branch listing implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "1-14" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "1-15" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
   { ref = "doc.reference.evidence-switch", select = { lines = "1" } },
   { ref = "doc.book.branching.nutshell", select = { lines = "1" } },
 ]
@@ -97,9 +97,9 @@ select = { heading = "## Broad range" }
 note = "A range over `coverage.broad_share` of the counted lines of a file with at least `coverage.broad_min_lines` is broad, reported apart and left out of narrow coverage unless acknowledged with `broad`, per Broad Ranges and the coverage configuration and report."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-  { ref = "code.evidence.format.config", select = { lines = "47-82" } },
-  { ref = "code.evidence.coverage", select = { lines = "143-164" } },
-  { ref = "code.evidence.coverage", select = { lines = "260-307" } },
+  { ref = "code.evidence.format.config", select = { lines = "46" } },
+  { ref = "code.evidence.coverage", select = { lines = "318-339" } },
+  { ref = "code.evidence.coverage", select = { lines = "433-480" } },
   { ref = "doc.reference.guides.config-file", select = { lines = "1" } },
   { ref = "doc.book.tools.coverage", select = { lines = "1" } },
 ]
@@ -112,9 +112,9 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.format.evid", select = { lines = "452-473" } },
-  { ref = "code.evidence.format.evid", select = { lines = "166-189" } },
-  { ref = "code.evidence.status", select = { lines = "99-129" } },
+  { ref = "code.evidence.format.evid", select = { lines = "462-504" } },
+  { ref = "code.evidence.format.evid", select = { lines = "176-199" } },
+  { ref = "code.evidence.status", select = { lines = "98-128" } },
   { ref = "doc.book.basics.citing-knowledge", select = { lines = "1" } },
 ]
 
@@ -136,9 +136,9 @@ note = "Concurrent versions that cannot be combined become a `conflict` record w
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1712-1795" } },
   { ref = "doc.book.branching.resolving-conflicts", select = { lines = "1" } },
 ]
 
@@ -151,9 +151,9 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
   { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
-  { ref = "code.evidence.coverage", select = { lines = "166-184" } },
-  { ref = "code.evidence.coverage", select = { lines = "309-328" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "55-87" } },
+  { ref = "code.evidence.coverage", select = { lines = "341-359" } },
+  { ref = "code.evidence.coverage", select = { lines = "482-501" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "56-88" } },
   { ref = "doc.book.tools.coverage", select = { lines = "1" } },
 ]
 
@@ -180,8 +180,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.format.evid", select = { lines = "19-97" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "857-902" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "862-908" } },
   { ref = "doc.book.basics.recording-knowledge", select = { lines = "1" } },
 ]
 
@@ -195,9 +195,9 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Propagation" } },
   { ref = "code.evidence.workspace", select = { lines = "40-72" } },
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
-  { ref = "code.evidence.workspace", select = { lines = "644-684" } },
+  { ref = "code.evidence.workspace", select = { lines = "633-673" } },
   { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-130" } }]
+  { ref = "code.evidence-client.graph", select = { lines = "82-125" } }]
 
 [[claims]]
 id = "diagnostic"
@@ -242,9 +242,9 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.format.document", select = { lines = "650-658" } },
-  { ref = "code.evidence.workspace", select = { lines = "450-519" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "214-223" } }]
+  { ref = "code.evidence.format.document", select = { lines = "626-634" } },
+  { ref = "code.evidence.workspace", select = { lines = "439-508" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "238-247" } }]
 
 [[claims]]
 id = "extension"
@@ -266,7 +266,7 @@ note = "A citation with `revision = \"sha256:…\"` names one snapshot permanent
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "code.evidence.format.evid", select = { lines = "610-618" } },
+  { ref = "code.evidence.format.evid", select = { lines = "555-563" } },
   { ref = "code.evidence.snapshot", select = { lines = "252-276" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### revision" } },
 ]
@@ -278,7 +278,7 @@ note = "The pair states `due`, `stale`, `modified`, `failed`, `missing` and `bro
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence.status", select = { lines = "23-63" } },
+  { ref = "code.evidence.status", select = { lines = "22-62" } },
   { ref = "code.evidence-cli.commands", select = { lines = "362-373" } },
   { ref = "doc.book.basics.checking-status", select = { lines = "1" } },
 ]
@@ -291,7 +291,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "code.evidence.update", select = { lines = "727-811" } },
-  { ref = "code.evidence.status", select = { lines = "543-598" } },
+  { ref = "code.evidence.status", select = { lines = "532-587" } },
   { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### inputs" } },
 ]
@@ -303,8 +303,8 @@ note = "A production's `interval` makes the pair `due` once it has elapsed since
 evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
-  { ref = "code.evidence.status", select = { lines = "470-487" } },
-  { ref = "code.evidence.format.evid", select = { lines = "775-833" } },
+  { ref = "code.evidence.status", select = { lines = "459-476" } },
+  { ref = "code.evidence.format.evid", select = { lines = "728-786" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### interval" } },
 ]
 
@@ -341,8 +341,8 @@ note = "A version whose content cannot be restored elsewhere still travels as a 
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
   { ref = "doc.book.distributed.acquisitions", select = { lines = "1" } },
 ]
 
@@ -353,9 +353,9 @@ note = "Locator values, fixed or computed after a successful run, are published 
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence.format.evid", select = { lines = "407-415" } },
+  { ref = "code.evidence.format.evid", select = { lines = "417-425" } },
   { ref = "code.evidence.exec", select = { lines = "178-202" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### locator" } },
 ]
 
@@ -389,7 +389,7 @@ note = "`evidence merge BRANCH` records a `merge` with both sides as parents and
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
   { ref = "doc.book.branching.basic-branching-and-merging", select = { lines = "1" } },
 ]
 
@@ -399,8 +399,8 @@ select = { heading = "## Namespace" }
 note = "A namespace owns the claim IDs beginning with it and a dot, each run returns its complete set, and hand-written claims may not use it, as the namespaces section defines and the namespace rule, file check and claims contract implement."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
-  { ref = "code.evidence.format.evid", select = { lines = "362-371" } },
-  { ref = "code.evidence.format.document", select = { lines = "461-506" } },
+  { ref = "code.evidence.format.evid", select = { lines = "372-381" } },
+  { ref = "code.evidence.format.document", select = { lines = "454-499" } },
   { ref = "code.evidence.update", select = { lines = "1140-1204" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### namespace" } },
 ]
@@ -412,8 +412,8 @@ note = "The object store under `.evidence/objects` or `store.path` keeps its loc
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.layout", select = { lines = "333-354" } },
-  { ref = "code.evidence.format.config", select = { lines = "105-123" } },
+  { ref = "code.evidence.layout", select = { lines = "334-355" } },
+  { ref = "code.evidence.format.config", select = { lines = "69-87" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "43-77" } },
   { ref = "doc.reference.guides.config-file", select = { heading = "### store.path" } },
   { ref = "doc.book.internals.objects", select = { lines = "1" } },
@@ -425,7 +425,7 @@ select = { heading = "## Origin" }
 note = "`clone` records the peer it cloned from as `remote.origin.url` in the local layer, as the participants section describes and the clone implementation writes."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "doc.reference.guides.glossary", select = { heading = "## Remote" } },
 ]
 
@@ -445,7 +445,7 @@ evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "doc.book.basics.working-with-peers", select = { lines = "1" } },
 ]
 
@@ -479,8 +479,8 @@ select = { heading = "## Primary information" }
 note = "A `[[primary]]` range needs no evidence and counts as backed but separately from matched claims, as Claim Coverage defines and the primary type and line statuses implement."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence.format.evid", select = { lines = "475-484" } },
-  { ref = "code.evidence.coverage", select = { lines = "186-258" } },
+  { ref = "code.evidence.format.evid", select = { lines = "506-514" } },
+  { ref = "code.evidence.coverage", select = { lines = "361-431" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## [[primary]]" } },
 ]
 
@@ -492,7 +492,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
-  { ref = "code.evidence.status", select = { lines = "510-529" } }]
+  { ref = "code.evidence.status", select = { lines = "499-518" } }]
 
 [[claims]]
 id = "production"
@@ -501,7 +501,7 @@ note = "A production in `[[productions]]` writes the subject, claims or both, an
 evidence = [
   { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence.format.evid", select = { lines = "238-301" } },
+  { ref = "code.evidence.format.evid", select = { lines = "248-311" } },
   { ref = "code.evidence.format.state", select = { lines = "141-173" } },
   { ref = "doc.book.basics.recording-knowledge", select = { lines = "1" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## Productions" } },
@@ -513,8 +513,8 @@ select = { heading = "## Project" }
 note = "A project is the nearest directory upward containing `.evidence/`, created by `init`, as Global Options states and discovery and creation implement."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "code.evidence.layout", select = { lines = "258-266" } },
-  { ref = "code.evidence.layout", select = { lines = "287-298" } },
+  { ref = "code.evidence.layout", select = { lines = "259-267" } },
+  { ref = "code.evidence.layout", select = { lines = "288-299" } },
   { ref = "doc.book.basics.getting-a-project", select = { lines = "1" } },
 ]
 
@@ -524,7 +524,7 @@ select = { heading = "## Reconstruction" }
 note = "Reconstruction re-runs the `reconstruct` command with the recorded locator values to rebuild the published version of an acquisition, as Reconstruction defines and the reconstruct check and locator reuse implement."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
-  { ref = "code.evidence.format.document", select = { lines = "378-419" } },
+  { ref = "code.evidence.format.document", select = { lines = "371-412" } },
   { ref = "code.evidence.update", select = { lines = "977-980" } },
   { ref = "doc.book.distributed.acquisitions", select = { lines = "1" } },
 ]
@@ -537,8 +537,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "16-34" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
   { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
   { ref = "doc.book.internals.records", select = { lines = "1" } },
 ]
@@ -549,8 +549,8 @@ select = { heading = "## Reference" }
 note = "A reference is a bare evidence ID or a table with `ref` and optional `select`, `path`, `revision`, `as` and `satisfies`, following the present version unless fixed, as Claims and Citations defines and the citation types implement."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "573-581" } },
-  { ref = "code.evidence.format.evid", select = { lines = "583-608" } },
+  { ref = "code.evidence.format.evid", select = { lines = "517-525" } },
+  { ref = "code.evidence.format.evid", select = { lines = "527-553" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## References" } },
 ]
 
@@ -560,7 +560,7 @@ select = { heading = "## Remote" }
 note = "A remote is `remote.NAME.url`, a path or a `tcp://` address, as the participants section defines and the remote configuration and peer opening implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "doc.reference.guides.config-file", select = { heading = "### remote.<name>.url" } },
 ]
@@ -575,7 +575,7 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
   { ref = "code.evidence.replay", select = { lines = "203-237" } },
   { ref = "code.evidence.replay", select = { lines = "248-316" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "308-366" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "320-378" } },
   { ref = "doc.book.internals.replay", select = { lines = "1" } },
 ]
 
@@ -585,8 +585,8 @@ select = { heading = "## Requirement" }
 note = "A `[[requirements]]` range is satisfied by a citation naming it in `satisfies`, and requirement coverage reports which are matched, as Requirement Coverage defines and the requirement type and states implement."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
-  { ref = "code.evidence.format.evid", select = { lines = "486-498" } },
-  { ref = "code.evidence.coverage", select = { lines = "452-491" } },
+  { ref = "code.evidence.format.evid" },
+  { ref = "code.evidence.coverage", select = { lines = "629-668" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## [[requirements]]" } },
   { ref = "doc.book.tools.coverage", select = { lines = "1" } },
 ]
@@ -611,8 +611,8 @@ select = { heading = "## Scope" }
 note = "`[[scope]]` entries decide which parts coverage counts: everything without an including entry, minus `exclude = true` parts, as Counted Lines defines and the scope type and mask implement."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-  { ref = "code.evidence.format.evid", select = { lines = "500-518" } },
-  { ref = "code.evidence.coverage", select = { lines = "507-553" } },
+  { ref = "code.evidence.format.evid" },
+  { ref = "code.evidence.coverage", select = { lines = "684-730" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## [[scope]]" } },
 ]
 
@@ -648,11 +648,11 @@ note = "A pair is stale when an input, a definition, a claimed or cited part, it
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence.status", select = { lines = "470-487" } },
-  { ref = "code.evidence.status", select = { lines = "488-509" } },
-  { ref = "code.evidence.status", select = { lines = "748-766" } },
-  { ref = "code.evidence.status", select = { lines = "767-787" } },
-  { ref = "code.evidence.status", select = { lines = "788-809" } },
+  { ref = "code.evidence.status", select = { lines = "459-476" } },
+  { ref = "code.evidence.status", select = { lines = "477-498" } },
+  { ref = "code.evidence.status", select = { lines = "735-750" } },
+  { ref = "code.evidence.status", select = { lines = "751-771" } },
+  { ref = "code.evidence.status", select = { lines = "772-793" } },
   { ref = "doc.book.basics.checking-status", select = { lines = "1" } },
 ]
 
@@ -677,7 +677,7 @@ note = "The subject is the file or directory an evidence file describes, at the 
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "code.evidence.workspace", select = { lines = "771-778" } }]
+  { ref = "code.evidence.workspace", select = { lines = "760-767" } }]
 
 [[claims]]
 id = "upstream"
@@ -685,7 +685,7 @@ select = { heading = "## Upstream" }
 note = "With `branch.NAME.remote`, only own records and those received from that remote advance the branch, as the participants section defines and the branch remote restriction implements."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
   { ref = "doc.reference.guides.config-file", select = { heading = "### branch.<name>.remote" } },
   { ref = "doc.book.branching.branch-management", select = { lines = "1" } },
@@ -697,7 +697,7 @@ select = { heading = "## Verify" }
 note = "The `[verify]` command is run on each candidate version before adoption and a non-zero exit rejects it, as Conditions for Adoption defines and the command type and output check implement."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-  { ref = "code.evidence.format.evid", select = { lines = "373-405" } },
+  { ref = "code.evidence.format.evid", select = { lines = "383-415" } },
   { ref = "code.evidence.update", select = { lines = "948-976" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## [verify]" } },
 ]
@@ -711,7 +711,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
   { ref = "doc.book.basics.viewing-history", select = { lines = "1" } },
 ]
@@ -722,8 +722,8 @@ select = { heading = "## Worktree" }
 note = "A worktree is a project with working files where productions run, as opposed to a bare peer, as the participants section defines and the bare-peer check and worktree-only operations implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } }]
 
 [[claims]]
 id = "see-also"

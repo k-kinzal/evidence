@@ -17,17 +17,17 @@ evidence = [
 
 [[claims]]
 id = "modules"
-select = { lines = "17-32" }
+select = { lines = "17-34" }
 broad = "This range describes the wiki Extension as a whole, so it rests on the whole of the wiki section."
 note = "The modules of the wiki library and its public types; the wiki is a library and program outside the Core."
 evidence = [{ ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } }, { ref = "spec.extensions", select = { heading = "## The Wiki" } }]
 
 [[claims]]
 id = "extension"
-select = { lines = "34-46" }
+select = { lines = "36-48" }
 note = "The wiki extension opens a Wiki in the caller directory."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "code.evidence.extension", select = { lines = "9-19" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "205-213" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "206-214" } },
 ]

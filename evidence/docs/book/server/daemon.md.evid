@@ -48,7 +48,7 @@ select = { heading = "## Cloning and Fetching" }
 note = "Cloning a `tcp://` address records it as `origin`, so updates fetch from the daemon and fail while it is unreachable unless `--offline` is given, as clone, connecting and the sync options implement and the clone-from-daemon test verifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "189-217" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } },
@@ -71,7 +71,7 @@ select = { heading = "## Allowing Pushes" }
 note = "`[daemon] receive` enables pushes, `[daemon.write]` maps branches to addresses or CIDR networks with `*` as fallback, a push to a branch not allowed is `push to branch NAME from ADDRESS is denied`, and already-held records are only acknowledged, as the write policy and offer checks implement and the daemon and CIDR tests verify."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence.format.config", select = { lines = "150-168" } },
+  { ref = "code.evidence-daemon.lib" },
   { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "578-595" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },

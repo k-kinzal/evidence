@@ -20,9 +20,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "163-205" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "298-345" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "346-363" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "403-429" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "351-368" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "408-434" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
 ]
 
@@ -34,7 +34,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-305" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "70-77" } },
 ]
@@ -45,8 +45,8 @@ select = { heading = "## Two Edits at Once" }
 note = "Pins of the same table by two participants are both pushed without refusal, leaving two heads on the peer, while each participant's log shows only its own versions, as pin, push and the peer's offer handling implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
@@ -58,12 +58,12 @@ select = { heading = "## Integrating: A Merge" }
 note = "The update fetches the other head, merges edits of different lines into a `merge` record with both heads as parents, and restores the merged table, as fetch, integration and the line merge implement and the merge-heads test verifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "104-186" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "298-345" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "94-177" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "425-481" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "483-506" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
-  { ref = "test.evidence.distributed.merge", select = { lines = "274-299" } },
+  { ref = "test.evidence.distributed.merge", select = { lines = "268-293" } },
 ]
 
 [[claims]]
@@ -73,9 +73,9 @@ note = "A claim citing the merged table is stale until it is revised and pinned,
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.status", select = { lines = "788-809" } },
+  { ref = "code.evidence.status", select = { lines = "772-793" } },
   { ref = "code.evidence-cli.commands", select = { lines = "374-393" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "369-407" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
 ]
 
@@ -85,10 +85,10 @@ select = { heading = "## Integrating: A Conflict" }
 note = "Different edits of the same line make the update record a `conflict` with both versions as parents, print `conflict  ID  unresolved subject`, exit 1 and keep the working file, while status lists the conflict and dependents are held back, as integration, conflict handling and status implement and the overlapping-edits test verifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "298-345" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "346-363" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "403-429" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "351-368" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "408-434" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
@@ -101,10 +101,10 @@ select = { heading = "## Resolving the Conflict" }
 note = "`resolve --take` records a side at once, `resolve` writes each whole version between markers, a pin is refused while markers remain and otherwise records a `resolve` on the conflict, and a push sends no parts the peer already holds, as resolve, marker writing, pinning and object transfer implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1170-1174" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1712-1795" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1182-1186" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
@@ -117,7 +117,7 @@ note = "A push includes the ancestors of the branch's records, so a contributor 
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "code.evidence.distributed.store", select = { lines = "324-356" } }, { ref = "code.evidence.distributed.transport", select = { lines = "148" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } },

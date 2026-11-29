@@ -19,9 +19,9 @@ note = "A received record is stored, then adopted only if it is on the current b
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "255-297" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "298-345" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "260-302" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "369-407" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
 ]
 
@@ -43,9 +43,9 @@ note = "`update --branch NAME` stores another branch's records and lists the bra
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
 ]
 
@@ -69,12 +69,12 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "580-595" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1394-1401" } },
-  { ref = "code.evidence.status", select = { lines = "788-809" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "585-600" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "369-407" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1406-1413" } },
+  { ref = "code.evidence.status", select = { lines = "772-793" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
 ]
 
@@ -85,9 +85,9 @@ note = "With `branch.main.remote`, records from other remotes are stored and vis
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "229-258" } },
   { ref = "code.evidence.distributed.store", select = { lines = "213-214" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
-  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
+  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
 ]

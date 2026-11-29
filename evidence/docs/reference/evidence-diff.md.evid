@@ -38,8 +38,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1692-1698" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1704-1710" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1215-1273" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
@@ -92,8 +92,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1692-1698" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1704-1710" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
 
 [[claims]]
@@ -105,7 +105,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "470-504" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1302-1360" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } }]

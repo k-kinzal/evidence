@@ -43,13 +43,13 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "374-393" } },
   { ref = "code.evidence-cli.commands", select = { lines = "394-396" } },
   { ref = "code.evidence-cli.commands", select = { lines = "397-427" } },
-  { ref = "code.evidence.status", select = { lines = "23-63" } },
-  { ref = "code.evidence.status", select = { lines = "99-129" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
+  { ref = "code.evidence.status", select = { lines = "22-62" } },
+  { ref = "code.evidence.status", select = { lines = "98-128" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-279" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "769-816" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "768-815" } }]
 
 [[claims]]
 id = "options"
@@ -69,7 +69,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.project", select = { lines = "52-65" } },
+  { ref = "code.evidence.project", select = { lines = "48-61" } },
   { ref = "code.evidence.workspace", select = { lines = "189-244" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-279" } }]
@@ -81,10 +81,10 @@ note = "The `status` envelope holds `pairs`, `diagnostics`, `pending_adoptions`,
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.commands", select = { lines = "362-373" } },
-  { ref = "code.evidence.status", select = { lines = "65-97" } },
-  { ref = "code.evidence.status", select = { lines = "131-159" } },
-  { ref = "code.evidence.status", select = { lines = "161-208" } },
-  { ref = "code.evidence.status", select = { lines = "227-260" } },
+  { ref = "code.evidence.status", select = { lines = "64-96" } },
+  { ref = "code.evidence.status", select = { lines = "130-155" } },
+  { ref = "code.evidence.status", select = { lines = "157-204" } },
+  { ref = "code.evidence.status", select = { lines = "223-255" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-279" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } }]
 
@@ -107,12 +107,12 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence-cli.commands", select = { lines = "374-427" } },
-  { ref = "code.evidence.status", select = { lines = "418-469" } },
-  { ref = "code.evidence.status", select = { lines = "510-529" } },
-  { ref = "code.evidence.status", select = { lines = "716-746" } },
-  { ref = "code.evidence.status", select = { lines = "748-766" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
+  { ref = "code.evidence.status", select = { lines = "407-458" } },
+  { ref = "code.evidence.status", select = { lines = "499-518" } },
+  { ref = "code.evidence.status", select = { lines = "704-733" } },
+  { ref = "code.evidence.status", select = { lines = "735-750" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-279" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } },

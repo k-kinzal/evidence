@@ -16,7 +16,6 @@ history—versions, pins, and health aren't in it. It has five kinds of nodes:
 | `Evidence` | Pair | The evidence ID | The fields of the evidence file, plus `evid` (its path), `resolved_subject` (the subject's path), and `content` (`editable` or `produced`) |
 | `Production` | Production | `ID#production:NAME` | The production's fields, such as `name` and `run` |
 | `Claim` | Claim in an evidence file | `ID#claim:CLAIM` | The claim's fields, such as `id`, `select`, and `note` |
-| `Requirement` | Requirement | `ID#requirement:REQ` | The requirement's fields |
 | `Unresolved` | ID that is referenced but doesn't exist | The missing ID | `id` |
 
 Edges point from the dependent knowledge to the knowledge it depends on:
@@ -27,7 +26,6 @@ Edges point from the dependent knowledge to the knowledge it depends on:
 | `INPUT` | `Production` | The input's `Evidence` | The reference's fields, such as `select` and `as` |
 | `HAS_CLAIM` | `Evidence` | `Claim` | |
 | `CITES` | `Claim` | The cited `Evidence` | The reference's fields, such as `select`, `revision`, and `satisfies` |
-| `HAS_REQUIREMENT` | `Evidence` | `Requirement` | |
 | `MEMBER_OF` | A member's `Evidence` | Its list's `Evidence` | `key` |
 
 ```mermaid

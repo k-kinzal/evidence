@@ -1,0 +1,16 @@
+version = 1
+id = "test.evidence-assess.coverage-acceptance"
+title = "crates/evidence-assess/tests/coverage_acceptance.rs"
+tags = ["test"]
+subject = "../../../../crates/evidence-assess/tests/coverage_acceptance.rs"
+
+[[claims]]
+id = "workflow"
+select = { whole = true }
+note = "Exercises the linked evidence contract with projects and versioned inputs."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
+  { ref = "code.evidence.coverage" },
+]

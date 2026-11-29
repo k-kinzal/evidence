@@ -6,63 +6,63 @@ subject = "../../../../crates/evidence/tests/project.rs"
 
 [[claims]]
 id = "test-module-header"
-select = { lines = "1-21" }
+select = { lines = "1-18" }
 note = "End-to-end tests through the `Project` entry point on temporary projects that run ordinary programs, with the fixture holding the temporary root."
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "code.evidence.lib", select = { lines = "61-88" } },
+  { ref = "code.evidence.lib", select = { lines = "62-83" } },
 ]
 
 [[claims]]
 id = "test-fixture-project-and-pipeline"
-select = { lines = "23-132" }
+select = { lines = "20-129" }
 note = "Helpers that open the project afresh per call, update, pin as a named person, and read health; and a pipeline of an acquisition with locator, schema, and verify, a filter generated from it, and a hand-written report with a claim and a primary range."
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
   { ref = "spec.updating", select = { heading = "## What an Update Is" } },
-  { ref = "code.evidence.project", select = { lines = "44-86" } },
-  { ref = "code.evidence.project", select = { lines = "356-385" } },
+  { ref = "code.evidence.project", select = { lines = "40-82" } },
+  { ref = "code.evidence.project", select = { lines = "315-320" } },
 ]
 
 [[claims]]
 id = "test-init-preserves-marker-or-reports-occupied-path"
-select = { lines = "134-154" }
+select = { lines = "131-151" }
 note = "Initializing an existing project is refused with its root and leaves its configuration untouched; a file named `.evidence` is reported as an I/O error and left as it is."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-  { ref = "code.evidence.project", select = { lines = "68-76" } },
-  { ref = "code.evidence.layout", select = { lines = "288-298" } },
+  { ref = "code.evidence.project", select = { lines = "64-72" } },
+  { ref = "code.evidence.layout", select = { lines = "289-299" } },
 ]
 
 [[claims]]
 id = "test-graph-keeps-input-and-citation-edges-separate"
-select = { lines = "156-281" }
+select = { lines = "153-283" }
 note = "A pair that reads `source` as an input and cites it in a claim has two separate edges, input and citation, with fixed citations marked; its dependencies and dependents follow from them."
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "code.evidence.workspace", select = { lines = "43-72" } },
   { ref = "code.evidence.workspace", select = { lines = "113-165" } },
-  { ref = "code.evidence.workspace", select = { lines = "541-588" } },
+  { ref = "code.evidence.workspace", select = { lines = "530-577" } },
 ]
 
 [[claims]]
 id = "test-project-views-and-assessment-records"
-select = { lines = "283-395" }
+select = { lines = "285-324" }
 note = "The view of a pair serializes its paths, recorded state, and neighbours; a captured claim is recorded as an assessment run that the view lists and whose archive is read back; an archive whose record was edited, or a record of another ID, does not match; an unreadable record is reported as a problem without hiding the pair, and a modified generated file is flagged."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence.output", select = { lines = "17-63" } },
-  { ref = "code.evidence.output", select = { lines = "65-105" } },
-  { ref = "code.evidence.assessment", select = { lines = "151-180" } },
-  { ref = "code.evidence.assessment", select = { lines = "288-413" } },
-  { ref = "code.evidence.project", select = { lines = "179-209" } },
+  { ref = "code.evidence.output", select = { lines = "16-56" } },
+  { ref = "code.evidence.output", select = { lines = "58-87" } },
+  { ref = "code.evidence.assessment", select = { lines = "105-134" } },
+  { ref = "code.evidence.assessment", select = { lines = "241-482" } },
+  { ref = "code.evidence.project", select = { lines = "175-222" } },
 ]
 
 [[claims]]
 id = "test-fixture-plain-snapshot-path"
-select = { lines = "397-402" }
+select = { lines = "326-331" }
 note = "The local path of a plaintext blob for given bytes, used to check that confidential content was never written in plaintext."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
@@ -70,83 +70,41 @@ evidence = [
 
 [[claims]]
 id = "test-configured-store-and-blocked-parent"
-select = { lines = "404-454" }
+select = { lines = "333-383" }
 note = "With `store.path` and encryption configured, adopted content is sealed in that store with its own ignore rules and can be read back after the file changes; a file blocking the configured store directory makes opening fail with an I/O error at that path."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.layout", select = { lines = "334-354" } },
-  { ref = "code.evidence.project", select = { lines = "513-528" } },
+  { ref = "code.evidence.layout", select = { lines = "335-355" } },
+  { ref = "code.evidence.project", select = { lines = "445-460" } },
 ]
 
 [[claims]]
 id = "test-circular-citations-keep-captured-versions-encrypted"
-select = { lines = "456-499" }
+select = { lines = "385-427" }
 note = "Two notes citing each other are captured encrypted and never written in plaintext; a plaintext request on one of them is refused because the other is encrypted."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence.assessment", select = { lines = "182-275" } },
+  { ref = "code.evidence.assessment", select = { lines = "136-233" } },
   { ref = "code.evidence.storage_policy", select = { lines = "111-161" } },
 ]
 
 [[claims]]
 id = "test-capture-uses-exact-directory-revision"
-select = { lines = "501-547" }
+select = { lines = "429-440" }
 note = "Capturing a claim that cites a file of a directory at a fixed revision yields the text of that revision, while a citation of the present version yields the new text, each with the identity of its part."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "code.evidence.assessment", select = { lines = "182-275" } },
+  { ref = "code.evidence.assessment", select = { lines = "136-233" } },
   { ref = "code.evidence.snapshot", select = { lines = "254-300" } },
   { ref = "code.evidence.snapshot", select = { lines = "385-398" } },
 ]
 
 [[claims]]
-id = "test-capture-rejects-occupied-or-incompatible-records"
-select = { lines = "549-588" }
-note = "Capture is refused, leaving the path as it is, when the assessment record path is a directory, holds a record of another ID or version, or is itself the subject of a pair."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence.assessment", select = { lines = "151-180" } },
-  { ref = "code.evidence.assessment", select = { lines = "277-286" } },
-]
-
-[[claims]]
-id = "test-assessment-file-directory-replacement-is-io-error"
-select = { lines = "610-632" }
-note = "A missing sidecar reads as absent. Replacing the directory containing it with a file produces an I/O error."
-evidence = [
-  { ref = "code.evidence.assessment", select = { lines = "177-192" } },
-  { ref = "code.evidence.project", select = { lines = "184-186" } },
-]
-
-[[claims]]
-id = "test-assessment-publication-is-atomic-and-retryable"
-select = { lines = "614-757" }
-note = "A run without results is refused; a run whose captured snapshot is gone records nothing for any pair and can be retried; recording the same run again yields the same ID, a later run is appended to every pair's record, and pruning keeps the archives and the versions the records name."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.assessment", select = { lines = "288-377" } },
-  { ref = "code.evidence.assessment", select = { lines = "415-431" } },
-  { ref = "code.evidence.store", select = { lines = "71-100" } },
-]
-
-[[claims]]
-id = "test-assessment-archive-checks-digest-and-version"
-select = { lines = "759-835" }
-note = "An archive is read back only if its bytes match its ID, parse, and carry the supported version; damaged, malformed, and future-version archives are reported with their ID."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence.assessment", select = { lines = "379-413" } },
-]
-
-[[claims]]
 id = "test-previous-subject-cannot-become-plaintext"
-select = { lines = "837-939" }
+select = { lines = "441-447" }
 note = "A production that reads its own previous subject depends on it, so after it was encrypted a later plaintext request fails, nothing is adopted, and no plaintext copy is written."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
@@ -157,7 +115,7 @@ evidence = [
 
 [[claims]]
 id = "test-snapshot-encryption-follows-used-versions"
-select = { lines = "1042-1164" }
+select = { lines = "550-672" }
 note = "The test exercises inherited privacy, explicit encryption, refusal of an invalid plaintext request, and restoration with and without shared snapshot parts."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
@@ -168,7 +126,7 @@ evidence = [
 
 [[claims]]
 id = "test-encrypted-pins-recovered-from-lockfile"
-select = { lines = "1065-1152" }
+select = { lines = "573-660" }
 note = "Pins over encrypted content are published sealed with the project key, which the lockfile names only by its public identifier, and open only under the context bound to their evidence ID; they are recovered when the private state cache is gone, and a missing pin manifest is reported as corrupt by store verification."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
@@ -176,37 +134,37 @@ evidence = [
   { ref = "code.evidence.lockfile", select = { lines = "99-149" } },
   { ref = "code.evidence.lockfile", select = { lines = "357-434" } },
   { ref = "code.evidence-ledger.local", select = { lines = "47-94" } },
-  { ref = "code.evidence.project", select = { lines = "531-558" } },
+  { ref = "code.evidence.project", select = { lines = "463-490" } },
 ]
 
 [[claims]]
 id = "test-lockfile-rejects-unsupported-versions-and-conflicts"
-select = { lines = "1154-1232" }
+select = { lines = "662-740" }
 note = "A lockfile with an unsupported document or replay version, or naming both a plaintext snapshot and a replay for one ID, is refused when the project is opened, and neither it nor the working files are changed; a missing published plaintext manifest is reported as corrupt by store verification without touching the working file."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.evidence.lockfile", select = { lines = "72-149" } },
   { ref = "code.evidence.lockfile", select = { lines = "260-271" } },
-  { ref = "code.evidence.project", select = { lines = "531-558" } },
+  { ref = "code.evidence.project", select = { lines = "463-490" } },
 ]
 
 [[claims]]
 id = "test-policy-change-on-identical-bytes-cascades"
-select = { lines = "1234-1292" }
+select = { lines = "742-800" }
 note = "Requesting encryption for a plaintext source re-adopts the same bytes encrypted, and its dependent is re-adopted encrypted as changed; the plaintext copy survives a normal prune through history and goes when history is dropped."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.status", select = { lines = "420-598" } },
+  { ref = "code.evidence.status", select = { lines = "409-587" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } }, { ref = "code.evidence.storage_policy", select = { lines = "28-48" } }, { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
   { ref = "code.evidence.history", select = { lines = "183-207" } },
 ]
 
 [[claims]]
 id = "test-claims-inherit-protection-before-snapshot-written"
-select = { lines = "1294-1402" }
+select = { lines = "802-910" }
 note = "Pins of hand-written claims are plaintext only when the subject and what they cite are plaintext; a plaintext pin citing an encrypted pair is refused before anything is written; a generated claim citing an encrypted revision blocks a plaintext result and makes the result and its pin encrypted otherwise."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
@@ -217,7 +175,7 @@ evidence = [
 
 [[claims]]
 id = "test-full-pipeline-update-pin-and-coverage"
-select = { lines = "1404-1558" }
+select = { lines = "912-1066" }
 note = "The first update runs the pipeline in dependency order, records the locator and history outside the evidence file, and a second has nothing to do; the unpinned report is stale until pinned; coverage counts matched, primary, and uncovered lines; an irrelevant upstream change stays matched through an unchanged run, while a relevant one runs the target and its dependent and reports the report affected and stale."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
@@ -226,59 +184,46 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
   { ref = "code.evidence.update", select = { lines = "229-472" } },
   { ref = "code.evidence.update", select = { lines = "515-537" } },
-  { ref = "code.evidence.workspace", select = { lines = "646-684" } },
-  { ref = "code.evidence.coverage", select = { lines = "187-328" } },
+  { ref = "code.evidence.workspace", select = { lines = "635-673" } },
+  { ref = "code.evidence.coverage", select = { lines = "362-501" } },
 ]
 
 [[claims]]
 id = "test-coverage-records-excluded-lines-only-when-present"
-select = { lines = "1560-1600" }
+select = { lines = "1068-1106" }
 note = "Blank lines are not counted, an excluded line is neither counted nor covered by a primary range over it, and the excluded count appears in the report only when something is excluded."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-  { ref = "code.evidence.coverage", select = { lines = "74-100" } },
-  { ref = "code.evidence.coverage", select = { lines = "509-553" } },
+  { ref = "code.evidence.coverage", select = { lines = "249-275" } },
+  { ref = "code.evidence.coverage", select = { lines = "686-730" } },
 ]
 
 [[claims]]
 id = "test-coverage-breadth-and-ratios"
-select = { lines = "1602-1727" }
+select = { lines = "1107-1141" }
 note = "Shares and broad ranges are measured on counted lines only: an acknowledged broad claim is still reported and left out of the narrow shares, the configured minimum and share move the threshold, a claim on a deleted source counts as broken, and a whole-document claim is broad."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "code.evidence.coverage", select = { lines = "145-184" } },
-  { ref = "code.evidence.coverage", select = { lines = "187-328" } },
-  { ref = "code.evidence.format.config", select = { lines = "55-82" } },
-]
-
-[[claims]]
-id = "test-merging-public-pins"
-select = { lines = "1729-1822" }
-note = "Pins made on two branches are merged into a `merge` record whose parents are both heads and whose base is the shared ancestor, keeping each branch's own pins; for the claim pinned on both, the pin with the later recorded time is kept.  Deviates: the ledger and freshness chapters say recorded times are self-reported and never a basis for decisions, and that disagreements are not settled by discarding a side."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "327-423" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
-  { ref = "code.evidence.project", select = { lines = "398-442" } },
+  { ref = "code.evidence.coverage", select = { lines = "320-359" } },
+  { ref = "code.evidence.coverage", select = { lines = "362-501" } },
+  { ref = "code.evidence.format.config", select = { lines = "46" } },
 ]
 
 [[claims]]
 id = "test-fixed-revisions-ignore-upstream-not-edits"
-select = { lines = "1824-1861" }
+select = { lines = "1142-1173" }
 note = "A claim fixed to a revision stays ok through upstream changes and forced updates, but editing its claimed heading away breaks it."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "code.evidence.status", select = { lines = "663-809" } },
+  { ref = "code.evidence.status", select = { lines = "652-793" } },
 ]
 
 [[claims]]
 id = "test-invalid-output-keeps-previous-snapshot"
-select = { lines = "1863-1908" }
+select = { lines = "1175-1220" }
 note = "A result that violates `[schema]` or fails `[verify]` fails the run, keeps the previous content, does not cascade, and a later valid result clears the failure."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
@@ -290,29 +235,29 @@ evidence = [
 
 [[claims]]
 id = "test-intervals-isolation-and-dry-run"
-select = { lines = "1910-1959" }
+select = { lines = "1222-1271" }
 note = "After its interval a source is due and a dry run plans it and its dependent without running; an isolated update runs only the target and reports its dependents as affected; the next plain update catches up the stale dependent."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "code.evidence.update", select = { lines = "229-472" } },
   { ref = "code.evidence.update", select = { lines = "515-615" } },
-  { ref = "code.evidence.status", select = { lines = "420-541" } },
+  { ref = "code.evidence.status", select = { lines = "409-530" } },
 ]
 
 [[claims]]
 id = "test-modified-and-missing-subjects-detected"
-select = { lines = "1961-1976" }
+select = { lines = "1273-1288" }
 note = "An edited generated file is modified and a deleted one missing; in both cases the next update restores it."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "code.evidence.status", select = { lines = "420-541" } },
+  { ref = "code.evidence.status", select = { lines = "409-530" } },
 ]
 
 [[claims]]
 id = "test-fixture-git-helper"
-select = { lines = "1978-1994" }
+select = { lines = "1290-1306" }
 note = "Runs git with a fixed identity in a directory, used to build an upstream repository for a directory acquisition."
 evidence = [
   { ref = "spec.overview", select = { heading = "## What Evidence Does Not Do" } },
@@ -320,7 +265,7 @@ evidence = [
 
 [[claims]]
 id = "test-directory-sources-and-store-prune"
-select = { lines = "1996-2059" }
+select = { lines = "1308-1371" }
 note = "A directory acquisition made by `git clone` records its commit through a locator command, is identified by its entries without `.git`, and its old tree survives a normal prune through history but not a prune that drops history."
 evidence = [
   { ref = "spec.model", select = { heading = "## Versions and Identity" } },
@@ -328,24 +273,24 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.evidence.exec", select = { lines = "179-202" } },
   { ref = "code.evidence.snapshot", select = { lines = "21-33" } },
-  { ref = "code.evidence.store", select = { lines = "71-100" } },
-  { ref = "code.evidence.project", select = { lines = "472-509" } },
+  { ref = "code.evidence.store", select = { lines = "71-99" } },
+  { ref = "code.evidence.project", select = { lines = "404-441" } },
 ]
 
 [[claims]]
 id = "test-cycles-and-unknown-refs-reported"
-select = { lines = "2061-2101" }
+select = { lines = "1373-1413" }
 note = "A cycle among inputs and an input of an unknown pair are reported as problems, and an update refuses to run because of the cycle."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.workspace", select = { lines = "404-448" } },
-  { ref = "code.evidence.workspace", select = { lines = "646-769" } },
+  { ref = "code.evidence.workspace", select = { lines = "404-437" } },
+  { ref = "code.evidence.workspace", select = { lines = "635-758" } },
 ]
 
 [[claims]]
 id = "test-directory-subjects-not-scanned"
-select = { lines = "2103-2285" }
+select = { lines = "1415-1597" }
 note = "An evidence file inside a directory subject is content, not a pair, and produces no problem."
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
@@ -354,7 +299,7 @@ evidence = [
 
 [[claims]]
 id = "test-validate-reports-command-and-schema-problems"
-select = { lines = "2287-2463" }
+select = { lines = "1599-1775" }
 note = "Validation reports an unknown key, a program missing from PATH, an input never produced, a missing hand-written subject, and an undeclared input placeholder."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -365,7 +310,7 @@ evidence = [
 
 [[claims]]
 id = "test-validation-filters-pairs-and-checks-subject-schema"
-select = { lines = "2465-2524" }
+select = { lines = "1777-1836" }
 note = "Validating one pair reports its subject's schema violation and a missing verify program as a warning, and leaves out other pairs' problems such as a missing schema file, which a full validation reports at its pointer. The subject of a pair without a production is checked against `[schema]`, which the interfaces chapter calls meaningless there."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -377,7 +322,7 @@ evidence = [
 
 [[claims]]
 id = "test-validation-checks-json-lines-records"
-select = { lines = "2526-2605" }
+select = { lines = "1838-1917" }
 note = "A JSON Lines subject is checked line by line against a schema with relative references, blank lines skipped, errors labelled by line, at most twenty reported, and invalid JSON named at its line."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
@@ -388,7 +333,7 @@ evidence = [
 
 [[claims]]
 id = "test-validation-distinguishes-schema-and-subject-errors"
-select = { lines = "2607-2672" }
+select = { lines = "1919-1984" }
 note = "Subject-schema diagnostics distinguish an unparsable subject, a non-structured format, an unreadable file, an unloadable schema, and an invalid schema."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -398,7 +343,7 @@ evidence = [
 
 [[claims]]
 id = "test-malformed-json-refused-without-schema"
-select = { lines = "2674-2724" }
+select = { lines = "1986-2036" }
 note = "A JSON subject must parse even without `[schema]`; a malformed result fails as not well-formed and the adopted snapshot stays."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
@@ -408,7 +353,7 @@ evidence = [
 
 [[claims]]
 id = "test-concurrent-modification-refused"
-select = { lines = "2726-2744" }
+select = { lines = "2038-2056" }
 note = "An update stops at once with a lock error when another process holds the project lock."
 evidence = [
   { ref = "spec.updating", select = { heading = "## What an Update Is" } },
@@ -418,7 +363,7 @@ evidence = [
 
 [[claims]]
 id = "test-productions-regenerate-subjects-and-claims"
-select = { lines = "2746-2824" }
+select = { lines = "2058-2136" }
 note = "A production writing both the report and a claim per finding runs after its input, pins the claims it generated so the pair is ok without a manual pin, and regenerates both from new evidence, recording each run in history."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
@@ -429,7 +374,7 @@ evidence = [
 
 [[claims]]
 id = "test-production-timeout-keeps-previous-snapshot"
-select = { lines = "2826-2863" }
+select = { lines = "2138-2175" }
 note = "A production's own `timeout` overrides `execution.timeout`; exceeding it kills the command before it finishes, fails the run, and keeps the previous content."
 evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
@@ -439,7 +384,7 @@ evidence = [
 
 [[claims]]
 id = "test-production-context-stdin-and-failing-locator"
-select = { lines = "2865-2936" }
+select = { lines = "2177-2248" }
 note = "The command runs in `cwd`, reads `stdin`, gets `{context}`, `{cache}`, `{dir}` in env, and the matching EVIDENCE_* variables; its locator command's output is recorded; a failing locator fails the run with a truncated message and keeps the previous result and locator."
 evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
@@ -450,19 +395,19 @@ evidence = [
 
 [[claims]]
 id = "test-declared-subjects-live-elsewhere"
-select = { lines = "2938-3040" }
+select = { lines = "2250-2352" }
 note = "A `subject` key places the subject elsewhere and targets find the pair by subject or evidence-file path; two evidence files for one subject are a `duplicate-subject` error; a subject outside the project draws a warning, still updates, and is kept by remove."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "code.evidence.workspace", select = { lines = "452-519" } },
-  { ref = "code.evidence.workspace", select = { lines = "690-734" } },
+  { ref = "code.evidence.workspace", select = { lines = "441-508" } },
+  { ref = "code.evidence.workspace", select = { lines = "679-723" } },
   { ref = "code.evidence.remove", select = { lines = "102-129" } },
 ]
 
 [[claims]]
 id = "test-editable-members-refresh-recorded-entry"
-select = { lines = "3042-3085" }
+select = { lines = "2354-2397" }
 note = "A member without productions is created from its entry, and a changed entry refreshes the recorded entry and the composed title without running anything or touching the hand-written subject."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
@@ -473,7 +418,7 @@ evidence = [
 
 [[claims]]
 id = "test-member-move-retries-after-destination-cleared"
-select = { lines = "3087-3133" }
+select = { lines = "2399-2445" }
 note = "A member whose new path is occupied is skipped and left where it was; once the path is free the next update moves its evidence file and subject, keeping its ID, and removes the emptied directory."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
@@ -483,7 +428,7 @@ evidence = [
 
 [[claims]]
 id = "test-duplicate-member-paths-reported"
-select = { lines = "3135-3185" }
+select = { lines = "2447-2497" }
 note = "Two entries yielding one path are reported, the later one gets no member, and the other entries become members."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
@@ -492,7 +437,7 @@ evidence = [
 
 [[claims]]
 id = "test-command-markers"
-select = { lines = "3500-3611" }
+select = { lines = "2812-2923" }
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Command Markers" } },
   { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
@@ -503,7 +448,7 @@ note = "Runs a marker production via the project API and checks history, moved a
 
 [[claims]]
 id = "test-members-follow-their-list"
-select = { lines = "3187-3361" }
+select = { lines = "2499-2673" }
 note = "Members are created and run with their list in one update, an entry escaping the directory is reported, member files override the template; changed, moved, and new entries run exactly those members with history kept across moves; unlisted members are kept and reported, never run by force, cannot be removed while listed, and are deleted with `on_removed = \"delete\"` unless depended on; removing the parent removes its members only when forced past a dependent."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
@@ -517,7 +462,7 @@ evidence = [
 
 [[claims]]
 id = "structured-selectors"
-select = { lines = "3614-3686" }
+select = { lines = "2926-2998" }
 note = "Verifies matching, stale and broken part citations, a fixed citation, and regeneration driven by a selected input."
 evidence = [
   { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
@@ -529,7 +474,7 @@ evidence = [
 
 [[claims]]
 id = "yaml-schema"
-select = { lines = "3689-3719" }
+select = { lines = "3001-3031" }
 note = "Rejects a YAML candidate that violates the schema and retains the adopted snapshot."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
@@ -538,17 +483,17 @@ evidence = [
 ]
 [[claims]]
 id = "inspection-reflects-edits"
-select = { lines = "3721-3757" }
+select = { lines = "3033-3069" }
 note = "Verifies that two reports see the same cited snapshot in an inspection, and that a subsequent inspection of the same open project sees an intervening edit."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "code.evidence.status", select = { lines = "272-279" } },
+  { ref = "code.evidence.status", select = { lines = "261-268" } },
   { ref = "code.evidence.snapshot", select = { lines = "126-230" } },
 ]
 
 [[claims]]
 id = "subject-schema-adoption-and-inspection"
-select = { lines = "3759-3955" }
+select = { lines = "3071-3267" }
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.interfaces", select = { heading = "### Subject Schemas" } },

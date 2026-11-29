@@ -1618,7 +1618,7 @@ fn new_pages_and_init() {
         &evidence_wiki::scaffold::NewPage {
             path: "wiki/terms/vex.md".into(),
             title: "VEX".into(),
-            kind: Some(evidence::format::PageKind::Term),
+            kind: Some(evidence_wiki::PageKind::Term),
             aliases: vec!["Vulnerability Exploitability eXchange".into()],
             ..Default::default()
         },
@@ -1628,7 +1628,7 @@ fn new_pages_and_init() {
     let w = Wiki::open(&root).unwrap();
     assert_eq!(w.home(), w.by_id("home"));
     let vex = w.resolve("vulnerability exploitability exchange").unwrap();
-    assert_eq!(w.page(vex).kind, evidence::format::PageKind::Term);
+    assert_eq!(w.page(vex).kind, evidence_wiki::PageKind::Term);
     assert!(
         w.project().problems().is_empty(),
         "{:?}",

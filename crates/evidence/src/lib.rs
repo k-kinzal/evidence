@@ -1,8 +1,8 @@
-//! Evidence: provenance, freshness, and coverage for a body of knowledge built from files.
+//! Evidence: provenance, freshness, and reproduction for a body of knowledge built from files.
 //!
 //! The Core exposes evidence operations through [`Project`] and defines how
 //! [`Extension`] implementations are called. Open a project once; then ask it ([`Project::statuses`],
-//! [`Project::coverage`], …) or change it
+//! [`Project::inspect`], …) or change it
 //! ([`Project::update`], [`Project::pin`], [`Project::add`],
 //! [`Project::remove`]).
 //!
@@ -26,8 +26,8 @@
 #![warn(missing_docs)]
 
 mod add;
-mod assessment;
-mod coverage;
+mod attachments;
+mod capture;
 /// File-level records and peer synchronization.
 pub mod distributed;
 mod error;
@@ -38,6 +38,7 @@ pub mod format;
 #[cfg(test)]
 mod graph_props;
 mod history;
+mod inspection;
 mod layout;
 mod lockfile;
 mod membership;
@@ -59,18 +60,12 @@ mod validate;
 mod workspace;
 
 pub use add::{AddOptions, Template};
-pub use assessment::{
-    AssessmentArchive, AssessmentFile, AssessmentInput, AssessmentMethod, AssessmentOutcome,
-    AssessmentResult, AssessmentRun, AssessmentTarget, CapturedClaim,
-};
-pub use coverage::{
-    BroadRange, CoverageCounts, CoverageReport, CoverageSegment, LineStatus, RequirementCoverage,
-    RequirementState, RequirementStatus, SatisfyingClaim, SkippedFile, UsageCounts, UsageFile,
-    UsageReport, UsageSegment, UsageStatus,
-};
+pub use attachments::{RecordTransaction, SnapshotRef};
+pub use capture::{CapturedClaim, ClaimVersion, SelectedText};
 pub use error::{Error, Result};
 pub use extension::Extension;
 pub use history::{Event, PinEvent};
+pub use inspection::{ClaimSelection, Inspection, Subject};
 pub use layout::{Layer, LoadedConfig};
 pub use membership::{MemberAction, MemberChange};
 pub use output::{JSON_VERSION, PairView};

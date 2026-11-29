@@ -19,10 +19,10 @@ note = "`evidence branch` lists branches with `*` on the current one, `branch NA
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "214-223" } },
-  { ref = "code.evidence.format.document", select = { lines = "650-658" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "238-247" } },
+  { ref = "code.evidence.format.document", select = { lines = "626-634" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1371-1404" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } }]
 
 [[claims]]
@@ -32,8 +32,8 @@ note = "`log --branch` and `log --all` show the versions of an ID on another bra
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "470-504" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
@@ -46,8 +46,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1394-1401" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1406-1413" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1587-1609" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
 
@@ -61,8 +61,8 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-305" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
 
 [[claims]]
@@ -71,7 +71,7 @@ select = { lines = "112-137" }
 note = "`evidence push` from a worktree sends only the records of the current branch, so another branch is published by switching to it and pushing, as push selects the current branch's records."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "code.evidence.distributed.store", select = { lines = "324-356" } }, { ref = "code.evidence.distributed.transport", select = { lines = "148" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
 
@@ -83,9 +83,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
 
 [[claims]]
@@ -96,9 +96,9 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "## Configuration" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
-  { ref = "code.evidence.layout", select = { lines = "125-184" } },
+  { ref = "code.evidence.layout", select = { lines = "126-185" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } },
   { ref = "doc.book.distributed.maintaining", select = { heading = "## Controlling Which Peer Moves Main" } },
 ]
 

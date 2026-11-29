@@ -36,7 +36,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence-client.graph", select = { lines = "1-14" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } }]
 
 [[claims]]
@@ -46,8 +46,8 @@ note = "Evidence nodes carry the file's fields plus `evid`, `resolved_subject`, 
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-507" } }]
+  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "419-506" } }]
 
 [[claims]]
 id = "edges"
@@ -57,9 +57,9 @@ evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "code.evidence-client.graph", select = { lines = "15-47" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-507" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "717-763" } }]
+  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "419-506" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "716-762" } }]
 
 [[claims]]
 id = "queries"
@@ -68,8 +68,8 @@ note = "The query is compiled read-only by froGQL and its warnings go to standar
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "509-567" } }]
+  { ref = "code.evidence-client.graph", select = { lines = "134-196" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "508-566" } }]
 
 [[claims]]
 id = "options"
@@ -78,7 +78,7 @@ note = "Without a query the whole graph is selected."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
-  { ref = "code.evidence-client.graph", select = { lines = "132-137" } }]
+  { ref = "code.evidence-client.graph", select = { lines = "127-132" } }]
 
 [[claims]]
 id = "configuration"
@@ -86,7 +86,7 @@ select = { heading = "## Configuration" }
 note = "`discovery.ignore` adds patterns of paths skipped when evidence files are found, so ignored pairs never reach the graph."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.format.config", select = { lines = "125-132" } },
+  { ref = "code.evidence.format.config", select = { lines = "89-96" } },
   { ref = "code.evidence.workspace", select = { lines = "189-244" } }]
 
 [[claims]]
@@ -96,13 +96,13 @@ note = "Inaccurate: a query with `RETURN` that matches nothing prints the table'
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-client.graph", select = { lines = "15-47" } },
-  { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
-  { ref = "code.evidence-client.graph", select = { lines = "203-240" } },
-  { ref = "code.evidence-client.graph", select = { lines = "242-269" } },
+  { ref = "code.evidence-client.graph", select = { lines = "134-196" } },
+  { ref = "code.evidence-client.graph", select = { lines = "198-235" } },
+  { ref = "code.evidence-client.graph", select = { lines = "237-264" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-507" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "509-567" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "419-506" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "508-566" } }]
 
 [[claims]]
 id = "exit-status"
@@ -111,8 +111,8 @@ note = "An empty result succeeds; a query that cannot be compiled or a project t
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "509-567" } }]
+  { ref = "code.evidence-client.graph", select = { lines = "134-196" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "508-566" } }]
 
 [[claims]]
 id = "examples-full-graph"
@@ -120,26 +120,26 @@ select = { lines = "96-121" }
 note = "The full DOT graph of a small project with one node line per node and one edge line per edge, as `run` prints it and the graph test checks for its exact form."
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-507" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "419-506" } }]
 
 [[claims]]
 id = "examples-scalar-tables"
 select = { lines = "122-150" }
 note = "Queries returning only scalars print a tab-separated table of JSON cells named by alias or `colN`, as the query and `run` code produce and the typed-values test checks."
 evidence = [
-  { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
+  { ref = "code.evidence-client.graph", select = { lines = "134-196" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "509-567" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "508-566" } }]
 
 [[claims]]
 id = "examples-path-subgraph"
 select = { lines = "151-163" }
 note = "A returned path selects its nodes and edges, printed as a DOT subgraph."
 evidence = [
-  { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
-  { ref = "code.evidence-client.graph", select = { lines = "203-240" } },
+  { ref = "code.evidence-client.graph", select = { lines = "134-196" } },
+  { ref = "code.evidence-client.graph", select = { lines = "198-235" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } }]
 
 [[claims]]
@@ -148,11 +148,11 @@ select = { lines = "164-199" }
 note = "A matched node's properties in the `graph` JSON envelope with `result` null, and a modifying query rejected by the parser, as `run`, `load`, and the query compilation show and the graph test checks node properties."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
-  { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
+  { ref = "code.evidence-client.graph", select = { lines = "82-125" } },
+  { ref = "code.evidence-client.graph", select = { lines = "134-196" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "419-507" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "419-506" } }]
 
 [[claims]]
 id = "see-also"

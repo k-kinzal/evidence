@@ -25,7 +25,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "code.evidence.pin", select = { lines = "35-90" } },
-  { ref = "code.evidence.status", select = { lines = "788-809" } },
+  { ref = "code.evidence.status", select = { lines = "772-793" } },
 ]
 
 [[claims]]
@@ -36,9 +36,9 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "452-473" } },
-  { ref = "code.evidence.format.evid", select = { lines = "573-581" } },
-  { ref = "code.evidence.format.evid", select = { lines = "583-608" } },
+  { ref = "code.evidence.format.evid", select = { lines = "462-504" } },
+  { ref = "code.evidence.format.evid", select = { lines = "517-525" } },
+  { ref = "code.evidence.format.evid", select = { lines = "527-553" } },
   { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
   { ref = "test.evidence.format", select = { lines = "72-141" } },
 ]
@@ -67,7 +67,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "code.evidence.status", select = { lines = "748-766" } },
+  { ref = "code.evidence.status", select = { lines = "735-750" } },
   { ref = "code.evidence.pin", select = { lines = "181-195" } },
   { ref = "code.evidence.pin", select = { lines = "209-253" } },
   { ref = "code.evidence.pin", select = { lines = "342-389" } },
@@ -86,8 +86,8 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "code.evidence.status", select = { lines = "788-809" } },
-  { ref = "code.evidence.status", select = { lines = "911-938" } },
+  { ref = "code.evidence.status", select = { lines = "772-793" } },
+  { ref = "code.evidence.status", select = { lines = "851-878" } },
   { ref = "code.evidence.update", select = { lines = "513-537" } },
   { ref = "code.evidence-cli.commands", select = { lines = "347-355" } },
   { ref = "test.evidence.acceptance", select = { lines = "1047-1072" } },
@@ -102,10 +102,10 @@ note = "Editing the claimed text and changing the claim's definition are reasons
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.status", select = { lines = "748-766" } },
-  { ref = "code.evidence.status", select = { lines = "767-787" } },
-  { ref = "code.evidence.status", select = { lines = "788-809" } },
-  { ref = "code.evidence.fingerprint", select = { lines = "28-37" } },
+  { ref = "code.evidence.status", select = { lines = "735-750" } },
+  { ref = "code.evidence.status", select = { lines = "751-771" } },
+  { ref = "code.evidence.status", select = { lines = "772-793" } },
+  { ref = "code.evidence.fingerprint", select = { lines = "30-39" } },
   { ref = "test.evidence.acceptance", select = { lines = "192-228" } },
   { ref = "test.evidence.acceptance", select = { lines = "249-269" } },
 ]
@@ -118,14 +118,14 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.status", select = { lines = "663-714" } },
-  { ref = "code.evidence.status", select = { lines = "716-746" } },
+  { ref = "code.evidence.status", select = { lines = "652-702" } },
+  { ref = "code.evidence.status", select = { lines = "704-733" } },
   { ref = "code.evidence.validate", select = { lines = "124-146" } },
   { ref = "code.evidence.pin", select = { lines = "342-389" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "394-396" } },
   { ref = "test.evidence.acceptance", select = { lines = "1074-1093" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1717-1754" } },
+  { ref = "test.evidence.acceptance", select = { lines = "1370-1407" } },
 ]
 
 [[claims]]
@@ -136,9 +136,9 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Versions and Identity" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "610-618" } },
-  { ref = "code.evidence.status", select = { lines = "716-746" } },
-  { ref = "code.evidence.status", select = { lines = "855-909" } },
+  { ref = "code.evidence.format.evid", select = { lines = "555-563" } },
+  { ref = "code.evidence.status", select = { lines = "704-733" } },
+  { ref = "code.evidence.status", select = { lines = "809-849" } },
   { ref = "test.evidence.acceptance", select = { lines = "271-383" } },
   { ref = "test.evidence.acceptance", select = { lines = "385-403" } },
   { ref = "test.evidence.acceptance", select = { lines = "428-471" } },
@@ -151,9 +151,9 @@ note = "`[[primary]]` with `select` and `note` declares parts that need no citat
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence.format.evid", select = { lines = "475-484" } },
-  { ref = "code.evidence.status", select = { lines = "377-389" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1227-1250" } },
+  { ref = "code.evidence.format.evid", select = { lines = "506-514" } },
+  { ref = "code.evidence.status", select = { lines = "366-378" } },
+  { ref = "test.evidence.acceptance" },
 ]
 
 [[claims]]
@@ -167,5 +167,5 @@ evidence = [
   { ref = "code.evidence.update", select = { lines = "1093-1138" } },
   { ref = "code.evidence.update", select = { lines = "1140-1204" } },
   { ref = "test.evidence.acceptance", select = { lines = "526-578" } },
-  { ref = "test.evidence.project", select = { lines = "2723-2801" } },
+  { ref = "test.evidence.project", select = { lines = "2035-2113" } },
 ]

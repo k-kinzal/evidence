@@ -15,15 +15,15 @@ mod state;
 pub(crate) mod template;
 
 pub use config::{
-    BranchConfig, Config, CoverageConfig, DaemonConfig, DiscoveryConfig, ExecutionConfig, GcConfig,
-    RemoteConfig, StoreConfig, UserConfig,
+    BranchConfig, Config, DiscoveryConfig, ExecutionConfig, GcConfig, RemoteConfig, StoreConfig,
+    UserConfig,
 };
 pub use diagnostic::{Diagnostic, Severity};
 pub use document::{Parsed, evid_path, parse, render, subject_path};
 pub use evid::{
     Action, Claim, ClaimSource, ColumnType, ContentMode, EvidenceFile, Format, Interval,
-    LocatorValue, Output, PageKind, Primary, Production, RefVersion, Reference, ReferenceDetail,
-    Requirement, SchemaSource, SchemaSpec, Scope, StoragePolicy, WikiPage,
+    LocatorValue, Output, Primary, Production, RefVersion, Reference, ReferenceDetail,
+    SchemaSource, SchemaSpec, StoragePolicy,
 };
 pub use evidence_ledger::objects::ObjectId;
 pub(crate) use member::{Entry, List, compose_file, entries};
@@ -35,3 +35,6 @@ pub use state::{
     PinnedContent, PinnedReference, PlainSnapshot, ReplayState, RunRecord, RunStatus,
     SnapshotStorage, State,
 };
+
+/// Namespaced values carried by Core and interpreted by their owning extensions.
+pub type ExtensionData = std::collections::BTreeMap<String, serde_json::Value>;

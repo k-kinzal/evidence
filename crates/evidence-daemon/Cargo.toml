@@ -11,6 +11,9 @@ authors.workspace = true
 [dependencies]
 clap.workspace = true
 evidence.workspace = true
+evidence-ledger.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 tracing-subscriber.workspace = true
 
 [dev-dependencies]

@@ -14,7 +14,8 @@ struct Coverage<'a> {
     out: Out,
 }
 
-use evidence::{ClaimHealth, JSON_VERSION, LineStatus, UsageStatus};
+use evidence::{ClaimHealth, JSON_VERSION};
+use evidence_assess::report::{LineStatus, UsageStatus};
 use serde::Serialize;
 use std::io::Write as _;
 
@@ -89,7 +90,7 @@ pub(crate) fn run(project: &Project, args: &CoverageArgs, json: bool) -> Result<
 fn run_coverage(ctx: &Coverage<'_>, target: &str, min: Option<f64>, lines: bool) -> Result<i32> {
     let project = ctx.project;
     let pair = project.find(target)?;
-    let report = project.coverage(pair)?;
+    let report = evidence_assess::report::coverage(project, pair)?;
     let below = min.is_some_and(|m| report.ratio * 100.0 < m);
     if ctx.out.json {
         ctx.out.emit("coverage", &report)?;
@@ -182,7 +183,7 @@ fn pct(x: f64) -> String {
     format!("{:5.1}%", x * 100.0)
 }
 
-fn print_broad(o: Out, b: &evidence::BroadRange) {
+fn print_broad(o: Out, b: &evidence_assess::report::BroadRange) {
     let at = b
         .path
         .as_deref()
@@ -218,7 +219,7 @@ fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Re
     let mut skipped = Vec::new();
     let mut errors = Vec::new();
     for pair in project.select(targets)? {
-        match project.coverage(pair) {
+        match evidence_assess::report::coverage(project, pair) {
             Ok(report) => reports.push(report),
             Err(e) => {
                 let item = serde_json::json!({ "id": pair.id, "reason": e.to_string() });
@@ -230,7 +231,7 @@ fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Re
             }
         }
     }
-    let mut total = evidence::CoverageCounts::default();
+    let mut total = evidence_assess::report::CoverageCounts::default();
     let (mut n_backed, mut n_matched) = (0.0, 0.0);
     for r in &reports {
         let c = &r.counts;
@@ -257,11 +258,11 @@ fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Re
     if ctx.out.json {
         #[derive(serde::Serialize)]
         struct Summary<'a> {
-            reports: &'a [evidence::CoverageReport],
+            reports: &'a [evidence_assess::report::CoverageReport],
             skipped: &'a [serde_json::Value],
             #[serde(skip_serializing_if = "slice_empty")]
             errors: &'a [serde_json::Value],
-            counts: &'a evidence::CoverageCounts,
+            counts: &'a evidence_assess::report::CoverageCounts,
             ratio: f64,
             evidence_ratio: f64,
             narrow_ratio: f64,
@@ -340,7 +341,7 @@ fn run_usage(
     } else {
         Some(project.select(from)?)
     };
-    let results = project.usage(&located, from_pairs.as_deref());
+    let results = evidence_assess::report::usage(project, &located, from_pairs.as_deref())?;
     let mut reports = Vec::new();
     let mut skipped = Vec::new();
     for (id, r) in results {
@@ -349,7 +350,7 @@ fn run_usage(
             Err(e) => skipped.push(serde_json::json!({ "id": id, "reason": e.to_string() })),
         }
     }
-    let mut total = evidence::UsageCounts::default();
+    let mut total = evidence_assess::report::UsageCounts::default();
     let mut narrow = 0usize;
     for r in &reports {
         let c = &r.counts;
@@ -371,9 +372,9 @@ fn run_usage(
     if ctx.out.json {
         #[derive(serde::Serialize)]
         struct Summary<'a> {
-            reports: &'a [evidence::UsageReport],
+            reports: &'a [evidence_assess::report::UsageReport],
             skipped: &'a [serde_json::Value],
-            counts: &'a evidence::UsageCounts,
+            counts: &'a evidence_assess::report::UsageCounts,
             ratio: f64,
             matched_ratio: f64,
             narrow_ratio: f64,
@@ -401,7 +402,7 @@ fn run_usage(
             Style::Dim
         )
     );
-    let row = |c: &evidence::UsageCounts, n: f64, b: usize, name: String| {
+    let row = |c: &evidence_assess::report::UsageCounts, n: f64, b: usize, name: String| {
         say!(
             "{}   {}   {}  {:>8}  {:>8}  {:>5}  {name}",
             pct(c.ratio()),
@@ -475,7 +476,10 @@ fn run_usage(
         if let ([r], true) = (reports.as_slice(), true)
             && let [f] = r.files.as_slice()
         {
-            let text = project.usage_text(&r.id, f.path.as_deref())?;
+            let text = project
+                .inspect()
+                .subject(&r.id, evidence::format::RefVersion::Current)?
+                .text(f.path.as_deref())?;
             for (i, (line, status)) in text.lines().zip(&f.lines).enumerate() {
                 say!("{} {:>5} | {line}", o.usage_status(*status), i + 1);
             }
@@ -490,10 +494,10 @@ fn run_usage(
 fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
     let project = ctx.project;
     let pairs = project.select(targets)?;
-    let mut found: Vec<evidence::BroadRange> = Vec::new();
+    let mut found: Vec<evidence_assess::report::BroadRange> = Vec::new();
     let mut errors = Vec::new();
     for pair in &pairs {
-        match project.coverage(pair) {
+        match evidence_assess::report::coverage(project, pair) {
             Ok(report) => found.extend(report.broad),
             Err(evidence::Error::NonTextSubject(_)) => {}
             Err(error) => {
@@ -502,7 +506,7 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
         }
     }
     let located: Vec<_> = pairs.iter().map(|p| (*p, None)).collect();
-    for (id, result) in project.usage(&located, None) {
+    for (id, result) in evidence_assess::report::usage(project, &located, None)? {
         match result {
             Ok(report) => found.extend(report.broad),
             Err(error) => errors.push(serde_json::json!({"id": id, "reason": error.to_string()})),
@@ -510,13 +514,13 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
     }
     let failed = !errors.is_empty();
     let open = found.iter().filter(|b| b.acknowledged.is_none()).count();
-    let cfg = project.coverage_config();
+    let cfg = evidence_assess::coverage_config::load(project)?;
     if ctx.out.json {
         #[derive(serde::Serialize)]
         struct Summary<'a> {
             broad_share: f64,
             broad_min_lines: usize,
-            broad: &'a [evidence::BroadRange],
+            broad: &'a [evidence_assess::report::BroadRange],
             unacknowledged: usize,
             #[serde(skip_serializing_if = "slice_empty")]
             errors: &'a [serde_json::Value],
@@ -524,12 +528,12 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
         ctx.out.emit(
             "broad",
             &Summary {
-                broad_share: cfg
-                    .broad_share
-                    .unwrap_or(evidence::format::CoverageConfig::DEFAULT_BROAD_SHARE),
-                broad_min_lines: cfg
-                    .broad_min_lines
-                    .unwrap_or(evidence::format::CoverageConfig::DEFAULT_BROAD_MIN_LINES),
+                broad_share: cfg.broad_share.unwrap_or(
+                    evidence_assess::coverage_config::CoverageConfig::DEFAULT_BROAD_SHARE,
+                ),
+                broad_min_lines: cfg.broad_min_lines.unwrap_or(
+                    evidence_assess::coverage_config::CoverageConfig::DEFAULT_BROAD_MIN_LINES,
+                ),
                 broad: &found,
                 unacknowledged: open,
                 errors: &errors,
@@ -543,11 +547,12 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
         o.paint(
             format!(
                 "broad: a range over {:.0}% of the counted lines of a file of at least {} lines",
-                cfg.broad_share
-                    .unwrap_or(evidence::format::CoverageConfig::DEFAULT_BROAD_SHARE)
-                    * 100.0,
-                cfg.broad_min_lines
-                    .unwrap_or(evidence::format::CoverageConfig::DEFAULT_BROAD_MIN_LINES)
+                cfg.broad_share.unwrap_or(
+                    evidence_assess::coverage_config::CoverageConfig::DEFAULT_BROAD_SHARE
+                ) * 100.0,
+                cfg.broad_min_lines.unwrap_or(
+                    evidence_assess::coverage_config::CoverageConfig::DEFAULT_BROAD_MIN_LINES
+                )
             ),
             Style::Dim
         )
@@ -570,7 +575,7 @@ fn run_requirements(
 ) -> Result<i32> {
     let project = ctx.project;
     let pair = project.find(target)?;
-    let report = project.requirement_coverage(pair, revision)?;
+    let report = evidence_assess::report::requirements(project, pair, revision)?;
     let below = min.is_some_and(|m| report.ratio * 100.0 < m);
     if ctx.out.json {
         ctx.out.emit("requirements", &report)?;

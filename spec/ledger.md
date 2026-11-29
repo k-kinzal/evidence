@@ -495,7 +495,7 @@ and the shared stores is enough for a fresh checkout to restore those subjects w
 | `distributed/records/` | yes | records |
 | `distributed/objects/` | yes | the parts that records name, as exchanged with peers |
 | `config.local.toml` | no | this worktree's configuration, including remotes |
-| `private/` | no | the project key, private state, the index of encrypted objects |
+| `private/` | no | the project key, private state, the indexes of encrypted objects and derived record roots |
 | `objects/blob/`, `objects/tree/`, `objects/sealed/`, `objects/tmp/` | no | the local object store |
 | `distributed/local/` | no | the worktree's branch, applied versions, receipts, verification results |
 | `history/` | no | the local log of runs and pins, encrypted when encryption is on |
@@ -526,7 +526,7 @@ shared parts, and reports every object that fails. When anything fails, it remov
 because a damaged store is not a basis for deciding what is unreferenced. Otherwise it removes
 the local objects that nothing retained still reaches. Retained are the adopted content of
 every pair, the inputs and results of runs, the versions named by pins, fixed revisions
-written in definitions, the versions named by assessment records and by the local history of
+written in definitions, the versions retained by derived records and by the local history of
 runs and pins, and the private content of versions that cannot be transferred. Temporary files
 left behind by an interrupted write are removed as well. Records and
 shared objects are never removed, because they are what other participants and checkouts

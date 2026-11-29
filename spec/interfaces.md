@@ -63,7 +63,7 @@ id = "total"
 select = { heading = "## Total" } # the claimed part
 evidence = [
   "total",                        # the whole of `total`, at its present version
-  { ref = "brief", select = { heading = "## Report the total" }, satisfies = "report-total" },
+  { ref = "brief", select = { heading = "## Report the total" }, extensions = { assess = { satisfies = "report-total" } } },
 ]
 note = "The section states the generated total, as the brief asks."
 
@@ -77,7 +77,7 @@ note = "Alice's score is the third line of the table."
 select = { heading = "## About" }
 note = "The introduction is the author's own."
 
-[[scope]]                         # what coverage counts
+[[extensions.assess.scope]]                         # what coverage counts
 select = { lines = "1-3" }
 exclude = true
 note = "Front matter."
@@ -108,7 +108,7 @@ id = "brief"
 [[primary]]
 select = { whole = true }
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "report-total"
 select = { heading = "## Report the total" }
 ```
@@ -148,15 +148,12 @@ so a misspelt key cannot silently stop meaning anything.
 | | `[schema]` | `json_schema` names a JSON Schema file or contains an inline schema. `column_types` optionally decodes CSV and TSV columns. |
 | judgment | `[[claims]]` | claimed parts and their citations |
 | | `[[primary]]` | parts that rest on nothing else: `select`, `note` |
-| | `[[requirements]]` | parts other knowledge is expected to address: `id`, `select`, `note` |
-| | `[[scope]]` | parts coverage counts or, with `exclude = true`, leaves out: `path`, `select`, `exclude`, `note` |
 | lists | `[members]` | the subject is a list whose entries are pairs of their own |
 | storage | `[storage]` | `encryption`: `true` or `false` for new snapshots of the subject; inherited along the graph when omitted ([The Ledger](ledger.md)) |
-| wiki | `[wiki]` | `kind`, `aliases`, `categories`, `hidden`; read only by the wiki Extension ([Extensions](extensions.md)) |
+| extensions | `extensions.NAME` | Opaque metadata, including metadata on a claim or a detailed reference. The Extension named by `NAME` defines its shape. |
 
-`[wiki]` is validated with the rest of the format although the Core does not interpret it. An
-Extension's keys are part of a definition that everyone shares, and an unchecked table would let
-two participants read the same file differently.
+The same envelope is used in configuration. See the [Core boundary](extensions.md#boundary-of-the-core)
+and [Verification](verification.md) for ownership of these values and compatibility with older definitions.
 
 ### Productions
 
@@ -314,7 +311,7 @@ version, or as a table:
 | `path` | a file inside a directory subject | claims and inputs |
 | `revision` | a snapshot ID `sha256:…`; fixes the citation to that content | claims and inputs |
 | `as` | the name the input is known by in placeholders | inputs only |
-| `satisfies` | a requirement declared by the cited pair, which the citation must select exactly | claims only |
+| `extensions` | Opaque metadata keyed by Extension name | claims and inputs |
 
 A citation of an unknown evidence ID is an error, unless it is fixed to a revision. A fixed
 revision names content, not a pair, and stays meaningful after the pair is gone.
@@ -493,8 +490,8 @@ flowchart LR
 | Layer | Checks | Examples of codes |
 |---|---|---|
 | schema | TOML syntax; the published JSON Schema: required and unknown keys, types, the form of IDs, line ranges, durations, snapshot IDs | `toml`, `schema` |
-| file rules | rules within one file that a schema cannot express: unique names, one subject writer, namespaces, placeholders, where `as` and `satisfies` may appear, `[members]` templates | `duplicate`, `subject-writers`, `namespace`, `placeholder`, `reference`, `members` |
-| project rules | rules involving other files and present content: unique IDs and subjects, known citations and requirements, inputs without cycles, resolvable claims, programs and schema files that exist | `duplicate-id`, `unknown-ref`, `unknown-requirement`, `cycle`, `claim-broken`, `program-not-found` |
+| file rules | rules within one file that a schema cannot express: unique names, one subject writer, namespaces, placeholders, where `as` may appear, `[members]` templates | `duplicate`, `subject-writers`, `namespace`, `placeholder`, `reference`, `members` |
+| project rules | rules involving other files and present content: unique IDs and subjects, known citations, inputs without cycles, resolvable claims, programs and schema files that exist | `duplicate-id`, `unknown-ref`, `cycle`, `claim-broken`, `program-not-found` |
 
 The JSON Schemas in `schemas/` are generated from the types the Core reads, so an editor that
 validates against them and evidence agree on what is well formed.
@@ -562,10 +559,9 @@ method's identity and no run's result.
 | `[execution]` | `jobs`, `timeout` | parallel pairs (default: the number of CPUs; `--jobs` overrides) and the default time limit of a command (default: none) |
 | `[store]` | `path`, `encryption` | the object store directory (default `.evidence/objects`) and whether new snapshots are encrypted (default `true`) |
 | `[discovery]` | `ignore` | additional gitignore-style patterns of paths that are not part of the project |
-| `[coverage]` | `broad_share`, `broad_min_lines` | when a part counts as broad (defaults `0.5` and `40`) |
 | `[remote.NAME]` | `url` | a peer: a path, or `tcp://HOST[:PORT]` |
 | `[branch.NAME]` | `remote` | the only peer whose records a branch adopts |
-| `[daemon]` | `receive`, `write`, `push_bytes`, `peer_bytes` | whether a served project accepts pushes, from which addresses per branch, and how much (defaults 256 MiB per push, 4 GiB per address) |
+| `[extensions.NAME]` | supplied by the Extension | opaque values with standard layer precedence |
 | `[gc]` | `auto` | whether updates also periodically verify and collect objects |
 
 The paths the project ignores are the hidden paths, the patterns of every `.evidenceignore` file
@@ -597,7 +593,7 @@ with `--local` or `--global`. The value is read as TOML when it parses as TOML (
 `["drafts/"]`) and as a string otherwise. The file keeps its formatting and comments. The result
 is validated before anything is written, so `config set` never leaves an invalid layer behind.
 
-Canonical TOML can omit the default `[daemon]` and `[gc]` sections. Their absence
+Canonical TOML can omit empty Extension settings and the default `[gc]` section. Their absence
 has the same semantics as the default values.
 
 ## The Rust Client

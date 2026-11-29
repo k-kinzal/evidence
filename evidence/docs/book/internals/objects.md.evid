@@ -24,7 +24,7 @@ evidence = [
   { ref = "code.cas-fs.store", select = { lines = "11-27" } },
   { ref = "code.cas-fs.store", select = { lines = "151-177" } },
   { ref = "code.cas-fs.chunks", select = { lines = "1-14" } },
-  { ref = "code.evidence.layout", select = { lines = "384-387" } },
+  { ref = "code.evidence.layout", select = { lines = "385-388" } },
   { ref = "code.evidence.replay", select = { lines = "239-246" } },
   { ref = "code.evidence.lockfile", select = { lines = "371-380" } },
 ]
@@ -41,10 +41,9 @@ evidence = [
   { ref = "code.evidence.plain", select = { lines = "16-44" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "270-322" } },
   { ref = "code.evidence.distributed.store", select = { lines = "214-215" } },
-  { ref = "code.evidence.layout", select = { lines = "300-316" } },
-  { ref = "code.evidence-ledger.local", select = { lines = "36-106" } },
+  { ref = "code.evidence.layout", select = { lines = "301-317" } },
+  { ref = "code.evidence.layout", select = { lines = "445-467" } },
   { ref = "test.cas-fs.chunks", select = { lines = "14-60" } },
-  { ref = "code.evidence-ledger.tests.local", select = { lines = "5-32" } },
 ]
 
 [[claims]]
@@ -56,7 +55,7 @@ evidence = [
   { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
   { ref = "code.evidence.lockfile", select = { lines = "273-287" } },
   { ref = "code.evidence.plain", select = { lines = "50-53" } }, { ref = "code.evidence-ledger.shared", select = { lines = "268" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1007-1099" } },
 ]
 
 [[claims]]
@@ -83,7 +82,7 @@ evidence = [
   { ref = "code.cas-fs.chunks", select = { lines = "202-238" } },
   { ref = "code.cas-fs.chunks", select = { lines = "240-259" } },
   { ref = "test.cas-fs.chunks", select = { lines = "14-60" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1007-1099" } },
 ]
 
 [[claims]]
@@ -95,10 +94,10 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.cas-fs.store", select = { lines = "246-289" } },
   { ref = "code.cas-fs.cipher", select = { lines = "81-115" } },
-  { ref = "code.evidence.layout", select = { lines = "333-354" } },
+  { ref = "code.evidence.layout", select = { lines = "334-355" } },
   { ref = "code.evidence.replay", select = { lines = "99-147" } },
   { ref = "code.evidence.lockfile", select = { lines = "382-434" } },
-  { ref = "test.evidence.project", select = { lines = "941-1063" } },
+  { ref = "test.evidence.project", select = { lines = "449-571" } },
   { ref = "test.cas-fs.store", select = { lines = "499-555" } },
 ]
 

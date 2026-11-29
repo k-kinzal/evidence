@@ -1,0 +1,16 @@
+version = 1
+id = "test.evidence-assess.records"
+title = "crates/evidence-assess/tests/records.rs"
+tags = ["test"]
+subject = "../../../../crates/evidence-assess/tests/records.rs"
+
+[[claims]]
+id = "workflow"
+select = { whole = true }
+note = "Exercises the linked evidence contract with projects and versioned inputs."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
+  { ref = "spec.extensions", select = { heading = "### Derived Records" } },
+  { ref = "code.evidence.assessment" },
+]

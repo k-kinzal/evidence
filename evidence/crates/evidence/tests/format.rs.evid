@@ -22,7 +22,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "code.evidence.format.document", select = { lines = "86-143" } },
   { ref = "code.evidence.format.evid", select = { lines = "113-135" } },
-  { ref = "code.evidence.format.evid", select = { lines = "148-159" } },
+  { ref = "code.evidence.format.evid", select = { lines = "158-169" } },
 ]
 
 [[claims]]
@@ -32,7 +32,7 @@ note = "Formats are inferred from the path case-insensitively (JSON, NDJSON as J
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "code.evidence.format.evid", select = { lines = "712-773" } },
+  { ref = "code.evidence.format.evid", select = { lines = "665-726" } },
 ]
 
 [[claims]]
@@ -43,9 +43,9 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
-  { ref = "code.evidence.format.evid", select = { lines = "193-218" } },
-  { ref = "code.evidence.format.evid", select = { lines = "355-371" } },
-  { ref = "code.evidence.format.evid", select = { lines = "620-711" } },
+  { ref = "code.evidence.format.evid", select = { lines = "203-228" } },
+  { ref = "code.evidence.format.evid", select = { lines = "365-381" } },
+  { ref = "code.evidence.format.evid", select = { lines = "565-664" } },
 ]
 
 [[claims]]
@@ -81,7 +81,7 @@ note = "`{env.NAME}` in `run` and `{locator.KEY}` in `reconstruct` are accepted,
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "code.evidence.format.document", select = { lines = "527-648" } },
+  { ref = "code.evidence.format.document", select = { lines = "503-624" } },
 ]
 
 [[claims]]
@@ -92,7 +92,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence.format.document", select = { lines = "265-461" } },
+  { ref = "code.evidence.format.document", select = { lines = "265-454" } },
 ]
 
 [[claims]]
@@ -101,12 +101,12 @@ select = { lines = "293-307" }
 note = "A claim without citations is a `claim` error at its line, and a repeated claim ID is a `duplicate` error at the second claim."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "code.evidence.format.document", select = { lines = "461-518" } },
+  { ref = "code.evidence.format.document", select = { lines = "454-502" } },
 ]
 
 [[claims]]
 id = "test-misconfigured-productions-located-at-fields"
-select = { lines = "309-467" }
+select = { lines = "309-449" }
 note = "Every file rule violation in one definition (subject naming the evidence file, repeated outputs, namespace without claims, self input, duplicate input names, `satisfies` on inputs, empty program, reconstruct without acquisition, unknown placeholders, duplicate names and requirement IDs, empty `satisfies`) is an error at its file, line, and JSON Pointer."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -114,14 +114,14 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
   { ref = "code.evidence.format.document", select = { lines = "241-264" } },
-  { ref = "code.evidence.format.document", select = { lines = "265-461" } },
-  { ref = "code.evidence.format.document", select = { lines = "461-518" } },
-  { ref = "code.evidence.format.document", select = { lines = "527-648" } },
+  { ref = "code.evidence.format.document", select = { lines = "265-454" } },
+  { ref = "code.evidence.format.document", select = { lines = "454-502" } },
+  { ref = "code.evidence.format.document", select = { lines = "503-624" } },
 ]
 
 [[claims]]
 id = "test-definitions-reject-embedded-state"
-select = { lines = "469-490" }
+select = { lines = "451-472" }
 note = "A definition or member file carrying a `[state]` table is rejected with a message naming `state`, since recorded state lives in `.evidence/`."
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
@@ -132,7 +132,7 @@ evidence = [
 
 [[claims]]
 id = "test-subject-paths"
-select = { lines = "492-504" }
+select = { lines = "474-486" }
 note = "The subject of an evidence file is its path without `.evid`, a bare `.evid` names no subject, and the sidecar of a subject appends `.evid`."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
@@ -141,17 +141,17 @@ evidence = [
 
 [[claims]]
 id = "test-render-round-trips"
-select = { lines = "506-524" }
+select = { lines = "488-506" }
 note = "Rendering a parsed definition and parsing it again yields the same definition without diagnostics."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "code.evidence.format.document", select = { lines = "672-679" } },
+  { ref = "code.evidence.format.document", select = { lines = "648-655" } },
   { ref = "code.evidence.format.document", select = { lines = "86-143" } },
 ]
 
 [[claims]]
 id = "test-published-schemas"
-select = { lines = "526-588" }
+select = { lines = "508-570" }
 note = "The published evidence-file and configuration schemas are valid JSON Schemas, and they reject an explicit null at an optional field while accepting the field's omission."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -163,28 +163,28 @@ evidence = [
 
 [[claims]]
 id = "test-configuration-default-policies-omitted"
-select = { lines = "590-623" }
+select = { lines = "572-605" }
 note = "Default `[daemon]` and `[gc]` sections are left out when configuration is serialized, and explicit values for them round-trip."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.format.config", select = { lines = "17-45" } },
-  { ref = "code.evidence.format.config", select = { lines = "153-182" } },
+  { ref = "code.evidence.format.config", select = { lines = "114-126" } },
 ]
 
 [[claims]]
 id = "test-diagnostics-snapshot"
-select = { lines = "625-657" }
+select = { lines = "607-639" }
 note = "The codes, locations, and wording of diagnostics for syntax, schema, file-rule, placeholder, namespace, and version errors are pinned by a snapshot, because diagnostics are part of the interface."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
   { ref = "code.evidence.format.diagnostic", select = { lines = "96-110" } },
   { ref = "code.evidence.format.document", select = { lines = "86-143" } },
-  { ref = "code.evidence.format.document", select = { lines = "241-518" } },
+  { ref = "code.evidence.format.document", select = { lines = "241-502" } },
 ]
 
 [[claims]]
 id = "test-published-schema-covers-member-files"
-select = { lines = "659-679" }
+select = { lines = "641-661" }
 note = "The published schema accepts both member files and complete definitions with `[members]`, rejects a definition without an ID, and a member file may not set `id`."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Members" } },

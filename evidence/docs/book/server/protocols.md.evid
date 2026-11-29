@@ -24,7 +24,7 @@ evidence = [
   { ref = "code.evidence.distributed.store", select = { lines = "23-74" } },
   { ref = "code.evidence.distributed.store", select = { lines = "215-222" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "test.evidence.distributed.record", select = { lines = "15-69" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } }]
 
@@ -35,7 +35,7 @@ note = "A path remote is resolved against the project root, `clone` records the 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "code.evidence.error", select = { lines = "1-14" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
 
@@ -45,7 +45,7 @@ select = { lines = "74-82" }
 note = "Directory peers read and write through the filesystem. Ledger reads check record digests and canonical encodings."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1431-1443" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1443-1455" } },
   { ref = "code.evidence.distributed.store", select = { lines = "52-56" } },
   { ref = "code.evidence-ledger.fs", select = { lines = "10-30" } },
 ]
@@ -57,8 +57,8 @@ note = "Pushing to a working copy stores the records in its store, and its next 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "156-186" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "369-407" } },
   { ref = "test.evidence.distributed.worktree", select = { lines = "157-201" } }]
 
 [[claims]]
@@ -73,7 +73,7 @@ evidence = [
   { ref = "code.evidence.distributed.transport", select = { lines = "189-217" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "219-286" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "153-171" } }]
 

@@ -17,6 +17,7 @@ evidence assess [<options>] coverage --requirements [--revision <SNAPSHOT>] [--m
 evidence assess [<options>] coverage --broad [<target>...]
 evidence assess [<options>] citation-correctness [--questions-per-request <N>] <target>...
 evidence assess [<options>] replay <target> <RUN>
+evidence assess [<options>] show TARGET [RUN]
 evidence assess [<options>] migrate-sidecars
 ```
 
@@ -161,10 +162,18 @@ passed via `--endpoint`—so that credentials are never sent to a different endp
 provider may return different probabilities for the same request; run
 `citation-correctness` again to assess edited selections or changed sources.
 
+### show
+
+`show TARGET` lists the assessment runs for an Evidence ID or path, including public runs
+from its applied Ledger history. Use `--json` to read their results. `show TARGET RUN`
+prints the complete archive as JSON after verifying its ID and link to the pair.
+
 ### migrate-sidecars
 
-`migrate-sidecars` seals all legacy confidential entries in discovered `.asse`
-files in one transaction, retaining their run IDs. It performs no evaluation and
+Run `migrate-sidecars` on older worktrees before garbage collection. It registers the
+archives and their input snapshots for retention, makes eligible public archives available
+for synchronization, and seals legacy confidential entries in one transaction. Run IDs are
+preserved. It performs no evaluation and
 requires the project key to read the sealed results later. With `--json`, the
 result is an object with the number of migrated entries in `sealed`.
 
@@ -175,8 +184,7 @@ Re-recording an identical archive ID keeps the existing entry. The sidecar path
 must be a regular file or absent and cannot be another pair's subject.
 
 Git can carry public `.asse` files and their public archives under
-`.evidence/assessments/<hex-run-id>`. Evidence publishes validated public
-archives and links them to their pairs during record capture (for example,
+`.evidence/assessments/<hex-run-id>`. Core publishes registered public archives and links them to their pairs during record capture (for example,
 `evidence update --offline`). Subsequent peer synchronization transfers those
 archives. A peer can list and replay public runs from the applied Ledger history
 without a Git checkout. Confidential run bodies stay with the keyed worktree.

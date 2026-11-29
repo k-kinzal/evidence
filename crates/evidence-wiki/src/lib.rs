@@ -2,7 +2,7 @@
 //!
 //! The wiki treats each included pair as a page: Markdown subjects are articles, CSV/JSON/TOML
 //! subjects are tables, images are images. The evidence file gives the title, description,
-//! and tags; `[wiki]` adds aliases, categories, and the kind of page (`article`, `category`,
+//! and tags; `[extensions.wiki]` adds aliases, categories, and the kind of page (`article`, `category`,
 //! `term`). Pages link with `[[Name]]`, and every statement can be traced to its sources
 //! through the evidence file's claims.
 //!
@@ -22,6 +22,7 @@ pub mod export;
 pub mod html;
 pub mod markdown;
 pub mod mcp;
+mod metadata;
 pub mod scaffold;
 pub mod search;
 pub mod server;
@@ -29,6 +30,7 @@ pub mod table;
 pub mod wiki;
 
 pub use config::WikiConfig;
+pub use metadata::PageKind;
 pub use wiki::{CategoryRef, Link, Page, View, Wiki};
 
 /// Opens a wiki over the project selected by the client.

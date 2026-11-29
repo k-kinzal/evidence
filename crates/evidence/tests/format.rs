@@ -381,12 +381,6 @@ evidence = [{ ref = "source", satisfies = "" }]
             9,
             "input name `report` is used twice",
         ),
-        (
-            "reference",
-            "/productions/0/inputs/1/satisfies",
-            9,
-            "belongs in claim references",
-        ),
         ("run", "/productions/0/run", 10, "needs a program"),
         (
             "reconstruct-acquisition",
@@ -435,18 +429,6 @@ evidence = [{ ref = "source", satisfies = "" }]
             "/productions/2/writes",
             24,
             "must name `subject`, `claims`, or both",
-        ),
-        (
-            "duplicate",
-            "/requirements/1",
-            31,
-            "requirement id `ready` is used twice",
-        ),
-        (
-            "reference",
-            "/claims/0/evidence/0/satisfies",
-            38,
-            "must name a requirement id",
         ),
     ] {
         let diagnostic = parsed
@@ -561,7 +543,7 @@ fn published_schemas_reject_explicit_nulls_at_optional_fields() {
         (
             evidence::format::config_schema(),
             config,
-            ["/store/path", "/coverage/broad_share"].as_slice(),
+            ["/store/path", "/store/encryption"].as_slice(),
         ),
     ] {
         let validator = jsonschema::validator_for(&schema).unwrap();

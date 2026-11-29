@@ -4,7 +4,7 @@
 
 ```
 wiki/terms/sbom.md        # the page (Markdown)
-wiki/terms/sbom.md.evid   # its evidence file: title, [wiki], claims
+wiki/terms/sbom.md.evid   # its evidence file: title, [extensions.wiki], claims
 ```
 
 Create both with the CLI, then write the Markdown:
@@ -40,7 +40,7 @@ description = "A list of the components a piece of software is built from."
 tags = ["supply-chain"]
 author = "ai:claude"
 
-[wiki]
+[extensions.wiki]
 kind = "term"                                # article (default) | category | term
 aliases = ["Software Bill of Materials"]     # other names; [[alias]] links here
 categories = ["Supply chain"]                # category pages, by title, alias, or id

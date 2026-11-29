@@ -10,7 +10,7 @@ select = { lines = "1-7" }
 note = "A record is one immutable version of one evidence ID written for pins, runs, merges, conflicts, and resolutions, and the worktree keeps which record it applied."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "16-34" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
 ]
 
@@ -21,7 +21,7 @@ note = "A record names its parents, definition, dependencies and restoration dat
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "48-90" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "49-98" } },
 ]
 
 [[claims]]
@@ -32,11 +32,11 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "1-14" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "1-15" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
   { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
   { ref = "code.cas-fs.store", select = { lines = "559-563" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
   { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
   { ref = "test.evidence.distributed.record", select = { lines = "15-69" } },
@@ -49,9 +49,9 @@ note = "The seven kinds are those of the Records table, the kind is chosen from 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "16-34" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "857-902" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "862-908" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
   { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },

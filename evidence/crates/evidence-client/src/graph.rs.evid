@@ -15,16 +15,16 @@ evidence = [
 
 [[claims]]
 id = "load"
-select = { lines = "82-130" }
+select = { lines = "82-125" }
 note = "Pairs, productions, claims, and requirements become nodes. Inputs, citations, and memberships become edges."
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "code.evidence.project", select = { lines = "124-132" } },
+  { ref = "code.evidence.project", select = { lines = "120-128" } },
 ]
 
 [[claims]]
 id = "query"
-select = { lines = "132-201" }
+select = { lines = "127-196" }
 note = "Select the whole graph or run a read-only GQL query and collect projected columns, selected paths, and compiler warnings."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
@@ -34,7 +34,7 @@ evidence = [
 
 [[claims]]
 id = "selection"
-select = { lines = "203-255" }
+select = { lines = "198-250" }
 note = "Select edge endpoints and convert projected graph values into JSON-compatible data."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
@@ -43,7 +43,7 @@ evidence = [
 
 [[claims]]
 id = "report"
-select = { lines = "257-295" }
+select = { lines = "252-290" }
 note = "Return selected nodes and edges in original graph order, the optional table, and warnings."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },

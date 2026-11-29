@@ -36,11 +36,11 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "285-290" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "276-281" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1441-1463" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } }]
 
@@ -59,9 +59,9 @@ evidence = [
   { ref = "code.evidence.distributed.merge", select = { lines = "350-387" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "388-423" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "425-481" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "454-542" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "459-547" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1371-1404" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1610-1649" } },
@@ -76,7 +76,7 @@ note = "`merge` works on records already held and runs no production; fetching a
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
 
 [[claims]]
@@ -86,20 +86,10 @@ note = "`BRANCH` is required and cannot be the current branch, as declared in cl
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
   { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
 ]
-
-[[claims]]
-id = "configuration"
-select = { heading = "## Configuration" }
-note = "Configured remotes are opened for missing objects and `branch.NAME.remote` restricts which versions count as heads of a branch."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } }]
 
 [[claims]]
 id = "output"
@@ -109,7 +99,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence-cli.commands", select = { lines = "429-438" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "346-363" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "351-368" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } }]
 
@@ -121,7 +111,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } }]
 
@@ -132,8 +122,8 @@ note = "The transcripts show disjoint edits combined into a `merge`, a repeated 
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence-cli.commands", select = { lines = "429-468" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "425-506" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },

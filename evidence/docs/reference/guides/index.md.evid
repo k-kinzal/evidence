@@ -28,7 +28,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence.format.config", select = { lines = "10-45" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
 ]
 
 [[claims]]

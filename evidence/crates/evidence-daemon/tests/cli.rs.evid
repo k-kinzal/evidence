@@ -43,8 +43,8 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "364-493" } },
-  { ref = "code.evidence.project", select = { lines = "388-390" } },
-  { ref = "code.evidence.project", select = { lines = "356-358" } },
+  { ref = "code.evidence.project", select = { lines = "320-322" } },
+  { ref = "code.evidence.project", select = { lines = "315-318" } },
 ]
 
 [[claims]]
@@ -54,7 +54,7 @@ note = "Cloning the daemon's tcp address creates a worktree that holds the lates
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "364-493" } },
 ]
 

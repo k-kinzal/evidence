@@ -11,7 +11,7 @@ note = "An acquisition brings data from outside the project, and peers never sen
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Three Kinds of Knowledge" } },
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
 ]
 
 [[claims]]
@@ -22,8 +22,8 @@ evidence = [
   { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "36-41" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "37-42" } },
 ]
 
 [[claims]]
@@ -34,11 +34,11 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-  { ref = "code.evidence.format.evid", select = { lines = "303-322" } },
+  { ref = "code.evidence.format.evid", select = { lines = "313-332" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
 ]
 
 [[claims]]
@@ -47,7 +47,7 @@ select = { heading = "## Each Peer Runs Its Own Acquisitions" }
 note = "Without a reconstruction command, a received acquisition arrives without content and the recipient's update runs the acquisition itself, possibly getting other data, as the capture of acquisition records and the reproduction spec's local-only versions describe."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
   { ref = "code.evidence.update", select = { lines = "885-946" } },
 ]
 
@@ -58,12 +58,12 @@ note = "`locator` values, fixed text or trimmed command output, are evaluated af
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence.format.evid", select = { lines = "238-301" } },
-  { ref = "code.evidence.format.evid", select = { lines = "407-415" } },
+  { ref = "code.evidence.format.evid", select = { lines = "248-311" } },
+  { ref = "code.evidence.format.evid", select = { lines = "417-425" } },
   { ref = "code.evidence.exec", select = { lines = "178-202" } },
   { ref = "code.evidence.update", select = { lines = "885-946" } },
   { ref = "code.evidence.update", select = { lines = "977-980" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1703-1843" } },
   { ref = "code.evidence.exec", select = { lines = "436-456" } },
 ]
@@ -75,9 +75,9 @@ note = "An acquisition with an interval or locator but no `reconstruct` is local
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
 ]
 
 [[claims]]
@@ -99,5 +99,5 @@ note = "Git can share a public acquisition snapshot. Peer capture removes the pl
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "979-995" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "985-1001" } },
 ]

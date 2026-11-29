@@ -124,7 +124,6 @@ diagnostics:
 ```console
 $ evidence status
 error[config] .evidence/config.local.toml /execution: Additional properties are not allowed ('jobz' was unexpected)
-error[config] .evidence/config.toml /coverage/broad_share: 2 is greater than the maximum of 1.0
 ```
 
 Unknown keys, values of the wrong type, values outside the permitted ranges, and
@@ -212,6 +211,11 @@ Read by every command that loads the project's evidence files, including `update
 
 ### coverage.broad_share
 
+Use `extensions.assess.coverage` for new configuration and `extensions.daemon` for
+listener settings. Core merges those namespaces as ordinary configuration values.
+The respective Extensions validate their keys and also read the version 1 shorthand
+sections documented below.
+
 Number from `0.0` to `1.0`, defaults to `0.5`. A claim range or reference selection that
 covers more than this share of a file's non-blank lines is *broad*. A single claim backing
 a whole document, or a single reference citing a whole document, increases coverage
@@ -295,10 +299,10 @@ branches, and an empty array allows no one. A push to a branch not allowed by an
 refused:
 
 ```toml
-[daemon]
+[extensions.daemon]
 receive = true
 
-[daemon.write]
+[extensions.daemon.write]
 main = ["127.0.0.1", "192.168.10.0/24"]
 "*" = []
 ```
@@ -353,7 +357,7 @@ encryption = true
 [discovery]
 ignore = ["drafts/", "*.tmp"]
 
-[coverage]
+[extensions.assess.coverage]
 broad_share = 0.5
 broad_min_lines = 40
 
@@ -383,12 +387,12 @@ A bare peer served over TCP that accepts pushes to `main` from one network:
 
 ```toml
 # /srv/evidence/.evidence/config.toml
-[daemon]
+[extensions.daemon]
 receive = true
 push_bytes = 268435456
 peer_bytes = 4294967296
 
-[daemon.write]
+[extensions.daemon.write]
 main = ["192.168.10.0/24"]
 "*" = []
 ```

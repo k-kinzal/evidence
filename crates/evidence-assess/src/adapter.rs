@@ -1,9 +1,9 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use crate::AssessmentOutcome;
 use anyhow::{Context, Result, bail, ensure};
 use clap::ValueEnum;
-use evidence::AssessmentOutcome;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use ureq::tls::{Certificate, RootCerts, TlsConfig};

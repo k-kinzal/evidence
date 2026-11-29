@@ -368,13 +368,6 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
                     &iptr,
                 ));
             }
-            if input.satisfies().is_some() {
-                out.push(err(
-                    "reference",
-                    "`satisfies` belongs in claim references, not inputs".into(),
-                    &format!("{iptr}/satisfies"),
-                ));
-            }
             if input.id() == file.id && p.writes_subject() && !input.is_fixed() {
                 out.push(err(
                     "cycle",
@@ -506,24 +499,7 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
                         &format!("{ptr}/evidence/{j}/as"),
                     ));
                 }
-                if d.satisfies.as_deref().is_some_and(str::is_empty) {
-                    out.push(err(
-                        "reference",
-                        "`satisfies` must name a requirement id".into(),
-                        &format!("{ptr}/evidence/{j}/satisfies"),
-                    ));
-                }
             }
-        }
-    }
-    let mut seen_requirements = HashSet::new();
-    for (i, r) in file.requirements.iter().enumerate() {
-        if !seen_requirements.insert(r.id.as_str()) {
-            out.push(err(
-                "duplicate",
-                format!("requirement id `{}` is used twice", r.id),
-                &format!("/requirements/{i}"),
-            ));
         }
     }
     out

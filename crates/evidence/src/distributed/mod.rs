@@ -32,23 +32,13 @@ pub struct SyncOptions {
     pub branch: Option<String>,
 }
 
-/// Serves the ledger of an initialized project over TCP until interrupted.
-pub fn serve(dir: &Path, listen: &str) -> Result<()> {
+/// Opens an initialized project's ledger and effective configuration for a transport.
+pub fn peer(dir: &Path) -> Result<(evidence_ledger::Ledger<Record>, crate::LoadedConfig)> {
     let root = Layout::discover(dir)?;
-    let config = crate::layout::LoadedConfig::load(Some(&root))?
-        .config
-        .daemon;
-    let policy = evidence_ledger::transport::Policy::new(
-        config.receive,
-        config.write,
-        config.push_bytes,
-        config.peer_bytes,
-    )?;
-    Ok(evidence_ledger::transport::serve(
+    Ok((
         Layout::ledger_at(&root),
-        listen,
-        policy,
-    )?)
+        crate::LoadedConfig::load(Some(&root))?,
+    ))
 }
 
 /// Create a peer store without a worktree.
@@ -112,11 +102,12 @@ pub(crate) fn push(layout: &Layout, remote: Option<&str>) -> Result<SyncReport> 
     worktree::push(layout, remote)
 }
 
-pub(crate) fn assessment_manifests(
+pub(crate) fn linked_objects(
     layout: &Layout,
     id: &str,
-) -> Result<std::collections::BTreeMap<ObjectId, ObjectId>> {
-    Ok(Worktree::open(layout)?.assessment_manifests(id))
+    namespace: Option<&str>,
+) -> Result<crate::attachments::ObjectLinks> {
+    Ok(Worktree::open(layout)?.linked_objects(id, namespace))
 }
 
 pub(crate) fn status(layout: &Layout, ws: &Workspace) -> Result<Vec<Issue>> {

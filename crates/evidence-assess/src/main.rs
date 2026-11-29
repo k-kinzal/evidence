@@ -7,8 +7,10 @@ use std::process::ExitCode;
 use anyhow::Result;
 use clap::{Parser, Subcommand, value_parser};
 use evidence::format::ObjectId;
-use evidence::{AssessmentOutcome, AssessmentResult, Extension, Project};
-use evidence_assess::{Assess, AssessReport, AssessRequest, Provider};
+use evidence::{Extension, Project};
+use evidence_assess::{
+    Assess, AssessReport, AssessRequest, AssessmentOutcome, AssessmentResult, Assessments, Provider,
+};
 use serde_json::json;
 
 #[derive(Debug, Parser)]
@@ -61,7 +63,14 @@ enum Command {
         #[arg(long, default_value_t = 16, value_parser = value_parser!(u16).range(1..=64))]
         questions_per_request: u16,
     },
-    /// Seal legacy confidential runs in existing assessment sidecars.
+    /// Read a pair's runs or one complete evaluation archive.
+    Show {
+        /// Evidence ID or path linked to the run.
+        target: String,
+        /// A run ID. Omit it to list the pair's runs.
+        run: Option<ObjectId>,
+    },
+    /// Index legacy runs for retention and synchronization and seal confidential sidecars.
     MigrateSidecars,
     /// Resend the original requests for an entire recorded run.
     Replay {
@@ -88,6 +97,33 @@ fn run(args: Args) -> Result<bool> {
         Command::Coverage(coverage) => {
             let project = Project::open(&args.directory)?;
             return Ok(self::coverage::run(&project, &coverage, args.json)? == 0);
+        }
+        Command::Show { target, run } => {
+            let project = Project::open(&args.directory)?;
+            let pair = project.find(&target)?;
+            let assessments = Assessments::new(&project);
+            let mut out = io::stdout().lock();
+            if let Some(id) = run {
+                serde_json::to_writer_pretty(&mut out, &assessments.archive(pair, id)?)?;
+                writeln!(out)?;
+            } else {
+                let file = assessments.file(pair)?;
+                if args.json {
+                    serde_json::to_writer_pretty(&mut out, &file)?;
+                    writeln!(out)?;
+                } else if let Some(file) = file {
+                    for run in file.runs {
+                        writeln!(
+                            out,
+                            "{}  {}  {}  {}",
+                            run.id, run.at, run.method.kind, run.method.evaluator
+                        )?;
+                    }
+                } else {
+                    writeln!(out, "No assessment runs for {}", pair.id)?;
+                }
+            }
+            return Ok(true);
         }
         Command::CitationCorrectness {
             targets,

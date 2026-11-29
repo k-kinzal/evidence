@@ -1,0 +1,14 @@
+version = 1
+id = "test.evidence-assess.support"
+title = "crates/evidence-assess/tests/support/mod.rs"
+tags = ["test"]
+subject = "../../../../../crates/evidence-assess/tests/support/mod.rs"
+
+[[claims]]
+id = "workflow"
+select = { whole = true }
+note = "Exercises the linked evidence contract with projects and versioned inputs."
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.verification", select = { heading = "## A Running Example" } },
+]

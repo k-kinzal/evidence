@@ -11,10 +11,6 @@ use jiff::Timestamp;
 use serde::Serialize;
 
 use crate::add::{self, AddOptions};
-use crate::assessment::{
-    self, AssessmentArchive, AssessmentFile, AssessmentMethod, AssessmentResult, CapturedClaim,
-};
-use crate::coverage::{self, CoverageReport, RequirementCoverage, UsageReport};
 use crate::error::{Error, Result};
 use crate::format::{Diagnostic, ObjectId};
 use crate::history::{self, Event};
@@ -177,60 +173,58 @@ impl Project {
 
     /// Definition, state, status, and direct neighbors of a pair.
     pub fn show(&self, pair: &Pair) -> PairView {
-        PairView::new(&self.layout, &self.ws, pair, self.now())
+        PairView::new(&self.ws, pair, self.now())
     }
 
-    /// Reads local assessment runs and public runs linked in this pair’s Ledger history.
-    pub fn assessment_file(&self, pair: &Pair) -> Result<Option<AssessmentFile>> {
-        assessment::linked_file(&self.layout, pair)
+    /// Opens an exclusive, recoverable transaction for records derived from this graph.
+    pub fn record<T>(
+        &self,
+        action: impl FnOnce(&mut crate::RecordTransaction<'_>) -> Result<T>,
+    ) -> Result<T> {
+        crate::attachments::transact(&self.layout, action)
     }
 
-    /// Opens the original run linked from this pair's assessment record.
-    pub fn assessment_archive(&self, pair: &Pair, id: ObjectId) -> Result<AssessmentArchive> {
-        assessment::read_archive(&self.layout, &self.ws, pair, id)
+    /// Timestamp used by operations on this project.
+    pub fn timestamp(&self) -> Timestamp {
+        self.now()
     }
 
-    /// Seals legacy confidential runs in the discovered assessment sidecars.
-    pub fn migrate_assessment_sidecars(&self) -> Result<usize> {
-        assessment::migrate(&self.layout)
+    /// Opens a locally stored blob in its exact storage class.
+    pub fn stored_blob(
+        &self,
+        id: ObjectId,
+        storage: crate::format::SnapshotStorage,
+    ) -> Result<Vec<u8>> {
+        Ok(Layout::open(self.root())?
+            .store()?
+            .scoped(storage.into())
+            .read_blob(&id)?)
     }
 
-    /// Freezes the inputs for an external evaluation of `(evidence ID, claim ID)` targets.
-    pub fn capture_assessment_inputs(
-        &mut self,
-        targets: &[(String, String)],
-    ) -> Result<Vec<CapturedClaim>> {
-        assessment::capture(&self.layout, targets)
+    /// Opens a locally sealed value if this worktree holds its key.
+    pub fn open_local(
+        &self,
+        key: ObjectId,
+        context: &[u8],
+        ciphertext: &[u8],
+    ) -> Result<Option<zeroize::Zeroizing<Vec<u8>>>> {
+        crate::attachments::open_local(&Layout::open(self.root())?, key, context, ciphertext)
     }
 
-    /// Stores an external assessment and attaches its results to their `.asse` sidecars.
-    pub fn record_assessment(
-        &mut self,
-        method: AssessmentMethod,
-        exchange: serde_json::Value,
-        results: Vec<AssessmentResult>,
-    ) -> Result<ObjectId> {
-        assessment::record(&self.layout, self.now(), method, exchange, results, None)
+    /// Public objects linked in the applied history of an evidence ID.
+    ///
+    /// Passing no namespace lists links from the original unnamespaced wire format.
+    pub fn linked_objects(
+        &self,
+        id: &str,
+        namespace: Option<&str>,
+    ) -> Result<std::collections::BTreeMap<ObjectId, ObjectId>> {
+        crate::distributed::linked_objects(&self.layout, id, namespace)
     }
 
-    /// Records another evaluation of the exact requests and inputs of a verified archive.
-    pub fn record_assessment_replay(
-        &mut self,
-        target: &str,
-        source: ObjectId,
-        method: AssessmentMethod,
-        exchange: serde_json::Value,
-        results: Vec<AssessmentResult>,
-    ) -> Result<ObjectId> {
-        let pair = self.find(target)?;
-        assessment::record(
-            &self.layout,
-            self.now(),
-            method,
-            exchange,
-            results,
-            Some((&pair.id, source)),
-        )
+    /// Reads a public linked object and verifies its content identity.
+    pub fn linked_blob(&self, id: ObjectId, manifest: ObjectId) -> Result<Vec<u8>> {
+        crate::attachments::read_link(&self.layout, id, manifest)
     }
 
     /// Resolves ids or paths to pairs, each with the path inside a directory subject a path
@@ -266,41 +260,9 @@ impl Project {
         Ok(out)
     }
 
-    /// Usage coverage: for each target (a pair, optionally limited to a path inside its
-    /// directory subject), how much of its current version the references of claims select.
-    /// Only claims of `from` count (every pair's when `None`); `[[scope]]` of each target
-    /// says which part counts.
-    pub fn usage(
-        &self,
-        targets: &[(&Pair, Option<String>)],
-        from: Option<&[&Pair]>,
-    ) -> Vec<(String, Result<UsageReport>)> {
-        let uses = coverage::collect_uses(&self.ws, from);
-        targets
-            .iter()
-            .map(|(p, within)| {
-                let r = coverage::usage(
-                    &self.ws,
-                    p,
-                    within.as_deref(),
-                    &uses,
-                    self.coverage_config(),
-                );
-                (p.id.clone(), r)
-            })
-            .collect()
-    }
-
-    /// The text of a file of a pair's current version (`path` inside a directory subject).
-    pub fn usage_text(&self, id: &str, path: Option<&str>) -> Result<String> {
-        let pair = self.find(id)?;
-        let resolver = crate::snapshot::Resolver::new(&self.ws);
-        let version = resolver
-            .current(pair)
-            .map_err(|e| Error::Invalid(e.to_string()))?;
-        resolver
-            .text(&version, path)
-            .map_err(|e| Error::Invalid(e.to_string()))
+    /// Resolves subject versions, files, and claim selections.
+    pub fn inspect(&self) -> crate::Inspection<'_> {
+        crate::Inspection::new(&self.ws, self.now())
     }
 
     /// IDs whose current worktree content is safe to publish.
@@ -350,42 +312,12 @@ impl Project {
         path: Option<&str>,
         public_only: bool,
     ) -> Result<String> {
-        let resolver = crate::snapshot::Resolver::new(&self.ws);
-        let version = resolver
-            .fixed(self.pair(id), revision)
-            .map_err(|error| Error::Invalid(error.to_string()))?;
+        let inspect = self.inspect();
+        let version = inspect.subject(id, crate::format::RefVersion::Revision(revision))?;
         if public_only && version.storage() != Some(crate::format::SnapshotStorage::Plain) {
             return Err(Error::NotFound(format!("{id}@{revision}")));
         }
-        resolver
-            .text(&version, path)
-            .map_err(|error| Error::Invalid(error.to_string()))
-    }
-
-    /// The `[coverage]` configuration.
-    pub fn coverage_config(&self) -> &crate::format::CoverageConfig {
-        &self.layout.config().config.coverage
-    }
-
-    /// Line coverage of a pair's current version by its claims and primary ranges.
-    pub fn coverage(&self, pair: &Pair) -> Result<CoverageReport> {
-        coverage::coverage(&self.ws, pair, self.coverage_config())
-    }
-
-    /// Which requirements of a pair are satisfied, by explicit `satisfies` references: in
-    /// its current version, or in `revision` (`sha256:…`).
-    pub fn requirement_coverage(
-        &self,
-        pair: &Pair,
-        revision: Option<&str>,
-    ) -> Result<RequirementCoverage> {
-        let revision = revision
-            .map(|r| {
-                r.parse::<ObjectId>()
-                    .map_err(|e| Error::Invalid(format!("`{r}`: {e}")))
-            })
-            .transpose()?;
-        coverage::requirements(&self.ws, pair, revision)
+        version.text(path)
     }
 
     /// Committed adoptions that were interrupted and wait to be rolled forward (the next

@@ -8,7 +8,7 @@ by AI agents (an "LLM wiki") while every statement stays traceable to its source
 
 **Role:** every pair of the project is a page. Markdown subjects are articles, CSV, TSV,
 JSON, JSONL, and TOML subjects are data grids, images are images. The evidence file gives
-the title, description, and tags; `[wiki]` adds aliases, categories, and the kind of page.
+the title, description, and tags; `[extensions.wiki]` adds aliases, categories, and the kind of page.
 A category page is just a Markdown file and its evidence file. Nothing is stored outside
 the project's files.
 
@@ -28,7 +28,7 @@ id = "terms.sbom"
 title = "SBOM"
 tags = ["supply-chain"]
 
-[wiki]
+[extensions.wiki]
 kind = "term"                              # article (default) | category | term
 aliases = ["Software Bill of Materials"]   # [[Software Bill of Materials]] links here
 categories = ["Supply chain"]              # category pages, by title, alias, or id
@@ -44,7 +44,7 @@ evidence = [{ ref = "ntia-minimum-elements", select = { heading = "## Definition
   Exact IDs and then exact paths take priority. Normalized names are ranked by ID,
   title, alias, path, and filename stem. Links to missing pages are red and lead to
   search.
-- **Categories**: a page names categories in `[wiki] categories`; the category page lists
+- **Categories**: a page names categories in `[extensions.wiki] categories`; the category page lists
   its members and subcategories below its own text. Categories without a page are listed
   as wanted.
 - **Tags** come from the evidence file (`tags`); `tags.html` lists them.

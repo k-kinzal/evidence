@@ -20,8 +20,8 @@ note = "Expose typed registration, liveness, results, and scheduling operations 
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
   { ref = "code.evidence.extension", select = { lines = "9-19" } },
-  { ref = "code.evidence.project", select = { lines = "45-51" } },
-  { ref = "code.evidence.project", select = { lines = "696-699" } },
+  { ref = "code.evidence.project", select = { lines = "41-47" } },
+  { ref = "code.evidence.project", select = { lines = "628-631" } },
 ]
 
 [[claims]]
@@ -30,5 +30,5 @@ select = { lines = "188-203" }
 note = "Resolve controls to the canonical registered worktree, including exact entries whose project marker is gone."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
-  { ref = "code.evidence.project", select = { lines = "53-65" } },
+  { ref = "code.evidence.project", select = { lines = "49-61" } },
 ]

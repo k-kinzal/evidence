@@ -15,7 +15,7 @@ evidence = [
 
 [[claims]]
 id = "digest-and-reference"
-select = { lines = "16-26" }
+select = { lines = "16-28" }
 note = "SHA-256 over a tag and canonical JSON with sorted keys, and the normalized form of a citation, so that short and long citations have one identity."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
@@ -24,7 +24,7 @@ evidence = [
 
 [[claims]]
 id = "claim"
-select = { lines = "28-37" }
+select = { lines = "30-39" }
 note = "The identity of a claim's definition: its ID, selector, citations and note. The broad reason is not part of it."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
@@ -34,7 +34,7 @@ evidence = [
 
 [[claims]]
 id = "production"
-select = { lines = "39-83" }
+select = { lines = "41-85" }
 note = "A method fingerprint covers the command, its environment and inputs, result collection, locator and reconstruction, and the verification command and schema used to check the subject."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
@@ -43,17 +43,17 @@ evidence = [
 
 [[claims]]
 id = "test-claim-fingerprint-ignores-formatting"
-select = { lines = "85-106" }
+select = { lines = "87-108" }
 note = "Verifies that formatting, comments and short or long citation forms do not change a claim's identity, while a note does."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Judgments and What They Depend On" } },
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.fingerprint", select = { lines = "16-37" } },
+  { ref = "code.evidence.fingerprint", select = { lines = "16-39" } },
 ]
 
 [[claims]]
 id = "marker-input-fingerprint"
-select = { lines = "57-59" }
+select = { lines = "59-61" }
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Command Markers" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
@@ -62,19 +62,19 @@ note = "Includes the marker input in the method identity whenever it is present.
 
 [[claims]]
 id = "test-production-fingerprint-ignores-interval"
-select = { lines = "108-127" }
+select = { lines = "110-129" }
 note = "Verifies that an interval does not change the identity of a method, while the command does."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence.fingerprint", select = { lines = "39-83" } },
+  { ref = "code.evidence.fingerprint", select = { lines = "41-85" } },
 ]
 
 [[claims]]
 id = "test-production-fingerprint-follows-schema"
-select = { lines = "129-140" }
+select = { lines = "131-142" }
 note = "Verifies that a changed schema signature changes the production identity."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence.fingerprint", select = { lines = "39-83" } },
+  { ref = "code.evidence.fingerprint", select = { lines = "41-85" } },
 ]

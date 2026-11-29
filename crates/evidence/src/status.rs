@@ -9,14 +9,13 @@ use std::fmt;
 use evidence_ledger::objects::ObjectId;
 use jiff::Timestamp;
 use serde::Serialize;
-use span_select::Span;
 
 use crate::fingerprint;
 use crate::format::{
     Claim, ClaimSource, ContentMode, Output, Production, RefVersion, Reference, RunRecord,
     SnapshotStorage,
 };
-use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot, selected_hash};
+use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot};
 use crate::storage_policy;
 use crate::workspace::{Pair, Workspace};
 
@@ -150,9 +149,6 @@ pub struct ReferenceStatus {
     /// The fixed revision, when the reference names one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revision: Option<String>,
-    /// The requirement this reference satisfies.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub satisfies: Option<String>,
     /// The snapshot it resolves to now (`None` when it cannot be resolved).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub snapshot: Option<String>,
@@ -257,13 +253,6 @@ impl PairStatus {
         self.health = self.health.max(reason.health);
         self.reasons.push(reason);
     }
-}
-
-/// Evaluated claim with its span (used for coverage).
-#[derive(Debug, Clone)]
-pub(crate) struct ClaimEval {
-    pub(crate) status: ClaimStatus,
-    pub(crate) span: Option<Span>,
 }
 
 /// Maximum size of claimed text kept as a re-anchoring hint.
@@ -660,13 +649,12 @@ pub(crate) fn subject_text(
     Ok((version, text))
 }
 
-/// Evaluates every claim of a pair (hand-written and generated) against the current version
-/// of its subject.
-pub(crate) fn evaluate_claims(resolver: &Resolver<'_>, pair: &Pair) -> Vec<ClaimEval> {
-    evaluate_claims_at(resolver, pair, Timestamp::now())
-}
-
-fn evaluate_claims_at(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<ClaimEval> {
+/// Evaluates the current ranges and freshness of a pair.
+pub(crate) fn evaluate_claims_at(
+    resolver: &Resolver<'_>,
+    pair: &Pair,
+    now: Timestamp,
+) -> Vec<crate::ClaimSelection> {
     let claims = pair.file.all_claims();
     if claims.is_empty() {
         return Vec::new();
@@ -685,7 +673,7 @@ fn evaluate_claim(
     source: ClaimSource<'_>,
     subject: &Result<(Version, String), ResolveError>,
     now: Timestamp,
-) -> ClaimEval {
+) -> crate::ClaimSelection {
     let state = pair.file.state();
     let pin = state.pins.get(&claim.id);
     let mut status = ClaimStatus {
@@ -738,7 +726,6 @@ fn evaluate_claim(
             key: reference.key(),
             id: reference.id().to_owned(),
             revision: reference.revision().map(|r| r.to_string()),
-            satisfies: reference.satisfies().map(str::to_owned),
             snapshot: r.as_ref().ok().map(|r| r.version.snapshot().to_string()),
         });
         match &r {
@@ -748,9 +735,6 @@ fn evaluate_claim(
                 format!("`{}`: {e}", reference.key()),
             ),
             Ok(found) => {
-                if let Some(problem) = satisfies_problem(resolver, reference, found) {
-                    status.push(ClaimHealth::Broken, problem.0, problem.1);
-                }
                 status
                     .notices
                     .extend(current_difference(resolver, reference, found));
@@ -822,51 +806,7 @@ fn evaluate_claim(
             }
         }
     }
-    ClaimEval { status, span }
-}
-
-/// A `satisfies` reference must point at a requirement its target declares, and select
-/// exactly that requirement's range (in the same version).
-fn satisfies_problem(
-    resolver: &Resolver<'_>,
-    reference: &Reference,
-    found: &crate::snapshot::Resolved,
-) -> Option<(&'static str, String)> {
-    let req_id = reference.satisfies()?;
-    let declared = resolver
-        .ws
-        .get(reference.id())
-        .and_then(|p| p.file.requirements.iter().find(|r| r.id == req_id));
-    let Some(requirement) = declared else {
-        return Some((
-            "unknown-requirement",
-            format!("`{}` declares no requirement `{req_id}`", reference.id()),
-        ));
-    };
-    let range = resolver
-        .text(&found.version, reference.path())
-        .ok()
-        .and_then(|t| selected_hash(&t, &requirement.select).ok());
-    let selected = match found.fragment {
-        Some(f) => Some(f),
-        None => resolver
-            .text(&found.version, reference.path())
-            .ok()
-            .map(|t| crate::snapshot::selected_hash(&t, &span_select::Selector::Whole(true)))
-            .and_then(Result::ok),
-    };
-    if range.is_none() || range != selected {
-        return Some((
-            "satisfies-mismatch",
-            format!(
-                "`{}` must select exactly requirement `{req_id}` ({}) of `{}`",
-                reference.key(),
-                requirement.select,
-                reference.id()
-            ),
-        ));
-    }
-    None
+    crate::ClaimSelection { status, span }
 }
 
 /// For a fixed reference: how its revision differs from the target's current version.

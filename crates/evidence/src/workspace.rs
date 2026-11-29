@@ -396,8 +396,8 @@ impl Workspace {
         Ok(ws)
     }
 
-    /// Unknown references (a fixed revision may name evidence that no longer exists), and
-    /// `satisfies` naming requirements the target does not declare.
+    /// Reports references to unknown local evidence IDs.
+    /// A fixed revision can resolve even after its working definition is gone.
     fn check_references(&mut self) {
         let mut found = Vec::new();
         for pair in &self.pairs {
@@ -424,17 +424,6 @@ impl Workspace {
                         Diagnostic::error(
                             "unknown-ref",
                             format!("references unknown evidence `{}`", r.id()),
-                        )
-                        .in_file(&pair.evid_rel),
-                    );
-                }
-                if let (Some(req), Some(target)) = (r.satisfies(), target)
-                    && !target.file.requirements.iter().any(|q| q.id == req)
-                {
-                    found.push(
-                        Diagnostic::error(
-                            "unknown-requirement",
-                            format!("`{}` declares no requirement `{req}`", target.id),
                         )
                         .in_file(&pair.evid_rel),
                     );

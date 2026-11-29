@@ -19,7 +19,7 @@ note = "`push` sends records and shared objects to a peer, as the command table 
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "96-98" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "86-88" } }]
 
 [[claims]]
 id = "synopsis"
@@ -39,9 +39,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
-  { ref = "code.evidence.project", select = { lines = "387-395" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
+  { ref = "code.evidence.project", select = { lines = "320-327" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
@@ -54,7 +54,7 @@ note = "REMOTE names a configured peer, defaults to the only one, and is require
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
   { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
 ]
@@ -65,9 +65,9 @@ select = { heading = "## Configuration" }
 note = "`remote.NAME.url` names the push destination and the peers asked for missing objects, resolved against the project root, as the remote configuration and peer opening show."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "580-595" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "585-600" } }]
 
 [[claims]]
 id = "output"
@@ -86,7 +86,7 @@ note = "Push exits 0 even with unshared content, and 2 when no peer is chosen, t
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } }]
 
@@ -98,7 +98,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },

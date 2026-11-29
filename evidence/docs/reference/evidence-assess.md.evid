@@ -21,7 +21,7 @@ select = { heading = "## Name" }
 note = "The one-line description is the program's clap `about` text."
 evidence = [
   { ref = "spec.verification", select = { lines = "1-11" } },
-  { ref = "code.evidence-assess.main", select = { lines = "14-49" } }]
+  { ref = "code.evidence-assess.main", select = { lines = "16-51" } }]
 
 [[claims]]
 id = "synopsis"
@@ -31,9 +31,9 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.main", select = { lines = "14-49" } },
-  { ref = "code.evidence-assess.main", select = { lines = "51-73" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "21-53" } }]
+  { ref = "code.evidence-assess.main", select = { lines = "16-51" } },
+  { ref = "code.evidence-assess.main", select = { lines = "53-82" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "22-54" } }]
 
 [[claims]]
 id = "description-overview"
@@ -43,8 +43,8 @@ evidence = [
   { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
   { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence-assess.main", select = { lines = "1-12" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "1-19" } }]
+  { ref = "code.evidence-assess.main", select = { lines = "1-14" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "1-20" } }]
 
 [[claims]]
 id = "description-coverage"
@@ -56,14 +56,14 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
   { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
   { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-  { ref = "code.evidence.coverage", select = { lines = "17-57" } },
-  { ref = "code.evidence.coverage", select = { lines = "166-184" } },
-  { ref = "code.evidence.coverage", select = { lines = "309-328" } },
-  { ref = "code.evidence.coverage", select = { lines = "330-357" } },
-  { ref = "code.evidence.coverage", select = { lines = "555-585" } },
-  { ref = "code.evidence.coverage", select = { lines = "823-857" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "55-87" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "470-531" } },
+  { ref = "code.evidence.coverage", select = { lines = "192-232" } },
+  { ref = "code.evidence.coverage", select = { lines = "341-359" } },
+  { ref = "code.evidence.coverage", select = { lines = "482-501" } },
+  { ref = "code.evidence.coverage", select = { lines = "503-530" } },
+  { ref = "code.evidence.coverage", select = { lines = "732-762" } },
+  { ref = "code.evidence.coverage", select = { lines = "943-993" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "56-88" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "471-536" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "141-168" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "170-202" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "204-258" } },
@@ -77,20 +77,20 @@ note = "Capture of present texts, grouping of identical citations into named que
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence.assessment", select = { lines = "95-149" } },
-  { ref = "code.evidence.assessment", select = { lines = "151-180" } },
-  { ref = "code.evidence.assessment", select = { lines = "182-245" } },
-  { ref = "code.evidence.assessment", select = { lines = "330-377" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "161-246" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "274-306" } },
+  { ref = "code.evidence.assessment", select = { lines = "49-103" } },
+  { ref = "code.evidence.assessment", select = { lines = "105-134" } },
+  { ref = "code.evidence.assessment", select = { lines = "136-200" } },
+  { ref = "code.evidence.assessment", select = { lines = "241" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "169-258" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "286-318" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "11-28" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "193-239" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "308-357" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "359-395" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "318-383" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "526-576" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "590-639" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "765-807" } }]
+  { ref = "test.evidence-assess.cli", select = { lines = "320-400" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "548-598" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "628-677" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "803-845" } }]
 
 [[claims]]
 id = "description-replay"
@@ -98,11 +98,11 @@ select = { lines = "143-155" }
 note = "A replay resends the archived requests as a new run referring to the original, requires the archive locally, and requires the recorded provider, model, and endpoint, as the spec, the replay plan, and the replay tests define."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "308-366" } },
-  { ref = "code.evidence.assessment", select = { lines = "379-413" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "385-415" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "417-457" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "578-588" } }]
+  { ref = "code.evidence-assess.lib", select = { lines = "320-378" } },
+  { ref = "code.evidence.assessment", select = { lines = "242-482" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "402-437" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "439-479" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "600-626" } }]
 
 [[claims]]
 id = "description-providers"
@@ -113,11 +113,11 @@ evidence = [
   { ref = "code.evidence-assess.adapter", select = { lines = "30-50" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "52-93" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "116-159" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "89-181" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "459-524" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "641-705" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "707-763" } }]
+  { ref = "code.evidence-assess.lib", select = { lines = "124-167" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "91-183" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "481-546" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "679-743" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "745-801" } }]
 
 [[claims]]
 id = "common-options"
@@ -127,12 +127,12 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.main", select = { lines = "14-49" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "116-159" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "308-366" } },
+  { ref = "code.evidence-assess.main", select = { lines = "16-51" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "124-167" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "320-378" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "89-181" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "183-244" } }]
+  { ref = "test.evidence-assess.cli", select = { lines = "91-183" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "185-246" } }]
 
 [[claims]]
 id = "coverage-options"
@@ -143,8 +143,8 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
   { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
   { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "21-53" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "55-87" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "22-54" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "56-88" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "275-300" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "327-391" } }]
@@ -155,10 +155,10 @@ select = { lines = "262-272" }
 note = "Targets with optional `#CLAIM`, at least one claim, and `--questions-per-request` 1-64 default 16, as declared and checked by the selection test."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.main", select = { lines = "51-73" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "248-272" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "274-306" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "246-272" } }]
+  { ref = "code.evidence-assess.main", select = { lines = "53-82" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "260-284" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "286-318" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "248-274" } }]
 
 [[claims]]
 id = "replay-options"
@@ -166,7 +166,7 @@ select = { lines = "273-280" }
 note = "`replay` takes a target linked to the run and the run ID."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.main", select = { lines = "51-73" } }]
+  { ref = "code.evidence-assess.main", select = { lines = "53-82" } }]
 
 [[claims]]
 id = "configuration"
@@ -175,9 +175,9 @@ note = "`coverage.broad_share` (0.5), `coverage.broad_min_lines` (40), and `stor
 evidence = [
   { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "code.evidence.format.config", select = { lines = "47-82" } },
-  { ref = "code.evidence.format.config", select = { lines = "105-123" } },
-  { ref = "code.evidence.layout", select = { lines = "38-81" } },
+  { ref = "code.evidence.format.config", select = { lines = "46" } },
+  { ref = "code.evidence.format.config", select = { lines = "69-87" } },
+  { ref = "code.evidence.layout", select = { lines = "38-82" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "170-202" } },
   { ref = "doc.reference.evidence-config", select = { lines = "1" } },
 ]
@@ -188,9 +188,9 @@ select = { heading = "## Environment" }
 note = "The `ASSESS_*` defaults, the providers' credential variables, and `NO_COLOR` with colors only on a terminal, as the arguments, provider defaults, and output context define."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.main", select = { lines = "14-49" } },
+  { ref = "code.evidence-assess.main", select = { lines = "16-51" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "52-93" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "586-630" } }]
+  { ref = "code.evidence-assess.coverage", select = { lines = "591-635" } }]
 
 [[claims]]
 id = "output-text"
@@ -201,13 +201,13 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
   { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
   { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "89-179" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "185-207" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "209-306" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "308-468" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "470-531" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "533-579" } },
-  { ref = "code.evidence-assess.main", select = { lines = "130-157" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "90-180" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "186-208" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "210-307" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "309-469" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "471-536" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "537-584" } },
+  { ref = "code.evidence-assess.main", select = { lines = "166-193" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "275-300" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "170-202" } }]
@@ -218,14 +218,14 @@ select = { heading = "### JSON" }
 note = "Coverage reports are written in the envelope under `coverage`, `usage`, `requirements`, or `broad` with the fields of the Core's report types, while an evaluation prints `id` and `results` as the run printer does."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "664-675" } },
-  { ref = "code.evidence.coverage", select = { lines = "102-141" } },
-  { ref = "code.evidence.coverage", select = { lines = "359-402" } },
-  { ref = "code.evidence.coverage", select = { lines = "627-711" } },
-  { ref = "code.evidence-assess.main", select = { lines = "130-157" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "669-680" } },
+  { ref = "code.evidence.coverage", select = { lines = "277-316" } },
+  { ref = "code.evidence.coverage", select = { lines = "532-575" } },
+  { ref = "code.evidence.coverage", select = { lines = "804-888" } },
+  { ref = "code.evidence-assess.main", select = { lines = "166-193" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "13-79" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "393-506" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "526-576" } }]
+  { ref = "test.evidence-assess.cli", select = { lines = "548-598" } }]
 
 [[claims]]
 id = "exit-status"
@@ -233,11 +233,11 @@ select = { heading = "## Exit Status" }
 note = "1 for a failed threshold, an unacknowledged broad range, or a refused or failed claim after recording, and 2 for input, configuration, or storage errors detected before sending, per the spec's exit statuses, the Extension's exit mapping, and the tests."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.main", select = { lines = "75-84" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "1-19" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "183-244" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "246-272" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "318-383" } },
+  { ref = "code.evidence-assess.main", select = { lines = "84-93" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "1-20" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "185-246" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "248-274" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "320-400" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "170-202" } }]
 
@@ -250,11 +250,11 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
   { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
   { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "89-179" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "209-306" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "308-468" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "470-531" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "533-579" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "90-180" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "210-307" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "309-469" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "471-536" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "537-584" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "170-202" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "275-300" } },
@@ -269,14 +269,14 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "161-246" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "308-366" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "169-258" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "320-378" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "241-306" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "183-244" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "318-383" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "385-415" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "417-457" } }]
+  { ref = "test.evidence-assess.cli", select = { lines = "185-246" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "320-400" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "402-437" } },
+  { ref = "test.evidence-assess.cli", select = { lines = "439-479" } }]
 
 [[claims]]
 id = "see-also"
@@ -292,4 +292,13 @@ evidence = [
   { ref = "doc.reference.evidence-update", select = { lines = "1" } },
   { ref = "doc.reference.evidence-config", select = { lines = "1" } },
   { ref = "doc.reference.guides.evid-format", select = { lines = "1" } },
+]
+
+[[claims]]
+id = "show"
+select = { heading = "### show" }
+note = "Reads assessment runs and archives through their owning Extension."
+evidence = [
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+  { ref = "code.evidence.assessment" },
 ]

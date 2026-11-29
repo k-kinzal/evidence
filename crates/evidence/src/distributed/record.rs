@@ -7,6 +7,7 @@ use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::Error;
+use crate::attachments::{NamespacedLinks, ObjectLinks};
 use crate::format::{self, document};
 use crate::lockfile::Entry;
 
@@ -77,9 +78,16 @@ pub struct Record {
     pub local_only: Option<String>,
     #[serde(default, skip_serializing_if = "entry_empty")]
     pub(super) lock: Entry,
-    /// Public assessment archive IDs and their Ledger manifests, added by this version.
+    /// Opaque public objects linked to this version, grouped by namespace.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub assessments: BTreeMap<ObjectId, ObjectId>,
+    pub attachments: NamespacedLinks,
+    // Original unnamespaced links. Keep the wire key for immutable version IDs.
+    #[serde(
+        default,
+        rename = "assessments",
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    pub(super) legacy_attachments: ObjectLinks,
     /// Last common version for a conflict, if one exists.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[serde(rename = "base")]
@@ -94,10 +102,24 @@ fn entry_empty(entry: &Entry) -> bool {
 }
 
 impl Record {
-    pub(super) fn assessment_objects(&self) -> impl Iterator<Item = ObjectRoot> + '_ {
-        self.assessments
+    pub(super) fn linked_objects(&self, namespace: Option<&str>) -> Option<&ObjectLinks> {
+        match namespace {
+            None => Some(&self.legacy_attachments),
+            Some(name) => self.attachments.get(name),
+        }
+    }
+
+    pub(super) fn attachment_objects(&self) -> impl Iterator<Item = ObjectRoot> + '_ {
+        self.attachments
             .values()
+            .chain(std::iter::once(&self.legacy_attachments))
+            .flat_map(BTreeMap::values)
             .map(|&id| ObjectRoot::plain(id, evidence_ledger::objects::ObjectKind::Blob))
+    }
+
+    pub(super) fn clear_attachments(&mut self) {
+        self.attachments.clear();
+        self.legacy_attachments.clear();
     }
 
     pub(super) fn new(id: String, path: String, definition: String) -> Self {
@@ -116,7 +138,8 @@ impl Record {
             deleted: false,
             local_only: None,
             lock: Entry::default(),
-            assessments: BTreeMap::new(),
+            attachments: BTreeMap::new(),
+            legacy_attachments: BTreeMap::new(),
             ancestor: None,
             conflicts: Vec::new(),
         }
@@ -140,7 +163,7 @@ impl evidence_ledger::Record for Record {
 
     fn objects(&self) -> Vec<ObjectRoot> {
         let mut roots = self.lock.objects();
-        roots.extend(self.assessment_objects());
+        roots.extend(self.attachment_objects());
         roots
     }
 
@@ -154,6 +177,7 @@ impl evidence_ledger::Record for Record {
         let path = Path::new(&self.path);
         if self.version != 1
             || !valid_evidence_id(&self.id)
+            || self.attachments.keys().any(|key| !document::valid_id(key))
             || self.dependencies.iter().any(|id| !valid_evidence_id(id))
             || !portable_path(&self.path)
             || document::subject_path(path).is_none()

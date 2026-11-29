@@ -13,7 +13,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1445-1502" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1457-1514" } },
 ]
 
 [[claims]]
@@ -24,7 +24,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "163-205" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "298-345" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
 ]
 
@@ -47,7 +47,7 @@ note = "Any project directory can be a remote, every update fetches from all rem
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "229-258" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },

@@ -1,7 +1,8 @@
+use evidence_assess::{AssessmentFile, AssessmentOutcome, Assessments, report::cited_requirement};
 use std::path::Path;
 
 use evidence_client::core::{
-    AssessmentOutcome, PairView,
+    PairView,
     distributed::{Difference, RecordKind},
     format::{Reference, Selector},
 };
@@ -134,9 +135,11 @@ impl Workbench {
                         Some(Ok(Detail::Pair(pair))) => match self.tab {
                             Tab::Overview => self.pair_overview(pair, cx),
                             Tab::Claims => self.claims(pair, cx),
-                            Tab::Assessments => self.assessments(pair, cx),
                             _ => div(),
                         },
+                        Some(Ok(Detail::Assessments { pair, file })) => {
+                            self.assessments(pair, file, cx)
+                        }
                         Some(Ok(Detail::Files {
                             subject_path,
                             definition_path,
@@ -505,7 +508,7 @@ impl Workbench {
             .when_some(reference.path(), |card, path| {
                 card.child(code(path.to_owned()))
             })
-            .when_some(reference.satisfies(), |card, requirement| {
+            .when_some(cited_requirement(reference), |card, requirement| {
                 card.child(subtext(format!("Satisfies {requirement}")))
             })
             .when_some(request.revision.clone(), |card, revision| {
@@ -1026,8 +1029,13 @@ impl Workbench {
             )
     }
 
-    fn assessments(&self, pair: &PairView, cx: &Context<Self>) -> Div {
-        let file = pair.assessments.as_ref();
+    fn assessments(
+        &self,
+        pair: &PairView,
+        record: &anyhow::Result<Option<AssessmentFile>>,
+        cx: &Context<Self>,
+    ) -> Div {
+        let file = record.as_ref().ok().and_then(Option::as_ref);
         column()
             .gap_3()
             .child(subtext(
@@ -1043,8 +1051,8 @@ impl Workbench {
                     ),
                 )
             })
-            .when_some(pair.assessment_problem.as_ref(), |body, error| {
-                body.child(subtext(error.clone()).text_color(rgb(RED)))
+            .when_some(record.as_ref().err(), |body, error| {
+                body.child(subtext(error.to_string()).text_color(rgb(RED)))
             })
             .when(file.is_none_or(|file| file.runs.is_empty()), |body| {
                 body.child(subtext("No assessment runs recorded."))
@@ -1108,8 +1116,9 @@ impl Workbench {
                                                                 evidence_client::Client::new(root)
                                                                     .project()?;
                                                             let pair = project.find(&id)?;
-                                                            let archive = project
-                                                                .assessment_archive(pair, run_id)?;
+                                                            let archive =
+                                                                Assessments::new(&project)
+                                                                    .archive(pair, run_id)?;
                                                             Ok(json(&serde_json::to_value(
                                                                 archive,
                                                             )?))

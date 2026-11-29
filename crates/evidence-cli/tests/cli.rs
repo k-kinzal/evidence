@@ -417,7 +417,7 @@ fn verbosity_and_the_log_filter_keep_update_messages_on_stderr() {
 }
 
 #[test]
-fn graph_keeps_requirements_and_shared_unresolved_references() {
+fn graph_preserves_opaque_metadata_and_shared_unresolved_references() {
     let p = Project::new();
     p.write("spec.md", "Peer signoff is required.\n");
     p.write(
@@ -457,13 +457,14 @@ evidence = ["pending"]
     assert_eq!(pending.len(), 1, "{nodes:?}");
     assert_eq!(pending[0]["labels"], serde_json::json!(["Unresolved"]));
     assert_eq!(pending[0]["props"], serde_json::json!({"id": "pending"}));
-    let requirement = nodes
-        .iter()
-        .find(|node| node["id"] == "spec#requirement:signoff")
-        .unwrap();
-    assert_eq!(requirement["labels"], serde_json::json!(["Requirement"]));
+    assert!(
+        nodes
+            .iter()
+            .all(|node| node["id"] != "spec#requirement:signoff")
+    );
+    let spec = nodes.iter().find(|node| node["id"] == "spec").unwrap();
     assert_eq!(
-        requirement["props"],
+        spec["props"]["requirements"][0],
         serde_json::json!({
             "id": "signoff", "select": {"lines": "1"}, "note": "Peer signoff"
         })
@@ -495,13 +496,11 @@ evidence = ["pending"]
         "  \"review#claim:first\" [label=\"Claim: review#claim:first\"];\n",
         "  \"pending\" [label=\"Unresolved: pending\"];\n",
         "  \"review#claim:second\" [label=\"Claim: review#claim:second\"];\n",
-        "  \"spec#requirement:signoff\" [label=\"Requirement: spec#requirement:signoff\"];\n",
         "  \"review\" -> \"review#claim:first\" [label=\"HAS_CLAIM\"];\n",
         "  \"review#claim:first\" -> \"spec\" [label=\"CITES\"];\n",
         "  \"review#claim:first\" -> \"pending\" [label=\"CITES\"];\n",
         "  \"review\" -> \"review#claim:second\" [label=\"HAS_CLAIM\"];\n",
         "  \"review#claim:second\" -> \"pending\" [label=\"CITES\"];\n",
-        "  \"spec\" -> \"spec#requirement:signoff\" [label=\"HAS_REQUIREMENT\"];\n",
         "}\n",
     ));
 }

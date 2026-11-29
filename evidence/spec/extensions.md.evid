@@ -45,3 +45,24 @@ evidence = [
 id = "completions"
 select = { heading = "## Completions" }
 evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
+
+[[claims]]
+id = "core-boundary"
+select = { heading = "### Boundary of the Core" }
+note = "Core exposes common evidence operations. The owning Extension defines its metadata and reports."
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
+  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
+]
+
+[[claims]]
+id = "derived-records"
+select = { heading = "### Derived Records" }
+note = "A derived record retains its exact inputs and inherits their storage restriction. The public link uses the owning pair history."
+evidence = [
+  { ref = "agents", select = { heading = "#### Identity" } },
+  { ref = "agents", select = { heading = "#### Atomicity" } },
+  { ref = "agents", select = { heading = "#### History" } },
+  { ref = "agents", select = { heading = "#### Security" } },
+]

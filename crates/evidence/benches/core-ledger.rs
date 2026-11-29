@@ -304,17 +304,20 @@ fn project_reads(bench: &mut Bench, prefix: &str, dir: &Path, target: Option<&st
     bench.measure(&format!("{prefix}.validate"), count, |_| {
         Ok(project.validate(&[])?)
     })?;
-    bench.measure(&format!("{prefix}.coverage"), count, |_| {
-        // Some real projects have missing or non-text subjects.
+    bench.measure(&format!("{prefix}.claim_selections"), count, |_| {
+        let inspect = project.inspect();
         Ok(project
             .pairs()
             .iter()
-            .map(|pair| project.coverage(pair))
+            .map(|pair| inspect.claims(pair))
             .collect::<Vec<_>>())
     })?;
     if let Some(pair) = target {
-        bench.measure(&format!("{prefix}.usage"), count, |_| {
-            Ok(project.usage(&[(pair, None)], None))
+        bench.measure(&format!("{prefix}.subject_files"), count, |_| {
+            Ok(project
+                .inspect()
+                .subject(&pair.id, evidence::format::RefVersion::Current)
+                .and_then(|version| version.files()))
         })?;
         bench.measure(&format!("{prefix}.downstream"), count, |_| {
             Ok(project.downstream(&pair.id))

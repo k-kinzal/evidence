@@ -52,8 +52,8 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "code.evidence.status", select = { lines = "227-260" } },
-  { ref = "manifest.evidence-assess", select = { lines = "11-19" } },
+  { ref = "code.evidence.status", select = { lines = "223-255" } },
+  { ref = "manifest.evidence-assess", select = { lines = "11-24" } },
   { ref = "manifest.evidence-wiki", select = { lines = "17-32" } },
 ]
 
@@ -80,6 +80,6 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "code.evidence-assess.main", select = { lines = "75-84" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "217-239" } },
+  { ref = "code.evidence-assess.main", select = { lines = "84-93" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "218-240" } },
 ]

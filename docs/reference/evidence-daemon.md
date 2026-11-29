@@ -99,10 +99,10 @@ These keys are read from the served project's configuration layers (see
 For example, in `.evidence/config.local.toml` of the served project:
 
 ```toml
-[daemon]
+[extensions.daemon]
 receive = true
 
-[daemon.write]
+[extensions.daemon.write]
 main = ["127.0.0.1", "192.168.10.0/24"]
 "*" = []
 ```
@@ -152,10 +152,10 @@ error: peer: this daemon is read-only
 Allow pushes to the `release` branch only, then attempt to push `main`:
 
 ```toml
-[daemon]
+[extensions.daemon]
 receive = true
 
-[daemon.write]
+[extensions.daemon.write]
 release = ["127.0.0.1"]
 ```
 
@@ -167,11 +167,11 @@ error: peer: push to branch main from 127.0.0.1 is denied
 Add a fallback rule for every other branch with a deliberately small `push_bytes = 100`:
 
 ```toml
-[daemon]
+[extensions.daemon]
 receive = true
 push_bytes = 100
 
-[daemon.write]
+[extensions.daemon.write]
 release = ["127.0.0.1"]
 "*" = ["127.0.0.0/8"]
 ```
@@ -194,10 +194,10 @@ Sent 0 record(s) and 0 object part(s).
 An IPv6 rule does not admit an IPv4 client, even on the same machine:
 
 ```toml
-[daemon]
+[extensions.daemon]
 receive = true
 
-[daemon.write]
+[extensions.daemon.write]
 main = ["::1"]
 ```
 

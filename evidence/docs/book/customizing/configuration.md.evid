@@ -23,10 +23,10 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "code.evidence.layout", select = { lines = "12-16" } },
   { ref = "code.evidence.layout", select = { lines = "18-36" } },
-  { ref = "code.evidence.layout", select = { lines = "83-99" } },
-  { ref = "code.evidence.layout", select = { lines = "186-197" } },
+  { ref = "code.evidence.layout", select = { lines = "84-100" } },
+  { ref = "code.evidence.layout", select = { lines = "187-198" } },
   { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } }]
 
 [[claims]]
 id = "setting-values"
@@ -35,11 +35,11 @@ note = "`config set` writes the project layer or `--global`/`--local`, reads the
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-  { ref = "code.evidence.layout", select = { lines = "199-248" } },
+  { ref = "code.evidence.layout", select = { lines = "200-249" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } }]
 
 [[claims]]
 id = "reading-values"
@@ -48,11 +48,11 @@ note = "`config list --show-origin` prints every effective value with its layer,
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence.layout", select = { lines = "125-184" } },
+  { ref = "code.evidence.layout", select = { lines = "126-185" } },
   { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
   { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "632-714" } }]
 
 [[claims]]
 id = "environment-variables"
@@ -60,8 +60,8 @@ select = { heading = "## Environment Variables" }
 note = "`EVIDENCE_SECTION__KEY` variables form the strongest layer, only when the first segment names a section, as the layer spec and the loader define and the config test checks."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "code.evidence.layout", select = { lines = "38-81" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "590-631" } }]
+  { ref = "code.evidence.layout", select = { lines = "38-82" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "589-630" } }]
 
 [[claims]]
 id = "settings-you-are-likely-to-use"
@@ -70,14 +70,14 @@ note = "Each key and default in the table is a field of the configuration types 
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.format.config", select = { lines = "10-45" } },
-  { ref = "code.evidence.format.config", select = { lines = "47-82" } },
-  { ref = "code.evidence.format.config", select = { lines = "84-91" } },
-  { ref = "code.evidence.format.config", select = { lines = "93-103" } },
-  { ref = "code.evidence.format.config", select = { lines = "105-123" } },
-  { ref = "code.evidence.format.config", select = { lines = "125-132" } },
-  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
-  { ref = "code.evidence.format.config", select = { lines = "150-168" } },
-  { ref = "code.evidence.format.config", select = { lines = "170-182" } }]
+  { ref = "code.evidence.format.config", select = { lines = "46" } },
+  { ref = "code.evidence.format.config", select = { lines = "48-55" } },
+  { ref = "code.evidence.format.config", select = { lines = "57-67" } },
+  { ref = "code.evidence.format.config", select = { lines = "69-87" } },
+  { ref = "code.evidence.format.config", select = { lines = "89-96" } },
+  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
+  { ref = "code.evidence-daemon.lib" },
+  { ref = "code.evidence.format.config", select = { lines = "114-126" } }]
 
 [[claims]]
 id = "example-keeping-drafts-out"
@@ -87,5 +87,5 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "code.evidence.workspace", select = { lines = "189-244" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1265-1366" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
+  { ref = "test.evidence.acceptance", select = { lines = "1226-1322" } }]

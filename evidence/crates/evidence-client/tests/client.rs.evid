@@ -10,7 +10,7 @@ select = { lines = "1-28" }
 note = "Typed test extensions implement the Core contract. Root resolves a project from the supplied directory."
 evidence = [
   { ref = "code.evidence.extension", select = { lines = "9-19" } },
-  { ref = "code.evidence.project", select = { lines = "45-51" } },
+  { ref = "code.evidence.project", select = { lines = "41-47" } },
 ]
 
 [[claims]]

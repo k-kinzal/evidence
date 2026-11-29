@@ -53,7 +53,7 @@ evidence assess coverage --broad
 `--used` counts the parts of a source selected by claim references. A target can be
 a pair, a directory of pairs, or a file inside a directory subject. `--requirements`
 reports which requirements claims satisfy. `--broad` finds ranges that cross the
-threshold configured in `[coverage]`. Use `--min PERCENT` with the coverage reports to
+threshold configured in `[extensions.assess.coverage]`. Use `--min PERCENT` with the coverage reports to
 set a threshold for exit code 1.
 
 ## Decision API adapters
@@ -80,6 +80,8 @@ Local servers need a model supported by their decision endpoint. API credentials
 are passed in HTTP headers and are kept out of the run archive.
 
 ## Records and replay
+
+List recorded runs with `evidence assess show TARGET`. Add a run ID to read the complete archive.
 
 The assessment sidecar replaces the final `.evid` suffix with `.asse`. For example,
 `report.md.evid` has `report.md.asse`. A sidecar contains the Evidence ID, each run

@@ -5,14 +5,189 @@
 //! file. *Requirement coverage* shows, for the requirements a pair declares, which claims
 //! explicitly `satisfies` them.
 
-use evidence_ledger::objects::ObjectId;
-use serde::Serialize;
+use evidence::format::{ContentMode, ObjectId, RefVersion, Reference, Selector};
+use evidence::{
+    ClaimHealth, ClaimSelection, ClaimStatus, Error, Inspection, Pair, Project, Result,
+};
+use serde::{Deserialize, Serialize};
 
-use crate::error::{Error, Result};
-use crate::format::{ContentMode, CoverageConfig};
-use crate::snapshot::{Resolver, Version, disk_snapshot};
-use crate::status::{ClaimHealth, ClaimStatus, evaluate_claims, subject_text};
-use crate::workspace::{Pair, Workspace};
+use crate::coverage_config::{CoverageConfig, load as coverage_config};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Requirement {
+    id: String,
+    select: Selector,
+    note: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Scope {
+    path: Option<String>,
+    select: Option<Selector>,
+    #[serde(default)]
+    exclude: bool,
+    #[serde(rename = "note")]
+    _note: Option<String>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+struct Definition {
+    requirements: Vec<Requirement>,
+    scope: Vec<Scope>,
+}
+
+impl Definition {
+    fn read(pair: &Pair) -> Result<Self> {
+        let file = &pair.file;
+        let value = file.extensions.get("assess").cloned().unwrap_or_else(|| {
+            let fields: serde_json::Map<_, _> = ["requirements", "scope"]
+                .into_iter()
+                .filter_map(|key| Some((key.to_owned(), file.legacy_extension_field(key)?.clone())))
+                .collect();
+            serde_json::Value::Object(fields)
+        });
+        let definition: Self = serde_json::from_value(value).map_err(|error| {
+            Error::Invalid(format!("{}: assessment metadata: {error}", pair.evid_rel))
+        })?;
+        let mut seen = std::collections::HashSet::new();
+        for requirement in &definition.requirements {
+            let mut bytes = requirement.id.bytes();
+            let valid_id = bytes
+                .next()
+                .is_some_and(|byte| byte.is_ascii_alphanumeric())
+                && bytes
+                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'));
+            if !valid_id || !seen.insert(&requirement.id) {
+                return Err(Error::Invalid(format!(
+                    "{}: invalid or duplicate requirement `{}`",
+                    pair.evid_rel, requirement.id
+                )));
+            }
+        }
+        if definition
+            .scope
+            .iter()
+            .any(|scope| scope.path.as_deref() == Some(""))
+        {
+            return Err(Error::Invalid(format!(
+                "{}: a scope path cannot be empty",
+                pair.evid_rel
+            )));
+        }
+        Ok(definition)
+    }
+}
+
+fn requirement_metadata(reference: &Reference) -> Option<&serde_json::Value> {
+    reference
+        .extension("assess")
+        .and_then(|data| data.get("satisfies"))
+        .or_else(|| reference.legacy_extension_field("satisfies"))
+}
+
+/// Requirement ID declared by the assessment metadata of this citation.
+pub fn cited_requirement(reference: &Reference) -> Option<&str> {
+    requirement_metadata(reference).and_then(serde_json::Value::as_str)
+}
+
+fn issue(
+    inspect: &Inspection<'_>,
+    project: &Project,
+    reference: &Reference,
+) -> Result<Option<(&'static str, String)>> {
+    let Some(value) = requirement_metadata(reference) else {
+        return Ok(None);
+    };
+    let Some(id) = value.as_str().filter(|id| !id.is_empty()) else {
+        return Err(Error::Invalid(format!(
+            "`{}`: satisfies must name a requirement ID",
+            reference.key()
+        )));
+    };
+    let definition = project
+        .pair(reference.id())
+        .map(Definition::read)
+        .transpose()?;
+    let Some(requirement) = definition
+        .as_ref()
+        .and_then(|d| d.requirements.iter().find(|r| r.id == id))
+    else {
+        return Ok(Some((
+            "unknown-requirement",
+            format!("`{}` declares no requirement `{id}`", reference.id()),
+        )));
+    };
+    let matches = inspect
+        .subject(reference.id(), reference.version())
+        .and_then(|subject| subject.text(reference.path()))
+        .is_ok_and(|text| {
+            let selector = reference.selector().unwrap_or(&Selector::Whole(true));
+            let required = requirement
+                .select
+                .resolve_with_content(&text)
+                .map(|(_, part)| part);
+            let actual = selector.resolve_with_content(&text).map(|(_, part)| part);
+            matches!((required, actual), (Ok(required), Ok(actual)) if required == actual)
+        });
+    Ok((!matches).then(|| {
+        (
+            "satisfies-mismatch",
+            format!(
+                "`{}` must select exactly requirement `{id}` ({}) of `{}`",
+                reference.key(),
+                requirement.select,
+                reference.id()
+            ),
+        )
+    }))
+}
+
+/// Resolves claims and applies the assessment policy for requirement citations.
+pub fn claim_selections(
+    inspect: &Inspection<'_>,
+    project: &Project,
+    pair: &Pair,
+) -> Result<Vec<ClaimSelection>> {
+    let mut selections = inspect.claims(pair);
+    for ((claim, _), selection) in pair.file.all_claims().into_iter().zip(&mut selections) {
+        for reference in &claim.evidence {
+            if let Some((code, message)) = issue(inspect, project, reference)? {
+                selection.status.health = ClaimHealth::Broken;
+                selection.status.reasons.push(evidence::ClaimReason {
+                    health: ClaimHealth::Broken,
+                    code,
+                    message,
+                });
+            }
+        }
+    }
+    Ok(selections)
+}
+
+fn broad_note(claim: &evidence::format::Claim) -> Result<Option<String>> {
+    let field = claim
+        .extensions
+        .get("assess")
+        .and_then(|data| data.get("broad"))
+        .or_else(|| claim.legacy_extension_field("broad"));
+    field
+        .map(|value| {
+            value
+                .as_str()
+                .filter(|text| !text.is_empty())
+                .map(str::to_owned)
+                .ok_or_else(|| {
+                    Error::Invalid(format!(
+                        "{}: broad requires a non-empty explanation",
+                        claim.id
+                    ))
+                })
+        })
+        .transpose()
+}
 
 /// Coverage status of a line, ordered by priority (the greatest wins where ranges overlap).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
@@ -184,24 +359,22 @@ fn share(n: usize, total: usize) -> f64 {
 }
 
 /// Computes subject coverage of any pair, on its current version.
-pub(crate) fn coverage(
-    ws: &Workspace,
-    pair: &Pair,
-    config: &CoverageConfig,
-) -> Result<CoverageReport> {
-    let resolver = Resolver::for_inspection(ws);
-    let (version, text) = subject_text(&resolver, pair).map_err(|error| {
+pub fn coverage(project: &Project, pair: &Pair) -> Result<CoverageReport> {
+    let config = coverage_config(project)?;
+    let definition = Definition::read(pair)?;
+    let inspect = project.inspect();
+    let version = inspect.subject(&pair.id, RefVersion::Current)?;
+    let text = version.text(None).map_err(|error| {
         let message = format!("`{}`: {error}", pair.id);
-        if matches!(error, crate::snapshot::ResolveError::NotText(_)) || pair.subject_path.is_dir()
-        {
+        if matches!(error, Error::NonTextSubject(_)) || pair.subject_path.is_dir() {
             Error::NonTextSubject(message)
         } else {
             Error::Invalid(message)
         }
     })?;
     let working_differs = pair.file.content_mode() == ContentMode::Produced
-        && disk_snapshot(&pair.subject_path) != Some(version.snapshot());
-    let evals = evaluate_claims(&resolver, pair);
+        && !version.matches_path(&pair.subject_path);
+    let evals = claim_selections(&inspect, project, pair)?;
 
     let mut spans: Vec<(span_select::Span, LineStatus, Option<String>)> = Vec::new();
     for eval in &evals {
@@ -222,7 +395,7 @@ pub(crate) fn coverage(
     }
     let cov = span_select::Coverage::new(&text, spans.iter().map(|(s, st, _)| (s.clone(), *st)));
     let mut unresolved_scope = Vec::new();
-    let mask = scope_mask(pair, None, &text, &mut unresolved_scope);
+    let mask = scope_mask(&definition.scope, None, &text, &mut unresolved_scope);
     let mut lines = Vec::new();
     let mut counts = CoverageCounts::default();
     for (i, line) in cov.lines().iter().enumerate() {
@@ -286,7 +459,7 @@ pub(crate) fn coverage(
                 selected,
                 total: counted_total,
                 share: share(selected, counted_total),
-                acknowledged: claim.and_then(|(c, _)| c.broad.clone()),
+                acknowledged: claim.map(|(c, _)| broad_note(c)).transpose()?.flatten(),
             });
         } else {
             narrow.push((span.clone(), eval.status.health.into()));
@@ -409,39 +582,43 @@ pub struct RequirementCoverage {
 }
 
 /// Computes requirement coverage of `pair` in its current version, or in `revision`.
-pub(crate) fn requirements(
-    ws: &Workspace,
+pub fn requirements(
+    project: &Project,
     pair: &Pair,
-    revision: Option<ObjectId>,
+    revision: Option<&str>,
 ) -> Result<RequirementCoverage> {
-    let resolver = Resolver::for_inspection(ws);
-    let version = match revision {
-        Some(r) => resolver
-            .fixed(Some(pair), r)
-            .map_err(|e| Error::Invalid(e.to_string()))?,
-        None => resolver
-            .current(pair)
-            .map_err(|e| Error::Invalid(format!("`{}`: {e}", pair.id)))?,
-    };
+    let revision = revision
+        .map(|r| {
+            r.parse::<ObjectId>()
+                .map_err(|e| Error::Invalid(format!("`{r}`: {e}")))
+        })
+        .transpose()?;
+    let inspect = project.inspect();
+    let version = inspect.subject(
+        &pair.id,
+        revision.map_or(RefVersion::Current, RefVersion::Revision),
+    )?;
     let examined = version.snapshot();
-    let text = resolver
-        .text(&version, None)
-        .map_err(|e| Error::Invalid(e.to_string()))?;
+    let text = version.text(None)?;
+    let definition = Definition::read(pair)?;
 
     // Every claim with a `satisfies` reference to this pair.
     let mut satisfying: Vec<(String, SatisfyingClaim)> = Vec::new();
-    for other in ws.pairs() {
-        let evals = evaluate_claims(&resolver, other);
+    for other in project.pairs() {
+        let evals = claim_selections(&inspect, project, other)?;
         for (claim, _) in other.file.all_claims() {
             let health = evals
                 .iter()
                 .find(|e| e.status.id == claim.id)
                 .map_or(ClaimHealth::Broken, |e| e.status.health);
             for r in &claim.evidence {
-                let (Some(req), true) = (r.satisfies(), r.id() == pair.id) else {
+                let (Some(req), true) = (cited_requirement(r), r.id() == pair.id) else {
                     continue;
                 };
-                let resolved = resolver.version_of(r).ok().map(|v: Version| v.snapshot());
+                let resolved = inspect
+                    .subject(r.id(), r.version())
+                    .ok()
+                    .map(|version| version.snapshot());
                 satisfying.push((
                     req.to_owned(),
                     SatisfyingClaim {
@@ -457,7 +634,7 @@ pub(crate) fn requirements(
     }
 
     let mut out = Vec::new();
-    for req in &pair.file.requirements {
+    for req in &definition.requirements {
         let claims: Vec<SatisfyingClaim> = satisfying
             .iter()
             .filter(|(id, _)| *id == req.id)
@@ -514,13 +691,13 @@ fn scope_path_matches(path: Option<&str>, file: Option<&str>) -> bool {
 /// Which lines of `file` (text `text`) the pair's `[[scope]]` counts (index 0 = line 1).
 /// Entries that do not resolve are reported in `unresolved` and count nothing.
 fn scope_mask(
-    pair: &Pair,
+    scope: &[Scope],
     file: Option<&str>,
     text: &str,
     unresolved: &mut Vec<String>,
 ) -> Vec<bool> {
     let n = text.lines().count();
-    let mut lines_of = |entry: &crate::format::Scope| -> Option<std::ops::RangeInclusive<usize>> {
+    let mut lines_of = |entry: &Scope| -> Option<std::ops::RangeInclusive<usize>> {
         if !scope_path_matches(entry.path.as_deref(), file) {
             return None;
         }
@@ -536,7 +713,7 @@ fn scope_mask(
             },
         }
     };
-    let includes: Vec<_> = pair.file.scope.iter().filter(|s| !s.exclude).collect();
+    let includes: Vec<_> = scope.iter().filter(|s| !s.exclude).collect();
     let mut mask = vec![includes.is_empty(); n];
     for entry in includes {
         if let Some(r) = lines_of(entry) {
@@ -547,7 +724,7 @@ fn scope_mask(
             }
         }
     }
-    for entry in pair.file.scope.iter().filter(|s| s.exclude) {
+    for entry in scope.iter().filter(|s| s.exclude) {
         if let Some(r) = lines_of(entry) {
             for l in r {
                 if let Some(m) = mask.get_mut(l - 1) {
@@ -719,10 +896,10 @@ pub struct UsageReport {
 
 /// One reference of a claim.
 #[derive(Debug, Clone)]
-pub(crate) struct Use {
+struct Use {
     target: String,
     path: Option<String>,
-    selector: Option<crate::format::Selector>,
+    selector: Option<Selector>,
     revision: Option<ObjectId>,
     health: ClaimHealth,
     claim: String,
@@ -730,14 +907,17 @@ pub(crate) struct Use {
 }
 
 /// Every reference of every claim of `from` (all pairs when `None`).
-pub(crate) fn collect_uses(ws: &Workspace, from: Option<&[&Pair]>) -> Vec<Use> {
+fn collect_uses(
+    project: &Project,
+    inspect: &Inspection<'_>,
+    from: Option<&[&Pair]>,
+) -> Result<Vec<Use>> {
     let mut out = Vec::new();
-    let resolver = Resolver::for_inspection(ws);
-    for other in ws.pairs() {
+    for other in project.pairs() {
         if from.is_some_and(|f| !f.iter().any(|p| p.id == other.id)) {
             continue;
         }
-        let evals = evaluate_claims(&resolver, other);
+        let evals = claim_selections(inspect, project, other)?;
         for ((claim, _), eval) in other.file.all_claims().into_iter().zip(&evals) {
             for r in &claim.evidence {
                 out.push(Use {
@@ -745,77 +925,17 @@ pub(crate) fn collect_uses(ws: &Workspace, from: Option<&[&Pair]>) -> Vec<Use> {
                     path: r.path().map(|p| p.trim_matches('/').to_owned()),
                     selector: r.selector().cloned(),
                     revision: match r.version() {
-                        crate::format::RefVersion::Revision(v) => Some(v),
-                        crate::format::RefVersion::Current => None,
+                        RefVersion::Revision(v) => Some(v),
+                        RefVersion::Current => None,
                     },
                     health: eval.status.health,
                     claim: format!("{}#{}", other.id, claim.id),
-                    broad: claim.broad.clone(),
+                    broad: broad_note(claim)?,
                 });
             }
         }
     }
-    out
-}
-
-/// Files of a version: `[None]` for a file, the sorted paths of a directory.
-fn files_of(resolver: &Resolver<'_>, version: &Version) -> Result<Vec<Option<String>>> {
-    fn walk_disk(root: &std::path::Path, dir: &std::path::Path, out: &mut Vec<String>) {
-        let Ok(entries) = std::fs::read_dir(dir) else {
-            return;
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            let Ok(rel) = path.strip_prefix(root) else {
-                continue;
-            };
-            if !crate::snapshot::snapshot_filter(rel) {
-                continue;
-            }
-            if path.is_dir() {
-                walk_disk(root, &path, out);
-            } else {
-                out.push(rel.to_string_lossy().replace('\\', "/"));
-            }
-        }
-    }
-    fn walk_store(
-        store: &evidence_ledger::objects::Store,
-        id: &ObjectId,
-        prefix: &str,
-        out: &mut Vec<String>,
-    ) -> Result<()> {
-        let tree = store
-            .read_tree(id)
-            .map_err(|e| Error::Invalid(e.to_string()))?;
-        for entry in tree.entries() {
-            let path = format!("{prefix}{}", entry.name);
-            if entry.kind == evidence_ledger::objects::EntryKind::Tree {
-                walk_store(store, &entry.id, &format!("{path}/"), out)?;
-            } else {
-                out.push(path);
-            }
-        }
-        Ok(())
-    }
-    let mut out = Vec::new();
-    match version {
-        Version::Stored(id, _) => {
-            let store = version.store(resolver.store);
-            if store.kind(id) != Some(evidence_ledger::objects::ObjectKind::Tree) {
-                return Ok(vec![None]);
-            }
-            walk_store(&store, id, "", &mut out)?;
-        }
-        Version::Captured { path, bytes, .. } => {
-            if bytes.is_some() || path.is_file() {
-                return Ok(vec![None]);
-            }
-            walk_disk(path, path, &mut out);
-        }
-    }
-    out.sort();
-    Ok(out.into_iter().map(Some).collect())
+    Ok(out)
 }
 
 /// Whether a reference with `path` selects (part of) `file`.
@@ -827,19 +947,35 @@ fn use_path_matches(path: Option<&str>, file: Option<&str>) -> bool {
     }
 }
 
-/// Computes usage coverage of `pair` (limited to `within` inside a directory subject) by
-/// `uses`.
-pub(crate) fn usage(
-    ws: &Workspace,
+/// Computes usage on the current versions, optionally restricted to citing pairs.
+pub fn usage(
+    project: &Project,
+    targets: &[(&Pair, Option<String>)],
+    from: Option<&[&Pair]>,
+) -> Result<Vec<(String, Result<UsageReport>)>> {
+    let inspect = project.inspect();
+    let config = coverage_config(project)?;
+    let uses = collect_uses(project, &inspect, from)?;
+    Ok(targets
+        .iter()
+        .map(|(pair, within)| {
+            (
+                pair.id.clone(),
+                usage_of(&inspect, pair, within.as_deref(), &uses, &config),
+            )
+        })
+        .collect())
+}
+
+fn usage_of(
+    inspect: &Inspection<'_>,
     pair: &Pair,
     within: Option<&str>,
     uses: &[Use],
     config: &CoverageConfig,
 ) -> Result<UsageReport> {
-    let resolver = Resolver::new(ws);
-    let version = resolver
-        .current(pair)
-        .map_err(|e| Error::Invalid(format!("`{}`: {e}", pair.id)))?;
+    let definition = Definition::read(pair)?;
+    let version = inspect.subject(&pair.id, RefVersion::Current)?;
     let current = version.snapshot();
     let within = within
         .map(|w| w.trim_matches('/'))
@@ -862,7 +998,7 @@ pub(crate) fn usage(
     let mut counts = UsageCounts::default();
     let mut broad = Vec::new();
     let mut narrow_total = 0;
-    for file in files_of(&resolver, &version)? {
+    for file in version.files()? {
         if let (Some(w), Some(f)) = (within, file.as_deref())
             && f != w
             && !f.starts_with(&format!("{w}/"))
@@ -873,7 +1009,7 @@ pub(crate) fn usage(
             .iter()
             .filter(|u| use_path_matches(u.path.as_deref(), file.as_deref()))
             .collect();
-        let text = match resolver.text(&version, file.as_deref()) {
+        let text = match version.text(file.as_deref()) {
             Ok(t) => t,
             Err(e) => {
                 let mut claims: Vec<String> = here.iter().map(|u| u.claim.clone()).collect();
@@ -881,7 +1017,7 @@ pub(crate) fn usage(
                 skipped.push(SkippedFile {
                     path: file.clone(),
                     reason: match e {
-                        crate::snapshot::ResolveError::NotText(_) => "not text".into(),
+                        Error::NonTextSubject(_) => "not text".into(),
                         other => other.to_string(),
                     },
                     claims,
@@ -915,7 +1051,7 @@ pub(crate) fn usage(
             };
             spans.push((span, status, u.claim.clone(), u.broad.clone()));
         }
-        let mask = scope_mask(pair, file.as_deref(), &text, &mut unresolved);
+        let mask = scope_mask(&definition.scope, file.as_deref(), &text, &mut unresolved);
         let cov =
             span_select::Coverage::new(&text, spans.iter().map(|(s, st, _, _)| (s.clone(), *st)));
         let blank: Vec<bool> = cov.lines().iter().map(|l| l.blank).collect();

@@ -12,7 +12,7 @@ evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 
 [[claims]]
 id = "core-modules"
-select = { lines = "28-59" }
+select = { lines = "28-60" }
 note = "The Core's internal modules, with the Ledger's record and synchronization layer exposed as `distributed` and the file formats as `format`."
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
@@ -21,6 +21,6 @@ evidence = [
 
 [[claims]]
 id = "public-interface"
-select = { lines = "61-88" }
+select = { lines = "62-83" }
 note = "Re-exports Project, its result types, and the Extension trait alongside the file-format API."
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]

@@ -6,28 +6,28 @@ subject = "../../../../crates/evidence-assess/src/main.rs"
 
 [[claims]]
 id = "imports-and-options"
-select = { lines = "1-49" }
+select = { lines = "1-51" }
 note = "The standalone binary uses the assessment library and parses provider, project, timeout, concurrency, output, and disclosure options."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "24-55" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "32-63" } },
 ]
 
 [[claims]]
 id = "commands"
-select = { lines = "51-73" }
+select = { lines = "53-82" }
 note = "Expose coverage, citation correctness, legacy sidecar migration, and replay as subcommands."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "58-76" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "66-84" } },
 ]
 
 [[claims]]
 id = "exit-status"
-select = { lines = "75-84" }
+select = { lines = "84-93" }
 note = "Return 0 for success, 1 for an assessment or coverage failure, and 2 when a command cannot run."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
@@ -35,26 +35,26 @@ evidence = [
 
 [[claims]]
 id = "dispatch"
-select = { lines = "86-128" }
+select = { lines = "95-164" }
 note = "Run coverage on Core or map CLI settings and arguments to an assessment extension call. Render the result for the command line."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "161-246" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "50-80" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "169-258" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "51-81" } },
 ]
 
 [[claims]]
 id = "print-run"
-select = { lines = "130-157" }
+select = { lines = "166-193" }
 note = "Print the run ID and individual outcomes, or return the same data as JSON."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "78-92" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "86-100" } },
 ]
 
 [[claims]]
 id = "output-macros"
-select = { lines = "159-175" }
+select = { lines = "195-211" }
 note = "Write results to standard output and warnings to standard error."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },

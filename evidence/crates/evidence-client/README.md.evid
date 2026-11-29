@@ -20,7 +20,7 @@ note = "Open the project and perform a typed update. The client also offers init
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
   { ref = "code.evidence-client.lib", select = { lines = "35-103" } },
-  { ref = "code.evidence.project", select = { lines = "439-448" } },
+  { ref = "code.evidence.project", select = { lines = "371-380" } },
 ]
 
 [[claims]]
@@ -39,9 +39,9 @@ id = "shipped-extensions"
 select = { lines = "56-62" }
 note = "The shipped extensions expose assessment, wiki, daemon, and shell completion through the same Core interface."
 evidence = [
-  { ref = "code.evidence-assess.lib", select = { lines = "58-93" } },
-  { ref = "code.evidence-wiki.lib", select = { lines = "34-46" } },
-  { ref = "code.evidence-daemon.lib", select = { lines = "7-24" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "66-101" } },
+  { ref = "code.evidence-wiki.lib", select = { lines = "36-48" } },
+  { ref = "code.evidence-daemon.lib", select = { lines = "9-40" } },
   { ref = "code.evidence-completions.lib", select = { lines = "9-36" } },
 ]
 
@@ -51,7 +51,7 @@ select = { lines = "63-65" }
 note = "Core provides coverage reports. Rust registrations are local and the CLI uses a process adapter for PATH dispatch."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "code.evidence.project", select = { lines = "273-282" } },
-  { ref = "code.evidence.project", select = { lines = "370-390" } },
+  { ref = "code.evidence.project", select = { lines = "263-265" } },
+  { ref = "code.evidence.project", select = { lines = "320-322" } },
   { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
 ]

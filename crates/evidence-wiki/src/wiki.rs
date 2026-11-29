@@ -1,6 +1,6 @@
 //! The wiki over an Evidence project: each included pair is a page.
 //!
-//! A page's title, description, and tags come from its evidence file; `[wiki]` adds aliases,
+//! A page's title, description, and tags come from its evidence file; `[extensions.wiki]` adds aliases,
 //! categories, and the kind of page. Names (`[[Name]]`, categories) resolve by id, title,
 //! alias, then subject path, ignoring case, `_` versus space, and repeated spaces.
 
@@ -8,9 +8,10 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 use std::path::PathBuf;
 
+use crate::metadata::{PageKind, WikiPage};
 use anyhow::{Context, Result};
 use evidence::Project;
-use evidence::format::{Format, PageKind};
+use evidence::format::Format;
 use serde::Serialize;
 
 use crate::config::WikiConfig;
@@ -242,7 +243,7 @@ impl Wiki {
             protected_paths: Vec::new(),
             publication_files: std::sync::OnceLock::new(),
         };
-        wiki.build();
+        wiki.build()?;
         Ok(wiki)
     }
 
@@ -275,8 +276,8 @@ impl Wiki {
     pub fn reload(&mut self) -> Result<()> {
         self.project.reload()?;
         self.config = WikiConfig::load(self.project.root())?;
+        self.build()?;
         self.fingerprint = Self::stamp(&self.project);
-        self.build();
         Ok(())
     }
 
@@ -464,8 +465,7 @@ impl Wiki {
         .then_some(path)
     }
 
-    fn build(&mut self) {
-        self.publication_files.take();
+    fn build(&mut self) -> Result<()> {
         let excluded = |path: &str| {
             self.config
                 .exclude
@@ -473,7 +473,7 @@ impl Wiki {
                 .any(|e| !e.is_empty() && path.starts_with(e.trim_start_matches("./")))
         };
         let public = self.publishing.then(|| self.project.public_subjects());
-        self.protected_paths = self
+        let protected_paths: Vec<_> = self
             .project
             .pairs()
             .iter()
@@ -493,13 +493,14 @@ impl Wiki {
             .iter()
             .filter(|p| !excluded(&p.subject_rel))
             .map(|pair| {
-                let withheld = self
-                    .protected_paths
+                let withheld = protected_paths
                     .iter()
                     .any(|path| pair.subject_path.starts_with(path));
                 load_page(pair, withheld)
             })
-            .collect();
+            .collect::<Result<_>>()?;
+        self.publication_files.take();
+        self.protected_paths = protected_paths;
         pages.sort_by(|a, b| a.id.cmp(&b.id));
 
         let mut by_id = HashMap::new();
@@ -580,6 +581,7 @@ impl Wiki {
         self.page_categories = page_categories;
         self.members = members;
         self.wanted_categories = wanted;
+        Ok(())
     }
 
     fn resolve_links(&self, i: usize) -> Vec<Link> {
@@ -625,9 +627,9 @@ impl Wiki {
     }
 }
 
-fn load_page(pair: &evidence::Pair, withheld: bool) -> Page {
+fn load_page(pair: &evidence::Pair, withheld: bool) -> Result<Page> {
     let f = &pair.file;
-    let wiki = f.wiki.clone().unwrap_or_default();
+    let wiki = WikiPage::read(f).with_context(|| format!("{}: wiki metadata", pair.evid_rel))?;
     let meta = (!withheld)
         .then(|| std::fs::metadata(&pair.subject_path).ok())
         .flatten();
@@ -697,7 +699,7 @@ fn load_page(pair: &evidence::Pair, withheld: bool) -> Page {
         .and_then(|m| m.modified().ok())
         .and_then(|t| jiff::Timestamp::try_from(t).ok())
         .map(|t| t.strftime("%Y-%m-%d %H:%M").to_string());
-    Page {
+    Ok(Page {
         id: pair.id.clone(),
         title,
         kind: wiki.kind.unwrap_or(PageKind::Article),
@@ -722,7 +724,7 @@ fn load_page(pair: &evidence::Pair, withheld: bool) -> Page {
         text,
         plain,
         strong,
-    }
+    })
 }
 
 /// At most `n` characters, with `…` when cut.

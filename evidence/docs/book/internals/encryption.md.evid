@@ -32,8 +32,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
   { ref = "code.evidence.storage_policy", select = { lines = "121-161" } },
-  { ref = "test.evidence.project", select = { lines = "941-1063" } },
-  { ref = "test.evidence.project", select = { lines = "456-499" } },
+  { ref = "test.evidence.project", select = { lines = "449-571" } },
+  { ref = "test.evidence.project", select = { lines = "385-427" } },
 ]
 
 [[claims]]
@@ -42,8 +42,8 @@ select = { heading = "## The Running Project" }
 note = "The private root and its derived pairs are local-only with the reasons of Structure Without Content, the derived ones having replay objects that open only with the exact input bytes."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
   { ref = "test.evidence.distributed.worktree", select = { lines = "157-201" } },
 ]
 
@@ -54,8 +54,8 @@ note = "A plaintext request over an encrypted input fails the run with the quote
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "test.evidence.project", select = { lines = "837-939" } },
-  { ref = "test.evidence.project", select = { lines = "941-1063" } },
+  { ref = "test.evidence.project", select = { lines = "441-447" } },
+  { ref = "test.evidence.project", select = { lines = "449-571" } },
 ]
 
 [[claims]]
@@ -65,7 +65,7 @@ note = "`encryption = true` encrypts regardless of dependencies, which matters b
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "test.evidence.project", select = { lines = "1234-1292" } },
+  { ref = "test.evidence.project", select = { lines = "742-800" } },
 ]
 
 [[claims]]
@@ -86,13 +86,11 @@ note = "The 32-byte owner-only key in `.evidence/private/key`, sealed objects na
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence-ledger.local", select = { lines = "36-106" } },
-  { ref = "code.evidence-ledger.local", select = { lines = "144-167" } },
-  { ref = "code.evidence.layout", select = { lines = "333-354" } },
+  { ref = "code.evidence.layout", select = { lines = "445-467" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "70-94" } },
+  { ref = "code.evidence.layout", select = { lines = "334-355" } },
   { ref = "code.cas-fs.store", select = { lines = "246-289" } },
   { ref = "code.cas-fs.cipher", select = { lines = "81-115" } },
-  { ref = "code.evidence-ledger.tests.local", select = { lines = "5-32" } },
-  { ref = "code.evidence-ledger.tests.local", select = { lines = "93-116" } },
 ]
 
 [[claims]]
@@ -103,6 +101,6 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
 ]

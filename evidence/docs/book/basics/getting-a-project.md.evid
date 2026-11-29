@@ -26,8 +26,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "agents", select = { heading = "#### History" } },
-  { ref = "code.evidence.layout", select = { lines = "258-266" } },
-  { ref = "code.evidence.project", select = { lines = "44-50" } },
+  { ref = "code.evidence.layout", select = { lines = "259-267" } },
+  { ref = "code.evidence.project", select = { lines = "40-46" } },
 ]
 
 [[claims]]
@@ -38,10 +38,10 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
-  { ref = "code.evidence.layout", select = { lines = "287-298" } },
-  { ref = "code.evidence.layout", select = { lines = "258-266" } },
-  { ref = "code.evidence.project", select = { lines = "67-76" } },
-  { ref = "test.evidence.project", select = { lines = "134-154" } },
+  { ref = "code.evidence.layout", select = { lines = "288-299" } },
+  { ref = "code.evidence.layout", select = { lines = "259-267" } },
+  { ref = "code.evidence.project", select = { lines = "63-72" } },
+  { ref = "test.evidence.project", select = { lines = "131-151" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
 ]
 
@@ -56,10 +56,10 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "code.evidence.format.evid", select = { lines = "1-17" } },
   { ref = "code.evidence.format.evid", select = { lines = "19-97" } },
-  { ref = "code.evidence.workspace", select = { lines = "771-778" } },
+  { ref = "code.evidence.workspace", select = { lines = "760-767" } },
   { ref = "test.evidence.format", select = { lines = "162-184" } },
-  { ref = "test.evidence.format", select = { lines = "453-465" } },
-  { ref = "test.evidence.project", select = { lines = "2915-3017" } },
+  { ref = "test.evidence.format", select = { lines = "435-447" } },
+  { ref = "test.evidence.project", select = { lines = "2227-2329" } },
 ]
 
 [[claims]]
@@ -71,9 +71,9 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence.workspace", select = { lines = "189-244" } },
   { ref = "code.evidence.workspace", select = { lines = "255-295" } },
-  { ref = "code.evidence.format.config", select = { lines = "125-132" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1265-1366" } },
-  { ref = "test.evidence.project", select = { lines = "2062-2073" } },
+  { ref = "code.evidence.format.config", select = { lines = "89-96" } },
+  { ref = "test.evidence.acceptance", select = { lines = "1226-1322" } },
+  { ref = "test.evidence.project", select = { lines = "1374-1385" } },
 ]
 
 [[claims]]
@@ -89,10 +89,10 @@ evidence = [
   { ref = "code.evidence.format.evid", select = { lines = "99-106" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
   { ref = "code.evidence.storage_policy", select = { lines = "121-161" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "100-102" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "90-92" } },
   { ref = "code.evidence-cli.commands", select = { lines = "397-427" } },
   { ref = "code.evidence-cli.commands", select = { lines = "286-305" } },
-  { ref = "test.evidence.project", select = { lines = "941-1063" } },
+  { ref = "test.evidence.project", select = { lines = "449-571" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
 ]
 
@@ -107,8 +107,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
-  { ref = "code.evidence.layout", select = { lines = "300-316" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
+  { ref = "code.evidence.layout", select = { lines = "301-317" } },
   { ref = "code.evidence-ledger.local", select = { lines = "47-94" } },
   { ref = "test.evidence.acceptance", select = { lines = "960-994" } },
 ]
@@ -122,13 +122,13 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "96-98" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "86-88" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1007-1099" } },
 ]

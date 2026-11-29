@@ -43,7 +43,7 @@ evidence = [
   { ref = "code.evidence-wiki.html", select = { lines = "35-49" } },
   { ref = "code.evidence-wiki.server", select = { lines = "171-245" } },
   { ref = "code.evidence-wiki.server", select = { lines = "308-462" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "423-435" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "424-436" } },
   { ref = "code.evidence-wiki.assets", select = { lines = "168-171" } },
 ]
 
@@ -71,7 +71,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
   { ref = "code.evidence-wiki.server", select = { lines = "46-94" } },
   { ref = "code.evidence-wiki.server", select = { lines = "308-515" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "238-264" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "239-265" } },
   { ref = "code.evidence-wiki.agents", select = { lines = "222-366" } },
 ]
 

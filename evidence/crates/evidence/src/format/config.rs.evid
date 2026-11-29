@@ -20,17 +20,8 @@ evidence = [
 ]
 
 [[claims]]
-id = "coverage-config"
-select = { lines = "47-82" }
-note = "`[coverage]`: a range is broad when it selects more than `broad_share` (default 0.5) of the counted lines of a file with at least `broad_min_lines` (default 40)."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-]
-
-[[claims]]
 id = "user-config"
-select = { lines = "84-91" }
+select = { lines = "48-55" }
 note = "The optional user name supplies the default author recorded for pins and versions."
 evidence = [
   { ref = "doc.reference.guides.config-file", select = { heading = "### user.name" } },
@@ -39,7 +30,7 @@ evidence = [
 
 [[claims]]
 id = "execution-config"
-select = { lines = "93-103" }
+select = { lines = "57-67" }
 note = "`[execution]`: parallel jobs, by default the number of processors, and the default time limit of a command."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
@@ -48,7 +39,7 @@ evidence = [
 
 [[claims]]
 id = "store-config"
-select = { lines = "105-123" }
+select = { lines = "69-87" }
 note = "`[store]`: the object store directory, default `.evidence/objects`, and whether new snapshots are encrypted, default true."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
@@ -58,13 +49,13 @@ evidence = [
 
 [[claims]]
 id = "discovery-config"
-select = { lines = "125-132" }
+select = { lines = "89-96" }
 note = "`[discovery] ignore`: additional gitignore-style patterns of paths that are not part of the project."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } }]
 
 [[claims]]
 id = "remote-and-branch-config"
-select = { lines = "134-148" }
+select = { lines = "98-112" }
 note = "`[remote.NAME] url`, a path or `tcp://HOST[:PORT]`, and `[branch.NAME] remote`, the only peer a branch adopts records from."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
@@ -72,20 +63,19 @@ evidence = [
 ]
 
 [[claims]]
-id = "daemon-config"
-select = { lines = "150-168" }
-note = "`[daemon]`: whether pushes are received, from which addresses per branch, and the byte limits per push and per address."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-]
-
-[[claims]]
 id = "gc-config"
-select = { lines = "170-182" }
+select = { lines = "114-126" }
 note = "`[gc] auto`: whether updates also verify and collect objects."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "extension-data"
+select = { lines = "30-36" }
+note = "Carries namespaced configuration with compatibility for version 1 keys."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
+  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
 ]

@@ -20,8 +20,8 @@ select = { lines = "9-12" }
 note = "The usual shared peer is a bare peer that holds only records and shared content and has no working files, as `init --bare` creates it."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
 ]
 
 [[claims]]

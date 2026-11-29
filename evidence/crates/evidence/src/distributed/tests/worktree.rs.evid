@@ -22,7 +22,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "163-214" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
 ]
 
 [[claims]]
@@ -32,7 +32,7 @@ note = "The encrypted base of a conflict opens from its replay object with the e
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "544-578" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "549-583" } },
 ]
 
 [[claims]]
@@ -42,7 +42,7 @@ note = "Version prefixes are scoped to the evidence ID, case-insensitive with or
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1698" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1710" } },
 ]
 
 [[claims]]
@@ -52,8 +52,8 @@ note = "A private hand-written root is reported local-only with its reason, and 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1096" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1108" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
 ]
 
 [[claims]]
@@ -64,7 +64,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
 ]
 
 [[claims]]
@@ -73,6 +73,6 @@ select = { lines = "446-508" }
 note = "Switching to a missing branch, a name that belongs to two lines, or a branch with unresolved concurrent versions is refused and leaves the branch, view, and working files unchanged."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1316-1357" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1328-1369" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
 ]

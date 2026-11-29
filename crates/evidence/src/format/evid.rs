@@ -10,8 +10,8 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use span_select::Selector;
 
-use crate::format::member::Members;
 use crate::format::state::{SnapshotIdSchema, State};
+use crate::format::{ExtensionData, member::Members};
 
 /// Format version written by this version of Evidence.
 pub(crate) const FORMAT_VERSION: u32 = 1;
@@ -72,24 +72,24 @@ pub struct EvidenceFile {
     /// Ranges of the subject declared as primary information (no evidence required).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub primary: Vec<Primary>,
-    /// Requirements this subject defines (for requirement coverage).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub requirements: Vec<Requirement>,
-    /// The parts of the subject that coverage counts. Without an including entry the whole
-    /// subject counts; entries with `exclude = true` then remove parts (front matter, chapters
-    /// that nothing depends on).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub scope: Vec<Scope>,
+    /// Opaque metadata keyed by its owning extension.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub extensions: ExtensionData,
+    #[serde(
+        default,
+        rename = "requirements",
+        skip_serializing_if = "Option::is_none"
+    )]
+    legacy_requirements: Option<serde_json::Value>,
+    #[serde(default, rename = "scope", skip_serializing_if = "Option::is_none")]
+    legacy_scope: Option<serde_json::Value>,
+    #[serde(default, rename = "wiki", skip_serializing_if = "Option::is_none")]
+    legacy_wiki: Option<serde_json::Value>,
 
     /// Makes the subject a list (a JSON array or JSONL) whose entries are kept as member
     /// pairs, each generated from a template and updated on its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub members: Option<Members>,
-
-    /// How the subject appears in a wiki (`evidence-wiki`): other names, categories, and the
-    /// kind of page. Evidence itself does not read it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub wiki: Option<WikiPage>,
 
     /// Tool-managed state loaded separately from the definition.
     #[serde(skip)]
@@ -144,6 +144,16 @@ pub enum ClaimSource<'a> {
 }
 
 impl EvidenceFile {
+    /// A legacy extension field carried through the version 1 format.
+    pub fn legacy_extension_field(&self, field: &str) -> Option<&serde_json::Value> {
+        match field {
+            "requirements" => self.legacy_requirements.as_ref(),
+            "scope" => self.legacy_scope.as_ref(),
+            "wiki" => self.legacy_wiki.as_ref(),
+            _ => None,
+        }
+    }
+
     /// Whether the subject is editable or produced.
     pub fn content_mode(&self) -> ContentMode {
         if self.subject_writer().is_some() {
@@ -464,12 +474,33 @@ pub struct Claim {
     /// Free-form note (reasoning, caveats). Part of the definition.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
-    /// Why this claim's range, or a range it references, is broad on purpose (`[coverage]`
-    /// of the configuration says when a range is broad). Acknowledged broad ranges are still
-    /// reported and still left out of narrow coverage.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[schemars(length(min = 1))]
-    pub broad: Option<String>,
+    /// Opaque metadata keyed by its owning extension.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub extensions: ExtensionData,
+    #[serde(default, rename = "broad", skip_serializing_if = "Option::is_none")]
+    legacy_broad: Option<serde_json::Value>,
+}
+
+impl Claim {
+    /// Creates a claim over the given range and evidence.
+    pub fn new(id: String, select: Selector, evidence: Vec<Reference>) -> Self {
+        Self {
+            id,
+            select,
+            evidence,
+            note: None,
+            extensions: ExtensionData::new(),
+            legacy_broad: None,
+        }
+    }
+
+    /// A legacy extension field carried through the version 1 format.
+    pub fn legacy_extension_field(&self, field: &str) -> Option<&serde_json::Value> {
+        match field {
+            "broad" => self.legacy_broad.as_ref(),
+            _ => None,
+        }
+    }
 }
 
 /// A range declared as primary information (`[[primary]]`).
@@ -481,93 +512,6 @@ pub struct Primary {
     /// Free-form note.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
-}
-
-/// A requirement defined by this subject (`[[requirements]]`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Requirement {
-    /// Stable id, unique within the file.
-    #[schemars(regex(pattern = r"^[A-Za-z0-9][A-Za-z0-9._-]*$"))]
-    pub id: String,
-    /// The range of the subject stating the requirement.
-    pub select: Selector,
-    /// Free-form note.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub note: Option<String>,
-}
-
-/// A part of the subject that coverage counts, or (with `exclude`) leaves out (`[[scope]]`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Scope {
-    /// For directory subjects: a file, or a directory (every file under it), inside the
-    /// subject. Without it the entry is about every file.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[schemars(length(min = 1))]
-    pub path: Option<String>,
-    /// The range of each file the entry is about. Without it, whole files.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub select: Option<Selector>,
-    /// Leave the part out of coverage instead of counting it.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub exclude: bool,
-    /// Free-form note (why the part counts or does not).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub note: Option<String>,
-}
-
-/// How a subject appears in a wiki (`[wiki]`).
-///
-/// Every pair is a page of the wiki. This table only adds what the evidence file does not say
-/// already: the title, description, and tags are the evidence file's own.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct WikiPage {
-    /// What the page is. Defaults to `article`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub kind: Option<PageKind>,
-    /// Other names the page is found and linked by (`[[alias]]` links to it).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub aliases: Vec<String>,
-    /// Categories the page belongs to. Each names a category page by its title, an alias, or
-    /// its id, the same way a `[[link]]` does; a category without a page is *wanted*.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub categories: Vec<String>,
-    /// Leave the page out of navigation, listings, and search (it can still be linked).
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub hidden: bool,
-}
-
-/// The kind of a wiki page.
-#[derive(
-    Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum PageKind {
-    /// An ordinary page.
-    Article,
-    /// A category page: lists the pages that name it in `categories`.
-    Category,
-    /// A term (glossary) page: explains a word used across several pages.
-    Term,
-}
-
-impl PageKind {
-    /// Lowercase name.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Article => "article",
-            Self::Category => "category",
-            Self::Term => "term",
-        }
-    }
-}
-
-impl fmt::Display for PageKind {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
 }
 
 /// A reference to evidence: in a claim's `evidence`, or a production's `inputs`.
@@ -601,10 +545,11 @@ pub struct ReferenceDetail {
     /// Inputs only: name used in placeholders (`{input.<name>}`); defaults to the id.
     #[serde(default, rename = "as", skip_serializing_if = "Option::is_none")]
     pub alias: Option<String>,
-    /// Claims only: id of the requirement (declared by the referenced evidence) that this
-    /// reference satisfies.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub satisfies: Option<String>,
+    /// Opaque metadata keyed by its owning extension.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub extensions: ExtensionData,
+    #[serde(default, rename = "satisfies", skip_serializing_if = "Option::is_none")]
+    pub(crate) legacy_satisfies: Option<serde_json::Value>,
 }
 
 /// The version a reference resolves to.
@@ -683,9 +628,17 @@ impl Reference {
         }
     }
 
-    /// The requirement this reference satisfies (claims).
-    pub fn satisfies(&self) -> Option<&str> {
-        self.detailed().and_then(|d| d.satisfies.as_deref())
+    /// Opaque metadata owned by the named extension.
+    pub fn extension(&self, name: &str) -> Option<&serde_json::Value> {
+        self.detailed()?.extensions.get(name)
+    }
+
+    /// A legacy extension field carried through the version 1 format.
+    pub fn legacy_extension_field(&self, field: &str) -> Option<&serde_json::Value> {
+        match field {
+            "satisfies" => self.detailed()?.legacy_satisfies.as_ref(),
+            _ => None,
+        }
     }
 
     /// A stable textual key: `id`, then `:path`, `#selector`, and `@revision` when present.
@@ -766,7 +719,7 @@ impl Format {
         }
     }
 
-    /// Whether the format is line-oriented text (selectors and coverage apply).
+    /// Whether the format has line-oriented text that can be selected.
     pub fn is_text(self) -> bool {
         !matches!(self, Self::Directory | Self::Binary)
     }

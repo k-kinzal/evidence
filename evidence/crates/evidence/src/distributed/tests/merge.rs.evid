@@ -45,9 +45,9 @@ evidence = [
 
 [[claims]]
 id = "test-line-merge"
-select = { lines = "274-299" }
+select = { lines = "268-293" }
 note = "Edits of different lines combine in the original order regardless of side order, edits of the same line differently do not combine, and the line comparison is bounded."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "483-547" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "483-534" } },
 ]

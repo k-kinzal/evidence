@@ -85,9 +85,8 @@ pub(crate) fn prune_locked(
     let ws = Workspace::load(layout)?;
     let mut roots = referenced_snapshots(&ws);
     roots.extend(persisted.into_iter().map(|id| (id, None)));
-    for pair in ws.pairs() {
-        roots.extend(crate::assessment::roots(layout, pair)?);
-    }
+    let attachments = crate::attachments::load(layout)?;
+    roots.extend(crate::attachments::roots(&attachments));
     if !drop_history {
         roots.extend(
             history::referenced_snapshots(layout)?

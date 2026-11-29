@@ -37,13 +37,13 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
-  { ref = "code.evidence.project", select = { lines = "67-76" } },
-  { ref = "code.evidence.layout", select = { lines = "287-298" } },
-  { ref = "code.evidence.layout", select = { lines = "258-266" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.project", select = { lines = "63-72" } },
+  { ref = "code.evidence.layout", select = { lines = "288-299" } },
+  { ref = "code.evidence.layout", select = { lines = "259-267" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } }]
 
 [[claims]]
@@ -54,7 +54,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence-cli.cli", select = { lines = "41-50" } },
   { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
   { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
 ]
 
@@ -65,7 +65,7 @@ note = "`init` only creates the directory and reads no configuration, so a new p
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
-  { ref = "code.evidence.layout", select = { lines = "38-81" } }]
+  { ref = "code.evidence.layout", select = { lines = "38-82" } }]
 
 [[claims]]
 id = "output"
@@ -82,7 +82,7 @@ select = { heading = "## Exit Status" }
 note = "An existing project or an uncreatable path is an error, which exits 2."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence.layout", select = { lines = "287-298" } },
+  { ref = "code.evidence.layout", select = { lines = "288-299" } },
   { ref = "code.evidence.error", select = { lines = "1-14" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } }]
 
@@ -93,10 +93,10 @@ note = "The transcripts show the empty `.evidence/`, nested creation, the `alrea
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
-  { ref = "code.evidence.project", select = { lines = "67-76" } },
+  { ref = "code.evidence.project", select = { lines = "63-72" } },
   { ref = "code.evidence.error", select = { lines = "1-14" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } }]
 
 [[claims]]

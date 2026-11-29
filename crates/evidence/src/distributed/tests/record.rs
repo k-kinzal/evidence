@@ -271,3 +271,31 @@ fn retains_the_address_and_wire_bytes_of_a_pre_split_record() {
     assert_eq!(ledger.save(&record).unwrap(), id);
     assert_eq!(ledger.record(id).unwrap(), Some(record));
 }
+
+#[test]
+fn legacy_public_links_keep_their_wire_identity() {
+    let mut record = notes();
+    let object = ObjectId::of(b"object");
+    let manifest = ObjectId::of(b"manifest");
+    let plain = String::from_utf8(encode_record(&record).unwrap()).unwrap();
+    let (prefix, _) = plain.rsplit_once('}').unwrap();
+    let old = format!(r#"{prefix},"assessments":{{"{object}":"{manifest}"}}}}"#);
+    let id = ObjectId::of(old.as_bytes());
+    let decoded = decode_record::<Record>(id, old.as_bytes()).unwrap();
+    assert_eq!(
+        decoded.linked_objects(None).unwrap().get(&object),
+        Some(&manifest)
+    );
+    assert_eq!(encode_record(&decoded).unwrap(), old.as_bytes());
+
+    record
+        .attachments
+        .insert("example".into(), [(object, manifest)].into());
+    let bytes = encode_record(&record).unwrap();
+    assert_ne!(ObjectId::of(&bytes), id);
+    let new = decode_record::<Record>(ObjectId::of(&bytes), &bytes).unwrap();
+    assert_eq!(
+        new.linked_objects(Some("example")).unwrap().get(&object),
+        Some(&manifest)
+    );
+}

@@ -11,5 +11,5 @@ note = "Addressed files are written create-only, a different write to the same a
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence-ledger.fs", select = { lines = "10-55" } }, { ref = "code.evidence.distributed.record", select = { lines = "225" } }, { ref = "code.cas-fs.store", select = { lines = "575-764" } },
+  { ref = "code.evidence-ledger.fs", select = { lines = "10-55" } }, { ref = "code.evidence.distributed.record", select = { lines = "249" } }, { ref = "code.cas-fs.store", select = { lines = "575-764" } },
 ]

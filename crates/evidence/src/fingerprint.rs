@@ -22,7 +22,9 @@ fn digest(tag: &str, value: &Value) -> ObjectId {
 }
 
 fn reference(r: &Reference) -> Value {
-    serde_json::to_value(r.detail()).unwrap_or(Value::Null)
+    let mut detail = r.detail();
+    detail.extensions.clear();
+    serde_json::to_value(detail).unwrap_or(Value::Null)
 }
 
 /// Fingerprint of a claim's normalized definition.

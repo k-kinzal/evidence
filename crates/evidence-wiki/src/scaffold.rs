@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::PageKind;
 use anyhow::{Context, Result, bail};
 use evidence::Project;
-use evidence::format::PageKind;
 
 use crate::config::{self, WikiConfig};
 
@@ -114,7 +114,7 @@ pub fn init(dir: &Path, opts: &InitOptions) -> Result<Written> {
         "# Home\n\nThis wiki is kept by people and agents. Every page has an evidence file \
              (`*.evid`) saying where its statements come from.\n\n\
              - Browse all pages, categories, tags, or the directory from the header.\n\
-             - Link pages with `[[Page name]]`; categories and aliases go in `[wiki]` of the evidence file.\n\
+             - Link pages with `[[Page name]]`; categories and aliases go in `[extensions.wiki]` of the evidence file.\n\
              - `/evidence-wiki` (a skill) checks what the wiki lacks and fixes it.\n",
         false,
         &mut out,
@@ -273,7 +273,7 @@ fn evid_text(e: &EvidText<'_>) -> String {
         out.push_str(&format!("author = {}\n", quote(a)));
     }
     if e.kind.is_some() || !e.aliases.is_empty() || !e.categories.is_empty() {
-        out.push_str("\n[wiki]\n");
+        out.push_str("\n[extensions.wiki]\n");
         if let Some(k) = e.kind {
             out.push_str(&format!("kind = {}\n", quote(k.as_str())));
         }
@@ -391,7 +391,7 @@ mod tests {
         });
         let parsed = evidence::format::parse(&text, Path::new("x.md.evid"));
         let file = parsed.file.expect("parses");
-        let wiki = file.wiki.expect("has [wiki]");
+        let wiki = crate::metadata::WikiPage::read(&file).expect("valid wiki metadata");
         assert_eq!(wiki.kind, Some(PageKind::Term));
         assert_eq!(wiki.categories, vec!["Supply chain"]);
         assert_eq!(file.title.as_deref(), Some("SBOM \"x\""));

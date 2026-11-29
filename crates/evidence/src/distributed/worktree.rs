@@ -224,16 +224,21 @@ impl<'a> Worktree<'a> {
         }
         if !dry_run {
             let selected = self.records.select(branch, scope);
-            self.fetch_roots(selected.values().flat_map(Record::assessment_objects))?;
+            self.fetch_roots(selected.values().flat_map(Record::attachment_objects))?;
         }
         Ok(added)
     }
 
-    pub(super) fn assessment_manifests(&self, id: &str) -> BTreeMap<ObjectId, ObjectId> {
+    pub(super) fn linked_objects(
+        &self,
+        id: &str,
+        namespace: Option<&str>,
+    ) -> crate::attachments::ObjectLinks {
         self.records
             .ancestors(self.applied(id))
             .iter()
-            .flat_map(|hash| &self.records[hash].assessments)
+            .filter_map(|hash| self.records[hash].linked_objects(namespace))
+            .flatten()
             .map(|(&id, &manifest)| (id, manifest))
             .collect()
     }
@@ -877,6 +882,7 @@ impl<'a> Worktree<'a> {
         skip: &BTreeSet<String>,
     ) -> Result<()> {
         let ws = Workspace::load(self.layout)?;
+        let attachments = crate::attachments::load(self.layout)?;
         let mut locks = LockFile::load(self.layout)?;
         let heads = self.current_heads();
         let resolver = crate::snapshot::Resolver::new(&ws);
@@ -1023,21 +1029,27 @@ impl<'a> Worktree<'a> {
             }
             let entry = entries.remove(pair.id.as_str()).unwrap_or_default();
             let local_only = availability.get(pair.id.as_str()).cloned();
-            let assessments = if crate::assessment::AssessmentFile::path(pair).is_file() {
-                crate::assessment::publishable(
-                    self.layout,
-                    &ws,
-                    pair,
-                    &self.assessment_manifests(&pair.id),
-                    &self.store.object_store(),
-                )?
-            } else {
-                BTreeMap::new()
-            };
+            let known = std::cell::OnceCell::new();
+            let links = crate::attachments::publish(
+                self.layout,
+                &attachments,
+                pair,
+                |namespace, id| {
+                    known
+                        .get_or_init(|| self.records.ancestors(self.applied(&pair.id)))
+                        .iter()
+                        .any(|hash| {
+                            self.records[hash]
+                                .linked_objects(Some(namespace))
+                                .is_some_and(|links| links.contains_key(&id))
+                        })
+                },
+                &self.store.object_store(),
+            )?;
             let accepted_reference = edited_definition
                 || pinned
                 || ran
-                || !assessments.is_empty()
+                || !links.is_empty()
                 || old.is_some_and(|old| old.lock != entry || old.local_only != local_only);
             if !accepted_reference {
                 if previous.is_some_and(|a| a.disk.is_none() || a.replacing)
@@ -1065,7 +1077,7 @@ impl<'a> Worktree<'a> {
             if !edited_definition
                 && !pinned
                 && !adopted
-                && assessments.is_empty()
+                && links.is_empty()
                 && old.is_some_and(|old| old.lock == entry && old.local_only == local_only)
             {
                 if ran && let Some(applied) = self.view.applied.get_mut(&pair.id) {
@@ -1112,7 +1124,7 @@ impl<'a> Worktree<'a> {
                 record.dependencies.extend(replay.inputs.iter().cloned());
             }
             record.lock = entry;
-            record.assessments = assessments;
+            record.attachments = links;
             record.local_only = local_only;
             let objects = self.layout.shared_objects();
             if old.is_none_or(|r| r.lock != record.lock) {
@@ -1168,7 +1180,7 @@ impl<'a> Worktree<'a> {
         for (id, parent) in deleted {
             let mut record = self.records[&parent].clone();
             record.deleted = true;
-            record.assessments.clear();
+            record.clear_attachments();
             record.lock = Entry::default();
             record.local_only = None;
             record.kind = RecordKind::Define;
@@ -1850,7 +1862,7 @@ impl Worktree<'_> {
         }
         entry.parents = vec![parent];
         entry.kind = kind;
-        entry.assessments.clear();
+        entry.clear_attachments();
         entry.at = Some(now);
         entry
             .author

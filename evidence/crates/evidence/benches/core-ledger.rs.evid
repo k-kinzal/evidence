@@ -12,7 +12,7 @@ note = "Record individual elapsed times with explicit fixture sizes and a separa
 
 [[claims]]
 id = "core-workloads"
-select = { lines = "157-324" }
+select = { lines = "157-327" }
 evidence = [
   "code.evidence.project",
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
@@ -23,7 +23,7 @@ note = "Exercise graph reads, citations, updates, pins, and restoration using th
 
 [[claims]]
 id = "ledger-workloads"
-select = { lines = "326-462" }
+select = { lines = "329-465" }
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },

@@ -35,8 +35,8 @@ note = "The order of the check (lock, journal recovery, verification of local an
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "517-552" } },
-  { ref = "code.evidence.store", select = { lines = "77-100" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
+  { ref = "code.evidence.store", select = { lines = "77-99" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } }]
 
 [[claims]]
@@ -53,10 +53,10 @@ select = { heading = "## Configuration" }
 note = "`gc.auto` runs the check after an update once 1024 records are held and the last check is more than a day old, and `store.path` names the local store, as the spec and the configuration and auto-collection code define."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.format.config", select = { lines = "170-182" } },
-  { ref = "code.evidence.format.config", select = { lines = "105-123" } },
+  { ref = "code.evidence.format.config", select = { lines = "114-126" } },
+  { ref = "code.evidence.format.config", select = { lines = "69-87" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "554-568" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "156-186" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } }]
 
 [[claims]]
 id = "output"
@@ -86,7 +86,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "517-552" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } }]
 
 [[claims]]

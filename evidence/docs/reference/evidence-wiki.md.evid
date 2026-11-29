@@ -21,7 +21,7 @@ note = "The program presents an Evidence project as a wiki, as the spec's introd
 evidence = [
   { ref = "spec.extensions", select = { lines = "41-50" } },
   { ref = "manifest.evidence-wiki", select = { lines = "1-3" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "18-47" } }]
+  { ref = "code.evidence-wiki.main", select = { lines = "19-48" } }]
 
 [[claims]]
 id = "synopsis"
@@ -29,11 +29,11 @@ select = { heading = "## Synopsis" }
 note = "Every subcommand and option in the synopsis is declared by the program's clap command line."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "18-47" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "49-83" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "84-121" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "122-164" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "165-215" } }]
+  { ref = "code.evidence-wiki.main", select = { lines = "19-48" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "50-84" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "85-122" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "123-165" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "166-216" } }]
 
 [[claims]]
 id = "description"
@@ -46,11 +46,11 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
   { ref = "code.evidence-wiki.config", select = { lines = "1-11" } },
   { ref = "code.evidence-wiki.agents", select = { lines = "64-91" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "44-99" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "154-158" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "301-351" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "576-620" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "621-671" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "45-100" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "155-159" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "302-352" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "577-622" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "623-673" } },
   { ref = "code.evidence-wiki.table", select = { lines = "8-48" } },
   { ref = "code.evidence-wiki.html", select = { lines = "591-644" } },
   { ref = "code.evidence-wiki.html", select = { lines = "962-1005" } },
@@ -70,7 +70,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
   { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "85-168" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "241-285" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "242-286" } },
   { ref = "code.evidence-wiki.server", select = { lines = "96-169" } },
   { ref = "code.evidence-wiki.server", select = { lines = "269-301" } },
   { ref = "code.evidence-wiki.server", select = { lines = "303-351" } },
@@ -105,7 +105,7 @@ evidence = [
   { ref = "code.evidence-wiki.search", select = { lines = "82-109" } },
   { ref = "code.evidence-wiki.search", select = { lines = "111-135" } },
   { ref = "code.evidence-wiki.search", select = { lines = "248-316" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "370-419" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "371-420" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "499-561" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "563-609" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "137-167" } },
@@ -132,10 +132,10 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
   { ref = "spec.extensions", select = { heading = "#### Skills" } },
   { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "420-471" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "472-500" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "501-517" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "519-546" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "421-472" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "473-501" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "502-518" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "520-547" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "36-91" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "92-147" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "406-422" } },
@@ -167,7 +167,7 @@ select = { lines = "156-165" }
 note = "`-C`/`--project` is a global option defaulting to the current directory, and `evidence -C DIR wiki` selects DIR because the CLI runs the Extension there; help and version come from clap."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "18-47" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "19-48" } },
   { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "10-33" } }]
 
@@ -177,7 +177,7 @@ select = { heading = "### init" }
 note = "`--pages` defaults to `wiki` and is written into the configuration, and `--no-skills` skips the skills, as declared and as `init` uses them; the CLI test runs `init --pages notes --no-skills`."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "49-83" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "50-84" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "85-168" } },
   { ref = "code.evidence-wiki.config", select = { lines = "201-240" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "35-155" } }]
@@ -188,7 +188,7 @@ select = { heading = "### serve" }
 note = "`--addr` overrides `[server] addr` and the Host check applies only on loopback, `--no-agents` keeps the scheduler off, as the security model defines and the server implements."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "49-83" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "50-84" } },
   { ref = "code.evidence-wiki.config", select = { lines = "56-71" } },
   { ref = "code.evidence-wiki.server", select = { lines = "96-169" } },
   { ref = "code.evidence-wiki.server", select = { lines = "269-301" } },
@@ -200,7 +200,7 @@ select = { heading = "### build" }
 note = "`-o`/`--out` defaults to `_site`, as declared, and the build writes there."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "49-83" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "50-84" } },
   { ref = "code.evidence-wiki.export", select = { lines = "31-51" } }]
 
 [[claims]]
@@ -209,8 +209,8 @@ select = { heading = "### check" }
 note = "`--json` prints the full report and `--strict` exits 1 when there are findings, as the Maintenance Report defines and `run-check` implements."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "49-83" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "286-310" } }]
+  { ref = "code.evidence-wiki.main", select = { lines = "50-84" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "287-311" } }]
 
 [[claims]]
 id = "options-search"
@@ -218,8 +218,8 @@ select = { heading = "### search" }
 note = "The words are joined with spaces, `--limit` defaults to 10, and the category, tag, and path filters narrow the results, as declared and as the search filter implements."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "84-121" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "311-369" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "85-122" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "312-370" } },
   { ref = "code.evidence-wiki.search", select = { lines = "12-58" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "137-167" } }]
 
@@ -229,7 +229,7 @@ select = { heading = "### grep" }
 note = "A literal or, with `--regex`, a regular expression, a path prefix filter, and a limit of 100 lines by default, as declared and as grep implements."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "84-121" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "85-122" } },
   { ref = "code.evidence-wiki.search", select = { lines = "248-316" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "35-155" } }]
 
@@ -239,7 +239,7 @@ select = { heading = "### show" }
 note = "The page is named by ID, title, alias, or path, `--section` matches a heading's text or anchor, and `--outline` stops after the outline, as declared and as `read_page` does."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Names and Links" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "122-164" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "123-165" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "499-561" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "611-627" } }]
 
@@ -249,7 +249,7 @@ select = { heading = "### new" }
 note = "The path, the required title, the ID derived from the path, the optional kind, repeatable aliases, categories, and tags, the description used as a category's text, and the author, as declared and as the new page and its evidence file are written."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "122-164" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "123-165" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "170-204" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "234-288" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "290-362" } },
@@ -261,8 +261,8 @@ select = { heading = "### agents run" }
 note = "`agents run` takes the name of a configured agent."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "165-215" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "420-471" } }]
+  { ref = "code.evidence-wiki.main", select = { lines = "166-216" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "421-472" } }]
 
 [[claims]]
 id = "options-skills-install"
@@ -270,8 +270,8 @@ select = { heading = "### skills install" }
 note = "`--dir` defaults to `.claude/skills` in the project root and `--force` replaces existing files, otherwise kept, as the Skills section defines and the installer implements."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Skills" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "165-215" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "472-500" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "166-216" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "473-501" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "76-83" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "293-319" } }]
 
@@ -281,8 +281,8 @@ select = { heading = "### tool" }
 note = "`tool` takes a name and JSON arguments defaulting to `{}`, or `--list`, as declared and tested."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "165-215" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "501-517" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "166-216" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "502-518" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "321-386" } }]
 
 [[claims]]
@@ -308,13 +308,13 @@ note = "Inaccurate: `skills install` prints a kept file as `kept  PATH (use --fo
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
   { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "241-285" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "286-310" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "311-369" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "370-419" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "420-471" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "472-500" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "501-517" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "242-286" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "287-311" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "312-370" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "371-420" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "421-472" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "473-501" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "502-518" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "170-204" } },
   { ref = "code.evidence-wiki.check", select = { lines = "15-48" } },
   { ref = "code.evidence-wiki.check", select = { lines = "50-78" } },
@@ -329,9 +329,9 @@ select = { heading = "## Exit Status" }
 note = "0 on success, 1 for `check --strict` with findings or a failed agent run, and 2 for any error, as the spec states, main maps errors, and the CLI tests check."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "217-239" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "286-310" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "420-471" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "218-240" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "287-311" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "421-472" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "10-33" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "157-192" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "388-443" } }]
@@ -344,7 +344,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "47-74" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "85-168" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "241-285" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "242-286" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "35-155" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "1583-1639" } }]
 
@@ -357,7 +357,7 @@ evidence = [
   { ref = "code.evidence-wiki.scaffold", select = { lines = "206-232" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "234-288" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "290-362" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "370-419" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "371-420" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "35-155" } }]
 
 [[claims]]
@@ -366,7 +366,7 @@ select = { lines = "428-444" }
 note = "The summary line and the action lines in report order, with the skills and explanations the report assigns, follow from the category, mention, orphan, and uncategorized checks."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "286-310" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "287-311" } },
   { ref = "code.evidence-wiki.check", select = { lines = "277-315" } },
   { ref = "code.evidence-wiki.check", select = { lines = "317-340" } },
   { ref = "code.evidence-wiki.check", select = { lines = "342-368" } },
@@ -380,8 +380,8 @@ note = "Search hits with snippets, grep lines with path and line number, and `sh
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
   { ref = "spec.extensions", select = { heading = "### Names and Links" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "311-369" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "370-419" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "312-370" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "371-420" } },
   { ref = "code.evidence-wiki.search", select = { lines = "218-246" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "499-561" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "611-627" } },
@@ -420,7 +420,7 @@ select = { lines = "550-564" }
 note = "`agents run` prints ok or failed with the exit code and log and exits 1 on failure, and `agents` lists each agent with its interval and last run, as main implements and the CLI test checks."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "420-471" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "421-472" } },
   { ref = "code.evidence-wiki.agents", select = { lines = "93-175" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "388-443" } }]
 

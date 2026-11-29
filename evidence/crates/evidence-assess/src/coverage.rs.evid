@@ -6,13 +6,13 @@ subject = "../../../../crates/evidence-assess/src/coverage.rs"
 
 [[claims]]
 id = "module-header"
-select = { lines = "1-19" }
-note = "Module doc, imports of the Core's coverage types, the exit status of a failed check, and the context shared by the reports."
+select = { lines = "1-20" }
+note = "Module doc, imports of the assessment report types, the exit status of a failed check, and the context shared by the reports."
 evidence = [{ ref = "spec.verification", select = { heading = "## Coverage as a Check" } }]
 
 [[claims]]
 id = "coverage-options"
-select = { lines = "21-53" }
+select = { lines = "22-54" }
 note = "Targets and the options --used, --from, --files, --broad, --min, --lines, --requirements and --revision."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
@@ -22,13 +22,13 @@ evidence = [
 
 [[claims]]
 id = "choose-report"
-select = { lines = "55-87" }
+select = { lines = "56-88" }
 note = "Chooses the report: requirement coverage of exactly one target, broad ranges, usage coverage, claim coverage in detail for a target that selects one pair, and otherwise one row per pair with a total."
 evidence = [{ ref = "spec.verification", select = { heading = "## Coverage as a Check" } }]
 
 [[claims]]
 id = "claim-coverage-detail"
-select = { lines = "89-179" }
+select = { lines = "90-180" }
 note = "Claim coverage of one pair: backed and by-claims shares with and without broad claims, counts, a note when coverage is of an adopted version the working file differs from, broad ranges, segments or every line, per-claim states, and unresolved primary and scope entries; fails below --min."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
@@ -38,19 +38,19 @@ evidence = [
 
 [[claims]]
 id = "percent-format"
-select = { lines = "181-183" }
+select = { lines = "182-184" }
 note = "Formats a share as a percentage for the report rows."
 evidence = [{ ref = "spec.verification", select = { heading = "## Coverage as a Check" } }]
 
 [[claims]]
 id = "print-broad"
-select = { lines = "185-207" }
+select = { lines = "186-208" }
 note = "Prints one broad range: the claim, the selected file and lines, the share of counted lines, and the reason when acknowledged."
 evidence = [{ ref = "spec.verification", select = { heading = "## Broad Ranges" } }]
 
 [[claims]]
 id = "several-pairs"
-select = { lines = "209-306" }
+select = { lines = "210-307" }
 note = "Claim coverage of several pairs as one row each and a total over all counted lines, with narrow shares; pairs whose coverage cannot be computed are skipped and counted. Inconsistent: every error is reported as a pair without a text subject."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
@@ -60,7 +60,7 @@ evidence = [
 
 [[claims]]
 id = "usage-report"
-select = { lines = "308-468" }
+select = { lines = "309-469" }
 note = "Usage coverage of the targets, optionally restricted to the claims of --from pairs: rows per pair and per file, the total, broad citations, skipped non-text files with the claims citing them, unresolved citations, citations of other revisions, every line of a single file, and failure below --min of the used share over all targets."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
@@ -70,7 +70,7 @@ evidence = [
 
 [[claims]]
 id = "broad-report"
-select = { lines = "470-531" }
+select = { lines = "471-536" }
 note = "Lists the broad claim ranges of the targets and broad citations of them with the configured share and minimum, failing when one is not acknowledged. Pairs whose coverage or usage cannot be computed are silently left out."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
@@ -79,7 +79,7 @@ evidence = [
 
 [[claims]]
 id = "requirement-report"
-select = { lines = "533-579" }
+select = { lines = "537-584" }
 note = "Requirement coverage of one pair, in its present version or a given revision: the matched share and each requirement's state with the claims satisfying it; fails below --min."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
@@ -88,7 +88,7 @@ evidence = [
 
 [[claims]]
 id = "short-id"
-select = { lines = "581-584" }
+select = { lines = "586-589" }
 note = "Shortens a version ID for the report headers."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
@@ -97,13 +97,13 @@ evidence = [
 
 [[claims]]
 id = "color-styles"
-select = { lines = "586-630" }
+select = { lines = "591-635" }
 note = "Styles and the output context: colors only on a terminal and never when NO_COLOR is set. The Extension has no --color option."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Global Options" } }]
 
 [[claims]]
 id = "status-labels"
-select = { lines = "632-662" }
+select = { lines = "637-667" }
 note = "Fixed-width words for the claim states, line statuses of claim coverage, and line statuses of usage coverage."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
@@ -113,7 +113,7 @@ evidence = [
 
 [[claims]]
 id = "json-envelope"
-select = { lines = "664-675" }
+select = { lines = "669-680" }
 note = "Writes a report as JSON in the envelope with the output version and one payload key."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },

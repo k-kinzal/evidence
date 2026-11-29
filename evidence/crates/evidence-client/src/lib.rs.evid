@@ -10,7 +10,7 @@ select = { lines = "1-52" }
 note = "The client stores a directory and a private registry, re-exports Core, and opens a project on demand. A status inspection can open a project even when configuration is invalid."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "code.evidence.project", select = { lines = "45-65" } },
+  { ref = "code.evidence.project", select = { lines = "41-61" } },
   { ref = "code.evidence-client.extensions", select = { lines = 10 } },
 ]
 
@@ -21,8 +21,8 @@ note = "Initialize a worktree or bare peer or clone a peer relative to the clien
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence.project", select = { lines = "67-76" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "54-104" } },
+  { ref = "code.evidence.project", select = { lines = "63-72" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "44-94" } },
 ]
 
 [[claims]]
@@ -32,9 +32,9 @@ note = "Collect pairs needing attention, validation and configuration diagnostic
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence.project", select = { lines = "173-176" } },
-  { ref = "code.evidence.project", select = { lines = "392-406" } },
-  { ref = "code.evidence.project", select = { lines = "476-479" } },
+  { ref = "code.evidence.project", select = { lines = "169-172" } },
+  { ref = "code.evidence.project", select = { lines = "324-338" } },
+  { ref = "code.evidence.project", select = { lines = "408-411" } },
 ]
 
 [[claims]]
@@ -43,7 +43,7 @@ select = { lines = "99-103" }
 note = "Open the project and return a typed report from the read-only property graph."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "code.evidence-client.graph", select = { lines = "257-295" } },
+  { ref = "code.evidence-client.graph", select = { lines = "252-290" } },
 ]
 
 [[claims]]

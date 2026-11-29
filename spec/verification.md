@@ -24,42 +24,24 @@ judged, but the person who pinned it may have been wrong. Evidence cannot decide
 let an evaluator, such as a model behind a decision API, give its opinion, and it can record
 that opinion together with exactly what the evaluator was shown. Assessment does this.
 
-The two parts belong to different components, for the reason AGENTS.md gives for every
-component boundary. The Core holds what has to be shared by everyone who works with the
-knowledge graph: how coverage is computed and how evaluations are recorded. The `evidence
-assess` Extension holds everything else: the commands, the use of coverage as a check, the
-particular evaluation of citation correctness, and the connection to evaluators.
+Core resolves the present or fixed subject, the claim range, each cited part, and their
+snapshot identities and storage classes. It also supplies the claim's freshness and stores
+opaque derived records under the project's retention, confidentiality, and synchronization
+rules. The [Extension contract](extensions.md#boundary-of-the-core) applies to any caller.
+
+`evidence assess` uses these operations to count coverage, check requirement citations,
+and identify broad ranges. It defines the evaluation requests and outcomes, the sidecar and
+archive formats, and the interpretation and replay of those records.
 
 ```mermaid
 flowchart LR
-    subgraph ext["evidence assess (Extension)"]
-        cov["coverage<br/><i>reports and checks</i>"]
-        cc["citation-correctness<br/><i>evaluation protocol</i>"]
-        rp["replay"]
-    end
-    subgraph core["Core"]
-        compute["coverage of claims,<br/>usage, requirements,<br/>broad ranges"]
-        capture["capturing exact texts<br/>at exact versions"]
-        record["assessment records<br/>and archives"]
-    end
-    evaluator[("external evaluator")]
-    cov --> compute
-    cc --> capture
-    cc --> record
-    rp --> record
-    cc -- "claimed and cited text" --> evaluator
-    rp -- "archived requests" --> evaluator
+    cov["Assess coverage"] --> inspect["Core: versions, ranges, and freshness"]
+    assess["Assess citation correctness"] --> capture["Core: freeze claim text and citations"]
+    assess --> record["Core: record opaque payload and inputs"]
+    replay["Assess replay"] --> record
+    assess -- "claimed and cited text" --> evaluator["Evaluator"]
+    replay -- "archived requests" --> evaluator
 ```
-
-| | Core | `evidence assess` |
-|---|---|---|
-| coverage | computes every coverage report from definitions, pins, and present versions | selects targets, renders the reports, turns them into checks with exit statuses |
-| assessment | captures the texts to be evaluated, records runs, keeps what they name, reads archives back | defines what is asked and how answers are read, talks to evaluators, replays runs |
-
-The Core does not interpret an evaluation. It records the kind of evaluation, the evaluator,
-and each outcome as data supplied by the Extension, just as the Ledger records structure without
-interpreting meaning. Another Extension can record a different kind of evaluation in the same
-records.
 
 ## A Running Example
 
@@ -103,11 +85,11 @@ Next season starts in May.
 version = 1
 id = "brief"
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "total"
 select = { lines = 5 }
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "alice"
 select = { lines = 6 }
 ```
@@ -120,7 +102,7 @@ id = "summary"
 [[claims]]
 id = "total"
 select = { heading = "## Total" }
-evidence = ["total", { ref = "brief", select = { lines = 5 }, satisfies = "total" }]
+evidence = ["total", { ref = "brief", select = { lines = 5 }, extensions = { assess = { satisfies = "total" } } }]
 note = "The section states the generated total."
 
 [[claims]]
@@ -133,7 +115,7 @@ note = "Alice's score is the third line of the table."
 select = { lines = 4 }
 note = "The title."
 
-[[scope]]
+[[extensions.assess.scope]]
 select = { lines = "1-3" }
 exclude = true
 note = "Front matter."
@@ -155,7 +137,7 @@ need evidence nor count as having it. Every counted line is counted exactly once
 claims cover it, so that one passage cited by many claims cannot make a document look better
 covered than it is.
 
-The **scope** of a subject is declared by its author in `[[scope]]` entries. Without an entry
+The **scope** of a subject is declared by its author in `[[extensions.assess.scope]]` entries. Without an entry
 that includes something, the whole subject is in scope. Including entries replace that default
 with the parts they name, and excluding entries then remove parts from whatever is in scope.
 
@@ -283,13 +265,14 @@ $ evidence assess coverage --used scores --from summary
 A subject can declare **requirements**, parts that other knowledge is expected to address, such
 as the points of a brief. Requirement coverage reports, for each requirement, whether some claim
 addresses it. Addressing is never inferred from text. A claim addresses a requirement only by
-saying so: one of its citations names the requirement with `satisfies`.
+saying so. The citation names the requirement in `extensions.assess.satisfies`.
 
 Such a citation must select exactly the requirement's part, in the same version. Otherwise a
 claim could state that it satisfies a point while citing something else, and a requirement could
 appear addressed by a citation that has moved away from it. A citation that names an unknown
-requirement, or selects anything other than the requirement's exact part, makes its claim
-broken.
+requirement, or selects a different part, is broken in the assessment coverage report.
+Core freshness, pinning, and validation use the citation itself and resolve its selected
+bytes and version.
 
 Each requirement takes the first state in this table that its satisfying claims reach:
 
@@ -328,7 +311,7 @@ affected by every change anywhere in what it selects. Both cases are detected.
 
 A range is **broad** when it selects more than a given share of the counted lines of a file that
 has at least a given number of counted lines. The share defaults to one half and the number to
-40 lines. Both are set in the `[coverage]` section of the configuration, as `broad_share` and
+40 lines. Both are set in `[extensions.assess.coverage]` as `broad_share` and
 `broad_min_lines`. The minimum exists because selecting all of a short file is precise: the
 whole file is exactly what is meant, as with the single number that `total` holds. The ranges
 checked are the claimed part of every claim, measured against its own subject, and the selection
@@ -441,11 +424,14 @@ claim judged `supported` stays stale if its source has changed. Whether to act o
 is for a person to decide, and if they do, they act on the claim and pin it again, which is the
 only way a judgment enters the record.
 
-A public archive is also available through Ledger synchronization. The version
-record that first captures a public run maps its run ID to a public chunk manifest.
-Later versions inherit access through the causal history. A reader checks the
-archive digest, format, public input classes, and its link to the selected pair
-before relying on it. Git can carry the public sidecar and archive independently.
+Use `evidence assess show TARGET` to list runs and `evidence assess show TARGET RUN` to
+read an archive. Public archives travel through the generic `assess` links of the owning
+pairs' Ledger histories. The Extension checks the archive format, the public input classes,
+and the result's relationship to the selected pair after Core verifies the content identity.
+Git can carry public sidecars and archives independently. Use `evidence assess migrate-sidecars`
+on older worktrees to register existing archives and their snapshot roots before collection.
+The Extension also reads the original `requirements`, `scope`, `satisfies`, `broad`, and
+`[coverage]` fields in version 1 projects.
 
 ## Evaluating Citation Correctness
 
@@ -465,7 +451,7 @@ sequenceDiagram
     A->>A: group claims that cite identical texts
     A->>E: one request per group, claims and citations in separate fields
     E-->>A: one answer per question, or a refusal or an error
-    A->>C: record the run: archive and assessment records
+    A->>C: submit archive bytes, snapshot inputs, and companion files
     C-->>A: run ID
     Note over A: only now are results printed
 ```

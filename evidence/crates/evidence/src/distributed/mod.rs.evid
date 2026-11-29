@@ -24,25 +24,25 @@ evidence = [
 
 [[claims]]
 id = "initialize-bare"
-select = { lines = "39-44" }
+select = { lines = "38" }
 note = "`evidence init --bare` creates a bare peer that holds only records and shared content."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 
 [[claims]]
 id = "clone"
-select = { lines = "46-94" }
+select = { lines = "38-84" }
 note = "`evidence clone REMOTE [DIR]` creates a worktree in an empty directory, records the remote as `origin`, and updates it."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 
 [[claims]]
 id = "push"
-select = { lines = "96-98" }
+select = { lines = "86-88" }
 note = "`evidence push [REMOTE]` sends records and shared objects."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 
 [[claims]]
 id = "status-issues"
-select = { lines = "100-102" }
+select = { lines = "90-92" }
 note = "The Ledger's diagnostics shown by `evidence status`, such as pairs whose content stays local."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
@@ -51,7 +51,7 @@ evidence = [
 
 [[claims]]
 id = "update-fetch"
-select = { lines = "104-155" }
+select = { lines = "94-146" }
 note = "An update holds the project lock and recovers the journal before changing anything, records unrecorded edits, fetches the branch's records for the targets and their dependencies from every remote unless offline, and for another branch or a bare peer only fetches."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -61,7 +61,7 @@ evidence = [
 
 [[claims]]
 id = "update-adopt-and-record"
-select = { lines = "156-186" }
+select = { lines = "147-177" }
 note = "Adopts, integrates, or holds back each evidence ID, runs the Core update without the held-back pairs, then records the adopted runs as versions and runs automatic collection."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -72,7 +72,7 @@ evidence = [
 
 [[claims]]
 id = "pin"
-select = { lines = "188-255" }
+select = { lines = "179-246" }
 note = "Pinning fetches first, is refused on a bare peer, while a local edit, missing object or waiting version stands in the way, and while conflict markers remain, then records the pins as versions."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -82,25 +82,25 @@ evidence = [
 
 [[claims]]
 id = "branches"
-select = { lines = "257-260" }
+select = { lines = "248-251" }
 note = "Lists the current branch and the participant's branches."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Branches" } }]
 
 [[claims]]
 id = "branch-create-delete"
-select = { lines = "262-276" }
+select = { lines = "253-267" }
 note = "`evidence branch NAME` records the current state and creates a branch from it; `evidence branch -d NAME` deletes it from the participant's list."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Branches" } }]
 
 [[claims]]
 id = "switch"
-select = { lines = "278-283" }
+select = { lines = "269-274" }
 note = "`evidence switch NAME` makes the working files show the branch."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Branches" } }]
 
 [[claims]]
 id = "merge-branch"
-select = { lines = "285-290" }
+select = { lines = "276-281" }
 note = "`evidence merge NAME` integrates another branch into the current one."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
@@ -109,27 +109,36 @@ evidence = [
 
 [[claims]]
 id = "resolve"
-select = { lines = "292-322" }
+select = { lines = "283-313" }
 note = "`evidence resolve ID --take ours|theirs|VERSION` records a `resolve` taking one recorded side of the conflict; without `--take` both sides are written between conflict markers."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
 
 [[claims]]
 id = "revert"
-select = { lines = "324-334" }
+select = { lines = "315-325" }
 note = "`evidence revert ID[@VERSION]` takes back an earlier version by recording a new one."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Immutability" } }]
 
 [[claims]]
 id = "write-operation"
-select = { lines = "336-344" }
+select = { lines = "327-335" }
 note = "Every changing operation requires a worktree, holds the exclusive project lock, and recovers the journal first."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "inspect-exports"
-select = { lines = "346" }
+select = { lines = "337" }
 note = "Exposes `log`, `diff`, and `gc`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "transport-access"
+select = { lines = "36-42" }
+note = "Supplies a project Ledger and merged settings for a transport caller."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
+  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
 ]

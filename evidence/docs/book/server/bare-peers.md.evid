@@ -11,7 +11,7 @@ note = "A bare peer holds records and shareable objects but no working files, so
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "13-40" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } }]
 
@@ -22,8 +22,8 @@ note = "`init --bare` creates `.evidence/bare` and `distributed/records/`, a pus
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
   { ref = "code.cas-fs.store", select = { lines = "559-563" } },
   { ref = "code.evidence.distributed.store", select = { lines = "214-215" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
@@ -38,8 +38,8 @@ select = { heading = "## What a Bare Peer Does and Refuses" }
 note = "Reading commands work in a bare peer, pinning is refused with `a bare peer has no working subjects to pin`, and every other changing operation with `this operation requires a worktree`, as the pin and write guards implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } }]
 
 [[claims]]
@@ -58,10 +58,10 @@ note = "A bare peer with remotes fetches records and their objects on `update` (
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "229-258" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "82-126" } }]
 
 [[claims]]

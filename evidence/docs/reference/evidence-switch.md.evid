@@ -35,12 +35,12 @@ note = "The order of `switch` (lock and recovery, connecting to peers, refusing 
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "278-283" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "269-274" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1441-1463" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "631-691" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "636-696" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1114-1164" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } }]
@@ -52,7 +52,7 @@ note = "`BRANCH` names `main`, a local branch, or one known from fetched records
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1316-1357" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1328-1369" } },
   { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
 ]
 
@@ -62,7 +62,7 @@ select = { heading = "## Configuration" }
 note = "Configured remotes are opened for missing objects and `branch.NAME.remote` restricts which versions advance the target branch."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
+  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } }]
 
@@ -81,8 +81,8 @@ note = "Switching to the current branch returns at once, and every refusal is an
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
 
@@ -93,9 +93,9 @@ note = "The transcripts show branch content restored on switching, unrecorded ed
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "631-691" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "636-696" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1114-1164" } },

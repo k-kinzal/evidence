@@ -36,11 +36,11 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "324-344" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1441-1463" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "315-335" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1587-1609" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1611-1646" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } }]
@@ -62,9 +62,9 @@ select = { heading = "## Configuration" }
 note = "`user.name` is the author of the `revert` record and configured remotes are opened for the earlier snapshot."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.format.config", select = { lines = "84-91" } },
-  { ref = "code.evidence.format.config", select = { lines = "134-148" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
+  { ref = "code.evidence.format.config", select = { lines = "48-55" } },
+  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1611-1646" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } }]
 
 [[claims]]
@@ -83,8 +83,8 @@ note = "Every refusal of `revert` is an error that exits 2, per the exit status 
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "324-344" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1634" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "315-335" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1587-1646" } }]
 
 [[claims]]
 id = "examples"
@@ -94,8 +94,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "code.evidence-cli.commands", select = { lines = "121-143" } },
   { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1657" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1441-1463" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1587-1669" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } }]

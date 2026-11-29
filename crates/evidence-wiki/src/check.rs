@@ -5,9 +5,9 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
+use crate::PageKind;
 use aho_corasick::{AhoCorasick, MatchKind};
 use evidence::Health;
-use evidence::format::PageKind;
 use serde::Serialize;
 
 use crate::wiki::{View, Wiki, normalize};
@@ -409,7 +409,7 @@ fn actions(r: &Report) -> Vec<Action> {
         "unpaired",
         "evidence-wiki-page",
         r.unpaired.len(),
-        "Markdown files without an evidence file: add one (title, [wiki], claims)",
+        "Markdown files without an evidence file: add one (title, [extensions.wiki], claims)",
     );
     add(
         "wanted_pages",
@@ -463,7 +463,7 @@ fn actions(r: &Report) -> Vec<Action> {
         "uncategorized",
         "evidence-wiki-update-category",
         r.uncategorized.len(),
-        "articles in no category: add `categories` to their [wiki]",
+        "articles in no category: add `categories` to their [extensions.wiki]",
     );
     add(
         "uncited",

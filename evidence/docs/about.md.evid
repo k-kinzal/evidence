@@ -24,8 +24,8 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
-  { ref = "code.evidence.format.evid", select = { lines = "238-301" } },
-  { ref = "code.evidence.format.evid", select = { lines = "452-473" } },
+  { ref = "code.evidence.format.evid", select = { lines = "248-311" } },
+  { ref = "code.evidence.format.evid", select = { lines = "462-504" } },
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
 ]
 
@@ -48,8 +48,8 @@ evidence = [
   { ref = "agents", select = { heading = "## Architecture" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "156-186" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } },
 ]
 
 [[claims]]
@@ -78,9 +78,9 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence.coverage", select = { lines = "309-328" } },
-  { ref = "code.evidence.coverage", select = { lines = "993-1010" } },
-  { ref = "code.evidence.assessment", select = { lines = "95-149" } },
+  { ref = "code.evidence.coverage", select = { lines = "482-501" } },
+  { ref = "code.evidence.coverage", select = { lines = "1129-1146" } },
+  { ref = "code.evidence.assessment", select = { lines = "49-103" } },
 ]
 
 [[claims]]
@@ -107,7 +107,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
   { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
-  { ref = "code.evidence-assess.main", select = { lines = "51-73" } },
+  { ref = "code.evidence-assess.main", select = { lines = "53-82" } },
 ]
 
 [[claims]]

@@ -11,5 +11,5 @@ note = "Render the client graph report as JSON, DOT, or tab-separated rows and s
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-client.graph", select = { lines = "257-295" } },
+  { ref = "code.evidence-client.graph", select = { lines = "252-290" } },
 ]

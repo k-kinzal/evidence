@@ -10,7 +10,7 @@ select = { lines = "1-13" }
 note = "Imports and a fixture record for `notes` on main."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "91-111" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "99-133" } },
 ]
 
 [[claims]]
@@ -20,7 +20,7 @@ note = "A record decodes only under its own digest and only from its canonical b
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "214" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "238" } },
 ]
 
 [[claims]]
@@ -30,9 +30,9 @@ note = "Records with non-portable paths, a wrong version or ID, a subject outsid
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "59-86" } }, { ref = "code.evidence.distributed.record", select = { lines = "148-153" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "154-182" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "214-223" } }, { ref = "code.evidence-ledger.record", select = { lines = "123-134" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "59-86" } }, { ref = "code.evidence.distributed.record", select = { lines = "171-176" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "177-206" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "238-247" } }, { ref = "code.evidence-ledger.record", select = { lines = "124-130" } },
 ]
 
 [[claims]]
@@ -42,7 +42,7 @@ note = "A conflict needs sorted unique parents, at least two of them, and confli
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "59-86" } }, { ref = "code.evidence.distributed.record", select = { lines = "148-153" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "183-212" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "214-223" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "59-86" } }, { ref = "code.evidence.distributed.record", select = { lines = "171-176" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "207-236" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "238-247" } },
 ]

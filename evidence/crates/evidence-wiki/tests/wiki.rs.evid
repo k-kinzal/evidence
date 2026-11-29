@@ -10,7 +10,7 @@ select = { lines = "1-14" }
 note = "Module documentation and imports of the end-to-end tests, which reach the wiki through its library modules."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "code.evidence-wiki.lib", select = { lines = "17-29" } },
+  { ref = "code.evidence-wiki.lib", select = { lines = "17-30" } },
 ]
 
 [[claims]]
@@ -20,8 +20,8 @@ note = "Builds a project with a home page, a term with an alias, a category page
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
   { ref = "spec.extensions", select = { heading = "### Categories" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "199-225" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "576-671" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "200-226" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "577-673" } },
 ]
 
 [[claims]]
@@ -32,11 +32,11 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Names and Links" } },
   { ref = "spec.extensions", select = { heading = "### Categories" } },
   { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "154-158" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "301-351" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "358-406" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "437-573" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "576-671" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "155-159" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "302-352" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "359-407" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "438-574" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "577-673" } },
 ]
 
 [[claims]]
@@ -236,7 +236,7 @@ select = { lines = "1478-1581" }
 note = "Verifies how a page shows its subject by format: text with escaping, a directory's files, binary files as downloads with their sizes, an absent subject, an unreadable table, the generated overview home, and the same cases through read_page."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "576-671" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "577-673" } },
   { ref = "code.evidence-wiki.html", select = { lines = "359-369" } },
   { ref = "code.evidence-wiki.html", select = { lines = "511-783" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1722-1734" } },

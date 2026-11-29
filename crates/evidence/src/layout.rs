@@ -64,10 +64,11 @@ impl LoadedConfig {
             "execution",
             "store",
             "discovery",
-            "coverage",
+            "extensions",
+            "coverage", // Legacy configuration namespace.
             "remote",
             "branch",
-            "daemon",
+            "daemon", // Legacy configuration namespace.
             "gc",
         ];
         figment = figment.merge(Env::prefixed("EVIDENCE_").split("__").filter(move |k| {

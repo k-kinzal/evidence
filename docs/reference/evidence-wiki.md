@@ -40,7 +40,7 @@ becomes a page:
   served over HTTP, it can also be queried with SQL.
 - An image subject is displayed as an image.
 
-The evidence file provides the page's `title`, `description`, and `tags`. A `[wiki]`
+The evidence file provides the page's `title`, `description`, and `tags`. A `[extensions.wiki]`
 table in the evidence file adds `kind` (`article` by default, `category`, or `term`),
 `aliases` (alternate names that link to the page), `categories` (category pages
 referenced by title, alias, or ID), and `hidden = true` (omits the page from listings and
@@ -116,7 +116,7 @@ sources that no page links to or cites.
 : Create a new page: writes the Markdown file at `path` with an initial heading (and, for
   a category, a description and a `## Pages` section) unless the file already exists,
   along with its evidence file containing the specified title, description, tags, author,
-  and `[wiki]` table. The ID defaults to the path within the `pages` directory with `/`
+  and `[extensions.wiki]` table. The ID defaults to the path within the `pages` directory with `/`
   replaced by `.` and the file extension removed (for example, `wiki/terms/sbom.md`
   becomes `terms.sbom`). Refuses to proceed if the evidence file already exists, the ID
   is already in use or invalid, or the path falls outside the project.
@@ -253,7 +253,7 @@ endpoint).
 : The evidence ID. Defaults to an ID derived from the path.
 
 `--kind <KIND>`
-: `article`, `category`, or `term`. When omitted, `[wiki] kind` is not written and the
+: `article`, `category`, or `term`. When omitted, `[extensions.wiki] kind` is not written and the
   page defaults to an article.
 
 `--alias <NAME>`, `--category <C>`, `--tag <T>`
@@ -455,7 +455,7 @@ description = "An inventory of software components."
 tags = ["supply-chain"]
 author = "docs"
 
-[wiki]
+[extensions.wiki]
 kind = "term"
 aliases = ["Software Bill of Materials"]
 categories = ["Supply chain"]
@@ -472,7 +472,7 @@ $ evidence wiki check
      1  outdated_categories  /evidence-wiki-update-category  category pages that do not list all their members
      1  unlinked_mentions    /evidence-wiki-link             mentions of other pages without a link
      1  orphans              /evidence-wiki-link             pages nothing links to and in no category
-     1  uncategorized        /evidence-wiki-update-category  articles in no category: add `categories` to their [wiki]
+     1  uncategorized        /evidence-wiki-update-category  articles in no category: add `categories` to their [extensions.wiki]
 details: evidence-wiki check --json
 ```
 

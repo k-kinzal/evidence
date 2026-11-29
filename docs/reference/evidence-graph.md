@@ -25,7 +25,6 @@ for health and [evidence log](evidence-log.md) for history.
 | `Evidence` | the evidence ID | every field of the evidence file (`id`, `version`, `title`, `subject`, `storage`, ...), plus `evid` (the path of the evidence file), `resolved_subject` (the subject path), and `content` (`editable` or `produced`) |
 | `Production` | `ID#production:NAME` | the fields of the production: `name`, `writes`, `inputs`, `run`, `interval`, ... |
 | `Claim` | `ID#claim:CLAIM` | the fields of the claim: `id`, `select`, `evidence`, ... |
-| `Requirement` | `ID#requirement:REQ` | the fields of the requirement |
 | `Unresolved` | the referenced ID | `id`; created for a reference whose target evidence ID does not exist |
 
 Paths are relative to the project root. `subject` is always set; when the evidence file
@@ -37,12 +36,11 @@ does not declare it, `subject` holds the derived subject path.
 |-------|------|----|------------|
 | `HAS_PRODUCTION` | `Evidence` | its `Production` | none |
 | `HAS_CLAIM` | `Evidence` | its `Claim` | none |
-| `HAS_REQUIREMENT` | `Evidence` | its `Requirement` | none |
 | `INPUT` | `Production` | `Evidence` or `Unresolved` node it reads | the reference as declared: `ref` for a plain ID, or the declared fields such as `ref`, `select`, `path`, and `revision` |
 | `CITES` | `Claim` | `Evidence` or `Unresolved` node it cites | the reference as declared |
 | `MEMBER_OF` | member `Evidence` | parent `Evidence` | `key`, the member's key in the list |
 
-All edges are directed.
+All edges are directed. Extension metadata stays in the definition and reference properties.
 
 ### Queries
 

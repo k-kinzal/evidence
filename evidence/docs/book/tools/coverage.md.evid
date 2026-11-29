@@ -11,7 +11,7 @@ note = "Coverage reports what is backed, what is used and what satisfies require
 evidence = [
   { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
   { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "55-87" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "56-88" } },
 ]
 
 [[claims]]
@@ -23,8 +23,8 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
   { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "55-87" } },
-  { ref = "code.evidence.coverage", select = { lines = "166-184" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "56-88" } },
+  { ref = "code.evidence.coverage", select = { lines = "341-359" } },
 ]
 
 [[claims]]
@@ -33,8 +33,8 @@ select = { heading = "## Claim Coverage" }
 note = "Single-pair claim coverage reports matched, primary and other line counts. Multi-pair coverage totals all counted lines. The line listing is available in the detailed view."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "89-179" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "215-325" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "90-180" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "216-326" } },
 ]
 
 [[claims]]
@@ -43,10 +43,10 @@ select = { heading = "## Usage Coverage" }
 note = "`--used` counts the lines citations select with the state of their claims, `--from` restricts the claims and `--files` adds per-file rows, as the Usage Coverage spec and the usage report implement."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "21-53" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "308-468" } },
-  { ref = "code.evidence.coverage", select = { lines = "713-752" } },
-  { ref = "code.evidence.coverage", select = { lines = "942-992" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "22-54" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "309-469" } },
+  { ref = "code.evidence.coverage", select = { lines = "890-932" } },
+  { ref = "code.evidence.coverage", select = { lines = "1078-1128" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "141-168" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "275-300" } },
 ]
@@ -57,10 +57,10 @@ select = { heading = "## Requirement Coverage" }
 note = "Requirements are declared parts, a claim addresses one only through `satisfies` selecting its exact part or becomes broken, and `--requirements` reports each state and the matched share, optionally at `--revision`."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "533-579" } },
-  { ref = "code.evidence.coverage", select = { lines = "404-450" } },
-  { ref = "code.evidence.coverage", select = { lines = "452-491" } },
-  { ref = "code.evidence.status", select = { lines = "811-853" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "537-584" } },
+  { ref = "code.evidence.coverage", select = { lines = "577-627" } },
+  { ref = "code.evidence.coverage", select = { lines = "629-668" } },
+  { ref = "code.evidence.status", select = { lines = "795-809" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "327-391" } },
 ]
 
@@ -70,8 +70,8 @@ select = { heading = "## Scope" }
 note = "Excluding `[[scope]]` entries remove lines from what counts, and including entries replace the default whole subject, as Counted Lines tabulates and the scope mask implements."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-  { ref = "code.evidence.coverage", select = { lines = "507-553" } },
-  { ref = "code.evidence.coverage", select = { lines = "911-941" } },
+  { ref = "code.evidence.coverage", select = { lines = "684-730" } },
+  { ref = "code.evidence.coverage", select = { lines = "1047-1077" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "260-273" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "141-168" } },
 ]
@@ -83,12 +83,12 @@ note = "A range over `broad_share` of a file with at least `broad_min_lines` cou
 evidence = [
   { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.format.config", select = { lines = "47-82" } },
-  { ref = "code.evidence.coverage", select = { lines = "260-307" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "185-207" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "470-531" } },
+  { ref = "code.evidence.format.config", select = { lines = "46" } },
+  { ref = "code.evidence.coverage", select = { lines = "433-480" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "186-208" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "471-536" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "170-202" } },
-  { ref = "test.evidence.project", select = { lines = "1602-1727" } },
+  { ref = "test.evidence.project", select = { lines = "1107-1141" } },
 ]
 
 [[claims]]
@@ -100,9 +100,9 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "89-179" } },
-  { ref = "code.evidence-assess.main", select = { lines = "75-84" } },
-  { ref = "code.evidence.coverage", select = { lines = "452-491" } },
+  { ref = "code.evidence-assess.coverage", select = { lines = "90-180" } },
+  { ref = "code.evidence-assess.main", select = { lines = "84-93" } },
+  { ref = "code.evidence.coverage", select = { lines = "629-668" } },
   { ref = "code.evidence-cli.commands", select = { lines = "121-143" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "327-391" } },

@@ -34,7 +34,7 @@ pub(super) fn combine(
         .ok_or_else(|| Error::Invalid("merge requires versions".into()))?;
     let mut result = (*first).clone();
     result.parents = parents;
-    result.assessments.clear();
+    result.clear_attachments();
     result.kind = RecordKind::Merge;
     line.clone_into(&mut result.line);
     branch.clone_into(&mut result.branch);
