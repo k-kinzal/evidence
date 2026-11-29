@@ -13,13 +13,13 @@ note = "Checks that overlapping spans give the higher status, that blank lines a
 [[claims]]
 id = "test-line-boundaries"
 select = { lines = "84-121" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "116-157" } }, { ref = "code.span-select.lib", select = { lines = "248-299" } }, { ref = "code.span-select.lines", select = { lines = "1-28" } }, { ref = "code.span-select.lines", select = { lines = "30-49" } }, { ref = "code.span-select.lines", select = { lines = "51-64" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "118-159" } }, { ref = "code.span-select.lib", select = { lines = "250-301" } }, { ref = "code.span-select.lines", select = { lines = "1-28" } }, { ref = "code.span-select.lines", select = { lines = "30-49" } }, { ref = "code.span-select.lines", select = { lines = "51-64" } }]
 note = "Checks line boundaries with CRLF and without a final newline, ranges past the end, invalid ranges, and the textual forms of selectors."
 
 [[claims]]
 id = "test-reanchor"
 select = { lines = "123-155" }
-evidence = [{ ref = "spec.freshness", select = { heading = "## The State of a Claim" } }, { ref = "code.span-select.lib", select = { lines = "359-397" } }]
+evidence = [{ ref = "spec.freshness", select = { heading = "## The State of a Claim" } }, { ref = "code.span-select.lib", select = { lines = "361-399" } }]
 note = "Checks that exact content is preferred, that whitespace-tolerant matching is a fallback, and that missing or repeated content gives no suggestion."
 
 [[claims]]
@@ -37,7 +37,7 @@ note = "Checks that marker names match whole words and that missing, empty, and 
 [[claims]]
 id = "test-headings"
 select = { lines = "195-222" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.markdown", select = { lines = "1-40" } }, { ref = "code.span-select.markdown", select = { lines = "42-51" } }, { ref = "code.span-select.markdown", select = { lines = "53-77" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.markdown", select = { lines = "1-48" } }, { ref = "code.span-select.markdown", select = { lines = "50-59" } }, { ref = "code.span-select.markdown", select = { lines = "61-85" } }]
 note = "Checks matching by text including inline code, level prefixes, and surrounding whitespace."
 
 [[claims]]

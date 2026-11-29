@@ -30,11 +30,11 @@ note = "`diff ID` shows the unrecorded edit, and deleting a pinned subject lets 
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence.update", select = { lines = "275-310" } },
+  { ref = "code.evidence.update", select = { lines = "287-322" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1279-1303" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "281-299" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "286-305" } },
   { ref = "code.evidence.status", select = { lines = "281-320" } },
-  { ref = "code.evidence.status", select = { lines = "715-745" } },
+  { ref = "code.evidence.status", select = { lines = "716-746" } },
 ]
 
 [[claims]]
@@ -48,9 +48,9 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
   { ref = "code.evidence-cli.commands", select = { lines = "121-143" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "300-340" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "341-349" } },
-  { ref = "code.evidence.status", select = { lines = "542-597" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "306-346" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "347-355" } },
+  { ref = "code.evidence.status", select = { lines = "543-598" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
 ]
 
@@ -63,7 +63,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
-  { ref = "code.evidence.status", select = { lines = "787-808" } },
+  { ref = "code.evidence.status", select = { lines = "788-809" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
 ]
 
@@ -75,8 +75,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
-  { ref = "code.evidence.status", select = { lines = "542-597" } },
-  { ref = "code.evidence.status", select = { lines = "787-808" } },
+  { ref = "code.evidence.status", select = { lines = "543-598" } },
+  { ref = "code.evidence.status", select = { lines = "788-809" } },
 ]
 
 [[claims]]

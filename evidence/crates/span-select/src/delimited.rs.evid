@@ -6,7 +6,7 @@ subject = "../../../../crates/span-select/src/delimited.rs"
 
 [[claims]]
 id = "coordinates-and-records"
-select = { lines = "1-121" }
+select = { lines = "1-149" }
 note = "Reads logical CSV and TSV records and preserves the source range of each field."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
@@ -14,9 +14,17 @@ evidence = [
 
 [[claims]]
 id = "tabular-selection"
-select = { lines = "123-173" }
+select = { lines = "151-196" }
 note = "Selects a run of records or one field and compares decoded field strings."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
   { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
+]
+
+[[claims]]
+id = "decoded-records"
+select = { lines = "57-73" }
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
+  { ref = "spec.interfaces", select = { heading = "### Subject Schemas" } },
 ]

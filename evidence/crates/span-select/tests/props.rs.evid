@@ -7,19 +7,19 @@ subject = "../../../../crates/span-select/tests/props.rs"
 [[claims]]
 id = "test-line-ranges"
 select = { lines = "1-18" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "301-357" } }, { ref = "code.span-select.lines", select = { lines = "51-64" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "303-359" } }, { ref = "code.span-select.lines", select = { lines = "51-64" } }]
 note = "Checks that any range inside a document selects exactly its lines."
 
 [[claims]]
 id = "test-json-pointer"
 select = { lines = "20-29" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "301-357" } }, { ref = "code.span-select.json", select = { lines = "270-291" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "303-359" } }, { ref = "code.span-select.json", select = { lines = "270-291" } }]
 note = "Checks that every pointer into a generated document selects text that parses to the value a JSON library finds."
 
 [[claims]]
 id = "test-reanchor"
 select = { lines = "31-40" }
-evidence = [{ ref = "spec.freshness", select = { heading = "## The State of a Claim" } }, { ref = "code.span-select.lib", select = { lines = "359-397" } }]
+evidence = [{ ref = "spec.freshness", select = { heading = "## The State of a Claim" } }, { ref = "code.span-select.lib", select = { lines = "361-399" } }]
 note = "Checks that unique pinned text is found again after lines are inserted before it."
 
 [[claims]]

@@ -49,7 +49,7 @@ evidence = [
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "560-584" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
 ]
 

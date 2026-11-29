@@ -590,6 +590,9 @@ Derived productions, including commands that invoke an AI tool, declare their in
 way. Core schedules them in dependency order, checks results, and records adoptions atomically.
 Written knowledge uses citations. When they go stale, the controller reports the claims that
 need review. A person can revise the subject or pin the reviewed citations through Core.
+Core also reports working subject schema violations as findings for the relevant evidence
+ID. They require attention even if no production is due. A production whose candidate
+fails its schema contributes a failed run and retains its prior adopted version.
 
 The production definition and its run record describe the generation method and the exact
 input snapshots. Core links an adopted version to its predecessor and handles confidentiality

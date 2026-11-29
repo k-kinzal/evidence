@@ -16,6 +16,6 @@ evidence = [
 
 [[claims]]
 id = "presentation"
-select = { lines = "93-138" }
+select = { lines = "93-141" }
 note = "Display scheduling state, pass results, and citations needing review."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Decisions and Records" } }]

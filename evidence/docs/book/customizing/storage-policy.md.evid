@@ -64,7 +64,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-58" } },
-  { ref = "code.evidence.status", select = { lines = "419-552" } },
+  { ref = "code.evidence.status", select = { lines = "419-553" } },
 ]
 
 [[claims]]

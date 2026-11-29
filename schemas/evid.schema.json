@@ -86,6 +86,26 @@
       ],
       "type": "object"
     },
+    "ColumnType": {
+      "description": "Decoding of a named CSV or TSV column before applying the JSON Schema.",
+      "oneOf": [
+        {
+          "const": "integer",
+          "description": "A signed or unsigned integer representable in JSON.",
+          "type": "string"
+        },
+        {
+          "const": "number",
+          "description": "A finite JSON number.",
+          "type": "string"
+        },
+        {
+          "const": "boolean",
+          "description": "`true` or `false`.",
+          "type": "string"
+        }
+      ]
+    },
     "Definition": {
       "additionalProperties": false,
       "properties": {
@@ -590,13 +610,39 @@
       ],
       "type": "object"
     },
+    "SchemaSource": {
+      "anyOf": [
+        {
+          "description": "Path to a JSON Schema, relative to the evidence file.",
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "additionalProperties": true,
+          "description": "A JSON Schema written as TOML in the evidence file.",
+          "type": "object"
+        },
+        {
+          "description": "An inline JSON Schema that accepts or rejects every instance.",
+          "type": "boolean"
+        }
+      ],
+      "description": "Source of a subject's JSON Schema."
+    },
     "SchemaSpec": {
       "additionalProperties": false,
       "description": "Subject schema (`[schema]`).",
       "properties": {
+        "column_types": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ColumnType"
+          },
+          "description": "CSV and TSV columns to decode as typed values. Other columns stay strings.",
+          "type": "object"
+        },
         "json_schema": {
-          "description": "Path to a JSON Schema, relative to the evidence file.",
-          "type": "string"
+          "$ref": "#/$defs/SchemaSource",
+          "description": "A JSON Schema file or an inline schema."
         }
       },
       "required": [

@@ -40,7 +40,7 @@ evidence = [
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "857-902" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
   { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
 ]
@@ -54,7 +54,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
   { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
   { ref = "test.evidence.distributed.worktree", select = { lines = "105-155" } },
 ]
 
@@ -76,7 +76,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "450-468" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "460-508" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1302-1360" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },

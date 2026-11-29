@@ -100,7 +100,7 @@ note = "The transcripts show taking the other side, inspecting the sides with `d
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "430-508" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "440-518" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },

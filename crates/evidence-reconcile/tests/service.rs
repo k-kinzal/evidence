@@ -328,3 +328,67 @@ encryption = false
         "published\n"
     );
 }
+
+#[test]
+fn passes_report_editable_schema_issues_and_rejected_production_results() {
+    let fixture = Fixture::new();
+    let root = fixture.project("catalog");
+    fs::write(root.join("notes.md"), "# Draft\n").unwrap();
+    fs::write(
+        root.join("notes.md.evid"),
+        r###"version = 1
+id = "notes"
+[schema.json_schema]
+const = ["# Notes", "## Summary"]
+"###,
+    )
+    .unwrap();
+    fixture.control("register", Some(&root));
+    let _daemon = Daemon::spawn(&mut fixture.daemon("60"));
+    wait_for(|| fixture.status(&root)["last"]["outcome"] == "needs-attention");
+    let status = fixture.status(&root);
+    let finding = &status["last"]["findings"][0];
+    assert_eq!(finding["id"], "notes");
+    assert!(
+        finding["reasons"][0]
+            .as_str()
+            .unwrap()
+            .contains("subject-schema")
+    );
+    assert_eq!(
+        fs::read_to_string(root.join("notes.md")).unwrap(),
+        "# Draft\n"
+    );
+
+    fs::write(root.join("notes.md"), "# Notes\n\n## Summary\n").unwrap();
+    fixture.control("trigger", Some(&root));
+    wait_for(|| fixture.status(&root)["last"]["outcome"] == "current");
+
+    fs::write(root.join("incoming.txt"), "\"bad\"").unwrap();
+    fs::write(
+        root.join("data.json.evid"),
+        r#"version = 1
+id = "data"
+[schema.json_schema]
+type = "object"
+[[productions]]
+name = "fetch"
+writes = ["subject"]
+run = ["cat", "incoming.txt"]
+stdout = true
+"#,
+    )
+    .unwrap();
+    fixture.control("trigger", Some(&root));
+    wait_for(|| fixture.status(&root)["last"]["outcome"] == "failed");
+    let status = fixture.status(&root);
+    let finding = &status["last"]["findings"][0];
+    assert_eq!(finding["id"], "data");
+    assert!(
+        finding["reasons"][0]
+            .as_str()
+            .unwrap()
+            .contains("output does not match schema")
+    );
+    assert!(!root.join("data.json").exists());
+}

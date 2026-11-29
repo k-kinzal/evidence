@@ -458,17 +458,6 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
             );
         }
     }
-    if file.schema.is_some() && writers.is_empty() {
-        out.push(
-            Diagnostic::warning(
-                "schema-unused",
-                "`[schema]` checks new subject versions, but no production writes the subject"
-                    .to_owned(),
-            )
-            .at_pointer("/schema"),
-        );
-    }
-
     if let Some(members) = &file.members {
         out.extend(members.check());
     }

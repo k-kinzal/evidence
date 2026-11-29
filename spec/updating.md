@@ -294,15 +294,22 @@ what a run may yield is part of what defines generated knowledge.
 |---|---|
 | the command succeeded | it started, exited with status 0, and finished within its time limit |
 | the subject was written | a production that writes the subject has written `{output}` |
-| the subject is well-formed | a JSON, JSON Lines, or TOML subject parses as its format; with `[schema]`, the JSON, TOML, or JSON-compatible YAML value, or each nonblank JSON Lines record, matches the schema instead |
+| the subject is well-formed | a generated JSON, JSON Lines, or TOML subject parses as its format |
+| the subject conforms | if declared, its [subject schema](interfaces.md#subject-schemas) accepts the candidate |
 | the subject is accepted | the `[verify]` command, given the candidate as `{output}`, exits with status 0 |
 | the locator is known | every locator command succeeded |
 | the claims keep to their contract | the claims document is valid and every returned claim meets the conditions above |
-| the definition is the one that ran | the evidence file defines the pair as it did when the run was planned |
+| the definition is the one that ran | the evidence definition and referenced schemas are the ones the run used |
 
 The last condition guards against a definition being edited while its method runs. A result
 produced under one definition is not evidence for another, so nothing is adopted, and the
-edit is kept.
+edit is kept. If `[schema]` is present, the candidate bytes checked against it must be the
+bytes adopted.
+
+For an editable subject, Core checks the working file during status and update. A schema
+violation blocks a pin of that subject, a production that generates claims for it, or a
+production using it as a current input. The author can revise the file or its schema before
+retrying. Core resolves fixed citations against their recorded historical versions.
 
 A result that passes is adopted even if it is identical to the adopted version. The run is
 then **unchanged**: its record replaces the previous one, so that it names the inputs this run

@@ -63,16 +63,16 @@ evidence = [{ ref = "spec.interfaces", select = { heading = "### Targets" } }]
 
 [[claims]]
 id = "planned"
-select = { lines = "197-206" }
+select = { lines = "197-207" }
 note = "What a pin request plans per pair before committing: the evidence file text and captured subject it was computed from, the subject version, whether it is published in plaintext, and the pins."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.pin", select = { lines = "450-529" } },
+  { ref = "code.evidence.pin", select = { lines = "471-566" } },
 ]
 
 [[claims]]
 id = "pin-selection"
-select = { lines = "208-252" }
+select = { lines = "209-253" }
 note = "Explicit pinning requires targets and groups the selected claims by pair; naming a pair selects all its claims."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
@@ -81,7 +81,7 @@ evidence = [
 
 [[claims]]
 id = "pin-subject-and-references"
-select = { lines = "253-288" }
+select = { lines = "254-289" }
 note = "Reads the evidence file and the subject version once per pair and resolves each cited version once; a pair whose subject cannot be pinned fails as a whole."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
@@ -90,13 +90,13 @@ evidence = [
 
 [[claims]]
 id = "pin-storage-decision"
-select = { lines = "289-317" }
+select = { lines = "290-318" }
 note = "Decides the protection of the captured subject from the versions it rests on, including the versions its claims cite, and refuses when the request cannot be honored."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
 
 [[claims]]
 id = "pin-version-of"
-select = { lines = "318-340" }
+select = { lines = "319-341" }
 note = "Citations of the claim's own subject use the same version as the claimed part; every other cited version is kept in the object store unless this is a dry run."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
@@ -105,7 +105,7 @@ evidence = [
 
 [[claims]]
 id = "pin-build-and-commit"
-select = { lines = "341-387" }
+select = { lines = "342-389" }
 note = "Builds the pin of every selected claim; if any claim cannot be pinned or this is a dry run, nothing is recorded, otherwise all are committed together."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
@@ -114,7 +114,7 @@ evidence = [
 
 [[claims]]
 id = "subject-for-pin"
-select = { lines = "388-447" }
+select = { lines = "390-468" }
 note = "Editable subjects use a working snapshot, generated subjects use the adopted snapshot, and sealed pins require a usable key."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
@@ -124,7 +124,7 @@ evidence = [
 
 [[claims]]
 id = "commit-conflict-check"
-select = { lines = "450-477" }
+select = { lines = "471-508" }
 note = "If the evidence file or the captured subject changed since the pins were computed, nothing is recorded."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
@@ -133,7 +133,7 @@ evidence = [
 
 [[claims]]
 id = "commit-publish-and-stage"
-select = { lines = "478-512" }
+select = { lines = "515-549" }
 note = "Keeps the subject version, publishes the subject in plaintext or as a replay object together with its pins, and stages the new pins; a pair without claims records its present content."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
@@ -143,7 +143,7 @@ evidence = [
 
 [[claims]]
 id = "commit-history"
-select = { lines = "513-529" }
+select = { lines = "550-566" }
 note = "Commits all staged pins of every pair as one transaction, then appends a pin event to each pair's local history."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
@@ -152,23 +152,31 @@ evidence = [
 
 [[claims]]
 id = "plan-then"
-select = { lines = "531-580" }
+select = { lines = "568-618" }
 note = "Test support: plans the pins of a pair, runs a callback, then commits, so tests can change files between planning and commitment."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
   { ref = "code.evidence.pin", select = { lines = "35-90" } },
-  { ref = "code.evidence.pin", select = { lines = "389-448" } },
-  { ref = "code.evidence.pin", select = { lines = "450-529" } },
+  { ref = "code.evidence.pin", select = { lines = "391-469" } },
+  { ref = "code.evidence.pin", select = { lines = "471-566" } },
 ]
 
 [[claims]]
 id = "test-changes-while-pinning-are-conflicts"
-select = { lines = "582-630" }
+select = { lines = "621-669" }
 note = "Verifies that a definition or subject changed between planning and commitment records nothing, and that without interference the pin is recorded outside the evidence file."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.pin", select = { lines = "450-477" } },
-  { ref = "code.evidence.pin", select = { lines = "513-529" } },
-  { ref = "code.evidence.pin", select = { lines = "531-580" } },
+  { ref = "code.evidence.pin", select = { lines = "471-508" } },
+  { ref = "code.evidence.pin", select = { lines = "550-566" } },
+  { ref = "code.evidence.pin", select = { lines = "568-618" } },
+]
+
+[[claims]]
+id = "pin-schema"
+select = { lines = "443-469" }
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+  { ref = "agents", select = { heading = "#### Atomicity" } },
 ]

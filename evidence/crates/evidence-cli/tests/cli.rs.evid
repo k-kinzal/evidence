@@ -30,7 +30,7 @@ select = { lines = "59-68" }
 note = "Pins targets through the Core and asserts the pin was recorded."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
-  { ref = "code.evidence.pin", select = { lines = "210-387" } },
+  { ref = "code.evidence.pin", select = { lines = "211-389" } },
 ]
 
 [[claims]]
@@ -60,7 +60,7 @@ select = { lines = "183-196" }
 note = "Replaces snapshot IDs in human-readable update output so it can be compared with the snapshot file."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-349" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
 ]
 
 [[claims]]
@@ -82,7 +82,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "356-417" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence.project", select = { lines = "68-71" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "104-186" } },
@@ -99,7 +99,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "356-417" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
   { ref = "code.evidence-cli.output", select = { lines = "35-68" } },
   { ref = "code.evidence.project", select = { lines = "54-65" } },
   { ref = "code.evidence.validate", select = { lines = "14-77" } },
@@ -129,13 +129,13 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-349" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "356-417" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
   { ref = "code.evidence-client.graph", select = { lines = "139-201" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "code.evidence.update", select = { lines = "217-448" } },
-  { ref = "code.evidence.update", select = { lines = "491-513" } },
+  { ref = "code.evidence.update", select = { lines = "229-472" } },
+  { ref = "code.evidence.update", select = { lines = "515-537" } },
   { ref = "code.evidence.status", select = { lines = "282-406" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
 ]
@@ -148,8 +148,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
-  { ref = "code.evidence.update", select = { lines = "217-448" } },
-  { ref = "code.evidence.update", select = { lines = "671-694" } },
+  { ref = "code.evidence.update", select = { lines = "229-472" } },
+  { ref = "code.evidence.update", select = { lines = "696-719" } },
 ]
 
 [[claims]]
@@ -183,9 +183,9 @@ note = "A failed run exits 1, keeps the adopted subject, and records the failed 
 evidence = [
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-349" } },
-  { ref = "code.evidence.update", select = { lines = "217-448" } },
-  { ref = "code.evidence.update", select = { lines = "1459-1487" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
+  { ref = "code.evidence.update", select = { lines = "229-472" } },
+  { ref = "code.evidence.update", select = { lines = "1520-1548" } },
 ]
 
 [[claims]]
@@ -196,7 +196,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "510-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "520-619" } },
   { ref = "code.evidence.layout", select = { lines = "45-81" } },
   { ref = "code.evidence.layout", select = { lines = "104-110" } },
   { ref = "code.evidence.layout", select = { lines = "126-166" } },
@@ -213,7 +213,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "25-34" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "510-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "520-619" } },
   { ref = "code.evidence.layout", select = { lines = "40-42" } },
   { ref = "code.evidence.layout", select = { lines = "121-123" } },
   { ref = "code.evidence.layout", select = { lines = "188-197" } },
@@ -226,10 +226,10 @@ note = "One update creates and fetches the members of a list; a new entry adds a
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "260-280" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "265-285" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-130" } },
   { ref = "code.evidence.membership", select = { lines = "71-163" } },
-  { ref = "code.evidence.update", select = { lines = "460-487" } },
+  { ref = "code.evidence.update", select = { lines = "484-511" } },
 ]
 
 [[claims]]
@@ -239,7 +239,7 @@ note = "An adoption stopped before the commit marker changes nothing and one sto
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "356-417" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
   { ref = "code.evidence.journal", select = { lines = "22-27" } },
   { ref = "code.evidence.journal", select = { lines = "81-96" } },
   { ref = "code.evidence.journal", select = { lines = "166-195" } },
@@ -257,7 +257,7 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-349" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
   { ref = "code.evidence.replay", select = { lines = "22-147" } },
   { ref = "code.evidence.replay", select = { lines = "250-316" } },
   { ref = "code.evidence.replay", select = { lines = "438-532" } },
@@ -329,7 +329,7 @@ note = "A list restored from the shared store creates its members and generates 
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
   { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } },
-  { ref = "code.evidence.update", select = { lines = "217-448" } },
+  { ref = "code.evidence.update", select = { lines = "229-472" } },
   { ref = "code.evidence.membership", select = { lines = "71-163" } },
   { ref = "code.evidence.plain", select = { lines = "90-148" } },
 ]
@@ -355,6 +355,6 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
   { ref = "spec.reproduction", select = { heading = "## Reproduction and Confidentiality" } },
   { ref = "code.evidence.lockfile", select = { lines = "382-434" } },
-  { ref = "code.evidence.pin", select = { lines = "210-387" } },
+  { ref = "code.evidence.pin", select = { lines = "211-389" } },
   { ref = "code.evidence.remove", select = { lines = "111-135" } },
 ]

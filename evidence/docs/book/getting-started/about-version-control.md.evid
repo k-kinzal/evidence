@@ -42,7 +42,7 @@ evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.overview", select = { heading = "## Three Purposes" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.update", select = { lines = "489-513" } },
-  { ref = "code.evidence.update", select = { lines = "515-591" } },
-  { ref = "code.evidence.status", select = { lines = "787-808" } },
+  { ref = "code.evidence.update", select = { lines = "513-537" } },
+  { ref = "code.evidence.update", select = { lines = "539-615" } },
+  { ref = "code.evidence.status", select = { lines = "788-809" } },
 ]

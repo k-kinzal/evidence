@@ -99,3 +99,13 @@ its original pin remain available for that review.
 Use `evidence update source` to request a particular acquisition before it is due. See
 [Updating](evidence-update.md) for targeted updates and [History](evidence-log.md) for the
 version records they create.
+
+## Resolve Schema Findings
+
+When a working subject violates its [declared schema](guides/evid-format.md#schema),
+`evidence reconcile status` names the evidence ID and shows the validation diagnostics.
+An invalid hand-written subject brings the pass to `needs-attention`. A production that
+returns an invalid candidate brings the pass to `failed` and keeps the previous adopted
+version. Revise the schema in the evidence file if the declared shape is wrong, or fix the
+subject or its production to satisfy the contract. A scheduled or triggered pass checks
+the result.

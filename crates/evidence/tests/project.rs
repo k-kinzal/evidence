@@ -2647,9 +2647,6 @@ json_schema = "../schemas/record.json"
     let p = fx.project();
     let validate = || {
         let diagnostics = p.validate(&["records".into()]).unwrap();
-        let (warning, diagnostics) = diagnostics.split_first().unwrap();
-        assert_eq!(warning.code, "schema-unused");
-        assert!(!warning.is_error());
         assert!(
             diagnostics.iter().all(|d| {
                 d.code == "subject-schema"
@@ -2716,7 +2713,7 @@ fn validation_distinguishes_schema_loading_from_subject_parsing_errors() {
             "text",
             "text.txt",
             "schema.json",
-            "a JSON Schema needs a json, jsonl, toml, or yaml subject (this one is Text)",
+            "a JSON Schema needs a json, jsonl, toml, yaml, csv, tsv, or markdown subject (this one is Text)",
         ),
         (
             "unreadable",
@@ -2753,17 +2750,23 @@ fn validation_distinguishes_schema_loading_from_subject_parsing_errors() {
             &format!("version = 1\nid = \"{id}\"\n[schema]\njson_schema = \"{schema}\"\n"),
         );
         let diagnostics = fx.project().validate(&[id.into()]).unwrap();
-        let (warning, diagnostics) = diagnostics.split_first().unwrap();
-        assert_eq!(warning.code, "schema-unused");
-        assert!(!warning.is_error());
         if expected.is_empty() {
             assert!(diagnostics.is_empty(), "{diagnostics:?}");
         } else {
-            let [diagnostic] = diagnostics else {
+            let [diagnostic] = diagnostics.as_slice() else {
                 panic!("{id}: {diagnostics:?}");
             };
-            assert_eq!(diagnostic.code, "subject-schema", "{diagnostic:?}");
-            assert_eq!(diagnostic.file.as_deref(), Some(Path::new(file)));
+            if schema == "schema.json" {
+                assert_eq!(diagnostic.code, "subject-schema", "{diagnostic:?}");
+                assert_eq!(diagnostic.file.as_deref(), Some(Path::new(file)));
+            } else {
+                assert_eq!(diagnostic.code, "schema-definition", "{diagnostic:?}");
+                assert_eq!(
+                    diagnostic.file.as_deref(),
+                    Some(Path::new(&format!("{file}.evid")))
+                );
+                assert_eq!(diagnostic.pointer.as_deref(), Some("/schema/json_schema"));
+            }
             assert!(diagnostic.is_error(), "{diagnostic:?}");
             assert!(diagnostic.message.starts_with(expected), "{diagnostic:?}");
             if schema != "schema.json" {
@@ -3750,5 +3753,203 @@ fn status_reads_fresh_citations_on_each_inspection() {
     for report in &after[..2] {
         assert_eq!(report.claims[0].health, ClaimHealth::Stale);
         assert_eq!(report.claims[0].references[0].snapshot, after[2].snapshot);
+    }
+}
+
+#[test]
+fn inline_schema_rejects_generated_output_and_rechecks_when_definition_changes() {
+    let fx = Fixture::new();
+    let definition = |minimum| {
+        format!(
+            r##"version = 1
+id = "data"
+
+[schema.json_schema]
+type = "object"
+required = ["count"]
+
+[schema.json_schema.properties.count]
+"$ref" = "#/$defs/count"
+
+[schema.json_schema."$defs".count]
+type = "integer"
+minimum = {minimum}
+
+[[productions]]
+name = "fetch"
+writes = ["subject"]
+run = ["cp", "source.txt", "{{output}}"]
+"##,
+        )
+    };
+    fx.write("data.json.evid", &definition(0));
+    fx.write("source.txt", r#"{"count":1}"#);
+    assert!(!fx.update(|_| {}).has_failures());
+
+    fx.write("source.txt", r#"{"count":"pending"}"#);
+    let failed = fx.update(|opts| opts.targets.push("data".into()));
+    assert!(failed.has_failures(), "{failed:?}");
+    assert!(
+        failed.runs[0]
+            .message
+            .as_deref()
+            .unwrap()
+            .contains("/count")
+    );
+    assert_eq!(fx.read("data.json"), r#"{"count":1}"#);
+
+    fx.write("data.json.evid", &definition(2));
+    fx.write("source.txt", r#"{"count":2}"#);
+    let fixed = fx.update(|_| {});
+    assert!(!fixed.has_failures(), "{fixed:?}");
+    assert_eq!(fixed.runs[0].reasons[0].code, "production-changed");
+    assert!(fixed.schema_issues.is_empty());
+    assert_eq!(fx.read("data.json"), r#"{"count":2}"#);
+}
+
+#[test]
+fn changes_to_referenced_schema_files_make_productions_stale() {
+    let fx = Fixture::new();
+    fx.write("schema details/main.json", r#"{"$ref":"limits.json"}"#);
+    fx.write("schema details/limits.json", r#"{"minimum":1}"#);
+    fx.write(
+        "data.json.evid",
+        r#"version = 1
+id = "data"
+[schema]
+json_schema = "schema details/main.json"
+
+[[productions]]
+name = "fetch"
+writes = ["subject"]
+run = ["cat", "source.txt"]
+stdout = true
+"#,
+    );
+    fx.write("source.txt", "1");
+    let first = fx.update(|_| {});
+    assert!(!first.has_failures(), "{first:?}");
+    assert!(fx.update(|_| {}).runs.is_empty());
+    fx.write("schema details/limits.json", r#"{"minimum":2}"#);
+    let failed = fx.update(|_| {});
+    assert!(failed.has_failures(), "{failed:?}");
+    assert_eq!(failed.runs[0].reasons[0].code, "production-changed");
+    assert_eq!(failed.schema_issues[0].id, "data");
+    assert_eq!(fx.read("data.json"), "1");
+}
+
+#[test]
+fn editable_markdown_schema_blocks_pins_and_use_as_a_current_input() {
+    let fx = Fixture::new();
+    fx.write("source.txt", "recorded fact");
+    fx.write("source.txt.evid", "version = 1\nid = 'source'\n");
+    fx.write(
+        "notes.md.evid",
+        r####"version = 1
+id = "notes"
+[schema.json_schema]
+const = ["# Notes", "## Summary", "### Details"]
+[[claims]]
+id = "summary"
+select = { heading = "## Summary" }
+evidence = ["source"]
+"####,
+    );
+    let valid = "# Notes\n\n## Summary\n\n```\n## Ignored\n```\n\n### *Details*\n";
+    fx.write("notes.md", valid);
+    fx.write(
+        "copy.txt.evid",
+        r#"version = 1
+id = "copy"
+[[productions]]
+name = "copy"
+writes = ["subject"]
+inputs = ["notes"]
+run = ["cp", "{input.notes}", "{output}"]
+"#,
+    );
+    fx.pin(&["notes"]);
+    assert!(!fx.update(|_| {}).has_failures());
+
+    let invalid = "# Notes\n\n## Summary\n\n## Details\n";
+    fx.write("notes.md", invalid);
+    let report = fx.update(|_| {});
+    assert_eq!(report.schema_issues[0].id, "notes");
+    assert_eq!(
+        report.schema_issues[0].diagnostics[0].code,
+        "subject-schema"
+    );
+    assert!(
+        report.runs[0]
+            .message
+            .as_deref()
+            .unwrap()
+            .contains("input `notes`")
+    );
+    let pin = fx
+        .project()
+        .pin(&PinOptions {
+            targets: vec!["notes".into()],
+            ..PinOptions::default()
+        })
+        .unwrap();
+    assert!(pin.has_failures() && !pin.recorded, "{pin:?}");
+    assert_eq!(fx.read("notes.md"), invalid);
+    assert_eq!(fx.read("copy.txt"), valid);
+}
+
+#[test]
+fn delimited_schemas_check_headers_and_typed_cells_even_with_quoted_fields() {
+    let fx = Fixture::new();
+    for (extension, separator) in [("csv", ','), ("tsv", '\t')] {
+        let file = format!("data.{extension}");
+        fx.write(
+            &format!("{file}.evid"),
+            &format!(
+                r#"version = 1
+id = "{extension}"
+[schema.column_types]
+count = "integer"
+
+[schema.json_schema.properties.columns]
+const = ["sku", "count", "note"]
+
+[schema.json_schema.properties.rows]
+minItems = 1
+
+[schema.json_schema.properties.rows.items.properties.sku]
+const = "001"
+
+[schema.json_schema.properties.rows.items.properties.count]
+minimum = 1
+"#,
+            ),
+        );
+        let header = format!("sku{separator}count{separator}note\r\n");
+        let validate = || fx.project().validate(&[extension.into()]).unwrap();
+        fx.write(
+            &file,
+            &format!("{header}001{separator}1{separator}\"a{separator}b\nc\"\r\n"),
+        );
+        assert!(validate().is_empty());
+        fx.write(&file, &format!("{header}001{separator}0{separator}ok\n"));
+        let diagnostics = validate();
+        assert!(
+            diagnostics[0].message.starts_with("/rows/0/count:"),
+            "{diagnostics:?}"
+        );
+        fx.write(&file, &format!("{header}001{separator}none{separator}ok\n"));
+        assert!(
+            validate()[0]
+                .message
+                .contains("data row 1, column \"count\"")
+        );
+        fx.write(
+            &file,
+            &format!("{header}001{separator}1{separator}\"unterminated\n"),
+        );
+        assert!(validate()[0].message.contains("unterminated quoted field"));
+        fx.write(&file, &format!("sku{separator}count{separator}sku\n"));
+        assert!(validate()[0].message.contains("nonempty and unique"));
     }
 }

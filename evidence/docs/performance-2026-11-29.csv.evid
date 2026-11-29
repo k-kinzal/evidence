@@ -4,6 +4,34 @@ title = "Core and Ledger benchmark observations on 2026-11-29"
 tags = ["benchmark", "data"]
 subject = "../../docs/performance-2026-11-29.csv"
 
+[schema.column_types]
+trial = "integer"
+units = "integer"
+sample = "integer"
+nanoseconds = "integer"
+
+[schema.json_schema]
+title = "Core and Ledger benchmark observations"
+description = "Each data row is a measured benchmark sample. Duration is measured in nanoseconds."
+
+[schema.json_schema.properties.columns]
+const = ["suite", "revision", "trial", "case", "units", "sample", "nanoseconds"]
+
+[schema.json_schema.properties.rows]
+minItems = 1
+
+[schema.json_schema.properties.rows.items.properties.trial]
+minimum = 1
+
+[schema.json_schema.properties.rows.items.properties.units]
+minimum = 1
+
+[schema.json_schema.properties.rows.items.properties.sample]
+minimum = 1
+
+[schema.json_schema.properties.rows.items.properties.nanoseconds]
+minimum = 0
+
 [[claims]]
 id = "observations"
 select = { whole = true }

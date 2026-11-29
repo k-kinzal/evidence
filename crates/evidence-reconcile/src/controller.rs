@@ -47,6 +47,9 @@ pub struct Finding {
     pub health: String,
     /// Claim IDs whose citations need review.
     pub claims: Vec<String>,
+    /// Schema diagnostics and failed production messages.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reasons: Vec<String>,
 }
 
 /// Local summary of an update attempt.
@@ -111,21 +114,42 @@ fn update(root: &Path, sync: bool) -> evidence::Result<Pass> {
             ..SyncOptions::default()
         },
     )?;
-    let findings: Vec<_> = project
+    let mut findings: BTreeMap<_, _> = project
         .statuses()
         .into_iter()
         .filter(|pair| pair.health != Health::Ok)
-        .map(|pair| Finding {
-            id: pair.id,
-            health: pair.health.as_str().to_owned(),
-            claims: pair
-                .claims
-                .into_iter()
-                .filter(|claim| claim.health != ClaimHealth::Matched)
-                .map(|claim| claim.id)
-                .collect(),
+        .map(|pair| {
+            let finding = Finding {
+                id: pair.id.clone(),
+                health: pair.health.as_str().to_owned(),
+                claims: pair
+                    .claims
+                    .into_iter()
+                    .filter(|claim| claim.health != ClaimHealth::Matched)
+                    .map(|claim| claim.id)
+                    .collect(),
+                reasons: pair
+                    .reasons
+                    .into_iter()
+                    .filter(|reason| reason.code == "run-failed")
+                    .map(|reason| reason.message)
+                    .collect(),
+            };
+            (pair.id, finding)
         })
         .collect();
+    for issue in &report.schema_issues {
+        let finding = findings.entry(issue.id.clone()).or_insert_with(|| Finding {
+            id: issue.id.clone(),
+            health: String::new(),
+            claims: Vec::new(),
+            reasons: Vec::new(),
+        });
+        finding.health = Health::Broken.as_str().to_owned();
+        finding
+            .reasons
+            .extend(issue.diagnostics.iter().map(ToString::to_string));
+    }
     let definition_errors = project
         .problems()
         .iter()
@@ -151,7 +175,7 @@ fn update(root: &Path, sync: bool) -> evidence::Result<Pass> {
         fetched: report.fetched,
         restored: report.restored.len(),
         definition_errors,
-        findings,
+        findings: findings.into_values().collect(),
         error: None,
     })
 }

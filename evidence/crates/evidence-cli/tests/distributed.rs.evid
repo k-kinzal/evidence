@@ -23,7 +23,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "510-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "520-619" } },
 ]
 
 [[claims]]
@@ -65,7 +65,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence-cli.commands", select = { lines = "121-143" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "460-508" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "764-1029" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "631-762" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
@@ -79,7 +79,7 @@ note = "A deletion concurrent with an edit is a conflict on `deleted` with both 
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "356-417" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "19-122" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1125" } },
@@ -104,7 +104,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "104-186" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1316-1357" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
@@ -117,7 +117,7 @@ note = "An incoming version is not adopted over an unrecorded local file, the up
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-349" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "255-429" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "631-762" } },
 ]
@@ -151,7 +151,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-349" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "255-429" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "580-595" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
@@ -190,7 +190,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence-cli.commands", select = { lines = "121-143" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1465-1528" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
@@ -251,7 +251,7 @@ note = "`diff` of a directory subject lists added, removed, and changed files, i
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "460-508" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
 ]
@@ -262,7 +262,7 @@ select = { lines = "1275-1300" }
 note = "A large text difference is summarized by line counts."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "460-508" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "470-504" } },
 ]
@@ -274,7 +274,7 @@ note = "`diff` reports changed definition values, the subject text, and claims w
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "460-508" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "450-468" } },
@@ -286,7 +286,7 @@ select = { lines = "1362-1385" }
 note = "A binary difference reports sizes without bytes."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "460-508" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
 ]
 
@@ -299,7 +299,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "356-417" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "517-552" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1125" } },
 ]
@@ -312,8 +312,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "code.evidence-cli.commands", select = { lines = "121-143" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "460-508" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
@@ -366,7 +366,7 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "460-508" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence.replay", select = { lines = "250-316" } },
   { ref = "code.evidence.replay", select = { lines = "550-591" } },
   { ref = "code.evidence.exec", select = { lines = "179-202" } },

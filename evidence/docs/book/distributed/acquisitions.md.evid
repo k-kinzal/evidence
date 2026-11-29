@@ -48,7 +48,7 @@ note = "Without a reconstruction command, a received acquisition arrives without
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
-  { ref = "code.evidence.update", select = { lines = "842-903" } },
+  { ref = "code.evidence.update", select = { lines = "885-946" } },
 ]
 
 [[claims]]
@@ -61,8 +61,8 @@ evidence = [
   { ref = "code.evidence.format.evid", select = { lines = "238-301" } },
   { ref = "code.evidence.format.evid", select = { lines = "407-415" } },
   { ref = "code.evidence.exec", select = { lines = "178-202" } },
-  { ref = "code.evidence.update", select = { lines = "842-903" } },
-  { ref = "code.evidence.update", select = { lines = "933-936" } },
+  { ref = "code.evidence.update", select = { lines = "885-946" } },
+  { ref = "code.evidence.update", select = { lines = "977-980" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1703-1843" } },
   { ref = "code.evidence.exec", select = { lines = "436-456" } },

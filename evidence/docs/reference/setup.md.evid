@@ -75,7 +75,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.layout", select = { lines = "258-266" } },
   { ref = "code.evidence.error", select = { lines = "1-14" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "510-522" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "520-532" } },
   { ref = "code.evidence.workspace", select = { lines = "189-244" } },
   { ref = "test.evidence-cli.cli", select = { lines = "281-291" } },
 ]

@@ -179,6 +179,18 @@ pub struct UpdateReport {
     /// Accepted encrypted snapshots recovered from their exact inputs during this update.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub restored: Vec<String>,
+    /// Schema problems still present in the working tree after the update.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub schema_issues: Vec<SchemaIssue>,
+}
+
+/// A schema or working subject that needs attention.
+#[derive(Debug, Clone, Serialize)]
+pub struct SchemaIssue {
+    /// Evidence id.
+    pub id: String,
+    /// Schema and subject diagnostics for the pair.
+    pub diagnostics: Vec<crate::format::Diagnostic>,
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)] // serde passes a reference.
@@ -399,6 +411,18 @@ pub(crate) fn update(
     }
 
     let ran_pairs: HashSet<String> = ran.iter().map(|n| n.pair.clone()).collect();
+    report.schema_issues = ws
+        .pairs()
+        .iter()
+        .filter(|pair| !explicit || selected.contains(&pair.id) || ran_pairs.contains(&pair.id))
+        .filter_map(|pair| {
+            let diagnostics = subject_schema::check_pair(pair);
+            (!diagnostics.is_empty()).then(|| SchemaIssue {
+                id: pair.id.clone(),
+                diagnostics,
+            })
+        })
+        .collect();
     let changed_pairs: HashSet<String> = changed
         .iter()
         .filter(|n| {
@@ -597,6 +621,7 @@ struct Staged {
     locator: BTreeMap<String, String>,
     /// The evidence file definition the run was planned from.
     definition: Option<toml::Table>,
+    schema_signature: serde_json::Value,
 }
 
 type Ran = (Node, Vec<RunReason>, Result<Staged, Failure>, Instant);
@@ -711,6 +736,11 @@ fn stage(
         .file
         .production(&node.production)
         .ok_or_else(|| format!("`{}` has no production `{}`", pair.id, node.production))?;
+    let schema = if subject_schema::checks_subject(pair, production) {
+        subject_schema::prepare(pair).map_err(|problem| problem.message)?
+    } else {
+        None
+    };
     let resolver = Resolver::new(ws);
     let store = ws.store();
     let io = |p: &Path, e: std::io::Error| format!("{}: {e}", p.display());
@@ -742,6 +772,14 @@ fn stage(
             .store(store)
             .materialize(&snapshot, &path)
             .map_err(|e| format!("input `{name}`: {e}"))?;
+        if !input.is_fixed()
+            && let Some(source) = ws.get(input.id())
+            && source.file.content_mode() == ContentMode::Editable
+            && let Some(schema) = subject_schema::prepare(source)
+                .map_err(|problem| format!("input `{name}`: {}", problem.message))?
+        {
+            check_schema(&format!("input `{name}`"), source, schema.check_path(&path))?;
+        }
         let path = match input.path() {
             Some(inner) => path.join(inner),
             None => path,
@@ -834,6 +872,11 @@ fn stage(
     };
 
     let state = pair.file.state();
+    if !production.writes_subject()
+        && let Some(schema) = &schema
+    {
+        check_schema("subject", pair, schema.check_path(&subject_copy))?;
+    }
     let cache = layout.cache_dir(&pair.id);
     std::fs::create_dir_all(&cache).map_err(|e| io(&cache, e))?;
     let output = tmp.join("out").join(file_name(pair));
@@ -905,27 +948,28 @@ fn stage(
                 production.program()
             ));
         }
-        if let Some(schema) = &pair.file.schema {
-            let problems =
-                subject_schema::validate(pair.evid_dir(), schema, &output, pair.file.format);
-            if !problems.is_empty() {
-                return Err(format!(
-                    "output does not match schema {}: {}",
-                    schema.json_schema,
-                    problems.join("; ")
-                ));
-            }
-        } else if let Err(problem) = subject_schema::well_formed(&output, Some(pair.format())) {
+        let snapshot = || {
+            evidence_ledger::objects::hash_path_filtered(&output, &snapshot_filter)
+                .map_err(|e| e.to_string())
+        };
+        let checked_snapshot = if let Some(schema) = &schema {
+            let text = std::fs::read_to_string(&output).map_err(|e| io(&output, e))?;
+            check_schema("output", pair, schema.check_text(&text))?;
+            Some(ObjectId::of(text.as_bytes()))
+        } else if let Err(problem) = subject_schema::well_formed(&output, pair.format()) {
             return Err(format!("output is not well-formed: {problem}"));
-        }
+        } else {
+            None
+        };
         if let Some(verify) = &pair.file.verify {
             exec::run_action(&ctx, verify, None, timeout)
                 .map_err(|e| format!("verification failed: {e}"))?;
         }
-        Some(
-            evidence_ledger::objects::hash_path_filtered(&output, &snapshot_filter)
-                .map_err(|e| e.to_string())?,
-        )
+        let after = snapshot()?;
+        if checked_snapshot.is_some_and(|before| before != after) {
+            return Err("output changed during validation".into());
+        }
+        Some(after)
     } else {
         None
     };
@@ -1052,7 +1096,21 @@ fn stage(
         pins,
         locator,
         definition,
+        schema_signature: schema.map_or(serde_json::Value::Null, |schema| schema.signature),
     })
+}
+
+fn check_schema(label: &str, pair: &Pair, problems: Vec<String>) -> Result<(), String> {
+    if let Some(spec) = &pair.file.schema
+        && !problems.is_empty()
+    {
+        return Err(format!(
+            "{label} does not match schema {}: {}",
+            subject_schema::label(spec),
+            problems.join("; ")
+        ));
+    }
+    Ok(())
 }
 
 /// Replaces the command's range list with the marked document before it can be adopted.
@@ -1314,6 +1372,9 @@ fn adopt_staged(
         .file
         .production(&node.production)
         .ok_or("the production disappeared during the run")?;
+    if subject_schema::production_signature(pair, production) != staged.schema_signature {
+        return Err("the subject schema changed during the run; nothing was adopted".into());
+    }
     let mut lock = LockFile::load(layout).map_err(|e| e.to_string())?;
     let mut state = lock
         .state(layout, &text)
@@ -1409,7 +1470,7 @@ fn adopt_staged(
         RunRecord {
             run: Some(staged.run.clone()),
             at: now,
-            fingerprint: fingerprint::production(&pair.file, pair.evid_dir(), production),
+            fingerprint: fingerprint::production(&pair.file, production, &staged.schema_signature),
             subject: staged.output.as_ref().map(Version::snapshot),
             subject_storage: staged.output.as_ref().and_then(Version::storage),
             inputs: staged.inputs.clone(),

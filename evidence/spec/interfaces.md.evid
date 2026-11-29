@@ -92,3 +92,19 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
   { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
 ]
+
+
+[[claims]]
+id = "subject-schemas"
+select = { heading = "### Subject Schemas" }
+evidence = [
+  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
+  { ref = "agents", select = { heading = "#### Identity" } },
+]
+
+[[claims]]
+id = "acquisition-locators"
+select = { heading = "### Acquisitions" }
+evidence = [
+  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
+]

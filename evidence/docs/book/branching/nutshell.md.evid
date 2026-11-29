@@ -27,7 +27,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "207-214" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
 ]
 

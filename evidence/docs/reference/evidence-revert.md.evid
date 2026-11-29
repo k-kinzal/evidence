@@ -93,7 +93,7 @@ note = "The transcripts show undoing a merge and restoring the merged side by pr
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "code.evidence-cli.commands", select = { lines = "121-143" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1657" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1441-1463" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },

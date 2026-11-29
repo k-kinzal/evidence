@@ -82,8 +82,8 @@ pub use status::{
     ReferenceStatus,
 };
 pub use update::{
-    ClaimChanges, ContentChange, InputUsed, RunReason, RunReport, Skipped, UpdateOptions,
-    UpdateReport,
+    ClaimChanges, ContentChange, InputUsed, RunReason, RunReport, SchemaIssue, Skipped,
+    UpdateOptions, UpdateReport,
 };
 pub use workspace::{Edge, Membership, Pair, Relation};
 

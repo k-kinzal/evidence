@@ -108,7 +108,7 @@ note = "Each issue is printed as `CODE  ID  MESSAGE`, or with `--json` under the
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "419-428" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "429-438" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "346-363" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } }]
@@ -131,7 +131,7 @@ select = { heading = "## Examples" }
 note = "The transcripts show disjoint edits combined into a `merge`, a repeated merge recording nothing, a merge recorded without fast-forward, and a same-line edit recorded as a conflict that keeps the working text and is reported by `status`, which the merge and log code produce and the merge tests verify."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "419-458" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "429-468" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "425-506" } },

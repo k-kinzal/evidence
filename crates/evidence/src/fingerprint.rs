@@ -5,8 +5,6 @@
 //! whitespace and comments, and fingerprinting normalizes short and long references to
 //! the same form. Generated claims and tool-managed state are excluded.
 
-use std::path::Path;
-
 use evidence_ledger::objects::ObjectId;
 use serde_json::{Value, json};
 
@@ -38,11 +36,8 @@ pub(crate) fn claim(c: &Claim) -> ObjectId {
     digest(CLAIM_TAG, &value)
 }
 
-/// Fingerprint of a production's definition, with the pair's `verify` and `schema` when it
-/// writes the subject. The schema counts with the content of its file (resolved relative to
-/// `evid_dir`), so changing the schema makes the production stale. `interval` and `timeout`
-/// are left out: they do not change what a run produces.
-pub(crate) fn production(file: &EvidenceFile, evid_dir: &Path, p: &Production) -> ObjectId {
+/// Fingerprint of a production definition, including the schema used to check its subject.
+pub(crate) fn production(file: &EvidenceFile, p: &Production, schema: &Value) -> ObjectId {
     let mut value = json!({
         "name": p.name,
         "writes": p.writes,
@@ -78,17 +73,11 @@ pub(crate) fn production(file: &EvidenceFile, evid_dir: &Path, p: &Production) -
             "verify".into(),
             serde_json::to_value(&file.verify).unwrap_or(Value::Null),
         );
-        map.insert(
-            "schema".into(),
-            file.schema.as_ref().map_or(Value::Null, |s| {
-                json!({
-                    "json_schema": s.json_schema,
-                    "content": std::fs::read(evid_dir.join(&s.json_schema))
-                        .ok()
-                        .map(|bytes| ObjectId::of(&bytes).to_hex()),
-                })
-            }),
-        );
+    }
+    if (p.writes_subject() || !schema.is_null())
+        && let Value::Object(map) = &mut value
+    {
+        map.insert("schema".into(), schema.clone());
     }
     digest(PRODUCTION_TAG, &value)
 }
@@ -125,29 +114,27 @@ mod tests {
             "version = 1\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\ninterval = \"1h\"\n",
         );
         assert_eq!(
-            production(&a, Path::new("."), &a.productions[0]),
-            production(&b, Path::new("."), &b.productions[0])
+            production(&a, &a.productions[0], &Value::Null),
+            production(&b, &b.productions[0], &Value::Null)
         );
         let c = parse(
             "version = 1\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"false\"]\n",
         );
         assert_ne!(
-            production(&a, Path::new("."), &a.productions[0]),
-            production(&c, Path::new("."), &c.productions[0])
+            production(&a, &a.productions[0], &Value::Null),
+            production(&c, &c.productions[0], &Value::Null)
         );
     }
 
     #[test]
     fn production_fingerprints_follow_the_schema_content() {
-        let dir = tempfile::tempdir().unwrap();
         let file = parse(
-            "version = 1\nid = \"x\"\nschema = { json_schema = \"s.json\" }\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
+            "version = 1\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
         );
         let p = &file.productions[0];
-        std::fs::write(dir.path().join("s.json"), r#"{"type": "object"}"#).unwrap();
-        let before = production(&file, dir.path(), p);
-        assert_eq!(before, production(&file, dir.path(), p));
-        std::fs::write(dir.path().join("s.json"), r#"{"type": "array"}"#).unwrap();
-        assert_ne!(before, production(&file, dir.path(), p));
+        assert_ne!(
+            production(&file, p, &json!({"type": "object"})),
+            production(&file, p, &json!({"type": "array"})),
+        );
     }
 }

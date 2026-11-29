@@ -77,7 +77,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-259" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "281-299" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "286-305" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
 
 [[claims]]
@@ -101,7 +101,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1279-1303" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "281-299" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "286-305" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } }]

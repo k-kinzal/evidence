@@ -35,7 +35,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-299" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-305" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "70-77" } },
 ]
 
@@ -73,8 +73,8 @@ note = "A claim citing the merged table is stale until it is revised and pinned,
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.status", select = { lines = "787-808" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "368-387" } },
+  { ref = "code.evidence.status", select = { lines = "788-809" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "374-393" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
 ]

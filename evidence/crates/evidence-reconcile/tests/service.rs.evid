@@ -31,3 +31,11 @@ id = "peer-sync"
 select = { lines = "275-330" }
 note = "Verify that an explicitly enabled peer sync adopts published evidence, with local-only mode as the default."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Local Control" } }]
+
+[[claims]]
+id = "subject-schema-findings"
+select = { lines = "332-394" }
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+]

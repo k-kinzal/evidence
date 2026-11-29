@@ -21,9 +21,9 @@ pub use config::{
 pub use diagnostic::{Diagnostic, Severity};
 pub use document::{Parsed, evid_path, parse, render, subject_path};
 pub use evid::{
-    Action, Claim, ClaimSource, ContentMode, EvidenceFile, Format, Interval, LocatorValue, Output,
-    PageKind, Primary, Production, RefVersion, Reference, ReferenceDetail, Requirement, SchemaSpec,
-    Scope, StoragePolicy, WikiPage,
+    Action, Claim, ClaimSource, ColumnType, ContentMode, EvidenceFile, Format, Interval,
+    LocatorValue, Output, PageKind, Primary, Production, RefVersion, Reference, ReferenceDetail,
+    Requirement, SchemaSource, SchemaSpec, Scope, StoragePolicy, WikiPage,
 };
 pub use evidence_ledger::objects::ObjectId;
 pub(crate) use member::{Entry, List, compose_file, entries};

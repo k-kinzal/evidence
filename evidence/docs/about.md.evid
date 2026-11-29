@@ -25,7 +25,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "code.evidence.format.evid", select = { lines = "108-135" } },
   { ref = "code.evidence.format.evid", select = { lines = "238-301" } },
-  { ref = "code.evidence.format.evid", select = { lines = "425-446" } },
+  { ref = "code.evidence.format.evid", select = { lines = "452-473" } },
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
 ]
 

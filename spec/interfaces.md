@@ -145,7 +145,7 @@ so a misspelt key cannot silently stop meaning anything.
 | description | `title`, `description`, `tags`, `author` | text for people and Extensions; part of the definition, so a change is recorded, but never a reason for staleness |
 | generation | `[[productions]]` | methods that write the subject, claims, or both |
 | | `[verify]` | a command every candidate version of the subject must pass |
-| | `[schema]` | `json_schema`: a JSON Schema file every candidate version must match (each line, for JSON Lines) |
+| | `[schema]` | `json_schema` names a JSON Schema file or contains an inline schema. `column_types` optionally decodes CSV and TSV columns. |
 | judgment | `[[claims]]` | claimed parts and their citations |
 | | `[[primary]]` | parts that rest on nothing else: `select`, `note` |
 | | `[[requirements]]` | parts other knowledge is expected to address: `id`, `select`, `note` |
@@ -183,9 +183,34 @@ with when it runs.
 are not part of the method, and changing them makes nothing stale. `[verify]` takes the
 command keys `run`, `stdin`, `env`, `cwd`, and `timeout`. `stdout` and `locator` are not allowed
 in it, because a check reads the candidate and produces nothing. `[verify]` is
-meaningless where no production writes the subject and is reported as unused there. `[schema]`
-still applies to a hand-written subject: checking it reports every place where the subject does
-not match, so that a hand-written file keeps the shape the knowledge that reads it expects.
+meaningless where no production writes the subject and is reported as unused there.
+
+### Subject Schemas
+
+A pair can declare `[schema]` whether its subject is produced or editable. The value of
+`json_schema` is a relative file path, an inline JSON Schema object, or a Boolean schema.
+An inline object uses TOML tables and values. A schema can use local file references and
+fragment references. Relative references start at the schema file or, for an inline schema,
+at the evidence file.
+
+Core applies the schema to the whole value for JSON, TOML and JSON-compatible YAML, and to
+each nonblank record for JSON Lines. CSV and TSV are represented as an object with
+`columns` (ordered header names) and `rows` (an ordered array of objects keyed by
+column name). Header names must be unique and nonempty, and each row must match the
+header's width. Cells are strings unless `[schema.column_types]` declares a column as
+`integer`, `number`, or `boolean`. The typed value must be a JSON scalar of the
+declared type. Markdown is represented as an array of rendered headings in document
+order, with a heading's level expressed as its ATX prefix.
+
+The schema is a condition on the subject declared in its evidence definition. Inline
+schemas travel with that definition. Checked productions fingerprint the schema, any
+referenced local schema bytes, and the projection used. Claims and their citations still
+identify the evidence for what the subject states.
+
+See [Conditions for Adoption](updating.md#conditions-for-adoption) for when Core applies
+the checks.
+
+### Acquisitions
 
 An acquisition records where its content came from, so that anyone can fetch it again:
 

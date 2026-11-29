@@ -43,6 +43,34 @@ struct Records<'a> {
     pos: usize,
 }
 
+impl<'a> Records<'a> {
+    fn new(text: &'a str, delimiter: u8, format: &'static str) -> Self {
+        Self {
+            text,
+            delimiter,
+            format,
+            pos: if text.starts_with('\u{feff}') { 3 } else { 0 },
+        }
+    }
+}
+
+/// Parses records using the same quoting and record boundaries as the CSV and TSV selectors.
+/// Pass `b','` for CSV or `b'\t'` for TSV. Empty lines are skipped.
+pub fn delimited_records(text: &str, delimiter: u8) -> Result<Vec<Vec<String>>, SelectError> {
+    if !matches!(delimiter, b',' | b'\t') {
+        return Err(SelectError::InvalidDocument(
+            "delimited",
+            "expected a comma or tab delimiter".into(),
+        ));
+    }
+    let mut records = Records::new(text, delimiter, "delimited");
+    let mut rows = Vec::new();
+    while let Some((_, fields)) = records.record()? {
+        rows.push(fields.into_iter().map(|(_, value)| value).collect());
+    }
+    Ok(rows)
+}
+
 impl Records<'_> {
     fn peek(&self) -> Option<u8> {
         self.text.as_bytes().get(self.pos).copied()
@@ -128,12 +156,7 @@ pub(crate) fn resolve(
 ) -> Result<(Range<usize>, String), SelectError> {
     let fragment =
         fragment(query).ok_or_else(|| SelectError::InvalidSelection(format, query.into()))?;
-    let mut records = Records {
-        text,
-        delimiter,
-        format,
-        pos: if text.starts_with('\u{feff}') { 3 } else { 0 },
-    };
+    let mut records = Records::new(text, delimiter, format);
     let mut row = 0;
     let mut width = None;
     let mut rows = Vec::new();

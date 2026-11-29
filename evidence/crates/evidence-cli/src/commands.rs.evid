@@ -123,7 +123,7 @@ evidence = [
 
 [[claims]]
 id = "show-update-members"
-select = { lines = "260-280" }
+select = { lines = "265-285" }
 note = "Prints each member added, moved, removed, kept, or skipped while bringing members in step with their list."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
@@ -132,7 +132,7 @@ evidence = [
 
 [[claims]]
 id = "show-update-notes-and-restored"
-select = { lines = "281-299" }
+select = { lines = "286-305" }
 note = "Prints notes such as a target with nothing to run and the pairs restored without running, or that everything is up to date."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
@@ -142,7 +142,7 @@ evidence = [
 
 [[claims]]
 id = "show-update-runs"
-select = { lines = "300-340" }
+select = { lines = "306-346" }
 note = "One line per run with its fixed-width status word, the subject and claim changes, and the reasons it ran; a failed run shows its message."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
@@ -152,7 +152,7 @@ evidence = [
 
 [[claims]]
 id = "show-update-affected"
-select = { lines = "341-349" }
+select = { lines = "347-355" }
 note = "Reports the pairs downstream of what changed that did not run as affected."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Propagation" } },
@@ -160,16 +160,16 @@ evidence = [
 
 [[claims]]
 id = "short-id"
-select = { lines = "351-354" }
+select = { lines = "357-360" }
 note = "Shortens snapshot IDs for human-readable update lines."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-349" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
 ]
 
 [[claims]]
 id = "show-status-collect"
-select = { lines = "356-367" }
+select = { lines = "362-373" }
 note = "Use the typed client status report and render it as JSON or terminal output. The command exits 0 after a completed inspection."
 evidence = [
   { ref = "code.evidence-client.lib", select = { lines = "73-97" } },
@@ -182,7 +182,7 @@ evidence = [
 
 [[claims]]
 id = "show-status-pairs"
-select = { lines = "368-387" }
+select = { lines = "374-393" }
 note = "Prints each pair with its state word and reasons, and the reasons of every claim that is not matched."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
@@ -192,7 +192,7 @@ evidence = [
 
 [[claims]]
 id = "show-status-diagnostics"
-select = { lines = "388-408" }
+select = { lines = "394-396" }
 note = "Prints each diagnostic with its severity, code, file, line, JSON Pointer, and message."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -201,7 +201,7 @@ evidence = [
 
 [[claims]]
 id = "show-status-notices"
-select = { lines = "409-417" }
+select = { lines = "397-427" }
 note = "Prints Ledger notices such as local-only content and conflicts, and the number of interrupted adoptions the next update will complete."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
@@ -211,7 +211,7 @@ evidence = [
 
 [[claims]]
 id = "show-issues"
-select = { lines = "419-428" }
+select = { lines = "429-438" }
 note = "Prints the Ledger's notices for a command, or emits them as the command's JSON payload."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
@@ -220,7 +220,7 @@ evidence = [
 
 [[claims]]
 id = "show-log"
-select = { lines = "430-458" }
+select = { lines = "440-468" }
 note = "`log` lists the versions of an ID from the newest with their kind, self-reported time and author, changes, and parents."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -229,7 +229,7 @@ evidence = [
 
 [[claims]]
 id = "show-diff"
-select = { lines = "460-508" }
+select = { lines = "470-518" }
 note = "`diff` compares two versions, or a version and the working files, for the definition, the subject, and claims; `--definition`, `--subject`, and `--stat` narrow the output (options the spec does not describe)."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -237,7 +237,7 @@ evidence = [
 
 [[claims]]
 id = "config-load"
-select = { lines = "510-522" }
+select = { lines = "520-532" }
 note = "`config` works outside a project with the global layer and otherwise uses the project's layered configuration."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
@@ -246,7 +246,7 @@ evidence = [
 
 [[claims]]
 id = "config-list"
-select = { lines = "524-545" }
+select = { lines = "534-555" }
 note = "`config list` prints every effective value, with `--show-origin` the layer it comes from."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
@@ -254,7 +254,7 @@ evidence = [
 
 [[claims]]
 id = "config-get"
-select = { lines = "546-559" }
+select = { lines = "556-569" }
 note = "`config get` prints one value and exits 1 when the key is not set."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
@@ -263,7 +263,7 @@ evidence = [
 
 [[claims]]
 id = "config-set"
-select = { lines = "560-584" }
+select = { lines = "570-594" }
 note = "`config set` writes to the project layer, or the local or global one; outside a project only `--global` is allowed."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
@@ -271,7 +271,7 @@ evidence = [
 
 [[claims]]
 id = "config-path"
-select = { lines = "585-609" }
+select = { lines = "595-619" }
 note = "`config path` lists the files of the layers and whether each exists."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },

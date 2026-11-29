@@ -39,6 +39,14 @@ fn headings(text: &str) -> Vec<Heading> {
     out
 }
 
+/// Returns rendered headings in document order, with an ATX prefix denoting their level.
+pub fn markdown_outline(text: &str) -> Vec<String> {
+    headings(text)
+        .into_iter()
+        .map(|heading| format!("{} {}", "#".repeat(heading.level), heading.text))
+        .collect()
+}
+
 /// Splits `## Title` into (Some(2), "Title"); plain text yields (None, text).
 fn parse_query(query: &str) -> (Option<usize>, &str) {
     let trimmed = query.trim();

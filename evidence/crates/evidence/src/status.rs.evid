@@ -70,7 +70,7 @@ select = { lines = "262-267" }
 note = "An evaluated claim together with the span of its claimed part, which claim coverage uses to give lines their status."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence.status", select = { lines = "662-808" } },
+  { ref = "code.evidence.status", select = { lines = "663-809" } },
 ]
 
 [[claims]]
@@ -107,8 +107,8 @@ note = "Folds every production's reasons into the pair's state, as a pair is as 
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence.status", select = { lines = "418-540" } },
-  { ref = "code.evidence.status", select = { lines = "599-638" } },
+  { ref = "code.evidence.status", select = { lines = "418-541" } },
+  { ref = "code.evidence.status", select = { lines = "600-639" } },
 ]
 
 [[claims]]
@@ -159,7 +159,7 @@ evidence = [
 
 [[claims]]
 id = "production-reasons-definition-and-due"
-select = { lines = "470-486" }
+select = { lines = "470-487" }
 note = "The method differs from the one the last run used, or the production's interval has elapsed since its last run."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
@@ -169,17 +169,17 @@ evidence = [
 
 [[claims]]
 id = "production-reasons-inputs-and-protection"
-select = { lines = "487-508" }
+select = { lines = "488-509" }
 note = "Input changes, and generated knowledge kept in plaintext becoming stale when its dependencies no longer allow plaintext."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.status", select = { lines = "542-597" } },
+  { ref = "code.evidence.status", select = { lines = "543-598" } },
 ]
 
 [[claims]]
 id = "production-reasons-missing-and-modified"
-select = { lines = "509-528" }
+select = { lines = "510-529" }
 note = "A subject whose content is gone is missing; content where it is kept that is not the adopted version is modified."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
@@ -189,7 +189,7 @@ evidence = [
 
 [[claims]]
 id = "production-reasons-member"
-select = { lines = "529-540" }
+select = { lines = "530-541" }
 note = "A member whose entry in its list changed has a reason to run."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
@@ -198,7 +198,7 @@ evidence = [
 
 [[claims]]
 id = "input-reasons"
-select = { lines = "542-597" }
+select = { lines = "543-598" }
 note = "An input changed when it resolves to other content than the run read, measured by the identity of the selected part when it cites a part; fixed inputs change only with the definition, and an input not generated yet is not a reason."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
@@ -208,7 +208,7 @@ evidence = [
 
 [[claims]]
 id = "generated-orphans"
-select = { lines = "599-638" }
+select = { lines = "600-639" }
 note = "Generated claims left behind by a production that was removed, no longer writes claims, or changed its namespace make the pair broken; they are never turned into hand-written claims."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
@@ -217,13 +217,13 @@ evidence = [
 
 [[claims]]
 id = "subject-text"
-select = { lines = "640-648" }
+select = { lines = "641-649" }
 note = "The present version of a pair's subject and its text."
 evidence = [{ ref = "spec.freshness", select = { heading = "## The Present Version" } }]
 
 [[claims]]
 id = "evaluate-claims"
-select = { lines = "650-660" }
+select = { lines = "651-661" }
 note = "Evaluates every hand-written and generated claim of a pair against one reading of the present version of its subject."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
@@ -232,7 +232,7 @@ evidence = [
 
 [[claims]]
 id = "evaluate-claim-subject-side"
-select = { lines = "662-713" }
+select = { lines = "663-714" }
 note = "A claim whose subject or claimed part cannot be found is broken; otherwise the claimed lines and the identity of the claimed part are taken from the present version."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
@@ -241,7 +241,7 @@ evidence = [
 
 [[claims]]
 id = "evaluate-claim-references"
-select = { lines = "715-745" }
+select = { lines = "716-746" }
 note = "Each citation is resolved to its present version or fixed revision; one that cannot be found or fails its requirement makes the claim broken, and fixed or pending citations add notices."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
@@ -251,7 +251,7 @@ evidence = [
 
 [[claims]]
 id = "evaluate-claim-pin-and-definition"
-select = { lines = "747-765" }
+select = { lines = "748-766" }
 note = "A claim never pinned is stale (broken when the shared pins are encrypted and unavailable here); a changed definition makes it stale."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
@@ -261,7 +261,7 @@ evidence = [
 
 [[claims]]
 id = "evaluate-claim-claimed-part-and-suggestion"
-select = { lines = "766-786" }
+select = { lines = "767-787" }
 note = "A changed claimed part makes the claim stale; when the pinned text is found unchanged in exactly one other place, that place is offered as a suggestion and never applied."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
@@ -270,7 +270,7 @@ evidence = [
 
 [[claims]]
 id = "evaluate-claim-cited-parts"
-select = { lines = "787-808" }
+select = { lines = "788-809" }
 note = "A cited part whose identity, or a whole citation whose version, differs from the pin makes the claim stale."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
@@ -279,7 +279,7 @@ evidence = [
 
 [[claims]]
 id = "satisfies-problem"
-select = { lines = "810-852" }
+select = { lines = "811-853" }
 note = "A citation with satisfies must name a requirement the cited pair declares and select exactly its part in the same version, otherwise the claim is broken."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
@@ -288,7 +288,7 @@ evidence = [
 
 [[claims]]
 id = "current-difference"
-select = { lines = "854-908" }
+select = { lines = "855-909" }
 note = "For a citation fixed to a revision, a notice of whether the cited part is changed, unchanged, or absent in the present version."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
@@ -297,7 +297,7 @@ evidence = [
 
 [[claims]]
 id = "pending-reference"
-select = { lines = "910-937" }
+select = { lines = "911-938" }
 note = "A notice that a cited piece of generated knowledge is waiting to be generated again, while the claim still matches its adopted version."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },

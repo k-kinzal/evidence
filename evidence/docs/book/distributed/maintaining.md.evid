@@ -57,7 +57,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "136-180" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "430-458" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1302-1360" } },
 ]
 
@@ -74,7 +74,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1394-1401" } },
-  { ref = "code.evidence.status", select = { lines = "787-808" } },
+  { ref = "code.evidence.status", select = { lines = "788-809" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
 ]
 

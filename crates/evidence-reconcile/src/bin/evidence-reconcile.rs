@@ -124,6 +124,9 @@ fn write_project(
         }
         for finding in &pass.findings {
             writeln!(out, "  {}  {}", finding.health, finding.id)?;
+            for reason in &finding.reasons {
+                writeln!(out, "    {reason}")?;
+            }
             if !finding.claims.is_empty() {
                 writeln!(
                     out,

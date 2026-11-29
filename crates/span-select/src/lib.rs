@@ -48,7 +48,9 @@ use std::str::FromStr;
 
 pub use command_markers::with_command_markers;
 pub use coverage::{Coverage, CoverageLine, Segment};
+pub use delimited::delimited_records;
 pub use lines::LineIndex;
+pub use markdown::markdown_outline;
 
 /// Errors returned when a selector cannot be resolved.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]

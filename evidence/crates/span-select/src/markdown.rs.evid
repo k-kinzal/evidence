@@ -6,42 +6,49 @@ subject = "../../../../crates/span-select/src/markdown.rs"
 
 [[claims]]
 id = "headings"
-select = { lines = "1-40" }
+select = { lines = "1-48" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "Collects the headings of a CommonMark document with their text including inline code, so headings inside code blocks are not headings."
 
 [[claims]]
 id = "parse-query"
-select = { lines = "42-51" }
+select = { lines = "50-59" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "Leading `#`s followed by a space restrict the match to that level; without them any level matches; surrounding whitespace is ignored."
 
 [[claims]]
 id = "resolve"
-select = { lines = "53-77" }
+select = { lines = "61-85" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.model", select = { heading = "## Parts of Knowledge" } }]
 note = "Selects the heading line up to the next heading of the same or a higher level, and fails when no heading or more than one matches."
 
 [[claims]]
 id = "test-subsections"
-select = { lines = "79-93" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.markdown", select = { lines = "53-77" } }]
+select = { lines = "87-101" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.markdown", select = { lines = "61-85" } }]
 note = "Checks that a section includes its subsections and ends at the next heading of its level."
 
 [[claims]]
 id = "test-last-section"
-select = { lines = "95-99" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.markdown", select = { lines = "1-40" } }, { ref = "code.span-select.markdown", select = { lines = "53-77" } }]
+select = { lines = "103-107" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.markdown", select = { lines = "1-48" } }, { ref = "code.span-select.markdown", select = { lines = "61-85" } }]
 note = "Checks that the last section runs to the end and that a heading inside a code block is not one."
 
 [[claims]]
 id = "test-level"
-select = { lines = "101-109" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.markdown", select = { lines = "42-51" } }]
+select = { lines = "109-117" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.markdown", select = { lines = "50-59" } }]
 note = "Checks that a level prefix restricts the match and that a missing heading fails."
 
 [[claims]]
 id = "test-ambiguous"
-select = { lines = "111-119" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.markdown", select = { lines = "53-77" } }]
+select = { lines = "119-127" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.markdown", select = { lines = "61-85" } }]
 note = "Checks that a heading occurring twice is rejected as ambiguous."
+
+[[claims]]
+id = "heading-outline"
+select = { lines = "42-49" }
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Subject Schemas" } },
+]

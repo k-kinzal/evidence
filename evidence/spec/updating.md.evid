@@ -56,7 +56,11 @@ evidence = [
 [[claims]]
 id = "conditions-for-adoption"
 select = { heading = "## Conditions for Adoption" }
-evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+evidence = [
+  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
+  { ref = "agents", select = { heading = "#### Atomicity" } },
+  { ref = "spec.interfaces", select = { heading = "### Subject Schemas" } },
+]
 
 [[claims]]
 id = "when-a-run-fails"

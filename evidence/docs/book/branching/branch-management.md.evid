@@ -20,7 +20,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "214-223" } },
-  { ref = "code.evidence.format.document", select = { lines = "661-669" } },
+  { ref = "code.evidence.format.document", select = { lines = "650-658" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } }]
@@ -59,8 +59,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "560-584" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-299" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "245-305" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
@@ -95,7 +95,7 @@ note = "Removing a remote means editing the local configuration file, `config li
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Configuration" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "524-545" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
   { ref = "code.evidence.layout", select = { lines = "125-184" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
   { ref = "test.evidence-cli.cli", select = { lines = "633-715" } },

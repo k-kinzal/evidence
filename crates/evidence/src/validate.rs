@@ -104,28 +104,7 @@ fn validate_pair(
             .in_file(file),
         );
     }
-    if let Some(schema) = &pair.file.schema {
-        let schema_path = pair.evid_dir().join(&schema.json_schema);
-        if !schema_path.is_file() {
-            out.push(
-                Diagnostic::error(
-                    "schema-file",
-                    format!("schema file {} not found", schema.json_schema),
-                )
-                .in_file(file)
-                .at_pointer("/schema/json_schema"),
-            );
-        } else if exists {
-            for problem in subject_schema::validate(
-                pair.evid_dir(),
-                schema,
-                &pair.subject_path,
-                Some(pair.format()),
-            ) {
-                out.push(Diagnostic::error("subject-schema", problem).in_file(&pair.subject_rel));
-            }
-        }
-    }
+    out.extend(subject_schema::check_pair(pair));
     if let (Some(store), Some(snapshot)) = (
         store,
         pair.file

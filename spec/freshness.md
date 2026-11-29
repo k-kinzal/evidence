@@ -275,8 +275,9 @@ The method comprises everything that determines what a run yields:
 - how the result is collected,
 - what is recorded about where external content came from and how it can be fetched again,
 - the protection requested for the subject in its evidence file,
-- the conditions a result must meet before it is adopted, including the content of any schema
-  it is checked against.
+- the conditions a result must meet before it is adopted, including the declared subject
+  schema, the bytes of the local schema files it reads, and the format and decoding rules
+  used to validate the subject.
 
 It does not comprise when or how often the method runs, because that changes when a result is
 produced, not what it is. An input changes when it resolves to different content than the run

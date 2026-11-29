@@ -480,7 +480,8 @@ fn production_reasons_with(
         ));
         return out;
     };
-    if record.fingerprint != fingerprint::production(&pair.file, pair.evid_dir(), production) {
+    let schema = crate::subject_schema::production_signature(pair, production);
+    if record.fingerprint != fingerprint::production(&pair.file, production, &schema) {
         out.push(Reason::new(
             Health::Stale,
             "production-changed",

@@ -32,7 +32,7 @@ note = "Formats are inferred from the path case-insensitively (JSON, NDJSON as J
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "code.evidence.format.evid", select = { lines = "685-746" } },
+  { ref = "code.evidence.format.evid", select = { lines = "712-773" } },
 ]
 
 [[claims]]
@@ -45,7 +45,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
   { ref = "code.evidence.format.evid", select = { lines = "193-218" } },
   { ref = "code.evidence.format.evid", select = { lines = "355-371" } },
-  { ref = "code.evidence.format.evid", select = { lines = "593-684" } },
+  { ref = "code.evidence.format.evid", select = { lines = "620-711" } },
 ]
 
 [[claims]]
@@ -81,7 +81,7 @@ note = "`{env.NAME}` in `run` and `{locator.KEY}` in `reconstruct` are accepted,
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "code.evidence.format.document", select = { lines = "538-659" } },
+  { ref = "code.evidence.format.document", select = { lines = "527-648" } },
 ]
 
 [[claims]]
@@ -92,7 +92,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence.format.document", select = { lines = "265-462" } },
+  { ref = "code.evidence.format.document", select = { lines = "265-461" } },
 ]
 
 [[claims]]
@@ -101,7 +101,7 @@ select = { lines = "293-307" }
 note = "A claim without citations is a `claim` error at its line, and a repeated claim ID is a `duplicate` error at the second claim."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "code.evidence.format.document", select = { lines = "464-529" } },
+  { ref = "code.evidence.format.document", select = { lines = "461-518" } },
 ]
 
 [[claims]]
@@ -114,9 +114,9 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
   { ref = "code.evidence.format.document", select = { lines = "241-264" } },
-  { ref = "code.evidence.format.document", select = { lines = "265-462" } },
-  { ref = "code.evidence.format.document", select = { lines = "464-529" } },
-  { ref = "code.evidence.format.document", select = { lines = "538-659" } },
+  { ref = "code.evidence.format.document", select = { lines = "265-461" } },
+  { ref = "code.evidence.format.document", select = { lines = "461-518" } },
+  { ref = "code.evidence.format.document", select = { lines = "527-648" } },
 ]
 
 [[claims]]
@@ -145,7 +145,7 @@ select = { lines = "506-524" }
 note = "Rendering a parsed definition and parsing it again yields the same definition without diagnostics."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "code.evidence.format.document", select = { lines = "683-690" } },
+  { ref = "code.evidence.format.document", select = { lines = "672-679" } },
   { ref = "code.evidence.format.document", select = { lines = "86-143" } },
 ]
 
@@ -179,7 +179,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
   { ref = "code.evidence.format.diagnostic", select = { lines = "96-110" } },
   { ref = "code.evidence.format.document", select = { lines = "86-143" } },
-  { ref = "code.evidence.format.document", select = { lines = "241-529" } },
+  { ref = "code.evidence.format.document", select = { lines = "241-518" } },
 ]
 
 [[claims]]

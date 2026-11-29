@@ -200,6 +200,7 @@ struct Planned<'a> {
     /// The captured subject of an editable pair.
     captured: Option<evidence_ledger::objects::ObjectId>,
     subject: Version,
+    schema_signature: Option<serde_json::Value>,
     publish_plain: bool,
     pins: BTreeMap<String, PinRecord>,
 }
@@ -276,7 +277,7 @@ pub(crate) fn pin(
                 continue;
             }
         };
-        let (mut version, body) = subject;
+        let (mut version, body, schema_signature) = subject;
         let mut references = BTreeMap::new();
         for reference in claims.iter().flat_map(|claim| &claim.evidence) {
             if reference.id() != pair.id || reference.is_fixed() {
@@ -373,6 +374,7 @@ pub(crate) fn pin(
             text,
             captured,
             subject: version,
+            schema_signature,
             publish_plain,
             pins,
         });
@@ -391,7 +393,7 @@ fn subject_for_pin(
     resolver: &Resolver<'_>,
     pair: &Pair,
     read_text: bool,
-) -> std::result::Result<(Version, String), String> {
+) -> std::result::Result<(Version, String, Option<serde_json::Value>), String> {
     if pair
         .file
         .state
@@ -438,12 +440,31 @@ fn subject_for_pin(
         ),
     }
     .map_err(|e| e.to_string())?;
-    let text = if read_text {
+    let schema = crate::subject_schema::prepare(pair).map_err(|problem| problem.message)?;
+    let text = if read_text || schema.is_some() {
         resolver.text(&version, None).map_err(|e| e.to_string())?
     } else {
         String::new()
     };
-    Ok((version, text))
+    let signature = if let Some(schema) = schema {
+        if ObjectId::of(text.as_bytes()) != version.snapshot() {
+            return Err(format!(
+                "{} changed while preparing to pin",
+                pair.subject_rel
+            ));
+        }
+        let problems = schema.check_text(&text);
+        if !problems.is_empty() {
+            return Err(format!(
+                "subject does not match its schema: {}",
+                problems.join("; ")
+            ));
+        }
+        Some(schema.signature)
+    } else {
+        None
+    };
+    Ok((version, text, signature))
 }
 
 /// Records the planned pins of every pair together, refusing on any conflict.
@@ -474,7 +495,23 @@ fn commit(
                 }
             )));
         }
-        resolver.keep(&p.subject)?;
+        if let Some(signature) = &p.schema_signature
+            && !crate::subject_schema::prepare(p.pair)
+                .is_ok_and(|schema| schema.is_some_and(|schema| schema.signature == *signature))
+        {
+            tx.abort();
+            return Err(Error::Conflict(format!(
+                "{}: subject schema changed while pinning; nothing was recorded",
+                p.pair.evid_rel
+            )));
+        }
+        if resolver.keep(&p.subject)?.snapshot() != p.subject.snapshot() {
+            tx.abort();
+            return Err(Error::Conflict(format!(
+                "{} changed while pinning; nothing was recorded",
+                p.pair.subject_rel
+            )));
+        }
         let version = Some((p.subject.snapshot(), p.subject.storage()));
         let previous = lock.shared(&p.text)?;
         let plain = if p.publish_plain {
@@ -545,7 +582,8 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
         .ok_or_else(|| Error::NotFound(target.into()))?;
     let text =
         std::fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
-    let (version, body) = subject_for_pin(&resolver, pair, true).map_err(Error::Invalid)?;
+    let (version, body, schema_signature) =
+        subject_for_pin(&resolver, pair, true).map_err(Error::Invalid)?;
     let captured = match &version {
         Version::Captured { snapshot, .. } => Some(*snapshot),
         Version::Stored(..) => None,
@@ -578,6 +616,7 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
             text,
             captured,
             subject: stored,
+            schema_signature,
             publish_plain: false,
             pins,
         }],

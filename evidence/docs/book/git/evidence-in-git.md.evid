@@ -76,11 +76,11 @@ note = "In a checkout without subjects, status reports them missing and the priv
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "356-417" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1279-1303" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
   { ref = "code.evidence.lockfile", select = { lines = "151-167" } },
-  { ref = "code.evidence.status", select = { lines = "509-528" } },
+  { ref = "code.evidence.status", select = { lines = "510-529" } },
   { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
   { ref = "test.evidence-cli.cli", select = { lines = "973-1006" } },
 ]

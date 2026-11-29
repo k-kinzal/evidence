@@ -418,8 +418,35 @@ pub enum LocatorValue {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SchemaSpec {
+    /// A JSON Schema file or an inline schema.
+    pub json_schema: SchemaSource,
+    /// CSV and TSV columns to decode as typed values. Other columns stay strings.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub column_types: BTreeMap<String, ColumnType>,
+}
+
+/// Source of a subject's JSON Schema.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum SchemaSource {
     /// Path to a JSON Schema, relative to the evidence file.
-    pub json_schema: String,
+    File(#[schemars(length(min = 1))] String),
+    /// A JSON Schema written as TOML in the evidence file.
+    Inline(BTreeMap<String, serde_json::Value>),
+    /// An inline JSON Schema that accepts or rejects every instance.
+    Boolean(bool),
+}
+
+/// Decoding of a named CSV or TSV column before applying the JSON Schema.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ColumnType {
+    /// A signed or unsigned integer representable in JSON.
+    Integer,
+    /// A finite JSON number.
+    Number,
+    /// `true` or `false`.
+    Boolean,
 }
 
 /// A claim: a range of the subject and the references it relates to.

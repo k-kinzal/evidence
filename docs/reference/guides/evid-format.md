@@ -656,23 +656,92 @@ failed    b/w    never run; run `evidence update`
 
 ## `[schema]`
 
-| Key | Type | Default | Meaning |
-|---|---|---|---|
-| `json_schema` | string | required | Path to a JSON Schema, relative to the evidence file. |
+A subject schema describes the shape and constraints of acquired, derived, or hand-written
+knowledge. Its JSON Schema can name and describe the dataset or document, as well as set
+validation rules.
 
-JSON, JSON Lines, TOML, and [JSON-compatible YAML](#structured-data-pointers) can be
-validated with a JSON Schema. Every new version of a produced subject must conform. For
-JSON Lines, the schema applies to each nonblank record. A version that fails validation
-is rejected:
+| Key | Type | Meaning |
+|---|---|---|
+| `json_schema` | string, table, or boolean | Required. A path to a JSON Schema file, relative to the evidence file, or an inline JSON Schema in TOML. |
+| `column_types` | table | Optional for CSV and TSV. Maps column names to `integer`, `number`, or `boolean`. |
 
-```text
-failed    a/w    never run; run `evidence update`
-          output does not match schema s.json: /: "count" is a required property
+```toml
+[schema.json_schema]
+title = "Inventory item"
+type = "object"
+required = ["sku", "count"]
+additionalProperties = false
+
+[schema.json_schema.properties.sku]
+type = "string"
+minLength = 1
+
+[schema.json_schema.properties.count]
+type = "integer"
+minimum = 0
 ```
 
-A missing schema file is an error (`schema-file`), and `evidence status` also checks the
-current subject against the schema (`subject-schema`). Without a production that writes the
-subject, `[schema]` produces a `schema-unused` warning.
+For a separate file, use `[schema]` with `json_schema = "inventory.schema.json"`. JSON
+Schema references can use fragments within the schema or local files. Relative references
+resolve against the schema file, or against the evidence file for an inline schema. A
+production fingerprint includes the schema, referenced file contents, subject format, and
+column decoding rules. An inline schema is available in the evidence definition's history.
+
+| Subject format | Instance checked |
+|---|---|
+| JSON, TOML, [JSON-compatible YAML](#structured-data-pointers) | The document value. |
+| JSON Lines | Each nonblank record, with its source line in the diagnostic. |
+| CSV, TSV | An object with `columns` (header names in order) and `rows` (an array of objects keyed by header name). |
+| Markdown | An array of rendered headings in document order, each prefixed with one to six `#` characters and a space. |
+
+### CSV and TSV schema
+
+The first record supplies nonempty, unique column names. Each data row must have the same
+number of fields. Quoted separators and multiline cells follow the rules used by the CSV
+and TSV selectors. Cells are strings by default, preserving values such as `001`. A
+column listed in `column_types` must exist in the header and its cells must parse as the
+specified JSON scalar. An empty typed cell is a validation error.
+
+```toml
+[schema.column_types]
+count = "integer"
+
+[schema.json_schema.properties.columns]
+const = ["sku", "count"]
+
+[schema.json_schema.properties.rows]
+minItems = 1
+
+[schema.json_schema.properties.rows.items.properties.count]
+minimum = 0
+```
+
+Here a negative count in the first data row is reported at `/rows/0/count`. The
+`columns` rule also applies to a file containing only its header.
+
+### Markdown document structure
+
+Use a heading outline to require sections at specific levels and in a specific order.
+Headings in fenced code blocks are ignored. Inline formatting in a heading is interpreted
+the same way as for the `heading` selector.
+
+```toml
+[schema.json_schema]
+const = ["# Incident report", "## Summary", "## Timeline", "### Follow-up"]
+```
+
+### When the schema is checked
+
+`evidence status` checks the working subject and its schema. `evidence update` checks
+candidate results before adoption and reports schema errors still present in the working
+tree. A failed candidate leaves the last adopted version and its pins in place. A
+hand-written subject must match its schema to be pinned or used as a current production
+input. An ordinary update reports any mismatch and leaves the hand-written file available
+for editing. `evidence reconcile status` shows these findings by evidence ID.
+
+Correct the evidence definition if it declares the wrong contract. Correct the hand-written
+subject or the production when the contract is right and the content violates it. Subject
+schema checks apply when the evidence file declares `[schema]`.
 
 ## Claims
 
@@ -1426,8 +1495,8 @@ is still used.
 | `program-not-found` | warning | A program of `run`, a locator, or `[verify]` is not on `PATH`. |
 | `input-not-ready` | warning | A produced input has not been produced yet. |
 | `verify-unused` | warning | `[verify]` without a production that writes the subject. |
-| `schema-unused` | warning | `[schema]` without a production that writes the subject. |
-| `schema-file` | error | The `[schema]` file does not exist. |
+| `schema-file` | error | The declared JSON Schema file could not be read. |
+| `schema-definition` | error | The declared subject schema could not be compiled or its settings conflict with the subject format. |
 | `subject-schema` | error | The current subject does not match its `[schema]`. |
 | `snapshot-missing` | warning | The adopted version is not in the object store. |
 | `claim-broken` | error | A claim cannot be resolved. |

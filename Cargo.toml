@@ -79,6 +79,7 @@ toml = "1"
 toml_edit = { version = "0.25", features = ["serde"] }
 schemars = "1"
 jsonschema = { version = "0.61", default-features = false }
+url = "2"
 figment = { version = "0.10", features = ["toml", "env"] }
 jiff = { version = "1", features = ["serde"] }
 ignore = "0.4"

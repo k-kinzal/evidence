@@ -93,6 +93,14 @@ An update never rewrites claims. Pairs whose inputs or references changed withou
 running—typically editable documents that cite the changed knowledge—are listed under
 `Affected:`. Their claims become `stale`; review them and run `evidence update --pin ID`.
 
+### Subject Schemas
+
+When a pair declares a [subject schema](guides/evid-format.md#schema), update checks
+candidate production results before adopting them and reports violations in working
+subjects, including editable ones. A schema violation exits with status 1. Fix the
+definition if it declares the wrong constraints, or fix the content to match the
+constraints. Editable subjects keep their current working content during this check.
+
 ### Recording Pins
 
 With `--pin`, no productions run and nothing is fetched beyond the specified targets. For
@@ -108,7 +116,7 @@ These versions are recorded as a `pin` version on the current branch. A target i
 evidence ID or path, optionally followed by `#CLAIM` to pin a single claim; `ID#CLAIM`
 can be repeated. A target without claims records only its subject.
 
-Pinning is atomic across targets: if any selected claim cannot be pinned (for example,
+Pinning is atomic across targets. If a subject fails its declared schema or if any selected claim cannot be pinned (for example,
 because its selector no longer matches the subject), nothing is recorded for any target,
 and the remaining targets are reported as `Would pin`. Pinning is also refused while a
 target contains conflict markers, or while a target has a `local-edit`, `missing-object`,

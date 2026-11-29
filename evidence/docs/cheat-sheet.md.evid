@@ -41,11 +41,11 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
   { ref = "code.evidence.format.evid", select = { lines = "238-301" } },
-  { ref = "code.evidence.format.evid", select = { lines = "425-446" } },
-  { ref = "code.evidence.format.evid", select = { lines = "448-457" } },
-  { ref = "code.evidence.format.evid", select = { lines = "546-554" } },
-  { ref = "code.evidence.format.evid", select = { lines = "556-581" } },
-  { ref = "code.evidence.format.evid", select = { lines = "748-806" } },
+  { ref = "code.evidence.format.evid", select = { lines = "452-473" } },
+  { ref = "code.evidence.format.evid", select = { lines = "475-484" } },
+  { ref = "code.evidence.format.evid", select = { lines = "573-581" } },
+  { ref = "code.evidence.format.evid", select = { lines = "583-608" } },
+  { ref = "code.evidence.format.evid", select = { lines = "775-833" } },
   { ref = "code.evidence.format.template", select = { lines = "1-19" } },
   { ref = "test.evidence.format", select = { lines = "72-141" } }]
 
@@ -55,9 +55,9 @@ select = { heading = "## Ways to Select Part of a Document" }
 note = "The five selector forms and what each selects, including that a heading selects its section with subsections."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
-  { ref = "code.span-select.lib", select = { lines = "116-157" } },
-  { ref = "code.span-select.lib", select = { lines = "159-182" } },
-  { ref = "code.span-select.lib", select = { lines = "201-246" } },
+  { ref = "code.span-select.lib", select = { lines = "118-159" } },
+  { ref = "code.span-select.lib", select = { lines = "161-184" } },
+  { ref = "code.span-select.lib", select = { lines = "203-248" } },
   { ref = "test.span-select.boundaries", select = { lines = "195-222" } },
   { ref = "test.span-select.boundaries", select = { lines = "174-193" } }]
 
@@ -85,8 +85,8 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence.update", select = { lines = "269-273" } },
-  { ref = "code.evidence.update", select = { lines = "515-591" } },
+  { ref = "code.evidence.update", select = { lines = "281-285" } },
+  { ref = "code.evidence.update", select = { lines = "539-615" } },
   { ref = "test.evidence-cli.cli", select = { lines = "293-360" } }]
 
 [[claims]]
@@ -112,7 +112,7 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "460-508" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
 
 [[claims]]
@@ -124,7 +124,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1599-1634" } },
-  { ref = "code.evidence.status", select = { lines = "509-528" } },
+  { ref = "code.evidence.status", select = { lines = "510-529" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
 
 [[claims]]
@@ -232,9 +232,9 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "code.evidence.layout", select = { lines = "199-248" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "524-545" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "546-559" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "560-584" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "code.evidence.format.config", select = { lines = "93-103" } },
   { ref = "test.evidence-cli.cli", select = { lines = "590-631" } }]
 

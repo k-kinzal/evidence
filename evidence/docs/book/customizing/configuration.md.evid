@@ -25,7 +25,7 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "18-36" } },
   { ref = "code.evidence.layout", select = { lines = "83-99" } },
   { ref = "code.evidence.layout", select = { lines = "186-197" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
   { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
 
 [[claims]]
@@ -36,7 +36,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
   { ref = "code.evidence.layout", select = { lines = "199-248" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "560-584" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
   { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
   { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
@@ -49,8 +49,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence.layout", select = { lines = "125-184" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "524-545" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "546-559" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
   { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
   { ref = "test.evidence-cli.cli", select = { lines = "633-715" } }]
 

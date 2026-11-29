@@ -243,7 +243,7 @@ fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
 }
 
 fn show_update(ctx: &Ctx, report: &evidence_client::core::UpdateReport) -> Result<i32> {
-    let code = if report.has_failures() {
+    let code = if report.has_failures() || !report.schema_issues.is_empty() {
         EXIT_PROBLEMS
     } else {
         0
@@ -257,6 +257,11 @@ fn show_update(ctx: &Ctx, report: &evidence_client::core::UpdateReport) -> Resul
         say!("Received {} record(s).", report.fetched);
     }
     show_issues(ctx, "update", &report.distributed)?;
+    for issue in &report.schema_issues {
+        for diagnostic in &issue.diagnostics {
+            show_diagnostic(ctx, diagnostic);
+        }
+    }
     for m in &report.members {
         let action = match m.action {
             MemberAction::Added => o.paint("added  ", Style::Green),
@@ -293,6 +298,7 @@ fn show_update(ctx: &Ctx, report: &evidence_client::core::UpdateReport) -> Resul
         && report.skipped.is_empty()
         && report.restored.is_empty()
         && report.distributed.is_empty()
+        && report.schema_issues.is_empty()
         && report.fetched == 0
     {
         say!("Everything is up to date.");
@@ -386,25 +392,7 @@ fn show_status(ctx: &Ctx) -> Result<i32> {
         }
     }
     for diagnostic in &diagnostics {
-        let severity = match diagnostic.severity {
-            Severity::Error => ctx.out.paint("error", Style::Red),
-            Severity::Warning => ctx.out.paint("warning", Style::Yellow),
-        };
-        let mut location = diagnostic
-            .file
-            .as_ref()
-            .map_or_else(String::new, |file| format!(" {}", file.display()));
-        if let Some(line) = diagnostic.line {
-            location.push_str(&format!(":{line}"));
-        }
-        if let Some(pointer) = &diagnostic.pointer {
-            location.push_str(&format!(" {pointer}"));
-        }
-        say!(
-            "{severity}[{}]{location}: {}",
-            diagnostic.code,
-            diagnostic.message
-        );
+        show_diagnostic(ctx, diagnostic);
     }
     show_issues(ctx, "status", &distributed)?;
     if pending > 0 {
@@ -414,6 +402,28 @@ fn show_status(ctx: &Ctx) -> Result<i32> {
         say!("Everything is up to date.");
     }
     Ok(0)
+}
+
+fn show_diagnostic(ctx: &Ctx, diagnostic: &evidence_client::core::format::Diagnostic) {
+    let severity = match diagnostic.severity {
+        Severity::Error => ctx.out.paint("error", Style::Red),
+        Severity::Warning => ctx.out.paint("warning", Style::Yellow),
+    };
+    let mut location = diagnostic
+        .file
+        .as_ref()
+        .map_or_else(String::new, |file| format!(" {}", file.display()));
+    if let Some(line) = diagnostic.line {
+        location.push_str(&format!(":{line}"));
+    }
+    if let Some(pointer) = &diagnostic.pointer {
+        location.push_str(&format!(" {pointer}"));
+    }
+    say!(
+        "{severity}[{}]{location}: {}",
+        diagnostic.code,
+        diagnostic.message
+    );
 }
 
 fn show_issues(ctx: &Ctx, kind: &str, issues: &[distributed::Issue]) -> Result<()> {
