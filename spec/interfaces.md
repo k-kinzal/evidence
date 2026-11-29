@@ -258,6 +258,9 @@ the knowledge nor anything else the run does not own.
 The context contains `version` (currently 1), `id`, `run`, `production`, `writes`,
 `content` (editable or produced), `subject`, `evidence_file`, `output`, `claims`, and
 `inputs`. It includes `namespace`, `title`, and `subject_snapshot` when available.
+`inputs` includes each input's name, materialized path, evidence ID, snapshot ID, whether
+it is fixed, its declared reference, and the captured version's storage class. The storage
+class is null if Core could not determine it.
 `previous` holds the prior snapshot, locator, and generated claims when available.
 A program name with a relative path resolves from `cwd`. A bare name resolves using `PATH`.
 

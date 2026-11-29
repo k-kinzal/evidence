@@ -282,8 +282,8 @@ evidence = [{ ref = "spec.updating", select = { heading = "## When a Run Fails" 
 
 [[claims]]
 id = "write-context"
-select = { lines = "1550-1614" }
-note = "Writes the `{context}` JSON: the pair, production, writes, namespace, inputs with copies and snapshots, and the previous version, locator values, and claims."
+select = { lines = "1602-1665" }
+note = "Writes the `{context}` JSON: the pair, production, writes, namespace, inputs with copies, snapshots, declarations, and storage classes, and the previous version, locator values, and claims."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }]
 
 [[claims]]

@@ -1,0 +1,16 @@
+version = 1
+id = "knowledge.evidence-ontology"
+title = "Ontology for the Evidence architecture reference graph"
+tags = ["knowledge", "experimental"]
+
+[schema]
+json_schema = "../../crates/evidence-knownledge/schemas/ontology.schema.json"
+
+[[claims]]
+id = "vocabulary"
+select = { whole = true }
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+]

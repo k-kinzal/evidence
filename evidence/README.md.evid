@@ -47,4 +47,5 @@ select = { heading = "## Experimental applications" }
 evidence = [
   { ref = "readme.evidence-gui", select = { heading = "# Evidence Workbench" } },
   { ref = "readme.evidence-wiki", select = { heading = "# evidence-wiki" } },
+  { ref = "readme.evidence-knownledge", select = { heading = "# evidence-knownledge" } },
 ]

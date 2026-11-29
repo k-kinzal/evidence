@@ -10,7 +10,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::format::template::{self, Placeholder};
-use crate::format::{Action, LocatorValue};
+use crate::format::{Action, LocatorValue, Reference, SnapshotStorage};
 use serde::Serialize;
 
 /// An input made available to a command: a materialized copy of the version used.
@@ -20,6 +20,10 @@ pub(crate) struct RunInput {
     pub name: String,
     pub path: PathBuf,
     pub snapshot: String,
+    /// The class of the captured snapshot, when known.
+    pub storage: Option<SnapshotStorage>,
+    /// The production input as declared, including any file or range selection.
+    pub reference: Reference,
     /// The reference names a fixed revision.
     pub fixed: bool,
 }
@@ -376,6 +380,8 @@ mod tests {
                 name: "r".into(),
                 path: dir.join("raw.json"),
                 snapshot: "sha256:00".into(),
+                storage: Some(SnapshotStorage::Plain),
+                reference: Reference::Id("raw".into()),
                 fixed: false,
             }],
         }

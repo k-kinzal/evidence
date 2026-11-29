@@ -222,7 +222,7 @@ The command refers to what it is given through placeholders in its arguments, wh
 | `{input.NAME}`, `{input.NAME.snapshot}` | the copy of an input, and the snapshot ID of the version copied |
 | `{subject}` | the copy of the present version of the subject, if any |
 | `{output}`, `{claims}` | where the command writes the new subject and the claims it returns |
-| `{context}` | a JSON document describing the run: the pair, the production, what it writes, its namespace, every input with its name, copy, and snapshot ID, and the previous version, locator values, and claims |
+| `{context}` | a JSON document describing the run: the pair, the production, what it writes, its namespace, every input with its name, copy, snapshot ID, declaration, and storage class, and the previous version, locator values, and claims |
 | `{id}`, `{dir}`, `{root}` | the evidence ID, the evidence file's directory, the project root |
 | `{cache}` | a directory of this pair that persists from run to run |
 | `{env.NAME}` | a variable of the environment `evidence` runs in |

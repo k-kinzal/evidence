@@ -761,6 +761,7 @@ fn stage(
             .keep(&version)
             .map_err(|e| format!("input `{name}`: {e}"))?;
         let snapshot = stored.snapshot();
+        let storage = stored.storage();
         let fragment = resolver
             .fragment(&stored, input.path(), input.selector())
             .map_err(|e| format!("input `{name}`: {e}"))?;
@@ -789,7 +790,7 @@ fn stage(
             InputVersion {
                 id: input.id().to_owned(),
                 snapshot,
-                storage: stored.storage(),
+                storage,
                 fragment,
                 fixed: input.is_fixed(),
             },
@@ -800,6 +801,8 @@ fn stage(
             name,
             path,
             snapshot: snapshot.to_string(),
+            storage,
+            reference: input.clone(),
             fixed: input.is_fixed(),
         });
     }

@@ -1440,7 +1440,7 @@ prefer one structured description to many arguments.
 | `evidence_file` | Path of the evidence file. |
 | `output` | Same as `{output}`. |
 | `claims` | Same as `{claims}`. |
-| `inputs` | One object per input: `id`, `name`, `path`, `snapshot`, and `fixed`. |
+| `inputs` | One object per input: `id`, `name`, materialized `path`, `snapshot`, and `fixed`. The declared `reference` includes any file or range selection. `storage` is `plain`, `encrypted`, or `null` when unknown. |
 | `previous` | From earlier runs, when available: the adopted `snapshot`, the production's last `locator` values, and its last generated `claims`. |
 
 ## Durations

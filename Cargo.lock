@@ -812,6 +812,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "evidence-knownledge"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "evidence",
+ "evidence-reconcile",
+ "jiff",
+ "percent-encoding",
+ "rustix",
+ "schemars",
+ "serde",
+ "serde_json",
+ "span-select",
+ "tempfile",
+]
+
+[[package]]
 name = "evidence-ledger"
 version = "0.1.0"
 dependencies = [

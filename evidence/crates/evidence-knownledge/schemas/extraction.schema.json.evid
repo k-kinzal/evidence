@@ -1,0 +1,13 @@
+version = 1
+id = "schema.evidence-knownledge.extraction"
+title = "evidence-knownledge/schemas/extraction.schema.json"
+tags = ["knowledge", "experimental"]
+subject = "../../../../crates/evidence-knownledge/schemas/extraction.schema.json"
+
+[[claims]]
+id = "response-shape"
+select = { whole = true }
+evidence = [
+  { ref = "prompt.evidence-knownledge.extract" },
+  { ref = "code.evidence-knownledge.model" },
+]

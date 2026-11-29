@@ -1,0 +1,203 @@
+version = 1
+id = "knowledge.evidence"
+title = "Evidence architecture and decisions"
+tags = ["knowledge", "experimental"]
+
+[schema]
+json_schema = "../../crates/evidence-knownledge/schemas/graph.schema.json"
+
+[[claims]]
+id = "ontology"
+select = { json_pointer = "/ontology" }
+evidence = [
+  { ref = "knowledge.evidence-ontology" },
+]
+
+[[claims]]
+id = "entities.ledger"
+select = { json_pointer = "/entities/ledger" }
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+]
+
+[[claims]]
+id = "entities.core"
+select = { json_pointer = "/entities/core" }
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+]
+
+[[claims]]
+id = "entities.client"
+select = { json_pointer = "/entities/client" }
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+]
+
+[[claims]]
+id = "entities.reconcile"
+select = { json_pointer = "/entities/reconcile" }
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
+  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
+]
+
+[[claims]]
+id = "entities.citation"
+select = { json_pointer = "/entities/citation" }
+evidence = [
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+]
+
+[[claims]]
+id = "entities.freshness"
+select = { json_pointer = "/entities/freshness" }
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+]
+
+[[claims]]
+id = "entities.schema"
+select = { json_pointer = "/entities/schema" }
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "### Subject Schemas" } },
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+]
+
+[[claims]]
+id = "entities.atomic-adoption"
+select = { json_pointer = "/entities/atomic-adoption" }
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+]
+
+[[claims]]
+id = "entities.record-history"
+select = { json_pointer = "/entities/record-history" }
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+]
+
+[[claims]]
+id = "entities.core-ledger-boundary"
+select = { json_pointer = "/entities/core-ledger-boundary" }
+evidence = [
+  { ref = "knowledge.evidence-decisions", select = { heading = "## Separate Core and Ledger" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+]
+
+[[claims]]
+id = "entities.reconciliation-controller"
+select = { json_pointer = "/entities/reconciliation-controller" }
+evidence = [
+  { ref = "knowledge.evidence-decisions", select = { heading = "## Add multi-project reconciliation" } },
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
+]
+
+[[claims]]
+id = "entities.inline-subject-schema"
+select = { json_pointer = "/entities/inline-subject-schema" }
+evidence = [
+  { ref = "knowledge.evidence-decisions", select = { heading = "## Validate inline subject schemas" } },
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
+]
+
+[[claims]]
+id = "statements.core-uses-ledger"
+select = { json_pointer = "/statements/core-uses-ledger" }
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+]
+
+[[claims]]
+id = "statements.client-uses-core"
+select = { json_pointer = "/statements/client-uses-core" }
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+]
+
+[[claims]]
+id = "statements.reconcile-uses-core"
+select = { json_pointer = "/statements/reconcile-uses-core" }
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
+]
+
+[[claims]]
+id = "statements.core-provides-freshness"
+select = { json_pointer = "/statements/core-provides-freshness" }
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+]
+
+[[claims]]
+id = "statements.core-provides-schema"
+select = { json_pointer = "/statements/core-provides-schema" }
+evidence = [
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+]
+
+[[claims]]
+id = "statements.freshness-tracks-citations"
+select = { json_pointer = "/statements/freshness-tracks-citations" }
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+]
+
+[[claims]]
+id = "statements.ledger-provides-atomic-adoption"
+select = { json_pointer = "/statements/ledger-provides-atomic-adoption" }
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+]
+
+[[claims]]
+id = "statements.ledger-provides-history"
+select = { json_pointer = "/statements/ledger-provides-history" }
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+]
+
+[[claims]]
+id = "statements.schema-boundary"
+select = { json_pointer = "/statements/schema-boundary" }
+evidence = [
+  { ref = "knowledge.evidence-decisions", select = { heading = "## Validate inline subject schemas" } },
+  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
+  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
+]
+
+[[claims]]
+id = "statements.reconcile-introduced"
+select = { json_pointer = "/statements/reconcile-introduced" }
+evidence = [
+  { ref = "knowledge.evidence-decisions", select = { heading = "## Add multi-project reconciliation" } },
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
+]
+
+[[claims]]
+id = "statements.separation-affects-ledger"
+select = { json_pointer = "/statements/separation-affects-ledger" }
+evidence = [
+  { ref = "knowledge.evidence-decisions", select = { heading = "## Separate Core and Ledger" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+]
+
+[[claims]]
+id = "statements.separation-affects-core"
+select = { json_pointer = "/statements/separation-affects-core" }
+evidence = [
+  { ref = "knowledge.evidence-decisions", select = { heading = "## Separate Core and Ledger" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+]

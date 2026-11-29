@@ -703,8 +703,8 @@ select = { heading = "### The Context File" }
 note = "The fields of the `{context}` JSON are those the update writes for each run."
 evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "code.evidence.update", select = { lines = "1550-1614" } },
-  { ref = "code.evidence.exec", select = { lines = "16-43" } },
+  { ref = "code.evidence.update", select = { lines = "1602-1665" } },
+  { ref = "code.evidence.exec", select = { lines = "16-29" } },
   { ref = "test.evidence.project", select = { lines = "2865-2936" } }]
 
 [[claims]]

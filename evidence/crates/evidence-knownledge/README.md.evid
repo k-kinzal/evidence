@@ -1,0 +1,50 @@
+version = 1
+id = "readme.evidence-knownledge"
+title = "evidence-knownledge/README.md"
+tags = ["knowledge", "experimental"]
+subject = "../../../crates/evidence-knownledge/README.md"
+
+[[claims]]
+id = "intro"
+select = { heading = "# evidence-knownledge" }
+evidence = [
+  { ref = "design.evidence-knownledge", select = { heading = "## Record boundaries" } },
+  { ref = "design.evidence-knownledge", select = { heading = "## Validation experiment" } },
+]
+
+[[claims]]
+id = "reference"
+select = { heading = "## Try it on Evidence" }
+evidence = [
+  { ref = "knowledge.evidence" },
+  { ref = "knowledge.evidence-decisions" },
+  { ref = "code.evidence-knownledge.query" },
+]
+
+[[claims]]
+id = "history"
+select = { heading = "## Model and history" }
+evidence = [
+  { ref = "code.evidence-knownledge.model" },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "code.evidence-knownledge.query" },
+]
+
+[[claims]]
+id = "author"
+select = { heading = "## Author a graph" }
+evidence = [
+  { ref = "schema.evidence-knownledge.ontology" },
+  { ref = "schema.evidence-knownledge.graph" },
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+]
+
+[[claims]]
+id = "generation"
+select = { heading = "## Generate and reconcile a graph" }
+evidence = [
+  { ref = "code.evidence-knownledge.generation" },
+  { ref = "doc.reference.evidence-reconcile", select = { heading = "## Define What Should Stay Current" } },
+  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
+  { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
+]

@@ -1,0 +1,14 @@
+version = 1
+id = "code.evidence-knownledge.query"
+title = "evidence-knownledge/src/query.rs"
+tags = ["knowledge", "experimental"]
+subject = "../../../../crates/evidence-knownledge/src/query.rs"
+
+[[claims]]
+id = "retrieval"
+select = { whole = true }
+evidence = [
+  { ref = "design.evidence-knownledge", select = { heading = "## Record boundaries" } },
+  { ref = "design.evidence-knownledge", select = { heading = "## Execution and publication" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+]

@@ -1,0 +1,13 @@
+version = 1
+id = "code.evidence-knownledge.cli"
+title = "evidence-knownledge/src/main.rs"
+tags = ["knowledge", "experimental"]
+subject = "../../../../crates/evidence-knownledge/src/main.rs"
+
+[[claims]]
+id = "commands"
+select = { whole = true }
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "design.evidence-knownledge", select = { heading = "## Execution and publication" } },
+]

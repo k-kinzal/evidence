@@ -40,6 +40,7 @@ See [Getting Started](docs/book/getting-started/index.md).
 
 - [Evidence Workbench](crates/evidence-gui/README.md) is a native GPUI client for tracing, reviewing, and updating Evidence projects. It exercises the public Evidence interfaces to surface gaps and bugs while Core remains the development priority.
 - [evidence-wiki](crates/evidence-wiki/README.md) presents an Evidence project as an agent-maintained wiki.
+- [evidence-knownledge](crates/evidence-knownledge/README.md) builds evidence-backed ontologies, knowledge graphs, and decision traces for agents to query.
 
 ## Development
 

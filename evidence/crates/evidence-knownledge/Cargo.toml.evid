@@ -1,0 +1,13 @@
+version = 1
+id = "manifest.evidence-knownledge"
+title = "evidence-knownledge/Cargo.toml"
+tags = ["knowledge", "experimental"]
+subject = "../../../crates/evidence-knownledge/Cargo.toml"
+
+[[claims]]
+id = "dependencies"
+select = { whole = true }
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "design.evidence-knownledge", select = { heading = "## Record boundaries" } },
+]

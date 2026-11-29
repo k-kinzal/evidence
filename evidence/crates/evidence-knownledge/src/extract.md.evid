@@ -1,0 +1,14 @@
+version = 1
+id = "prompt.evidence-knownledge.extract"
+title = "evidence-knownledge/src/extract.md"
+tags = ["knowledge", "experimental"]
+subject = "../../../../crates/evidence-knownledge/src/extract.md"
+
+[[claims]]
+id = "grounding"
+select = { whole = true }
+evidence = [
+  { ref = "design.evidence-knownledge", select = { heading = "## Research" } },
+  { ref = "design.evidence-knownledge", select = { heading = "## Execution and publication" } },
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+]

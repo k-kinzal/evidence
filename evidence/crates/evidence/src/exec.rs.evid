@@ -12,8 +12,8 @@ evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" }
 
 [[claims]]
 id = "run-input-and-context"
-select = { lines = "16-43" }
-note = "The values a run gives the command: the copies of its inputs with their snapshot IDs, the subject copy, output and claims paths, cache, context file, and recorded locator values for reconstruction."
+select = { lines = "16-47" }
+note = "The values a run gives the command: the copies of its inputs with their snapshot IDs, storage classes and declarations, the subject copy, output and claims paths, cache, context file, and recorded locator values for reconstruction."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.interfaces", select = { heading = "### Placeholders" } }]
 
 [[claims]]
