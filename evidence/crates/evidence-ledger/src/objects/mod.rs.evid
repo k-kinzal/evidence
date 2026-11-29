@@ -1,0 +1,29 @@
+version = 1
+id = "code.cas-fs.lib"
+title = "crates/evidence-ledger/src/objects/mod.rs"
+tags = ["code"]
+subject = "../../../../../crates/evidence-ledger/src/objects/mod.rs"
+
+[[claims]]
+id = "crate-docs"
+select = { lines = "1-19" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "Describes blobs identified by the SHA-256 of their bytes, trees as canonical sorted listings, and atomic idempotent writes."
+
+[[claims]]
+id = "modules-and-exports"
+select = { lines = "21-37" }
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "The public surface of the generic store: identities, trees, the plain and encrypted object store, and the chunk store for shared content."
+
+[[claims]]
+id = "error"
+select = { lines = "39-67" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "The failures of the store: missing objects and paths, invalid names, objects whose content fails its check, and encrypted writes without a key."
+
+[[claims]]
+id = "error-io"
+select = { lines = "69-76" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "Constructs I/O errors labelled with the path of the failed operation."

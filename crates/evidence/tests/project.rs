@@ -213,7 +213,7 @@ fn graph_keeps_input_and_claim_edges_to_the_same_evidence_separate() {
     fx.write("source.txt.evid", "version = 1\nid = 'source'\n");
     fx.write("previous.txt", "another source\n");
     fx.write("previous.txt.evid", "version = 1\nid = 'previous'\n");
-    let store = cas_fs::Store::at(fx.root.join(".evidence/objects"));
+    let store = evidence_ledger::objects::Store::at(fx.root.join(".evidence/objects"));
     let archived = store.put_bytes(b"previously recorded source\n").unwrap();
     let archived_other = store
         .put_bytes(b"previously recorded other source\n")
@@ -395,7 +395,7 @@ fn project_views_serialize_recorded_state_neighbors_and_assessment_problems() {
 }
 
 fn plain_snapshot(root: &Path, body: &[u8]) -> PathBuf {
-    let hex = cas_fs::ObjectId::of(body).to_hex();
+    let hex = evidence_ledger::objects::ObjectId::of(body).to_hex();
     root.join(".evidence/objects/blob")
         .join(&hex[..2])
         .join(&hex[2..])
@@ -454,48 +454,61 @@ fn a_configured_store_can_read_adopted_bytes_and_reports_a_blocked_parent_path()
 }
 
 #[test]
-fn circular_claim_references_keep_captured_versions_encrypted() {
-    use evidence::format::SnapshotStorage::Encrypted;
+fn circular_claim_references_propagate_an_explicit_encryption_requirement() {
+    use evidence::format::SnapshotStorage::{Encrypted, Plain};
 
-    let f = Fixture::new();
-    for (id, other, text) in [("a", "b", "first note\n"), ("b", "a", "second note\n")] {
-        f.write(&format!("{id}.md"), text);
-        f.write(
-            &format!("{id}.md.evid"),
-            &format!("version = 1\nid = {id:?}\n\n[[claims]]\nid = 'paired'\nselect = {{ whole = true }}\nevidence = [{other:?}]\n"),
-        );
-    }
-    let mut project = f.project();
-    let captured = project
-        .capture_assessment_inputs(&[("a".into(), "paired".into()), ("b".into(), "paired".into())])
-        .unwrap();
-    assert_eq!(captured.len(), 2);
-    for (claim, other) in [(&captured[0], &captured[1]), (&captured[1], &captured[0])] {
-        assert_eq!(claim.citations, [other.statement.as_str()]);
-        assert_eq!(claim.target.statement.storage, Some(Encrypted));
-        assert_eq!(claim.target.citations[0].storage, Some(Encrypted));
-        assert_eq!(
-            claim.target.citations[0].snapshot,
-            other.target.statement.snapshot
-        );
-        assert!(!plain_snapshot(&f.root, claim.statement.as_bytes()).exists());
-    }
+    for (protection, storage) in [("", Plain), ("[storage]\nencryption = true\n\n", Encrypted)] {
+        let f = Fixture::new();
+        for (id, other, text, explicit) in [
+            ("a", "b", "first note\n", ""),
+            ("b", "a", "second note\n", protection),
+        ] {
+            f.write(&format!("{id}.md"), text);
+            f.write(
+                &format!("{id}.md.evid"),
+                &format!("version = 1\nid = {id:?}\n\n{explicit}[[claims]]\nid = 'paired'\nselect = {{ whole = true }}\nevidence = [{other:?}]\n"),
+            );
+        }
+        let mut project = f.project();
+        let captured = project
+            .capture_assessment_inputs(&[
+                ("a".into(), "paired".into()),
+                ("b".into(), "paired".into()),
+            ])
+            .unwrap();
+        assert_eq!(captured.len(), 2);
+        for (claim, other) in [(&captured[0], &captured[1]), (&captured[1], &captured[0])] {
+            assert_eq!(claim.citations, [other.statement.as_str()]);
+            assert_eq!(claim.target.statement.storage, Some(storage));
+            assert_eq!(claim.target.citations[0].storage, Some(storage));
+            assert_eq!(
+                claim.target.citations[0].snapshot,
+                other.target.statement.snapshot
+            );
+            assert_eq!(
+                plain_snapshot(&f.root, claim.statement.as_bytes()).exists(),
+                storage == Plain
+            );
+        }
 
-    let public = f
-        .read("a.md.evid")
-        .replace("[[claims]]", "[storage]\nencryption = false\n\n[[claims]]");
-    f.write("a.md.evid", &public);
-    let error = f
-        .project()
-        .capture_assessment_inputs(&[("a".into(), "paired".into())])
-        .unwrap_err();
-    let diagnostic = error.to_string();
-    assert!(
-        diagnostic.contains("requests plaintext snapshots"),
-        "{diagnostic}"
-    );
-    assert!(diagnostic.contains("`b` is encrypted"), "{diagnostic}");
-    assert!(!plain_snapshot(&f.root, b"first note\n").exists());
+        if storage == Encrypted {
+            let public = f
+                .read("a.md.evid")
+                .replace("[[claims]]", "[storage]\nencryption = false\n\n[[claims]]");
+            f.write("a.md.evid", &public);
+            let diagnostic = f
+                .project()
+                .capture_assessment_inputs(&[("a".into(), "paired".into())])
+                .unwrap_err()
+                .to_string();
+            assert!(
+                diagnostic.contains("requests plaintext snapshots"),
+                "{diagnostic}"
+            );
+            assert!(diagnostic.contains("`b` is encrypted"), "{diagnostic}");
+            assert!(!plain_snapshot(&f.root, b"first note\n").exists());
+        }
+    }
 }
 
 #[test]
@@ -522,7 +535,10 @@ evidence = [{ ref = "manual", path = "notes.md" }]
     let first = fx.project().capture_assessment_inputs(&targets).unwrap();
     assert_eq!(first[0].citations, [old]);
     let historical = &first[0].target.citations[0];
-    assert_eq!(historical.fragment, cas_fs::ObjectId::of(old.as_bytes()));
+    assert_eq!(
+        historical.fragment,
+        evidence_ledger::objects::ObjectId::of(old.as_bytes())
+    );
 
     fx.write("manual/notes.md", new);
     fx.write(
@@ -542,7 +558,10 @@ evidence = [{ ref = "manual", path = "notes.md" }]
     assert_eq!(revisions[0].fragment, historical.fragment);
     assert_eq!(revisions[0].path.as_deref(), Some("notes.md"));
     assert_ne!(revisions[1].snapshot, historical.snapshot);
-    assert_eq!(revisions[1].fragment, cas_fs::ObjectId::of(new.as_bytes()));
+    assert_eq!(
+        revisions[1].fragment,
+        evidence_ledger::objects::ObjectId::of(new.as_bytes())
+    );
     assert_eq!(fx.read("manual/notes.md"), new);
 }
 
@@ -657,7 +676,10 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
     let missing = results[1].target.statement.snapshot;
     let snapshot = plain_snapshot(&fx.root, b"pending\n");
     assert_eq!(std::fs::read(&snapshot).unwrap(), b"pending\n");
-    assert_eq!(missing, cas_fs::ObjectId::of(b"pending\n"));
+    assert_eq!(
+        missing,
+        evidence_ledger::objects::ObjectId::of(b"pending\n")
+    );
     results[1].target.statement.storage = None;
     std::fs::remove_file(&snapshot).unwrap();
     let attempt = project
@@ -722,7 +744,7 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
         }
     );
 
-    let store = cas_fs::Store::at(fx.root.join(".evidence/objects"));
+    let store = evidence_ledger::objects::Store::at(fx.root.join(".evidence/objects"));
     let unused = store.put_bytes(b"unreferenced draft\n").unwrap();
     for (id, body) in [
         ("source", "new source\n"),
@@ -792,7 +814,10 @@ fn assessment_replay_checks_the_archives_digest_and_schema_version() {
     assert_eq!(archive.results.len(), 1);
     assert_eq!(archive.exchange["citation"]["id"], "CVE-1");
     let original = serde_json::to_vec(&archive).unwrap();
-    assert_eq!(cas_fs::ObjectId::of(&original), assessment);
+    assert_eq!(
+        evidence_ledger::objects::ObjectId::of(&original),
+        assessment
+    );
     let path = plain_snapshot(&f.root, &original);
     std::fs::write(&path, b"damaged archive bytes").unwrap();
     let error = project.assessment_archive(triage, assessment).unwrap_err();
@@ -806,7 +831,7 @@ fn assessment_replay_checks_the_archives_digest_and_schema_version() {
     let sidecar = "reports/triage.md.asse";
     let original_sidecar = f.read(sidecar);
     let mut replaced: serde_json::Value = serde_json::from_str(&original_sidecar).unwrap();
-    let store = cas_fs::Store::at(f.root.join(".evidence/objects"));
+    let store = evidence_ledger::objects::Store::at(f.root.join(".evidence/objects"));
     for (bytes, expected) in [
         (b"malformed record".to_vec(), "expected value"),
         (
@@ -861,7 +886,7 @@ run = ['cp', '{input.input}', '{output}']
         replay["object"]
             .as_str()
             .unwrap()
-            .parse::<cas_fs::ObjectId>()
+            .parse::<evidence_ledger::objects::ObjectId>()
             .unwrap()
     };
 
@@ -908,7 +933,10 @@ stdout = true
     let state = project.pair("journal").unwrap().file.state();
     let recorded = state.content.unwrap();
     assert_eq!(recorded.storage, Some(Encrypted));
-    assert_eq!(recorded.snapshot, cas_fs::ObjectId::of(accepted.as_bytes()));
+    assert_eq!(
+        recorded.snapshot,
+        evidence_ledger::objects::ObjectId::of(accepted.as_bytes())
+    );
 
     f.write(
         "journal.txt.evid",
@@ -1101,15 +1129,16 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
         serde_json::from_str(&fx.read(".evidence/evidence.lock")).unwrap();
     let pin = &lock["evidence"]["triage"]["pins"];
     assert_eq!(pin["storage"], "encrypted");
-    let object: cas_fs::ObjectId = pin["object"].as_str().unwrap().parse().unwrap();
+    let object: evidence_ledger::objects::ObjectId =
+        pin["object"].as_str().unwrap().parse().unwrap();
     let mut secret = zeroize::Zeroizing::new([0; 32]);
     std::fs::File::open(fx.root.join(".evidence/private/key"))
         .unwrap()
         .read_exact(secret.as_mut())
         .unwrap();
-    let key = cas_fs::EncryptionKey::new(secret);
+    let key = evidence_ledger::objects::EncryptionKey::new(secret);
     assert_eq!(pin["key"], key.id().to_string());
-    let chunks = cas_fs::ChunkStore::new(
+    let chunks = evidence_ledger::objects::ChunkStore::new(
         fx.root.join(".evidence/objects/pins/v1"),
         fx.root.join(".evidence/objects/tmp"),
     );
@@ -1200,11 +1229,12 @@ encryption = false
     fx.write(lock_path, &saved);
     let reopened = fx.project();
     assert!(reopened.verify_store().unwrap().corrupt.is_empty());
-    let published: cas_fs::ObjectId = lock["evidence"]["public"]["plain"]["object"]
-        .as_str()
-        .unwrap()
-        .parse()
-        .unwrap();
+    let published: evidence_ledger::objects::ObjectId =
+        lock["evidence"]["public"]["plain"]["object"]
+            .as_str()
+            .unwrap()
+            .parse()
+            .unwrap();
     let hex = published.to_hex();
     let manifest = fx
         .root
@@ -2024,8 +2054,8 @@ locator = { remote = "upstream-repo", ref = "main", commit = ["git", "-C", "{out
     assert_eq!(state.runs["sync"].locator["commit"], first);
     assert_eq!(state.runs["sync"].locator["ref"], "main");
     let snap = state.content.unwrap().snapshot;
-    let a = cas_fs::ObjectId::of(b"a").short();
-    let b = cas_fs::ObjectId::of(b"b").short();
+    let a = evidence_ledger::objects::ObjectId::of(b"a").short();
+    let b = evidence_ledger::objects::ObjectId::of(b"b").short();
     assert_eq!(
         p.snapshot_text(&snap.to_string()).unwrap(),
         format!("a.txt  {a}\nsub/b.txt  {b}")
@@ -2361,7 +2391,7 @@ run = ["cp", "seed.txt", "{output}"]
     let targets = ["notes".into()];
     assert!(fx.project().validate(&targets).unwrap().is_empty());
 
-    let hash = cas_fs::ObjectId::of(subject.as_bytes());
+    let hash = evidence_ledger::objects::ObjectId::of(subject.as_bytes());
     let project = fx.project();
     let adopted = project.pair("notes").unwrap().file.state().content.unwrap();
     assert_eq!(adopted.snapshot, hash);

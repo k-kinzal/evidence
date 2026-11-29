@@ -240,9 +240,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
   { ref = "code.evidence-cli.commands", select = { lines = "340-412" } },
-  { ref = "code.evidence.journal", select = { lines = "25-30" } },
-  { ref = "code.evidence.journal", select = { lines = "85-98" } },
-  { ref = "code.evidence.journal", select = { lines = "135-157" } },
+  { ref = "code.evidence.journal", select = { lines = "22-27" } },
+  { ref = "code.evidence.journal", select = { lines = "81-96" } },
+  { ref = "code.evidence.journal", select = { lines = "166-195" } },
   { ref = "code.evidence.project", select = { lines = "309-311" } },
 ]
 
@@ -292,9 +292,9 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
   { ref = "code.evidence-cli.commands", select = { lines = "213-227" } },
-  { ref = "code.evidence.plain", select = { lines = "25-52" } },
-  { ref = "code.evidence.plain", select = { lines = "66-118" } },
-  { ref = "code.evidence.plain", select = { lines = "296-359" } },
+  { ref = "code.evidence.plain", select = { lines = "16-44" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "270-322" } },
+  { ref = "code.evidence.plain", select = { lines = "90-148" } },
   { ref = "code.evidence.project", select = { lines = "531-558" } },
   { ref = "code.evidence.layout", select = { lines = "301-316" } },
 ]
@@ -331,7 +331,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } },
   { ref = "code.evidence.update", select = { lines = "217-448" } },
   { ref = "code.evidence.membership", select = { lines = "71-163" } },
-  { ref = "code.evidence.plain", select = { lines = "296-359" } },
+  { ref = "code.evidence.plain", select = { lines = "90-148" } },
 ]
 
 [[claims]]
@@ -341,7 +341,7 @@ note = "With `core.autocrlf` the shared parts are not converted, so a clone rest
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence.protection", select = { lines = "88-118" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "112-142" } },
   { ref = "code.evidence.layout", select = { lines = "301-316" } },
 ]
 

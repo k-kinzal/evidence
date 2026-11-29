@@ -2,23 +2,24 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use cas_fs::ObjectId;
+use evidence_ledger::objects::ObjectId;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use super::merge;
 use super::record::{self, Acquisition, MAIN, Record, RecordKind};
-use super::store::{self, Objects, Records, Store};
-use super::transport::{self, Peer};
+use evidence_ledger::transport::Peer;
+use evidence_ledger::{History, Ledger};
+
+type Records = History<Record>;
+type Store = Ledger<Record>;
 use crate::format::{self, ContentMode, document};
-use crate::journal::Transaction;
 use crate::layout::{DIR, Layout};
 use crate::lockfile::{Entry, LockFile, Pins};
 use crate::snapshot::disk_snapshot;
 use crate::workspace::{Pair, Workspace};
 use crate::{Error, Result};
-
-const LOCAL: &str = "_authored";
+use evidence_ledger::journal::Transaction;
 
 /// New records and warnings from a synchronization.
 #[derive(Debug, Clone, Default, Serialize)]
@@ -101,13 +102,13 @@ pub(super) struct Worktree<'a> {
     pub(super) records: Records,
     view: View,
     pub(super) conflict_origins: BTreeMap<String, (ObjectId, format::SnapshotStorage)>,
-    pub(super) peers: Vec<(String, Peer)>,
+    peers: Vec<(String, Peer<Record>)>,
 }
 
 impl<'a> Worktree<'a> {
     pub(super) fn open(layout: &'a Layout) -> Result<Self> {
-        let store = Store::new(layout.root());
-        let view = load_view(&store)?;
+        let store = layout.ledger();
+        let view = load_view(layout)?;
         let records = store.records()?;
         Ok(Self {
             layout,
@@ -129,22 +130,20 @@ impl<'a> Worktree<'a> {
 
     fn stage_view(&self, tx: &mut Transaction) -> Result<()> {
         tx.stage_bytes(
-            &self.store.root.join("local/view.json"),
+            &self.layout.worktree_view_path(),
             &serde_json::to_vec(&self.view).map_err(record::invalid_json)?,
         )
+        .map_err(Into::into)
     }
 
     fn save_view(&self) -> Result<()> {
-        let mut tx = Transaction::begin(self.layout, "branch")?;
+        let mut tx = self.layout.journal().begin("branch")?;
         self.stage_view(&mut tx)?;
-        tx.commit()
+        Ok(tx.commit()?)
     }
 
     pub(super) fn author(&mut self, entry: Record) -> Result<ObjectId> {
-        let hash = self.store.save(&entry)?;
-        self.store.mark(LOCAL, hash)?;
-        self.records.insert(hash, entry);
-        Ok(hash)
+        Ok(self.store.author(&mut self.records, entry)?)
     }
 
     fn visible(&self, hash: ObjectId, branch: &str) -> bool {
@@ -154,37 +153,18 @@ impl<'a> Worktree<'a> {
             .branch
             .get(branch)
             .and_then(|c| c.remote.as_deref())
-            .is_none_or(|remote| {
-                self.store.receipt(LOCAL, hash).is_file()
-                    || record::valid_name(remote) && self.store.receipt(remote, hash).is_file()
-            })
+            .is_none_or(|remote| self.store.authored(hash) || self.store.has_receipt(remote, hash))
     }
 
     pub(super) fn heads(&self, branch: &str, line: &str) -> BTreeMap<String, Vec<ObjectId>> {
-        let in_line: BTreeSet<_> = self
-            .records
-            .iter()
-            .filter(|(hash, record)| record.line == line && self.visible(**hash, branch))
-            .map(|(hash, _)| *hash)
-            .collect();
-        let parents = in_line
-            .iter()
-            .flat_map(|id| self.records[id].parents.iter().copied());
-        let earlier = store::ancestors(&self.records, parents);
-        let mut heads = BTreeMap::<String, Vec<ObjectId>>::new();
-        for hash in in_line.difference(&earlier) {
-            heads
-                .entry(self.records[hash].id.clone())
-                .or_default()
-                .push(*hash);
-        }
+        let mut heads = self.records.heads(line, |hash| self.visible(hash, branch));
         for candidates in heads.values_mut() {
             if candidates.len() < 2 {
                 continue;
             }
             let covered: BTreeMap<_, _> = candidates
                 .iter()
-                .map(|id| (*id, store::ancestors(&self.records, [*id])))
+                .map(|id| (*id, self.records.ancestors([*id])))
                 .collect();
             candidates.retain(|id| {
                 let record = &self.records[id];
@@ -220,7 +200,7 @@ impl<'a> Worktree<'a> {
             }
             if selected.is_none_or(|selected| selected == name) {
                 self.peers
-                    .push((name.clone(), Peer::open(self.layout.root(), &conf.url)?));
+                    .push((name.clone(), open_peer(self.layout.root(), &conf.url)?));
             }
         }
         Ok(())
@@ -233,21 +213,7 @@ impl<'a> Worktree<'a> {
     ) -> Result<usize> {
         let mut added = 0;
         for (name, peer) in &mut self.peers {
-            let known = self
-                .records
-                .iter()
-                .filter(|(id, _)| self.store.receipt(name, **id).is_file())
-                .map(|(id, r)| (*id, r.clone()))
-                .collect();
-            let received = peer.fetch(branch, scope, &known)?;
-            for id in store::parent_first(&received) {
-                if let std::collections::btree_map::Entry::Vacant(entry) = self.records.entry(id) {
-                    self.store.save(&received[&id])?;
-                    entry.insert(received[&id].clone());
-                    added += 1;
-                }
-                self.store.mark(name, id)?;
-            }
+            added += peer.fetch_into(&self.store, &mut self.records, name, branch, scope)?;
         }
         Ok(added)
     }
@@ -258,7 +224,7 @@ impl<'a> Worktree<'a> {
         dry_run: bool,
     ) -> Result<(Vec<Issue>, BTreeSet<String>)> {
         let heads = self.current_heads();
-        let scope = targets.map(|ids| store::dependencies(&self.records, ids.clone()));
+        let scope = targets.map(|ids| self.records.dependencies(ids.clone()));
         let mut issues = Vec::new();
         let mut blocked = BTreeSet::new();
         let mut waiting = BTreeSet::new();
@@ -303,7 +269,7 @@ impl<'a> Worktree<'a> {
                 for hash in parents
                     .iter()
                     .copied()
-                    .chain(merge::ancestor(&self.records, &parents))
+                    .chain(self.records.common_ancestor(&parents))
                 {
                     let lock = self.records[&hash].lock.clone();
                     if lock.plain.is_some() && !self.fetch_objects(&lock)? {
@@ -437,8 +403,7 @@ impl<'a> Worktree<'a> {
                 parents.insert(*head);
             }
         }
-        let earlier = store::ancestors(
-            &self.records,
+        let earlier = self.records.ancestors(
             parents
                 .iter()
                 .flat_map(|hash| self.records[hash].parents.iter().copied()),
@@ -567,10 +532,16 @@ impl<'a> Worktree<'a> {
             && let Some(id) = applied.disk
         {
             let store = self.layout.store()?;
-            if store.scoped(cas_fs::Storage::Encrypted).contains(&id) {
+            if store
+                .scoped(evidence_ledger::objects::Storage::Encrypted)
+                .contains(&id)
+            {
                 return Ok(Some((id, format::SnapshotStorage::Encrypted)));
             }
-            if store.scoped(cas_fs::Storage::Plain).contains(&id) {
+            if store
+                .scoped(evidence_ledger::objects::Storage::Plain)
+                .contains(&id)
+            {
                 return Ok(Some((id, format::SnapshotStorage::Plain)));
             }
         }
@@ -578,9 +549,9 @@ impl<'a> Worktree<'a> {
     }
 
     pub(super) fn fetch_objects(&mut self, lock: &Entry) -> Result<bool> {
-        let local = Objects::worktree(self.layout);
+        let local = self.layout.shared_objects();
         let relay = self.store.object_store();
-        Ok(store::transfer(lock, &relay, |key| {
+        Ok(relay.copy_from(lock.objects(), |key| {
             if let Some(bytes) = local.read(key)? {
                 return Ok(Some(bytes));
             }
@@ -590,8 +561,7 @@ impl<'a> Worktree<'a> {
                 }
             }
             Ok(None)
-        })?
-        .is_some())
+        })?)
     }
 
     pub(super) fn install_objects(&mut self, lock: &Entry) -> Result<bool> {
@@ -620,12 +590,10 @@ impl<'a> Worktree<'a> {
             return Ok(false);
         }
         let relay = self.store.object_store();
-        Ok(
-            store::transfer(&usable, &Objects::worktree(self.layout), |key| {
-                relay.read(key)
-            })?
-            .is_some(),
-        )
+        Ok(self
+            .layout
+            .shared_objects()
+            .copy_from(usable.objects(), |key| relay.read(key))?)
     }
 
     pub(super) fn apply(&mut self, hash: ObjectId, explicit: bool) -> Result<()> {
@@ -714,14 +682,17 @@ impl<'a> Worktree<'a> {
         {
             return Err(dirty());
         }
-        let mut tx = Transaction::begin(self.layout, "sync")?;
+        let mut tx = self.layout.journal().begin("sync")?;
         if let Some(private) = private
             && !entry.deleted
             && disk != Some(private)
         {
             let tmp = crate::replay::staging_dir(self.layout)?;
             let output = tmp.path().join("subject");
-            let encrypted = self.layout.store()?.scoped(cas_fs::Storage::Encrypted);
+            let encrypted = self
+                .layout
+                .store()?
+                .scoped(evidence_ledger::objects::Storage::Encrypted);
             encrypted.materialize(&private, &output)?;
             tx.stage_path(&next_subject, &output)?;
         }
@@ -758,7 +729,7 @@ impl<'a> Worktree<'a> {
             },
         );
         self.stage_view(&mut tx)?;
-        tx.commit()
+        Ok(tx.commit()?)
     }
 
     pub(super) fn capture(
@@ -939,11 +910,11 @@ impl<'a> Worktree<'a> {
             }
             record.lock = entry;
             record.local_only = local_only;
-            let objects = Objects::worktree(self.layout);
-            if old.is_none_or(|r| r.lock != record.lock) && !store::roots(&record.lock).is_empty() {
-                store::transfer(&record.lock, &self.store.object_store(), |key| {
-                    objects.read(key)
-                })?;
+            let objects = self.layout.shared_objects();
+            if old.is_none_or(|r| r.lock != record.lock) {
+                self.store
+                    .object_store()
+                    .copy_from(record.lock.objects(), |key| objects.read(key))?;
             }
             let accepted = if pinned
                 || ran
@@ -1020,7 +991,7 @@ impl<'a> Worktree<'a> {
             dirty = true;
         }
         if dirty {
-            let mut tx = Transaction::begin(self.layout, "record")?;
+            let mut tx = self.layout.journal().begin("record")?;
             updated_lock.stage(self.layout, &mut tx)?;
             self.stage_view(&mut tx)?;
             tx.commit()?;
@@ -1108,8 +1079,7 @@ impl<'a> Worktree<'a> {
                 );
             }
         }
-        if let Ok(Some(bytes)) =
-            record::read(&self.store.root.join("local/gc.json"), record::MAX_RECORD)
+        if let Ok(Some(bytes)) = record::read(&self.layout.gc_report_path(), record::MAX_RECORD)
             && let Ok(corrupt) = serde_json::from_slice::<Vec<String>>(&bytes)
         {
             for digest in corrupt {
@@ -1129,9 +1099,9 @@ fn worktree_missing(root: &Path, record: &Record) -> bool {
     subject_path(root, record).map_or(true, |path| !path.exists())
 }
 
-fn load_view(store: &Store) -> Result<View> {
+fn load_view(layout: &Layout) -> Result<View> {
     Ok(
-        record::read(&store.root.join("local/view.json"), 64 * 1024 * 1024)?
+        record::read(&layout.worktree_view_path(), 64 * 1024 * 1024)?
             .map(|bytes| serde_json::from_slice(&bytes).map_err(record::invalid_json))
             .transpose()?
             .unwrap_or_default(),
@@ -1139,7 +1109,7 @@ fn load_view(store: &Store) -> Result<View> {
 }
 
 pub(crate) fn replacement(layout: &Layout, id: &str) -> Result<Option<ObjectId>> {
-    let view = load_view(&Store::new(layout.root()))?;
+    let view = load_view(layout)?;
     Ok(view
         .applied
         .get(id)
@@ -1179,7 +1149,7 @@ pub(super) fn bare(root: &Path) -> bool {
 
 pub(super) fn initialize_bare(root: &Path) -> Result<()> {
     let dir = root.join(DIR);
-    fs::create_dir_all(dir.join("distributed/records")).map_err(|error| Error::io(&dir, error))?;
+    Layout::ledger_at(root).initialize()?;
     record::put(&dir.join("bare"), b"")?;
     Ok(())
 }
@@ -1212,6 +1182,20 @@ pub(super) fn targets(
     Ok(Some(ids))
 }
 
+fn open_peer(root: &Path, url: &str) -> Result<Peer<Record>> {
+    if let Some(address) = url.strip_prefix("tcp://") {
+        return Ok(Peer::tcp(address)?);
+    }
+    if url.contains("://") {
+        return Err(Error::Usage(format!("unsupported peer URL `{url}`")));
+    }
+    let dir = root.join(url);
+    if !dir.join(DIR).is_dir() {
+        return Err(Error::NoProject(dir));
+    }
+    Ok(Peer::local(Layout::ledger_at(&dir)))
+}
+
 pub(super) fn push(layout: &Layout, remote: Option<&str>) -> Result<SyncReport> {
     let mut wt = Worktree::open(layout)?;
     let config = &layout.config().config.remote;
@@ -1229,27 +1213,27 @@ pub(super) fn push(layout: &Layout, remote: Option<&str>) -> Result<SyncReport> 
             ));
         }
     };
-    let mut peer = Peer::open(layout.root(), &remote.url)?;
-    if let Peer::Local(destination) = &peer
-        && fs::canonicalize(&destination.root)
-            .ok()
-            .is_some_and(|path| path == wt.store.root)
+    let mut peer = open_peer(layout.root(), &remote.url)?;
+    if peer
+        .local_root()
+        .and_then(|root| fs::canonicalize(root).ok())
+        .is_some_and(|path| path == wt.store.root())
     {
         return Ok(SyncReport::default());
     }
     let selected = if bare(layout.root()) {
         wt.records.clone()
     } else {
-        transport::subset(&wt.records, wt.branch(), None)
+        wt.records.select(wt.branch(), None)
     };
     let mut report = SyncReport::default();
     let mut missing = BTreeSet::new();
-    for id in store::parent_first(&selected) {
+    for id in selected.parent_first() {
         let record = &selected[&id];
-        if !store::roots(&record.lock).is_empty() {
+        if !record.lock.objects().is_empty() {
             wt.fetch_objects(&record.lock)?;
         }
-        let result = peer.offer(id, record, &wt.store)?;
+        let result = peer.offer(id, &wt.store)?;
         report.records += usize::from(result.added);
         report.objects += result.objects;
         if !result.complete {
@@ -1409,7 +1393,7 @@ impl Worktree<'_> {
         for parent in parents
             .iter()
             .copied()
-            .chain(merge::ancestor(&self.records, &parents))
+            .chain(self.records.common_ancestor(&parents))
         {
             self.fetch_objects(&self.records[&parent].lock.clone())?;
         }
@@ -1510,7 +1494,7 @@ impl Worktree<'_> {
             if !crate::replay::safe_subject(self.layout.root(), &path) {
                 return Err(Error::Conflict(format!("unsafe path {}", path.display())));
             }
-            let mut tx = Transaction::begin(self.layout, "switch")?;
+            let mut tx = self.layout.journal().begin("switch")?;
             tx.stage_delete(&path);
             let mut locks = LockFile::load(self.layout)?;
             locks.replace(
@@ -1537,7 +1521,9 @@ impl Worktree<'_> {
             self.check_clean(&id)?;
             let previous = current.get(&id).cloned().unwrap_or_default();
             if parents.iter().all(|parent| {
-                store::ancestors(&self.records, previous.iter().copied()).contains(parent)
+                self.records
+                    .ancestors(previous.iter().copied())
+                    .contains(parent)
             }) {
                 continue;
             }
@@ -1547,7 +1533,7 @@ impl Worktree<'_> {
             for hash in parents
                 .iter()
                 .copied()
-                .chain(merge::ancestor(&self.records, &parents))
+                .chain(self.records.common_ancestor(&parents))
             {
                 self.fetch_objects(&self.records[&hash].lock.clone())?;
             }
@@ -1670,8 +1656,7 @@ impl Worktree<'_> {
                 .collect()
         } else {
             let heads = self.heads(&branch.name, &branch.line);
-            store::ancestors(
-                &self.records,
+            self.records.ancestors(
                 heads
                     .get(id)
                     .into_iter()
@@ -1683,7 +1668,7 @@ impl Worktree<'_> {
         if reachable.is_empty() {
             return Err(Error::NotFound(id.into()));
         }
-        let mut order = store::parent_first(&self.records);
+        let mut order = self.records.parent_first();
         order.retain(|id| reachable.contains(id));
         order.reverse();
         Ok(order)
@@ -1718,7 +1703,7 @@ impl Worktree<'_> {
                 path.display()
             )));
         }
-        let mut tx = Transaction::begin(self.layout, "resolve")?;
+        let mut tx = self.layout.journal().begin("resolve")?;
         let mut staged = false;
         if conflict.conflicts.iter().any(|field| field != "subject") {
             let mut text = String::new();
@@ -1774,7 +1759,7 @@ impl Worktree<'_> {
             staged = true;
         }
         if staged {
-            tx.commit()
+            Ok(tx.commit()?)
         } else {
             tx.abort();
             Err(Error::Usage("use resolve --take for this conflict".into()))

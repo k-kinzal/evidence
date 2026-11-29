@@ -75,7 +75,7 @@ note = "With `store.path` and encryption configured, adopted content is sealed i
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.layout", select = { lines = "334-366" } },
+  { ref = "code.evidence.layout", select = { lines = "334-354" } },
   { ref = "code.evidence.project", select = { lines = "513-528" } },
 ]
 
@@ -165,7 +165,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } }, { ref = "code.evidence.storage_policy", select = { lines = "28-48" } }, { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
-  { ref = "code.evidence.plain", select = { lines = "25-118" } },
+  { ref = "code.evidence.plain", select = { lines = "16-53" } }, { ref = "code.evidence-ledger.shared", select = { lines = "268-322" } },
   { ref = "code.evidence.lockfile", select = { lines = "170-217" } },
 ]
 
@@ -178,7 +178,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "code.evidence.lockfile", select = { lines = "99-149" } },
   { ref = "code.evidence.lockfile", select = { lines = "357-434" } },
-  { ref = "code.evidence.protection", select = { lines = "13-82" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "37-106" } },
   { ref = "code.evidence.project", select = { lines = "531-558" } },
 ]
 
@@ -264,7 +264,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "345-441" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "327-423" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
   { ref = "code.evidence.project", select = { lines = "398-442" } },
 ]
@@ -415,7 +415,7 @@ select = { lines = "2729-2747" }
 note = "An update stops at once with a lock error when another process holds the project lock."
 evidence = [
   { ref = "spec.updating", select = { heading = "## What an Update Is" } },
-  { ref = "code.evidence.layout", select = { lines = "393-422" } },
+  { ref = "code.evidence.journal", select = { lines = "144-225" } },
   { ref = "code.evidence.update", select = { lines = "217-448" } },
 ]
 

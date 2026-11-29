@@ -82,7 +82,7 @@ flowchart TB
         completions["completions<br/><i>evidence-completions</i>"]
     end
     core["Core<br/><i>evidence</i>"]
-    ledger["Ledger<br/><i>evidence::distributed, cas-fs</i>"]
+    ledger["Ledger<br/><i>evidence-ledger</i>"]
     cli --> core
     cli --> ext
     ext --> core
@@ -101,10 +101,13 @@ questions or tells it to make changes, without knowing where the project root is
 configuration is merged, how the object store is laid out, or how concurrent writers are kept
 apart. The file formats are the Core's only other public interface.
 
-Two crates are generic and are not components in this sense: `cas-fs`, the content-addressed
-store under the Ledger, and `span-select`, which locates parts of text documents. Neither knows
-about evidence files. The JSON Schemas of the file formats in `schemas/` are generated from the
-types the Core reads, so the schema an editor validates against and the parser cannot disagree.
+The Core supplies the version record schema and selects what to adopt. The Ledger operates
+on the record's structural links, its canonical encoding, and the shared object references
+declared by the Core. The Ledger also provides the worktree journal and the plain and
+encrypted object stores.
+
+`span-select` locates parts of text documents. The JSON Schemas in `schemas/` are generated
+from the types the Core reads, so an editor and the parser can validate the same format.
 
 ## Organization of This Specification
 

@@ -2,15 +2,15 @@
 
 use std::collections::{BTreeMap, HashSet};
 use std::fs::{self, File};
-use std::io::{self, Read, Seek, Write};
+use std::io::{self, Read, Seek};
 use std::path::Path;
 
 use argon2::{Algorithm, Argon2, Block, Params, Version};
-use cas_fs::{ChunkStore, EncryptionKey, Hasher, ObjectId, ObjectKind, Store};
+use evidence_ledger::Domain;
+use evidence_ledger::objects::{EncryptionKey, Hasher, ObjectId, ObjectKind, Store};
 use zeroize::Zeroizing;
 
 use crate::format::{PendingSnapshot, Production, ReplayState, SnapshotStorage, State};
-use crate::journal::Transaction;
 use crate::layout::Layout;
 use crate::snapshot::{Resolver, Version as SnapshotVersion, disk_snapshot};
 use crate::workspace::{Pair, Workspace};
@@ -55,7 +55,7 @@ pub(crate) fn publish(
     {
         return Ok(None);
     }
-    let plain = store.scoped(cas_fs::Storage::Plain);
+    let plain = store.scoped(evidence_ledger::objects::Storage::Plain);
     if !dependencies
         .values()
         .any(|(id, class)| *class == Some(SnapshotStorage::Encrypted) && !plain.contains(id))
@@ -73,7 +73,7 @@ pub(crate) fn publish(
             return Ok(None);
         }
     }
-    let encrypted = store.scoped(cas_fs::Storage::Encrypted);
+    let encrypted = store.scoped(evidence_ledger::objects::Storage::Encrypted);
     let Some(subject_kind) = encrypted.kind(&snapshot) else {
         return Ok(None);
     };
@@ -133,12 +133,14 @@ pub(crate) fn publish(
         .chain(size.as_slice())
         .chain(metadata.as_slice())
         .chain(body);
-    let chunks = chunk_store(layout);
-    let mut writer = chunks.writer();
-    writer.write_all(&salt).map_err(|e| replay_io(&e))?;
-    key.encrypt_object(reader, &mut writer, &context)
-        .map_err(|e| replay_io(&e))?;
-    let object = writer.finish()?;
+    let object = layout
+        .shared_objects()
+        .write_stream(Domain::Replay, |writer| {
+            writer.write_all(&salt).map_err(|e| replay_io(&e))?;
+            key.encrypt_object(reader, writer, &context)
+                .map_err(|e| replay_io(&e))?;
+            Ok::<_, Error>(())
+        })?;
     Ok(Some(ReplayState {
         version: ReplayState::VERSION,
         object,
@@ -236,13 +238,10 @@ fn derive(salt: &[u8; SALT], digest: &[u8; 32]) -> Result<EncryptionKey> {
     Ok(EncryptionKey::new(key))
 }
 
-pub(crate) fn chunk_store(layout: &Layout) -> ChunkStore {
-    let root = layout.meta_dir().join("objects");
-    ChunkStore::new(root.join("replay/v1"), root.join("tmp"))
-}
-
 pub(crate) fn contains(layout: &Layout, replay: &ReplayState) -> bool {
-    chunk_store(layout).contains(&replay.object)
+    layout
+        .shared_objects()
+        .contains(Domain::Replay, &replay.object)
 }
 
 /// Attempts to materialize locked accepted revisions whose fixed inputs are already present.
@@ -327,7 +326,7 @@ pub(crate) fn safe_subject(root: &Path, path: &Path) -> bool {
         let std::path::Component::Normal(name) = part else {
             return false;
         };
-        if name.eq_ignore_ascii_case(".git") || name.eq_ignore_ascii_case(".evidence") {
+        if crate::layout::reserved_path_name(name) {
             return false;
         }
         current.push(name);
@@ -417,7 +416,7 @@ fn restore(
     let tmp = staging_dir(layout)?;
     let body = tmp.path().join("subject");
     ws.store()
-        .scoped(cas_fs::Storage::Encrypted)
+        .scoped(evidence_ledger::objects::Storage::Encrypted)
         .materialize(&actual, &body)?;
     commit_restored(layout, pair, pending, actual, &body, &state)?;
     Ok(Some(state))
@@ -442,14 +441,14 @@ fn decode(
     replay: &ReplayState,
     tried: &mut BTreeMap<String, ObjectId>,
 ) -> Result<Option<(State, ObjectId)>> {
-    let chunks = chunk_store(layout);
-    if !chunks.contains(&replay.object) {
+    let objects = layout.shared_objects();
+    if !objects.contains(Domain::Replay, &replay.object) {
         return Ok(None);
     }
     let Some(mut inputs) = input_files(layout, ws, &replay.inputs)? else {
         return Ok(None);
     };
-    let mut stream = chunks.open(&replay.object)?;
+    let mut stream = objects.open(Domain::Replay, &replay.object)?;
     let mut salt = [0; SALT];
     stream.read_exact(&mut salt).map_err(|e| replay_io(&e))?;
     let context = context(id, &replay.inputs)?;
@@ -494,7 +493,7 @@ fn decode(
         .filter(|deps| deps.keys().eq(replay.inputs.iter()))
         .ok_or_else(|| Error::Invalid("invalid restored inputs".into()))?;
     let store = ws.store();
-    let encrypted = store.scoped(cas_fs::Storage::Encrypted);
+    let encrypted = store.scoped(evidence_ledger::objects::Storage::Encrypted);
     let actual = if directory {
         crate::replay_archive::read(&encrypted, &mut decoded)?
     } else {
@@ -576,7 +575,7 @@ pub(crate) fn commit_restored(
             pair.evid_rel
         )));
     }
-    let mut transaction = Transaction::begin(layout, "replay")?;
+    let mut transaction = layout.journal().begin("replay")?;
     let result = (|| {
         if !pair.subject_path.exists() || replace {
             transaction.stage_path(&pair.subject_path, staged)?;
@@ -587,7 +586,7 @@ pub(crate) fn commit_restored(
         transaction.abort();
         return Err(error);
     }
-    transaction.commit()
+    Ok(transaction.commit()?)
 }
 
 #[cfg(test)]

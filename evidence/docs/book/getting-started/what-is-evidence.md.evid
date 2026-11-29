@@ -92,8 +92,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "code.cas-fs.id", select = { lines = "1-43" } },
   { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "19-48" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "23-74" } },
 ]
 
 [[claims]]
@@ -106,8 +106,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "272-294" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "16-34" } },
+  { ref = "code.evidence-ledger.fs", select = { lines = "33-56" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "978-1021" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },

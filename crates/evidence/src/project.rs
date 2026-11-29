@@ -307,7 +307,7 @@ impl Project {
     /// Committed adoptions that were interrupted and wait to be rolled forward (the next
     /// command that changes the project does it).
     pub fn pending_adoptions(&self) -> usize {
-        crate::journal::pending(&self.layout)
+        self.layout.journal().pending()
     }
 
     /// Checks evidence files, programs, subject schemas, and claims of the targets (all pairs
@@ -492,15 +492,17 @@ impl Project {
             .map_err(|e| Error::Invalid(format!("`{spec}`: {e}")))?;
         let store = self.layout.store()?;
         Ok(match store.resolve(&id, path)? {
-            (cas_fs::ObjectKind::Blob, blob) => Object::File(store.open_blob(&blob)?),
-            (cas_fs::ObjectKind::Tree, tree) => Object::Directory(
+            (evidence_ledger::objects::ObjectKind::Blob, blob) => {
+                Object::File(store.open_blob(&blob)?)
+            }
+            (evidence_ledger::objects::ObjectKind::Tree, tree) => Object::Directory(
                 store
                     .read_tree(&tree)?
                     .entries()
                     .iter()
                     .map(|e| DirEntry {
                         name: e.name.clone(),
-                        directory: e.kind == cas_fs::EntryKind::Tree,
+                        directory: e.kind == evidence_ledger::objects::EntryKind::Tree,
                         snapshot: e.id.to_string(),
                     })
                     .collect(),
@@ -516,10 +518,10 @@ impl Project {
             .map_err(|e| Error::Invalid(format!("`{id}`: {e}")))?;
         let store = self.layout.store()?;
         match store.resolve(&id, "")? {
-            (cas_fs::ObjectKind::Blob, blob) => {
+            (evidence_ledger::objects::ObjectKind::Blob, blob) => {
                 Ok(String::from_utf8_lossy(&store.read_blob(&blob)?).into_owned())
             }
-            (cas_fs::ObjectKind::Tree, tree) => {
+            (evidence_ledger::objects::ObjectKind::Tree, tree) => {
                 let mut lines = Vec::new();
                 list_tree(&store, &tree, "", &mut lines)?;
                 Ok(lines.join("\n"))
@@ -530,7 +532,10 @@ impl Project {
     /// Checks that every stored object still matches its id.
     pub fn verify_store(&self) -> Result<StoreCheck> {
         let mut report = self.layout.store()?.verify()?;
-        let replay = crate::replay::chunk_store(&self.layout).verify()?;
+        let replay = self
+            .layout
+            .shared_objects()
+            .verify_domain(evidence_ledger::Domain::Replay)?;
         report.checked += replay.checked;
         report.corrupt.extend(replay.corrupt);
         let lock = crate::lockfile::LockFile::load(&self.layout)?;
@@ -602,14 +607,14 @@ impl Project {
 }
 
 fn list_tree(
-    store: &cas_fs::Store,
+    store: &evidence_ledger::objects::Store,
     id: &ObjectId,
     prefix: &str,
     out: &mut Vec<String>,
 ) -> Result<()> {
     for entry in store.read_tree(id)?.entries() {
         let path = format!("{prefix}{}", entry.name);
-        if entry.kind == cas_fs::EntryKind::Tree {
+        if entry.kind == evidence_ledger::objects::EntryKind::Tree {
             list_tree(store, &entry.id, &format!("{path}/"), out)?;
         } else {
             out.push(format!("{path}  {}", entry.id.short()));

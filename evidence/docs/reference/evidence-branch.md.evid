@@ -40,7 +40,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1394-1401" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "226-238" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "214-223" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } }]

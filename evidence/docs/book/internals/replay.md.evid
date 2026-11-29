@@ -38,7 +38,7 @@ evidence = [
   { ref = "code.evidence.replay", select = { lines = "171-192" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1096" } },
   { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
-  { ref = "test.evidence.distributed.record", select = { lines = "139-238" } },
+  { ref = "test.evidence.distributed.record", select = { lines = "151-259" } },
 ]
 
 [[claims]]

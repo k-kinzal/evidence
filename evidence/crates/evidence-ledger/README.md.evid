@@ -1,0 +1,87 @@
+version = 1
+id = "readme.cas-fs"
+title = "evidence-ledger"
+tags = ["docs"]
+subject = "../../../crates/evidence-ledger/README.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-7" }
+note = "Introduces immutable histories, canonical identities, and the client-defined record and adoption policy."
+evidence = [
+  { ref = "agents", select = { heading = "#### Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.cas-fs.lib", select = { lines = "1-19" } },
+  { ref = "manifest.cas-fs", select = { lines = "1-11" } },
+]
+
+[[claims]]
+id = "what-it-does"
+select = { lines = "9-22" }
+note = "Lists the interfaces for verifying and exchanging records, handling shared and local objects, and committing worktree changes."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.cas-fs.id", select = { lines = "1-43" } },
+  { ref = "code.cas-fs.tree", select = { lines = "52-95" } },
+  { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
+  { ref = "code.cas-fs.store", select = { lines = "29-38" } },
+  { ref = "code.cas-fs.store", select = { lines = "88-131" } },
+  { ref = "code.cas-fs.store", select = { lines = "194-244" } },
+  { ref = "code.cas-fs.store", select = { lines = "291-300" } },
+  { ref = "code.cas-fs.store", select = { lines = "302-346" } },
+  { ref = "code.cas-fs.store", select = { lines = "368-390" } },
+  { ref = "code.cas-fs.store", select = { lines = "392-424" } },
+  { ref = "code.cas-fs.store", select = { lines = "441-472" } },
+  { ref = "code.cas-fs.store", select = { lines = "474-492" } },
+  { ref = "code.cas-fs.store", select = { lines = "494-524" } },
+  { ref = "code.cas-fs.store", select = { lines = "564-599" } },
+  { ref = "code.cas-fs.store", select = { lines = "635-643" } },
+  { ref = "code.cas-fs.chunks", select = { lines = "16-53" } },
+  { ref = "code.cas-fs.cipher", select = { lines = "23-49" } },
+  { ref = "test.cas-fs.store", select = { lines = "261-275" } },
+  { ref = "test.cas-fs.store", select = { lines = "277-295" } },
+  { ref = "test.cas-fs.store", select = { lines = "297-315" } },
+]
+
+[[claims]]
+id = "example"
+select = { heading = "## Example" }
+note = "A compiled doctest that stores a directory as a tree, checks that hash_path gives the same id, resolves a path inside it, and verifies the store; the README is included as a doctest and the round-trip test checks the same behavior."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence-ledger.lib", select = { lines = "38-40" } },
+  { ref = "code.cas-fs.store", select = { lines = "291-300" } },
+  { ref = "code.cas-fs.store", select = { lines = "368-390" } },
+  { ref = "code.cas-fs.store", select = { lines = "441-472" } },
+  { ref = "code.cas-fs.store", select = { lines = "635-643" } },
+  { ref = "test.cas-fs.store", select = { lines = "17-52" } },
+]
+
+[[claims]]
+id = "layout-on-disk"
+select = { heading = "## Layout on disk" }
+note = "Local plaintext objects use the `blob/` and `tree/` directories and a two-digit fan-out. Encrypted objects are stored under ciphertext addresses in `sealed/`."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.cas-fs.store", select = { lines = "60-86" } },
+  { ref = "code.cas-fs.store", select = { lines = "151-177" } },
+  { ref = "code.cas-fs.store", select = { lines = "559-562" } },
+  { ref = "code.cas-fs.tree", select = { lines = "1-6" } },
+  { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
+  { ref = "test.cas-fs.store", select = { lines = "187-238" } },
+]
+
+[[claims]]
+id = "features"
+select = { lines = "50-56" }
+note = "Object paths are split by the leading hex digits of the content address."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "manifest.cas-fs", select = { lines = "28" } },
+  { ref = "code.cas-fs.id", select = { lines = "84-95" } },
+  { ref = "manifest.workspace", select = { lines = "31" } },
+]

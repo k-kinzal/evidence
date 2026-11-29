@@ -15,7 +15,7 @@ fn recovery_rejects_truncated_and_invalid_authenticated_replay_frames() {
     let _lock = layout.lock().unwrap();
     let layout = layout.writable().unwrap();
     let ws = Workspace::load(&layout).unwrap();
-    let store = chunk_store(&layout);
+    let store = layout.shared_objects();
     let inputs = vec!["input".to_owned()];
     let replay = |object| ReplayState {
         version: ReplayState::VERSION,
@@ -28,7 +28,11 @@ fn recovery_rejects_truncated_and_invalid_authenticated_replay_frames() {
         None
     );
 
-    let short = replay(store.put(b"short frame".as_slice()).unwrap());
+    let short = replay(
+        store
+            .put(Domain::Replay, b"short frame".as_slice())
+            .unwrap(),
+    );
     let error = open_snapshot(&layout, &ws, "result", &short).unwrap_err();
     assert!(
         matches!(error, Error::Invalid(message) if message.starts_with("replay stream:") && message.contains("fill whole buffer"))
@@ -43,10 +47,15 @@ fn recovery_rejects_truncated_and_invalid_authenticated_replay_frames() {
             .unwrap();
     let key = derive(&salt, digest.as_bytes()).unwrap();
     let encode = |frame: &[u8]| {
-        let mut writer = store.writer();
-        writer.write_all(&salt).unwrap();
-        key.encrypt_object(frame, &mut writer, binding).unwrap();
-        replay(writer.finish().unwrap())
+        replay(
+            store
+                .write_stream(Domain::Replay, |writer| {
+                    writer.write_all(&salt).unwrap();
+                    key.encrypt_object(frame, writer, binding).unwrap();
+                    Ok::<_, Error>(())
+                })
+                .unwrap(),
+        )
     };
     let header = |metadata: &[u8]| {
         let mut frame = vec![0];
@@ -146,7 +155,7 @@ run = ['cp', '{input.input}', '{output}']
     let layout = Layout::open(root).unwrap();
     let _lock = layout.lock().unwrap();
     let ws = Workspace::load(&layout).unwrap();
-    let captures = chunk_store(&layout);
+    let captures = layout.shared_objects();
     let inputs = vec!["input".to_owned()];
     let binding = context("result", &inputs).unwrap();
     let salt = [11; SALT];
@@ -159,13 +168,16 @@ run = ['cp', '{input.input}', '{output}']
         frame.extend_from_slice(&(metadata.len() as u64).to_be_bytes());
         frame.extend_from_slice(&metadata);
         frame.extend_from_slice(input);
-        let mut writer = captures.writer();
-        writer.write_all(&salt).unwrap();
-        key.encrypt_object(&frame[..], &mut writer, &binding)
+        let object = captures
+            .write_stream(Domain::Replay, |writer| {
+                writer.write_all(&salt).unwrap();
+                key.encrypt_object(&frame[..], writer, &binding).unwrap();
+                Ok::<_, Error>(())
+            })
             .unwrap();
         ReplayState {
             version: ReplayState::VERSION,
-            object: writer.finish().unwrap(),
+            object,
             inputs: inputs.clone(),
         }
     };

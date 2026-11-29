@@ -175,10 +175,15 @@ impl Pair {
 /// All pairs of a project.
 #[derive(Debug, Clone)]
 pub(crate) struct Workspace {
-    store: cas_fs::Store,
+    store: evidence_ledger::objects::Store,
     encryption: bool,
-    pub(crate) conflict_origins:
-        BTreeMap<String, (cas_fs::ObjectId, crate::format::SnapshotStorage)>,
+    pub(crate) conflict_origins: BTreeMap<
+        String,
+        (
+            evidence_ledger::objects::ObjectId,
+            crate::format::SnapshotStorage,
+        ),
+    >,
     pairs: Vec<Pair>,
     by_id: HashMap<String, usize>,
     member_files: Vec<MemberOnDisk>,
@@ -244,7 +249,7 @@ impl Workspace {
     }
 
     /// The object store.
-    pub(crate) fn store(&self) -> &cas_fs::Store {
+    pub(crate) fn store(&self) -> &evidence_ledger::objects::Store {
         &self.store
     }
 

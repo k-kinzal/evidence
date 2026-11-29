@@ -109,7 +109,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
   { ref = "code.evidence.layout", select = { lines = "300-316" } },
-  { ref = "code.evidence.protection", select = { lines = "12-82" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "36-106" } },
   { ref = "test.evidence.acceptance", select = { lines = "960-994" } },
 ]
 

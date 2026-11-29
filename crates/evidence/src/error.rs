@@ -26,7 +26,7 @@ pub enum Error {
     Config(String),
     /// Object store failure.
     #[error(transparent)]
-    Store(#[from] cas_fs::Error),
+    Store(#[from] evidence_ledger::objects::Error),
     /// Writing an evidence file failed.
     #[error(transparent)]
     Write(#[from] crate::format::document::WriteError),
@@ -55,6 +55,19 @@ impl Error {
         Self::Io {
             path: path.into(),
             source,
+        }
+    }
+}
+
+impl From<evidence_ledger::Error> for Error {
+    fn from(error: evidence_ledger::Error) -> Self {
+        match error {
+            evidence_ledger::Error::Io { path, source } => Self::Io { path, source },
+            evidence_ledger::Error::Invalid(message) => Self::Invalid(message),
+            evidence_ledger::Error::Config(message) => Self::Config(message),
+            evidence_ledger::Error::Locked(path) => Self::Locked(path),
+            evidence_ledger::Error::Object(error) => Self::Store(error),
+            other => Self::Invalid(other.to_string()),
         }
     }
 }

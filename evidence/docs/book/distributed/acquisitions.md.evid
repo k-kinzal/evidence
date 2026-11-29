@@ -23,7 +23,7 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "37-42" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "36-41" } },
 ]
 
 [[claims]]

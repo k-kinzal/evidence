@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use cas_fs::{ObjectId, ObjectKind, Store};
+use evidence_ledger::objects::{ObjectId, ObjectKind, Store};
 
 use crate::format::{ContentMode, RefVersion, Reference, Selector, SnapshotStorage};
 use crate::workspace::{Pair, Workspace};
@@ -28,7 +28,7 @@ pub(crate) fn disk_snapshot(path: &Path) -> Option<ObjectId> {
     if !path.exists() {
         return None;
     }
-    cas_fs::hash_path_filtered(path, &snapshot_filter).ok()
+    evidence_ledger::objects::hash_path_filtered(path, &snapshot_filter).ok()
 }
 
 /// A resolved version of a subject: its snapshot id and where its bytes are.
@@ -214,7 +214,10 @@ impl<'a> Resolver<'a> {
         });
         let storage = storage.filter(|class| {
             *class != SnapshotStorage::Plain
-                || !self.store.scoped(cas_fs::Storage::Encrypted).contains(&id)
+                || !self
+                    .store
+                    .scoped(evidence_ledger::objects::Storage::Encrypted)
+                    .contains(&id)
         });
         self.stored(id, storage)
     }
@@ -316,7 +319,7 @@ impl<'a> Resolver<'a> {
                 .map_err(|_| ResolveError::Unreadable(describe(id, Some(path)))),
             Version::Captured { path: root, .. } => {
                 let file = root.join(path);
-                cas_fs::hash_path(&file)
+                evidence_ledger::objects::hash_path(&file)
                     .map_err(|_| ResolveError::Unreadable(file.display().to_string()))
             }
         }
@@ -324,7 +327,10 @@ impl<'a> Resolver<'a> {
 
     /// Stores a version in the object store (an editable subject is captured into it), and
     /// returns the stored version. A captured file is stored from the bytes already read.
-    pub(crate) fn keep(&self, version: &Version) -> Result<Version, cas_fs::Error> {
+    pub(crate) fn keep(
+        &self,
+        version: &Version,
+    ) -> Result<Version, evidence_ledger::objects::Error> {
         let store = version.store(self.store);
         let id = match version {
             Version::Stored(_, _) => return Ok(version.clone()),
@@ -352,7 +358,7 @@ pub(crate) fn capture(
 ) -> Result<Version, ResolveError> {
     let meta =
         std::fs::metadata(path).map_err(|_| ResolveError::SubjectMissing(label.to_owned()))?;
-    if meta.is_file() && meta.len() <= cas_fs::CHUNK_SIZE as u64 {
+    if meta.is_file() && meta.len() <= evidence_ledger::objects::CHUNK_SIZE as u64 {
         let bytes = std::fs::read(path).map_err(|_| ResolveError::Unreadable(label.to_owned()))?;
         return Ok(Version::Captured {
             snapshot: ObjectId::of(&bytes),
@@ -361,7 +367,7 @@ pub(crate) fn capture(
             storage,
         });
     }
-    let snapshot = cas_fs::hash_path_filtered(path, &snapshot_filter)
+    let snapshot = evidence_ledger::objects::hash_path_filtered(path, &snapshot_filter)
         .map_err(|_| ResolveError::Unreadable(label.to_owned()))?;
     Ok(Version::Captured {
         snapshot,

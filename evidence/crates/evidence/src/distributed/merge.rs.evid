@@ -6,22 +6,13 @@ subject = "../../../../../crates/evidence/src/distributed/merge.rs"
 
 [[claims]]
 id = "module-header"
-select = { lines = "1-13" }
+select = { lines = "1-12" }
 note = "Imports of the three-way combination of concurrent records."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
 
 [[claims]]
-id = "merge-base"
-select = { lines = "19-35" }
-note = "The base of concurrent versions: a maximal common ancestor of all of them."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-]
-
-[[claims]]
 id = "combine-start-and-deletion"
-select = { lines = "37-81" }
+select = { lines = "19-63" }
 note = "Starts a merge record with all heads as sorted parents, the branch's name and line, the base, and no time or author; a deletion on one side against a changed pair on the other is a conflict on `deleted`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -30,13 +21,13 @@ evidence = [
 
 [[claims]]
 id = "combine-parts"
-select = { lines = "82-108" }
+select = { lines = "64-90" }
 note = "Decides each part of the record on its own: path, definition, dependencies (the union), availability, and content; a definition that does not parse after combining is a conflict on `definition`."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
 
 [[claims]]
 id = "combine-conflict-record"
-select = { lines = "109-140" }
+select = { lines = "91-122" }
 note = "With any disagreement the record becomes a `conflict` that lists the disagreeing parts and keeps the content of the base, without snapshot or replay offers for an acquisition; a combination that cannot be encoded is a conflict on `definition`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -45,52 +36,52 @@ evidence = [
 
 [[claims]]
 id = "three-way-choice"
-select = { lines = "142-169" }
+select = { lines = "124-151" }
 note = "The three-way rule for one part: unchanged on every side keeps the base, changed on one side or identically on several takes that value, changed differently is a disagreement recorded under the part's name."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
 
 [[claims]]
 id = "merge-definition-text"
-select = { lines = "171-198" }
+select = { lines = "153-180" }
 note = "Combines definitions that changed differently value by value, and writes the result into the first side's text so that both changes are contained."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
 
 [[claims]]
 id = "merge-toml-value"
-select = { lines = "200-247" }
+select = { lines = "182-229" }
 note = "Combines one value of a definition: tables key by key, arrays of claims, productions and inputs entry by entry by their names, and anything else changed differently is a conflict naming that value."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
 
 [[claims]]
 id = "merge-toml-tables"
-select = { lines = "249-274" }
+select = { lines = "231-256" }
 note = "Combines tables key by key, naming each key by its dotted path."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "200-247" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "182-229" } },
 ]
 
 [[claims]]
 id = "named-entries"
-select = { lines = "276-299" }
+select = { lines = "258-281" }
 note = "Identifies claims by `id`, productions by `name`, and inputs by `name`, `ref`, or their text, so that different entries changed on both sides are not a conflict."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "200-247" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "182-229" } },
 ]
 
 [[claims]]
 id = "overlay-definition-text"
-select = { lines = "301-343" }
+select = { lines = "283-325" }
 note = "Writes the combined values into an existing definition text, keeping its layout and comments where values are unchanged."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "171-198" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "153-180" } },
 ]
 
 [[claims]]
 id = "merge-subject-content"
-select = { lines = "345-367" }
+select = { lines = "327-349" }
 note = "Content changed on one side is taken; plaintext text subjects are combined line by line; for concurrent results the receiver's preferred version (the one it can open) is kept; otherwise the subject is a conflict."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -99,7 +90,7 @@ evidence = [
 
 [[claims]]
 id = "merge-acquisition-locator"
-select = { lines = "368-405" }
+select = { lines = "350-387" }
 note = "Concurrent locator values of an acquisition are a conflict on `acquisition`, except that the side with the greatest numeric `version` or latest `as_of` locator is taken. The spec does not describe ordering locator values."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -108,7 +99,7 @@ evidence = [
 
 [[claims]]
 id = "merge-pins"
-select = { lines = "406-441" }
+select = { lines = "388-423" }
 note = "Pins changed on one side are taken; concurrent plaintext pins are combined claim by claim; sealed pins follow the chosen subject.  Deviates: per claim the pin with the later self-reported `recorded_at` is kept, although record times may not decide which version to keep."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -118,7 +109,7 @@ evidence = [
 
 [[claims]]
 id = "merge-plain-text-subject"
-select = { lines = "443-499" }
+select = { lines = "425-481" }
 note = "Combines a hand-written plaintext text subject (up to 256 KiB, no NUL) line by line against the base into a new plaintext snapshot. Deviates: concurrent plaintext generated results without dependencies are not a conflict; the first side is taken."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -127,20 +118,20 @@ evidence = [
 
 [[claims]]
 id = "merge-lines"
-select = { lines = "501-524" }
+select = { lines = "483-506" }
 note = "Applies the line edits of every side to the base; edits of different lines combine, identical edits count once, and overlapping different edits are a disagreement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "443-499" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "425-481" } },
 ]
 
 [[claims]]
 id = "line-edits"
-select = { lines = "526-565" }
+select = { lines = "508-547" }
 note = "Derives the line edits between two texts from a longest common subsequence, refusing texts whose matrix exceeds four million cells."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "501-524" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "483-506" } },
 ]
 
 [[claims]]

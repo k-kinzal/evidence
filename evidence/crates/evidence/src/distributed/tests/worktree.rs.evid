@@ -10,7 +10,7 @@ select = { lines = "1-26" }
 note = "A fixture definition record and a helper that records a conflict on `title`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "37-140" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-122" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "143-148" } },
 ]
 

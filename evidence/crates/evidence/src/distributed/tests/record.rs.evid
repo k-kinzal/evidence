@@ -6,53 +6,43 @@ subject = "../../../../../../crates/evidence/src/distributed/tests/record.rs"
 
 [[claims]]
 id = "test-module-header-and-fixture"
-select = { lines = "1-12" }
+select = { lines = "1-13" }
 note = "Imports and a fixture record for `notes` on main."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "92-112" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "91-111" } },
 ]
 
 [[claims]]
 id = "test-canonical-bytes-only"
-select = { lines = "14-66" }
+select = { lines = "15-69" }
 note = "A record decodes only under its own digest and only from its canonical bytes; a reformatted encoding of the same record is rejected as noncanonical."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "222-224" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "214" } },
 ]
 
 [[claims]]
 id = "test-paths-ids-and-branches-validated"
-select = { lines = "68-137" }
+select = { lines = "71-149" }
 note = "Records with non-portable paths, a wrong version or ID, a subject outside the project, or inconsistent branch name and line are refused; a 128-character branch name is accepted."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "136-161" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "162-190" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "226-251" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "59-86" } }, { ref = "code.evidence.distributed.record", select = { lines = "148-153" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "154-182" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "214-223" } }, { ref = "code.evidence-ledger.record", select = { lines = "123-134" } },
 ]
 
 [[claims]]
 id = "test-parents-conflicts-and-replay-inputs"
-select = { lines = "139-238" }
+select = { lines = "151-259" }
 note = "A conflict needs sorted unique parents, at least two of them, and conflicting parts; a replay object needs 1 to 256 sorted unique inputs that are dependencies; malformed dependencies are refused."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "136-161" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "191-220" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "226-238" } },
-]
-
-[[claims]]
-id = "test-addressed-records-immutable"
-select = { lines = "240-270" }
-note = "Addressed files are written create-only, a different write to the same address is refused without changing the file, reads are bounded, and the inventory skips foreign names."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "253-325" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "59-86" } }, { ref = "code.evidence.distributed.record", select = { lines = "148-153" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "183-212" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "214-223" } },
 ]

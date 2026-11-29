@@ -51,8 +51,8 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
   { ref = "code.evidence-cli.commands", select = { lines = "414-453" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "37-81" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
 ]

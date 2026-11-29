@@ -347,7 +347,9 @@ evidence = [{{ ref = "manual", path = "sections/door.md", revision = "{revision}
         let pin = &fx.state("directions").pins[claim];
         assert_eq!(
             pin.evidence[0].fragment,
-            Some(cas_fs::ObjectId::of(b"Use the north door.\n"))
+            Some(evidence_ledger::objects::ObjectId::of(
+                b"Use the north door.\n"
+            ))
         );
         assert_eq!(fx.claim("directions", claim).health, ClaimHealth::Matched);
     }

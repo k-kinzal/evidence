@@ -1027,7 +1027,7 @@ locator = { note = ["cat", "local-marker"] }
     );
     p.cmd(&["update"]).assert().success();
     let source = p.dir.path().join("archive/sub/data.bin");
-    let expected = cas_fs::hash_path(&source).unwrap();
+    let expected = evidence_ledger::objects::hash_path(&source).unwrap();
     let original_evid = std::fs::read_to_string(p.dir.path().join("archive.evid")).unwrap();
     let lock: Value = serde_json::from_str(
         &std::fs::read_to_string(p.dir.path().join(".evidence/evidence.lock")).unwrap(),
@@ -1055,14 +1055,17 @@ locator = { note = ["cat", "local-marker"] }
             .unwrap()
             .parse::<usize>()
             .unwrap()
-            <= cas_fs::CHUNK_SIZE
+            <= evidence_ledger::objects::CHUNK_SIZE
     }));
     assert!(clone.open().verify_store().unwrap().corrupt.is_empty());
     clone.cmd(&["update"]).assert().success();
     clone.cmd(&["update"]).assert().success();
     assert!(!clone.dir.path().join("producer-ran").exists());
     let restored = clone.dir.path().join("archive/sub/data.bin");
-    assert_eq!(cas_fs::hash_path(&restored).unwrap(), expected);
+    assert_eq!(
+        evidence_ledger::objects::hash_path(&restored).unwrap(),
+        expected
+    );
     assert_eq!(
         std::fs::read_to_string(clone.dir.path().join("archive.evid")).unwrap(),
         original_evid
@@ -1136,7 +1139,7 @@ run = ["cp", "{input.raw}", "{output}"]
             .unwrap()
             .parse::<usize>()
             .unwrap()
-            <= cas_fs::CHUNK_SIZE
+            <= evidence_ledger::objects::CHUNK_SIZE
     }));
     for forbidden in [
         ".evidence/private/",
@@ -1148,8 +1151,8 @@ run = ["cp", "{input.raw}", "{output}"]
     }
     clone.cmd(&["update", "raw"]).assert().success();
     assert_eq!(
-        cas_fs::hash_path(&clone.dir.path().join("derived.bin")).unwrap(),
-        cas_fs::hash_path(&source).unwrap()
+        evidence_ledger::objects::hash_path(&clone.dir.path().join("derived.bin")).unwrap(),
+        evidence_ledger::objects::hash_path(&source).unwrap()
     );
 }
 
@@ -1293,8 +1296,10 @@ evidence = ["raw"]
     assert_eq!(plan["pin"]["dry_run"], true);
     assert_eq!(plan["pin"]["recorded"], false);
     assert_eq!(plan["pin"]["pairs"][0]["id"], "public");
-    let snapshot = cas_fs::ObjectId::of(public_text.as_bytes()).to_string();
-    let fragment = cas_fs::ObjectId::of(public_text.trim_end_matches('\n').as_bytes()).to_string();
+    let snapshot = evidence_ledger::objects::ObjectId::of(public_text.as_bytes()).to_string();
+    let fragment =
+        evidence_ledger::objects::ObjectId::of(public_text.trim_end_matches('\n').as_bytes())
+            .to_string();
     assert_eq!(
         plan["pin"]["pairs"][0]["pinned"],
         serde_json::json!([{
@@ -1326,7 +1331,7 @@ evidence = ["raw"]
     );
     assert!(document["evidence"]["private"]["pins"]["claims"].is_null());
     assert!(!lock.contains(anchor));
-    assert!(!lock.contains(&cas_fs::ObjectId::of(anchor.as_bytes()).to_hex()));
+    assert!(!lock.contains(&evidence_ledger::objects::ObjectId::of(anchor.as_bytes()).to_hex()));
     for (id, expected) in [
         ("public", public_definition),
         ("private", private_definition),

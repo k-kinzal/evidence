@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use cas_fs::ObjectId;
+use evidence_ledger::objects::ObjectId;
 use jiff::Timestamp;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -108,7 +108,7 @@ pub enum SnapshotStorage {
     Encrypted,
 }
 
-impl From<SnapshotStorage> for cas_fs::Storage {
+impl From<SnapshotStorage> for evidence_ledger::objects::Storage {
     fn from(storage: SnapshotStorage) -> Self {
         match storage {
             SnapshotStorage::Plain => Self::Plain,

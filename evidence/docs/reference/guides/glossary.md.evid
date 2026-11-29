@@ -84,7 +84,7 @@ select = { heading = "## Branch" }
 note = "A branch is a named line of records starting at `main`, a worktree is on one at a time, and other branches' records are kept until switch or merge, as the Ledger's Branches section and the local view and branch listing implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "1-15" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "1-14" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
   { ref = "doc.reference.evidence-switch", select = { lines = "1" } },
@@ -135,7 +135,7 @@ select = { heading = "## Conflict" }
 note = "Concurrent versions that cannot be combined become a `conflict` record with both sides as parents, listed by status, written as markers or taken with `resolve --take`, as Merging and Conflicts defines and the merge, status and resolve code implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "109-140" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1783" } },
@@ -165,8 +165,8 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence-daemon.main", select = { lines = "1-16" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "17-20" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "483-526" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "20-23" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
   { ref = "doc.reference.guides.config-file", select = { lines = "1" } },
   { ref = "doc.book.server.daemon", select = { lines = "1" } },
 ]
@@ -180,7 +180,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.format.evid", select = { lines = "19-97" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "857-902" } },
   { ref = "doc.book.basics.recording-knowledge", select = { lines = "1" } },
 ]
@@ -244,7 +244,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence.format.document", select = { lines = "646-654" } },
   { ref = "code.evidence.workspace", select = { lines = "450-519" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "226-238" } }]
+  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "214-223" } }]
 
 [[claims]]
 id = "extension"
@@ -315,9 +315,9 @@ note = "Adoptions are staged under `.evidence/journal/` with a commit marker, ro
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
-  { ref = "code.evidence.journal", select = { lines = "1-18" } },
-  { ref = "code.evidence.journal", select = { lines = "83-98" } },
-  { ref = "code.evidence.journal", select = { lines = "133-157" } },
+  { ref = "code.evidence.journal", select = { lines = "1-15" } },
+  { ref = "code.evidence.journal", select = { lines = "79-96" } },
+  { ref = "code.evidence.journal", select = { lines = "164-195" } },
   { ref = "doc.book.internals.journal", select = { lines = "1" } },
 ]
 
@@ -388,7 +388,7 @@ select = { heading = "## Merge" }
 note = "`evidence merge BRANCH` records a `merge` with both sides as parents and turns what cannot be combined into a conflict, as Merging and Conflicts defines and the merge record and branch merge implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "37-81" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
   { ref = "doc.book.branching.basic-branching-and-merging", select = { lines = "1" } },
 ]
@@ -412,9 +412,9 @@ note = "The object store under `.evidence/objects` or `store.path` keeps its loc
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.layout", select = { lines = "333-366" } },
+  { ref = "code.evidence.layout", select = { lines = "333-354" } },
   { ref = "code.evidence.format.config", select = { lines = "105-123" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "206-239" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "43-77" } },
   { ref = "doc.reference.guides.config-file", select = { heading = "### store.path" } },
   { ref = "doc.book.internals.objects", select = { lines = "1" } },
 ]
@@ -444,7 +444,7 @@ note = "A peer is a worktree or bare peer holding records, exchanged by push, cl
 evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
   { ref = "doc.book.basics.working-with-peers", select = { lines = "1" } },
 ]
@@ -537,9 +537,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "16-34" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
   { ref = "doc.book.internals.records", select = { lines = "1" } },
 ]
 
@@ -561,7 +561,7 @@ note = "A remote is `remote.NAME.url`, a path or a `tcp://` address, as the part
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.format.config", select = { lines = "134-148" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "doc.reference.guides.config-file", select = { heading = "### remote.<name>.url" } },
 ]
 

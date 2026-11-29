@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use cas_fs::ObjectId;
+use evidence_ledger::objects::ObjectId;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};

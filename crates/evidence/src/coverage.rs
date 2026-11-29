@@ -5,7 +5,7 @@
 //! file. *Requirement coverage* shows, for the requirements a pair declares, which claims
 //! explicitly `satisfies` them.
 
-use cas_fs::ObjectId;
+use evidence_ledger::objects::ObjectId;
 use serde::Serialize;
 
 use crate::error::{Error, Result};
@@ -772,7 +772,7 @@ fn files_of(resolver: &Resolver<'_>, version: &Version) -> Result<Vec<Option<Str
         }
     }
     fn walk_store(
-        store: &cas_fs::Store,
+        store: &evidence_ledger::objects::Store,
         id: &ObjectId,
         prefix: &str,
         out: &mut Vec<String>,
@@ -782,7 +782,7 @@ fn files_of(resolver: &Resolver<'_>, version: &Version) -> Result<Vec<Option<Str
             .map_err(|e| Error::Invalid(e.to_string()))?;
         for entry in tree.entries() {
             let path = format!("{prefix}{}", entry.name);
-            if entry.kind == cas_fs::EntryKind::Tree {
+            if entry.kind == evidence_ledger::objects::EntryKind::Tree {
                 walk_store(store, &entry.id, &format!("{path}/"), out)?;
             } else {
                 out.push(path);
@@ -794,7 +794,7 @@ fn files_of(resolver: &Resolver<'_>, version: &Version) -> Result<Vec<Option<Str
     match version {
         Version::Stored(id, _) => {
             let store = version.store(resolver.store);
-            if store.kind(id) != Some(cas_fs::ObjectKind::Tree) {
+            if store.kind(id) != Some(evidence_ledger::objects::ObjectKind::Tree) {
                 return Ok(vec![None]);
             }
             walk_store(&store, id, "", &mut out)?;

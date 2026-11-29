@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use cas_fs::ObjectId;
+use evidence_ledger::objects::ObjectId;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
@@ -21,7 +21,6 @@ use crate::format::{
     Reference, RunRecord, RunStatus, document,
 };
 use crate::history::{self, Event, PinEvent};
-use crate::journal::Transaction;
 use crate::layout::Layout;
 use crate::lockfile::LockFile;
 use crate::membership::{self, MemberAction, MemberChange};
@@ -904,7 +903,10 @@ fn stage(
             exec::run_action(&ctx, verify, None, timeout)
                 .map_err(|e| format!("verification failed: {e}"))?;
         }
-        Some(cas_fs::hash_path_filtered(&output, &snapshot_filter).map_err(|e| e.to_string())?)
+        Some(
+            evidence_ledger::objects::hash_path_filtered(&output, &snapshot_filter)
+                .map_err(|e| e.to_string())?,
+        )
     } else {
         None
     };
@@ -1284,7 +1286,7 @@ fn adopt_staged(
     let mut changed = false;
     let resolver = Resolver::new(ws);
 
-    let mut tx = Transaction::begin(layout, "run").map_err(|e| e.to_string())?;
+    let mut tx = layout.journal().begin("run").map_err(|e| e.to_string())?;
     if let Some(
         version @ Version::Captured {
             path: output,
@@ -1444,10 +1446,10 @@ fn record_failure(
         },
     );
     let shared = lock.shared(&text)?;
-    let mut tx = Transaction::begin(layout, "failed-run")?;
+    let mut tx = layout.journal().begin("failed-run")?;
     lock.stage_state(layout, &mut tx, &text, &state, shared)?;
     lock.stage(layout, &mut tx)?;
-    tx.commit()
+    Ok(tx.commit()?)
 }
 
 /// Writes the `{context}` file with what a command (e.g. an AI agent) needs to know

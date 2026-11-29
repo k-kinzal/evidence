@@ -10,7 +10,7 @@ select = { lines = "1-6" }
 note = "Objects hold the bytes that records name, as The Object Store states."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.cas-fs.lib", select = { lines = "1-21" } },
+  { ref = "code.cas-fs.lib", select = { lines = "1-19" } },
 ]
 
 [[claims]]
@@ -24,7 +24,7 @@ evidence = [
   { ref = "code.cas-fs.store", select = { lines = "11-27" } },
   { ref = "code.cas-fs.store", select = { lines = "151-177" } },
   { ref = "code.cas-fs.chunks", select = { lines = "1-14" } },
-  { ref = "code.evidence.plain", select = { lines = "20-23" } },
+  { ref = "code.evidence.layout", select = { lines = "384-387" } },
   { ref = "code.evidence.replay", select = { lines = "239-246" } },
   { ref = "code.evidence.lockfile", select = { lines = "371-380" } },
 ]
@@ -37,14 +37,14 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.cas-fs.store", select = { lines = "194-242" } },
-  { ref = "code.evidence.plain", select = { lines = "25-52" } },
-  { ref = "code.evidence.plain", select = { lines = "66-118" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "85-90" } },
+  { ref = "code.cas-fs.store", select = { lines = "194-244" } },
+  { ref = "code.evidence.plain", select = { lines = "16-44" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "270-322" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "209-210" } },
   { ref = "code.evidence.layout", select = { lines = "300-316" } },
-  { ref = "code.evidence.protection", select = { lines = "12-82" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "36-106" } },
   { ref = "test.cas-fs.chunks", select = { lines = "14-60" } },
-  { ref = "test.evidence.unit.protection", select = { lines = "5-32" } },
+  { ref = "code.evidence-ledger.tests.local", select = { lines = "5-32" } },
 ]
 
 [[claims]]
@@ -55,7 +55,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
   { ref = "code.evidence.lockfile", select = { lines = "273-287" } },
-  { ref = "code.evidence.plain", select = { lines = "58-64" } },
+  { ref = "code.evidence.plain", select = { lines = "50-53" } }, { ref = "code.evidence-ledger.shared", select = { lines = "268" } },
   { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
 ]
 
@@ -68,7 +68,7 @@ evidence = [
   { ref = "code.cas-fs.tree", select = { lines = "1-6" } },
   { ref = "code.cas-fs.tree", select = { lines = "8-50" } },
   { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
-  { ref = "code.cas-fs.store", select = { lines = "659-699" } },
+  { ref = "code.cas-fs.store", select = { lines = "687-727" } },
   { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
   { ref = "test.cas-fs.store", select = { lines = "17-52" } },
   { ref = "test.cas-fs.store", select = { lines = "154-185" } },
@@ -80,8 +80,8 @@ select = { heading = "## Large Files" }
 note = "Shared content is split into 4 MiB parts plus a terminal part listed in order in a manifest recording the whole digest, while the local blob stays whole under the file's identity."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.cas-fs.chunks", select = { lines = "203-239" } },
-  { ref = "code.cas-fs.chunks", select = { lines = "241-260" } },
+  { ref = "code.cas-fs.chunks", select = { lines = "202-238" } },
+  { ref = "code.cas-fs.chunks", select = { lines = "240-259" } },
   { ref = "test.cas-fs.chunks", select = { lines = "14-60" } },
   { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
 ]
@@ -93,9 +93,9 @@ note = "Encrypted snapshots are stored under the digest of their ciphertext with
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.cas-fs.store", select = { lines = "244-282" } },
+  { ref = "code.cas-fs.store", select = { lines = "246-289" } },
   { ref = "code.cas-fs.cipher", select = { lines = "81-115" } },
-  { ref = "code.evidence.layout", select = { lines = "333-366" } },
+  { ref = "code.evidence.layout", select = { lines = "333-354" } },
   { ref = "code.evidence.replay", select = { lines = "99-147" } },
   { ref = "code.evidence.lockfile", select = { lines = "382-434" } },
   { ref = "test.evidence.project", select = { lines = "941-1063" } },
@@ -109,7 +109,7 @@ note = "Objects and parts are checked against their identities on every read, an
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.cas-fs.store", select = { lines = "345-363" } },
+  { ref = "code.cas-fs.store", select = { lines = "348-366" } },
   { ref = "code.cas-fs.chunks", select = { lines = "147-177" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "517-552" } },
   { ref = "test.cas-fs.store", select = { lines = "297-315" } },

@@ -1,0 +1,26 @@
+version = 1
+id = "code.evidence-ledger.local"
+title = "crates/evidence-ledger/src/local.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-ledger/src/local.rs"
+
+[[claims]]
+id = "project-key"
+select = { lines = "36-106" }
+note = "Loads the project key, or on a changing operation creates 32 random bytes in `.evidence/private/key` inside an owner-only directory ignored by Git, create-only so concurrent creators share one key; refuses to create a new key when encrypted objects already exist."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+]
+
+[[claims]]
+id = "git-rules"
+select = { lines = "108-142" }
+note = "Writes Git rules by appending them to rules a file already has rather than replacing them, recognizing rules already present with CRLF line endings."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+
+[[claims]]
+id = "read-key"
+select = { lines = "144-167" }
+note = "Accepts the key only as a 32-byte regular file readable only by its owner."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]

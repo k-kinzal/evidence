@@ -23,9 +23,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "code.cas-fs.id", select = { lines = "1-43" } },
   { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "19-48" } },
-  { ref = "test.evidence.distributed.record", select = { lines = "14-66" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "23-74" } },
+  { ref = "test.evidence.distributed.record", select = { lines = "15-69" } },
   { ref = "test.cas-fs.store", select = { lines = "477-497" } },
 ]
 
@@ -35,10 +35,10 @@ select = { heading = "## Records Never Change" }
 note = "Records are written create-only and every update, revert, deletion, merge, or resolution adds a record, so transfers never overwrite, as Immutability tabulates and the deletion and revert tests show."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "272-294" } },
+  { ref = "code.evidence-ledger.fs", select = { lines = "33-56" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "978-1021" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1575-1597" } },
-  { ref = "test.evidence.distributed.record", select = { lines = "240-270" } },
+  { ref = "code.evidence-ledger.tests.record", select = { lines = "90-131" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } },
 ]
 
@@ -50,7 +50,7 @@ evidence = [
   { ref = "agents", select = { heading = "#### History" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "92-123" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "210-217" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
 ]
 
@@ -60,8 +60,8 @@ select = { heading = "## Histories Fork and Join" }
 note = "A fork is joined by the receiver with a `merge` or `conflict` record having the heads as parents, and the resolution is a further record, as Merging and Conflicts specifies and the distributed tests show."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "37-81" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "109-140" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "298-345" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
@@ -74,12 +74,12 @@ note = "Transfers copy only missing records and objects, targeted updates fetch 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "266-324" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "91-116" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } },
-  { ref = "test.evidence.distributed.transport", select = { lines = "64-145" } },
+  { ref = "test.evidence.distributed.transport", select = { lines = "75-151" } },
 ]
 
 [[claims]]
@@ -91,7 +91,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "528-545" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "573-590" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
 ]
 
@@ -101,7 +101,7 @@ select = { heading = "## Adoption Is Atomic" }
 note = "An adoption stages its files and commits them as one journal transaction, as Atomicity specifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "83-98" } },
+  { ref = "code.evidence.journal", select = { lines = "79-96" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "717-762" } },
 ]
 
@@ -111,6 +111,6 @@ select = { heading = "## Structure Is Public, Content Can Be Confidential" }
 note = "A record's ID, parents, definition text, and dependencies travel in the open while content may be encrypted, with confidentiality following the dependency graph."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
 ]

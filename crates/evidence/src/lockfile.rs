@@ -5,17 +5,18 @@ use std::fs;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
-use cas_fs::{ChunkStore, ObjectId, VerifyReport};
+use evidence_ledger::Domain;
+use evidence_ledger::objects::{ObjectId, VerifyReport};
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
 use crate::format::{
     self, PendingSnapshot, PinRecord, PlainSnapshot, ReplayState, SnapshotStorage, State, document,
 };
-use crate::journal::Transaction;
 use crate::layout::Layout;
 use crate::protection::{self, SharedSnapshots};
 use crate::{Error, Result};
+use evidence_ledger::journal::Transaction;
 
 const VERSION: u32 = 1;
 const PIN_CONTEXT: &[u8] = b"evidence-pin-lock/v1\0";
@@ -51,6 +52,27 @@ pub(crate) struct Entry {
 pub(crate) enum Pins {
     Plain { claims: BTreeMap<String, PinRecord> },
     Encrypted { key: ObjectId, object: ObjectId },
+}
+
+impl Entry {
+    pub(crate) fn objects(&self) -> Vec<evidence_ledger::ObjectRoot> {
+        use evidence_ledger::ObjectRoot;
+
+        let mut objects = Vec::new();
+        if let Some(plain) = self.plain {
+            objects.push(ObjectRoot::plain(
+                plain.object,
+                crate::plain::snapshot_kind(plain),
+            ));
+        }
+        if let Some(replay) = &self.replay {
+            objects.push(ObjectRoot::replay(replay.object));
+        }
+        if let Some(Pins::Encrypted { object, .. }) = self.pins {
+            objects.push(ObjectRoot::pins(object));
+        }
+        objects
+    }
 }
 
 impl LockFile {
@@ -124,15 +146,16 @@ impl LockFile {
             Some(Pins::Encrypted { key, object }) => {
                 if let Some(owner) = layout.key().filter(|owner| owner.id() == *key) {
                     let mut bytes = Vec::new();
-                    pin_store(layout)
-                        .open(object)
+                    layout
+                        .shared_objects()
+                        .open(Domain::Pins, object)
                         .and_then(|mut reader| {
-                            reader
-                                .read_to_end(&mut bytes)
-                                .map_err(|e| cas_fs::Error::Io {
+                            reader.read_to_end(&mut bytes).map_err(|e| {
+                                evidence_ledger::objects::Error::Io {
                                     path: path(layout),
                                     source: e,
-                                })
+                                }
+                            })
                         })
                         .map_err(|e| e.to_string())?;
                     let clear = owner
@@ -258,11 +281,11 @@ impl LockFile {
     }
 
     pub(crate) fn verify(&self, layout: &Layout) -> Result<VerifyReport> {
-        let store = pin_store(layout);
-        let mut report = store.verify()?;
+        let objects = layout.shared_objects();
+        let mut report = objects.verify_domain(Domain::Pins)?;
         for entry in self.entries.values() {
             if let Some(Pins::Encrypted { object, .. }) = entry.pins
-                && !store.contains(&object)
+                && !objects.contains(Domain::Pins, &object)
             {
                 report.corrupt.push(object);
             }
@@ -342,8 +365,9 @@ fn stage_private_state(
             .ok_or_else(|| Error::Invalid("project key unavailable".into()))?;
         let cipher = key.seal(auth, &payload).map_err(|e| Error::io(&path, e))?;
         tx.stage_bytes(&path, hex::encode(cipher).as_bytes())
+            .map_err(Into::into)
     } else {
-        tx.stage_bytes(&path, &payload)
+        tx.stage_bytes(&path, &payload).map_err(Into::into)
     }
 }
 
@@ -366,11 +390,6 @@ fn read_local(layout: &Layout, auth: &[u8]) -> Result<Option<State>, String> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(e.to_string()),
     }
-}
-
-pub(crate) fn pin_store(layout: &Layout) -> ChunkStore {
-    let root = layout.meta_dir().join("objects");
-    ChunkStore::new(root.join("pins/v1"), root.join("tmp"))
 }
 
 fn pin_context(id: &str) -> Vec<u8> {
@@ -426,7 +445,9 @@ fn publish_pins(
     let encrypted = key
         .seal(&pin_context(subject), &payload)
         .map_err(|e| Error::io(path(layout), e))?;
-    let object = pin_store(layout).put(encrypted.as_slice())?;
+    let object = layout
+        .shared_objects()
+        .put(Domain::Pins, encrypted.as_slice())?;
     Ok(Some(Pins::Encrypted {
         key: key.id(),
         object,

@@ -77,7 +77,7 @@ fn public(dir: &Path, id: &str, text: &str) {
 }
 
 fn relay_manifest(relay: &Path, version: &Value) -> PathBuf {
-    let object: cas_fs::ObjectId = version["record"]["lock"]["plain"]["object"]
+    let object: evidence_ledger::objects::ObjectId = version["record"]["lock"]["plain"]["object"]
         .as_str()
         .unwrap()
         .parse()
@@ -1396,7 +1396,7 @@ fn gc_reports_corrupt_shared_chunks_without_pruning_the_snapshot() {
         .as_str()
         .unwrap();
     let store = repo.join(".evidence/distributed/objects/plain/v1");
-    let digest = cas_fs::ObjectId::of(body.as_bytes()).to_hex();
+    let digest = evidence_ledger::objects::ObjectId::of(body.as_bytes()).to_hex();
     let chunk = store.join("chunk").join(&digest[..2]).join(&digest[2..]);
     assert_eq!(fs::read(&chunk).unwrap(), body.as_bytes());
     test.run(&repo, &["gc"])
@@ -1779,7 +1779,8 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
     assert!(!clone.join("generated.marker").exists());
     fs::write(item, "original data from source\n").unwrap();
 
-    let replay: cas_fs::ObjectId = derived["log"][0]["record"]["lock"]["replay"]["object"]
+    let replay: evidence_ledger::objects::ObjectId = derived["log"][0]["record"]["lock"]["replay"]
+        ["object"]
         .as_str()
         .unwrap()
         .parse()

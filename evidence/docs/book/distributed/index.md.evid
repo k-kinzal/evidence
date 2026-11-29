@@ -11,7 +11,7 @@ note = "Each participant holds its records locally, records without asking anyon
 evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
 ]
 
 [[claims]]
@@ -22,7 +22,7 @@ evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "agents", select = { heading = "#### History" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "272-294" } },
+  { ref = "code.evidence-ledger.fs", select = { lines = "33-56" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "298-345" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
 ]

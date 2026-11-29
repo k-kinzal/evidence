@@ -52,8 +52,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "17-20" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "20-23" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
   { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
 ]
@@ -88,7 +88,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
 
 [[claims]]

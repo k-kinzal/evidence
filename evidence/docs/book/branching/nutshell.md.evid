@@ -11,8 +11,8 @@ note = "Every record names its parents and the branch it was recorded on, every 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "1-15" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "1-14" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
   { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
 ]
@@ -62,11 +62,11 @@ note = "A merge decides each ID and each part on its own, merges plaintext subje
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "37-81" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "82-108" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "109-140" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "142-169" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "443-499" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "64-90" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "124-151" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "425-481" } },
   { ref = "test.evidence.distributed.merge", select = { lines = "274-299" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
 ]

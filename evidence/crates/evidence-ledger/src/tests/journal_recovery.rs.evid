@@ -1,0 +1,35 @@
+version = 1
+id = "test.evidence.unit.journal_recovery"
+title = "crates/evidence-ledger/src/tests/journal_recovery.rs"
+tags = ["test"]
+subject = "../../../../../crates/evidence-ledger/src/tests/journal_recovery.rs"
+
+[[claims]]
+id = "test-module-header"
+select = { lines = "1-3" }
+note = "Imports the journal module under test."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "code.evidence.journal", select = { lines = "1-15" } },
+]
+
+[[claims]]
+id = "test-committed-deletions-roll-forward"
+select = { lines = "5-32" }
+note = "A committed transaction whose deletions name a file already absent is completed by recovery, leaves unrelated journal files alone, and is no longer pending."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "code.evidence.journal", select = { lines = "29-43" } },
+  { ref = "code.evidence.journal", select = { lines = "98-107" } },
+  { ref = "code.evidence.journal", select = { lines = "109-129" } },
+  { ref = "code.evidence.journal", select = { lines = "164-208" } },
+]
+
+[[claims]]
+id = "test-directory-replacement-restored-on-failure"
+select = { lines = "34-65" }
+note = "A directory being replaced is moved aside and put back when the replacement cannot be moved in, and is replaced whole when it can."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "code.evidence.journal", select = { lines = "224-252" } },
+]

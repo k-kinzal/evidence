@@ -8,7 +8,6 @@ use serde::Serialize;
 
 use crate::format::document::{self, evid_path};
 use crate::format::{ContentMode, Entry, List, MemberFile, OnRemoved, State, entries};
-use crate::journal::Transaction;
 use crate::layout::{DIR, Layout};
 use crate::lockfile::LockFile;
 use crate::remove;
@@ -218,7 +217,7 @@ fn create(layout: &Layout, evid: &Path, parent_id: &str, entry: &Entry) -> Resul
     let result = (|| -> crate::Result<()> {
         let text = MemberFile::render(parent_id, &entry.key);
         let mut lock = LockFile::load(layout)?;
-        let mut tx = Transaction::begin(layout, "member")?;
+        let mut tx = layout.journal().begin("member")?;
         tx.stage_bytes(evid, text.as_bytes())?;
         lock.stage_state(
             layout,
@@ -228,7 +227,7 @@ fn create(layout: &Layout, evid: &Path, parent_id: &str, entry: &Entry) -> Resul
             crate::protection::SharedSnapshots::default(),
         )?;
         lock.stage(layout, &mut tx)?;
-        tx.commit()
+        Ok(tx.commit()?)
     })();
     result.map_err(|e| e.to_string())
 }
@@ -257,10 +256,10 @@ fn refresh(layout: &Layout, ws: &Workspace, evid: &Path, entry: &Entry) {
         state.member = Some(entry.state.clone());
         let written = (|| -> crate::Result<()> {
             let shared = lock.shared(&text)?;
-            let mut tx = Transaction::begin(layout, "member-state")?;
+            let mut tx = layout.journal().begin("member-state")?;
             lock.stage_state(layout, &mut tx, &text, &state, shared)?;
             lock.stage(layout, &mut tx)?;
-            tx.commit()
+            Ok(tx.commit()?)
         })();
         if let Err(e) = written {
             tracing::warn!(evid = %evid.display(), error = %e, "recording member entry");

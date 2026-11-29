@@ -118,7 +118,7 @@ evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 
 [[claims]]
 id = "object-store"
-select = { lines = "333-366" }
+select = { lines = "333-354" }
 note = "The object store in `.evidence/objects` or `store.path`, with encryption and its private index of encrypted objects."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
@@ -127,7 +127,7 @@ evidence = [
 
 [[claims]]
 id = "local-directories"
-select = { lines = "368-390" }
+select = { lines = "356-378" }
 note = "The local history, the per-pair `{cache}` directory, scratch space, and root-relative paths."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
@@ -136,26 +136,32 @@ evidence = [
 
 [[claims]]
 id = "project-lock"
-select = { lines = "392-422" }
+select = { lines = "380" }
 note = "The exclusive project lock `.evidence/lock`, refused at once when held, and released explicitly."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "test-lock-released-with-duplicated-descriptor"
-select = { lines = "424-448" }
+select = { lines = "398-402" }
 note = "Tests that a second lock is refused while the lock is held, and that dropping the guard releases it even while a duplicated descriptor of the lock file stays open."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.layout", select = { lines = "392-422" } },
+  { ref = "code.evidence.layout", select = { lines = "380" } }, { ref = "code.evidence.journal", select = { lines = "144-225" } },
 ]
 
 [[claims]]
 id = "test-encrypted-store-rejects-file-in-path"
-select = { lines = "450-476" }
+select = { lines = "404-430" }
 note = "Tests that a writable layout with encryption opens the store at `store.path`, and that opening it fails with an I/O error naming the store path, leaving the file in place, when a file occupies a parent of that path."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.layout", select = { lines = "300-316" } },
-  { ref = "code.evidence.layout", select = { lines = "333-366" } },
+  { ref = "code.evidence.layout", select = { lines = "333-354" } },
 ]
+
+[[claims]]
+id = "plain-store"
+select = { lines = "384-387" }
+note = "Plaintext snapshots are kept in the shared store `objects/plain/v1/`."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]

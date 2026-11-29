@@ -77,8 +77,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
-  { ref = "code.evidence.protection", select = { lines = "12-82" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "36-106" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
 ]
 

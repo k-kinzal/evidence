@@ -1,0 +1,14 @@
+version = 1
+id = "code.evidence-ledger.lib"
+title = "crates/evidence-ledger/src/lib.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-ledger/src/lib.rs"
+
+[[claims]]
+id = "crate-boundary"
+select = { lines = "1-28" }
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+]
+note = "Defines the Ledger surface for a client that supplies its own record schema."

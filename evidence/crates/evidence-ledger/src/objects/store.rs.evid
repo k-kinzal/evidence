@@ -1,0 +1,197 @@
+version = 1
+id = "code.cas-fs.store"
+title = "crates/evidence-ledger/src/objects/store.rs"
+tags = ["code"]
+subject = "../../../../../crates/evidence-ledger/src/objects/store.rs"
+
+[[claims]]
+id = "imports"
+select = { lines = "1-9" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "Imports of the object store."
+
+[[claims]]
+id = "object-kind"
+select = { lines = "11-27" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "Plaintext objects are files under `blob/` and trees under `tree/`."
+
+[[claims]]
+id = "filter"
+select = { lines = "29-38" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Lets the caller leave entries such as a top-level `.git` directory out of the content of a directory."
+
+[[claims]]
+id = "reports"
+select = { lines = "40-58" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "The reports of verification (checked and failed objects) and of collection (kept, removed, bytes freed)."
+
+[[claims]]
+id = "store-type"
+select = { lines = "60-86" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+note = "The store, its plaintext and encrypted storage classes, and the key with the private index of encrypted objects."
+
+[[claims]]
+id = "open-and-configure"
+select = { lines = "88-131" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+note = "Opens the store at its root, enables encryption with a private index, and scopes a view to one storage class."
+
+[[claims]]
+id = "storage-selection"
+select = { lines = "133-149" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+note = "Decides whether a read or write uses encrypted storage; an encrypted write without a key fails instead of falling back to plaintext."
+
+[[claims]]
+id = "object-paths"
+select = { lines = "151-177" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Plaintext objects lie at their identity split after two hex digits, sealed objects under `sealed/` by the digest of their ciphertext, and the private index maps an identity to its ciphertext."
+
+[[claims]]
+id = "kind-and-contains"
+select = { lines = "179-192" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "Finds whether and as what an object is stored, in the storage classes the view may read."
+
+[[claims]]
+id = "put-plaintext"
+select = { lines = "194-244" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Streams a blob or tree into a temporary file and renames it into place under its digest; storing an existing object changes nothing."
+
+[[claims]]
+id = "put-encrypted"
+select = { lines = "246-289" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+note = "Stores encrypted content under the digest of its ciphertext and records its identity only in the private index."
+
+[[claims]]
+id = "put-path"
+select = { lines = "291-300" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Stores a file or a whole directory and returns the identity of its blob or tree."
+
+[[claims]]
+id = "read-objects"
+select = { lines = "302-346" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+note = "Opens or reads an object, decrypting through the private index when it is encrypted and never falling back to plaintext in an encrypted view."
+
+[[claims]]
+id = "decrypt"
+select = { lines = "348-366" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Checks decrypted content against the identity it was stored under and the ciphertext against its digest."
+
+[[claims]]
+id = "resolve"
+select = { lines = "368-390" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Follows a path through trees to the identity of the entry it names."
+
+[[claims]]
+id = "materialize"
+select = { lines = "392-424" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } }]
+note = "Writes an object back to a destination that must not exist, so existing local content is never replaced; restores executable bits and symbolic links."
+
+[[claims]]
+id = "list"
+select = { lines = "426-439" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "Lists the identities stored in the storage classes the view may read."
+
+[[claims]]
+id = "verify"
+select = { lines = "441-472" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Rehashes every object, also requiring trees to be well formed, and reports those that fail."
+
+[[claims]]
+id = "reachable"
+select = { lines = "474-492" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "Collects every object reachable from the retained roots by following trees."
+
+[[claims]]
+id = "prune"
+select = { lines = "494-524" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+note = "Removes the objects that no retained root reaches, per storage class."
+
+[[claims]]
+id = "prune-storage-classes"
+select = { lines = "526-557" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+note = "Removes unreachable objects in each storage class, removing both the ciphertext and the index entry of an encrypted object."
+
+[[claims]]
+id = "split-path"
+select = { lines = "559-562" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "Places an object under the first two hex digits of its identity and the remaining 62."
+
+[[claims]]
+id = "persist"
+select = { lines = "564-599" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "Renames a temporary file into place without overwriting, so readers never see a partial object and a concurrent identical write changes nothing."
+
+[[claims]]
+id = "list-at"
+select = { lines = "601-624" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+note = "Reads the identities of the objects of one directory from their two-level paths, ignoring unrelated names."
+
+[[claims]]
+id = "remove"
+select = { lines = "626-633" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.cas-fs.store", select = { lines = "494-557" } }]
+note = "Removes one object file and returns the bytes freed."
+
+[[claims]]
+id = "hash-path"
+select = { lines = "635-643" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Computes the identity a file or directory would get without storing anything."
+
+[[claims]]
+id = "sinks"
+select = { lines = "645-685" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.store", select = { lines = "687-727" } }]
+note = "Lets the same traversal either only hash or also store blobs, link targets, and trees."
+
+[[claims]]
+id = "snapshot"
+select = { lines = "687-727" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Identifies a symbolic link by its target text, a directory by the tree of its entries, and a file by its bytes with an executable kind when its mode says so."
+
+[[claims]]
+id = "executable-mode"
+select = { lines = "729-753" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Reads and restores the executable bit that distinguishes `exec` entries from `file` entries."
+
+[[claims]]
+id = "symlinks"
+select = { lines = "755-764" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Restores a symbolic link from its target text. Unspecified: without symbolic links on the platform, the target is written as a plain file."
+
+[[claims]]
+id = "addressed-path"
+select = { lines = "559-563" }
+note = "Addresses a stored item by the first two hexadecimal digits of its identity and the remaining 62."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "list-addressed"
+select = { lines = "601-625" }
+note = "Lists the identities stored in an addressed directory, skipping names that are not identities."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]

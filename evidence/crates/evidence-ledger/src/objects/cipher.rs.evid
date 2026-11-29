@@ -1,0 +1,47 @@
+version = 1
+id = "code.cas-fs.cipher"
+title = "crates/evidence-ledger/src/objects/cipher.rs"
+tags = ["code"]
+subject = "../../../../../crates/evidence-ledger/src/objects/cipher.rs"
+
+[[claims]]
+id = "imports-and-frame-constants"
+select = { lines = "1-21" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+note = "Imports the AEAD and declares the frame sizes, nonce sizes, and magic of encrypted objects."
+
+[[claims]]
+id = "encryption-key"
+select = { lines = "23-49" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+note = "A 32-byte key that is cleared from memory when dropped, never printed, and identified publicly by a domain-separated digest rather than by its bytes."
+
+[[claims]]
+id = "seal-and-open"
+select = { lines = "51-79" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+note = "Seals small metadata such as pins with a fresh nonce and an authenticated context, and opens it only with the same key and context."
+
+[[claims]]
+id = "encrypt-object"
+select = { lines = "81-115" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Encrypts a stream in authenticated frames and returns both the digest of the plaintext and the digest of the ciphertext it is stored under."
+
+[[claims]]
+id = "decrypt-object"
+select = { lines = "117-154" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "spec.ledger", select = { heading = "## Identity" } }]
+note = "Authenticates and decrypts a stream and returns both digests, so that decrypted content can be checked against the identity it was stored under."
+
+[[claims]]
+id = "stream-helpers"
+select = { lines = "156-180" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "code.cas-fs.cipher", select = { lines = "81-154" } }]
+note = "System randomness for nonces, a read loop that retries only interrupted reads, and the error for content that fails authentication."
+
+[[claims]]
+id = "tests-module"
+select = { lines = "182-184" }
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+note = "Declares the unit tests of encryption, kept in tests/cipher.rs."

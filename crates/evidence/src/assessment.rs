@@ -2,14 +2,13 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use cas_fs::{ObjectId, Storage};
+use evidence_ledger::objects::{ObjectId, Storage};
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::error::{Error, Result};
 use crate::format::{RefVersion, Selector, SnapshotStorage};
-use crate::journal::{self, Transaction};
 use crate::layout::Layout;
 use crate::snapshot::{Resolver, Version};
 use crate::workspace::{Pair, Workspace};
@@ -182,7 +181,7 @@ impl AssessmentFile {
 pub(crate) fn capture(layout: &Layout, targets: &[(String, String)]) -> Result<Vec<CapturedClaim>> {
     let _lock = layout.lock()?;
     let layout = &layout.writable()?;
-    journal::recover(layout)?;
+    layout.journal().recover()?;
     let ws = Workspace::load(layout)?;
     let resolver = Resolver::new(&ws);
     let mut versions = HashMap::new();
@@ -299,7 +298,7 @@ pub(crate) fn record(
     }
     let _lock = layout.lock()?;
     let layout = &layout.writable()?;
-    journal::recover(layout)?;
+    layout.journal().recover()?;
     let ws = Workspace::load(layout)?;
     let store = ws.store();
     let storage = if layout.config().config.store.encryption_enabled() {
@@ -364,11 +363,11 @@ pub(crate) fn record(
     }
     store.scoped(storage.into()).put_bytes(&bytes)?;
     if !files.is_empty() {
-        let mut tx = Transaction::begin(layout, "assess")?;
+        let mut tx = layout.journal().begin("assess")?;
         for (path, bytes) in files {
             if let Err(e) = tx.stage_bytes(&path, &bytes) {
                 tx.abort();
-                return Err(e);
+                return Err(e.into());
             }
         }
         tx.commit()?;
@@ -382,12 +381,16 @@ pub(crate) fn read_archive(ws: &Workspace, pair: &Pair, id: ObjectId) -> Result<
         .as_ref()
         .and_then(|file| file.runs.iter().find(|run| run.id == id))
         .ok_or_else(|| Error::NotFound(format!("{} assessment {id}", pair.id)))?;
-    let bytes = ws.store().scoped(run.storage.into()).read_blob(&id)?;
-    if ObjectId::of(&bytes) != id {
-        return Err(Error::Invalid(format!(
-            "assessment archive {id} does not match its digest"
-        )));
-    }
+    let bytes = ws
+        .store()
+        .scoped(run.storage.into())
+        .read_blob(&id)
+        .map_err(|error| match error {
+            evidence_ledger::objects::Error::DigestMismatch(_) => {
+                Error::Invalid(format!("assessment archive {id} does not match its digest"))
+            }
+            other => other.into(),
+        })?;
     let archive: AssessmentArchive = serde_json::from_slice(&bytes)
         .map_err(|e| Error::Invalid(format!("assessment archive {id}: {e}")))?;
     if archive.version != VERSION {

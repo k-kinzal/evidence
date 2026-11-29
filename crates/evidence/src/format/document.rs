@@ -676,21 +676,8 @@ pub fn render(file: &EvidenceFile) -> Result<String, String> {
 
 /// Writes `bytes` to `path` atomically.
 pub(crate) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), WriteError> {
-    use std::io::Write;
-    let dir = path
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
-    let mut tmp =
-        tempfile::NamedTempFile::new_in(dir).map_err(|e| WriteError::Io(dir.to_path_buf(), e))?;
-    tmp.write_all(bytes)
-        .map_err(|e| WriteError::Io(path.to_path_buf(), e))?;
-    tmp.as_file()
-        .sync_all()
-        .map_err(|e| WriteError::Io(path.to_path_buf(), e))?;
-    tmp.persist(path)
-        .map_err(|e| WriteError::Io(path.to_path_buf(), e.error))?;
-    Ok(())
+    evidence_ledger::fs::atomic_write(path, bytes)
+        .map_err(|error| WriteError::Io(path.into(), error))
 }
 
 /// 1-based line of byte `offset`.

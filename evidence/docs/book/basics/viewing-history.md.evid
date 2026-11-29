@@ -22,9 +22,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
-  { ref = "test.evidence.distributed.record", select = { lines = "14-66" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
+  { ref = "test.evidence.distributed.record", select = { lines = "15-69" } },
 ]
 
 [[claims]]
@@ -34,7 +34,7 @@ note = "`log ID` prints each version newest first with its short ID, kind, self-
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "16-34" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "136-180" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
@@ -53,7 +53,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1636-1657" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
   { ref = "code.evidence-cli.commands", select = { lines = "425-453" } },
   { ref = "test.evidence.distributed.worktree", select = { lines = "105-155" } },
 ]

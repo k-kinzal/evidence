@@ -1,9 +1,8 @@
 //! Public plaintext snapshots suitable for Git checkouts.
 
-use std::collections::{HashMap, HashSet};
-use std::io::{Read, copy, sink};
+use std::collections::HashSet;
 
-use cas_fs::{ChunkStore, EntryKind, ObjectId, ObjectKind, Storage, Store, Tree};
+use evidence_ledger::objects::{ObjectId, ObjectKind, Storage, Store};
 
 use crate::format::{
     ContentMode, ContentRecord, PendingSnapshot, PlainSnapshot, SnapshotStorage, State,
@@ -13,14 +12,6 @@ use crate::replay;
 use crate::snapshot::disk_snapshot;
 use crate::workspace::{Pair, Workspace};
 use crate::{Error, Result};
-
-const TREE_MAGIC: &[u8; 8] = b"EVPTREE1";
-const MAX_DEPTH: usize = 256;
-
-pub(crate) fn chunk_store(layout: &Layout) -> ChunkStore {
-    let root = layout.meta_dir().join("objects");
-    ChunkStore::new(root.join("plain/v1"), root.join("tmp"))
-}
 
 pub(crate) fn publish(
     layout: &Layout,
@@ -40,9 +31,10 @@ pub(crate) fn publish(
     let store = store.scoped(Storage::Plain);
     let kind = store
         .kind(&snapshot)
-        .ok_or(cas_fs::Error::NotFound(snapshot))?;
-    let chunks = chunk_store(layout);
-    let object = export(&store, &chunks, (kind, snapshot), &mut HashMap::new(), 0)?;
+        .ok_or(evidence_ledger::objects::Error::NotFound(snapshot))?;
+    let object = layout
+        .shared_objects()
+        .publish_snapshot(&store, kind, snapshot)?;
     let definition = definition_id(pair).ok_or_else(invalid)?;
     Ok(Some(PlainSnapshot {
         object,
@@ -63,234 +55,36 @@ pub(crate) fn definition_id(pair: &Pair) -> Option<ObjectId> {
         .map(|encoded| ObjectId::of(&encoded))
 }
 
-fn export(
-    store: &Store,
-    chunks: &ChunkStore,
-    object: (ObjectKind, ObjectId),
-    seen: &mut HashMap<(ObjectKind, ObjectId), ObjectId>,
-    depth: usize,
-) -> Result<ObjectId> {
-    if depth > MAX_DEPTH {
-        return Err(invalid());
-    }
-    if let Some(manifest) = seen.get(&object) {
-        return Ok(*manifest);
-    }
-    let (kind, id) = object;
-    let manifest = match kind {
-        ObjectKind::Blob => {
-            let manifest = chunks.put(store.open_blob(&id)?)?;
-            if chunks.open(&manifest)?.digest() != id {
-                return Err(invalid());
-            }
-            manifest
-        }
-        ObjectKind::Tree => {
-            let tree = store.read_tree(&id)?;
-            let encoded = tree.encode();
-            if ObjectId::of(&encoded) != id {
-                return Err(invalid());
-            }
-            validate_tree(&tree)?;
-            let mut children = Vec::with_capacity(32 * tree.entries().len());
-            for entry in tree.entries() {
-                let manifest = export(
-                    store,
-                    chunks,
-                    (entry_kind(entry.kind), entry.id),
-                    seen,
-                    depth + 1,
-                )?;
-                children.extend_from_slice(manifest.as_bytes());
-            }
-            let len = (encoded.len() as u64).to_be_bytes();
-            chunks.put(
-                TREE_MAGIC
-                    .as_slice()
-                    .chain(len.as_slice())
-                    .chain(encoded.as_slice())
-                    .chain(children.as_slice()),
-            )?
-        }
-    };
-    seen.insert(object, manifest);
-    Ok(manifest)
-}
-
-fn entry_kind(kind: EntryKind) -> ObjectKind {
-    if kind == EntryKind::Tree {
-        ObjectKind::Tree
-    } else {
-        ObjectKind::Blob
-    }
-}
-
-pub(crate) fn validate_tree(tree: &Tree) -> Result<()> {
-    let mut names = HashSet::new();
-    for entry in tree.entries() {
-        let name = entry.name.to_lowercase();
-        if name == ".git"
-            || name == ".evidence"
-            || !names.insert(name)
-            || entry.name.contains(['\\', ':'])
-        {
-            return Err(invalid());
-        }
-    }
-    Ok(())
-}
-
-pub(crate) fn read_tree(mut reader: impl Read, size: u64) -> Result<(Tree, Vec<ObjectId>), Error> {
-    let mut magic = [0; 8];
-    let mut len = [0; 8];
-    reader
-        .read_exact(&mut magic)
-        .map_err(|e| stream_error(&e))?;
-    reader.read_exact(&mut len).map_err(|e| stream_error(&e))?;
-    let len = u64::from_be_bytes(len);
-    // Cap decoded directory metadata, independently of the size of the regular files it lists.
-    if &magic != TREE_MAGIC || len > 64 * 1024 * 1024 || len > size.saturating_sub(16) {
-        return Err(invalid());
-    }
-    let mut encoded = Vec::new();
-    reader
-        .by_ref()
-        .take(len)
-        .read_to_end(&mut encoded)
-        .map_err(|e| stream_error(&e))?;
-    let tree = Tree::decode(&encoded)?;
-    validate_tree(&tree)?;
-    if tree.encode() != encoded || size != 16 + len + (tree.entries().len() as u64) * 32 {
-        return Err(invalid());
-    }
-    let mut children = Vec::with_capacity(tree.entries().len());
-    for _ in tree.entries() {
-        let mut id = [0; 32];
-        reader.read_exact(&mut id).map_err(|e| stream_error(&e))?;
-        children.push(ObjectId::from_bytes(id));
-    }
-    if reader.read(&mut [0]).map_err(|e| stream_error(&e))? != 0 {
-        return Err(invalid());
-    }
-    Ok((tree, children))
-}
-
-fn stream_error(error: &std::io::Error) -> Error {
-    Error::Invalid(format!("shared snapshot stream: {error}"))
-}
-
-fn import(
-    store: Option<&Store>,
-    chunks: &ChunkStore,
-    object: (ObjectKind, ObjectId),
-    expected: Option<ObjectId>,
-    seen: &mut HashMap<(ObjectKind, ObjectId), ObjectId>,
-    depth: usize,
-) -> Result<ObjectId> {
-    if depth > MAX_DEPTH {
-        return Err(invalid());
-    }
-    let (kind, id) = object;
-    let snapshot = if let Some(snapshot) = seen.get(&object) {
-        *snapshot
-    } else {
-        let mut reader = chunks.open(&id)?;
-        let snapshot = match kind {
-            ObjectKind::Blob => {
-                let snapshot = reader.digest();
-                if expected.is_some_and(|expected| expected != snapshot) {
-                    return Err(invalid());
-                }
-                if let Some(store) = store {
-                    if store.put_reader(reader)? != snapshot {
-                        return Err(invalid());
-                    }
-                } else {
-                    copy(&mut reader, &mut sink()).map_err(|e| stream_error(&e))?;
-                }
-                snapshot
-            }
-            ObjectKind::Tree => {
-                let size = reader.size();
-                let (tree, children) = read_tree(reader, size)?;
-                let snapshot = tree.id();
-                if expected.is_some_and(|expected| expected != snapshot) {
-                    return Err(invalid());
-                }
-                for (entry, manifest) in tree.entries().iter().zip(children) {
-                    import(
-                        store,
-                        chunks,
-                        (entry_kind(entry.kind), manifest),
-                        Some(entry.id),
-                        seen,
-                        depth + 1,
-                    )?;
-                }
-                if let Some(store) = store {
-                    store.put_tree(&tree)?;
-                }
-                snapshot
-            }
-        };
-        seen.insert(object, snapshot);
-        snapshot
-    };
-    if expected.is_some_and(|expected| expected != snapshot) {
-        return Err(invalid());
-    }
-    Ok(snapshot)
-}
-
-fn object_of(plain: PlainSnapshot) -> (ObjectKind, ObjectId) {
-    let kind = if plain.directory {
-        ObjectKind::Tree
-    } else {
-        ObjectKind::Blob
-    };
-    (kind, plain.object)
-}
-
-/// Returns the logical digest of a published root without materializing its data.
-pub(crate) fn snapshot_id(layout: &Layout, plain: PlainSnapshot) -> Result<ObjectId> {
-    let chunks = chunk_store(layout);
-    let reader = chunks.open(&plain.object)?;
+pub(crate) fn snapshot_kind(plain: PlainSnapshot) -> ObjectKind {
     if plain.directory {
-        let size = reader.size();
-        let (tree, _) = read_tree(reader, size)?;
-        Ok(tree.id())
+        ObjectKind::Tree
     } else {
-        Ok(reader.digest())
+        ObjectKind::Blob
     }
+}
+
+pub(crate) fn snapshot_id(layout: &Layout, plain: PlainSnapshot) -> Result<ObjectId> {
+    Ok(layout
+        .shared_objects()
+        .snapshot_id(plain.object, snapshot_kind(plain))?)
 }
 
 pub(crate) fn import_snapshot(layout: &Layout, plain: PlainSnapshot) -> Result<ObjectId> {
     let store = layout.store()?.scoped(Storage::Plain);
-    import(
-        Some(&store),
-        &chunk_store(layout),
-        object_of(plain),
-        None,
-        &mut HashMap::new(),
-        0,
-    )
+    Ok(layout
+        .shared_objects()
+        .restore_snapshot(&store, plain.object, snapshot_kind(plain))?)
 }
 
 pub(crate) fn verify(
     layout: &Layout,
     roots: impl IntoIterator<Item = PlainSnapshot>,
-) -> Result<cas_fs::VerifyReport> {
-    let chunks = chunk_store(layout);
-    let mut report = chunks.verify()?;
-    let mut seen = HashMap::new();
-    for root in roots {
-        if import(None, &chunks, object_of(root), None, &mut seen, 0).is_err() {
-            report.corrupt.push(root.object);
-        }
-    }
-    report.corrupt.sort();
-    report.corrupt.dedup();
-    Ok(report)
+) -> Result<evidence_ledger::objects::VerifyReport> {
+    Ok(layout.shared_objects().verify_snapshots(
+        roots
+            .into_iter()
+            .map(|root| (snapshot_kind(root), root.object)),
+    )?)
 }
 
 pub(crate) fn restore_available(
@@ -326,16 +120,11 @@ pub(crate) fn restore_available(
         {
             continue;
         }
-        let chunks = chunk_store(layout);
         let store = ws.store().scoped(Storage::Plain);
-        let actual = import(
-            Some(&store),
-            &chunks,
-            object_of(plain),
-            None,
-            &mut HashMap::new(),
-            0,
-        )?;
+        let actual =
+            layout
+                .shared_objects()
+                .restore_snapshot(&store, plain.object, snapshot_kind(plain))?;
         let state = recovered_state(pair, &pending, local, actual, plain)?;
         let tmp = replay::staging_dir(layout)?;
         let body = tmp.path().join("subject");
@@ -389,7 +178,3 @@ fn recovered_state(
     }
     Ok(local)
 }
-
-#[cfg(test)]
-#[path = "tests/plain_integrity.rs"]
-mod tests;

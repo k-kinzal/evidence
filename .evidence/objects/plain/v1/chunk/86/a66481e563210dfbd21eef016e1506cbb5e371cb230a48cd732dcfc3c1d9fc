@@ -1,0 +1,41 @@
+# Daemon
+
+`evidence daemon`, the `evidence-daemon` executable, serves the ledger of one project over
+TCP so that other worktrees can use it as a peer. It is an Extension because serving is not
+needed to record or update knowledge.
+
+## Serving
+
+The daemon serves the project that contains its directory, a worktree or a bare peer, on a
+listen address, `127.0.0.1:7467` by default. It serves only the ledger: the records and the
+objects in the project's store. It does not read or modify the worktree, run productions,
+or resolve conflicts.
+
+## Fetching
+
+A connected peer can request the records of a branch, optionally limited to some evidence
+IDs and the IDs they depend on, and download them together with the objects they refer
+to. Record sets are compared by fingerprints of ranges of record IDs, so that only the
+missing records are transferred.
+
+## Pushing
+
+A push is refused unless `daemon.receive` is enabled. For each offered record, the daemon
+checks in order that pushes are enabled, that `daemon.write.BRANCH`, or the `"*"` fallback,
+allows the client's IP address for the record's branch, and that the record's parents are
+known and its edges valid; only then does it request the objects it lacks. A push only adds
+records and objects.
+
+## Limits
+
+At most 32 connections are served at the same time, a connection that is idle for 30
+seconds is closed, and no message may exceed 16 MiB. A push may not exceed
+`daemon.push_bytes`, and the bytes accepted from one IP address may not exceed
+`daemon.peer_bytes`. The configuration is read once at startup.
+
+## Exposure
+
+The daemon does not authenticate peers: anyone who can connect can read every record and
+object, with encrypted content in its encrypted form. It therefore listens on the loopback
+interface unless told otherwise. It logs at the `warn` level unless `EVIDENCE_LOG` sets
+another filter.

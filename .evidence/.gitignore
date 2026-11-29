@@ -1,0 +1,12 @@
+/tmp/
+/cache/
+/private/
+/journal/
+/objects/tmp/
+/objects/blob/
+/objects/tree/
+/objects/sealed/
+/history/
+/lock
+/config.local.toml
+/distributed/local/

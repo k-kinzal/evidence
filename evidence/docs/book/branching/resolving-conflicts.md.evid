@@ -10,7 +10,7 @@ select = { lines = "1-7" }
 note = "Branches conflict only when both change the same lines of a subject or the same value of an evidence file differently, as the merge table and the three-way rule state."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "142-169" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "124-151" } },
 ]
 
 [[claims]]
@@ -24,7 +24,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "414-423" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "346-363" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "501-524" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "483-506" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
 ]
 
@@ -35,7 +35,7 @@ note = "A conflict keeps the working files, appears in `status` as `unresolved c
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "109-140" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1097-1126" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
@@ -65,8 +65,8 @@ select = { lines = "197-221" }
 note = "A merge of disjoint changes is clean, while different values of the same definition key make a conflict named after that key, such as `title`, as the per-value definition merge implements and its tests verify."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "171-198" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "200-247" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "153-180" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "182-229" } },
   { ref = "test.evidence.distributed.merge", select = { lines = "150-227" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1651-1701" } },
 ]

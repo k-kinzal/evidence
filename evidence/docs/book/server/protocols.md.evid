@@ -10,7 +10,7 @@ select = { lines = "1-7" }
 note = "A remote is either a directory path or a `tcp://` daemon address, and both carry the same records and objects, as the Ledger's remotes and the peer transports define."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } }]
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } }]
 
 [[claims]]
 id = "what-travels"
@@ -19,13 +19,13 @@ note = "A fetch asks for a branch's records, optionally limited to targets and t
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "57-116" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "19-48" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "92-123" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "266-324" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "69-142" } }, { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "23-74" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "210-217" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
-  { ref = "test.evidence.distributed.record", select = { lines = "14-66" } },
+  { ref = "test.evidence.distributed.record", select = { lines = "15-69" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } }]
 
 [[claims]]
@@ -34,7 +34,7 @@ select = { lines = "38-72" }
 note = "A path remote is resolved against the project root, `clone` records the canonical absolute path as `origin`, and a path without `.evidence/` is refused with the no-project error, as opening a peer and cloning implement and the clone test verifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
   { ref = "code.evidence.error", select = { lines = "1-14" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
@@ -45,8 +45,8 @@ select = { lines = "74-82" }
 note = "A directory remote needs nothing running and relies on file system permissions, while damage is detected on read but not prevented, as the record store's verified reads and the spec's note that such transfers need a shared file system state."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "19-48" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "253-270" } }]
+  { ref = "code.evidence.distributed.store", select = { lines = "23-74" } },
+  { ref = "code.evidence-ledger.fs", select = { lines = "10-31" } }]
 
 [[claims]]
 id = "pushing-into-a-worktree"
@@ -54,7 +54,7 @@ select = { lines = "84-100" }
 note = "Pushing to a working copy stores the records in its store, and its next update adopts them like fetched ones, as the local offer and the update's adoption implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "69-89" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-142" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "156-186" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
   { ref = "test.evidence.distributed.worktree", select = { lines = "157-201" } }]
@@ -67,13 +67,13 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
   { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
   { ref = "spec.extensions", select = { heading = "### No Authentication" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "17-20" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "153-181" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "183-250" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "483-526" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "20-23" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "184-212" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "214-281" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } },
-  { ref = "test.evidence.distributed.transport", select = { lines = "147-165" } }]
+  { ref = "test.evidence.distributed.transport", select = { lines = "153-171" } }]
 
 [[claims]]
 id = "other-urls"
@@ -81,7 +81,7 @@ select = { heading = "## Other URLs" }
 note = "Any other URL containing `://` is refused with `unsupported peer URL`, as opening a peer implements."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } }]
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } }]
 
 [[claims]]
 id = "choosing"
@@ -89,7 +89,7 @@ select = { heading = "## Choosing" }
 note = "A bare peer reached by path suits a shared file system, and the same peer can also be served by the daemon, since the daemon's write rules apply only to TCP clients, as the daemon spec and the local offer show."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "69-89" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "386-452" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-142" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "420-488" } },
   { ref = "doc.book.distributed.maintaining", select = { heading = "## Setting Up the Shared Peer" } },
 ]

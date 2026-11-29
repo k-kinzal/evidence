@@ -1,0 +1,65 @@
+# Specification
+
+This directory holds the specification of `evidence`. It describes what each component
+does and the rules it follows, in enough detail that the implementation, its tests, and
+the user documentation can be checked against it. It refines [AGENTS.md](../AGENTS.md),
+which states the vision, the philosophy, and the architecture; where the two disagree,
+AGENTS.md wins and this specification is updated.
+
+## Documents
+
+- [Architecture](architecture.md): the components, the crates that implement them, and
+  the conventions of the repository.
+- [Ledger](ledger.md): records, history, synchronization, atomicity, confidentiality, and
+  the object store underneath them.
+- [Formats](format.md): evidence files, selectors, and configuration files.
+- [Core](core.md): the knowledge graph, updating, pinning, status, reproduction, and
+  coverage.
+- [CLI](cli.md): the `evidence` command.
+- Extensions: [assess](assess.md), [wiki](wiki.md), [daemon](daemon.md), and
+  [completions](completions.md).
+
+## Traceability
+
+This repository records its own evidence with `evidence`. The evidence files live under
+[`evidence/`](../evidence/), mirroring the repository layout, and form one graph:
+
+- `AGENTS.md` is the only primary source. It depends on nothing.
+- Each section of this specification cites the parts of `AGENTS.md` it refines.
+- Source code and tests cite the sections of this specification they implement or
+  verify, and tests also cite the code they exercise. Code is selected with comment
+  markers (`span:NAME` … `/span:NAME`) named after what the code does, so a citation
+  follows the code when the file is edited around it.
+- The README files and the book and reference under `docs/` cite the specification and
+  the code and tests they describe, so a change to either makes the description stale.
+
+```mermaid
+flowchart TB
+    agents["AGENTS.md (primary)"]
+    spec["spec/"]
+    readme["README.md"]
+    code["code"]
+    tests["tests"]
+    docs["docs/, crate READMEs"]
+    spec --> agents
+    readme --> agents
+    code --> spec
+    tests --> spec
+    tests --> code
+    docs --> spec
+    docs --> code
+    docs --> tests
+```
+
+Sections are cited by their headings, so a heading is renamed only together with the
+citations that use it; `evidence status` reports every citation a rename breaks.
+
+## Checking the Traceability
+
+```sh
+evidence status                                          # stale or broken evidence
+evidence assess coverage evidence/                       # how much of each file is backed
+evidence assess coverage --used spec/ --from evidence/crates   # which parts of the spec code and tests cite
+evidence assess coverage --used spec/ --from evidence/docs     # which parts the documentation describes
+evidence assess coverage --broad                         # citations that select too much
+```

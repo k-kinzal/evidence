@@ -1,0 +1,23 @@
+version = 1
+id = "code.evidence-ledger.fs"
+title = "crates/evidence-ledger/src/fs.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-ledger/src/fs.rs"
+
+[[claims]]
+id = "bounded-read"
+select = { lines = "10-31" }
+note = "Reads a stored record or object only when it is a regular file within the size limit."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]
+
+[[claims]]
+id = "create-only-put"
+select = { lines = "33-56" }
+note = "Writes a record or object create-only through a temporary file; writing an existing one succeeds only when its bytes are identical."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Immutability" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]

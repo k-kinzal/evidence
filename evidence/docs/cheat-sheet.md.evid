@@ -25,7 +25,7 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
   { ref = "code.evidence-cli.commands", select = { lines = "29-38" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } }]
 
@@ -190,7 +190,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence-daemon.main", select = { lines = "1-16" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "483-526" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
   { ref = "code.evidence.format.config", select = { lines = "150-168" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "128-181" } }]
 

@@ -1,0 +1,85 @@
+version = 1
+id = "test.evidence.distributed.transport"
+title = "crates/evidence-ledger/src/tests/transport.rs"
+tags = ["test"]
+subject = "../../../../../crates/evidence-ledger/src/tests/transport.rs"
+
+[[claims]]
+id = "test-module-header"
+select = { lines = "1-24" }
+note = "Imports of the transport tests."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "3-18" } },
+]
+
+[[claims]]
+id = "test-daemon-fixtures"
+select = { lines = "26-73" }
+note = "A daemon policy that lets loopback push to main, a server over a store, an exchange that serves one session on a loopback port while a client runs, and a fixture record."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "351-400" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
+]
+
+[[claims]]
+id = "test-tcp-push-and-fetch"
+select = { lines = "75-151" }
+note = "A push over TCP stores the record and its object parts once, a repeated push adds nothing, fetch returns the record with and without known records and by target path, and the bytes received are charged to the sender's address."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
+  { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
+  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-142" } }, { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "214-301" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "420-518" } },
+]
+
+[[claims]]
+id = "test-tcp-fetch-ranges-and-ancestors"
+select = { lines = "153-171" }
+note = "A chain of 65 records, more than one listed range, is fetched by splitting ranges, with every ancestor; another branch yields nothing."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "214-281" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "303-316" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "358-400" } },
+]
+
+[[claims]]
+id = "test-tcp-policy-refusals"
+select = { lines = "173-208" }
+note = "A read-only daemon, a sender whose address may not write the branch, and a push over the session budget are refused, and no record is stored."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
+  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "420-518" } },
+]
+
+[[claims]]
+id = "test-branch-rules-cidr"
+select = { lines = "210-253" }
+note = "Write rules match IPv4 and IPv6 networks, a branch rule takes precedence over `*`, and invalid branches, addresses, and prefixes are configuration errors."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "521-590" } },
+]
+
+[[claims]]
+id = "test-frame-encoding"
+select = { lines = "255-274" }
+note = "Messages are length-prefixed big-endian, a message over the limit is refused, and end of stream is distinguished from truncation."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "598-639" } },
+]
+
+[[claims]]
+id = "test-persisted-byte-limits"
+select = { lines = "276-356" }
+note = "Per-session and per-address byte limits are enforced, a refused charge changes nothing, the per-address total survives a restart, and a corrupt total is refused."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "490-518" } },
+]

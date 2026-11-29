@@ -21,7 +21,7 @@ note = "`.evidence/` holds shared state (lockfile and shared stores), records wi
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "code.evidence.layout", select = { lines = "12-16" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "206-239" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "43-77" } },
   { ref = "code.evidence.lockfile", select = { lines = "1-21" } },
 ]
 
@@ -35,11 +35,11 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "12-16" } },
   { ref = "code.evidence.layout", select = { lines = "287-298" } },
   { ref = "code.evidence.layout", select = { lines = "300-316" } },
-  { ref = "code.evidence.protection", select = { lines = "12-82" } },
-  { ref = "code.evidence.protection", select = { lines = "84-118" } },
-  { ref = "test.evidence.unit.protection", select = { lines = "5-32" } },
-  { ref = "test.evidence.unit.protection", select = { lines = "173-196" } },
-  { ref = "test.evidence.unit.protection", select = { lines = "198-212" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "36-106" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "108-142" } },
+  { ref = "code.evidence-ledger.tests.local", select = { lines = "5-32" } },
+  { ref = "code.evidence-ledger.tests.local", select = { lines = "93-116" } },
+  { ref = "code.evidence-ledger.tests.local", select = { lines = "118-132" } },
   { ref = "test.evidence-cli.cli", select = { lines = "1226-1247" } },
 ]
 
@@ -49,10 +49,10 @@ select = { heading = "## What to Commit" }
 note = "The evidence files, configuration, Git rules, lockfile and the plain, replay and sealed-pin stores are committed, records optionally, and shared content is split into parts of at most 4 MiB, as Sharing Through Git, the pin store and the chunk store define and the Git tests verify."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "206-239" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "43-77" } },
   { ref = "code.evidence.lockfile", select = { lines = "371-380" } },
   { ref = "code.cas-fs.chunks", select = { lines = "1-14" } },
-  { ref = "code.cas-fs.chunks", select = { lines = "241-260" } },
+  { ref = "code.cas-fs.chunks", select = { lines = "240-259" } },
   { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },
   { ref = "test.evidence-cli.cli", select = { lines = "1102-1154" } },
 ]

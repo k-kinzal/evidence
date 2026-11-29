@@ -10,7 +10,7 @@ authors.workspace = true
 keywords = ["evidence", "provenance", "lineage", "osint"]
 
 [dependencies]
-cas-fs = { workspace = true, features = ["serde"] }
+evidence-ledger.workspace = true
 argon2.workspace = true
 figment.workspace = true
 getrandom.workspace = true

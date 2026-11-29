@@ -1,0 +1,120 @@
+# CLI
+
+The `evidence` command is the interface between the user and the Core. It parses
+arguments, calls the Core, renders the results, and passes every command name it does not
+know to an Extension.
+
+## Invocation
+
+### Built-in Commands
+
+The built-in commands are `init`, `clone`, `push`, `branch`, `switch`, `merge`, `resolve`,
+`revert`, `log`, `diff`, `gc`, `update`, `status`, `graph`, and `config`.
+
+### Global Options
+
+`-C DIR` runs as if started in `DIR`. `--json` prints machine-readable output.
+`--color auto|always|never` controls colors; `auto` colors terminals unless `NO_COLOR` is
+set. `-v` increases logging, which `EVIDENCE_LOG` also controls. Global options are
+accepted before or after the command.
+
+### Targets
+
+Commands that take targets accept evidence IDs, subject paths, and directories of
+subjects, and `ID#CLAIM` where a single claim is meant. An unknown target is an error.
+
+### Exit Status
+
+A built-in command exits with 0 on success, with 1 when an update fails or `config get`
+finds no value, and with 2 when the command cannot run because of its arguments, the
+configuration, or the project. A completed `status` exits with 0 and reports problems in
+its output.
+
+### Output
+
+Human-readable output prints one line per result, starting with a fixed-width status word,
+and uses colors only on terminals. With `--json`, a command prints one JSON document, the
+envelope described in the [Core](core.md) specification, and nothing else on standard
+output.
+
+## Extensions
+
+### Dispatch Through PATH
+
+`evidence NAME ARGS…`, for a name that is not built in, runs the executable `evidence-NAME`
+found on `PATH` with `ARGS…`. A global `-C DIR` before `NAME` sets the extension's working
+directory; other global options before `NAME` are not forwarded. `evidence` exits with the
+extension's exit status, or with 2 when the extension cannot be started.
+
+### Introspection
+
+`evidence --list-cmds` lists the built-in commands and the extensions found on `PATH`, and
+`evidence COMMAND --completion-helper` lists the options of a command, so that completion
+scripts follow the installed binary instead of a fixed list.
+
+## Knowledge Commands
+
+### init
+
+`evidence init [PATH]` creates `.evidence/` in a directory, the current one by default.
+`--bare` creates a peer store without a worktree.
+
+### update
+
+`evidence update [TARGET…]` performs the update sequence and runs the productions that are
+due or stale, or the named targets. `--force` runs every selected production, `--isolated`
+reports dependents instead of running them, `--offline` works from local records only,
+`--branch` fetches another branch without applying it, `--dry-run` shows the plan, and
+`--jobs` sets the parallelism. `--pin TARGET…` pins the named subjects and claims instead
+of running productions.
+
+### status
+
+`evidence status` prints every pair whose health is not `ok`, with its reasons, followed by
+the diagnostics, the local-only notices, and the number of pending adoptions, or
+`Everything is up to date.` when there is nothing to report.
+
+## Ledger Commands
+
+### log, diff, and revert
+
+`evidence log ID` lists the records of an ID, optionally for another branch or for all
+branches. `evidence diff` compares two recorded versions, or a version and the working
+files, for the subject or for the definition. `evidence revert` records an earlier version
+of an ID again.
+
+### branch, switch, merge, and resolve
+
+`evidence branch` lists branches, creates one, or deletes a local branch with `-d`.
+`evidence switch` changes the working files to a branch. `evidence merge` integrates a
+branch into the current one. `evidence resolve` writes conflict markers into a conflicted
+subject or takes a recorded side.
+
+### push and clone
+
+`evidence push [REMOTE]` sends recorded versions and shared objects to a configured peer,
+or to the sole remote when none is named. `evidence clone PEER [DIR]` creates a working copy
+from a peer, records the peer as the remote `origin`, and updates the working copy.
+
+### gc
+
+`evidence gc` verifies the local object store and removes the objects that nothing can
+reach any more.
+
+## Inspection Commands
+
+### config
+
+`evidence config list [--show-origin]`, `evidence config get KEY`,
+`evidence config set KEY VALUE [--global | --local]`, and `evidence config path` read and
+write the configuration layers.
+
+### graph
+
+`evidence graph` shows the property graph of the definitions as Graphviz DOT, and
+`evidence graph QUERY` runs a read-only GQL query over it. `Evidence` nodes expose the
+definition fields, the evidence file's path, the resolved subject path, and the content
+mode. `HAS_PRODUCTION`, `HAS_CLAIM`, `HAS_REQUIREMENT`, `INPUT`, `CITES`, and `MEMBER_OF`
+edges connect them, carrying the declared fields of each reference, and a missing target
+is labeled `Unresolved`. Snapshots and history are not part of the graph. A result that
+contains only scalar values prints as tab-separated columns.

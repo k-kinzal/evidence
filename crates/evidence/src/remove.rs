@@ -38,7 +38,7 @@ pub(crate) fn remove(
 ) -> Result<Removed> {
     let _lock = layout.lock()?;
     let layout = &layout.writable()?;
-    crate::journal::recover(layout)?;
+    layout.journal().recover()?;
     let ws = Workspace::load(layout)?;
     let pairs = ws.select(layout, cwd, &[target.to_owned()])?;
     let [pair] = pairs.as_slice() else {
@@ -137,12 +137,12 @@ pub(crate) fn delete(
 fn remove_files(layout: &Layout, evid: &Path, subject: Option<&Path>) -> Result<()> {
     let text = std::fs::read_to_string(evid).map_err(|e| Error::io(evid, e))?;
     let mut lock = crate::lockfile::LockFile::load(layout)?;
-    let mut tx = crate::journal::Transaction::begin(layout, "remove")?;
+    let mut tx = layout.journal().begin("remove")?;
     lock.stage_remove(layout, &mut tx, &text)?;
     lock.stage(layout, &mut tx)?;
     tx.stage_delete(evid);
     if let Some(subject) = subject {
         tx.stage_delete(subject);
     }
-    tx.commit()
+    Ok(tx.commit()?)
 }

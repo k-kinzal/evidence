@@ -1,0 +1,22 @@
+# Completions
+
+`evidence completions`, the `evidence-completions` executable, generates shell completion
+scripts. It is an Extension because completion is a convenience of the shell, not of the
+Core.
+
+## Shells
+
+`evidence completions bash`, `evidence completions zsh`, and `evidence completions fish`
+print a completion script for that shell on standard output.
+
+## Dynamic Completion
+
+The scripts contain no fixed list of commands or options. They ask the installed binary,
+with `evidence --list-cmds` and `evidence COMMAND --completion-helper`, so completion follows
+the installed version and the extensions found on `PATH`.
+
+## Extension Hooks
+
+A shell function named `_evidence_NAME` completes the arguments of the extension `NAME`.
+Bash hooks fill `COMPREPLY`, Zsh hooks call `compadd`, and Fish hooks print one candidate
+per line.

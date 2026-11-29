@@ -11,7 +11,7 @@ note = "An adoption changes several files together, so it is a journal transacti
 evidence = [
   { ref = "agents", select = { heading = "#### Atomicity" } },
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "1-18" } },
+  { ref = "code.evidence.journal", select = { lines = "1-15" } },
 ]
 
 [[claims]]
@@ -20,11 +20,11 @@ select = { heading = "## The Model: Stage, Commit, Apply" }
 note = "Entries are staged in their own directory under `.evidence/journal/`, the manifest and then the commit marker are written, entries are moved into place, and changing commands recover while read-only ones only count."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "32-46" } },
-  { ref = "code.evidence.journal", select = { lines = "48-81" } },
-  { ref = "code.evidence.journal", select = { lines = "83-98" } },
-  { ref = "code.evidence.journal", select = { lines = "133-157" } },
-  { ref = "code.evidence.journal", select = { lines = "159-170" } },
+  { ref = "code.evidence.journal", select = { lines = "29-43" } },
+  { ref = "code.evidence.journal", select = { lines = "45-77" } },
+  { ref = "code.evidence.journal", select = { lines = "79-96" } },
+  { ref = "code.evidence.journal", select = { lines = "164-195" } },
+  { ref = "code.evidence.journal", select = { lines = "197-208" } },
 ]
 
 [[claims]]
@@ -34,12 +34,12 @@ note = "A transaction stopped after its marker is reported by status as an inter
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence.journal", select = { lines = "111-131" } },
-  { ref = "code.evidence.journal", select = { lines = "133-157" } },
+  { ref = "code.evidence.journal", select = { lines = "109-129" } },
+  { ref = "code.evidence.journal", select = { lines = "164-195" } },
   { ref = "code.evidence.project", select = { lines = "307-311" } },
   { ref = "code.evidence-cli.commands", select = { lines = "404-412" } },
   { ref = "test.evidence-cli.cli", select = { lines = "769-816" } },
-  { ref = "code.evidence.journal", select = { lines = "274-315" } },
+  { ref = "code.evidence.journal", select = { lines = "328-369" } },
 ]
 
 [[claims]]
@@ -48,8 +48,8 @@ select = { heading = "## Interrupted Before the Commit" }
 note = "Without the marker nothing is applied, status shows only the ordinary stale pair, and the next update discards the transaction and runs again."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "133-157" } },
-  { ref = "code.evidence.journal", select = { lines = "159-170" } },
+  { ref = "code.evidence.journal", select = { lines = "164-195" } },
+  { ref = "code.evidence.journal", select = { lines = "197-208" } },
   { ref = "test.evidence-cli.cli", select = { lines = "769-816" } },
 ]
 
@@ -60,7 +60,7 @@ note = "After recovery the files of one adoption are all old or all new, and `.e
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.journal", select = { lines = "172-200" } },
+  { ref = "code.evidence.journal", select = { lines = "224-252" } },
   { ref = "code.evidence.layout", select = { lines = "12-16" } },
   { ref = "test.evidence.unit.journal_recovery", select = { lines = "34-65" } },
 ]

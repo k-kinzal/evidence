@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use cas_fs::{ObjectId, Storage};
+use evidence_ledger::objects::{ObjectId, Storage};
 
 use crate::error::Result;
 use crate::history;
@@ -68,9 +68,12 @@ fn referenced_snapshots(ws: &Workspace) -> HashSet<(ObjectId, Option<Storage>)> 
 }
 
 /// Removes unreferenced objects. History references are kept unless `drop_history`.
-pub(crate) fn prune(layout: &Layout, drop_history: bool) -> Result<cas_fs::PruneReport> {
+pub(crate) fn prune(
+    layout: &Layout,
+    drop_history: bool,
+) -> Result<evidence_ledger::objects::PruneReport> {
     let _lock = layout.lock()?;
-    crate::journal::recover(layout)?;
+    layout.journal().recover()?;
     prune_locked(layout, drop_history, std::iter::empty())
 }
 
@@ -78,7 +81,7 @@ pub(crate) fn prune_locked(
     layout: &Layout,
     drop_history: bool,
     persisted: impl IntoIterator<Item = ObjectId>,
-) -> Result<cas_fs::PruneReport> {
+) -> Result<evidence_ledger::objects::PruneReport> {
     let ws = Workspace::load(layout)?;
     let mut roots = referenced_snapshots(&ws);
     roots.extend(persisted.into_iter().map(|id| (id, None)));

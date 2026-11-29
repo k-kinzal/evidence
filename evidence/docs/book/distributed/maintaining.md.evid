@@ -31,9 +31,9 @@ select = { heading = "## Setting Up the Shared Peer" }
 note = "A daemon policy with an empty list for `main` and a network for `*` accepts topic branches only from TCP clients, while a push by path is governed only by file system access, as the write policy and the local offer implement and the CIDR test verifies."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "483-545" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "69-89" } },
-  { ref = "test.evidence.distributed.transport", select = { lines = "204-247" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "521-590" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-142" } },
+  { ref = "test.evidence.distributed.transport", select = { lines = "210-253" } },
 ]
 
 [[claims]]
@@ -86,7 +86,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "76-83" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "208-209" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1659-1690" } },
   { ref = "code.evidence.format.config", select = { lines = "134-148" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },

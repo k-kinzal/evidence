@@ -2,49 +2,31 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read as _;
 use std::path::Path;
 
-use cas_fs::ObjectId;
+use evidence_ledger::objects::ObjectId;
 use toml::{Table, Value};
 use toml_edit::{ArrayOfTables, DocumentMut, Item, Table as EditTable};
 
 use super::record::{Record, RecordKind};
-use super::store::{self, Domain, Objects, Records};
 use crate::format::{self, PlainSnapshot, document};
 use crate::lockfile::{Entry, Pins};
 use crate::{Error, Result};
+use evidence_ledger::{Domain, History, SharedObjects};
 
 #[cfg(test)]
 #[path = "tests/merge.rs"]
 mod tests;
 
-pub(super) fn ancestor(records: &Records, parents: &[ObjectId]) -> Option<ObjectId> {
-    let mut parents = parents.iter();
-    let first = *parents.next()?;
-    let mut shared = store::ancestors(records, [first]);
-    for parent in parents {
-        let reachable = store::ancestors(records, [*parent]);
-        shared.retain(|id| reachable.contains(id));
-    }
-    // Every parent of a common record is also common, so removing direct parents
-    // leaves exactly the maximal common ancestors.
-    let earlier: BTreeSet<_> = shared
-        .iter()
-        .flat_map(|id| &records[id].parents)
-        .copied()
-        .collect();
-    shared.difference(&earlier).next().copied()
-}
-
 pub(super) fn combine(
-    records: &Records,
+    records: &History<Record>,
     mut parents: Vec<ObjectId>,
     line: &str,
     branch: &str,
-    objects: &Objects,
+    objects: &SharedObjects,
     preferred: Option<ObjectId>,
 ) -> Result<Record> {
     parents.sort_unstable();
     parents.dedup();
-    let ancestor = ancestor(records, &parents);
+    let ancestor = records.common_ancestor(&parents);
     let old = ancestor.map(|hash| &records[&hash]);
     let sides: Vec<_> = parents.iter().map(|hash| &records[hash]).collect();
     let first = sides
@@ -129,7 +111,7 @@ pub(super) fn combine(
             }
         }
     }
-    if result.encode().is_err() {
+    if evidence_ledger::encode_record(&result).is_err() {
         result.definition.clone_from(&first.definition);
         result.path.clone_from(&first.path);
         result.lock = Entry::default();
@@ -346,7 +328,7 @@ fn merge_lock(
     old: Option<&Record>,
     sides: &[&Record],
     definition: &str,
-    objects: &Objects,
+    objects: &SharedObjects,
     preferred: Option<&Record>,
     conflicts: &mut Vec<String>,
 ) -> Result<Entry> {
@@ -444,15 +426,14 @@ fn merge_plain(
     ancestor: Option<PlainSnapshot>,
     sides: &[&Record],
     definition: &str,
-    objects: &Objects,
+    objects: &SharedObjects,
 ) -> Result<Option<PlainSnapshot>> {
     const LIMIT: u64 = 256 * 1024;
     let read = |plain: PlainSnapshot| -> Option<String> {
         if plain.directory {
             return None;
         }
-        let chunks = objects.chunks(Domain::Plain);
-        let reader = chunks.open(&plain.object).ok()?;
+        let reader = objects.open(Domain::Plain, &plain.object).ok()?;
         if reader.size() > LIMIT {
             return None;
         }
@@ -490,7 +471,7 @@ fn merge_plain(
         .ok_or_else(|| Error::Invalid("invalid definition".into()))?;
     let definition =
         ObjectId::of(&serde_json::to_vec(&value).map_err(super::record::invalid_json)?);
-    let object = objects.chunks(Domain::Plain).put(body.as_bytes())?;
+    let object = objects.put(Domain::Plain, body.as_bytes())?;
     Ok(Some(PlainSnapshot {
         object,
         definition,

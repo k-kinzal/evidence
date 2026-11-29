@@ -76,7 +76,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "code.evidence.plain", select = { lines = "25-52" } },
+  { ref = "code.evidence.plain", select = { lines = "16-44" } },
   { ref = "code.evidence.replay", select = { lines = "22-98" } },
   { ref = "code.evidence.lockfile", select = { lines = "169-217" } },
 ]
@@ -88,13 +88,13 @@ note = "The 32-byte owner-only key in `.evidence/private/key`, sealed objects na
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.protection", select = { lines = "12-82" } },
-  { ref = "code.evidence.protection", select = { lines = "120-143" } },
-  { ref = "code.evidence.layout", select = { lines = "333-366" } },
-  { ref = "code.cas-fs.store", select = { lines = "244-282" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "36-106" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "144-167" } },
+  { ref = "code.evidence.layout", select = { lines = "333-354" } },
+  { ref = "code.cas-fs.store", select = { lines = "246-289" } },
   { ref = "code.cas-fs.cipher", select = { lines = "81-115" } },
-  { ref = "test.evidence.unit.protection", select = { lines = "5-32" } },
-  { ref = "test.evidence.unit.protection", select = { lines = "173-196" } },
+  { ref = "code.evidence-ledger.tests.local", select = { lines = "5-32" } },
+  { ref = "code.evidence-ledger.tests.local", select = { lines = "93-116" } },
 ]
 
 [[claims]]
@@ -105,6 +105,6 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "830-856" } },
 ]

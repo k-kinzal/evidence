@@ -16,7 +16,6 @@ use crate::format::{
     Claim, ContentMode, PinRecord, PinnedContent, PinnedReference, Reference, SnapshotStorage,
 };
 use crate::history::{self, Event, PinEvent};
-use crate::journal::Transaction;
 use crate::layout::Layout;
 use crate::lockfile::LockFile;
 use crate::snapshot::{ResolveError, Resolver, Version, capture, disk_snapshot, selected_hash};
@@ -198,7 +197,7 @@ struct Planned<'a> {
     /// The evidence file text the pins are computed from.
     text: String,
     /// The captured subject of an editable pair.
-    captured: Option<cas_fs::ObjectId>,
+    captured: Option<evidence_ledger::objects::ObjectId>,
     subject: Version,
     publish_plain: bool,
     pins: BTreeMap<String, PinRecord>,
@@ -454,7 +453,7 @@ fn commit(
     by: Option<&str>,
     now: Timestamp,
 ) -> Result<()> {
-    let mut tx = Transaction::begin(layout, "pin")?;
+    let mut tx = layout.journal().begin("pin")?;
     let mut lock = LockFile::load(layout)?;
     let mut events = Vec::new();
     for p in planned {

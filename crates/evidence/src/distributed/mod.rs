@@ -3,24 +3,20 @@
 mod inspect;
 mod merge;
 mod record;
-mod store;
-mod transport;
 mod worktree;
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use cas_fs::ObjectId;
+use evidence_ledger::objects::ObjectId;
 use jiff::Timestamp;
 
-use crate::journal;
 use crate::layout::{Layer, Layout};
 use crate::workspace::Workspace;
 use crate::{Error, PinOptions, PinReport, Result, UpdateOptions, UpdateReport};
 
 pub use inspect::{Difference, GcReport, LogEntry};
 pub use record::{Record, RecordKind};
-pub use transport::serve;
 pub use worktree::{Issue, SyncReport};
 
 pub(crate) use record::Acquisition;
@@ -34,6 +30,25 @@ pub struct SyncOptions {
     pub offline: bool,
     /// Fetch a different branch without adopting it in this working tree.
     pub branch: Option<String>,
+}
+
+/// Serves the ledger of an initialized project over TCP until interrupted.
+pub fn serve(dir: &Path, listen: &str) -> Result<()> {
+    let root = Layout::discover(dir)?;
+    let config = crate::layout::LoadedConfig::load(Some(&root))?
+        .config
+        .daemon;
+    let policy = evidence_ledger::transport::Policy::new(
+        config.receive,
+        config.write,
+        config.push_bytes,
+        config.peer_bytes,
+    )?;
+    Ok(evidence_ledger::transport::serve(
+        Layout::ledger_at(&root),
+        listen,
+        policy,
+    )?)
 }
 
 /// Create a peer store without a worktree.
@@ -118,7 +133,7 @@ pub(crate) fn update(
         layout
     } else {
         dry_layout = layout.writable()?;
-        journal::recover(&dry_layout)?;
+        dry_layout.journal().recover()?;
         &dry_layout
     };
     let mut wt = Worktree::open(layout)?;
@@ -142,7 +157,7 @@ pub(crate) fn update(
     }
     if !use_worktree {
         if bare && !options.dry_run {
-            let selected = transport::subset(&wt.records, &branch, scope.as_ref());
+            let selected = wt.records.select(&branch, scope.as_ref());
             for record in selected.values() {
                 wt.fetch_objects(&record.lock)?;
             }
@@ -202,7 +217,7 @@ pub(crate) fn pin(
         layout
     } else {
         writable = layout.writable()?;
-        journal::recover(&writable)?;
+        writable.journal().recover()?;
         &writable
     };
     if worktree::bare(layout.root()) {
@@ -339,7 +354,7 @@ fn write<T>(layout: &Layout, op: impl FnOnce(&mut Worktree<'_>) -> Result<T>) ->
     }
     let _lock = layout.lock()?;
     let writable = layout.writable()?;
-    journal::recover(&writable)?;
+    writable.journal().recover()?;
     op(&mut Worktree::open(&writable)?)
 }
 

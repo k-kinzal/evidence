@@ -56,7 +56,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "104-186" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1187-1213" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "91-116" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
 ]
 
 [[claims]]
@@ -83,7 +83,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
   { ref = "code.evidence-cli.commands", select = { lines = "340-412" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "37-140" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-122" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1056-1125" } },
 ]
 
@@ -168,8 +168,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "255-429" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "37-140" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "443-524" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-122" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "425-506" } },
 ]
 
 [[claims]]
@@ -180,7 +180,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "37-140" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-122" } },
 ]
 
 [[claims]]
@@ -243,7 +243,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1441-1463" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1530-1573" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "443-524" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "425-506" } },
 ]
 
 [[claims]]
@@ -354,7 +354,7 @@ select = { lines = "1651-1701" }
 note = "A conflicting definition value is written as commented alternatives, and pinning the edited definition records the `resolve`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "171-247" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "153-229" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1700-1782" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
 ]
@@ -384,7 +384,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "454-542" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "37-140" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-122" } },
 ]
 
 [[claims]]

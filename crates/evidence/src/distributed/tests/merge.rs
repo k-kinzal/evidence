@@ -101,7 +101,7 @@ fn reconciles_only_comparable_acquisition_versions() {
         ("version", ["1", "2", "preview"], None),
     ] {
         let root = tempfile::tempdir().unwrap();
-        let store = store::Store::new(root.path());
+        let store = evidence_ledger::Ledger::at(root.path());
         let definition = format!(
             r#"version = 1
 id = "source"
@@ -150,7 +150,7 @@ locator = {{ {key} = "observed" }}
 #[test]
 fn merges_independent_definition_changes_by_claim_id() {
     let root = tempfile::tempdir().unwrap();
-    let store = store::Store::new(root.path());
+    let store = evidence_ledger::Ledger::at(root.path());
     let base = Record::new(
         "notes".into(),
         "notes.md.evid".into(),
@@ -229,7 +229,7 @@ evidence = ["first"]
 #[test]
 fn merging_overlapping_production_namespaces_keeps_a_valid_conflicted_definition() {
     let dir = tempfile::tempdir().unwrap();
-    let store = store::Store::new(dir.path());
+    let store = evidence_ledger::Ledger::at(dir.path());
     let base = Record::new(
         "notes".into(),
         "notes.md.evid".into(),

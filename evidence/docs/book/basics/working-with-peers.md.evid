@@ -21,10 +21,10 @@ evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "272-294" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
+  { ref = "code.evidence-ledger.fs", select = { lines = "33-56" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "364-402" } },
-  { ref = "test.evidence.distributed.record", select = { lines = "240-270" } },
+  { ref = "code.evidence-ledger.tests.record", select = { lines = "90-131" } },
 ]
 
 [[claims]]
@@ -56,7 +56,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "515-537" } },
   { ref = "code.evidence-cli.commands", select = { lines = "538-551" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "test.evidence-cli.cli", select = { lines = "590-631" } },
 ]
 
@@ -84,7 +84,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1031-1054" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "266-324" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
   { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
   { ref = "code.evidence-cli.commands", select = { lines = "325-333" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
@@ -101,7 +101,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "255-297" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1187-1213" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "91-116" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
   { ref = "code.evidence.update", select = { lines = "275-310" } },
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } },
@@ -121,7 +121,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "292-322" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "324-334" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "test.evidence.distributed.worktree", select = { lines = "203-444" } },
 ]
 
@@ -134,9 +134,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "188-255" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "298-345" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "37-81" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "443-499" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "501-524" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "425-481" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "483-506" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "463-503" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
 ]

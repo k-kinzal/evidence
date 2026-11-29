@@ -2,7 +2,7 @@
 resolver = "3"
 members = [
     "crates/evidence-assess",
-    "crates/cas-fs",
+    "crates/evidence-ledger",
     "crates/span-select",
     "crates/evidence",
     "crates/evidence-cli",
@@ -15,7 +15,7 @@ members = [
 exclude = ["fuzz"]
 default-members = [
     "crates/evidence-assess",
-    "crates/cas-fs",
+    "crates/evidence-ledger",
     "crates/span-select",
     "crates/evidence",
     "crates/evidence-cli",
@@ -61,7 +61,7 @@ format_push_string = "allow"
 
 [workspace.dependencies]
 # internal
-cas-fs = { path = "crates/cas-fs", version = "0.1.0" }
+evidence-ledger = { path = "crates/evidence-ledger", version = "0.1.0" }
 span-select = { path = "crates/span-select", version = "0.1.0" }
 evidence = { path = "crates/evidence", version = "0.1.0" }
 

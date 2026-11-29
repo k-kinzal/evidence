@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use cas_fs::ObjectId;
+use evidence_ledger::objects::ObjectId;
 use jiff::Timestamp;
 use serde::Serialize;
 use span_select::Span;

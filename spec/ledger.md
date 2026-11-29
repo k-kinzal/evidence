@@ -57,12 +57,11 @@ classDiagram
     Record "1" ..> "0..*" Record : dependencies, by evidence ID only
 ```
 
-The Ledger does not interpret any of this. It does not know what a claim asserts, whether a
-version is current, which side of a conflict is right, or what a locator means. It checks
-only what can be checked from structure: that the record is well formed, that its parents
-exist and belong to the same evidence ID, that its paths are relative paths inside the
-project, and that the objects it names match their identities. Everything else is decided
-by the Core, by people, and by the receiving participant, as AGENTS.md requires.
+The Core defines the record schema and validates evidence definitions, project-reserved
+path names, and restoration metadata. The Ledger validates the canonical encoding,
+portable relative paths, parent links within the same evidence ID, and the identities
+of stored objects. It also applies the client's reserved names when handling shared
+trees. The Core and the receiving participant decide which versions to adopt.
 
 ## Identity
 
@@ -155,8 +154,7 @@ its entire history. Rewriting an old record changes its identity, which changes 
 of every later record that names it, so tampering cannot be hidden. For the same reason the
 connection to the parent is the only basis for order. The time and the author in a record are
 self-reported: they are shown, but never used to decide which version came first or which of
-two versions to keep. Records that the Ledger writes on its own behalf, the `merge` and
-`conflict` records, carry neither.
+two versions to keep. Automatically created `merge` and `conflict` records carry neither.
 
 The **heads** of an evidence ID are its versions on a branch that no other version of that ID
 on the branch descends from. When there is one head, it is the version of the ID. When there

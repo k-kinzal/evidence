@@ -75,7 +75,11 @@ fn validate_config(layout: &Layout) -> Vec<Diagnostic> {
     out
 }
 
-fn validate_pair(ws: &Workspace, pair: &Pair, store: Option<&cas_fs::Store>) -> Vec<Diagnostic> {
+fn validate_pair(
+    ws: &Workspace,
+    pair: &Pair,
+    store: Option<&evidence_ledger::objects::Store>,
+) -> Vec<Diagnostic> {
     let mut out = Vec::new();
     let file = &pair.evid_rel;
     for (i, production) in pair.file.productions.iter().enumerate() {

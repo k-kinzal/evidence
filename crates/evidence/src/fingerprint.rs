@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use cas_fs::ObjectId;
+use evidence_ledger::objects::ObjectId;
 use serde_json::{Value, json};
 
 use crate::format::{Claim, EvidenceFile, Production, Reference};

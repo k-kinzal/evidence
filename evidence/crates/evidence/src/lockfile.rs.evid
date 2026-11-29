@@ -111,3 +111,12 @@ id = "json-error"
 select = { lines = "436-441" }
 note = "Reports a serialization failure of the lockfile."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }, { ref = "code.evidence.lockfile", select = { lines = "273-287" } }]
+
+[[claims]]
+id = "content-roots"
+select = { lines = "56-76" }
+note = "The shared objects a record names: its plaintext snapshot, its replay object, and its sealed pins."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+]

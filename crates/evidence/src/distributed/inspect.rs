@@ -1,19 +1,19 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::io::Read as _;
+use std::io::Read;
 use std::path::Path;
 
-use cas_fs::{EntryKind, ObjectId};
+use evidence_ledger::objects::ObjectId;
 use serde::Serialize;
 
 use super::merge;
 use super::record::{self, Record, RecordKind};
-use super::store::{Domain, Objects};
 use super::worktree::{self, Worktree};
 use crate::format::{self, PlainSnapshot, document};
 use crate::layout::Layout;
 use crate::lockfile::Pins;
 use crate::{Error, Result};
+use evidence_ledger::{Domain, SharedObjects};
 
 /// An entry in a single file's causal history.
 #[derive(Debug, Clone, Serialize)]
@@ -244,13 +244,17 @@ fn fields(
 
 const TEXT_LIMIT: u64 = 512 * 1024;
 
-pub(super) fn plain_text(objects: &Objects, plain: PlainSnapshot) -> Result<Option<String>> {
+pub(super) fn plain_text(objects: &SharedObjects, plain: PlainSnapshot) -> Result<Option<String>> {
     if plain.directory {
         return Ok(None);
     }
-    let chunks = objects.chunks(Domain::Plain);
-    let mut reader = chunks.open(&plain.object)?;
-    if reader.size() > TEXT_LIMIT {
+    let reader = objects.open(Domain::Plain, &plain.object)?;
+    let size = reader.size();
+    read_text(reader, size)
+}
+
+fn read_text(mut reader: impl Read, size: u64) -> Result<Option<String>> {
+    if size > TEXT_LIMIT {
         return Ok(None);
     }
     let mut bytes = Vec::new();
@@ -269,58 +273,27 @@ enum Body {
     Directory(BTreeMap<String, ObjectId>),
 }
 
-fn plain_body(objects: &Objects, plain: PlainSnapshot, path: Option<&str>) -> Result<Body> {
-    let chunks = objects.chunks(Domain::Plain);
-    if !chunks.contains(&plain.object) {
+fn plain_body(objects: &SharedObjects, plain: PlainSnapshot, path: Option<&str>) -> Result<Body> {
+    if !objects.contains(Domain::Plain, &plain.object) {
         return Ok(Body::Locked);
     }
-    if plain.directory {
-        let mut files = BTreeMap::new();
-        let mut queue = vec![(String::new(), plain.object, 0)];
-        while let Some((parent, id, depth)) = queue.pop() {
-            if depth > 256 {
-                return Err(Error::Invalid(
-                    "snapshot exceeds the directory depth limit".into(),
-                ));
+    let object = match (plain.directory, path) {
+        (true, None) => return Ok(Body::Directory(objects.files(plain.object)?)),
+        (true, Some(path)) => {
+            let Some(object) = objects.resolve_file(plain.object, path)? else {
+                return Ok(Body::Absent);
+            };
+            if !objects.contains(Domain::Plain, &object) {
+                return Ok(Body::Locked);
             }
-            let reader = chunks.open(&id)?;
-            let size = reader.size();
-            let (tree, children) = crate::plain::read_tree(reader, size)?;
-            for (entry, object) in tree.entries().iter().zip(children) {
-                let name = format!("{parent}{}", entry.name);
-                if entry.kind == EntryKind::Tree {
-                    if path.is_none_or(|p| p.starts_with(&format!("{name}/"))) {
-                        queue.push((format!("{name}/"), object, depth + 1));
-                    }
-                } else if path == Some(name.as_str()) {
-                    return plain_body(
-                        objects,
-                        PlainSnapshot {
-                            object,
-                            directory: false,
-                            ..plain
-                        },
-                        None,
-                    );
-                } else if path.is_none() {
-                    files.insert(name, entry.id);
-                }
-            }
+            object
         }
-        return Ok(if path.is_some() {
-            Body::Absent
-        } else {
-            Body::Directory(files)
-        });
-    }
-    if path.is_some() {
-        return Ok(Body::Absent);
-    }
-    if let Some(text) = plain_text(objects, plain)? {
-        return Ok(Body::Text(text));
-    }
-    let reader = chunks.open(&plain.object)?;
-    Ok(Body::Binary(reader.digest(), reader.size()))
+        (false, None) => plain.object,
+        (false, Some(_)) => return Ok(Body::Absent),
+    };
+    let reader = objects.open(Domain::Plain, &object)?;
+    let (digest, size) = (reader.digest(), reader.size());
+    Ok(read_text(reader, size)?.map_or(Body::Binary(digest, size), Body::Text))
 }
 
 fn working_body(path: &Path) -> Result<Body> {
@@ -341,7 +314,10 @@ fn working_body(path: &Path) -> Result<Body> {
         {
             return Ok(Body::Text(text));
         }
-        return Ok(Body::Binary(cas_fs::hash_path(path)?, metadata.len()));
+        return Ok(Body::Binary(
+            evidence_ledger::objects::hash_path(path)?,
+            metadata.len(),
+        ));
     }
     let mut files = BTreeMap::new();
     let mut queue = vec![(path.to_path_buf(), String::new())];
@@ -355,7 +331,10 @@ fn working_body(path: &Path) -> Result<Body> {
             if ty.is_dir() && crate::snapshot::snapshot_filter(Path::new(&name)) {
                 queue.push((entry.path(), format!("{prefix}{name}/")));
             } else if ty.is_file() && crate::snapshot::snapshot_filter(Path::new(&name)) {
-                files.insert(format!("{prefix}{name}"), cas_fs::hash_path(&entry.path())?);
+                files.insert(
+                    format!("{prefix}{name}"),
+                    evidence_ledger::objects::hash_path(&entry.path())?,
+                );
             }
         }
     }
@@ -389,7 +368,7 @@ fn compare(
             let tmp = crate::replay::staging_dir(wt.layout)?;
             let subject = tmp.path().join("subject");
             ws.store()
-                .scoped(cas_fs::Storage::Encrypted)
+                .scoped(evidence_ledger::objects::Storage::Encrypted)
                 .materialize(&id, &subject)?;
             working_body(&path.map_or(subject.clone(), |p| subject.join(p)))
         } else if record.local_only.is_some() {
@@ -516,7 +495,7 @@ pub struct GcReport {
 
 pub(crate) fn gc(layout: &Layout) -> Result<GcReport> {
     let _lock = layout.lock()?;
-    crate::journal::recover(layout)?;
+    layout.journal().recover()?;
     let work = Worktree::open(layout)?;
     check(layout, &work)
 }
@@ -540,7 +519,7 @@ fn check(layout: &Layout, work: &Worktree<'_>) -> Result<GcReport> {
         removed,
         corrupt: corrupt.iter().map(ToString::to_string).collect(),
     };
-    let path = work.store.root.join("local/gc.json");
+    let path = layout.gc_report_path();
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|error| Error::io(parent, error))?;
     }
@@ -553,7 +532,7 @@ fn check(layout: &Layout, work: &Worktree<'_>) -> Result<GcReport> {
 
 pub(super) fn auto_gc(layout: &Layout, work: &Worktree<'_>) -> Result<()> {
     const THRESHOLD: usize = 1024;
-    let last = work.store.root.join("local/gc.json");
+    let last = layout.gc_report_path();
     if work.records.len() >= THRESHOLD
         && last
             .metadata()
@@ -613,10 +592,9 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         crate::Project::init(dir.path()).unwrap();
         let layout = Layout::open(dir.path()).unwrap();
-        let objects = Objects::worktree(&layout);
-        let chunks = objects.chunks(Domain::Plain);
+        let objects = layout.shared_objects();
         let snapshot = |bytes: &[u8]| PlainSnapshot {
-            object: chunks.put(bytes).unwrap(),
+            object: objects.put(Domain::Plain, bytes).unwrap(),
             definition: ObjectId::of(b"version = 1\nid = 'notes'\n"),
             directory: false,
         };

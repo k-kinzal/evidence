@@ -1,18 +1,17 @@
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::{Read, Write};
-use std::path::{Component, Path, PathBuf};
-use std::{fs, io};
+use std::io;
+use std::path::{Component, Path};
 
-use cas_fs::ObjectId;
+use evidence_ledger::{ObjectId, ObjectRoot, RecordLinks};
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
+use crate::Error;
 use crate::format::{self, document};
 use crate::lockfile::Entry;
-use crate::{Error, Result};
 
-pub(super) const MAX_RECORD: usize = 4 * 1024 * 1024;
-pub(super) const MAIN: &str = "main";
+pub(super) use evidence_ledger::fs::{read_bounded as read, write_once as put};
+pub(super) use evidence_ledger::{MAIN, MAX_RECORD, valid_name};
 
 /// Why a version was recorded.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -110,44 +109,40 @@ impl Record {
             conflicts: Vec::new(),
         }
     }
+}
 
-    pub(super) fn encode(&self) -> Result<Vec<u8>> {
-        self.validate()?;
-        let bytes = serde_json::to_vec(self).map_err(invalid_json)?;
-        if bytes.len() > MAX_RECORD {
-            return Err(Error::Invalid(
-                "evidence record exceeds the size limit".into(),
-            ));
+impl evidence_ledger::Record for Record {
+    const RESERVED_NAMES: &'static [&'static str] = crate::layout::RESERVED_PATH_NAMES;
+
+    fn links(&self) -> RecordLinks<'_> {
+        RecordLinks {
+            id: &self.id,
+            branch: &self.branch,
+            line: &self.line,
+            parents: &self.parents,
+            ancestor: self.ancestor,
+            path: &self.path,
+            dependencies: &self.dependencies,
         }
-        Ok(bytes)
     }
 
-    pub(super) fn decode(id: ObjectId, bytes: &[u8]) -> Result<Self> {
-        if bytes.len() > MAX_RECORD || ObjectId::of(bytes) != id {
-            return Err(Error::Invalid(format!("invalid record hash {id}")));
-        }
-        let record: Self = serde_json::from_slice(bytes).map_err(invalid_json)?;
-        if record.encode()? != bytes {
-            return Err(Error::Invalid(format!("noncanonical record {id}")));
-        }
-        Ok(record)
+    fn objects(&self) -> Vec<ObjectRoot> {
+        self.lock.objects()
     }
 
-    fn validate(&self) -> Result<()> {
-        let invalid = || Error::Invalid(format!("invalid version record for `{}`", self.id));
+    fn path_alias(&self) -> Option<&str> {
+        self.path.strip_suffix(".evid")
+    }
+
+    fn validate(&self) -> evidence_ledger::Result<()> {
+        let invalid =
+            || evidence_ledger::Error::Invalid(format!("invalid version record for `{}`", self.id));
         let path = Path::new(&self.path);
         if self.version != 1
-            || !valid_id(&self.id)
-            || !valid_name(&self.branch)
-            || (self.line == MAIN) != (self.branch == MAIN)
-            || (self.line != MAIN && self.line.parse::<ObjectId>().is_err())
+            || !valid_evidence_id(&self.id)
+            || self.dependencies.iter().any(|id| !valid_evidence_id(id))
             || !portable_path(&self.path)
             || document::subject_path(path).is_none()
-            || self.parents.windows(2).any(|p| p[0] >= p[1])
-            || self
-                .dependencies
-                .iter()
-                .any(|id| !valid_id(id) || id == &self.id)
             || self.lock.plain.is_some() && self.lock.replay.is_some()
             || (self.kind == RecordKind::Conflict) == self.conflicts.is_empty()
             || self.kind == RecordKind::Conflict && self.parents.len() < 2
@@ -219,18 +214,12 @@ impl Record {
     }
 }
 
-pub(super) fn invalid_json(error: serde_json::Error) -> Error {
-    Error::io("distributed record", io::Error::from(error))
-}
-
-pub(super) fn valid_name(name: &str) -> bool {
-    document::valid_id(name) && name.len() <= 128
-}
-
-fn valid_id(id: &str) -> bool {
-    valid_name(id)
+fn valid_evidence_id(id: &str) -> bool {
+    const MAX_ID_BYTES: usize = 128;
+    let valid_base = |id: &str| document::valid_id(id) && id.len() <= MAX_ID_BYTES;
+    valid_base(id)
         || id.split_once('#').is_some_and(|(parent, member)| {
-            valid_name(parent)
+            valid_base(parent)
                 && !member.is_empty()
                 && member.len() <= 256
                 && !member.chars().any(char::is_control)
@@ -238,90 +227,14 @@ fn valid_id(id: &str) -> bool {
 }
 
 pub(super) fn portable_path(path: &str) -> bool {
-    !path.is_empty()
-        && !path.contains(['\\', ':'])
-        && !path.chars().any(char::is_control)
-        && path.split('/').all(|part| !matches!(part, "" | "." | ".."))
-        && Path::new(path).components().all(|part| match part {
-            Component::Normal(name) => {
-                !name.eq_ignore_ascii_case(".git") && !name.eq_ignore_ascii_case(".evidence")
-            }
-            _ => false,
+    evidence_ledger::portable_path(path)
+        && Path::new(path).components().all(|part| {
+            matches!(part, Component::Normal(name) if !crate::layout::reserved_path_name(name))
         })
 }
 
-pub(super) fn read(path: &Path, limit: usize) -> Result<Option<Vec<u8>>> {
-    let metadata = match fs::symlink_metadata(path) {
-        Ok(metadata) => metadata,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(Error::io(path, error)),
-    };
-    if !metadata.is_file() || metadata.len() > limit as u64 {
-        return Err(Error::Invalid(format!("invalid file {}", path.display())));
-    }
-    let mut bytes = Vec::new();
-    fs::File::open(path)
-        .and_then(|file| file.take(limit as u64 + 1).read_to_end(&mut bytes))
-        .map_err(|error| Error::io(path, error))?;
-    if bytes.len() > limit {
-        return Err(Error::Invalid(format!("invalid file {}", path.display())));
-    }
-    Ok(Some(bytes))
-}
-
-pub(super) fn put(path: &Path, bytes: &[u8]) -> Result<bool> {
-    let parent = path
-        .parent()
-        .ok_or_else(|| Error::Invalid("missing object directory".into()))?;
-    fs::create_dir_all(parent).map_err(|error| Error::io(parent, error))?;
-    let mut file =
-        tempfile::NamedTempFile::new_in(parent).map_err(|error| Error::io(parent, error))?;
-    file.write_all(bytes)
-        .map_err(|error| Error::io(file.path(), error))?;
-    match file.persist_noclobber(path) {
-        Ok(_) => Ok(true),
-        Err(error) if error.error.kind() == io::ErrorKind::AlreadyExists => {
-            if read(path, bytes.len())?.as_deref() != Some(bytes) {
-                return Err(Error::Invalid(format!(
-                    "immutable file {} is corrupt",
-                    path.display()
-                )));
-            }
-            Ok(false)
-        }
-        Err(error) => Err(Error::io(path, error.error)),
-    }
-}
-
-pub(super) fn addressed(root: &Path, id: ObjectId) -> PathBuf {
-    let hex = id.to_hex();
-    root.join(&hex[..2]).join(&hex[2..])
-}
-
-pub(super) fn list(root: &Path) -> Result<Vec<ObjectId>> {
-    let dirs = match fs::read_dir(root) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(Error::io(root, error)),
-    };
-    let mut ids = Vec::new();
-    for dir in dirs {
-        let dir = dir.map_err(|error| Error::io(root, error))?;
-        let prefix = dir.file_name().to_string_lossy().into_owned();
-        if prefix.len() != 2 || !prefix.bytes().all(|b| b.is_ascii_hexdigit()) {
-            continue;
-        }
-        let dir = dir.path();
-        for file in fs::read_dir(&dir).map_err(|error| Error::io(&dir, error))? {
-            let file = file.map_err(|error| Error::io(&dir, error))?;
-            if let Ok(id) = format!("sha256:{prefix}{}", file.file_name().to_string_lossy()).parse()
-            {
-                ids.push(id);
-            }
-        }
-    }
-    ids.sort_unstable();
-    Ok(ids)
+pub(super) fn invalid_json(error: serde_json::Error) -> Error {
+    Error::io("distributed record", io::Error::from(error))
 }
 
 #[cfg(test)]

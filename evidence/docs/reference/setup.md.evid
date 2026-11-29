@@ -87,12 +87,12 @@ note = "Changing commands take `.evidence/lock` without waiting (an offline or p
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
-  { ref = "code.evidence.layout", select = { lines = "392-422" } },
+  { ref = "code.evidence.layout", select = { lines = "380" } }, { ref = "code.evidence.journal", select = { lines = "144-225" } },
   { ref = "code.evidence.error", select = { lines = "33-51" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "104-155" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "336-344" } },
-  { ref = "code.evidence.journal", select = { lines = "83-98" } },
-  { ref = "code.evidence.journal", select = { lines = "133-157" } },
+  { ref = "code.evidence.journal", select = { lines = "79-96" } },
+  { ref = "code.evidence.journal", select = { lines = "164-195" } },
   { ref = "test.evidence-cli.cli", select = { lines = "769-816" } },
 ]
 
@@ -107,8 +107,8 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "12-16" } },
   { ref = "code.evidence.layout", select = { lines = "287-298" } },
   { ref = "code.evidence.layout", select = { lines = "300-316" } },
-  { ref = "code.evidence.layout", select = { lines = "333-366" } },
-  { ref = "code.evidence.layout", select = { lines = "368-390" } },
+  { ref = "code.evidence.layout", select = { lines = "333-354" } },
+  { ref = "code.evidence.layout", select = { lines = "356-378" } },
   { ref = "code.evidence.lockfile", select = { lines = "307-322" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
   { ref = "test.evidence-cli.cli", select = { lines = "1008-1100" } },

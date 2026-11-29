@@ -1,0 +1,89 @@
+# Assess
+
+`evidence assess`, the `evidence-assess` executable, measures coverage locally and records
+external evaluations of whether citations support their claims. It never decides that a
+claim is true. It leaves a record of how each evaluation was performed, so that anyone can
+examine it again.
+
+## Coverage
+
+### Local Coverage
+
+`coverage` computes claim coverage, usage coverage (`--used`), requirement coverage
+(`--requirements`), and broad ranges (`--broad`), as defined in the [Core](core.md)
+specification. It reads evidence files, pins, and snapshots; it writes nothing and never
+contacts a peer or a decision API.
+
+### Coverage Reports
+
+Without a target, coverage reports every pair as a table with a total row. A target that
+selects exactly one pair prints a detailed report with the line counts per status, the
+ranges, and the claims, or every line with `--lines`. Pairs without a text subject are
+skipped and counted. `--used` accepts files inside directory subjects, and `--from`
+restricts the counted claims to those of the given pairs.
+
+### Thresholds
+
+`--min PERCENT` exits with status 1 when the reported share, which is the backed share, the
+used share, or the share of matched requirements, and the total row for a table, is below
+the threshold. `--broad` exits with status 1 while any broad range is unacknowledged.
+
+## Citation Assessment
+
+### Captured Inputs
+
+`citation-correctness` captures, for every selected claim, the text its selector selects
+and the text selected by each of its references, read from the versions that the Core
+resolves. Only text is assessed. Targets are evidence IDs, paths, or directories, each
+optionally followed by `#CLAIM`.
+
+### Requests
+
+Claims whose citation texts are identical and in the same order are grouped into one
+request, with one named question per claim and at most `--questions-per-request` claims
+per request. Claims and citations are sent in separate fields. At most `--jobs` requests
+are in flight, each with a deadline of `--timeout` seconds, and HTTP redirects are not
+followed.
+
+### Labels
+
+Each claim is judged on its citations as a whole, for the subject, behavior, and
+conditions it describes, as `supported`, `partial`, `insufficient`, or `contradicted`, and
+`contradicted` takes precedence over the others. A successful result stores all four
+probabilities and the provider's confidence when the provider returns one. A refused or
+failed request, or a malformed probability distribution, is recorded as `refused` or
+`failed` with its error.
+
+### Recording a Run
+
+The complete exchange, including the requests, the responses, the endpoint, the requested
+and returned model identifiers, and the provider's request IDs, is archived in the object
+store, and the archive's digest is the run ID. The run is appended to the assessment
+record of every evidence ID involved. Credentials are sent only in HTTP headers and are
+never stored.
+
+## Replay and Providers
+
+### Replay
+
+`replay TARGET RUN` resends every request of a recorded run with its original grouping,
+questions, and model, and records the answers as a new run that refers to the original.
+The provider, the model, and the endpoint must match the recorded ones, so that
+credentials are never sent to a different endpoint.
+
+### Providers
+
+A provider selects the protocol of the decision API, its default endpoint, its default
+model, and its credential variable. The providers are `jev`, `openai`, `gemini`, `foundry`,
+`azure-openai`, `cloudflare`, `ollama`, `vllm`, `llama-cpp`, and `system-one`.
+`--provider`, `--endpoint`, `--model`, and `--api-key-env` override the defaults, and the
+`ASSESS_*` environment variables provide defaults for them. An endpoint uses `http` or
+`https` without user information or a query string, and an HTTPS endpoint is verified
+against the system's trusted root certificates.
+
+### Exit Status
+
+`citation-correctness` and `replay` exit with status 1, after recording the run, when any
+claim was refused, failed, or received a malformed distribution. They exit with status 2
+for input, configuration, or storage errors, which are detected before any request is
+sent.

@@ -1,0 +1,17 @@
+version = 1
+id = "code.evidence-ledger.record"
+title = "crates/evidence-ledger/src/record.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-ledger/src/record.rs"
+
+[[claims]]
+id = "encode-decode"
+select = { lines = "59-98" }
+note = "Encodes a record as compact JSON within 4 MiB, and decodes only bytes whose digest is the given identity and that are exactly the canonical encoding (`invalid record hash`, `noncanonical record`)."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+
+[[claims]]
+id = "portable-path"
+select = { lines = "123-134" }
+note = "A path in a record must be a relative path inside the project, never absolute, never with `.` or `..`, and never inside `.git` or `.evidence`."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Records" } }]

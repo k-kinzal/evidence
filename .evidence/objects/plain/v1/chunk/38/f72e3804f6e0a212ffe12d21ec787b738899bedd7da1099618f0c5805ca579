@@ -1,0 +1,97 @@
+# Architecture
+
+`evidence` consists of a Ledger, a Core, a CLI, and Extensions. This document describes how
+the Cargo workspace realizes these components and the rules that keep them apart.
+
+## Components
+
+### Ledger
+
+The Ledger is the decentralized data model that every record follows. It is implemented
+by the `cas-fs` crate, which stores content under its identity, and by the `distributed`
+module of the `evidence` crate, which stores records, histories, and branches and
+transfers them between participants. The Ledger handles only the structure of records and
+the connections between them. Claims, productions, coverage, and assessments are not
+Ledger concepts, and the Ledger never interprets what a record means.
+
+### Core
+
+The Core is the `evidence` library crate. It treats knowledge as a graph connected by
+evidence and provides updating, pinning, status, reproduction, and coverage on top of the
+Ledger. It has one entry point, `Project`: a caller opens a project once and then asks it
+questions or tells it to make changes, without knowing where the project root is, how
+configuration layers merge, the clock, the project lock, or the layout of the object
+store. Its modules are private; the public surface is what `lib.rs` re-exports, and the
+`format` module is the public API of the file formats.
+
+### CLI
+
+The CLI is the `evidence-cli` crate, which builds the `evidence` executable. It parses
+arguments, calls the Core, and renders the results; every command name it does not know
+is passed to an Extension. Operations that read or change knowledge and records
+(updating, pinning, branching, merging, transferring) are performed by the Core, never by
+the CLI itself.
+
+### Extensions
+
+An Extension is a separate executable named `evidence-NAME` that expands Evidence using
+the Core. Features that the Core does not have are placed in Extensions rather than added
+to the Core. The workspace ships four: `evidence-assess` for coverage and citation
+assessment, `evidence-wiki` for a wiki over a project, `evidence-daemon` for serving a peer
+over TCP, and `evidence-completions` for shell completion scripts.
+
+## Dependency Direction
+
+Dependencies between components point one way: the CLI and every Extension depend on the
+Core, and the Core depends on the Ledger. The Ledger does not depend on the Core, and the
+Core depends on neither the CLI nor any Extension. Internal crates are declared once in
+the workspace manifest, and each crate's manifest states which of them it uses.
+
+## Support Crates
+
+`cas-fs` (content-addressed storage) and `span-select` (selecting ranges of text
+documents) are generic. They know nothing about evidence files, pairs, or claims, and each
+can be used on its own.
+
+## Published Schemas
+
+The JSON Schemas of the evidence file format and of the configuration format are
+published in `schemas/`. They are generated from the Rust types that the Core reads, by
+`cargo xtask schemas`, so the published schemas and the parser cannot disagree.
+`cargo xtask schemas --check` fails when a published schema is out of date.
+
+## Engineering Conventions
+
+### Safety and Lints
+
+Every crate forbids `unsafe` code. The workspace lint policy, inherited by every crate,
+warns on `clippy::pedantic`, on `unwrap`, `expect`, `panic`, `todo`, and `dbg!`, and on
+printing to standard output or standard error. Tests are exempt from the rules on
+unwrapping, panicking, and printing.
+
+### Naming
+
+Names defined in the repository (packages, files and directories, and Rust items, fields,
+variables, and renamed imports) say what a thing is. Words that name nothing in
+particular, such as `Manager`, `Service`, `Data`, or `Util`, and words that describe an
+architecture instead of the domain, such as `Engine`, `Model`, or `Outcome`, are not used.
+`cargo xtask vocabulary` reports every such name. Calls into other crates' APIs and prose
+in comments are not checked.
+
+### Dependencies
+
+Third-party dependencies are declared once in the workspace manifest. Their licenses are
+among those that `deny.toml` allows, wildcard version requirements are not used, and yanked
+versions are rejected; `cargo deny check` verifies all three.
+
+### Toolchain
+
+The workspace builds with the Rust version declared as `rust-version` in the workspace
+manifest, using edition 2024. The CLI and the Extensions are installed with
+`cargo install`.
+
+### Fuzzing
+
+Parsers that read untrusted input, the evidence file parser and the selectors, have fuzz
+targets under `fuzz/`. They need a nightly toolchain and run with
+`cargo +nightly fuzz run TARGET`; `fuzz/` is therefore excluded from the workspace.

@@ -1,8 +1,9 @@
 # evidence
 
-Everything Evidence does, as a library: provenance, freshness, and coverage for a body of
-knowledge built from files. The `evidence` CLI and `evidence-wiki` are thin front ends over
-this crate.
+The Core library for tracking provenance, freshness, and coverage of knowledge built from
+files. The CLI and extensions use this crate to work with projects. The Core interprets
+evidence definitions and decides what to adopt. It uses [`evidence-ledger`](../evidence-ledger/README.md)
+for record histories, synchronization, object storage, and atomic adoption.
 
 **Role:** one deep module with one entry point. Open a `Project` once, then ask it questions
 or tell it to change something. What the caller never has to know:
@@ -84,14 +85,15 @@ The `format` module is the public API of the file formats.
 
 ## Inside
 
-All modules are private. The public surface is what `lib.rs` re-exports.
+The public surface is defined in `lib.rs`.
 
 | Module | Hides |
 |--------|-------|
 | `project` | The `Project` facade: sequencing, target resolution, and the clock |
-| `layout` | The `.evidence/` layout, configuration layers with origins, the lock |
+| `layout` | Project discovery, configuration layers with origins, and the paths of the Ledger stores |
 | `workspace` | Discovery (honors `.evidenceignore`; never enters directory subjects), typed edges (input, claim, member), the production graph and its levels |
-| `update`, `exec`, `subject_schema`, `snapshot`, `journal` | Runs: inputs, commands and placeholders, timeouts, checks, locators, snapshot ids, atomic adoption and recovery |
+| `update`, `exec`, `subject_schema`, `snapshot` | Runs, inputs and outputs, checks, locators, and snapshots |
+| `distributed` | Evidence record schema, merge and adoption policy, branches, and peer operations |
 | `status`, `coverage`, `pin`, `fingerprint` | Health and reasons; claim evaluation against Current and Revision references, line and requirement coverage, pins |
 | `history` | Append-only history |
 | `add`, `remove`, `store`, `validate`, `output` | Scaffolding, removal, pruning, validation, `--json` shapes |
@@ -116,6 +118,6 @@ need a Unix-like system.
   - locking.
 - `tests/format.rs`: parser diagnostics and the generated schemas.
 - Unit tests next to the code, including property tests of graph planning on random DAGs
-  (`src/graph_props.rs`) and journal recovery.
+  (`src/graph_props.rs`).
 
 License: MIT OR Apache-2.0.

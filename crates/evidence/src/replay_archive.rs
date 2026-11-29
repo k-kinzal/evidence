@@ -2,8 +2,9 @@
 
 use std::io::{self, Read, Write};
 
-use cas_fs::{EntryKind, ObjectId, Store, Tree};
+use evidence_ledger::objects::{EntryKind, ObjectId, Store, Tree};
 
+use crate::layout::RESERVED_PATH_NAMES;
 use crate::{Error, Result};
 
 const MAX_TREE: usize = 64 * 1024 * 1024;
@@ -19,7 +20,7 @@ fn write_tree(store: &Store, id: ObjectId, out: &mut impl Write, depth: usize) -
     }
     let tree = store.read_tree(&id)?;
     let encoded = tree.encode();
-    crate::plain::validate_tree(&tree)?;
+    evidence_ledger::validate_shared_tree(&tree, RESERVED_PATH_NAMES)?;
     if encoded.len() > MAX_TREE || ObjectId::of(&encoded) != id {
         return Err(invalid());
     }
@@ -63,7 +64,7 @@ fn read_tree(
     let mut encoded = vec![0; size];
     input.read_exact(&mut encoded).map_err(stream)?;
     let tree = Tree::decode(&encoded)?;
-    crate::plain::validate_tree(&tree)?;
+    evidence_ledger::validate_shared_tree(&tree, RESERVED_PATH_NAMES)?;
     let id = ObjectId::of(&encoded);
     if tree.encode() != encoded || expected.is_some_and(|expected| id != expected) {
         return Err(invalid());

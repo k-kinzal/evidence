@@ -37,7 +37,6 @@ pub mod format;
 #[cfg(test)]
 mod graph_props;
 mod history;
-mod journal;
 mod layout;
 mod lockfile;
 mod membership;

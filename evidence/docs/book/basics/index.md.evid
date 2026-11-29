@@ -38,7 +38,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Versions and Identity" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "code.cas-fs.id", select = { lines = "1-43" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
   { ref = "doc.book.getting-started.installing", select = { lines = 1 } },
   { ref = "doc.book.getting-started.what-is-evidence", select = { lines = 1 } },
 ]

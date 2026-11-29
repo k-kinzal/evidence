@@ -1,0 +1,35 @@
+version = 1
+id = "test.evidence.unit.plain_integrity"
+title = "crates/evidence-ledger/src/tests/shared.rs"
+tags = ["test"]
+subject = "../../../../../crates/evidence-ledger/src/tests/shared.rs"
+
+[[claims]]
+id = "test-module-header-and-fixtures"
+select = { lines = "1-31" }
+note = "Imports, a helper building a tree listing, and a helper framing a shared tree with its entry manifests."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "348-382" } },
+]
+
+[[claims]]
+id = "test-shared-directory-round-trip-and-inconsistent-addresses"
+select = { lines = "33-85" }
+note = "A directory with two identical files is exported and restored with both entries; a tree whose entry identities disagree with the manifests is rejected on import, nothing is stored under it, and verification reports it corrupt."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "270-322" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "388-433" } }, { ref = "code.evidence.plain", select = { lines = "65" } }, { ref = "code.evidence-ledger.shared", select = { lines = "446-450" } }, { ref = "code.evidence.plain", select = { lines = "66-80" } }, { ref = "code.evidence-ledger.shared", select = { lines = "450" } },
+]
+
+[[claims]]
+id = "test-tree-headers-names-and-lengths"
+select = { lines = "87-143" }
+note = "Shared tree frames with a wrong marker, oversized metadata, trailing bytes, a noncanonical tree, or a missing manifest are rejected, as are entries named `.git`, `.evidence`, colliding by case, or containing a colon or backslash."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Identity" } },
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "333-382" } },
+]

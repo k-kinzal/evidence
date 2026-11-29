@@ -1,9 +1,11 @@
 //! Project discovery, initialization, layout, configuration, and locking.
 
+use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::format::Config;
+use evidence_ledger::objects::{EncryptionKey, ObjectId, Store};
 use figment::Figment;
 use figment::providers::{Env, Format, Serialized, Toml};
 
@@ -11,9 +13,16 @@ use crate::error::{Error, Result};
 
 /// Name of the project metadata directory.
 pub(crate) const DIR: &str = ".evidence";
+pub(crate) const RESERVED_PATH_NAMES: &[&str] = &[DIR, ".git"];
 
 const LOCAL_IGNORE: &[u8] = b"/tmp/\n/cache/\n/private/\n/journal/\n/objects/tmp/\n/objects/blob/\n/objects/tree/\n/objects/sealed/\n/history/\n/lock\n/config.local.toml\n/distributed/local/\n";
 const CHUNK_ATTRIBUTES: &[u8] = b"objects/plain/v1/** binary -filter -ident\nobjects/replay/v1/** binary -filter -ident -delta\nobjects/pins/v1/** binary -filter -ident -delta\ndistributed/records/** binary -filter -ident -delta\ndistributed/objects/** binary -filter -ident -delta\n";
+
+pub(crate) fn reserved_path_name(name: &OsStr) -> bool {
+    RESERVED_PATH_NAMES
+        .iter()
+        .any(|reserved| name.eq_ignore_ascii_case(*reserved))
+}
 
 /// Configuration layers, lowest precedence first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -252,7 +261,7 @@ fn parse_toml_value(value: &str) -> toml_edit::Value {
 pub(crate) struct Layout {
     root: PathBuf,
     config: LoadedConfig,
-    key: Option<cas_fs::EncryptionKey>,
+    key: Option<EncryptionKey>,
 }
 
 impl Layout {
@@ -280,7 +289,7 @@ impl Layout {
         if !root.join(DIR).is_dir() {
             return Err(Error::NoProject(root));
         }
-        let key = crate::protection::project_key(&root.join(DIR), false)?;
+        let key = project_key(&root.join(DIR), false)?;
         Ok(Self { root, config, key })
     }
 
@@ -300,15 +309,14 @@ impl Layout {
     /// Prepares Git rules and the local key under the caller's project lock.
     pub(crate) fn writable(&self) -> Result<Self> {
         let meta = self.meta_dir();
-        crate::protection::ignore_local(&meta, LOCAL_IGNORE)?;
-        crate::protection::ensure_rules(&meta.join(".gitattributes"), CHUNK_ATTRIBUTES)?;
+        ignore_local(&meta, LOCAL_IGNORE)?;
+        ensure_rules(&meta.join(".gitattributes"), CHUNK_ATTRIBUTES)?;
         if self.config.config.store.path.is_some() {
             let root = self.store_dir();
             fs::create_dir_all(&root).map_err(|e| Error::io(&root, e))?;
-            crate::protection::ignore_local(&root, b"/blob/\n/tree/\n/sealed/\n/tmp/\n")?;
+            ignore_local(&root, b"/blob/\n/tree/\n/sealed/\n/tmp/\n")?;
         }
-        let key =
-            crate::protection::project_key(&meta, self.config.config.store.encryption_enabled())?;
+        let key = project_key(&meta, self.config.config.store.encryption_enabled())?;
         Ok(Self {
             key,
             ..self.clone()
@@ -339,29 +347,27 @@ impl Layout {
     }
 
     /// Opens the object store.
-    pub(crate) fn store(&self) -> Result<cas_fs::Store> {
+    pub(crate) fn store(&self) -> Result<Store> {
         let root = self.store_dir();
-        let store = cas_fs::Store::at(&root);
-        if let Some(key) = &self.key {
-            let canonical = match fs::canonicalize(&root) {
-                Ok(path) => path,
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => root,
-                Err(error) => return Err(Error::io(root, error)),
-            };
-            let store_identity = canonical.strip_prefix(&self.root).unwrap_or(&canonical);
-            let namespace =
-                cas_fs::ObjectId::of(store_identity.as_os_str().as_encoded_bytes()).to_hex();
-            let enabled = self.config.config.store.encryption_enabled();
-            return Ok(store.with_encryption(
-                key.clone(),
-                self.meta_dir().join("private/lookup").join(namespace),
-                enabled,
-            )?);
-        }
-        Ok(store)
+        let store = Store::at(&root);
+        let Some(key) = self.key() else {
+            return Ok(store);
+        };
+        let canonical = match fs::canonicalize(&root) {
+            Ok(path) => path,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => root,
+            Err(error) => return Err(Error::io(&root, error)),
+        };
+        let identity = canonical.strip_prefix(self.root()).unwrap_or(&canonical);
+        let namespace = ObjectId::of(identity.as_os_str().as_encoded_bytes()).to_hex();
+        Ok(store.with_encryption(
+            key.clone(),
+            self.meta_dir().join("private/lookup").join(namespace),
+            self.config.config.store.encryption_enabled(),
+        )?)
     }
 
-    pub(crate) fn key(&self) -> Option<&cas_fs::EncryptionKey> {
+    pub(crate) fn key(&self) -> Option<&EncryptionKey> {
         self.key.as_ref()
     }
 
@@ -389,63 +395,115 @@ impl Layout {
             .join("/")
     }
 
+    pub(crate) fn ledger(&self) -> evidence_ledger::Ledger<crate::distributed::Record> {
+        Self::ledger_at(self.root())
+    }
+
+    pub(crate) fn ledger_at(root: &Path) -> evidence_ledger::Ledger<crate::distributed::Record> {
+        evidence_ledger::Ledger::at(Self::distributed_dir(root))
+    }
+
+    fn distributed_dir(root: &Path) -> PathBuf {
+        root.join(DIR).join("distributed")
+    }
+
+    fn worktree_state_dir(&self) -> PathBuf {
+        Self::distributed_dir(self.root()).join("local")
+    }
+
+    pub(crate) fn worktree_view_path(&self) -> PathBuf {
+        self.worktree_state_dir().join("view.json")
+    }
+
+    pub(crate) fn gc_report_path(&self) -> PathBuf {
+        self.worktree_state_dir().join("gc.json")
+    }
+
+    pub(crate) fn shared_objects(&self) -> evidence_ledger::SharedObjects {
+        evidence_ledger::SharedObjects::at(self.meta_dir().join("objects"))
+            .with_reserved_names(RESERVED_PATH_NAMES)
+    }
+
+    pub(crate) fn journal(&self) -> evidence_ledger::journal::Journal {
+        evidence_ledger::journal::Journal::at(self.meta_dir())
+    }
+
     /// Takes the exclusive project lock (released on drop).
-    pub(crate) fn lock(&self) -> Result<LayoutLock> {
-        let path = self.meta_dir().join("lock");
-        let file = fs::OpenOptions::new()
-            .create(true)
-            .truncate(false)
-            .write(true)
-            .open(&path)
-            .map_err(|e| Error::io(&path, e))?;
-        match file.try_lock() {
-            Ok(()) => Ok(LayoutLock { file }),
-            Err(fs::TryLockError::WouldBlock) => Err(Error::Locked(path)),
-            Err(fs::TryLockError::Error(e)) => Err(Error::io(&path, e)),
+    pub(crate) fn lock(&self) -> Result<evidence_ledger::journal::WriteLock> {
+        Ok(self.journal().lock()?)
+    }
+}
+
+fn project_key(meta: &Path, create: bool) -> Result<Option<EncryptionKey>> {
+    let dir = meta.join("private");
+    if !evidence_ledger::prepare_key_directory(&dir, create)? {
+        return Ok(None);
+    }
+    // Protect this directory in projects with an older .evidence/.gitignore.
+    if create {
+        ignore_local(&dir, b"*\n")?;
+    }
+    let path = dir.join("key");
+    if let Some(key) = evidence_ledger::read_key(&path)? {
+        return Ok(Some(key));
+    }
+    if dir.join("lookup").is_dir() {
+        let key = evidence_ledger::read_key(&path)?.ok_or_else(|| {
+            Error::Invalid("encrypted snapshots exist but .evidence/private/key is missing".into())
+        })?;
+        return Ok(Some(key));
+    }
+    if create {
+        return Ok(Some(evidence_ledger::create_key(&path)?));
+    }
+    Ok(None)
+}
+
+/// Install local-only rules in a directory managed by Evidence, preserving an existing file.
+fn ignore_local(dir: &Path, patterns: &[u8]) -> Result<()> {
+    ensure_rules(&dir.join(".gitignore"), patterns)
+}
+
+/// Installs Git rules without replacing project-specific ones already in the file.
+fn ensure_rules(path: &Path, patterns: &[u8]) -> Result<()> {
+    let current = match fs::symlink_metadata(path) {
+        Ok(info) if info.is_file() => fs::read(path).map_err(|e| Error::io(path, e))?,
+        Ok(_) => {
+            return Err(Error::Invalid(format!(
+                "{} must be a regular file",
+                path.display()
+            )));
         }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
+        Err(e) => return Err(Error::io(path, e)),
+    };
+    let has_rules = current.ends_with(patterns)
+        || (current.contains(&b'\r')
+            && String::from_utf8_lossy(&current)
+                .replace("\r\n", "\n")
+                .as_bytes()
+                .ends_with(patterns));
+    if has_rules {
+        return Ok(());
     }
+    let mut rule = current;
+    if !rule.is_empty() && !rule.ends_with(b"\n") {
+        rule.push(b'\n');
+    }
+    rule.extend_from_slice(patterns);
+    evidence_ledger::fs::atomic_write(path, &rule).map_err(|error| Error::io(path, error))?;
+    Ok(())
 }
 
-/// Exclusive project lock; released when dropped.
-#[derive(Debug)]
-pub(crate) struct LayoutLock {
-    file: fs::File,
-}
-
-impl Drop for LayoutLock {
-    fn drop(&mut self) {
-        // Unlock explicitly instead of relying on `close`: a process spawned by another
-        // thread may still hold a copy of the descriptor between `fork` and `exec`, which
-        // would keep the lock alive after this one is closed.
-        let _ = self.file.unlock();
-    }
-}
+#[cfg(test)]
+#[path = "tests/layout_key.rs"]
+mod key_tests;
 
 #[cfg(all(test, unix))]
 mod tests {
     #![allow(clippy::unwrap_used)]
 
     use super::*;
-
-    #[test]
-    fn dropping_the_project_lock_releases_it_even_with_a_duplicated_descriptor() {
-        let dir = tempfile::tempdir().unwrap();
-        let root = Layout::create(dir.path()).unwrap();
-        let layout = Layout::with_defaults(&root).unwrap();
-        let guard = layout.lock().unwrap();
-        let duplicate = guard.file.try_clone().unwrap();
-        assert!(matches!(
-            layout.lock(),
-            Err(Error::Locked(path)) if path == layout.meta_dir().join("lock")
-        ));
-
-        drop(guard);
-        let reacquired = layout.lock().unwrap();
-        assert!(duplicate.metadata().unwrap().is_file());
-        assert!(matches!(layout.lock(), Err(Error::Locked(_))));
-        drop(reacquired);
-        assert!(layout.lock().is_ok());
-    }
 
     #[test]
     fn opening_an_encrypted_store_rejects_a_file_in_its_path() {

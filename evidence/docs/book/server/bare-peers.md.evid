@@ -12,8 +12,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "181-204" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "266-324" } }]
+  { ref = "code.evidence-ledger.shared", select = { lines = "13-40" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } }]
 
 [[claims]]
 id = "creating-a-bare-peer"
@@ -24,12 +24,12 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "164-178" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "39-44" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "296-299" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "85-90" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "266-324" } },
+  { ref = "code.cas-fs.store", select = { lines = "559-563" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "209-210" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
   { ref = "code.cas-fs.chunks", select = { lines = "1-14" } },
   { ref = "code.cas-fs.chunks", select = { lines = "147-177" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "69-89" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-142" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "13-68" } }]
 
 [[claims]]
@@ -48,8 +48,8 @@ select = { heading = "## Putting a Bare Peer on a Shared Filesystem" }
 note = "A bare peer is a directory reached by path, so access follows file system permissions, and it can also be served by the daemon, as the path transport and the daemon spec show."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "69-89" } }]
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-142" } }]
 
 [[claims]]
 id = "mirroring"

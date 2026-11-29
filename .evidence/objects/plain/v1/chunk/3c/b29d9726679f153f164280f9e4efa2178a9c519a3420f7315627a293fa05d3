@@ -1,0 +1,295 @@
+# Ledger
+
+The Ledger is the data model that every Evidence record follows. It gives content its
+identity, keeps records immutable, links them into histories, transfers them between
+participants, applies changes atomically, and keeps confidential content confidential. It
+handles only the structure of records and the connections between them; what a record
+means is decided by the Core.
+
+## Records
+
+A *record* is an immutable version of one evidence ID. Every adopted production result,
+pin, definition change, merge, conflict, and resolution is stored as a record. A record
+states:
+
+- its format version, the evidence ID, the branch, and the branch's immutable line
+  identifier;
+- its parents, the IDs of the immediately preceding records of the same evidence ID;
+- its kind, its self-reported time, and its self-reported author;
+- the path and full text of the evidence file, so that a peer can recreate the evidence
+  file from the record alone;
+- the evidence IDs this version depends on, through its productions, its claims, or its
+  parent list;
+- how a peer can restore the subject (plaintext, replay, pins, or acquisition locator
+  values), or why it cannot;
+- whether the version deletes the evidence file;
+- for a conflict, the last common version and the entries that could not be combined.
+
+A record does not contain the subject's bytes; it refers to objects in the object store. A
+record is at most 4 MiB.
+
+The kinds of records are `define` (an evidence file was created, changed, or removed),
+`run` (a production's result was adopted), `pin` (an editable subject or its claims were
+pinned), `merge` (concurrent versions or a branch were combined), `conflict` (concurrent
+versions could not be combined automatically), `resolve` (a conflict was resolved), and
+`revert` (an earlier version was recorded again).
+
+## Identity
+
+### Record IDs
+
+A record is stored as compact canonical JSON, and its ID is the SHA-256 of exactly those
+bytes, written as `sha256:` followed by 64 lowercase hexadecimal digits. The same record has
+the same ID in every project on every machine, and a different record has a different ID.
+
+### Snapshot IDs
+
+The ID of a snapshot is the ID of its original content as computed by the object store: the
+SHA-256 of a file's bytes, or the ID of a directory's canonical listing. Whether a snapshot
+is stored whole, chunked, or encrypted, and whether it is in the local store or a shared
+store, does not change its ID.
+
+### Verification on Read
+
+Every record and every object is verified against its ID when it is read, including
+content received from a peer. A record whose bytes do not match its name is rejected by
+every command that loads it. Content can therefore be trusted without trusting the
+participant that held it or the path it traveled.
+
+## Immutability
+
+Records are written with a create-only operation: if a file with the record's name already
+exists, it must hold the same bytes. Normal operation never rewrites or deletes a record,
+so the content an ID points to never moves.
+
+Every change is expressed by adding a record: a new definition or subject version, a
+reverted version, a deleted evidence file (a version marked as deleted), a merge, a
+conflict, and its resolution.
+
+## History
+
+### History per Evidence ID
+
+There is no project-wide snapshot. Each evidence ID has its own history: every record names
+as its parents the immediately preceding records of the same ID, and the first record of an
+ID has none. Every parent must already be present and belong to the same ID; a record with
+a missing or foreign parent is rejected. Dependencies on other IDs are named inside the
+record, never as parents, so recording one ID never creates a version of another.
+
+### Order and Tampering
+
+The parents are part of the hashed bytes, so rewriting a record changes the ID of every
+record after it, and tampering cannot be hidden. The time and author of a record are
+self-reported: they are displayed but never used to order records. The only basis for
+order is the link to the parent.
+
+### Branches
+
+Histories are kept per branch. A branch has a name and an immutable line identifier, which
+is `main` for the main branch. A participant can list branches, create a branch from the
+current state, switch the working files to another branch, and delete a local branch.
+
+### Forks and Merges
+
+When two participants record different versions of the same ID from the same parent, the
+history forks; this is normal, not an error. The participant that next integrates both
+versions joins them with a two-parent record: a `merge` when the versions can be combined,
+or a `conflict` when they cannot. Discrepancies are never discarded. A conflict is resolved
+either by taking one recorded side or by writing conflict markers into the subject and
+pinning the edited result, and the resolution is itself recorded as a `resolve` record. A
+whole branch can be merged into the current one in the same way.
+
+### Reverting
+
+An earlier version of an ID is restored by recording it again as a new `revert` record
+whose parent is the current version. The versions in between remain in the history.
+
+### Inspecting History
+
+The history of an ID can be listed record by record, with each record's ID, kind, time,
+author, what changed, and parents. Two recorded versions, or a recorded version and the
+working files, can be compared, for the subject or for the definition.
+
+## Synchronization
+
+### Local Recording
+
+Every participant holds its records locally and can record and update them without
+contacting any other participant.
+
+### Transfers Only Add
+
+Participants synchronize by copying the records and objects that the other side lacks. A
+transfer never overwrites or deletes the other side's records or objects, so there is
+nothing like a force push.
+
+### The Receiver Decides
+
+A received version advances the receiver's branch only when it descends from the
+receiver's current version; concurrent versions are joined by a merge or conflict record
+that the receiver writes. When `branch.NAME.remote` is set, only records created in the
+working copy and records received through that remote can advance the branch. Which
+records arrived through which remote is tracked locally and never transferred. Because each
+receiver decides for itself, the Ledger needs no consensus.
+
+### Partial Replicas
+
+A participant may hold only the records it needs. A targeted update fetches only the
+selected IDs and the IDs they depend on.
+
+### Local-Only Content
+
+When the content of a version cannot be transferred, its record is still transferred, so
+that peers know the version exists and what it depends on, and the record states why its
+content cannot be restored.
+
+### Peers
+
+A peer is another worktree or a bare peer, a directory that holds only records and shared
+objects. A peer is reached by a filesystem path or over TCP as `tcp://HOST[:PORT]`, with port
+7467 by default. A worktree can be cloned from a peer, pushes to configured remotes, and
+fetches from every configured remote when it updates, unless it is told to work offline.
+
+### Working-Copy State
+
+Which record is applied to the working files for each ID, the current branch, and the
+receipts of received records are local to each working copy and are never sent to peers.
+Two working copies that hold the same records may therefore have different files.
+
+## Atomicity
+
+### Journaled Adoption
+
+Files that are adopted together, such as a subject, its evidence file, the private state,
+and the lockfile, are first staged in a directory of the journal. Then a manifest that maps
+each staged entry to its target is written, followed by a `COMMITTED` marker, and only then
+are the entries moved into place and the journal directory removed. Writing the marker is
+the point of commitment.
+
+### Recovery
+
+Every command that takes the project lock for writing first recovers the journal: committed
+entries are applied, and uncommitted entries are discarded. Once the next writing command
+runs, an interrupted adoption has therefore left its files either all old or all new.
+Read-only commands do not modify the journal; they report how many adoptions are pending.
+
+### Project Lock
+
+A command that changes a project holds an exclusive project lock while it works, so two
+writers never interleave.
+
+## Confidentiality
+
+### Public Structure, Confidential Content
+
+The structure of a record (its ID, its parents, the evidence file's text, and the IDs it
+depends on) always travels openly. The content of snapshots may be kept encrypted.
+
+### Propagation Along the Graph
+
+A new snapshot of a subject is stored in plaintext only when the subject has at least one
+dependency and every dependency is known to be plaintext, or when the subject requests
+plaintext and every dependency allows it. A subject that depends on encrypted content, or
+whose dependencies are unknown, is encrypted; a subject with no dependencies at all is
+encrypted unless it requests plaintext. A request for plaintext over an encrypted or
+unknown dependency fails without adopting anything. When the dependencies of a plaintext
+subject stop being plaintext, the subject becomes stale so that its next version is
+encrypted. A project-wide setting can turn encryption off for projects without
+confidential content.
+
+### Project Key
+
+The project's encryption key is created on the first write in `.evidence/private/`, which
+is readable only by its owner and excluded from Git. The key never leaves the working copy.
+
+### Opening Confidential Content
+
+Encrypted content can be opened only by a participant that holds the key, or that holds
+the content of every dependency the content was derived from. An encrypted subject that can
+be rebuilt from its inputs is published as a replay object, which a peer opens by
+supplying those inputs (see Reproduction in the [Core](core.md) specification).
+
+## Sharing Through Git
+
+### Shared Stores and the Lockfile
+
+Plaintext snapshots, replay objects, and encrypted pins are published in shared stores as
+chunked manifests. The lockfile, `.evidence/evidence.lock`, names for each shareable ID the
+accepted object and the hash of the evidence file it was accepted with. A fresh checkout
+restores the shareable subjects from the lockfile and the shared stores alone, without
+contacting a peer.
+
+### Git Rules
+
+`.evidence/.gitignore` lists every file that is local to the working copy: the local
+object store, the private key and state, the local history, caches, the journal, the lock,
+the local configuration, and the working-copy state. `.evidence/.gitattributes` marks
+shared objects and records as binary without filters, so that Git never alters the bytes
+their IDs are computed from.
+
+## Object Store
+
+The object store holds the bytes that records point to. It is generic and knows nothing
+about evidence files.
+
+### Blobs
+
+A file is stored as a *blob* under the SHA-256 of its bytes, so its ID can be checked with
+standard tools such as `shasum -a 256`. Parsing an ID rejects anything that is not
+`sha256:` followed by 64 lowercase hexadecimal digits.
+
+### Trees
+
+A directory is stored as a *tree*: a canonical listing with a `cas-fs-tree 1` header and one
+`KIND HEX NAME` line per entry, sorted by name. Its ID is the SHA-256 of that encoding, so
+two directories with the same names, kinds, and contents have the same ID, and changing one
+file stores only that blob and the trees on its path. Invalid and duplicate entry names are
+rejected, and a listing without the header or with a malformed entry is corrupt.
+
+### Hashing Without Storing
+
+The ID that a file or directory would receive can be computed without storing anything, so
+content on disk can be compared with a snapshot. A filter can exclude entries, such as
+`.git` at the top of a directory; the same filter is used for hashing and for storing, so
+both produce the same ID.
+
+### Writing Objects
+
+Every object is written to a temporary file in the store and renamed into place, so a
+reader never sees a partial object. Writing an object that already exists changes nothing.
+Objects are placed in directories named after the first two hexadecimal digits of their
+ID.
+
+### Reading Objects
+
+Reading a blob or a tree verifies that its content matches its ID and fails otherwise. A
+path inside a tree resolves to the entry it names, and a tree can be materialized back onto
+disk.
+
+### Chunks
+
+A byte stream that is shared with other participants is stored as an ordered manifest of
+chunks, each at most 4 MiB, so no stored file exceeds that size. The manifest records the
+digest of the whole stream, and reading verifies each chunk, the manifest, and the
+whole-stream digest. Chunks can be imported one at a time from another store, and a store
+can verify the chunks it holds even when some are missing.
+
+### Encryption
+
+An object can be stored encrypted with a 32-byte project key using an authenticated stream
+cipher. The encryption is bound to a context, such as the object's ID, so ciphertext moved
+to another context fails to open. Decrypted keys and plaintext are zeroed when they are
+dropped. Encrypting an object does not change its ID.
+
+### Verification and Pruning
+
+The store can re-hash every object and report the corrupt ones, list the objects of each
+kind, compute the objects reachable from given roots, and remove every object that is not
+reachable. The store never decides which objects are roots; its caller does.
+
+## Garbage Collection
+
+Garbage collection verifies the object store and removes only objects that no retained
+record, pin, lockfile entry, or working-copy state can reach. When `gc.auto` is enabled, an
+update runs the same collection at most once a day, in a worktree that holds at least 1024
+records.

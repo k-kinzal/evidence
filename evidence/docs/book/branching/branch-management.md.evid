@@ -19,7 +19,7 @@ note = "`evidence branch` lists branches with `*` on the current one, `branch NA
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence-cli.commands", select = { lines = "68-113" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "226-238" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "214-223" } },
   { ref = "code.evidence.format.document", select = { lines = "646-654" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1359-1392" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1305-1314" } },
@@ -72,7 +72,7 @@ note = "`evidence push` from a worktree sends only the records of the current br
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "91-116" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "319-351" } }, { ref = "code.evidence.distributed.transport", select = { lines = "143" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
 
 [[claims]]

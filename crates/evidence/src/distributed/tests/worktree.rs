@@ -187,7 +187,7 @@ fn pushing_to_the_same_store_preserves_records_and_local_view() {
             && issue.code == "local-only"
             && issue.message == "the private editable subject has no replay inputs"
     }));
-    let view = worktree.store.root.join("local/view.json");
+    let view = layout.worktree_view_path();
     let view_bytes = fs::read(&view).unwrap();
 
     let report = project.push(None).unwrap();
@@ -235,7 +235,10 @@ fn garbage_collection_preserves_private_versions_that_can_still_be_restored() {
         worktree.local_snapshots().collect::<BTreeSet<_>>(),
         BTreeSet::from(snapshots)
     );
-    let store = layout.store().unwrap().scoped(cas_fs::Storage::Encrypted);
+    let store = layout
+        .store()
+        .unwrap()
+        .scoped(evidence_ledger::objects::Storage::Encrypted);
     let unreferenced = store.put_bytes(b"an object with no reference").unwrap();
     assert!(store.contains(&unreferenced));
 
@@ -275,9 +278,12 @@ fn automatic_gc_collects_orphans_at_the_record_threshold_and_after_a_day() {
             .unwrap();
     }
     assert_eq!(worktree.records.len(), 1023);
-    let store = layout.store().unwrap().scoped(cas_fs::Storage::Plain);
+    let store = layout
+        .store()
+        .unwrap()
+        .scoped(evidence_ledger::objects::Storage::Plain);
     let first = store.put_bytes(b"orphan before the threshold").unwrap();
-    let last = worktree.store.root.join("local/gc.json");
+    let last = layout.gc_report_path();
     let collect =
         |work: &Worktree<'_>| crate::distributed::inspect::auto_gc(&layout, work).unwrap();
     collect(&worktree);
@@ -462,7 +468,7 @@ fn an_ambiguous_or_unresolved_branch_preserves_the_current_worktree() {
     let layout = Layout::open(root).unwrap();
     let mut worktree = Worktree::open(&layout).unwrap();
     let before = worktree.default_version("notes").unwrap();
-    let view = worktree.store.root.join("local/view.json");
+    let view = layout.worktree_view_path();
     let view_bytes = fs::read(&view).unwrap();
     let first_line = ObjectId::of(b"first branch line").to_string();
     let second_line = ObjectId::of(b"second branch line").to_string();

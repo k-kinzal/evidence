@@ -10,7 +10,7 @@ select = { lines = "1-7" }
 note = "A record is one immutable version of one evidence ID written for pins, runs, merges, conflicts, and resolutions, and the worktree keeps which record it applied."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "16-34" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
 ]
 
@@ -21,7 +21,7 @@ note = "A record names its parents, kind, definition text, dependencies, and how
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
 ]
 
@@ -33,14 +33,14 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "1-15" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-90" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "296-299" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "1-14" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "43-89" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
+  { ref = "code.cas-fs.store", select = { lines = "559-563" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
   { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "37-81" } },
-  { ref = "test.evidence.distributed.record", select = { lines = "14-66" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
+  { ref = "test.evidence.distributed.record", select = { lines = "15-69" } },
 ]
 
 [[claims]]
@@ -50,7 +50,7 @@ note = "The seven kinds are those of the Records table, the kind is chosen from 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "16-34" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "857-902" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "903-947" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
@@ -65,10 +65,10 @@ note = "Merge and conflict records have all concurrent heads as parents and carr
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "37-81" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "109-140" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "50-74" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "92-123" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "76-206" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "210-217" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
 ]
@@ -83,7 +83,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1-21" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "76-83" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "208-209" } },
   { ref = "code.evidence.layout", select = { lines = "12-16" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
 ]
@@ -94,7 +94,7 @@ select = { heading = "## Tampering" }
 note = "Every load of a record, local or received, checks its digest and canonical form and rejects a mismatch."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "114-134" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "19-48" } },
-  { ref = "test.evidence.distributed.record", select = { lines = "14-66" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "23-74" } },
+  { ref = "test.evidence.distributed.record", select = { lines = "15-69" } },
 ]

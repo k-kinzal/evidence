@@ -1,0 +1,247 @@
+# Formats
+
+Evidence is configured by two kinds of TOML files: evidence files, which define knowledge
+and its evidence, and configuration files, which control how one machine and worktree run
+Evidence. Both have a published JSON Schema. This document also specifies selectors, the
+way every part of Evidence addresses a range of a document.
+
+## Evidence Files
+
+### Pairs
+
+An evidence file defines one *subject*: where it lives, which commands produce it, and
+which other pairs its parts relate to. A subject and its evidence file form a *pair*. The
+usual location is a sidecar, the subject's path followed by `.evid`. The `subject` key
+places the subject elsewhere, relative to the evidence file's directory or as an absolute
+path. Two evidence files cannot describe the same subject.
+
+### Definition and State
+
+An evidence file holds only the definition that a person or an agent writes. Everything
+Evidence records about the pair, such as runs, adopted versions, pins, and failed attempts,
+is stored under `.evidence/` and never in the evidence file, so the file stays
+hand-editable and reviewable.
+
+### Identification and Metadata
+
+A definition contains `version = 1` and an `id`. An evidence ID consists of lowercase
+letters, digits, `.`, `_`, and `-`, starts with a letter or digit, and is unique within the
+project; renaming it starts a new history. `title`, `description`, `tags`, and `author` are
+descriptive: a change to them is a change of the definition, but never makes a pair stale.
+
+### Subject Formats
+
+`format` is one of `json`, `jsonl`, `toml`, `markdown`, `text`, `directory`, and `binary`.
+When it is omitted, it is inferred from the subject path: by extension, case-insensitively,
+for a file, and `directory` for an existing directory. Selectors and coverage apply to the
+text formats; a directory subject is addressed one file at a time.
+
+### Discovery
+
+Evidence files are discovered by walking the project from its root. Hidden files and
+directories, `.evidence/` itself, paths matched by `.evidenceignore` files or by
+`discovery.ignore`, and the inside of directory subjects are skipped. `.gitignore` files are
+not consulted.
+
+### Validation
+
+Every evidence file is checked in three stages: against the JSON Schema, where unknown keys
+are errors; against rules that a schema cannot express, such as unique names, placeholders,
+and namespaces; and against the rest of the project, such as unknown IDs, cycles, and
+duplicate IDs and subjects. Each problem is reported as a diagnostic with a severity, a
+code, the file and line, and a JSON Pointer to the value when one applies. An error means
+the file cannot be used as written; a warning points out something worth checking while
+the file is still used.
+
+## Productions
+
+### Production Definitions
+
+`[[productions]]` declares commands that write the subject, a set of claims, or both, as
+stated by `writes`. A production has a `name` that is unique within the file and a `run`
+array of a program and its arguments, run without a shell. It may declare `inputs`,
+`stdout`, `stdin`, `env`, `cwd`, `timeout`, `interval`, `locator`, `acquisition`, and
+`reconstruct`. At most one production in a file writes the subject, and a production that
+writes the subject cannot read the subject's current version as an input.
+
+### Claim Namespaces
+
+A production that writes claims declares a `namespace` and owns every claim ID that starts
+with the namespace followed by a dot. Each run returns the complete set of those claims.
+Namespaces within a file do not overlap, and hand-written claims do not use IDs inside a
+namespace. Removing a production that writes claims, or changing its namespace, while its
+generated claims still exist is an error.
+
+### Placeholders
+
+`{output}`, `{claims}`, `{subject}`, `{root}`, `{dir}`, `{id}`, `{cache}`, `{context}`,
+`{input.NAME}`, `{input.NAME.snapshot}`, and `{env.NAME}` are expanded in `run`, in `env`
+values, and in `cwd`, `stdin`, and `locator`; `{locator.KEY}` is available in `reconstruct`.
+`{{` and `}}` are literal braces. A placeholder that is unknown, unavailable to the
+production, or malformed is an error. `{env.NAME}` is not allowed in string locator values,
+because those values are recorded.
+
+### Acquisitions and Locators
+
+A production that writes the subject and has no inputs is an *acquisition* by default, and
+`acquisition` overrides this. `locator` values, either fixed strings or commands whose
+output is recorded, state where the content came from. `reconstruct` is a command that
+rebuilds a published version from its locator values; it requires an acquisition with at
+least one locator entry.
+
+### Verification and Schemas
+
+`[verify]` runs a command on every new version of a produced subject before it is adopted,
+and `[schema]` names a JSON Schema that every new version, or every line of a JSON Lines
+subject, must match. Without a production that writes the subject, both tables have nothing
+to check and are reported as unused.
+
+### Durations
+
+`interval`, `timeout`, and `execution.timeout` take a sequence of numbers with fixed units:
+seconds, minutes, hours, days, and weeks. Months and years, which have no fixed length, are
+rejected, and so are zero and negative durations.
+
+## Claims and Coverage Declarations
+
+### Claims
+
+`[[claims]]` states that a range of the subject, chosen by `select`, relates to the
+references listed in `evidence`, of which there is at least one. A claim has an ID that is
+unique within the file and may carry a `note` and a `broad` reason. Content that needs no
+evidence is declared as primary instead of as a claim without evidence.
+
+### Primary Ranges, Requirements, and Scope
+
+`[[primary]]` declares ranges that originate in the subject itself. `[[requirements]]`
+declares ranges that claims elsewhere can state they satisfy. `[[scope]]` names the parts of
+the subject that coverage counts: without an including entry the whole subject counts,
+entries with `exclude = true` remove parts, and `path` addresses a file inside a directory
+subject.
+
+### References
+
+A reference is either an evidence ID, which refers to the whole subject at its current
+version, or a table with `ref` and optionally `select`, `path` for a file inside a directory
+subject, `revision` for a fixed snapshot, `as` for an input's name, and `satisfies` for a
+requirement of the referenced pair. `as` belongs only to production inputs and `satisfies`
+only to claim references. A reference to an unknown ID is an error unless it has a fixed
+revision, and `satisfies` must name a requirement that the referenced pair declares.
+
+## Members
+
+### Member Lists
+
+`[members]` turns a subject that is a list, a JSON array or JSON Lines, into one member pair
+per entry. `key` is a JSON Pointer to each entry's stable key; `id` and `subject` are
+templates that contain at least one `{member.FIELD}` placeholder; `template` is the
+definition every member starts from; and `on_removed` (`keep` or `delete`) decides what
+happens to a member whose entry disappears. An inserted value cannot place a member outside
+its directory, and braces in inserted values stay literal in commands. An entry without a
+usable key, or with a key that is already listed, is skipped with a warning.
+
+### Member Files
+
+A member file contains `version`, `member_of`, and `member`. Any other definition key in it
+overrides the parent's template for that member only, with tables merged key by key. The
+ID, the subject, and the members of a member always come from its parent.
+
+## Other Tables
+
+### Storage Requests
+
+`[storage] encryption` requests encryption (`true`) or plaintext (`false`) for new snapshots
+of the subject. Without it, the policy is inherited from the dependencies, as described in
+the [Ledger](ledger.md) specification.
+
+### Extension Tables
+
+`[wiki]` is part of the format so that it is validated, but the Core does not read it.
+Extensions own the meaning of their tables.
+
+## Selectors
+
+A selector names a part of a text document independently of its exact byte offsets.
+Claims, primary ranges, requirements, scope entries, and references all address content
+through selectors. Selectors are implemented by the generic `span-select` crate.
+
+### Spans
+
+Resolving a selector against a document yields a span, which holds both a byte range and a
+1-based inclusive line range; extracting a selector returns the text of the span. A
+selector that matches nothing, or that matches ambiguously, is an error rather than a guess.
+
+### Whole Documents and Line Ranges
+
+`{ whole = true }` selects the whole document, and its value must be `true`.
+`{ lines = N }`, `{ lines = "N" }`, and `{ lines = "START-END" }` select a 1-based inclusive
+line range; line 0, a reversed range, and a range beyond the end of the document are errors.
+A line range does not follow text that moves, so it suits ranges anchored at the top of a
+document or documents that rarely change.
+
+### Markdown Sections
+
+`{ heading = "TEXT" }` selects a Markdown section: from the heading whose text equals `TEXT`
+after trimming, with inline code counted as text, up to the next heading of the same or a
+higher level, including its subsections. Leading `#`s followed by a space constrain the
+level. Headings inside code blocks are not headings. No match, or more than one, is an
+error.
+
+### JSON Values
+
+`{ json_pointer = "/a/0" }` selects the exact source text of the JSON value at an RFC 6901
+pointer, located by a scanner that preserves positions. A pointer to an object or an array
+covers all of its lines, and a pointer that does not exist is an error.
+
+### Markers
+
+`{ marker = "NAME" }` selects the lines strictly between a line that contains `span:NAME`
+and a line that contains `/span:NAME`, in any comment syntax, so the same selector works in
+Markdown, source code, and configuration files. Names do not match by prefix: `span:x` does
+not open `span:xy`. Each marker appears exactly once, and the pair encloses at least one
+line.
+
+### Finding Moved Text
+
+Text that was selected earlier can be found again in an edited document by searching for
+it. The search succeeds only when the text occurs exactly once.
+
+### Line Coverage
+
+Given a document and spans that each carry a status, every line receives the status of the
+spans that cover it, and where spans overlap the highest status wins. The result gives the
+count per status, the covered ratio, and the segments of contiguous lines with the same
+status. Byte offsets and line numbers convert in both directions without rescanning the
+document.
+
+### Selector Syntax
+
+With the `serde` feature, a selector reads and writes as a table with exactly one key in the
+forms above. With the `schemars` feature, it has a JSON Schema, which the published evidence
+file schema includes.
+
+## Configuration
+
+### Configuration Layers
+
+Configuration is read from the built-in defaults, a global file (in `$EVIDENCE_CONFIG_DIR`,
+`$XDG_CONFIG_HOME/evidence`, or `~/.config/evidence`), the project file
+`.evidence/config.toml`, the local file `.evidence/config.local.toml`, and environment
+variables named `EVIDENCE_SECTION__KEY`, in that order. A later layer overrides a key of an
+earlier one, and tables merge key by key. The origin of every value can be shown.
+
+### Configuration Keys
+
+The configuration defines `user.name`, `execution.jobs`, `execution.timeout`, `store.path`,
+`store.encryption`, `discovery.ignore`, `coverage.broad_share`, `coverage.broad_min_lines`,
+`remote.NAME.url`, `branch.NAME.remote`, `daemon.receive`, `daemon.write.BRANCH`,
+`daemon.push_bytes`, `daemon.peer_bytes`, and `gc.auto`. Every layer is validated against
+the schema. An unknown key or a value of the wrong type is reported in status and prevents
+every other command from running until it is fixed.
+
+### Writing Configuration
+
+Setting a value writes it to the project, local, or global file, preserves the existing
+formatting and comments of the file, and parses the value as TOML when possible and as a
+string otherwise. A value of the wrong type, or an unknown key, is rejected before anything
+is written.

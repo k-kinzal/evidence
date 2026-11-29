@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::format::ReplayState;
+use evidence_ledger::{decode_record, encode_record};
 
 fn notes() -> Record {
     Record::new(
@@ -14,12 +15,12 @@ fn notes() -> Record {
 #[test]
 fn only_the_canonical_bytes_can_be_read_by_record_hash() {
     let record = notes();
-    let bytes = record.encode().unwrap();
+    let bytes = encode_record(&record).unwrap();
     let id = ObjectId::of(&bytes);
-    assert_eq!(Record::decode(id, &bytes).unwrap(), record);
+    assert_eq!(decode_record::<Record>(id, &bytes).unwrap(), record);
     let other = ObjectId::of(b"other object");
     assert!(
-        Record::decode(other, &bytes)
+        decode_record::<Record>(other, &bytes)
             .unwrap_err()
             .to_string()
             .contains("invalid record hash")
@@ -29,12 +30,12 @@ fn only_the_canonical_bytes_can_be_read_by_record_hash() {
     formatted.extend_from_slice(b"\n");
     let same_record: Record = serde_json::from_slice(&formatted).unwrap();
     assert_eq!(same_record, record);
-    let err = Record::decode(ObjectId::of(&formatted), &formatted).unwrap_err();
+    let err = decode_record::<Record>(ObjectId::of(&formatted), &formatted).unwrap_err();
     assert!(err.to_string().contains("noncanonical record"), "{err}");
     let broken = b"not JSON";
     assert!(matches!(
-        Record::decode(ObjectId::of(broken), broken),
-        Err(Error::Io { .. })
+        decode_record::<Record>(ObjectId::of(broken), broken),
+        Err(evidence_ledger::Error::Io { .. })
     ));
 }
 
@@ -46,21 +47,23 @@ fn record_encoding_and_decoding_accept_the_exact_size_limit() {
     let prefix_size = serde_json::to_vec(&record).unwrap().len();
     record.definition.push_str(&"x".repeat(LIMIT - prefix_size));
 
-    let accepted = record.encode().unwrap();
+    let accepted = encode_record(&record).unwrap();
     assert_eq!(accepted.len(), LIMIT);
     assert!(matches!(
-        Record::decode(ObjectId::of(&accepted), &accepted),
+        decode_record::<Record>(ObjectId::of(&accepted), &accepted),
         Ok(decoded) if decoded == record
     ));
 
     record.definition.push('x');
-    assert!(matches!(record.encode(), Err(Error::Invalid(message))
-        if message == "evidence record exceeds the size limit"));
+    assert!(
+        matches!(encode_record(&record), Err(evidence_ledger::Error::Invalid(message))
+        if message == "evidence record exceeds the size limit")
+    );
     let oversized = serde_json::to_vec(&record).unwrap();
     assert_eq!(oversized.len(), LIMIT + 1);
     let id = ObjectId::of(&oversized);
     assert!(
-        matches!(Record::decode(id, &oversized), Err(Error::Invalid(message))
+        matches!(decode_record::<Record>(id, &oversized), Err(evidence_ledger::Error::Invalid(message))
         if message == format!("invalid record hash {id}"))
     );
 }
@@ -85,7 +88,13 @@ fn encodes_only_consistent_record_paths_identities_and_branch_metadata() {
             path: path.into(),
             ..candidate.clone()
         };
-        assert!(matches!(record.encode(), Err(Error::Invalid(_))), "{path}");
+        assert!(
+            matches!(
+                encode_record(&record),
+                Err(evidence_ledger::Error::Invalid(_))
+            ),
+            "{path}"
+        );
     }
     for record in [
         Record {
@@ -120,7 +129,10 @@ fn encodes_only_consistent_record_paths_identities_and_branch_metadata() {
         },
     ] {
         assert!(
-            matches!(record.encode(), Err(Error::Invalid(_))),
+            matches!(
+                encode_record(&record),
+                Err(evidence_ledger::Error::Invalid(_))
+            ),
             "{record:?}"
         );
     }
@@ -129,9 +141,9 @@ fn encodes_only_consistent_record_paths_identities_and_branch_metadata() {
         line: ObjectId::of(b"line").to_string(),
         ..candidate
     };
-    let bytes = branch.encode().unwrap();
+    let bytes = encode_record(&branch).unwrap();
     assert_eq!(
-        Record::decode(ObjectId::of(&bytes), &bytes).unwrap(),
+        decode_record::<Record>(ObjectId::of(&bytes), &bytes).unwrap(),
         branch
     );
 }
@@ -147,9 +159,9 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
         conflicts: vec!["subject".into()],
         ..candidate.clone()
     };
-    let bytes = conflict.encode().unwrap();
+    let bytes = encode_record(&conflict).unwrap();
     assert_eq!(
-        Record::decode(ObjectId::of(&bytes), &bytes).unwrap(),
+        decode_record::<Record>(ObjectId::of(&bytes), &bytes).unwrap(),
         conflict
     );
     let duplicate = vec![conflict.parents[0]; 2];
@@ -177,7 +189,10 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
         },
     ] {
         assert!(
-            matches!(record.encode(), Err(Error::Invalid(_))),
+            matches!(
+                encode_record(&record),
+                Err(evidence_ledger::Error::Invalid(_))
+            ),
             "{record:?}"
         );
     }
@@ -194,9 +209,9 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
         },
         ..candidate
     };
-    let bytes = record.encode().unwrap();
+    let bytes = encode_record(&record).unwrap();
     assert_eq!(
-        Record::decode(ObjectId::of(&bytes), &bytes).unwrap(),
+        decode_record::<Record>(ObjectId::of(&bytes), &bytes).unwrap(),
         record
     );
     for replay in [
@@ -223,7 +238,10 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
     ] {
         record.lock.replay = Some(replay);
         assert!(
-            matches!(record.encode(), Err(Error::Invalid(_))),
+            matches!(
+                encode_record(&record),
+                Err(evidence_ledger::Error::Invalid(_))
+            ),
             "{record:?}"
         );
     }
@@ -231,40 +249,25 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
     for dependency in ["notes", "source#", "source#\n", "#member"] {
         record.dependencies = BTreeSet::from([dependency.into()]);
         assert!(
-            matches!(record.encode(), Err(Error::Invalid(_))),
+            matches!(
+                encode_record(&record),
+                Err(evidence_ledger::Error::Invalid(_))
+            ),
             "{record:?}"
         );
     }
 }
 
 #[test]
-fn addressed_records_are_immutable_and_inventory_skips_foreign_names() {
+fn retains_the_address_and_wire_bytes_of_a_pre_split_record() {
+    let bytes = br#"{"version":1,"id":"notes","line":"main","branch":"main","parents":[],"kind":"define","at":"2026-11-29T04:44:09.230221Z","path":"notes.md.evid","definition":"version = 1\nid = \"notes\"\n\n[[primary]]\nselect = { whole = true }\n","dependencies":[],"local_only":"the private editable subject has no replay inputs"}"#;
+    let id = "sha256:b190354fd759eba71d3e57766c86e76b4db3c2009dccb3fe867d605a7e364eae"
+        .parse()
+        .unwrap();
+    let record = decode_record::<Record>(id, bytes).unwrap();
+    assert_eq!(encode_record(&record).unwrap(), bytes);
     let dir = tempfile::tempdir().unwrap();
-    let root = dir.path().join("records");
-    assert!(list(&root).unwrap().is_empty());
-    let payload = notes().encode().unwrap();
-    let id = ObjectId::of(&payload);
-    let path = addressed(&root, id);
-    assert!(read(&path, payload.len()).unwrap().is_none());
-    assert!(put(&path, &payload).unwrap());
-    assert!(!put(&path, &payload).unwrap());
-    assert_eq!(read(&path, payload.len()).unwrap(), Some(payload.clone()));
-    assert!(matches!(
-        read(&path, payload.len() - 1),
-        Err(Error::Invalid(_))
-    ));
-    let mut different = payload.clone();
-    different[0] ^= 1;
-    assert!(
-        put(&path, &different)
-            .unwrap_err()
-            .to_string()
-            .contains("immutable file")
-    );
-    assert_eq!(fs::read(&path).unwrap(), payload);
-    assert!(matches!(read(&root, usize::MAX), Err(Error::Invalid(_))));
-    fs::write(root.join("foreign"), b"ignore me").unwrap();
-    fs::write(root.join("zz"), b"ignore me").unwrap();
-    fs::write(path.with_file_name("foreign"), b"ignore me").unwrap();
-    assert_eq!(list(&root).unwrap(), vec![id]);
+    let ledger = evidence_ledger::Ledger::at(dir.path());
+    assert_eq!(ledger.save(&record).unwrap(), id);
+    assert_eq!(ledger.record(id).unwrap(), Some(record));
 }

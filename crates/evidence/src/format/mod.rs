@@ -14,7 +14,6 @@ mod schema;
 mod state;
 pub(crate) mod template;
 
-pub use cas_fs::ObjectId;
 pub use config::{
     BranchConfig, Config, CoverageConfig, DaemonConfig, DiscoveryConfig, ExecutionConfig, GcConfig,
     RemoteConfig, StoreConfig, UserConfig,
@@ -26,6 +25,7 @@ pub use evid::{
     PageKind, Primary, Production, RefVersion, Reference, ReferenceDetail, Requirement, SchemaSpec,
     Scope, StoragePolicy, WikiPage,
 };
+pub use evidence_ledger::objects::ObjectId;
 pub(crate) use member::{Entry, List, compose_file, entries};
 pub use member::{MemberFile, Members, OnRemoved};
 pub use schema::{config_schema, evid_schema};

@@ -39,13 +39,13 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
   { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
   { ref = "spec.extensions", select = { heading = "### No Authentication" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "17-20" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "183-250" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "272-285" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "287-316" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "325-366" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "367-385" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "20-23" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "214-281" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "303-316" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "318-349" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "358-400" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "401-419" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "128-181" } }]
 
 [[claims]]
@@ -55,11 +55,11 @@ note = "The order of checks on an offered record, the acknowledgment of a held r
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "287-316" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "325-366" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "386-452" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "547-551" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "553-597" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "318-349" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "358-400" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "420-488" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "592-596" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "598-639" } },
   { ref = "code.evidence-daemon.main", select = { lines = "18-28" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "238-269" } }]
@@ -83,11 +83,11 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
   { ref = "spec.interfaces", select = { heading = "## Configuration" } },
   { ref = "code.evidence.format.config", select = { lines = "150-168" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "454-481" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "483-526" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "528-545" } },
-  { ref = "test.evidence.distributed.transport", select = { lines = "204-247" } },
-  { ref = "test.evidence.distributed.transport", select = { lines = "270-350" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "490-518" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "521-571" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "573-590" } },
+  { ref = "test.evidence.distributed.transport", select = { lines = "210-253" } },
+  { ref = "test.evidence.distributed.transport", select = { lines = "276-356" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "82-126" } }]
 
 [[claims]]
@@ -96,8 +96,8 @@ select = { heading = "## Output" }
 note = "The daemon prints nothing on success; a session error is sent to the client, which reports it prefixed with `peer:`."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "287-316" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "553-597" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "318-349" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "598-639" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } }]
 
 [[claims]]
@@ -107,7 +107,7 @@ note = "A missing directory, a directory outside a project, invalid configuratio
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
   { ref = "code.evidence-daemon.main", select = { lines = "18-28" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "287-316" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "318-349" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "56-80" } }]
 
 [[claims]]
@@ -117,17 +117,17 @@ note = "Serving a bare peer or worktree, cloning from it as `origin`, and pushes
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "386-452" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "454-481" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "528-545" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "420-488" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "490-518" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "573-590" } },
   { ref = "code.evidence-cli.commands", select = { lines = "39-67" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "46-94" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "128-181" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } },
-  { ref = "test.evidence.distributed.transport", select = { lines = "64-145" } },
-  { ref = "test.evidence.distributed.transport", select = { lines = "167-202" } },
-  { ref = "test.evidence.distributed.transport", select = { lines = "204-247" } }]
+  { ref = "test.evidence.distributed.transport", select = { lines = "75-151" } },
+  { ref = "test.evidence.distributed.transport", select = { lines = "173-208" } },
+  { ref = "test.evidence.distributed.transport", select = { lines = "210-253" } }]
 
 [[claims]]
 id = "see-also"

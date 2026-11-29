@@ -15,7 +15,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1215-1272" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1176-1185" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "528-545" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "573-590" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
 ]
 
@@ -37,8 +37,8 @@ select = { heading = "## Integration-Manager Workflow" }
 note = "A daemon that refuses `main` but accepts other branches from the team's network lets contributors push topic branches while the maintainer merges and pushes `main` by path, where the daemon's rules do not apply, as the write policy and the local offer implement."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "483-545" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "69-89" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "521-590" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "81-142" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "211-269" } },
 ]
@@ -49,7 +49,7 @@ select = { heading = "## Peer-to-Peer Workflow" }
 note = "Any project directory can be a remote, every update fetches from all remotes, and `branch.main.remote` keeps records from other remotes stored but unable to advance `main` until they arrive through the named one, as the remotes, the branch-remote restriction and the upstream test show."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "22-41" } },
+  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "229-253" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
   { ref = "code.evidence-cli.commands", select = { lines = "552-573" } },
@@ -63,5 +63,5 @@ note = "Whatever the workflow, no push destroys records and no project adopts a 
 evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "272-294" } },
+  { ref = "code.evidence-ledger.fs", select = { lines = "33-56" } },
 ]
