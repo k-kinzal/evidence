@@ -23,7 +23,7 @@ cargo bench --locked -p evidence --bench core-ledger -- --project . --target age
 
 The synthetic cases use disposable directories. The defaults are 256 reports, 64 versions per
 history, and nine measured samples per case. The benchmark writes CSV to stdout. Each row records
-the case, number of input pairs, records, files, or bytes (depending on the case), sample number,
+the case, number of input pairs, claims, records, files, or bytes, sample number,
 and elapsed wall-clock nanoseconds. Fixture creation and cleanup are outside the timed interval.
 Each case has one unreported warm-up, so the readings represent a warm OS cache. Cases that need
 a new destination still make a fresh one for every sample.
@@ -51,3 +51,8 @@ wait "$bench_pid"
 
 Measure release-build paths again after a change. Sampling attributes time to code and system
 calls, while the CSV captures the wall-clock effect seen by callers.
+
+## Recorded Results
+
+The [2026-11-29 performance report](performance-2026-11-29.md) compares the baseline
+and optimized revisions and links to the measurements behind each median.

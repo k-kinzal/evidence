@@ -1,0 +1,14 @@
+version = 1
+id = "data.performance.2026-11-29"
+title = "Core and Ledger benchmark observations on 2026-11-29"
+tags = ["benchmark", "data"]
+subject = "../../docs/performance-2026-11-29.csv"
+
+[[claims]]
+id = "observations"
+select = { whole = true }
+note = "Samples emitted by the benchmark for both revisions. The suite, revision, and trial columns identify the invocation of each observation."
+evidence = [
+  { ref = "bench.core-ledger", select = { lines = "95-117" } },
+  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
+]

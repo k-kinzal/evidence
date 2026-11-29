@@ -21,3 +21,8 @@ evidence = [
   "bench.core-ledger",
   { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
 ]
+
+[[claims]]
+id = "recorded-results"
+select = { heading = "## Recorded Results" }
+evidence = ["doc.performance.2026-11-29"]
