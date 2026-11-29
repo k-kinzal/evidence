@@ -1,0 +1,20 @@
+version = 1
+id = "code.evidence-reconcile.registry"
+title = "Local reconciliation registry"
+tags = ["code"]
+subject = "../../../../crates/evidence-reconcile/src/registry.rs"
+
+[[claims]]
+id = "local-state-and-locks"
+select = { lines = "12-114" }
+note = "Use a private state directory with separate controller and registry locks."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
+  { ref = "spec.extensions", select = { heading = "### Local Control" } },
+]
+
+[[claims]]
+id = "persistent-gating"
+select = { lines = "116-176" }
+note = "Atomically persist changes to registrations and queued passes, and give replacement registrations distinct revisions."
+evidence = [{ ref = "spec.extensions", select = { heading = "## Reconciliation" } }]

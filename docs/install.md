@@ -67,6 +67,7 @@ isn't a built-in command, Evidence looks for an executable named `evidence-<name
 | `evidence-assess` | `evidence assess`: coverage reports and citation assessment | `cargo install --git https://github.com/k-kinzal/evidence --locked evidence-assess` |
 | `evidence-wiki` | `evidence wiki`: a wiki server and static site for a project | `cargo install --git https://github.com/k-kinzal/evidence --locked evidence-wiki` |
 | `evidence-daemon` | `evidence daemon`: serves a peer over TCP | `cargo install --git https://github.com/k-kinzal/evidence --locked evidence-daemon` |
+| `evidence-reconcile` | `evidence reconcile` and `reconciled`: maintain registered working trees | `cargo install --git https://github.com/k-kinzal/evidence --locked evidence-reconcile` |
 | `evidence-completions` | `evidence completions`: shell completion scripts | `cargo install --git https://github.com/k-kinzal/evidence --locked evidence-completions` |
 
 From a local checkout, run `cargo install --path crates/<extension> --locked` instead.

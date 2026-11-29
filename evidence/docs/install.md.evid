@@ -18,14 +18,14 @@ id = "requirements"
 select = { heading = "## Requirements" }
 note = "The workspace declares `rust-version = \"1.92\"`."
 evidence = [
-  { ref = "manifest.workspace", select = { lines = "27-33" } }]
+  { ref = "manifest.workspace", select = { lines = "31-37" } }]
 
 [[claims]]
 id = "installing-the-cli"
 select = { heading = "## Installing the CLI" }
 note = "The workspace has several member packages with binaries, and the `evidence-cli` package builds the `evidence` binary from `crates/evidence-cli`; Cargo's own error text and install directory have no source in the project."
 evidence = [
-  { ref = "manifest.workspace", select = { lines = "3-25" } },
+  { ref = "manifest.workspace", select = { lines = "3-29" } },
   { ref = "manifest.evidence-cli", select = { lines = "1-11" } },
   { ref = "manifest.evidence-cli", select = { lines = "13-17" } }]
 
@@ -35,7 +35,7 @@ select = { heading = "## Checking the Installation" }
 note = "`--version` prints the workspace version 0.1.0, and `--help` lists the built-in commands, with help on every subcommand."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "manifest.workspace", select = { lines = "27-33" } },
+  { ref = "manifest.workspace", select = { lines = "31-37" } },
   { ref = "code.evidence-cli.cli", select = { lines = "8-28" } },
   { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
   { ref = "test.evidence-cli.cli", select = { lines = "198-221" } }]
@@ -43,12 +43,13 @@ evidence = [
 [[claims]]
 id = "installing-extensions"
 select = { heading = "## Installing Extensions" }
-note = "A name that is not built in runs `evidence-NAME` from PATH; the four Extension packages and what they add; `--list-cmds` lists built-in commands and Extensions found on PATH."
+note = "Document the extension packages, their executables, and how to discover commands with `--list-cmds`."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
   { ref = "spec.overview", select = { heading = "## Components" } },
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
   { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
   { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
@@ -56,6 +57,7 @@ evidence = [
   { ref = "manifest.evidence-assess", select = { lines = "1-9" } },
   { ref = "manifest.evidence-wiki", select = { lines = "13-15" } },
   { ref = "manifest.evidence-daemon", select = { lines = "1-9" } },
+  { ref = "manifest.evidence-reconcile", select = { lines = "1-10" } },
   { ref = "manifest.evidence-completions", select = { lines = "1-9" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } }]
 

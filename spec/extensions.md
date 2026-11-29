@@ -2,10 +2,10 @@
 
 AGENTS.md places Extensions alongside the Core that keeps knowledge current and reproducible.
 Extensions implement a Core contract and the Client lets applications register and call them.
-This chapter defines what that placement means, what an Extension may rely on, and the three
-Extensions that are not part of verification: the wiki, the daemon, and shell completion. The
-fourth, `evidence assess`, measures coverage and records evaluations of citations; it is
-specified in [Verification](verification.md).
+This chapter defines what that placement means and what an Extension may rely on. It covers
+the wiki, the peer daemon, the reconciliation controller, and shell completion.
+`evidence assess` measures coverage and records evaluations of citations, as specified in
+[Verification](verification.md).
 
 The CLI exposes explicitly supplied global options to extensions through
 `EVIDENCE_JSON`, `EVIDENCE_COLOR`, and `EVIDENCE_VERBOSE`. The `-C` option sets the
@@ -13,7 +13,7 @@ extension process's working directory.
 
 ## What Makes Something an Extension
 
-An Extension adds a feature beyond keeping knowledge current, reproducing it, or recording it.
+An Extension builds on the Core operations that keep knowledge current, reproduce it, and record it.
 It implements Core's `Extension` trait. A Rust caller registers it with a client and receives
 its typed response. The CLI exposes these features through separate `evidence-NAME` programs
 using the [process adapter](interfaces.md#extensions). Removing an Extension removes access
@@ -40,6 +40,7 @@ but that state lives in its own files and never becomes a record.
 | assess | `evidence-assess` | coverage and evaluation of citations | see [Verification](verification.md) |
 | wiki | `evidence-wiki` | a readable presentation of the knowledge graph, and its maintenance by agents | `.evidence/wiki.toml`, `.evidence/wiki/agents.json`, `.evidence/wiki/logs/` |
 | daemon | `evidence-daemon` | serving the Ledger of one project over TCP | the `[daemon]` table of the configuration, and totals of what each address has sent |
+| reconcile | `evidence-reconcile`, `reconciled` | background updates for multiple registered working trees | local registry and last pass summaries under the user's state directory |
 | completions | `evidence-completions` | shell completion that follows what is installed | none |
 
 ## The Wiki
@@ -568,6 +569,43 @@ encrypted form; it is still disclosed in that form to whoever connects. The writ
 based on the sender's address, which identifies a network location, not a person. The
 consequence is that the daemon listens on the loopback interface unless told otherwise, and a
 daemon listening elsewhere is as open as the network it is reachable from.
+
+## Reconciliation
+
+One `reconciled` process per local state directory schedules updates for explicitly registered
+working trees. The registry identifies a working tree by its canonical root. The daemon runs
+the first pass at startup or registration, then waits the polling interval after each
+completion. An operator can queue an earlier pass. Each working tree has at most one active
+pass, and other working trees can proceed while a pass runs or fails. The control CLI can
+change the registry while the daemon is stopped. Unregistering a working tree prevents future
+passes and allows a pass already started to finish.
+
+### Decisions and Records
+
+A pass asks Core to perform an ordinary [update](updating.md). It uses the working tree's
+current branch and production definitions. Each acquisition is a production whose command
+fetches data. Set its production `interval` when the source needs polling. The daemon's polling
+interval determines when Core next has a chance to check whether that acquisition is due.
+Derived productions, including commands that invoke an AI tool, declare their inputs the same
+way. Core schedules them in dependency order, checks results, and records adoptions atomically.
+Written knowledge uses citations. When they go stale, the controller reports the claims that
+need review. A person can revise the subject or pin the reviewed citations through Core.
+
+The production definition and its run record describe the generation method and the exact
+input snapshots. Core links an adopted version to its predecessor and handles confidentiality
+and [reproduction](reproduction.md) as it does for a foreground update. The reconciliation
+registry is operational state. Its pass summaries are local, replaceable, and independent of
+the version records. A pass reporting `current` describes Core's freshness findings at that
+point in time. The basis for assessing a claim remains its citations and any evaluation report.
+
+### Local Control
+
+Registration authorizes unattended execution of the working tree's production, verification,
+and reconstruction commands as the daemon user. The default uses locally held records. A
+registration with `--sync` also allows Core to fetch and adopt updates from its configured
+peers, whose definitions can then run. The state directory is local to the controlling user.
+Core's project lock arbitrates between a pass and foreground mutations. The next scheduled
+pass can retry a busy project and recover interrupted adoptions through the journal.
 
 ## Completions
 

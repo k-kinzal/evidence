@@ -94,6 +94,7 @@
   - [evidence assess](reference/evidence-assess.md)
   - [evidence wiki](reference/evidence-wiki.md)
   - [evidence daemon](reference/evidence-daemon.md)
+  - [evidence reconcile](reference/evidence-reconcile.md)
   - [evidence completions](reference/evidence-completions.md)
 - [Guides](reference/guides/index.md)
   - [Evidence File Format](reference/guides/evid-format.md)

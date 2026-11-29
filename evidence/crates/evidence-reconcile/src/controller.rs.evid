@@ -1,0 +1,38 @@
+version = 1
+id = "code.evidence-reconcile.controller"
+title = "Reconciliation controller"
+tags = ["code"]
+subject = "../../../../crates/evidence-reconcile/src/controller.rs"
+
+[[claims]]
+id = "local-outcomes"
+select = { lines = "15-89" }
+note = "Keep local pass outcomes and review findings as an operational summary."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
+]
+
+[[claims]]
+id = "core-update"
+select = { lines = "91-157" }
+note = "Run Core's ordinary update on the registered root and use Core's result and status for reporting."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
+  { ref = "spec.extensions", select = { heading = "### Local Control" } },
+  { ref = "code.evidence.project", select = { lines = "169-176" } },
+  { ref = "code.evidence.project", select = { lines = "439-455" } },
+  { ref = "code.evidence.project", select = { lines = "696-699" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
+]
+
+[[claims]]
+id = "schedule-and-complete"
+select = { lines = "159-258" }
+note = "Keep a single daemon and at most one active pass per root, and retain a result only for the matching registration."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
+  { ref = "code.evidence-reconcile.registry", select = { lines = "70-114" } },
+  { ref = "code.evidence-reconcile.registry", select = { lines = "136-175" } },
+]

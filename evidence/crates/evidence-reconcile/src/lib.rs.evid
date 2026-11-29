@@ -1,0 +1,34 @@
+version = 1
+id = "code.evidence-reconcile.lib"
+title = "Reconciliation extension"
+tags = ["code"]
+subject = "../../../../crates/evidence-reconcile/src/lib.rs"
+
+[[claims]]
+id = "state-and-service"
+select = { lines = "1-53" }
+note = "Resolve local state and expose the foreground controller and typed control interface."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
+  { ref = "spec.extensions", select = { heading = "### Local Control" } },
+]
+
+[[claims]]
+id = "control-contract"
+select = { lines = "55-186" }
+note = "Expose typed registration, liveness, results, and scheduling operations through the Core extension interface."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
+  { ref = "code.evidence.extension", select = { lines = "9-19" } },
+  { ref = "code.evidence.project", select = { lines = "45-51" } },
+  { ref = "code.evidence.project", select = { lines = "696-699" } },
+]
+
+[[claims]]
+id = "registered-root"
+select = { lines = "188-203" }
+note = "Resolve controls to the canonical registered worktree, including exact entries whose project marker is gone."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
+  { ref = "code.evidence.project", select = { lines = "53-65" } },
+]

@@ -27,6 +27,21 @@ select = { heading = "## The Daemon" }
 evidence = [{ ref = "agents", select = { heading = "#### Decentralization" } }, { ref = "agents", select = { heading = "#### Security" } }]
 
 [[claims]]
+id = "reconciliation"
+select = { heading = "## Reconciliation" }
+note = "Schedule Core updates across independently registered working trees while preserving the meaning and confidentiality of their evidence records."
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
+  { ref = "agents", select = { heading = "#### Security" } },
+  { ref = "spec.updating", select = { heading = "## What an Update Is" } },
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+]
+
+[[claims]]
 id = "completions"
 select = { heading = "## Completions" }
 evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]

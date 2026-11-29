@@ -692,6 +692,11 @@ impl Project {
         }
         hasher.finish()
     }
+
+    /// Whether this project stores peer records without a working tree for subjects.
+    pub fn is_bare(&self) -> bool {
+        crate::distributed::bare(self.root())
+    }
 }
 
 fn list_tree(

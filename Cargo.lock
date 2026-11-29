@@ -749,6 +749,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "evidence-reconcile"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "evidence",
+ "jiff",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "evidence-wiki"
 version = "0.1.0"
 dependencies = [

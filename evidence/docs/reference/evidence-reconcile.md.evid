@@ -1,0 +1,35 @@
+version = 1
+id = "doc.reference.evidence-reconcile"
+title = "evidence reconcile"
+tags = ["docs"]
+subject = "../../../docs/reference/evidence-reconcile.md"
+
+[[claims]]
+id = "intro"
+select = { lines = "1-5" }
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
+  { ref = "manifest.evidence-reconcile", select = { lines = "1-10" } },
+]
+
+[[claims]]
+id = "operation"
+select = { heading = "## Start and Operate the Controller" }
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
+  { ref = "spec.extensions", select = { heading = "### Local Control" } },
+  { ref = "code.evidence-reconcile.cli", select = { lines = "13-89" } },
+  { ref = "code.evidence-reconcile.daemon", select = { lines = "13-26" } },
+  { ref = "code.evidence-reconcile.lib", select = { lines = "18-34" } },
+]
+
+[[claims]]
+id = "production-and-citation"
+select = { heading = "## Define What Should Stay Current" }
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "test.evidence-reconcile.service", select = { lines = "87-206" } },
+]

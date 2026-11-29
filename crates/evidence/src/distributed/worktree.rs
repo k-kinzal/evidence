@@ -1389,7 +1389,7 @@ fn conflict_markers(text: &str, record: &Record) -> bool {
     })
 }
 
-pub(super) fn bare(root: &Path) -> bool {
+pub(crate) fn bare(root: &Path) -> bool {
     root.join(DIR).join("bare").is_file()
 }
 

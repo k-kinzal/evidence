@@ -81,6 +81,7 @@ flowchart TB
         assess["assess<br/><i>evidence-assess</i>"]
         wiki["wiki<br/><i>evidence-wiki</i>"]
         daemon["daemon<br/><i>evidence-daemon</i>"]
+        reconcile["reconcile<br/><i>evidence-reconcile</i>"]
         completions["completions<br/><i>evidence-completions</i>"]
     end
     core["Core<br/><i>evidence</i>"]
@@ -125,7 +126,7 @@ from the types the Core reads, so an editor and the parser can validate the same
 | [Verification](verification.md) | coverage of knowledge by evidence, and records of evaluations |
 | [The Ledger](ledger.md) | records, identity, history, branches, synchronization, confidentiality |
 | [Interfaces](interfaces.md) | the evidence file and configuration formats, the command line, Extensions |
-| [Extensions](extensions.md) | the wiki, the daemon, and completions |
+| [Extensions](extensions.md) | the wiki, the peer daemon, reconciliation, and completions |
 
 The chapters are written to be read in this order. Each relies only on the chapters before it,
 except that the Ledger, which the Core rests on, is described after the Core so that its

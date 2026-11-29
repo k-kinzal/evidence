@@ -1,0 +1,21 @@
+version = 1
+id = "code.evidence-reconcile.cli"
+title = "Reconciliation control CLI"
+tags = ["code"]
+subject = "../../../../../crates/evidence-reconcile/src/bin/evidence-reconcile.rs"
+
+[[claims]]
+id = "arguments-and-dispatch"
+select = { lines = "1-91" }
+note = "Translate CLI arguments into the extension's typed requests and write the selected response format."
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
+  { ref = "code.evidence-reconcile.lib", select = { lines = "55-119" } },
+]
+
+[[claims]]
+id = "presentation"
+select = { lines = "93-138" }
+note = "Display scheduling state, pass results, and citations needing review."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Decisions and Records" } }]

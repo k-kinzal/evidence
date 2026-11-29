@@ -264,6 +264,15 @@ note = "A cheap change detector over evidence files, subjects, and history, used
 evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
 
 [[claims]]
+id = "bare-peer"
+select = { lines = "696-699" }
+note = "Expose whether the opened project is a bare peer without working subjects."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1392-1394" } },
+]
+
+[[claims]]
 id = "list-tree"
 select = { lines = "604-619" }
 note = "Lists the files of a directory snapshot recursively with their short identities."

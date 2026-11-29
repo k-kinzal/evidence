@@ -357,7 +357,7 @@ evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflic
 
 [[claims]]
 id = "bare-peer"
-select = { lines = "1176-1185" }
+select = { lines = "1392-1401" }
 note = "A bare peer is marked in `.evidence/` and holds only records and shared content."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 

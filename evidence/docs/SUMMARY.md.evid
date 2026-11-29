@@ -172,6 +172,7 @@ evidence = [
   { ref = "doc.reference.evidence-assess", select = { lines = 1 } },
   { ref = "doc.reference.evidence-wiki", select = { lines = 1 } },
   { ref = "doc.reference.evidence-daemon", select = { lines = 1 } },
+  { ref = "doc.reference.evidence-reconcile", select = { lines = 1 } },
   { ref = "doc.reference.evidence-completions", select = { lines = 1 } },
   { ref = "doc.reference.guides.evid-format", select = { lines = 1 } },
   { ref = "doc.reference.guides.config-file", select = { lines = 1 } },

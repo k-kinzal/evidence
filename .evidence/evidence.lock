@@ -2691,6 +2691,61 @@
         "object": "sha256:991043cb8c1b71b1558a957f43e934c9423736b11a070de7ba580923422e1641"
       }
     },
+    "code.evidence-reconcile.cli": {
+      "plain": {
+        "object": "sha256:a7e24941e9cfdf60d3606be71cf31d77e6ed868008e9d250bd776eeb9e1d3af0",
+        "definition": "sha256:a7470544462f2dc8f5534b557b34784bd6724eac8bade83ef94175b6c3d1f622"
+      },
+      "pins": {
+        "storage": "encrypted",
+        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
+        "object": "sha256:98aca1025f1c05c567c77351d0ee20f4cad8d867abb02448e54c3721b7ec26cf"
+      }
+    },
+    "code.evidence-reconcile.controller": {
+      "plain": {
+        "object": "sha256:1fc0b1df29281d0c021ab4e0ac3a472d6de44e0b4cc5f8450ab0a6ede85084a2",
+        "definition": "sha256:19ff79c901c0816c992fdf4b2ae8e98035f5fb6fddf240740bc2add5d90033d4"
+      },
+      "pins": {
+        "storage": "encrypted",
+        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
+        "object": "sha256:381bc9447613a67fc0dad5e7ceb6bc8e975a4a752eb30c7a6a370360c7681465"
+      }
+    },
+    "code.evidence-reconcile.daemon": {
+      "plain": {
+        "object": "sha256:83180343f6b7dab675e091e585c15ba98ca1dab2bd3d295f7a9d7b14bee2672c",
+        "definition": "sha256:0d47197f12cc1e5a435f24484e9f7cc00f8ff771aa682f7abd9447ac0c021537"
+      },
+      "pins": {
+        "storage": "encrypted",
+        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
+        "object": "sha256:901af0c3806bd0af7f00fb4253b6ba5dc7a09c8eb4cf6ced46479084752389ff"
+      }
+    },
+    "code.evidence-reconcile.lib": {
+      "plain": {
+        "object": "sha256:45cf32dd1a83a1d4bc06d5a61e6646541db56392616ff3111c383cb093b6d10c",
+        "definition": "sha256:7b8d8f5a229b93144a6e02fdabd6fd5fb4a4145e1e3913303efd11cdcf3df47f"
+      },
+      "pins": {
+        "storage": "encrypted",
+        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
+        "object": "sha256:b5e83e5cd4bb13289a670e12d316f26ff6f4091eb9543a51d1ac519cc1ac2cdc"
+      }
+    },
+    "code.evidence-reconcile.registry": {
+      "plain": {
+        "object": "sha256:1f63c731cc3aaf6a10f19c6a18aac04acdb71aa69f1d7a20351e39347593c4f9",
+        "definition": "sha256:107937f1a5451732030319e0e641f3f0425cebbfd6cadbae97e888ff542cd69e"
+      },
+      "pins": {
+        "storage": "encrypted",
+        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
+        "object": "sha256:b2cbb5d2eab4f0809d5a8a655c528ea08fdc49e4fc8e6e9c28b0f9e4562aa847"
+      }
+    },
     "code.evidence-wiki.agents": {
       "plain": {
         "object": "sha256:818cbb69293a61e1123a69be3dc6d47e9013bb524ba05abca2eff1c37adcce05",
@@ -11275,374 +11330,13 @@
     },
     "code.evidence.distributed.mod": {
       "plain": {
-        "object": "sha256:cd9ca67aea0ca9d93c98bac22058646607dbded0af6bbed1db5c3cd3140e34a6",
+        "object": "sha256:1bcb534691e10d642106dea9ed73219a10ed7164f34d724234499bd1fcbbd881",
         "definition": "sha256:5be8b9c6b8c036bc23d7988659127804eb3bd00ca4e1239407a14558010cc362"
       },
       "pins": {
-        "storage": "plain",
-        "claims": {
-          "branch-create-delete": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:4828391f0d3babc0bb028fab2dde144fc861eab45283ac1675555582b27bceae",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:9799a5f0453f0e9496ba805b5b2bda2ac4cee029fc47b1d90b1dbbed40fa8992"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              }
-            ]
-          },
-          "branches": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:ebc05c3b7acdbf3479b5c6911cb3588724d28b0ee896948bebef9edee459d5cc",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:01c1258feaf502b712766d3ff8ca475f06e6fe018944b3458022c0f978464fdb"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              }
-            ]
-          },
-          "clone": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:ec7d90c8014d8b1891aa8934dabf8cb6099e32ab54b3555d89e5a0d294461ee9",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:bc5b3c5caad809bcd3ef9258ebf0598ab4d2c496e4dcd007361d8a00215343f9"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "initialize-bare": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:5cc77cbf4d6a1170601f7e8dac8d1516103a764684807ca796db70c764426b10",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:6edd2be1385e2d92f96bfe012b958a0693e8f6844cc9b1dfc355e22622e30f4d"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "inspect-exports": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:36aa14b4373c339aa825da873b6aecc468b4da29fd22263396f8a4bc2a358f45",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:1a8447781a170e9243f63d191175f2231deecce3189eacfac5f01aff7da168e8"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## History",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e9e0cdab4af14bff8bf0f42aab0a3d09aac5854202e557e614a856284c0d9072"
-              },
-              {
-                "key": "spec.ledger#heading=## The Object Store",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:076190ff71471ab9acc69c8663a1ae828ee6aca08e828f514b41a3ad69375a3c"
-              }
-            ]
-          },
-          "merge-branch": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:6e5420511877cfe847d9a6616ec6c914bee7ca429ba5028372ee6ef97d8dda1f",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:754e861403960bc4c5d00e8fd300dcfc8e34ac30846ee3e4d3a8989a0274a090"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              },
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "module-header": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:31434588b5ee61bbfe9526d886d311cd0678cf131bad062736185461a5084c46",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:22fffa0a5b9e56c6141eb7311a29e3acbe07444ad670726dad79077d86acbbf4"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Records",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:6ff212bbd7056014686043d0155dd1b948da6fd00ba15ab587e9c4d5a28d7900"
-              },
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "pin": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:1ecd8d8ba51ce1285c356a65ee8539a0d407fb922b0890b82853c24bc3a4d90a",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:e0094373cd8f0639046a88a525e04754225b4e614d2e14985ef588b23249844e"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              },
-              {
-                "key": "spec.updating#heading=## Updating and Pinning",
-                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
-                "storage": "plain",
-                "fragment": "sha256:5a388f854519661b017306551f5a30d6ff22ae94422b5140846091dc1e374657"
-              },
-              {
-                "key": "spec.ledger#heading=## Atomicity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:0ed9491bb5f8df89592395024a5e23e553d3f7c9ca2ae238d27b2d9c7efd8d1d"
-              }
-            ]
-          },
-          "push": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:44ba6ab4b4395f3c2f8a4708e26f20bba2585b586a8cc2855eb35cb892885d90",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:a022365ac31f57ddf0c4e95eea7dc598acdd48ff974b72fef06e8c92e8b65e67"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "resolve": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:f50d795f7f403db410cb095d815e06f41f39640bd8da0f2d21a140f58056e44a",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:d3a514cc3b3904ff6579c014f50de3b9931a14c74ca11722965a0ae2e68cc102"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "revert": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:435e36fdbe8848ec9c60a7a000ff40c73c47ab7ae316d59e589d0f672695ca4f",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:c8f5e4cedcd13bd492ccba97180e1b9cc9cd689ad0ed7baf2e34edb9f6965b1d"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Immutability",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:8b723799f35f735d0d3f3b890a743476939ca30b012142a684fd7c1e56abc58d"
-              }
-            ]
-          },
-          "status-issues": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:d97f2e26c2551ac2941d97345bca9f8f294e9f4fbec6547c3c00dd93e9e493f3",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:8e905327ae52b64312b738abe41c5088d878c45f4a6d1c29b92bd8e661266a7a"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Structure Without Content",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:283477b0293d43146de198cc909abac2d2b149cd726757b65b200b2a49ef4302"
-              },
-              {
-                "key": "spec.reproduction#heading=## Knowledge That Cannot Be Reproduced",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:d0295b88e8df5d7a8daeb6abf55ca9c3b9b9afe07c8b299e6d6c5acb935a32aa"
-              }
-            ]
-          },
-          "switch": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:a4e98642dddb6a94075e5ff3feb95bfbff0bd85d1be3e21e6e4d98999a9eb65a",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:8c0463d9afef0a845f66a457d31ed8acc9666d1a84ea03a41e45c5b1d718e0ed"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              }
-            ]
-          },
-          "sync-options": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:6a2c4c9c4700fdaedcd90cca3831133f1468a6ec6b0886e8dc136035d2c62cd5",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:1b8b3df2ba4c67c7065ac131d0c17247a2437dcd512d3ac5781f36ffd875f84c"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.updating#heading=## Forced, Offline, and Dry-Run Updates",
-                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
-                "storage": "plain",
-                "fragment": "sha256:132c1a6467315800cb57a83aa4520739228e5259a2e49ed0cf09828114749d9c"
-              }
-            ]
-          },
-          "update-adopt-and-record": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:b8e69852fc310390e2358c960f684eae276946d41256cb967dc93c545b6e3c51",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:d9c6a022f20e83ee3875704a0b6b94bddb0e9e79e6de32e6da824eb73a329570"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.updating#heading=## The Boundary with Reproduction",
-                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
-                "storage": "plain",
-                "fragment": "sha256:54e784c496eba7286c05e89df82b01917ef1496b6d4732cff27598ad86130759"
-              },
-              {
-                "key": "spec.updating#heading=## Adopting Atomically",
-                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
-                "storage": "plain",
-                "fragment": "sha256:168bacf13ca42e374c47596d7731a3ee9cc799ae440e3b217497f15a67f1c95a"
-              },
-              {
-                "key": "spec.ledger#heading=## The Object Store",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:076190ff71471ab9acc69c8663a1ae828ee6aca08e828f514b41a3ad69375a3c"
-              }
-            ]
-          },
-          "update-fetch": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:452571851f34392d484793e21d0f1ab92d84c1fab5ed9aa1f7eb325ccb180b22",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:2898ae3b517adb5ea8d51edb22e677439687e2de25f14c6402b3c6ecf9b71fb9"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.ledger#heading=## Atomicity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:0ed9491bb5f8df89592395024a5e23e553d3f7c9ca2ae238d27b2d9c7efd8d1d"
-              },
-              {
-                "key": "spec.updating#heading=## Forced, Offline, and Dry-Run Updates",
-                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
-                "storage": "plain",
-                "fragment": "sha256:132c1a6467315800cb57a83aa4520739228e5259a2e49ed0cf09828114749d9c"
-              }
-            ]
-          },
-          "write-operation": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:610dc68e64a06b07a715f361372c2052e79b8cb90c088091f1dd3dfdb7237f15",
-            "content": {
-              "snapshot": "sha256:7d9c035615b89a8502938d81458aaf6e117806ca9a0b3893c82e59baa896a25c",
-              "storage": "plain",
-              "fragment": "sha256:e7a986d4f33ef398a7be5d7608b4ff2cb2f68430ba123eb3d4709d22d6a6f8dc"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Atomicity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:0ed9491bb5f8df89592395024a5e23e553d3f7c9ca2ae238d27b2d9c7efd8d1d"
-              }
-            ]
-          }
-        }
+        "storage": "encrypted",
+        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
+        "object": "sha256:657fc734c4a8e7dc51f75c26cc0b0bd805eacee7e00caf9a6110dd728ca35851"
       }
     },
     "code.evidence.distributed.record": {
@@ -12937,1355 +12631,13 @@
     },
     "code.evidence.distributed.worktree": {
       "plain": {
-        "object": "sha256:72e141597829348db08bd449fb48c143539ade1b7cc4cfbefbeb81680a354768",
-        "definition": "sha256:12d8cce017925de0fd0c1be25e41235704ca10977211ce6ab524573e5d741e8b"
+        "object": "sha256:a65a7fbdd35a2e7fe3986317b9dd9c0701459017393e611ce99d1c2473dc4a6a",
+        "definition": "sha256:2ee2db489a817e1db32a98edfeefe036efa0a6d947286224c443d29615da27a2"
       },
       "pins": {
-        "storage": "plain",
-        "claims": {
-          "adopt-version": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:05f67ecb311e439a53a14bf9af55e81bab5234acfa3251e537dc3145734dab86",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:30ad848a3b765fe6d9b5b359101682155a9559cfa04dbb7a3ccdf121d34a2eb7"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Immutability",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:8b723799f35f735d0d3f3b890a743476939ca30b012142a684fd7c1e56abc58d"
-              },
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "apply-refuses-local-edits": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:7bffb5052fc70b1ae691140a44207d8189f197e4dad7768cbfe1d7dab7bb1338",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:50279f8b8fd53c202f545d99853aa347f50346731ac88ff1ddb4f126730d4ad3"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.reproduction#heading=## How a Recipient Obtains Content",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:4367f5f4a09e9c1c891139249f49357f558535e6a2405a1a1b4b74de8624514e"
-              }
-            ]
-          },
-          "apply-subject-decision": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:c4e60ad1dd52ae10930dc60df2d4c2fa486b696da2170fa083a3150642c73a5a",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:67a3af3359b27aaefa80f22250d0645a717018e3afea5a03e48e4f4493c9be74"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.reproduction#heading=## How a Recipient Obtains Content",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:4367f5f4a09e9c1c891139249f49357f558535e6a2405a1a1b4b74de8624514e"
-              }
-            ]
-          },
-          "apply-transaction": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:7e607d639cbed464a284d00e2174ab5b54d63d777cb0beef6f4102e2b6878b2a",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:e84f21abd99ac1ba3a60bdbadae485a9ef109b87d8ac56cc6fcfde05174e09b3"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Atomicity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:0ed9491bb5f8df89592395024a5e23e553d3f7c9ca2ae238d27b2d9c7efd8d1d"
-              },
-              {
-                "key": "spec.ledger#heading=## Sharing Through Git",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:ad63676d6ded23de87239d797f306a8396d469e3215e03f9ab5edda755a8b329"
-              }
-            ]
-          },
-          "author-record": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:b5c2cd54796bdf6247de017d1846d0ee7f2b680ffae21ac470de0920ec64c031",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:74340342f8f62c45606bccc98c71036e63c0dcc5e12167edce3b7275a6731b39"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Immutability",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:8b723799f35f735d0d3f3b890a743476939ca30b012142a684fd7c1e56abc58d"
-              },
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "bare-peer": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:a90128bc4981b06fd657218c83769632dc03f829aaebf3b6eee8f1a6c341a4fe",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:ca3880c5865598ac9ea961cf06b282fbf997397036c0732c4719725fbfc0a70a"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "branch-list": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:7588d2ce333ded5e00d76209f410d5c440508652dc1bc62b97bb7b269f73948b",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:30dd274043f90e82dc32b9922eb7d0c241d73dfed46f52419ed77fa7e36a8116"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              }
-            ]
-          },
-          "branch-remote-restriction": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:a41eff77e7ae6e07c8de52fed2a368771b18c719970b7bb93959ac69adb240b0",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:7986ad35e472ff051578fca2aff490e6efae3c90bbf7803297a43a276a4ae381"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "branch-spec": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:ab893252159f06c0f531f56846c25d5a334cd24139895b492af4aa00ecb47289",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:7b610a626e8f61fcd4f6033f1c8c31a6fc9a440bad050587359c99020f7bc4e3"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              }
-            ]
-          },
-          "capture-acquisition-entry": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:02def0f51aedbe7c264eb9f8acaf0d61c58696a7ac0d04efee97084996fb5d18",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:73ad81f3904279341e1409dd108bcd6546ed4f63618dca65c32b8231c6ef253d"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Structure Without Content",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:283477b0293d43146de198cc909abac2d2b149cd726757b65b200b2a49ef4302"
-              },
-              {
-                "key": "spec.reproduction#heading=## What a Record Offers",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:48faabf22e471971c6d2cc422ec52a00f16c1f2706c55c4c901ac0a074db0a3c"
-              },
-              {
-                "key": "spec.reproduction#heading=## Reconstruction",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:82898e3bb2622c80f4d68fd118450e0018c096797f1347978aebf2ebb89028c6"
-              }
-            ]
-          },
-          "capture-author-and-apply": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:7cc3a88bfa1b4c5d07e3b4a15b0c5204b5610c70d09dafed9e97eb5f83a6e1ba",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:3336e8399820b0040b3c7b003367cc18209247a60776562dbe6aa8eeb8c10293"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.ledger#heading=## The Object Store",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:076190ff71471ab9acc69c8663a1ae828ee6aca08e828f514b41a3ad69375a3c"
-              }
-            ]
-          },
-          "capture-build-record": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:87cc4185e6dbe76ee89260a4b92abe7ab1731c0041ccc1d6985d518631c902f8",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:31463701add651fb3455f3aeed1d711626f35e45369d95c995eab3f9c6f72c7a"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Records",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:6ff212bbd7056014686043d0155dd1b948da6fd00ba15ab587e9c4d5a28d7900"
-              },
-              {
-                "key": "spec.ledger#heading=## History",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e9e0cdab4af14bff8bf0f42aab0a3d09aac5854202e557e614a856284c0d9072"
-              },
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "capture-commit": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:a4ab7c1399df66537c092aa3baf19bd3a5e4e5b96c3aba2337cd614e46879680",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:6b8ea43b1df135bc3397167ebe783ea89b1bebd265552ba6084a32a9bb38e6c4"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Atomicity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:0ed9491bb5f8df89592395024a5e23e553d3f7c9ca2ae238d27b2d9c7efd8d1d"
-              }
-            ]
-          },
-          "capture-deletions": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:44b9ef93ee784965afa0fe5136c4d092edee586d2659ea4e6017a3c63cd56a6f",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:4da11ae198165f748a5fe422ae80cc9f513c91a45173b0e7cbfb8f49f05ce30f"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Immutability",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:8b723799f35f735d0d3f3b890a743476939ca30b012142a684fd7c1e56abc58d"
-              }
-            ]
-          },
-          "capture-detect-changes": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:ced935289f245c75df789d273c5a27a1c2fa67f03de09b2913e2754a5a638cbb",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:d53fb0294eb9a2775ab8b083659ec94f27bc1f77a2f31d7847338cfa084b1b5a"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Records",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:6ff212bbd7056014686043d0155dd1b948da6fd00ba15ab587e9c4d5a28d7900"
-              },
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "capture-whether-to-record": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:0f9187262519c0b36296f4e570149368f67d8d1073da1c1122f4ac4a95581f36",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:69ed2a486a4ad4c375418307efee0e9f8bee8b531b11270dc9033e0f698d3daa"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Immutability",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:8b723799f35f735d0d3f3b890a743476939ca30b012142a684fd7c1e56abc58d"
-              },
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "check-clean": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:207754e61b4423330c39def8f9c9294481c8007da52d47b916968ce3cec0ced4",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:1ae1c497a3c2ceff7fc33aa161e17e96fad8ad4aa18e45b455d2bcca4e2be341"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              },
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "compare-derived": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:d1bce82a18d67da1126162767a7cc4d9d4a754be5662455341074f3b7cf5800a",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:de5046e33647b066c7a0e5b608ec8fc96a9b776513a65433f5867d0fa5fe51f1"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              },
-              {
-                "key": "spec.reproduction#heading=## Replay",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:34244fef39dcc10559eeefab9697b1e21538ed0fc4fbf5a0da88942ea446b88a"
-              }
-            ]
-          },
-          "conflict-parents": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:a27b58c58e5cc0faaddbd38af8f7c4d01b5405702e3cf6567876b1ecfac49781",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:b6a25e8f582c7ce6438481302ef2b9e2b13f864dae11537828cabee3e9ded71e"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              },
-              {
-                "key": "spec.ledger#heading=## History",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e9e0cdab4af14bff8bf0f42aab0a3d09aac5854202e557e614a856284c0d9072"
-              }
-            ]
-          },
-          "connect-remotes": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:239b73cc33d0c2f597a391ed7c2f4a981e576c218d7bb09674ef93f7cb1253d9",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:2a67c340a4af5a9ecfd0fb5f0db848d30aad42282794e75539641eb31f5700ca"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "create-branch": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:3976b43cfa2861fbeba1b8f7d95ad312d28b0b844a6b0d4ef692981dc91671d6",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:51562913f4703b1cb544ea624684970cc74efb5ae3dc90e92e3b643a3a3a21d5"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              }
-            ]
-          },
-          "current-heads": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:f9f1a542ce8c6f1ce19681c8b8a209fff679613f70337ce7bf2c8c5bc358d709",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:7668f39ae908478ad4728d35237a98d1c39efc1615dfe63556899188abf82f62"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              },
-              {
-                "key": "code.evidence.distributed.worktree#lines=163-205",
-                "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-                "storage": "plain",
-                "fragment": "sha256:62bb2984642af92aff7a2557ee88512e880b08e7fd69b6ffcd258843fb58ffc5"
-              }
-            ]
-          },
-          "default-version": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:34227917552c308a70214701aefd01de24cd8624ae3e72faee5b58b93c08d1f6",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:f91c4d85b861ad21aaed8cf9d1788e5be0b20239d1c251326efcd25fc12678d2"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## History",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e9e0cdab4af14bff8bf0f42aab0a3d09aac5854202e557e614a856284c0d9072"
-              }
-            ]
-          },
-          "delete-branch": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:7d6c04f11bea55a0c255fab0a0bad1cbe74f2b23e924235f3c97bf34cef6630d",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:234031e22560cadf000d7cc7152377d8117d8e901fefe0bbb5bd868be06d9989"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              },
-              {
-                "key": "spec.ledger#heading=## Immutability",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:8b723799f35f735d0d3f3b890a743476939ca30b012142a684fd7c1e56abc58d"
-              }
-            ]
-          },
-          "derived-comparison": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:c946e94fc8a23ebb0f480746b445a40d310f1b454a76f88dcf6d5375ddb7508e",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:80a41534b1479e6fd5de8389cc9b24c0a9fbf947493388a2ba0207044d48aac2"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "fetch-from-remotes": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:e3669dcd6b221f10a43d70a69635d1dba79de1c4c4555f9c4048101a6da3bf36",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:6d42b22375c7a93e23b0a7daa9a9be8b4e3d74130f5fdd5a6bf7608e2ffabc6a"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.extensions#heading=### Fetching Records",
-                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
-                "storage": "plain",
-                "fragment": "sha256:2e1e909e3c6d9368421628f1ed2e49a5a39277cc7d8296e8b8f7c1d64d63042b"
-              }
-            ]
-          },
-          "fetch-objects": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:9a3acea43e80c8901926ef08ebc2266cf809ac65b65500e322a99d1419422722",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:e31980fce03fdb3906a333415ff9a255f52bcb3cb42cbe436250eacaafc9dbe9"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.extensions#heading=### Fetching Records",
-                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
-                "storage": "plain",
-                "fragment": "sha256:2e1e909e3c6d9368421628f1ed2e49a5a39277cc7d8296e8b8f7c1d64d63042b"
-              }
-            ]
-          },
-          "find-conflict": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:5901657bfed6c1109fe7d8ce49efde4f84ef14fbe65ff7066bacd68951afcafb",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:4ffed130a96fa1a02aea518954f15f60c1f2bacff12785ce8349b79c9a6a8930"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "has-markers": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:41b03629c4a11bd6f5a835032ec991f0e47f47d010cda754907a33b27aeb9afe",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:2c1e17ffdf38b9ccc76c7538500127b2ec8cb2382cbbc14ad0f083a6bbd85554"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "heads": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:9d23b777c7aa4467ba8a8d9ace1a1f841fa97b05bde3f1adecc027b309e9dd03",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:62bb2984642af92aff7a2557ee88512e880b08e7fd69b6ffcd258843fb58ffc5"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## History",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e9e0cdab4af14bff8bf0f42aab0a3d09aac5854202e557e614a856284c0d9072"
-              },
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              },
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "install-objects": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:98d92176f613a5195aadd4c8ccaedbc82934666105732b2f8a09f7743384ba0f",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:90e4ac199cf0e75ec03917c137a0e54727fc02fdff4740a381b6dea869106344"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Confidentiality",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:ddd3e2d427081a1217e852467aa3740dbe92b15c682e85ed8c0d11535bfceb46"
-              },
-              {
-                "key": "spec.reproduction#heading=## Knowledge That Cannot Be Reproduced",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:d0295b88e8df5d7a8daeb6abf55ca9c3b9b9afe07c8b299e6d6c5acb935a32aa"
-              },
-              {
-                "key": "spec.ledger#heading=## Sharing Through Git",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:ad63676d6ded23de87239d797f306a8396d469e3215e03f9ab5edda755a8b329"
-              }
-            ]
-          },
-          "issue-helper": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:daf326054a215e395707dfca2ee3bdc87a5d77fd66de26e5a8633c641c85bce0",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:d6a4ca44bcb1606fbc097fa6b2fcff5c0db3dcfb42b2f0e2198490066dcdcdc2"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "code.evidence.distributed.worktree#lines=23-43",
-                "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-                "storage": "plain",
-                "fragment": "sha256:400f30893b1b827d424932fcd40e34a05fa37542812cf4c04b7aa2101bca2c34"
-              }
-            ]
-          },
-          "issues-conflicts-and-corruption": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:5330d6e0da9e366c2e4335130c04ee1b0adea5e19c034a852c664a005859230e",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:86c1d361251a8812888b2772cdfeddb6297137219f96eb209adb7721a6335886"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              },
-              {
-                "key": "spec.ledger#heading=## The Object Store",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:076190ff71471ab9acc69c8663a1ae828ee6aca08e828f514b41a3ad69375a3c"
-              }
-            ]
-          },
-          "issues-local-only": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:b8bfe23796a2cbd514a532add6bee80f800a76fd33cb6263554f3b348415b86e",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:3ee4fa836c0670de4457c306431b62a49cade741422484ff9f3ae072c742f701"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Structure Without Content",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:283477b0293d43146de198cc909abac2d2b149cd726757b65b200b2a49ef4302"
-              },
-              {
-                "key": "spec.reproduction#heading=## Knowledge That Cannot Be Reproduced",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:d0295b88e8df5d7a8daeb6abf55ca9c3b9b9afe07c8b299e6d6c5acb935a32aa"
-              }
-            ]
-          },
-          "load-view": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:3bc40afbef3198a8e53c08d3c0957ca9f9d44e6e247535030f43e9587f766162",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:273b86ce49037e0e0fbe0ce6a8f5f5b18016dc18f92af5e83d904e21331c5951"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "code.evidence.distributed.worktree#lines=45-80",
-                "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-                "storage": "plain",
-                "fragment": "sha256:87abfc25043b0809e971ea9498c2dfd8b640b79d92c6af91fdcce2ed1cd90f45"
-              }
-            ]
-          },
-          "local-only-reason": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:166d73249ad8b2d2dd1530c7d55b3bdaa0d2efdcda03b00fa9557906cd5ba60a",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:a56c214d5a26a31ed1266448bb8ea8fcf8db06317b50598bdf536b64c7f50ded"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Structure Without Content",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:283477b0293d43146de198cc909abac2d2b149cd726757b65b200b2a49ef4302"
-              },
-              {
-                "key": "spec.reproduction#heading=## Knowledge That Cannot Be Reproduced",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:d0295b88e8df5d7a8daeb6abf55ca9c3b9b9afe07c8b299e6d6c5acb935a32aa"
-              }
-            ]
-          },
-          "local-snapshots": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:f366481aeaa42fe8c1b1a88f294f826e6029ff2560ae07ad0ebda39419b8e55f",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:03dd3ad2d08be628bfabc44f71d66c58aac0b30a9f2029153d0a1c0d9d8da599"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## The Object Store",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:076190ff71471ab9acc69c8663a1ae828ee6aca08e828f514b41a3ad69375a3c"
-              }
-            ]
-          },
-          "local-view": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:2ed8ac4fa89dd8f4fda1a78e5af4ff95c2bb5f551de12e79015b80a957a45460",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:87abfc25043b0809e971ea9498c2dfd8b640b79d92c6af91fdcce2ed1cd90f45"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              },
-              {
-                "key": "spec.ledger#heading=## Sharing Through Git",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:ad63676d6ded23de87239d797f306a8396d469e3215e03f9ab5edda755a8b329"
-              }
-            ]
-          },
-          "log-order": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:8a203c2e558417ad6cd8cbdb18cf1f77f6c8947c910c56a6585a1631ea86a8cf",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:403a620ba9e43d4d138ce651f13b2aa73048a23fa19834ce4680f668d52406f1"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## History",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e9e0cdab4af14bff8bf0f42aab0a3d09aac5854202e557e614a856284c0d9072"
-              }
-            ]
-          },
-          "merge-branch": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:59fafdd695395edb4d84e8cfe07d7df90a26d1e3a75953a5a010c198d22c7638",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:3f829754c1d3b2900e37e8e8910de9ee2556054da73c9cfc0a7acc1d1cf96120"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              },
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "module-header": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:6688a0fe84b23b28a8ea9300c451521ede66e42e3e1311b38379ab06f53e1aa9",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:a2141b4fb0dd8e0c16514e319d0ca50b85767a046675e8fd840eb63c78026326"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "prepared-adopt": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:79cc4a63ea7283214cf3339a3b1d020c2d9dd38325c915815b023254fb18bd68",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:fc56cc489687acbb9dc4ae1b50c282e6f0f74196da5fbfc03aeb75dbfedb37d5"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.reproduction#heading=## How a Recipient Obtains Content",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:4367f5f4a09e9c1c891139249f49357f558535e6a2405a1a1b4b74de8624514e"
-              },
-              {
-                "key": "spec.reproduction#heading=## Waiting for Content",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:df347d0f89cf4a9ef91125cc796078df48d8bfd25ae8faa34e26379678eb71e8"
-              }
-            ]
-          },
-          "prepared-conflict": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:053519f5495dc29a1984bd029e0feec11dd4203c11623fcda9787391c8b0d6bd",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:5ecea32bc7274774ccccf9ed08c9fb90b9643707eb88f12ac5090a8d5ebf9ab4"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              },
-              {
-                "key": "spec.updating#heading=## The Boundary with Reproduction",
-                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
-                "storage": "plain",
-                "fragment": "sha256:54e784c496eba7286c05e89df82b01917ef1496b6d4732cff27598ad86130759"
-              }
-            ]
-          },
-          "prepared-dry-run": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:60634af8fe566946281223708d9cf5b8916904cedd46753a1d49d518d878b23c",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:d10128e2072fd537a8db759da7be8cf84a0ef6f71ae9d9f89f6914531e9fccbe"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.updating#heading=## Forced, Offline, and Dry-Run Updates",
-                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
-                "storage": "plain",
-                "fragment": "sha256:132c1a6467315800cb57a83aa4520739228e5259a2e49ed0cf09828114749d9c"
-              }
-            ]
-          },
-          "prepared-integrate-forks": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:c1350cab2a77851c2cf5bd83d193bcce01396d904af59cc3aaa60db7437af105",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:3bd095f6798b9de137b11566b2147a3c5ce02af10a0b5c1b1bf52fffbc16192c"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## History",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e9e0cdab4af14bff8bf0f42aab0a3d09aac5854202e557e614a856284c0d9072"
-              },
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              },
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "prepared-propagate-waiting": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:f21376c64c7e2fce07668af22a313e9facaa6f1a7d56da644a64f2a0bac70bde",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:04ee8ee5d347f5ab9ae45ecb7f8140c7ed2613de36de2de6ecfd616cde0b1a12"
-            },
-            "evidence": [
-              {
-                "key": "spec.reproduction#heading=## Waiting for Content",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:df347d0f89cf4a9ef91125cc796078df48d8bfd25ae8faa34e26379678eb71e8"
-              },
-              {
-                "key": "spec.updating#heading=## The Boundary with Reproduction",
-                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
-                "storage": "plain",
-                "fragment": "sha256:54e784c496eba7286c05e89df82b01917ef1496b6d4732cff27598ad86130759"
-              }
-            ]
-          },
-          "push": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:2a05c9a7388aaa9558834375142c3ed4711f1bc6515f0c37607af00ccdff2d31",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:287f56fee3a78dec0982e4a70a3eac300ea5a6b64b212b6ab1a6e9927f0a186c"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.ledger#heading=### Structure Without Content",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:283477b0293d43146de198cc909abac2d2b149cd726757b65b200b2a49ef4302"
-              },
-              {
-                "key": "spec.reproduction#heading=## Knowledge That Cannot Be Reproduced",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:d0295b88e8df5d7a8daeb6abf55ca9c3b9b9afe07c8b299e6d6c5acb935a32aa"
-              }
-            ]
-          },
-          "read-ancestor": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:67e45dcb4cfb75052c945db65eef0c277b6f785636a3b9ceeff80a857e0f9b67",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:ebaf2444b973dfe97148ba7e4cdfd2fb9218230d6520e98987b5ed47d1534582"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              },
-              {
-                "key": "spec.reproduction#heading=## Replay",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:34244fef39dcc10559eeefab9697b1e21538ed0fc4fbf5a0da88942ea446b88a"
-              }
-            ]
-          },
-          "record-unresolved": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:f438bf9c9e36ceee0efc172eb9a1d1bf8a38630614f1c73b773547493ff0ba10",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:d8e14751b9431a590144d3e1350284cdacfb7df6a0f7f2cc3e9172003688b9ea"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "replacement": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:21741fab506c39fa3b47266b6c356fa5770ecaebe335f376aa3d3f1f3bca8068",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:07e0970164dcba7711dbd754795b8c99e5ab574de64edf9b9021ce682287f3c9"
-            },
-            "evidence": [
-              {
-                "key": "spec.reproduction#heading=## How a Recipient Obtains Content",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:4367f5f4a09e9c1c891139249f49357f558535e6a2405a1a1b4b74de8624514e"
-              }
-            ]
-          },
-          "resolve-markers": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:091c4b884bece2d0f1738d0286f17b98fecd55d884b7e9e0153813fe4d6ce770",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:62f4099c325f212a8c7919cfcb8ba6871a26a2898e3e90c1cc73dca499bf165f"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              },
-              {
-                "key": "spec.ledger#heading=## Atomicity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:0ed9491bb5f8df89592395024a5e23e553d3f7c9ca2ae238d27b2d9c7efd8d1d"
-              }
-            ]
-          },
-          "restore": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:c198f2e7949638a7326989aa6a410111763027fcf580d656559023ced38f2bed",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:18c50e0bfb04c9d4a9ba57f1d7f01bf33e689acf208787cb3e84d345fb88951a"
-            },
-            "evidence": [
-              {
-                "key": "spec.reproduction#heading=## How a Recipient Obtains Content",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:4367f5f4a09e9c1c891139249f49357f558535e6a2405a1a1b4b74de8624514e"
-              },
-              {
-                "key": "spec.updating#heading=## The Boundary with Reproduction",
-                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
-                "storage": "plain",
-                "fragment": "sha256:54e784c496eba7286c05e89df82b01917ef1496b6d4732cff27598ad86130759"
-              }
-            ]
-          },
-          "revert": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:4149d011c88ca1f0b2fda900245960e3a033b1a4d173052562b7b5c9c41febf2",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:b67dd5a55b381c4755e1b859de8050eab9d2b632d51673d0243b931e7072bd79"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Immutability",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:8b723799f35f735d0d3f3b890a743476939ca30b012142a684fd7c1e56abc58d"
-              }
-            ]
-          },
-          "stage-and-save-view": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:3e2a73503bef04139123b467611a56c186fb512274f92fa4b473d7454de3dfb7",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:3996349cfffa44117297b6cbcb585150490f7a291822967b2935918514eb2803"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Atomicity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:0ed9491bb5f8df89592395024a5e23e553d3f7c9ca2ae238d27b2d9c7efd8d1d"
-              }
-            ]
-          },
-          "subject-path": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:4a780e8a7ba19ad22bea5033116f6beccdccef1c8708d796ba20ca18086d61d1",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:66f2ca46d264e1c6159151fd91327bd0d5663bf3bbcd8f5f6d370176e43f7cc0"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Records",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:6ff212bbd7056014686043d0155dd1b948da6fd00ba15ab587e9c4d5a28d7900"
-              },
-              {
-                "key": "spec.interfaces#heading=### One Subject per File",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:229d0ae2c53c31c32995f1c3ce19022d10f4f4e4283c543257151aec78312845"
-              }
-            ]
-          },
-          "switch": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:5ea0abdcc64f5628aefe236a2dc87c2f936352a1eaf6148b8c1291d5bbf664dd",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:82af91163b5adde6b43fa90f75102633014a3670c1ab2d5955ecbe2fc3c5e91b"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              },
-              {
-                "key": "spec.ledger#heading=## Atomicity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:0ed9491bb5f8df89592395024a5e23e553d3f7c9ca2ae238d27b2d9c7efd8d1d"
-              }
-            ]
-          },
-          "sync-report-and-issue": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:987c0116a201bf62b8ce244ff0ea8b0fca8d88eb2aa03ffe3ccbf051d5c497c7",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:400f30893b1b827d424932fcd40e34a05fa37542812cf4c04b7aa2101bca2c34"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.ledger#heading=### Structure Without Content",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:283477b0293d43146de198cc909abac2d2b149cd726757b65b200b2a49ef4302"
-              }
-            ]
-          },
-          "targets": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:1104b79db6411eb127a93e9fae2b38de449dde11370ebcd9dec5da355cd201df",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:23b4a7995c4f0a3970bdddc1dc28ea8df3010f3feee9dd92c0f9df24ce9905fe"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "unit-tests-module": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:7047d0fbd1c7e930a051fd537a809aaa9b52525ca7ad3f3bfc44ea6cfa480f76",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:9e2b527c0c2ef8e420a81484531194c3114ecea2ee9e850ba12de15206fa715f"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              }
-            ]
-          },
-          "version-prefix": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:c06bd775024c6f6853c8c65baabd6de85a3dfceceb7413cf7858498181d05388",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:8a3dc0c72ba5956a33683cd75b1645636d3a692ab9a9540d726bad17f5e21508"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Immutability",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:8b723799f35f735d0d3f3b890a743476939ca30b012142a684fd7c1e56abc58d"
-              }
-            ]
-          },
-          "worktree-missing": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:28192909572a45dd0e93874ac8d91b244920811e33331786eedaca5ae39540f7",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:3c48fb89beda34630cc1420390fb5e09004bdc0aeaed86652b5fc2634e2e4154"
-            },
-            "evidence": [
-              {
-                "key": "spec.reproduction#heading=## Knowledge That Cannot Be Reproduced",
-                "snapshot": "sha256:a3b8dd02e5301334a5d619b73e161463967585846e4f164daae1d821c9c9c6ff",
-                "storage": "plain",
-                "fragment": "sha256:d0295b88e8df5d7a8daeb6abf55ca9c3b9b9afe07c8b299e6d6c5acb935a32aa"
-              },
-              {
-                "key": "code.evidence.distributed.worktree#lines=597-629",
-                "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-                "storage": "plain",
-                "fragment": "sha256:90e4ac199cf0e75ec03917c137a0e54727fc02fdff4740a381b6dea869106344"
-              }
-            ]
-          },
-          "worktree-open": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:05154332111ac57943c139e51206356ffe3ed4d69a8b454e4411756eb51fcabd",
-            "content": {
-              "snapshot": "sha256:bf96b6310867b1efd4ba6e0e7e99b38104d8efadc6f9381e0af95d0d262b371b",
-              "storage": "plain",
-              "fragment": "sha256:1429bd2cf221c366b8120c725f8f11c5bb0c4ac0c8cf70d596f6c5bd21bfce96"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.ledger#heading=## Identity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e88e0580a8955aa6902468979ff2099ae345d96aed72851e1d7359ac9eb2bce8"
-              }
-            ]
-          }
-        }
+        "storage": "encrypted",
+        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
+        "object": "sha256:afdf603978a2c54d4ef2abd4a5c816b433c89d14da83d9d86922b5ad16f9d6c0"
       }
     },
     "code.evidence.error": {
@@ -20690,804 +19042,13 @@
     },
     "code.evidence.project": {
       "plain": {
-        "object": "sha256:e0c967740a483f8cfc84c36ce472252700f230f927e027ce97414f559929d959",
-        "definition": "sha256:fdf872745d408b1d0a494e5241206784070d03cae0304d3d3748eafa8bc18919"
+        "object": "sha256:49ebb85850e59c6ec815958fe463c1b1114313df6386258cb1b09979dcada289",
+        "definition": "sha256:8dc50e64eb57d9acd623d4f712963d3d0aac86dc5987124beb5f4daa565f2f7d"
       },
       "pins": {
-        "storage": "plain",
-        "claims": {
-          "assessment": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:a3d54c57ac09b5df5ead7f01789aef78e806bdcba433e27350a17297ae942382",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:83c85a17aee392ef9ec5461561956874131f447d468a541f7b02f97f61efdb63"
-            },
-            "evidence": [
-              {
-                "key": "spec.verification#heading=## Assessment Records",
-                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
-                "storage": "plain",
-                "fragment": "sha256:b51a59adc574e891635c147f2bf2ab85b019a463e82dcb8acc7cb5f84dfaa22c"
-              },
-              {
-                "key": "spec.verification#heading=## Evaluating Citation Correctness",
-                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
-                "storage": "plain",
-                "fragment": "sha256:fa86a79ee7abb15f0f978c62494c679c27b567763f85274d54e9e83900addb0f"
-              },
-              {
-                "key": "spec.verification#heading=## Replaying a Run",
-                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
-                "storage": "plain",
-                "fragment": "sha256:08a847dea2a3b1904855d2ebefaaa717cf417a38aeaf8455b89d4acc0f286502"
-              }
-            ]
-          },
-          "branches": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:d645bc90cf1b045ee3ba74f935b6bba56f49cb9df8550fcac8a1e17def17cbf9",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:cd12a8512ff2891aab93012005378a5a042ee36f3a1e4ea44eb84a3e8d858092"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Branches",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:381c671cf1b1955cb49e9e08f414161e725c9010f252874b98dbe1af482b503c"
-              },
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "claim-coverage": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:9e5ebe69bdbd1e16acb76f06ba158d88db7cd678da29478c4553ca82e11f8e5e",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:c2d4b9b7ff4e7793b80f76f4df0fc5d8fc6c6e155d39e7b79ca78363a9dc1571"
-            },
-            "evidence": [
-              {
-                "key": "spec.verification#heading=## Claim Coverage",
-                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
-                "storage": "plain",
-                "fragment": "sha256:7997d1d9746f379206052480309c0eb0b0967d694eaef26af5bbeffc61b2eb01"
-              },
-              {
-                "key": "spec.verification#heading=## Broad Ranges",
-                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
-                "storage": "plain",
-                "fragment": "sha256:a8ceb62f02ab30a1ead6fca4aad2df0dddce911bbbb8d67bf943f74343b071ee"
-              }
-            ]
-          },
-          "clock-and-reload": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:e11889e3a8a4891f8a3c539e804f12bc9e5c880a8093f2134544ae17dfa960c5",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:fa2847520d881a96968cc942e18cd8fffefdd0bce5c33801fd0233f1466da319"
-            },
-            "evidence": [
-              {
-                "key": "spec.freshness#heading=## The Currency of Generated Knowledge",
-                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
-                "storage": "plain",
-                "fragment": "sha256:2e44e8f0da51ef8c78a2ab8b2a39c03af3df1d71e2315c980adf5929327ce720"
-              },
-              {
-                "key": "spec.freshness#heading=## The State of a Pair",
-                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
-                "storage": "plain",
-                "fragment": "sha256:279c7bab041e7b8290872622e2a6c73f8a42eb61ed12954dcb940cb484e23e76"
-              },
-              {
-                "key": "spec.overview#heading=## Components",
-                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
-                "storage": "plain",
-                "fragment": "sha256:ef7be0804aa07baedf9a940c4a80e493f72bab7aaf5c4d3d63b1a4085d40c47f"
-              }
-            ]
-          },
-          "fingerprint": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:d71adf32c2f3e043cdb0fcf62c782b977b55d4462ce730bb210089e4660785ea",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:e6492220154bdc729fd9af5af2124cb207a4e013e0e8ab22717fcccba35a5642"
-            },
-            "evidence": [
-              {
-                "key": "spec.extensions#heading=### Static Site and Server",
-                "snapshot": "sha256:4f4f33140522564fa058179508e008c78d94c2917c203b23c03d6e07df073016",
-                "storage": "plain",
-                "fragment": "sha256:68b731456f011c794289780e11fd794308f6bed38a27b450a538c92e4af292f0"
-              }
-            ]
-          },
-          "gc": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:910069f1d954ed84cf5b0d1dd9e37480db60f807be84a428e40387f3edc23142",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:e6d8eac604ac1bd322b2e25abcd56cfa99f37697afbba43e1be4492e53a8a078"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## The Object Store",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:076190ff71471ab9acc69c8663a1ae828ee6aca08e828f514b41a3ad69375a3c"
-              }
-            ]
-          },
-          "graph-queries": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:d3872ff8ff368b54ec35a964a3805746c32d9d125af3b0c912d14a74d9172ecd",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:6c674e900a2d4a8dd9f1f3aaaf6c03486dac56889291d26ae84b4b26a387abcd"
-            },
-            "evidence": [
-              {
-                "key": "spec.model#heading=## The Knowledge Graph",
-                "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
-                "storage": "plain",
-                "fragment": "sha256:f27add6f590ca01f1f2719ad8619c465c14d144f680c847adf2e357379900403"
-              }
-            ]
-          },
-          "history": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:d57e3874ab539e5152ad89baa30324e2970ec2995feb6fb09611f7abdfab5a41",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:c07478712b27ca885297fefd1a74a4e2b808f021d82d54b3a1ef285fe1bf32bd"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Sharing Through Git",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:ad63676d6ded23de87239d797f306a8396d469e3215e03f9ab5edda755a8b329"
-              }
-            ]
-          },
-          "initialize": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:cbf009eda434e557edfe5f7c4dbe8673d94dd67010c055d1410864878544815e",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:82605224eb4f78fed850d91ded827679a3b6f0e37c30fd9ba835c04b987174b6"
-            },
-            "evidence": [
-              {
-                "key": "spec.interfaces#heading=### Commands",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:863089b207a2970ff889682fd02a5e856f3ebb285ef62d697a296c70aa033a13"
-              }
-            ]
-          },
-          "list-tree": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:e8ff6066b28175125ce89169766b0895fd097ccdd4f8898f79dc53dfd591c3e9",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:c42024f12e417a06fa79856f13afa81fe3e5f0fef54a7487af026731f113821a"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Identity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e88e0580a8955aa6902468979ff2099ae345d96aed72851e1d7359ac9eb2bce8"
-              },
-              {
-                "key": "code.evidence.project#lines=511-528",
-                "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-                "storage": "plain",
-                "fragment": "sha256:bb72430bb0115e9c0f384b28c45dcb7a1c37ad284cb6c6451a6a9528138e459c"
-              }
-            ]
-          },
-          "load": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:b9d306b14d83a67160ee7044c42592ce8bcc352423e26b94b2bebae41eeec677",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:c3c246c39aab52b670f9ee3a1bd79bdbf5192ea8216d510dff112a980ee1c5ad"
-            },
-            "evidence": [
-              {
-                "key": "spec.model#heading=## Pieces of Knowledge",
-                "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
-                "storage": "plain",
-                "fragment": "sha256:e47d75a4536f4982e3506855d969cbd5c656603a9da90e8dcfa04628069b1f46"
-              },
-              {
-                "key": "spec.overview#heading=## Components",
-                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
-                "storage": "plain",
-                "fragment": "sha256:ef7be0804aa07baedf9a940c4a80e493f72bab7aaf5c4d3d63b1a4085d40c47f"
-              }
-            ]
-          },
-          "locate": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:70068f53f82cdbb7f3be5c0237096350a5b8850088ce983ff6e8099d6115ad37",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:80e0e5aa4d3c3656cc991ab71b28fb19e25684657bd4078034cf6c5680eff810"
-            },
-            "evidence": [
-              {
-                "key": "spec.verification#heading=## Coverage as a Check",
-                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
-                "storage": "plain",
-                "fragment": "sha256:9bbd3ca1c80ddad7e756b4a4f005d531ed315aaa16f008a63f4f9e930086c6cf"
-              },
-              {
-                "key": "spec.interfaces#heading=### Targets",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:6aa78786e1cf3c5ca51d324c2011250fa78e67df56f8428a742a32bd790af7a3"
-              }
-            ]
-          },
-          "log-and-diff": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:25b22981b5c1a40ec208e7eaf080077da0fa2b7de7f8b4af9e60c7edfefa1ba4",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:5d504bcc6581056234f5c50617583a5acdb68c09ac0a4170c099e960434722ba"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## History",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e9e0cdab4af14bff8bf0f42aab0a3d09aac5854202e557e614a856284c0d9072"
-              }
-            ]
-          },
-          "module-header": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:18dd8c455a882f33485759fec054c9bd266bf845415e44d07cc2f1594d7fa7e3",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:d394cdbb50b9ae90ab0b4c3e6917c54a64cef348e96783dbd7064f65fdaa7de1"
-            },
-            "evidence": [
-              {
-                "key": "spec.overview#heading=## Components",
-                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
-                "storage": "plain",
-                "fragment": "sha256:ef7be0804aa07baedf9a940c4a80e493f72bab7aaf5c4d3d63b1a4085d40c47f"
-              }
-            ]
-          },
-          "object": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:29ea11fe3510df9b3440589a81dff3ee62c7786fd28cbcbef08fea82a4a5ead0",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:75fe17ef439b93ff59c77192bcbf9db7e77745b9b3405a63c91eab957e439a7f"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## The Object Store",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:076190ff71471ab9acc69c8663a1ae828ee6aca08e828f514b41a3ad69375a3c"
-              },
-              {
-                "key": "spec.model#heading=## Versions and Identity",
-                "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
-                "storage": "plain",
-                "fragment": "sha256:e606f600a0ea3fb8c10e578a62216716bf093a4937cc1a5c14c2916a62d6476d"
-              }
-            ]
-          },
-          "object-types": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:5dc79aeefacaa859a7a910611968c87e0a95b33c4a7ba9f6b4e29631ad4c1495",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:3e505886e7cae31b72e162a515f7fd9f29d7121bca6a9f48210f46292e46f0f6"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## The Object Store",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:076190ff71471ab9acc69c8663a1ae828ee6aca08e828f514b41a3ad69375a3c"
-              },
-              {
-                "key": "code.evidence.project#lines=468-509",
-                "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-                "storage": "plain",
-                "fragment": "sha256:75fe17ef439b93ff59c77192bcbf9db7e77745b9b3405a63c91eab957e439a7f"
-              }
-            ]
-          },
-          "open": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:d4d1a60efcf2869aa77492c6fdbff2eb7a14b7246051c637c3b8c78250bb26a2",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:f723751bc02cb1959ddbda2f22414813e425e1cbc8107a8c639d9dc9de02163b"
-            },
-            "evidence": [
-              {
-                "key": "spec.interfaces#heading=### Global Options",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:47b73ccb8ee94044c7d05c804bb67b1dd981122860d8338bcf1ac84355b61800"
-              },
-              {
-                "key": "spec.interfaces#heading=### Layers and Precedence",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:ad09984973577e01e05d0d7fd42b3ffe280d1460233442ee71793ab38066e7e2"
-              }
-            ]
-          },
-          "open-for-status": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:f11c8d2a1366af641dea914eaf5bf7dd65fbdb124521ad0db28a761c64a4fc73",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:ffff5cef7a15b66b7e222cea0c15d7822c283e9f637a4992e7d97d3a6baf4499"
-            },
-            "evidence": [
-              {
-                "key": "spec.interfaces#heading=### Strict Validation",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:8f53d93f1cb8bf58f994194c3d61e0b4b6cbbef3f2924dfd581bff0258db1a18"
-              }
-            ]
-          },
-          "pairs-and-problems": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:bb3041890d25bb6d70d5f3dd31b80806ab1fe39512a745bf36094bd908ba9082",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:ed63c771c542cbb0902e99cfc036fc1836518308f6913b5628b4e60d96a2a99a"
-            },
-            "evidence": [
-              {
-                "key": "spec.model#heading=## Pieces of Knowledge",
-                "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
-                "storage": "plain",
-                "fragment": "sha256:e47d75a4536f4982e3506855d969cbd5c656603a9da90e8dcfa04628069b1f46"
-              },
-              {
-                "key": "spec.interfaces#heading=## Validation",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:20e9cc82e834389f862270e67920e84168a8225e0b93b857d920030205a90619"
-              }
-            ]
-          },
-          "pending-adoptions": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:bc5769b2b9b03f891a88db318edfe7a73ed18aebdecd475148baa2eb2e8dc1e6",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:02759d68c844b5ae06f6d9ef0e8dbc11c51f6a3eac1c8534607e4e8ad8fe87d5"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Atomicity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:0ed9491bb5f8df89592395024a5e23e553d3f7c9ca2ae238d27b2d9c7efd8d1d"
-              },
-              {
-                "key": "spec.interfaces#heading=### Commands",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:863089b207a2970ff889682fd02a5e856f3ebb285ef62d697a296c70aa033a13"
-              }
-            ]
-          },
-          "pin": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:13029b186558bf390c91f21f5302835055f47b4cf387301aa824f18a382e395c",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:916e51e9cd965721f0c9d716a360a08bcd73d96537a243f2752b34acbc2e2fde"
-            },
-            "evidence": [
-              {
-                "key": "spec.freshness#heading=## Remembering a Judgment",
-                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
-                "storage": "plain",
-                "fragment": "sha256:050a444bbe9a00238465ada728c935df8c9bb58b142858e4dd93cfa086862900"
-              },
-              {
-                "key": "spec.updating#heading=## Updating and Pinning",
-                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
-                "storage": "plain",
-                "fragment": "sha256:5a388f854519661b017306551f5a30d6ff22ae94422b5140846091dc1e374657"
-              }
-            ]
-          },
-          "project-type": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:6331335aa3f63b5e0c88b98d96a5b927b82491835381ef306617611dd79018e5",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:b719fb5f24d7d9adf38da463bb7133743b9d14043d2fba71786ee2bbd96c8ffc"
-            },
-            "evidence": [
-              {
-                "key": "spec.overview#heading=## Components",
-                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
-                "storage": "plain",
-                "fragment": "sha256:ef7be0804aa07baedf9a940c4a80e493f72bab7aaf5c4d3d63b1a4085d40c47f"
-              },
-              {
-                "key": "spec.interfaces#heading=### Targets",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:6aa78786e1cf3c5ca51d324c2011250fa78e67df56f8428a742a32bd790af7a3"
-              }
-            ]
-          },
-          "prune-store": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:0d090e13c4d01a62a9f92eb74434e6048d73dd8524ecf9b8be0bc065603dce5f",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:efc2da154692f3216495424d6368e2d3f137f91f2b7110d620ea254306073a5e"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## The Object Store",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:076190ff71471ab9acc69c8663a1ae828ee6aca08e828f514b41a3ad69375a3c"
-              }
-            ]
-          },
-          "pruned": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:c20b0fbee8c9adf6076806572a3d134fc0a758614fdbad3355d629b10006859f",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:6f3906d96b62be5422107d01d08a5cb711cf870c7c87871b1a4234c62daa474b"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## The Object Store",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:076190ff71471ab9acc69c8663a1ae828ee6aca08e828f514b41a3ad69375a3c"
-              },
-              {
-                "key": "code.evidence.project#lines=560-569",
-                "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-                "storage": "plain",
-                "fragment": "sha256:efc2da154692f3216495424d6368e2d3f137f91f2b7110d620ea254306073a5e"
-              }
-            ]
-          },
-          "push-and-sync-status": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:3e7afac15b1e478816742fe3b406de691f05594304074e79265356087b7e87cf",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:d228c90b8afb83d2d4553b75714d3095097a2e33263acf1c44460eb015634b65"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.ledger#heading=### Structure Without Content",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:283477b0293d43146de198cc909abac2d2b149cd726757b65b200b2a49ef4302"
-              }
-            ]
-          },
-          "requirement-coverage": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:3c1591f0374f57d74ca48d777560e473cf55a5be92838379bfa43cbf1560fa26",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:eb39b5f745a32e9970edb0cb79e35a0124e9e9fe8042e05c4db7958d8738afcf"
-            },
-            "evidence": [
-              {
-                "key": "spec.verification#heading=## Requirement Coverage",
-                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
-                "storage": "plain",
-                "fragment": "sha256:5808688d79daabbd8abd18741ab85bcefc7d188fd913a1fbf8de229fc34d3f3b"
-              }
-            ]
-          },
-          "resolve": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:77fad7b03b182a6efc4a04938ab1a88f590f0e9eff4cfefa356ce8c1c54749b6",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:2a1e4882d3ae65dce9475affc043e010f1149a3bb52252bf6f277c725ec9ec46"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=### Merging and Conflicts",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e224920160aa401efa553d422b7e028c96dc1603974c6221c3677530c56c973"
-              }
-            ]
-          },
-          "revert": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:6b53ec284082105f3e95f723fb75b02c41ff04439ae5eaa06c536e464cbfb304",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:979cd8705c26d8050f6f59a763ec1201a4adf52b4da30423469260f14ef101ea"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Immutability",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:8b723799f35f735d0d3f3b890a743476939ca30b012142a684fd7c1e56abc58d"
-              }
-            ]
-          },
-          "root-and-config": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:fece75cd1b3977d3182e8cb6ab8a566d35b7798dc04b83f4afa906f9fc8238b6",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:1e9786302c1a49e6f4ac35dbb05704a1205469167842c27a12ae1c3f892f8157"
-            },
-            "evidence": [
-              {
-                "key": "spec.overview#heading=## Components",
-                "snapshot": "sha256:689e7f874a09a3c2c0793a4a80f564bdf7d3d3592822b677f4514af5b2cf53eb",
-                "storage": "plain",
-                "fragment": "sha256:ef7be0804aa07baedf9a940c4a80e493f72bab7aaf5c4d3d63b1a4085d40c47f"
-              },
-              {
-                "key": "spec.interfaces#heading=### Layers and Precedence",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:ad09984973577e01e05d0d7fd42b3ffe280d1460233442ee71793ab38066e7e2"
-              }
-            ]
-          },
-          "select-and-find": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:8e7d2bb18156e99e8ff45fd2041db967abc0e4e3f856525734381fd7e0b7cc5b",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:76fcbf8e3d3990841d900d4bb980c633f81de3f2d1b0251b682d73e166615ec6"
-            },
-            "evidence": [
-              {
-                "key": "spec.interfaces#heading=### Targets",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:6aa78786e1cf3c5ca51d324c2011250fa78e67df56f8428a742a32bd790af7a3"
-              }
-            ]
-          },
-          "snapshot-text": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:50a68863d63dd4e9791a3f9db0ce8ebc06bcb66b361087944077d625b4df8523",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:bb72430bb0115e9c0f384b28c45dcb7a1c37ad284cb6c6451a6a9528138e459c"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## The Object Store",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:076190ff71471ab9acc69c8663a1ae828ee6aca08e828f514b41a3ad69375a3c"
-              },
-              {
-                "key": "spec.ledger#heading=## Identity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e88e0580a8955aa6902468979ff2099ae345d96aed72851e1d7359ac9eb2bce8"
-              }
-            ]
-          },
-          "status-and-show": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:ff58809e0ca6cb967adfee6674a1565b5b5890c5900dbde0c0ac547c03e2271a",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:86e30e3cc6bef503d3ea5bb8bd7063a1bbfbb74e0506190998d898ac763c8dd6"
-            },
-            "evidence": [
-              {
-                "key": "spec.freshness#heading=## The State of a Pair",
-                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
-                "storage": "plain",
-                "fragment": "sha256:279c7bab041e7b8290872622e2a6c73f8a42eb61ed12954dcb940cb484e23e76"
-              },
-              {
-                "key": "spec.interfaces#heading=### Commands",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:863089b207a2970ff889682fd02a5e856f3ebb285ef62d697a296c70aa033a13"
-              },
-              {
-                "key": "spec.model#heading=## The Knowledge Graph",
-                "snapshot": "sha256:4b5bf31b6230b50265c76d7d019f6b062da27f4f1a9b8b5449814740190c5d97",
-                "storage": "plain",
-                "fragment": "sha256:f27add6f590ca01f1f2719ad8619c465c14d144f680c847adf2e357379900403"
-              }
-            ]
-          },
-          "store-check": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:f4d07250c497b4280e43202c538f68ca876ba885e93150e8932c8bf3d39114a3",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:24cae065764c073e220cb3c906d1731bbfc20c4aa79ddfecec04e9ba781a49d3"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Identity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e88e0580a8955aa6902468979ff2099ae345d96aed72851e1d7359ac9eb2bce8"
-              },
-              {
-                "key": "code.evidence.project#lines=530-558",
-                "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-                "storage": "plain",
-                "fragment": "sha256:a2005bc7b02a0bd09023d49898908e1fdc49e99f128bfd05631348648f02ed1d"
-              }
-            ]
-          },
-          "update": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:ff68d984ac2857d586cee3e4bbae0f888f850e59d4eb5672c76eb86fdcaa4ad7",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:f5bcdcd257266aa9017c0d8764eb24e769b1cd12ad529265d7c5e0140e7d02b1"
-            },
-            "evidence": [
-              {
-                "key": "spec.updating#heading=## What an Update Is",
-                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
-                "storage": "plain",
-                "fragment": "sha256:28adc53fd109b2b28ac1138a801fe53e0e98193bd0f571111eab22cc23efd3e8"
-              },
-              {
-                "key": "spec.ledger#heading=## Participants and Synchronization",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:1e2595ed221a9ffff2f9d894814de2616d4307a058740b48ab0870b59ef8ca95"
-              },
-              {
-                "key": "spec.updating#heading=## Forced, Offline, and Dry-Run Updates",
-                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
-                "storage": "plain",
-                "fragment": "sha256:132c1a6467315800cb57a83aa4520739228e5259a2e49ed0cf09828114749d9c"
-              }
-            ]
-          },
-          "usage": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:dd1ec5aef2fc75c39f0e1d9ccbf7f532f129f3116bc11975e38eccc2fe9a7952",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:beb9976d5c1748b2b0a4cd78c844908f93cd9e4905a6e92552580a4d7ae20277"
-            },
-            "evidence": [
-              {
-                "key": "spec.verification#heading=## Usage Coverage",
-                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
-                "storage": "plain",
-                "fragment": "sha256:8e02b82ec6dc886cffe36f49a7334c7022881947aa0285ed6ee0f43787533c19"
-              },
-              {
-                "key": "spec.verification#heading=## Counted Lines",
-                "snapshot": "sha256:90798a83b9235fa544cd971eb1021653f936199a5b8f6cc28f4b06375dbc0731",
-                "storage": "plain",
-                "fragment": "sha256:afbbf201548ef03eaa272ea0a5d80f1487af7f148041a901e6cd65040e0754d4"
-              }
-            ]
-          },
-          "validate": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:d91eeb57f712683fa18f404355fd6fc682bd653bf45eb912e1712d3d97be6763",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:2aaeaba233df87cf5b03869cfc1c37e64c9943bd053df164bd8b94ad55837566"
-            },
-            "evidence": [
-              {
-                "key": "spec.interfaces#heading=## Validation",
-                "snapshot": "sha256:c99af555d4f1dc53a38cb993485d3ed6082c958a1dfffa3e66983b4af61ffbc5",
-                "storage": "plain",
-                "fragment": "sha256:20e9cc82e834389f862270e67920e84168a8225e0b93b857d920030205a90619"
-              }
-            ]
-          },
-          "verify-store": {
-            "recorded_at": "2026-11-29T04:10:05.793073Z",
-            "definition": "sha256:4dbfc7f28361398575ab8f4e734fe6c7be683ae76dad36b6af13bcdc4dfe9d0f",
-            "content": {
-              "snapshot": "sha256:738446b74c1ab5dbebaa9e439ef3b52b119077dfcf74c232d808ae129c9cefe4",
-              "storage": "plain",
-              "fragment": "sha256:a2005bc7b02a0bd09023d49898908e1fdc49e99f128bfd05631348648f02ed1d"
-            },
-            "evidence": [
-              {
-                "key": "spec.ledger#heading=## Identity",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:e88e0580a8955aa6902468979ff2099ae345d96aed72851e1d7359ac9eb2bce8"
-              },
-              {
-                "key": "spec.ledger#heading=## The Object Store",
-                "snapshot": "sha256:b423ec3b69c1e79f7d579cd09a72a0e23391d5162d005020d307c3708d6f97e9",
-                "storage": "plain",
-                "fragment": "sha256:076190ff71471ab9acc69c8663a1ae828ee6aca08e828f514b41a3ad69375a3c"
-              }
-            ]
-          }
-        }
+        "storage": "encrypted",
+        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
+        "object": "sha256:493a5117b040048f9b366c077816d7c34c50c6968de680e1e5849eacd0171386"
       }
     },
     "code.evidence.protection": {
@@ -32816,36 +30377,10 @@
       }
     },
     "doc.install": {
-      "replay": {
-        "version": 1,
-        "object": "sha256:69b071c2db95a559f6052fc4e29287dccda79550a74ec9891221f415bd3798c3",
-        "inputs": [
-          "code.evidence-cli.cli",
-          "code.evidence-cli.extensions",
-          "code.evidence-completions._evidence",
-          "code.evidence-completions.evidence-bash",
-          "code.evidence-completions.evidence-fish",
-          "code.evidence-completions.main",
-          "doc.book.basics.index",
-          "doc.book.getting-started.index",
-          "manifest.evidence-assess",
-          "manifest.evidence-cli",
-          "manifest.evidence-completions",
-          "manifest.evidence-daemon",
-          "manifest.evidence-wiki",
-          "manifest.workspace",
-          "spec.extensions",
-          "spec.interfaces",
-          "spec.model",
-          "spec.overview",
-          "test.evidence-cli.cli",
-          "test.evidence-completions.cli"
-        ]
-      },
       "pins": {
         "storage": "encrypted",
         "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
-        "object": "sha256:998eecd773e2c08d576c1794403efcc2a832cfcc309043b55597f33ae05b1b4b"
+        "object": "sha256:0ee8c06121a83a010cee5bea9712ff57b02b391140f4a8e5b7c022fc5f2d08cb"
       }
     },
     "doc.reference.evidence-assess": {
@@ -33212,6 +30747,122 @@
         "object": "sha256:2dfd4049f222fc5f971afed603d7d06cca53748e29a2025f5db59c604614c80b"
       }
     },
+    "doc.reference.evidence-reconcile": {
+      "plain": {
+        "object": "sha256:b1ac6802aba89e0cd750adfb19d98d4648eff2ae7eb06756d286c657620e48d2",
+        "definition": "sha256:f0955ae5c31ed0e652234d96a66efe126d43e0cc2350407ee09fdfa46b2fb376"
+      },
+      "pins": {
+        "storage": "plain",
+        "claims": {
+          "intro": {
+            "recorded_at": "2026-11-29T11:34:58.707125Z",
+            "definition": "sha256:171e9401f00d22f4b57a7002bea92f7288a1b326ba66590619fc993dda7a760a",
+            "content": {
+              "snapshot": "sha256:a61a1c6c5c8028f375df91c500ae7f3d274e60fc422925a41a20a127dd9b2788",
+              "storage": "plain",
+              "fragment": "sha256:c12a9717120cf0480b8eee561158879d25ed4b019d365ed669eeda6e3bed40f5"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              },
+              {
+                "key": "manifest.evidence-reconcile#lines=1-10",
+                "snapshot": "sha256:c2c8e93702f0b6a5fedacf05b229291ca498a418e202f963f904c3cb9d00b9a3",
+                "storage": "plain",
+                "fragment": "sha256:382ccd71b0a82edd941f678b155007e38c1937f2b956e8880174984d2bfca170"
+              }
+            ]
+          },
+          "operation": {
+            "recorded_at": "2026-11-29T11:38:49.2959Z",
+            "definition": "sha256:3ba2684f35a7ab2f5fac9053f4ed0bb5e46964331a9789938cdddc76dd9b2ae3",
+            "content": {
+              "snapshot": "sha256:a61a1c6c5c8028f375df91c500ae7f3d274e60fc422925a41a20a127dd9b2788",
+              "storage": "plain",
+              "fragment": "sha256:ebf4e5bf79f801e2705ea8ccb8bd20b686fa3f210274d324f7d5298b07d5547a"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=## Reconciliation",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:5582749d2ea4060e334543d156a6028f4bf6fad17921134ca75b27186f2564d1"
+              },
+              {
+                "key": "spec.extensions#heading=### Local Control",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:89073b221a21e44275ea1575c73e53fd5a9ea29dcbc0078859f1e12473afeff3"
+              },
+              {
+                "key": "code.evidence-reconcile.cli#lines=13-89",
+                "snapshot": "sha256:2cb876a6d54ad4b71d8e47109062ed35c49a777e6794ada31a19e7c5cc426261",
+                "storage": "plain",
+                "fragment": "sha256:63228b9169b3e101b21b9a3d2551ad0339937251228eabae95c325d50f312064"
+              },
+              {
+                "key": "code.evidence-reconcile.daemon#lines=13-26",
+                "snapshot": "sha256:0bb1e4200517d295301a3c709a306cd94a3763d1e6a9dc65045fd34bf55389df",
+                "storage": "plain",
+                "fragment": "sha256:f5c4c98fed293a63270fcfd49af3a1a00ce96bec58605472bdecab85cdbeb92c"
+              },
+              {
+                "key": "code.evidence-reconcile.lib#lines=18-34",
+                "snapshot": "sha256:ae6797b10cabd4c36065a93e5cd874d74b27a1e3268693ff3b343ccefe82c898",
+                "storage": "plain",
+                "fragment": "sha256:d18d50914319fc94d8dd674fa1028356f03152afda030270fe8396b28f22ba16"
+              }
+            ]
+          },
+          "production-and-citation": {
+            "recorded_at": "2026-11-29T11:34:58.707125Z",
+            "definition": "sha256:75456b7ae9517272cf2bdbb9e912c42e0d5b12fec34670ab9efef7021874191a",
+            "content": {
+              "snapshot": "sha256:a61a1c6c5c8028f375df91c500ae7f3d274e60fc422925a41a20a127dd9b2788",
+              "storage": "plain",
+              "fragment": "sha256:6edbde28b9110bc7bf64827acb6710a1c8f46d699a161191112f9a96a57720fc"
+            },
+            "evidence": [
+              {
+                "key": "spec.extensions#heading=### Decisions and Records",
+                "snapshot": "sha256:c8977e700a467712acaf88996b1c2142fdff9765d4e4cd56c14655b3a6cde581",
+                "storage": "plain",
+                "fragment": "sha256:c3ec0c242ce81873b4c9580c9bfc5e59e3dd221f4f47794fda3248cf77bcab31"
+              },
+              {
+                "key": "spec.updating#heading=## Choosing What Runs",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "fragment": "sha256:072280656beb3adadb6b2793e01be3eca0ebd8c2907fd2b50988e1cf67c53463"
+              },
+              {
+                "key": "spec.updating#heading=## What a Run Sees",
+                "snapshot": "sha256:055f7ef4946768580960d655b72c6c3b6e7cbe5e91bb81c9c4d161f8be935eb7",
+                "storage": "plain",
+                "fragment": "sha256:c058fb01e49e0c4e9476cc19de7f3070fa05fb6bd49d037d270e1a5d90abaa57"
+              },
+              {
+                "key": "spec.freshness#heading=## The State of a Claim",
+                "snapshot": "sha256:4bd05b405506d444bf9888744ed8eccd7dcffc199d41a1733a970f5c36cccfcb",
+                "storage": "plain",
+                "fragment": "sha256:1ef8f1890faa1f304965d58ef49ef975b4310cf8be234d8e7076b45577f7c326"
+              },
+              {
+                "key": "test.evidence-reconcile.service#lines=87-206",
+                "snapshot": "sha256:eb5148fc93f0c88186162d2dc155d713f8a9a96350ac7ee8c50ea91bc527200c",
+                "storage": "plain",
+                "fragment": "sha256:66a181506e04f98d4237beaf6f81b0a5bd4eeae4cd458efe6bf6cad19fc1f644"
+              }
+            ]
+          }
+        }
+      }
+    },
     "doc.reference.evidence-resolve": {
       "replay": {
         "version": 1,
@@ -33414,7 +31065,7 @@
     "doc.reference.extensions": {
       "replay": {
         "version": 1,
-        "object": "sha256:69ce70808764824899b45747c7d5ec0225aa79ebfdf60100c5ca26b441560f21",
+        "object": "sha256:9f1ae1c71759208ec84e5add4155801735f440005463ef397bf2cc2ae1369f51",
         "inputs": [
           "code.evidence-cli.extensions",
           "code.evidence-cli.main",
@@ -33423,6 +31074,7 @@
           "doc.reference.evidence-assess",
           "doc.reference.evidence-completions",
           "doc.reference.evidence-daemon",
+          "doc.reference.evidence-reconcile",
           "doc.reference.evidence-wiki",
           "doc.reference.setup",
           "spec.extensions",
@@ -33433,7 +31085,7 @@
       "pins": {
         "storage": "encrypted",
         "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
-        "object": "sha256:d7fa825900a6c3e9ff393f69ba3d3f6bb8922070b464043055e7871f7bc7abce"
+        "object": "sha256:fab52bf2ed678cb71740548ff02670c78d1509b37d998c81f59c408868480bdb"
       }
     },
     "doc.reference.guides.config-file": {
@@ -33546,112 +31198,10 @@
       }
     },
     "doc.summary": {
-      "replay": {
-        "version": 1,
-        "object": "sha256:16fb1b518847af209d508a749027a24bfef6911bc991a062e38a5640c8d26ce2",
-        "inputs": [
-          "doc.about",
-          "doc.book.basics.checking-status",
-          "doc.book.basics.citing-knowledge",
-          "doc.book.basics.getting-a-project",
-          "doc.book.basics.index",
-          "doc.book.basics.recording-knowledge",
-          "doc.book.basics.summary",
-          "doc.book.basics.undoing",
-          "doc.book.basics.viewing-history",
-          "doc.book.basics.working-with-peers",
-          "doc.book.branching.basic-branching-and-merging",
-          "doc.book.branching.branch-management",
-          "doc.book.branching.index",
-          "doc.book.branching.nutshell",
-          "doc.book.branching.resolving-conflicts",
-          "doc.book.branching.summary",
-          "doc.book.customizing.configuration",
-          "doc.book.customizing.extensions",
-          "doc.book.customizing.index",
-          "doc.book.customizing.storage-policy",
-          "doc.book.customizing.summary",
-          "doc.book.distributed.acquisitions",
-          "doc.book.distributed.contributing",
-          "doc.book.distributed.index",
-          "doc.book.distributed.maintaining",
-          "doc.book.distributed.summary",
-          "doc.book.distributed.workflows",
-          "doc.book.getting-started.about-version-control",
-          "doc.book.getting-started.command-line",
-          "doc.book.getting-started.first-time-setup",
-          "doc.book.getting-started.getting-help",
-          "doc.book.getting-started.index",
-          "doc.book.getting-started.installing",
-          "doc.book.getting-started.summary",
-          "doc.book.getting-started.what-is-evidence",
-          "doc.book.git.evidence-in-git",
-          "doc.book.git.index",
-          "doc.book.git.summary",
-          "doc.book.internals.encryption",
-          "doc.book.internals.index",
-          "doc.book.internals.journal",
-          "doc.book.internals.ledger",
-          "doc.book.internals.objects",
-          "doc.book.internals.records",
-          "doc.book.internals.replay",
-          "doc.book.internals.summary",
-          "doc.book.server.bare-peers",
-          "doc.book.server.daemon",
-          "doc.book.server.index",
-          "doc.book.server.protocols",
-          "doc.book.server.summary",
-          "doc.book.tools.citation-assessment",
-          "doc.book.tools.coverage",
-          "doc.book.tools.index",
-          "doc.book.tools.querying-the-graph",
-          "doc.book.tools.summary",
-          "doc.book.tools.wikis",
-          "doc.cheat-sheet",
-          "doc.install",
-          "doc.reference.administration",
-          "doc.reference.branching",
-          "doc.reference.evidence-assess",
-          "doc.reference.evidence-branch",
-          "doc.reference.evidence-clone",
-          "doc.reference.evidence-completions",
-          "doc.reference.evidence-config",
-          "doc.reference.evidence-daemon",
-          "doc.reference.evidence-diff",
-          "doc.reference.evidence-gc",
-          "doc.reference.evidence-graph",
-          "doc.reference.evidence-init",
-          "doc.reference.evidence-log",
-          "doc.reference.evidence-merge",
-          "doc.reference.evidence-push",
-          "doc.reference.evidence-resolve",
-          "doc.reference.evidence-revert",
-          "doc.reference.evidence-status",
-          "doc.reference.evidence-switch",
-          "doc.reference.evidence-update",
-          "doc.reference.evidence-wiki",
-          "doc.reference.extensions",
-          "doc.reference.guides.config-file",
-          "doc.reference.guides.evid-format",
-          "doc.reference.guides.glossary",
-          "doc.reference.guides.index",
-          "doc.reference.inspection",
-          "doc.reference.projects",
-          "doc.reference.setup",
-          "doc.reference.sharing",
-          "doc.reference.updating",
-          "spec.extensions",
-          "spec.interfaces",
-          "spec.ledger",
-          "spec.model",
-          "spec.overview",
-          "spec.verification"
-        ]
-      },
       "pins": {
         "storage": "encrypted",
         "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
-        "object": "sha256:f1c5dfeaa3e5129a085932be494b2d5dfd08520be542ee07df3d51e4eb945293"
+        "object": "sha256:d806ba56e135cbca2a38d21f9f5249bc9cb4d83ad3636165836c2009a50d831a"
       }
     },
     "manifest.cas-fs": {
@@ -33967,6 +31517,17 @@
         }
       }
     },
+    "manifest.evidence-reconcile": {
+      "plain": {
+        "object": "sha256:41710c375fc3ae4fd88cdcd5a56510486c52ada9743568a05266fea15337d880",
+        "definition": "sha256:d79fe169d20382e97efa082f1e8625b2eaee267eab25c3a7d10d10fd31441c31"
+      },
+      "pins": {
+        "storage": "encrypted",
+        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
+        "object": "sha256:cede70eee1f7f2475962c6c2fb0f8949fefa3d7578df8e4d443a37b3322e615a"
+      }
+    },
     "manifest.evidence-wiki": {
       "plain": {
         "object": "sha256:695455859105f8a7b5b088802d22370afd92632066f516a6108f25dc20aa7710",
@@ -34226,13 +31787,13 @@
     },
     "manifest.workspace": {
       "plain": {
-        "object": "sha256:b7e3c8ca1be4dd65f9b8bf200fb6c3ff4c3c44f89ca45083c5c348e4cc29337e",
-        "definition": "sha256:086713405355cb94c2c6d0579376dd4fd218ec94fec7200912fc8955b70c6663"
+        "object": "sha256:ffff30dd4c9d39cfc9fe047c9cf8602c2529644182b6ea31038c11092aadace9",
+        "definition": "sha256:092aec04622c8d80ec951163da00df21d680b7594d9b8bc7723671f8e75fb01e"
       },
       "pins": {
         "storage": "encrypted",
         "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
-        "object": "sha256:028f4221ae185066585f57d47f2c9a5d43b6bfc222c43ae36069c506205c4f7f"
+        "object": "sha256:14591262e5a00b727d187ea83c7f11479f728f7e20478f7bf9199fef3a1254f2"
       }
     },
     "manifest.xtask": {
@@ -38274,122 +35835,13 @@
     },
     "spec.extensions": {
       "plain": {
-        "object": "sha256:347b9d03e3f830f56959c5c8a6e7b33c429c1416be0ed35e2fa5f81ec8a2ddb6",
-        "definition": "sha256:2bb393d66dd9d6f20b36aae95fd52d6703f4a2c568f888b738d83cfa29eb3bda"
+        "object": "sha256:9d7fe17a9ad4f497cef4dd38986c57c2f095b9a0a647129cae6177be10f61635",
+        "definition": "sha256:935a442bc96b963173b7b1c7c4508a10ffda51d13be5d128ebf577a8529f4b24"
       },
       "pins": {
-        "storage": "plain",
-        "claims": {
-          "completions": {
-            "recorded_at": "2026-11-29T11:10:23.580432Z",
-            "definition": "sha256:7d6c015cf884d1d603d796177b12c90bf822446d1b39c9d5937e27b787c5c1b6",
-            "content": {
-              "snapshot": "sha256:3e419de31fd676cd021376b1fd3c5faae0315482f21d94819fd89675ba71b75e",
-              "storage": "plain",
-              "fragment": "sha256:ed5b2f558a5811eaf64495090b14dbc1405ecf21eeefd12f84af91ee88670a46"
-            },
-            "evidence": [
-              {
-                "key": "agents#heading=## Architecture",
-                "snapshot": "sha256:e8a4946f47cad503b572111689664ca2d42dfe55a8b8f6e8019c7b83f0ab2cdb",
-                "storage": "plain",
-                "fragment": "sha256:912d8c96ec79e21d9fab5d7e9e0a36d734a4de754f1cb2ab389e84c2c1cbac0e"
-              }
-            ]
-          },
-          "intro": {
-            "recorded_at": "2026-11-29T11:10:23.580432Z",
-            "definition": "sha256:81a3080c6c16e0e37077012590a1ef0b3db367696d25b05ea05cbb1c3ad9690e",
-            "content": {
-              "snapshot": "sha256:3e419de31fd676cd021376b1fd3c5faae0315482f21d94819fd89675ba71b75e",
-              "storage": "plain",
-              "fragment": "sha256:73072d39ee4881f998e371ad4c5327ea1c286db75a797dccdbc635242fe62186"
-            },
-            "evidence": [
-              {
-                "key": "agents#heading=## Architecture",
-                "snapshot": "sha256:e8a4946f47cad503b572111689664ca2d42dfe55a8b8f6e8019c7b83f0ab2cdb",
-                "storage": "plain",
-                "fragment": "sha256:912d8c96ec79e21d9fab5d7e9e0a36d734a4de754f1cb2ab389e84c2c1cbac0e"
-              }
-            ]
-          },
-          "the-daemon": {
-            "recorded_at": "2026-11-29T11:10:23.580432Z",
-            "definition": "sha256:2da30a2d0ecdceeb7d6188331ca66a969b7a115555e4589eceddcc0fe74ec7cc",
-            "content": {
-              "snapshot": "sha256:3e419de31fd676cd021376b1fd3c5faae0315482f21d94819fd89675ba71b75e",
-              "storage": "plain",
-              "fragment": "sha256:2132c557f4e88628a5def2d11b4c6b3207bc7760356905a61ab25d6d6cb468dd"
-            },
-            "evidence": [
-              {
-                "key": "agents#heading=#### Decentralization",
-                "snapshot": "sha256:e8a4946f47cad503b572111689664ca2d42dfe55a8b8f6e8019c7b83f0ab2cdb",
-                "storage": "plain",
-                "fragment": "sha256:eff48d4c30ecdcb7939672517f48a8a2ae0d4ec0e13650f891bbfed96447db22"
-              },
-              {
-                "key": "agents#heading=#### Security",
-                "snapshot": "sha256:e8a4946f47cad503b572111689664ca2d42dfe55a8b8f6e8019c7b83f0ab2cdb",
-                "storage": "plain",
-                "fragment": "sha256:60e109e641a71cbbaa8d8ac12c97c0c1cb8b93c6ed59fb87804802db8c45afdb"
-              }
-            ]
-          },
-          "the-wiki": {
-            "recorded_at": "2026-11-29T11:10:23.580432Z",
-            "definition": "sha256:56b7e09024e092461cec7d41ffc5e4695ee69d18fc99a9819285a5222de015ee",
-            "content": {
-              "snapshot": "sha256:3e419de31fd676cd021376b1fd3c5faae0315482f21d94819fd89675ba71b75e",
-              "storage": "plain",
-              "fragment": "sha256:df5af096b9ce581f4fb918ffedfc80cd25ab47c79a2ffa68334713fadaeea278"
-            },
-            "evidence": [
-              {
-                "key": "agents#heading=## Vision",
-                "snapshot": "sha256:e8a4946f47cad503b572111689664ca2d42dfe55a8b8f6e8019c7b83f0ab2cdb",
-                "storage": "plain",
-                "fragment": "sha256:ac2e059bfee9a64bad4fe7cd64ce3b2734fa4b91e1fed6c2986a7092846d3ce9"
-              },
-              {
-                "key": "agents#heading=### Knowledge Relationships Through Evidence",
-                "snapshot": "sha256:e8a4946f47cad503b572111689664ca2d42dfe55a8b8f6e8019c7b83f0ab2cdb",
-                "storage": "plain",
-                "fragment": "sha256:c7b800eb5759999be10f12ab6ffe09713cbba7741b4d9f26673a00dbd2cf8c83"
-              },
-              {
-                "key": "agents#heading=### Verification of Evidence Correctness",
-                "snapshot": "sha256:e8a4946f47cad503b572111689664ca2d42dfe55a8b8f6e8019c7b83f0ab2cdb",
-                "storage": "plain",
-                "fragment": "sha256:8879c39bd97ceabf666016279f4479747bc214fa07cbeca000aee06f1a24284d"
-              },
-              {
-                "key": "agents#heading=#### Security",
-                "snapshot": "sha256:e8a4946f47cad503b572111689664ca2d42dfe55a8b8f6e8019c7b83f0ab2cdb",
-                "storage": "plain",
-                "fragment": "sha256:60e109e641a71cbbaa8d8ac12c97c0c1cb8b93c6ed59fb87804802db8c45afdb"
-              }
-            ]
-          },
-          "what-makes-something-an-extension": {
-            "recorded_at": "2026-11-29T11:10:23.580432Z",
-            "definition": "sha256:364de70a1b786c05ffcdfaf49abf4f103ddc038981eba947b6105f3e93d3e237",
-            "content": {
-              "snapshot": "sha256:3e419de31fd676cd021376b1fd3c5faae0315482f21d94819fd89675ba71b75e",
-              "storage": "plain",
-              "fragment": "sha256:3d39b6c61b97dcbaa1ec18b6cc7ed134a53183c8c88acc2e255419d741c04b3a"
-            },
-            "evidence": [
-              {
-                "key": "agents#heading=## Architecture",
-                "snapshot": "sha256:e8a4946f47cad503b572111689664ca2d42dfe55a8b8f6e8019c7b83f0ab2cdb",
-                "storage": "plain",
-                "fragment": "sha256:912d8c96ec79e21d9fab5d7e9e0a36d734a4de754f1cb2ab389e84c2c1cbac0e"
-              }
-            ]
-          }
-        }
+        "storage": "encrypted",
+        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
+        "object": "sha256:cf0229615615aa12d89ca1d9e397d4f7e7cfd1b3ca7e98a310558a7c25657cb9"
       }
     },
     "spec.format": {
@@ -39195,13 +36647,13 @@
     },
     "spec.overview": {
       "plain": {
-        "object": "sha256:acee4e4cbe9eeb0caa89388647f6c9d6687a2e917b83939edc9233e451dbc76b",
+        "object": "sha256:de02b5a83211139a10d98740a809e90a8dde67b7c7f8745ed3c7738f9c7bf060",
         "definition": "sha256:ee16815d6cfdf012a996f3d228ff5eb6d42a5745962ca7933d8f01414099bb80"
       },
       "pins": {
         "storage": "encrypted",
         "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
-        "object": "sha256:27dec9d296ac936f0fb43834e9fb5db03726b45be2aec33da4a678b53a5836f9"
+        "object": "sha256:400341c450551458ed1a60d40df49a0913d903f5973c540a2c469729339682b8"
       }
     },
     "spec.readme": {
@@ -42002,6 +39454,17 @@
         "storage": "encrypted",
         "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
         "object": "sha256:3ce38dc165a965168ec975aa42133896060325ac3a10cc6961e708a39696c90b"
+      }
+    },
+    "test.evidence-reconcile.service": {
+      "plain": {
+        "object": "sha256:4408dfcabb43f50f54c42bd2b5367af8592a3d4d74ff6b2dcabbea9527aab1c0",
+        "definition": "sha256:95d9ed2133da6c0c5f7d932752a3e37c70e99393b7902a386edb037a0e6e116c"
+      },
+      "pins": {
+        "storage": "encrypted",
+        "key": "sha256:37010f530048adff141a8802aeb8fe0ead7ab9b6af7b91cf2acc958e804ec3d5",
+        "object": "sha256:f9686fc8b070da9178f4dcd2b59a05afb331e64dd4f134dca66a36bd8384b375"
       }
     },
     "test.evidence-wiki.agents": {

@@ -1,0 +1,14 @@
+version = 1
+id = "code.evidence-reconcile.daemon"
+title = "reconciled daemon executable"
+tags = ["code"]
+subject = "../../../../../crates/evidence-reconcile/src/bin/reconciled.rs"
+
+[[claims]]
+id = "foreground-service"
+select = { lines = "1-26" }
+note = "Run the reconciliation controller in the foreground using the local registry and polling interval."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
+  { ref = "code.evidence-reconcile.lib", select = { lines = "18-53" } },
+]

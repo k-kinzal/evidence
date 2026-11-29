@@ -6,7 +6,7 @@ subject = "../../../docs/reference/extensions.md"
 
 [[claims]]
 id = "extensions"
-select = { lines = "1-23" }
+select = { lines = "1-24" }
 note = "Describe the executable adapter, the options forwarded to it, the extension commands, and the registration API for Rust applications."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
@@ -20,6 +20,7 @@ evidence = [
   { ref = "doc.reference.evidence-assess", select = { lines = "1" } },
   { ref = "doc.reference.evidence-wiki", select = { lines = "1" } },
   { ref = "doc.reference.evidence-daemon", select = { lines = "1" } },
+  { ref = "doc.reference.evidence-reconcile", select = { lines = "1" } },
   { ref = "doc.reference.evidence-completions", select = { lines = "1" } },
 ]
 

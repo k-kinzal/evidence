@@ -21,7 +21,7 @@ pub use worktree::{Issue, SyncReport};
 
 pub(crate) use record::Acquisition;
 use worktree::Worktree;
-pub(crate) use worktree::replacement;
+pub(crate) use worktree::{bare, replacement};
 
 /// Synchronization options for an update.
 #[derive(Debug, Clone, Default)]

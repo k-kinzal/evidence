@@ -1,0 +1,33 @@
+version = 1
+id = "test.evidence-reconcile.service"
+title = "Reconciliation end-to-end tests"
+tags = ["code", "test"]
+subject = "../../../../crates/evidence-reconcile/tests/service.rs"
+
+[[claims]]
+id = "fixture"
+select = { lines = "1-86" }
+note = "Run the real control and service binaries in an isolated registry and working trees."
+evidence = [{ ref = "spec.extensions", select = { heading = "## Reconciliation" } }]
+
+[[claims]]
+id = "knowledge-provenance"
+select = { lines = "87-206" }
+note = "Check periodic acquisition, dependency-order regeneration and its recorded input snapshot, and stale citations that leave the author's subject intact."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
+  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+]
+
+[[claims]]
+id = "registry-and-scheduling"
+select = { lines = "208-273" }
+note = "Check project registration, exclusion of bare peers and unregistered trees, singleton and restart behavior, early updates, and removal."
+evidence = [{ ref = "spec.extensions", select = { heading = "## Reconciliation" } }]
+
+[[claims]]
+id = "peer-sync"
+select = { lines = "275-330" }
+note = "Verify that an explicitly enabled peer sync adopts published evidence, with local-only mode as the default."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Local Control" } }]

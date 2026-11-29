@@ -16,6 +16,7 @@ started.
 | [evidence assess](evidence-assess.md) | `evidence-assess` | Measure coverage and assess how well citations support claims |
 | [evidence wiki](evidence-wiki.md) | `evidence-wiki` | Browse, search, serve, and build a project as a wiki |
 | [evidence daemon](evidence-daemon.md) | `evidence-daemon` | Serve a worktree or bare peer over TCP |
+| [evidence reconcile](evidence-reconcile.md) | `evidence-reconcile`, `reconciled` | Maintain registered worktrees with one local controller |
 | [evidence completions](evidence-completions.md) | `evidence-completions` | Generate shell completion scripts |
 
 Rust applications register implementations of Core's `Extension` trait with `evidence-client`
