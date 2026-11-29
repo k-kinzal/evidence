@@ -1,5 +1,8 @@
 # evidence-wiki
 
+> [!NOTE]
+> `evidence-wiki` is an experimental application built on Evidence.
+
 `evidence-wiki` is a wiki over an Evidence project, made to be written and kept up to date
 by AI agents (an "LLM wiki") while every statement stays traceable to its sources.
 
