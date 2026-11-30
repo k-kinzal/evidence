@@ -42,7 +42,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } }]
 
 [[claims]]
@@ -65,7 +65,7 @@ evidence = [
   { ref = "code.evidence.format.config", select = { lines = "48-55" } },
   { ref = "code.evidence.format.config", select = { lines = "98-112" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1611-1646" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } }]
 
 [[claims]]
 id = "output"
@@ -74,7 +74,7 @@ note = "The CLI prints `Recorded VERSION for ID.` and with `--json` the `revert`
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.commands", select = { lines = "121-143" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } }]
 
 [[claims]]
 id = "exit-status"
@@ -97,7 +97,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1587-1669" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } }]
 
 [[claims]]

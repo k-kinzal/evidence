@@ -24,7 +24,7 @@ note = "A branch tracks a latest version per ID; `evidence branch NAME` prints n
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1371-1404" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "207-214" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "193-200" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
@@ -39,7 +39,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "163-205" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "165-191" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
 ]
 
@@ -51,8 +51,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1114-1164" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1115-1165" } },
 ]
 
 [[claims]]

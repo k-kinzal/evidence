@@ -36,7 +36,7 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
   { ref = "code.evidence.format.evid", select = { lines = "328-347" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
 ]
@@ -64,7 +64,7 @@ evidence = [
   { ref = "code.evidence.update", select = { lines = "948-1009" } },
   { ref = "code.evidence.update", select = { lines = "1040-1043" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1703-1843" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1704-1858" } },
   { ref = "code.evidence.exec", select = { lines = "460-480" } },
 ]
 
@@ -87,9 +87,9 @@ note = "An acquisition rests on no dependency and is encrypted by default, its d
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "code.evidence.replay", select = { lines = "248-316" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1703-1843" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
+  { ref = "code.evidence.replay", select = { lines = "275-343" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1704-1858" } },
 ]
 
 [[claims]]

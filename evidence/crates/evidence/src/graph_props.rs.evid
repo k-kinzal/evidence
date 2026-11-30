@@ -57,6 +57,6 @@ note = "Verifies that a back edge among inputs is reported as a cycle diagnostic
 evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.workspace", select = { lines = "392-397" } },
+  { ref = "code.evidence.workspace", select = { lines = "389-394" } },
   { ref = "code.evidence.workspace", select = { lines = "633-673" } },
 ]

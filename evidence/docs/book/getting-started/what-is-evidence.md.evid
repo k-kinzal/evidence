@@ -23,7 +23,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
   { ref = "code.evidence.workspace", select = { lines = "18-38" } },
-  { ref = "code.evidence.workspace", select = { lines = "189-244" } },
+  { ref = "code.evidence.workspace", select = { lines = "187-242" } },
   { ref = "code.evidence.workspace", select = { lines = "760-767" } },
   { ref = "code.evidence.format.evid", select = { lines = "20-90" } },
 ]
@@ -79,7 +79,7 @@ evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
 ]
 

@@ -22,7 +22,7 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
   { ref = "code.evidence.assessment", select = { lines = "241" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "213-259" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "214-260" } },
   { ref = "code.evidence-assess.lib", select = { lines = "169-258" } },
   { ref = "code.evidence-assess.main", select = { lines = "166-193" } },
 ]
@@ -39,9 +39,9 @@ evidence = [
   { ref = "code.evidence-assess.lib", select = { lines = "124-167" } },
   { ref = "code.evidence-assess.lib", select = { lines = "260-284" } },
   { ref = "code.evidence-assess.lib", select = { lines = "286-318" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "30-50" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "52-93" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "31-51" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "53-94" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "143-212" } },
   { ref = "test.evidence-assess.unit.adapter", select = { lines = "17-58" } },
   { ref = "test.evidence-assess.cli", select = { lines = "628-677" } },
 ]
@@ -75,7 +75,7 @@ note = "Refused or failed claims exit 1 after the run is recorded with its respo
 evidence = [
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
   { ref = "code.evidence-assess.main", select = { lines = "84-93" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "308-357" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "329-378" } },
   { ref = "test.evidence-assess.cli", select = { lines = "320-400" } },
   { ref = "test.evidence-assess.cli", select = { lines = "803-845" } },
   { ref = "test.evidence-assess.cli", select = { lines = "185-246" } },

@@ -24,8 +24,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.model", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "61-120" } },
   { ref = "test.evidence.project", select = { lines = "449-571" } },
 ]
 
@@ -36,8 +36,8 @@ note = "A hand-written root is local-only until it requests plaintext, downstrea
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "121-161" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "132-169" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "70-77" } },
   { ref = "test.evidence.project", select = { lines = "449-571" } },
@@ -50,7 +50,7 @@ note = "Knowledge derived from a private root is encrypted with the propagated l
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
   { ref = "test.evidence.project", select = { lines = "385-427" } },
   { ref = "test.evidence.project", select = { lines = "449-571" } },
@@ -78,7 +78,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "code.evidence.layout", select = { lines = "445-467" } },
   { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } },
 ]
 
 [[claims]]
@@ -87,5 +87,5 @@ select = { heading = "## Choosing a Policy" }
 note = "Summarizes the policy rules of Confidentiality as a table of situations."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
 ]

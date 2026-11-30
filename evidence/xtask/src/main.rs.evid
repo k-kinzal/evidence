@@ -12,42 +12,42 @@ note = "Describes the task that writes or checks the published JSON Schemas."
 
 [[claims]]
 id = "tests-module-and-imports"
-select = { lines = "9-16" }
+select = { lines = "6-13" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 note = "Declares the schema tests and the imports of the tasks."
 
 [[claims]]
 id = "dispatch-schemas"
-select = { lines = "18-24" }
+select = { lines = "15-21" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 note = "Dispatches `schemas` and `schemas --check` against `schemas/` of the workspace."
 
 [[claims]]
 id = "usage-error"
-select = { lines = "26-32" }
+select = { lines = "22-27" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 note = "Rejects an unknown or missing task with the usage."
 
 [[claims]]
 id = "workspace-root"
-select = { lines = "50-54" }
+select = { lines = "30-34" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 note = "Locates the workspace root independent of the working directory."
 
 [[claims]]
 id = "all-schemas"
-select = { lines = "56-62" }
+select = { lines = "36-42" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "code.evidence.format.schema", select = { lines = "12-68" } }, { ref = "code.evidence.format.schema", select = { lines = "70-76" } }]
 note = "The published schemas of evidence files and configuration, generated from the types the Core reads."
 
 [[claims]]
 id = "write-or-check-schemas"
-select = { lines = "64-82" }
+select = { lines = "44-62" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "spec.interfaces", select = { heading = "## Validation" } }]
 note = "Writes each generated schema whose saved file differs, or with `--check` lists it as out of date."
 
 [[claims]]
 id = "remove-orphans"
-select = { lines = "83-121" }
+select = { lines = "63-101" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 note = "Removes schemas that are no longer generated, or with `--check` lists them, and fails while anything is out of date."

@@ -38,7 +38,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "163-214" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "165-200" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
@@ -54,7 +54,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1328-1369" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } }]
 
 [[claims]]
 id = "configuration"
@@ -65,14 +65,14 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence.format.config", select = { lines = "48-55" } },
   { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "163-205" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "165-191" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
 
 [[claims]]
 id = "output"
 select = { heading = "## Output" }
-note = "Inaccurate: the JSON record omits `at` and `author` when they are absent (merge and conflict records, an unset `user.name`), as `skip_serializing_if` in the record structure shows, while the page lists them among the fields always present; the text columns, the change vocabulary (`+KEY`, `subject`, `pin:CLAIM`, `pins (encrypted)`, `acquisition`, the conflicting parts), and the `log` JSON key otherwise follow the CLI's `show_log` and the Core's change detection, and the tests check them."
+note = "Describes the record table, changes, and the log JSON array. Record times and authors appear only when present."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -86,7 +86,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } }]
 
 [[claims]]
 id = "exit-status"
@@ -110,7 +110,7 @@ evidence = [
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } }]
 
 [[claims]]
 id = "see-also"

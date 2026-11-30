@@ -32,7 +32,7 @@ note = "A 1-based inclusive range written `N` or `START-END`; a zero or reversed
 id = "line-range-serde"
 select = { lines = "161-184" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
-note = "Reads a range as an integer (`lines = 12`) or as text (`lines = \"40-58\"`)."
+note = "Reads a range as an integer (`lines = 16`) or as text (`lines = \"40-58\"`)."
 
 [[claims]]
 id = "line-range-schema"

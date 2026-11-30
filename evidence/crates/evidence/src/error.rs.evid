@@ -26,7 +26,7 @@ evidence = [
 
 [[claims]]
 id = "request-errors"
-select = { lines = "33-51" }
+select = { lines = "36-54" }
 note = "Errors for a target that selects nothing, a cycle among inputs, the project lock held by another process, invalid requests and arguments, and a file that changed while a pin was being made."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
@@ -38,7 +38,7 @@ evidence = [
 
 [[claims]]
 id = "error-helpers"
-select = { lines = "53-63" }
+select = { lines = "56-79" }
 note = "A constructor for I/O errors with their path, and the Result alias used by every Project operation, whose errors make a command exit with a non-zero status."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },

@@ -6,7 +6,7 @@ subject = "../../../../docs/book/customizing/extensions.md"
 
 [[claims]]
 id = "intro"
-select = { lines = "1-9" }
+select = { lines = "1-10" }
 note = "Introduce executable extensions and typed registration in Rust applications."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },

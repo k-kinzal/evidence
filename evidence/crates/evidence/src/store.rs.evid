@@ -24,7 +24,7 @@ evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } 
 
 [[claims]]
 id = "prune"
-select = { lines = "70-75" }
+select = { lines = "70-78" }
 note = "Library-only collection under the lock after recovering the journal. Unspecified: `drop_history` can remove snapshots that only the local history names."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },

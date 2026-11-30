@@ -39,7 +39,7 @@ evidence = [
   { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
   { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "323-354" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "238-269" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "240-271" } },
 ]
 
 [[claims]]
@@ -49,9 +49,9 @@ note = "Cloning a `tcp://` address records it as `origin`, so updates fetch from
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "189-217" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "185-211" } },
 ]
 
 [[claims]]
@@ -77,8 +77,8 @@ evidence = [
   { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "210-253" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "128-181" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "213-238" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "130-183" } },
 ]
 
 [[claims]]

@@ -6,7 +6,7 @@ subject = "../../../../crates/evidence/src/layout.rs"
 
 [[claims]]
 id = "module-header"
-select = { lines = "1-10" }
+select = { lines = "1-12" }
 note = "Project discovery, initialization, configuration, and locking."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Configuration" } },
@@ -15,13 +15,13 @@ evidence = [
 
 [[claims]]
 id = "git-rules"
-select = { lines = "12-16" }
+select = { lines = "14-19" }
 note = "The `.evidence` directory name and the Git ignore and attribute rules for local and shared parts of it."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
 
 [[claims]]
 id = "layers-and-loaded-config"
-select = { lines = "18-36" }
+select = { lines = "27-45" }
 note = "The configuration layers in order of precedence and the merged configuration with its files."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } }]
 
@@ -136,17 +136,28 @@ evidence = [
 
 [[claims]]
 id = "project-lock"
-select = { lines = "381" }
-note = "The exclusive project lock `.evidence/lock`, refused at once when held, and released explicitly."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
-
-[[claims]]
-id = "test-lock-released-with-duplicated-descriptor"
-select = { lines = "399-403" }
-note = "Tests that a second lock is refused while the lock is held, and that dropping the guard releases it even while a duplicated descriptor of the lock file stays open."
+select = { lines = "435-443" }
+note = "Takes the exclusive write lock through the Ledger journal and releases it when the guard is dropped."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.layout", select = { lines = "381" } }, { ref = "code.evidence.journal", select = { lines = "144-225" } },
+  { ref = "code.evidence.journal", select = { lines = "172-187" } },
+]
+
+[[claims]]
+id = "project-key"
+select = { lines = "445-469" }
+note = "Reuses the project key and refuses to replace a missing key when encrypted snapshots exist."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "code.evidence-ledger.local", select = { lines = "10-94" } },
+]
+
+[[claims]]
+id = "install-git-rules"
+select = { lines = "471-503" }
+note = "Appends Git rules to existing files, recognizing existing rules with CRLF endings."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
 ]
 
 [[claims]]

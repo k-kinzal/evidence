@@ -1,0 +1,38 @@
+[package]
+name = "span-select"
+description = "Select, extract, and re-anchor ranges in structured and plain text documents and compute line coverage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["selector", "markdown", "json-pointer", "coverage", "anchor"]
+categories = ["text-processing", "parsing"]
+
+[dependencies]
+lol_html = "3.0.3"
+percent-encoding.workspace = true
+pulldown-cmark.workspace = true
+roxmltree = "0.21"
+saphyr = { version = "0.4.1", default-features = false }
+saphyr-parser = "0.4.1"
+schemars = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+serde_json.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+toml_edit.workspace = true
+xml-adapters = { version = "0.2", default-features = false, features = ["xpath"] }
+xpath-eval = "0.4"
+
+[dev-dependencies]
+proptest.workspace = true
+
+[features]
+default = []
+serde = ["dep:serde"]
+schemars = ["dep:schemars", "serde"]
+
+[lints]
+workspace = true

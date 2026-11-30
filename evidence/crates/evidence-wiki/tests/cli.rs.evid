@@ -26,7 +26,7 @@ evidence = [
 
 [[claims]]
 id = "test-creates-and-reads-pages"
-select = { lines = "35-155" }
+select = { lines = "35-160" }
 note = "Verifies init keeping existing files, new writing a page with its `[wiki]` table, filtered search and grep in text and JSON, show by section and outline, check with --strict exiting 1, build refusing the project root, and exit 2 for an unknown page."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
@@ -38,14 +38,14 @@ evidence = [
   { ref = "code.evidence-wiki.main", select = { lines = "272-420" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "94-168" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "290-362" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "31-51" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "52-66" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "67-83" } },
+  { ref = "code.evidence-wiki.export", select = { lines = "31-71" } },
+  { ref = "code.evidence-wiki.export", select = { lines = "72-86" } },
+  { ref = "code.evidence-wiki.export", select = { lines = "87-122" } },
 ]
 
 [[claims]]
 id = "test-new-keeps-markdown-and-serve-reports-occupied-address"
-select = { lines = "157-192" }
+select = { lines = "162-197" }
 note = "Verifies that new keeps an existing Markdown file and writes only its evidence file, and that serve exits with 2 when its address is taken."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
@@ -58,7 +58,7 @@ evidence = [
 
 [[claims]]
 id = "test-serve-starts-agent-and-answers-http"
-select = { lines = "194-291" }
+select = { lines = "199-303" }
 note = "Verifies that the server listens on loopback, starts an `at_start` agent with `EVIDENCE_WIKI_URL` and `EVIDENCE_WIKI_MCP`, serves pages read from disk, answers same-origin JSON `POST /mcp`, and reports agents at `/api/agents`."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
@@ -73,7 +73,7 @@ evidence = [
 
 [[claims]]
 id = "test-skills-install-and-preserve"
-select = { lines = "293-319" }
+select = { lines = "305-331" }
 note = "Verifies that the embedded skills are listed and installed, that installing again keeps a locally changed skill, and that --force replaces it."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Skills" } },
@@ -84,7 +84,7 @@ evidence = [
 
 [[claims]]
 id = "test-mcp-stdio-and-tool"
-select = { lines = "321-386" }
+select = { lines = "333-398" }
 note = "Verifies `tool --list` and `tool NAME ARGS` from the shell, exit 2 for arguments that are not JSON, and that `mcp` answers one JSON-RPC line per request, skips notifications, and reports a parse error without stopping."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
@@ -95,7 +95,7 @@ evidence = [
 
 [[claims]]
 id = "test-agents-exit-status-and-logs"
-select = { lines = "388-443" }
+select = { lines = "400-455" }
 note = "Verifies that `agents run` runs an agent once in the foreground, exits 1 when it fails or cannot start and 2 for an unknown agent, and that records and logs of each run are kept."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },

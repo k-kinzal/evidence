@@ -46,7 +46,7 @@ evidence = [
   { ref = "code.evidence.distributed.transport", select = { lines = "323-354" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "363-405" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "406-424" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "128-181" } }]
+  { ref = "test.evidence-daemon.cli", select = { lines = "130-183" } }]
 
 [[claims]]
 id = "description-push-checks-and-limits"
@@ -61,8 +61,8 @@ evidence = [
   { ref = "code.evidence.distributed.transport", select = { lines = "597-601" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "603-644" } },
   { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "238-269" } }]
+  { ref = "test.evidence-daemon.cli", select = { lines = "213-238" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "240-271" } }]
 
 [[claims]]
 id = "options"
@@ -88,7 +88,7 @@ evidence = [
   { ref = "code.evidence.distributed.transport", select = { lines = "578-595" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "210-253" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "276-356" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "82-126" } }]
+  { ref = "test.evidence-daemon.cli", select = { lines = "82-128" } }]
 
 [[claims]]
 id = "output"
@@ -122,9 +122,9 @@ evidence = [
   { ref = "code.evidence.distributed.transport", select = { lines = "578-595" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "128-181" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "130-183" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "185-211" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "213-238" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "75-151" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "173-208" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "210-253" } }]

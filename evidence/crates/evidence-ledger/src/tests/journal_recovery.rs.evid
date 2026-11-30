@@ -15,21 +15,31 @@ evidence = [
 
 [[claims]]
 id = "test-committed-deletions-roll-forward"
-select = { lines = "5-32" }
+select = { lines = "5-33" }
 note = "A committed transaction whose deletions name a file already absent is completed by recovery, leaves unrelated journal files alone, and is no longer pending."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "29-43" } },
-  { ref = "code.evidence.journal", select = { lines = "98-107" } },
-  { ref = "code.evidence.journal", select = { lines = "109-129" } },
-  { ref = "code.evidence.journal", select = { lines = "164-208" } },
+  { ref = "code.evidence.journal", select = { lines = "29-46" } },
+  { ref = "code.evidence.journal", select = { lines = "121-130" } },
+  { ref = "code.evidence.journal", select = { lines = "132-158" } },
+  { ref = "code.evidence.journal", select = { lines = "193-237" } },
 ]
 
 [[claims]]
 id = "test-directory-replacement-restored-on-failure"
-select = { lines = "34-65" }
+select = { lines = "35-66" }
 note = "A directory being replaced is moved aside and put back when the replacement cannot be moved in, and is replaced whole when it can."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "224-252" } },
+  { ref = "code.evidence.journal", select = { lines = "253-281" } },
+]
+
+[[claims]]
+id = "test-lock-released-with-duplicated-descriptor"
+select = { lines = "68-80" }
+note = "A second writer is refused until the guard is dropped, even if a duplicate of the lock file descriptor stays open."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "code.evidence.journal", select = { lines = "172-187" } },
+  { ref = "code.evidence.journal", select = { lines = "240-251" } },
 ]

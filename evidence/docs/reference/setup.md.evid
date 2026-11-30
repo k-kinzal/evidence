@@ -61,7 +61,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "17-23" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
-  { ref = "code.evidence.error", select = { lines = "53-63" } },
+  { ref = "code.evidence.error", select = { lines = "56-79" } },
   { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
   { ref = "test.evidence-cli.cli", select = { lines = "399-409" } },
 ]
@@ -76,7 +76,7 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "259-267" } },
   { ref = "code.evidence.error", select = { lines = "1-14" } },
   { ref = "code.evidence-cli.commands", select = { lines = "520-532" } },
-  { ref = "code.evidence.workspace", select = { lines = "189-244" } },
+  { ref = "code.evidence.workspace", select = { lines = "187-242" } },
   { ref = "test.evidence-cli.cli", select = { lines = "399-409" } },
 ]
 
@@ -87,12 +87,12 @@ note = "Changing commands take `.evidence/lock` without waiting (an offline or p
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
-  { ref = "code.evidence.layout", select = { lines = "381" } }, { ref = "code.evidence.journal", select = { lines = "144-225" } },
-  { ref = "code.evidence.error", select = { lines = "33-51" } },
+  { ref = "code.evidence.layout", select = { lines = "435-443" } }, { ref = "code.evidence.journal", select = { lines = "172-187" } },
+  { ref = "code.evidence.error", select = { lines = "36-54" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
-  { ref = "code.evidence.journal", select = { lines = "79-96" } },
-  { ref = "code.evidence.journal", select = { lines = "164-195" } },
+  { ref = "code.evidence.journal", select = { lines = "101-119" } },
+  { ref = "code.evidence.journal", select = { lines = "193-224" } },
   { ref = "test.evidence-cli.cli", select = { lines = "898-945" } },
 ]
 
@@ -104,12 +104,12 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.layout", select = { lines = "12-16" } },
+  { ref = "code.evidence.layout", select = { lines = "14-19" } },
   { ref = "code.evidence.layout", select = { lines = "288-299" } },
   { ref = "code.evidence.layout", select = { lines = "301-317" } },
   { ref = "code.evidence.layout", select = { lines = "334-355" } },
   { ref = "code.evidence.layout", select = { lines = "357-379" } },
-  { ref = "code.evidence.lockfile", select = { lines = "307-322" } },
+  { ref = "code.evidence.lockfile", select = { lines = "356-371" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
   { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
   { ref = "doc.book.git.evidence-in-git", select = { lines = "1" } },

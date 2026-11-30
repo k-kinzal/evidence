@@ -21,7 +21,7 @@ select = { heading = "## What a Project Is" }
 note = "A project is the nearest directory upward holding `.evidence/`, which keeps one record per version and the objects with their content, each identifier with its own history and no tree-wide commit."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "spec.interfaces", select = { lines = "34-40" } },
+  { ref = "spec.interfaces", select = { lines = "40-46" } },
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
@@ -51,7 +51,7 @@ select = { lines = "74-123" }
 note = "A pair is a subject and a sidecar TOML evidence file; `version` (must be 1) and `id` (lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit) are required, `title`, `description`, `tags`, `author` are descriptive, and `subject` places the subject elsewhere relative to the evidence file."
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-  { ref = "spec.interfaces", select = { lines = "34-40" } },
+  { ref = "spec.interfaces", select = { lines = "40-46" } },
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "code.evidence.format.evid", select = { lines = "1-18" } },
@@ -69,8 +69,8 @@ note = "Pairs are discovered by walking the project for `.evid` files, skipping 
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence.workspace", select = { lines = "189-244" } },
-  { ref = "code.evidence.workspace", select = { lines = "255-295" } },
+  { ref = "code.evidence.workspace", select = { lines = "187-242" } },
+  { ref = "code.evidence.workspace", select = { lines = "253-292" } },
   { ref = "code.evidence.format.config", select = { lines = "89-96" } },
   { ref = "test.evidence.acceptance", select = { lines = "1226-1322" } },
   { ref = "test.evidence.project", select = { lines = "1374-1385" } },
@@ -87,13 +87,13 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "agents", select = { heading = "#### Security" } },
   { ref = "code.evidence.format.evid", select = { lines = "92-99" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "121-161" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "132-169" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "90-92" } },
   { ref = "code.evidence-cli.commands", select = { lines = "397-427" } },
   { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
   { ref = "test.evidence.project", select = { lines = "449-571" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } },
 ]
 
 [[claims]]
@@ -110,7 +110,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
   { ref = "code.evidence.layout", select = { lines = "301-317" } },
   { ref = "code.evidence-ledger.local", select = { lines = "47-94" } },
-  { ref = "test.evidence.acceptance", select = { lines = "960-994" } },
+  { ref = "test.evidence.acceptance", select = { lines = "962-996" } },
 ]
 
 [[claims]]

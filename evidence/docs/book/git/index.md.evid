@@ -11,7 +11,7 @@ note = "Committing the evidence files, the lockfile and the shared stores lets a
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1291-1315" } },
-  { ref = "code.evidence.lockfile", select = { lines = "1-21" } },
+  { ref = "code.evidence.lockfile", select = { lines = "1-22" } },
   { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
 ]
 
@@ -31,7 +31,7 @@ note = "Peers exchange records under the Ledger's rules, acquired bytes never tr
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.layout", select = { lines = "12-16" } },
+  { ref = "code.evidence.layout", select = { lines = "14-19" } },
   { ref = "code.evidence.layout", select = { lines = "301-317" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
 ]

@@ -27,7 +27,7 @@ evidence = [
 
 [[claims]]
 id = "pending-snapshot"
-select = { lines = "51-60" }
+select = { lines = "51-62" }
 note = "A lockfile entry whose content has yet to be restored in this worktree, as plaintext or as a replay object."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
@@ -36,7 +36,7 @@ evidence = [
 
 [[claims]]
 id = "plain-snapshot"
-select = { lines = "62-75" }
+select = { lines = "64-77" }
 note = "A shared plaintext snapshot: its manifest, the identity of the definition it was accepted with, and whether it is a tree."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
@@ -45,7 +45,7 @@ evidence = [
 
 [[claims]]
 id = "replay-state"
-select = { lines = "77-92" }
+select = { lines = "79-94" }
 note = "A replay object and the evidence IDs whose exact content opens it."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
@@ -54,25 +54,25 @@ evidence = [
 
 [[claims]]
 id = "state-is-empty"
-select = { lines = "94-99" }
+select = { lines = "96-101" }
 note = "Whether nothing has been recorded for a pair."
 evidence = [{ ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]
 
 [[claims]]
 id = "snapshot-storage"
-select = { lines = "101-118" }
+select = { lines = "103-120" }
 note = "Whether a recorded version is plaintext or encrypted."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
 
 [[claims]]
 id = "content-record"
-select = { lines = "120-139" }
+select = { lines = "122-141" }
 note = "The adopted version of generated knowledge and the run that produced it."
 evidence = [{ ref = "spec.freshness", select = { heading = "## The Present Version" } }]
 
 [[claims]]
 id = "run-record"
-select = { lines = "141-173" }
+select = { lines = "143-175" }
 note = "The last successful run: the identity of the method, the subject it wrote or read, the version of every input, generated claim IDs and namespace, and the recorded locator values."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
@@ -82,13 +82,13 @@ evidence = [
 
 [[claims]]
 id = "input-version"
-select = { lines = "175-194" }
+select = { lines = "177-196" }
 note = "The version of an input a run read, the identity of its selected part, and whether it was fixed."
 evidence = [{ ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } }]
 
 [[claims]]
 id = "failed-attempt"
-select = { lines = "196-208" }
+select = { lines = "198-210" }
 note = "The last failed attempt of a production, kept apart from its last successful run."
 evidence = [
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
@@ -97,7 +97,7 @@ evidence = [
 
 [[claims]]
 id = "pin-record"
-select = { lines = "210-234" }
+select = { lines = "212-236" }
 note = "A pin: the identity of the claim's definition, the subject version and claimed part, each citation's version, who and when, and the claimed text for suggesting where moved text went."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
@@ -106,19 +106,19 @@ evidence = [
 
 [[claims]]
 id = "pinned-content"
-select = { lines = "236-250" }
+select = { lines = "238-252" }
 note = "The subject side of a pin: its version and the identity of the claimed part."
 evidence = [{ ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } }]
 
 [[claims]]
 id = "pinned-reference"
-select = { lines = "252-268" }
+select = { lines = "254-270" }
 note = "One citation of a pin: its key, the version it resolved to, and the identity of the cited part."
 evidence = [{ ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } }]
 
 [[claims]]
 id = "member-state"
-select = { lines = "270-281" }
+select = { lines = "272-283" }
 note = "The entry a member was last produced from, kept so its definition can be composed after the entry left the list."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Members" } },
@@ -127,7 +127,7 @@ evidence = [
 
 [[claims]]
 id = "run-status"
-select = { lines = "283-310" }
+select = { lines = "285-312" }
 note = "The outcome of a run: changed, unchanged, or failed with the adopted version kept."
 evidence = [
   { ref = "spec.updating", select = { heading = "## The Life of a Run" } },
@@ -136,7 +136,7 @@ evidence = [
 
 [[claims]]
 id = "id-and-time-schemas"
-select = { lines = "312-328" }
+select = { lines = "314-330" }
 note = "Schemas for snapshot identities, `sha256:` and 64 lowercase hexadecimal digits, and for timestamps."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },

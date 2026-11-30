@@ -42,7 +42,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "862-908" } },
   { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
   { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } },
 ]
 
 [[claims]]
@@ -55,7 +55,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
   { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
   { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
-  { ref = "test.evidence.distributed.worktree", select = { lines = "105-155" } },
+  { ref = "test.evidence.distributed.worktree", select = { lines = "108-158" } },
 ]
 
 [[claims]]
@@ -75,9 +75,9 @@ note = "`diff` prints changed definition values, the subject diff, claims whose 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "450-468" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "432-450" } },
   { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1302-1360" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1303-1361" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } },
 ]

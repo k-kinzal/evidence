@@ -43,7 +43,7 @@ evidence = [
 
 [[claims]]
 id = "asking-questions"
-select = { lines = "94-123" }
+select = { lines = "92-121" }
 note = "A query is compiled by froGQL read-only, results print as tab-separated JSON values with columns from aliases (a bare variable keeps its name, other unnamed items become colN), and a compile error ends in exit status 2."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },

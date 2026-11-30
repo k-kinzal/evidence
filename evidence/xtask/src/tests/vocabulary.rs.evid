@@ -1,5 +1,0 @@
-version = 1
-id = "test.xtask.unit.vocabulary"
-title = "xtask/src/tests/vocabulary.rs"
-tags = ["test"]
-subject = "../../../../xtask/src/tests/vocabulary.rs"

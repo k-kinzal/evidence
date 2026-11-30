@@ -19,7 +19,7 @@ note = "Two versions from the same parent are two heads; whoever updates next jo
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "163-205" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "165-191" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "351-368" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "408-434" } },
@@ -33,7 +33,7 @@ note = "The example's evidence files request plaintext storage so that the conte
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-305" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "70-77" } },
@@ -60,8 +60,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "94-177" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "425-481" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "483-506" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "418-469" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "471-494" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
   { ref = "test.evidence.distributed.merge", select = { lines = "268-293" } },
 ]
@@ -89,9 +89,9 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "351-368" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "408-434" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "92-124" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
 ]
 
@@ -107,7 +107,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1182-1186" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } },
 ]
 
 [[claims]]
@@ -120,5 +120,5 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "code.evidence.distributed.store", select = { lines = "324-356" } }, { ref = "code.evidence.distributed.transport", select = { lines = "148" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "213-238" } },
 ]

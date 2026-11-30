@@ -7,17 +7,17 @@ subject = "../../../xtask/tests/cli.rs"
 [[claims]]
 id = "test-usage"
 select = { lines = "1-19" }
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "code.xtask.main", select = { lines = "18-32" } }]
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "code.xtask.main", select = { lines = "15-27" } }]
 note = "Checks that an unknown or missing task fails with the usage."
 
 [[claims]]
 id = "test-check-from-elsewhere"
 select = { lines = "21-34" }
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "code.xtask.main", select = { lines = "18-24" } }, { ref = "code.xtask.main", select = { lines = "50-54" } }]
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "code.xtask.main", select = { lines = "15-21" } }, { ref = "code.xtask.main", select = { lines = "30-34" } }]
 note = "Runs `schemas --check` from an unrelated directory and expects success against the published schemas."
 
 [[claims]]
 id = "test-check-writes-nothing"
 select = { lines = "35-47" }
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "code.xtask.main", select = { lines = "64-82" } }, { ref = "code.xtask.main", select = { lines = "83-121" } }]
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "code.xtask.main", select = { lines = "44-62" } }, { ref = "code.xtask.main", select = { lines = "63-101" } }]
 note = "Checks that the check prints nothing, leaves the published schemas unchanged, and writes nothing in the working directory."

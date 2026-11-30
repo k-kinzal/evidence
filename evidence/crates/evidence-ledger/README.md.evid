@@ -52,7 +52,7 @@ select = { heading = "## Example" }
 note = "A compiled doctest that stores a directory as a tree, checks that hash_path gives the same id, resolves a path inside it, and verifies the store; the README is included as a doctest and the round-trip test checks the same behavior."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-ledger.lib", select = { lines = "38-40" } },
+  { ref = "code.evidence-ledger.lib", select = { lines = "34-36" } },
   { ref = "code.cas-fs.store", select = { lines = "291-300" } },
   { ref = "code.cas-fs.store", select = { lines = "368-390" } },
   { ref = "code.cas-fs.store", select = { lines = "441-472" } },

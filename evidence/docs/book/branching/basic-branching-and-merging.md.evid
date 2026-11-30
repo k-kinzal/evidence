@@ -38,7 +38,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } },
 ]
 
 [[claims]]
@@ -51,9 +51,9 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence-cli.commands", select = { lines = "429-468" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-64" } },
   { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
 ]
 

@@ -19,12 +19,12 @@ select = { lines = "7-29" }
 note = "Sealed state opens only under its own context and distinguishes malformed ciphertext from invalid content."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.protection", select = { lines = "46-55" } },
+  { ref = "code.evidence.protection", select = { lines = "47-56" } },
 ]
 
 [[claims]]
 id = "test-pending-snapshot-locks"
-select = { lines = "31-84" }
+select = { lines = "29-82" }
 note = "An accepted version that is not yet restored, plaintext or replay, cannot be replaced and reports what it waits for, without changing the lockfile."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },

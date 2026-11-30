@@ -27,14 +27,36 @@ flowchart BT
     docs --> tests
 ```
 
-Each section of the specification cites the parts of AGENTS.md it refines. Source code and tests
-cite the sections of the specification they implement or verify, and tests also cite the code
-they exercise. Code is selected by ranges of lines, so the source carries no annotations for
-the sake of tracing. When lines move, the claims on them become stale, and `evidence status`
-suggests where the pinned text now is. The README files and the documentation under
-`docs/` cite the specification, the code, and the tests they describe. A change anywhere in this
-chain makes everything resting on it stale, and `evidence status` shows what has to be reviewed.
+An arrow points from a claim's subject toward the evidence it cites. `AGENTS.md` is the
+primary source for the design. Specification claims cite the passages they refine. Code cites
+the specification it implements. Tests cite the behavior they verify and the code they exercise.
+Documentation cites the specification, implementation, or tests that support each statement.
 
-Sections are cited by their headings, so renaming a heading breaks the citations that use it, and
-`evidence status` reports each one. Which parts of the specification the code and tests cite is
-shown by `evidence assess coverage --used spec/ --from evidence/crates`.
+For example, [`spec.ledger`](../evidence/spec/ledger.md.evid) cites the atomicity principle in
+[`agents`](../evidence/AGENTS.md.evid). The journal implementation cites that specification,
+and the [journal recovery tests](../evidence/crates/evidence-ledger/src/tests/journal_recovery.rs.evid)
+cite the journal. In a fresh checkout, first restore the accepted production state with
+`evidence update --offline`, then inspect the graph and its freshness.
+
+```sh
+evidence update --offline
+evidence graph "MATCH (p:Evidence)-[:HAS_CLAIM]->(c:Claim)-[:CITES]->(s:Evidence) WHERE p.id = 'spec.ledger' RETURN c.id, s.id"
+evidence status
+```
+
+Markdown headings and source line ranges keep citations focused on the supporting passages.
+When wording changes or lines move, use `evidence status` to find affected claims. Check that
+each selected passage still supports its claim, fix any outdated selectors, then run
+`evidence update --offline --pin 'ID#CLAIM'`. Commit the definition edits with
+`.evidence/evidence.lock` and the newly shared objects. A matched pin records which versions
+were reviewed. Citation evaluations have their own records and coverage can be inspected
+with `evidence assess coverage --used spec/ --from evidence/crates`.
+
+### Generated evidence
+
+The [standalone architecture diagram](../evidence/knowledge/architecture.mmd) is generated
+from the Mermaid block in `AGENTS.md`. Its [production definition](../evidence/knowledge/architecture.mmd.evid)
+records the extraction command and declares the `## Architecture` section of `agents` as
+its input. `evidence update --offline knowledge.architecture` runs that command against the
+captured input and records the result. A change outside the selected section leaves the
+production current during an untargeted update.

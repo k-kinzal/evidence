@@ -28,7 +28,7 @@ evidence = [
 
 [[claims]]
 id = "load-with-parents"
-select = { lines = "120-151" }
+select = { lines = "138-169" }
 note = "Loads records together with their ancestors by address and checks that every parent exists and belongs to the same evidence ID."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },

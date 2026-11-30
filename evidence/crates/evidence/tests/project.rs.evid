@@ -87,7 +87,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
   { ref = "code.evidence.assessment", select = { lines = "136-233" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "111-161" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "122-169" } },
 ]
 
 [[claims]]
@@ -109,7 +109,7 @@ note = "A production that reads its own previous subject depends on it, so after
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } }, { ref = "code.evidence.storage_policy", select = { lines = "28-48" } }, { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } }, { ref = "code.evidence.storage_policy", select = { lines = "28-59" } }, { ref = "code.evidence.storage_policy", select = { lines = "61-120" } },
   { ref = "code.evidence.update", select = { lines = "793-1154" } },
 ]
 
@@ -131,8 +131,8 @@ note = "Pins over encrypted content are published sealed with the project key, w
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.lockfile", select = { lines = "99-149" } },
-  { ref = "code.evidence.lockfile", select = { lines = "357-434" } },
+  { ref = "code.evidence.lockfile", select = { lines = "123-174" } },
+  { ref = "code.evidence.lockfile", select = { lines = "407-481" } },
   { ref = "code.evidence-ledger.local", select = { lines = "47-94" } },
   { ref = "code.evidence.project", select = { lines = "463-490" } },
 ]
@@ -144,8 +144,8 @@ note = "A lockfile with an unsupported document or replay version, or naming bot
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.lockfile", select = { lines = "72-149" } },
-  { ref = "code.evidence.lockfile", select = { lines = "260-271" } },
+  { ref = "code.evidence.lockfile", select = { lines = "96-174" } },
+  { ref = "code.evidence.lockfile", select = { lines = "308-319" } },
   { ref = "code.evidence.project", select = { lines = "463-490" } },
 ]
 
@@ -158,7 +158,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.evidence.status", select = { lines = "409-587" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } }, { ref = "code.evidence.storage_policy", select = { lines = "28-48" } }, { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } }, { ref = "code.evidence.storage_policy", select = { lines = "28-59" } }, { ref = "code.evidence.storage_policy", select = { lines = "61-120" } },
   { ref = "code.evidence.history", select = { lines = "183-207" } },
 ]
 
@@ -168,7 +168,7 @@ select = { lines = "802-910" }
 note = "Pins of hand-written claims are plaintext only when the subject and what they cite are plaintext; a plaintext pin citing an encrypted pair is refused before anything is written; a generated claim citing an encrypted revision blocks a plaintext result and makes the result and its pin encrypted otherwise."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "111-161" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "122-169" } },
   { ref = "code.evidence.pin", select = { lines = "472-566" } },
   { ref = "code.evidence.update", select = { lines = "1408-1580" } },
 ]
@@ -229,7 +229,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "code.evidence.update", select = { lines = "793-1154" } },
-  { ref = "code.evidence.subject_schema", select = { lines = "10-31" } },
+  { ref = "code.evidence.subject_schema", select = { lines = "155-183" } },
   { ref = "code.evidence.subject_schema", select = { lines = "155-183" } },
 ]
 
@@ -294,7 +294,7 @@ select = { lines = "1415-1597" }
 note = "An evidence file inside a directory subject is content, not a pair, and produces no problem."
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-  { ref = "code.evidence.workspace", select = { lines = "255-400" } },
+  { ref = "code.evidence.workspace", select = { lines = "253-397" } },
 ]
 
 [[claims]]
@@ -337,7 +337,7 @@ select = { lines = "1919-1984" }
 note = "Subject-schema diagnostics distinguish an unparsable subject, a non-structured format, an unreadable file, an unloadable schema, and an invalid schema."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.subject_schema", select = { lines = "10-31" } },
+  { ref = "code.evidence.subject_schema", select = { lines = "186-208" } },
   { ref = "code.evidence.subject_schema", select = { lines = "223-320" } },
 ]
 
@@ -347,7 +347,7 @@ select = { lines = "1986-2036" }
 note = "A JSON subject must parse even without `[schema]`; a malformed result fails as not well-formed and the adopted snapshot stays."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-  { ref = "code.evidence.subject_schema", select = { lines = "56-100" } },
+  { ref = "code.evidence.subject_schema", select = { lines = "210-216" } },
   { ref = "code.evidence.update", select = { lines = "793-1154" } },
 ]
 
@@ -357,7 +357,7 @@ select = { lines = "2038-2056" }
 note = "An update stops at once with a lock error when another process holds the project lock."
 evidence = [
   { ref = "spec.updating", select = { heading = "## What an Update Is" } },
-  { ref = "code.evidence.journal", select = { lines = "144-225" } },
+  { ref = "code.evidence.journal", select = { lines = "173-254" } },
   { ref = "code.evidence.update", select = { lines = "239-535" } },
 ]
 
@@ -412,8 +412,8 @@ note = "A member without productions is created from its entry, and a changed en
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
   { ref = "spec.interfaces", select = { heading = "### Members" } },
-  { ref = "code.evidence.membership", select = { lines = "71-163" } },
-  { ref = "code.evidence.membership", select = { lines = "237-269" } },
+  { ref = "code.evidence.membership", select = { lines = "70-161" } },
+  { ref = "code.evidence.membership", select = { lines = "235-267" } },
 ]
 
 [[claims]]
@@ -422,8 +422,8 @@ select = { lines = "2399-2445" }
 note = "A member whose new path is occupied is skipped and left where it was; once the path is free the next update moves its evidence file and subject, keeping its ID, and removes the emptied directory."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
-  { ref = "code.evidence.membership", select = { lines = "71-163" } },
-  { ref = "code.evidence.membership", select = { lines = "272-298" } },
+  { ref = "code.evidence.membership", select = { lines = "70-161" } },
+  { ref = "code.evidence.membership", select = { lines = "270-306" } },
 ]
 
 [[claims]]
@@ -432,7 +432,7 @@ select = { lines = "2447-2497" }
 note = "Two entries yielding one path are reported, the later one gets no member, and the other entries become members."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
-  { ref = "code.evidence.membership", select = { lines = "167-234" } },
+  { ref = "code.evidence.membership", select = { lines = "165-232" } },
 ]
 
 [[claims]]
@@ -453,11 +453,11 @@ note = "Members are created and run with their list in one update, an entry esca
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
   { ref = "spec.interfaces", select = { heading = "### Members" } },
-  { ref = "code.evidence.membership", select = { lines = "71-163" } },
+  { ref = "code.evidence.membership", select = { lines = "70-161" } },
   { ref = "code.evidence.format.member", select = { lines = "257-311" } },
   { ref = "code.evidence.format.member", select = { lines = "364-441" } },
   { ref = "code.evidence.update", select = { lines = "547-574" } },
-  { ref = "code.evidence.remove", select = { lines = "50-69" } }, { ref = "code.evidence.remove", select = { lines = "86-97" } },
+  { ref = "code.evidence.remove", select = { lines = "44-63" } }, { ref = "code.evidence.remove", select = { lines = "80-91" } },
 ]
 
 [[claims]]

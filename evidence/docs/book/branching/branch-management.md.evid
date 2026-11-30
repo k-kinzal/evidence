@@ -35,13 +35,13 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "470-504" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
+  { ref = "code.evidence.distributed.inspect", select = { lines = "452-486" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } }]
 
 [[claims]]
 id = "deleting-branches"
 select = { heading = "## Deleting Branches" }
-note = "Inaccurate: `evidence log --branch NAME` is shown without the required ID argument; otherwise, `branch -d` refuses main and the current branch with `cannot delete local branch`, removes only the name, and the records stay reachable for `log --all` and `revert`, as branch deletion and revert implement."
+note = "Deleting a branch removes its name and retains its records. Use log with an evidence ID to examine that history before dropping the branch."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
@@ -49,7 +49,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1406-1413" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1587-1609" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } }]
 
 [[claims]]
 id = "peer-and-clone"
@@ -78,11 +78,11 @@ evidence = [
 [[claims]]
 id = "fetching-another-branch"
 select = { lines = "139-176" }
-note = "Inaccurate: `evidence log --branch lowest` is shown without the required ID argument; otherwise, `update --branch NAME` fetches another branch without changing the working files, the branch list includes branches named by received records, deletion is local, and switching then shows the fetched branch, as fetching, the branch list and switch implement and the fetch-another-branch test verifies."
+note = "A branch fetched from a peer becomes visible locally and can be switched to. Use log with the branch and evidence ID to read its records."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
@@ -97,7 +97,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
   { ref = "test.evidence-cli.cli", select = { lines = "762-844" } },
   { ref = "doc.book.distributed.maintaining", select = { heading = "## Controlling Which Peer Moves Main" } },
 ]

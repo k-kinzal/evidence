@@ -25,7 +25,7 @@ note = "Checks that exact content is preferred, that whitespace-tolerant matchin
 [[claims]]
 id = "test-json-whitespace"
 select = { lines = "157-172" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "15-40" } }, { ref = "code.span-select.json", select = { lines = "112-184" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "16-41" } }, { ref = "code.span-select.json", select = { lines = "113-225" } }]
 note = "Checks that a pointer resolves through whitespace, escapes, and exponents without stalling."
 
 [[claims]]
@@ -49,5 +49,5 @@ note = "Checks that member names are decoded before comparison while the selecte
 [[claims]]
 id = "test-json-errors"
 select = { lines = "263-289" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "42-184" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "43-225" } }]
 note = "Checks that a document that is not JSON fails with the reason at the offending token."

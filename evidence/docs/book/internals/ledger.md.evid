@@ -60,11 +60,11 @@ select = { heading = "## Histories Fork and Join" }
 note = "A fork is joined by the receiver with a `merge` or `conflict` record having the heads as parents, and the resolution is a further record, as Merging and Conflicts specifies and the distributed tests show."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-64" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "92-124" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } },
 ]
 
 [[claims]]
@@ -89,7 +89,7 @@ note = "A fetched version is adopted only when it descends from the applied one,
 evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "369-407" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "578-595" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
@@ -101,7 +101,7 @@ select = { heading = "## Adoption Is Atomic" }
 note = "An adoption stages its files and commits them as one journal transaction, as Atomicity specifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "79-96" } },
+  { ref = "code.evidence.journal", select = { lines = "101-119" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "722-767" } },
 ]
 
@@ -112,5 +112,5 @@ note = "A record's ID, parents, definition text, and dependencies travel in the 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
 ]

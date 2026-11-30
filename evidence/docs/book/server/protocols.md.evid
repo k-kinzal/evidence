@@ -59,7 +59,7 @@ evidence = [
   { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "369-407" } },
-  { ref = "test.evidence.distributed.worktree", select = { lines = "157-201" } }]
+  { ref = "test.evidence.distributed.worktree", select = { lines = "160-204" } }]
 
 [[claims]]
 id = "tcp"
@@ -74,7 +74,7 @@ evidence = [
   { ref = "code.evidence.distributed.transport", select = { lines = "219-286" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "183-209" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "185-211" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "153-171" } }]
 
 [[claims]]

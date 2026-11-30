@@ -7,7 +7,7 @@ subject = "../../../../docs/book/getting-started/getting-help.md"
 [[claims]]
 id = "getting-help"
 select = { heading = "# Getting Help" }
-note = "Inaccurate: the `evidence status -h` transcript omits the `-v, --verbose`, `-h, --help`, and `-V, --version` lines that the command prints; otherwise `--help` and `-h` come from the clap definition, Extensions answer their own help, and `--list-cmds` lists built-in commands and Extensions on PATH."
+note = "Shows the built-in status options, extension help, and how to list commands available on PATH."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },

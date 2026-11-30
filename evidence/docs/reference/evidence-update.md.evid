@@ -89,8 +89,8 @@ evidence = [
   { ref = "code.evidence.pin", select = { lines = "209-253" } },
   { ref = "code.evidence.pin", select = { lines = "342-389" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
-  { ref = "test.evidence.acceptance", select = { lines = "473-490" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1074-1093" } }]
+  { ref = "test.evidence.acceptance", select = { lines = "475-492" } },
+  { ref = "test.evidence.acceptance", select = { lines = "1076-1095" } }]
 
 [[claims]]
 id = "options"
@@ -102,10 +102,10 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence.update", select = { lines = "35-50" } },
+  { ref = "code.evidence.update", select = { lines = "34-49" } },
   { ref = "code.evidence.update", select = { lines = "314-318" } },
   { ref = "code.evidence.update", select = { lines = "397-422" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
@@ -122,8 +122,8 @@ evidence = [
   { ref = "code.evidence.format.config", select = { lines = "89-96" } },
   { ref = "code.evidence.format.config", select = { lines = "98-112" } },
   { ref = "code.evidence.format.config", select = { lines = "114-126" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "554-568" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "536-550" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
 
 [[claims]]
@@ -139,7 +139,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
   { ref = "code.evidence-cli.commands", select = { lines = "306-346" } },
   { ref = "code.evidence-cli.commands", select = { lines = "347-355" } },
-  { ref = "code.evidence.update", select = { lines = "71-145" } },
+  { ref = "code.evidence.update", select = { lines = "70-144" } },
   { ref = "code.evidence.update", select = { lines = "147-225" } },
   { ref = "code.evidence.pin", select = { lines = "117-179" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } }]
@@ -174,7 +174,7 @@ evidence = [
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
   { ref = "test.evidence.project", select = { lines = "1222-1271" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1074-1093" } }]
+  { ref = "test.evidence.acceptance", select = { lines = "1076-1095" } }]
 
 [[claims]]
 id = "see-also"

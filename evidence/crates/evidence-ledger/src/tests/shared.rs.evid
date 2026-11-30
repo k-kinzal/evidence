@@ -21,7 +21,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "270-322" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "388-433" } }, { ref = "code.evidence.plain", select = { lines = "65" } }, { ref = "code.evidence-ledger.shared", select = { lines = "446-450" } }, { ref = "code.evidence.plain", select = { lines = "66-80" } }, { ref = "code.evidence-ledger.shared", select = { lines = "450" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "388-433" } }, { ref = "code.evidence.plain", select = { lines = 62 } }, { ref = "code.evidence-ledger.shared", select = { lines = "446-450" } }, { ref = "code.evidence.plain", select = { lines = "63-77" } }, { ref = "code.evidence-ledger.shared", select = { lines = "450" } },
 ]
 
 [[claims]]

@@ -15,30 +15,30 @@ evidence = [
 
 [[claims]]
 id = "test-absent-or-truncated-replay"
-select = { lines = "5-35" }
+select = { lines = "5-39" }
 note = "An absent replay object does not open and the version keeps waiting; a truncated one is rejected."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
-  { ref = "code.evidence.replay", select = { lines = "426-468" } },
+  { ref = "code.evidence.replay", select = { lines = "453-522" } },
 ]
 
 [[claims]]
 id = "test-key-from-exact-inputs"
-select = { lines = "37-57" }
+select = { lines = "41-66" }
 note = "Derives the replay key bound to the ID and inputs from the exact input bytes, and encrypts test frames, with a length-prefixed state header, under it."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay", select = { lines = "194-237" } },
-  { ref = "code.evidence.replay", select = { lines = "363-395" } },
+  { ref = "code.evidence.replay", select = { lines = "196-267" } },
+  { ref = "code.evidence.replay", select = { lines = "390-422" } },
 ]
 
 [[claims]]
 id = "test-authenticated-invalid-frames"
-select = { lines = "58-72" }
+select = { lines = "67-81" }
 note = "A replay object that authenticates but carries an invalid type, an oversized or malformed state, or a state whose inputs are not the replay inputs is rejected, and nothing is written to the working files."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "spec.reproduction", select = { heading = "## What Is Guaranteed" } },
-  { ref = "code.evidence.replay", select = { lines = "469-510" } },
+  { ref = "code.evidence.replay", select = { lines = "523-564" } },
 ]

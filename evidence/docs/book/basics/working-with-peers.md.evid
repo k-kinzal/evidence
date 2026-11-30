@@ -52,7 +52,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "code.evidence.layout", select = { lines = "12-16" } },
+  { ref = "code.evidence.layout", select = { lines = "14-19" } },
   { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
   { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
@@ -68,7 +68,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.format.config", select = { lines = "98-112" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "229-258" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
 ]
@@ -85,10 +85,10 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
   { ref = "code.evidence-cli.commands", select = { lines = "347-355" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
-  { ref = "test.evidence.distributed.worktree", select = { lines = "157-201" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } },
+  { ref = "test.evidence.distributed.worktree", select = { lines = "160-204" } },
 ]
 
 [[claims]]
@@ -110,19 +110,19 @@ evidence = [
 [[claims]]
 id = "working-offline"
 select = { heading = "## Working Offline" }
-note = "Inaccurate: besides `update`, `push`, `clone`, and `switch`, the commands `merge`, `resolve`, and `revert` also open every configured remote (`wt.connect(None)`), so they too contact peers; otherwise an update opens every remote and fails when one cannot be reached, `--offline` skips the fetch, and a peer is removed by editing the configuration file."
+note = "Offline update skips fetching remote records. Status and log inspect local state. Branch and resolution operations can look to peers for missing objects."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "269-274" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "276-281" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "315-325" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "test.evidence.distributed.worktree", select = { lines = "203-444" } },
+  { ref = "test.evidence.distributed.worktree", select = { lines = "206-453" } },
 ]
 
 [[claims]]
@@ -134,9 +134,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "425-481" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "483-506" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-64" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "418-469" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "471-494" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "463-503" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
 ]

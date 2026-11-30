@@ -12,6 +12,6 @@ evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
 
 [[claims]]
 id = "portable-path"
-select = { lines = "123-134" }
-note = "A path in a record must be a relative path inside the project, never absolute, never with `.` or `..`, and never inside `.git` or `.evidence`."
+select = { lines = "124-130" }
+note = "Checks that a relative record path uses portable components without traversal."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Records" } }]

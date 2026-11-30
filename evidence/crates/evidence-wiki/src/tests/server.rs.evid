@@ -15,7 +15,7 @@ evidence = [
 
 [[claims]]
 id = "test-site-fixture"
-select = { lines = "7-55" }
+select = { lines = "7-67" }
 note = "Sets up a wiki with a home page, a table page, and one agent, and the shared server state over a loopback listener on a free port."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
@@ -26,7 +26,7 @@ evidence = [
 
 [[claims]]
 id = "http-client-helpers"
-select = { lines = "57-143" }
+select = { lines = "69-155" }
 note = "Sends one raw HTTP request to the server, with the Host header unless given and with JSON and the same Origin for POST, and checks the status of the reply."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
@@ -35,7 +35,7 @@ evidence = [
 
 [[claims]]
 id = "test-serves-pages-assets-and-metadata"
-select = { lines = "145-226" }
+select = { lines = "157-269" }
 note = "Verifies that pages are sent with the Content Security Policy including frame-ancestors, no referrer and nosniff, that every listing and page is served, that versioned library assets are cached for good, that files are sandboxed, and the JSON API for pages, search, and the report.  Deviates: the `/files/` route exercised here serves any project file outside `.evidence/` rather than only the files pages show or link to, and does not withhold confidential content."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
@@ -49,7 +49,7 @@ evidence = [
 
 [[claims]]
 id = "test-request-contract-mcp-and-queries"
-select = { lines = "228-332" }
+select = { lines = "271-375" }
 note = "Verifies the refusal of a foreign Host, of methods other than GET and HEAD, of GET /mcp, and of POST without JSON or from another origin; JSON-RPC over POST /mcp; read-only SQL at /api/query; and that agent runs are refused when agents are disabled."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
@@ -64,7 +64,7 @@ evidence = [
 
 [[claims]]
 id = "test-reload-updates-version-and-agents"
-select = { lines = "334-389" }
+select = { lines = "377-432" }
 note = "Verifies that an agent is queued on request through the API, and that the server re-reads changed pages and configuration, changing the page version and the list of agents without a restart."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
@@ -77,7 +77,7 @@ evidence = [
 
 [[claims]]
 id = "test-parses-hosts-queries-and-mime-types"
-select = { lines = "391-421" }
+select = { lines = "434-464" }
 note = "Verifies the host taken from a Host header or origin for the loopback check, query parameters, and that served files get their types with HTML sent as plain text."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },

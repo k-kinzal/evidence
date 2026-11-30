@@ -46,7 +46,7 @@ select = { heading = "### Layers" }
 note = "The global, project, and local files, their merge order key by key, the global-only view outside a project, the local file listed in `.evidence/.gitignore`, and `clone` writing `remote.origin.url` locally follow the spec and the loader, Git rules, and clone code, and the CLI test checks the precedence."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "code.evidence.layout", select = { lines = "12-16" } },
+  { ref = "code.evidence.layout", select = { lines = "14-19" } },
   { ref = "code.evidence.layout", select = { lines = "38-82" } },
   { ref = "code.evidence.layout", select = { lines = "84-100" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
@@ -99,7 +99,7 @@ evidence = [
 
 [[claims]]
 id = "user-name"
-select = { lines = "134-151" }
+select = { lines = "138-155" }
 note = "`user.name` is an optional string recorded as the self-reported author of records and pins and shown by `log`, as the configuration type and the spec's History section say."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
@@ -148,7 +148,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.model", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.format.config", select = { lines = "69-87" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
   { ref = "test.evidence.project", select = { lines = "333-383" } }]
 
 [[claims]]
@@ -158,7 +158,7 @@ note = "`discovery.ignore` adds gitignore-style patterns to `.evidenceignore` fi
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.format.config", select = { lines = "89-96" } },
-  { ref = "code.evidence.workspace", select = { lines = "189-244" } }]
+  { ref = "code.evidence.workspace", select = { lines = "187-242" } }]
 
 [[claims]]
 id = "coverage-broad-share"
@@ -182,7 +182,7 @@ evidence = [
 
 [[claims]]
 id = "remote-url"
-select = { lines = "237-256" }
+select = { lines = "246-265" }
 note = "`remote.NAME.url` is a path or `tcp://HOST[:PORT]` with default port 7467, every remote is fetched from unless offline, and `push` without a name uses the sole remote, as the spec and the transport and push code define and the distributed test checks."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -190,18 +190,18 @@ evidence = [
   { ref = "code.evidence.format.config", select = { lines = "98-112" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "20-23" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
 
 [[claims]]
 id = "branch-remote"
-select = { lines = "257-272" }
+select = { lines = "266-281" }
 note = "`branch.NAME.remote` lets only local records and those received from that remote advance the branch, as the spec and the upstream restriction implement and the distributed test checks."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
 
 [[claims]]
@@ -217,7 +217,7 @@ evidence = [
 
 [[claims]]
 id = "daemon-write"
-select = { lines = "285-309" }
+select = { lines = "294-318" }
 note = "`daemon.write.BRANCH` lists addresses and networks per branch with `*` as fallback, an unlisted push is denied, and an invalid address fails the daemon at start, as the write policy implements and the transport and daemon tests check."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
@@ -225,7 +225,7 @@ evidence = [
   { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "578-595" } },
   { ref = "test.evidence.distributed.transport", select = { lines = "210-253" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } }]
+  { ref = "test.evidence-daemon.cli", select = { lines = "213-238" } }]
 
 [[claims]]
 id = "daemon-push-bytes"
@@ -256,7 +256,7 @@ note = "`gc.auto` (default false) runs the gc check after a non-dry-run update o
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.evidence.format.config", select = { lines = "114-126" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "554-568" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "536-550" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } }]
 
 [[claims]]

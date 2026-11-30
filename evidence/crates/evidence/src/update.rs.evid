@@ -6,25 +6,25 @@ subject = "../../../../crates/evidence/src/update.rs"
 
 [[claims]]
 id = "module-docs-and-imports"
-select = { lines = "1-33" }
+select = { lines = "1-32" }
 note = "Plans and runs productions and adopts their results: inputs are read from the object store, a successful run is adopted in one journal transaction, and a failed run records only the attempt."
 evidence = [{ ref = "spec.updating", select = { heading = "## What an Update Is" } }, { ref = "spec.updating", select = { heading = "## Adopting Atomically" } }, { ref = "spec.updating", select = { heading = "## When a Run Fails" } }]
 
 [[claims]]
 id = "update-options"
-select = { lines = "35-50" }
+select = { lines = "34-49" }
 note = "The options of an update: targets, `--force`, `--isolated`, `--dry-run`, and `--jobs`."
 evidence = [{ ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } }, { ref = "spec.updating", select = { heading = "## Choosing What Runs" } }]
 
 [[claims]]
 id = "run-reason"
-select = { lines = "52-69" }
+select = { lines = "51-68" }
 note = "A reason to run a production, as a stable code with an explanation."
 evidence = [{ ref = "spec.updating", select = { heading = "## Choosing What Runs" } }]
 
 [[claims]]
 id = "run-report"
-select = { lines = "71-145" }
+select = { lines = "70-144" }
 note = "What a run reports: whether the adopted version changed, how its generated claims changed, the inputs it read, its status, reasons, and failure message."
 evidence = [{ ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }, { ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.updating", select = { heading = "## What a Run Sees" } }]
 
@@ -101,7 +101,7 @@ evidence = [{ ref = "spec.updating", select = { heading = "## The Boundary with 
 id = "sync-members"
 select = { lines = "545-574" }
 note = "Syncs the members of the given lists, collects each change once, and tells whether the workspace must be reloaded."
-evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "code.evidence.membership", select = { lines = "69-163" } }]
+evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "code.evidence.membership", select = { lines = "68-161" } }]
 
 [[claims]]
 id = "affected"

@@ -73,8 +73,8 @@ evidence = [
   { ref = "code.evidence.pin", select = { lines = "342-389" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "374-393" } },
-  { ref = "test.evidence.acceptance", select = { lines = "473-490" } },
-  { ref = "test.evidence.acceptance", select = { lines = "960-994" } },
+  { ref = "test.evidence.acceptance", select = { lines = "475-492" } },
+  { ref = "test.evidence.acceptance", select = { lines = "962-996" } },
   { ref = "test.evidence.acceptance", select = { lines = "230-247" } },
 ]
 
@@ -90,9 +90,9 @@ evidence = [
   { ref = "code.evidence.status", select = { lines = "851-878" } },
   { ref = "code.evidence.update", select = { lines = "576-600" } },
   { ref = "code.evidence-cli.commands", select = { lines = "347-355" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1047-1072" } },
-  { ref = "test.evidence.acceptance", select = { lines = "271-383" } },
-  { ref = "test.evidence.acceptance", select = { lines = "919-958" } },
+  { ref = "test.evidence.acceptance", select = { lines = "1049-1074" } },
+  { ref = "test.evidence.acceptance", select = { lines = "271-385" } },
+  { ref = "test.evidence.acceptance", select = { lines = "921-960" } },
 ]
 
 [[claims]]
@@ -124,7 +124,7 @@ evidence = [
   { ref = "code.evidence.pin", select = { lines = "342-389" } },
   { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
   { ref = "code.evidence-cli.commands", select = { lines = "394-396" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1074-1093" } },
+  { ref = "test.evidence.acceptance", select = { lines = "1076-1095" } },
   { ref = "test.evidence.acceptance", select = { lines = "1370-1407" } },
 ]
 
@@ -139,9 +139,9 @@ evidence = [
   { ref = "code.evidence.format.evid", select = { lines = "570-578" } },
   { ref = "code.evidence.status", select = { lines = "704-733" } },
   { ref = "code.evidence.status", select = { lines = "809-849" } },
-  { ref = "test.evidence.acceptance", select = { lines = "271-383" } },
-  { ref = "test.evidence.acceptance", select = { lines = "385-403" } },
-  { ref = "test.evidence.acceptance", select = { lines = "428-471" } },
+  { ref = "test.evidence.acceptance", select = { lines = "271-385" } },
+  { ref = "test.evidence.acceptance", select = { lines = "387-405" } },
+  { ref = "test.evidence.acceptance", select = { lines = "430-473" } },
 ]
 
 [[claims]]
@@ -166,6 +166,6 @@ evidence = [
   { ref = "code.evidence.update", select = { lines = "1074-1154" } },
   { ref = "code.evidence.update", select = { lines = "1156-1201" } },
   { ref = "code.evidence.update", select = { lines = "1203-1267" } },
-  { ref = "test.evidence.acceptance", select = { lines = "526-578" } },
+  { ref = "test.evidence.acceptance", select = { lines = "528-580" } },
   { ref = "test.evidence.project", select = { lines = "2035-2113" } },
 ]

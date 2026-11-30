@@ -78,7 +78,7 @@ evidence = [{ ref = "spec.model", select = { heading = "## Pieces of Knowledge" 
 
 [[claims]]
 id = "workspace-type"
-select = { lines = "175-187" }
+select = { lines = "175-185" }
 note = "All pairs of a project with the object store, the encryption setting, and the diagnostics found while loading."
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
@@ -87,7 +87,7 @@ evidence = [
 
 [[claims]]
 id = "discovery"
-select = { lines = "189-244" }
+select = { lines = "187-242" }
 note = "Finds evidence files below the root, skipping hidden paths, `.evidenceignore` patterns, `discovery.ignore`, the `.evidence` directory, and the contents of directory subjects; version control ignore files are not consulted."
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
@@ -96,7 +96,7 @@ evidence = [
 
 [[claims]]
 id = "store-accessors"
-select = { lines = "246-253" }
+select = { lines = "244-251" }
 note = "The object store and whether new content is encrypted."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
@@ -105,7 +105,7 @@ evidence = [
 
 [[claims]]
 id = "load-definitions"
-select = { lines = "255-295" }
+select = { lines = "253-292" }
 note = "Parses every evidence file, leaves out files inside directory subjects, collects diagnostics, and adds each readable definition as a pair."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -114,7 +114,7 @@ evidence = [
 
 [[claims]]
 id = "member-listings"
-select = { lines = "297-329" }
+select = { lines = "294-326" }
 note = "Reads the present list of every parent and reports entries that cannot become members without affecting the others."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
@@ -123,7 +123,7 @@ evidence = [
 
 [[claims]]
 id = "member-composition"
-select = { lines = "330-391" }
+select = { lines = "327-388" }
 note = "Composes each member's definition from its parent's template and its entry, as listed now or as last recorded, and reports a member file whose parent or entry is unknown."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Members" } },
@@ -132,7 +132,7 @@ evidence = [
 
 [[claims]]
 id = "load-checks"
-select = { lines = "392-400" }
+select = { lines = "389-397" }
 note = "Runs the project-level reference checks and reports a cycle among productions."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },

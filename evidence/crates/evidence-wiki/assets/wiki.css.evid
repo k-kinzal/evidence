@@ -101,7 +101,7 @@ evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and
 
 [[claims]]
 id = "trees"
-select = { lines = "525-534" }
+select = { lines = "521-529" }
 note = "The category tree and a directory page's list of files."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Categories" } },
@@ -110,19 +110,19 @@ evidence = [
 
 [[claims]]
 id = "maintenance-findings"
-select = { lines = "536-539" }
+select = { lines = "531-534" }
 note = "The list of findings on the maintenance report page."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
 
 [[claims]]
 id = "search-page"
-select = { lines = "541-549" }
+select = { lines = "536-544" }
 note = "The search page: the form, ranked results with their snippets and categories, and highlighted terms."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Search and Grep" } }]
 
 [[claims]]
 id = "data-grid"
-select = { lines = "551-578" }
+select = { lines = "546-573" }
 note = "The grid of a table page: toolbar, row count, scrolling rows with sticky headers, column filters, pager, and the server's SQL panel."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
@@ -131,13 +131,13 @@ evidence = [
 
 [[claims]]
 id = "line-numbers"
-select = { lines = "584-589" }
+select = { lines = "576-581" }
 note = "Line numbers beside the text of a page whose subject is other text, with the targeted line highlighted."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
 
 [[claims]]
 id = "agents-log"
-select = { lines = "591-592" }
+select = { lines = "583-584" }
 note = "The log of an agent's run on the agents page."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
 
@@ -259,7 +259,7 @@ evidence = [
 
 [[claims]]
 id = "page-information-and-scroll"
-select = { lines = "517-524" }
+select = { lines = "517-520" }
 note = "Label-and-value tables and the horizontal scroll wrapper used by the History table, keeping its dates on one line; the `.infotable` rules have no element in the current HTML."
 evidence = [
   { ref = "design.evidence-wiki", select = { lines = "31-32" } },
@@ -268,8 +268,8 @@ evidence = [
 
 [[claims]]
 id = "collapsible-summaries"
-select = { lines = "579-582" }
-note = "Summaries that fold open, used by the category and directory trees; `details.raw` has no element in the current HTML."
+select = { lines = 574 }
+note = "Gives expandable summaries in the category and directory trees a pointer cursor."
 evidence = [
   { ref = "design.evidence-wiki", select = { heading = "## Who reads, and for what" } },
   { ref = "spec.extensions", select = { heading = "### Categories" } },
@@ -277,12 +277,12 @@ evidence = [
 
 [[claims]]
 id = "narrow-screens"
-select = { lines = "594-629" }
+select = { lines = "586-621" }
 note = "As the screen narrows, the header links fold into a menu, the right column gives way, the contents fold above the text, and the frame padding shrinks."
 evidence = [{ ref = "design.evidence-wiki", select = { lines = "52-57" } }]
 
 [[claims]]
 id = "print"
-select = { lines = "630-634" }
+select = { lines = "622-626" }
 note = "A printed page keeps only what the page says, without the header, contents, tabs or grid controls, since readers come for what pages say."
 evidence = [{ ref = "design.evidence-wiki", select = { lines = "1-11" } }]

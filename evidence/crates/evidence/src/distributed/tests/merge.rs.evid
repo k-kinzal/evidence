@@ -15,32 +15,32 @@ evidence = [
 
 [[claims]]
 id = "test-comparable-acquisition-versions"
-select = { lines = "85-148" }
-note = "Concurrent locator values are reconciled to the greatest numeric `version` or latest `as_of`; incomparable values are a conflict on `acquisition` that keeps the base content."
+select = { lines = "85-142" }
+note = "Concurrent acquisitions conflict even when their locator values have a numeric or date order. The ancestor's acquisition is kept."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-122" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "350-387" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-124" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "352-356" } },
 ]
 
 [[claims]]
 id = "test-independent-definition-changes"
-select = { lines = "150-227" }
+select = { lines = "144-221" }
 note = "Different changes to the title, tags and claims of one definition merge without conflict into a definition containing both, with sorted deduplicated parents, the base, the union of dependencies, and the original comment kept."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-90" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "153-325" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-91" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "155-327" } },
 ]
 
 [[claims]]
 id = "test-invalid-combined-definition-conflicts"
-select = { lines = "229-272" }
+select = { lines = "223-266" }
 note = "Two productions whose namespaces overlap when combined yield a conflict on `definition` that keeps a valid definition of one side and both parents."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "64-122" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "65-124" } },
 ]
 
 [[claims]]

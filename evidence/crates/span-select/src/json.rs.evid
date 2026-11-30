@@ -6,31 +6,31 @@ subject = "../../../../crates/span-select/src/json.rs"
 
 [[claims]]
 id = "scanner"
-select = { lines = "1-13" }
+select = { lines = "1-14" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "A scanner that keeps byte positions, so the selected value is returned with its source text."
 
 [[claims]]
 id = "scanner-basics"
-select = { lines = "15-40" }
+select = { lines = "16-41" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "Whitespace, lookahead, and the error for a document that is not JSON."
 
 [[claims]]
 id = "string"
-select = { lines = "42-110" }
+select = { lines = "43-111" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "Decodes JSON strings with every escape and surrogate pairs, so pointer tokens are compared with decoded member names."
 
 [[claims]]
 id = "value"
-select = { lines = "112-184" }
+select = { lines = "113-225" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "Skips one JSON value and returns its source range. Unspecified: numbers are scanned loosely and only the values on the pointer's path are parsed, so some documents that are not JSON still resolve."
 
 [[claims]]
 id = "child"
-select = { lines = "186-242" }
+select = { lines = "227-280" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "Moves to the member or array element named by one pointer token; array indexes with leading zeros name nothing. Unspecified: with duplicate member names the first is taken instead of failing as ambiguous."
 

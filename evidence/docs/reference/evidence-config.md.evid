@@ -30,12 +30,12 @@ evidence = [
 
 [[claims]]
 id = "description"
-select = { lines = "16-43" }
+select = { lines = "16-44" }
 note = "The layers and their files, the environment sections, the global-only view outside a project, and strict validation that `status` reports as a diagnostic follow the spec's configuration sections and the Core's loader, and the CLI tests check the precedence and the diagnostic."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-  { ref = "code.evidence.layout", select = { lines = "18-36" } },
+  { ref = "code.evidence.layout", select = { lines = "27-45" } },
   { ref = "code.evidence.layout", select = { lines = "38-82" } },
   { ref = "code.evidence.layout", select = { lines = "84-100" } },
   { ref = "code.evidence.layout", select = { lines = "187-198" } },

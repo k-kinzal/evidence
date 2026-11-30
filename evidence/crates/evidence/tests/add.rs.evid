@@ -73,7 +73,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "code.evidence.add", select = { lines = "183-198" } },
-  { ref = "code.evidence.remove", select = { lines = "32-49" } }, { ref = "code.evidence.remove", select = { lines = "86-105" } },
+  { ref = "code.evidence.remove", select = { lines = "32-43" } }, { ref = "code.evidence.remove", select = { lines = "80-99" } },
   { ref = "code.evidence.remove", select = { lines = "111-142" } },
   { ref = "code.evidence.project", select = { lines = "394-398" } },
 ]

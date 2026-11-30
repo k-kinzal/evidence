@@ -10,7 +10,7 @@ select = { lines = "1-6" }
 note = "Introduces where settings live and which layer wins, following on from setting the name in First-Time Setup."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "code.evidence.layout", select = { lines = "18-36" } },
+  { ref = "code.evidence.layout", select = { lines = "27-45" } },
   { ref = "doc.book.getting-started.first-time-setup", select = { lines = "1" } },
 ]
 
@@ -21,8 +21,8 @@ note = "The global path order, project and local files, environment on top, the 
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.layout", select = { lines = "12-16" } },
-  { ref = "code.evidence.layout", select = { lines = "18-36" } },
+  { ref = "code.evidence.layout", select = { lines = "14-19" } },
+  { ref = "code.evidence.layout", select = { lines = "27-45" } },
   { ref = "code.evidence.layout", select = { lines = "84-100" } },
   { ref = "code.evidence.layout", select = { lines = "187-198" } },
   { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
@@ -86,6 +86,6 @@ note = "Discovery skips `discovery.ignore` and `.evidenceignore` patterns but no
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.workspace", select = { lines = "189-244" } },
+  { ref = "code.evidence.workspace", select = { lines = "187-242" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
   { ref = "test.evidence.acceptance", select = { lines = "1226-1322" } }]

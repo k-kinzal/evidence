@@ -6,7 +6,7 @@ subject = "../../../crates/evidence-wiki/README.md"
 
 [[claims]]
 id = "intro"
-select = { lines = "1-17" }
+select = { lines = "1-20" }
 note = "Introduces the wiki as an agent-maintained presentation of the project in which every pair is a page shown by its format, described by its evidence file and `[wiki]`, with nothing stored outside the project, and shows init, serve, build and an agent run; the Wiki section of the Extensions chapter defines this, and the crate docs, page model and commands implement it."
 evidence = [
   { ref = "spec.extensions", select = { lines = "49-58" } },
@@ -23,19 +23,19 @@ evidence = [
 
 [[claims]]
 id = "page-definition"
-select = { lines = "19-38" }
+select = { lines = "22-41" }
 note = "A page's evidence file with the `[wiki]` keys kind, aliases, categories and hidden; the Pages section defines these keys, the format's WikiPage type validates them, and `new` writes them, as the page-creation test checks."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "code.evidence.format.evid", select = { lines = "530" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "234-288" } },
-  { ref = "test.evidence-wiki.wiki", select = { lines = "1583-1639" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "1592-1648" } },
 ]
 
 [[claims]]
 id = "links"
-select = { lines = "40-42" }
+select = { lines = "43-47" }
 note = "Link forms, name resolution ignoring case, `_` versus space and repeated spaces, and missing links shown red and leading to search; the Names and Links section defines resolution and missing names, the resolver and link rendering implement it, and the names-and-links test checks it."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Names and Links" } },
@@ -48,21 +48,21 @@ evidence = [
 
 [[claims]]
 id = "categories-and-tags"
-select = { lines = "43-46" }
+select = { lines = "44-50" }
 note = "Categories declared by members and listed on the category page below its text, wanted categories, and tags from the evidence file listed on `tags.html`; the Categories and Pages sections define them, the category builder and the categories and tags pages implement them, and the category tree test checks them."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Categories" } },
   { ref = "spec.extensions", select = { heading = "### Pages" } },
   { ref = "code.evidence-wiki.wiki", select = { lines = "499-532" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1138-1191" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1193-1229" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1183-1236" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1238-1274" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1678-1707" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "443-541" } },
 ]
 
 [[claims]]
 id = "search"
-select = { lines = "47-48" }
+select = { lines = "51-52" }
 note = "The search box with suggestions and the results page, requiring every word and keeping quoted phrases together; the Search and Grep section defines this, the search module and client script implement it, and the search test checks it."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
@@ -70,13 +70,13 @@ evidence = [
   { ref = "code.evidence-wiki.search", select = { lines = "111-135" } },
   { ref = "code.evidence-wiki.search", select = { lines = "218-246" } },
   { ref = "code.evidence-wiki.assets.wiki-js", select = { lines = "134-182" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1231-1240" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1276-1285" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "137-167" } },
 ]
 
 [[claims]]
 id = "layout"
-select = { lines = "50-56" }
+select = { lines = "53-59" }
 note = "The page and history views, lists, evidence footer, and light and dark rendering follow the Wiki design."
 evidence = [
   { ref = "design.evidence-wiki", select = { heading = "## A page" } },
@@ -87,25 +87,25 @@ evidence = [
 
 [[claims]]
 id = "evidence"
-select = { lines = "56-60" }
+select = { lines = "60-64" }
 note = "A `[n]` marker after the covered text with a preview on pointing, and the Evidence list with the quoted passage, its place, the note and when it was checked, plus Evidence for; the Evidence on a Page section defines them, the marker placement, evidence sections and preview script implement them, and the marker, quote and history tests check them."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
   { ref = "code.evidence-wiki.markdown", select = { lines = "377-402" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "591-644" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "962-1005" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1007-1061" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1063-1115" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1546-1565" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "603-660" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "989-1032" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1034-1106" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1108-1160" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1591-1610" } },
   { ref = "code.evidence-wiki.assets.wiki-js", select = { lines = "569-598" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "786-840" } },
-  { ref = "test.evidence-wiki.wiki", select = { lines = "1172-1275" } },
-  { ref = "test.evidence-wiki.wiki", select = { lines = "1329-1408" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "1181-1284" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "1338-1417" } },
 ]
 
 [[claims]]
 id = "data"
-select = { lines = "61-64" }
+select = { lines = "65-68" }
 note = "Table pages as grids with sorting, filters, paging and CSV download, SQL over tables on the server, and `![[table page]]` embeds; the Pages, Names and Links, and Static Site and Server sections define them, the table module, grid script, embed rendering and query route implement them, and the subject format and table tests check them."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
@@ -117,13 +117,13 @@ evidence = [
   { ref = "code.evidence-wiki.assets.wiki-js", select = { lines = "230-264" } },
   { ref = "code.evidence-wiki.assets.wiki-js", select = { lines = "265-313" } },
   { ref = "code.evidence-wiki.server", select = { lines = "477-501" } },
-  { ref = "test.evidence-wiki.wiki", select = { lines = "1478-1581" } },
-  { ref = "test.evidence-wiki.wiki", select = { lines = "1127-1170" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "1487-1590" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "1136-1179" } },
 ]
 
 [[claims]]
 id = "diagrams"
-select = { lines = "65-69" }
+select = { lines = "69-73" }
 note = "Mermaid, Graphviz and Vega-Lite blocks (a chart can take a table page as data) and math, with the libraries compiled in, served by the wiki only where used, and recorded in `assets/vendor/SOURCES.md`; the Rendering and Safety section defines this, the code-block rendering, asset bundle and drawing script implement it, and the asset and chart tests check it."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
@@ -139,7 +139,7 @@ evidence = [
 
 [[claims]]
 id = "safety"
-select = { lines = "70-73" }
+select = { lines = "74-77" }
 note = "The Content Security Policy that allows only the wiki's own origin (also sent as a header), images from other sites therefore not shown, raw HTML escaped except formatting tags, and links that never run script; the Rendering and Safety section defines these rules, the policy, headers, escaping and URL checks implement them, and the rendering and server tests check them."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
@@ -150,7 +150,7 @@ evidence = [
   { ref = "code.evidence-wiki.markdown", select = { lines = "589-627" } },
   { ref = "code.evidence-wiki.markdown", select = { lines = "652-660" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "543-784" } },
-  { ref = "test.evidence-wiki.unit.server", select = { lines = "145-226" } },
+  { ref = "test.evidence-wiki.unit.server", select = { lines = "157-269" } },
 ]
 
 [[claims]]
@@ -178,26 +178,26 @@ evidence = [
   { ref = "code.evidence-wiki.agents", select = { lines = "308-366" } },
   { ref = "code.evidence-wiki.agents", select = { lines = "368-385" } },
   { ref = "code.evidence-wiki.main", select = { lines = "421-472" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1447-1456" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1492-1501" } },
   { ref = "test.evidence-wiki.agents", select = { lines = "22-70" } },
   { ref = "test.evidence-wiki.agents", select = { lines = "72-135" } },
   { ref = "test.evidence-wiki.agents", select = { lines = "137-198" } },
-  { ref = "test.evidence-wiki.cli", select = { lines = "388-443" } },
+  { ref = "test.evidence-wiki.cli", select = { lines = "400-455" } },
 ]
 
 [[claims]]
 id = "skills"
 select = { heading = "## Skills" }
-note = "Inaccurate: the skills, their installation, the dispatcher and the finding-to-skill table match the Skills and Maintenance Report sections and the check code, but `stale` is described as pages whose evidence is not ok while the report (and the code) leaves out `due` and hidden pages, and `uncited` as articles without claims while it means pages in the pages directory, other than categories and the home page, with neither claims nor primary parts."
+note = "Maps the maintenance findings to skills. A stale finding is a visible page whose evidence needs attention, and an uncited article has neither claims nor primary ranges."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Skills" } },
   { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "11-45" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "76-83" } },
   { ref = "code.evidence-wiki.check", select = { lines = "80-177" } },
-  { ref = "code.evidence-wiki.check", select = { lines = "249-275" } },
-  { ref = "code.evidence-wiki.check", select = { lines = "342-368" } },
-  { ref = "code.evidence-wiki.check", select = { lines = "377-468" } },
+  { ref = "code.evidence-wiki.check", select = { lines = "249-282" } },
+  { ref = "code.evidence-wiki.check", select = { lines = "349-375" } },
+  { ref = "code.evidence-wiki.check", select = { lines = "384-475" } },
   { ref = "code.evidence-wiki.skills.evidence-wiki", select = { lines = "1-14" } },
   { ref = "code.evidence-wiki.skills.evidence-wiki-page", select = { lines = "1-9" } },
   { ref = "code.evidence-wiki.skills.evidence-wiki-update-category", select = { lines = "1-14" } },
@@ -207,7 +207,7 @@ evidence = [
   { ref = "code.evidence-wiki.skills.evidence-wiki-refresh", select = { lines = "1-9" } },
   { ref = "code.evidence-wiki.skills.evidence-wiki.conventions", select = { lines = "1-31" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "169-351" } },
-  { ref = "test.evidence-wiki.cli", select = { lines = "293-319" } },
+  { ref = "test.evidence-wiki.cli", select = { lines = "305-331" } },
 ]
 
 [[claims]]
@@ -222,9 +222,9 @@ evidence = [
   { ref = "code.evidence-wiki.mcp", select = { lines = "406-422" } },
   { ref = "code.evidence-wiki.main", select = { lines = "520-547" } },
   { ref = "code.evidence-wiki.server", select = { lines = "464-476" } },
-  { ref = "test.evidence-wiki.wiki", select = { lines = "874-956" } },
-  { ref = "test.evidence-wiki.wiki", select = { lines = "1027-1125" } },
-  { ref = "test.evidence-wiki.cli", select = { lines = "321-386" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "883-965" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "1036-1134" } },
+  { ref = "test.evidence-wiki.cli", select = { lines = "333-398" } },
 ]
 
 [[claims]]
@@ -241,7 +241,7 @@ evidence = [
   { ref = "code.evidence-wiki.main", select = { lines = "85-122" } },
   { ref = "code.evidence-wiki.main", select = { lines = "123-165" } },
   { ref = "code.evidence-wiki.main", select = { lines = "166-216" } },
-  { ref = "test.evidence-wiki.cli", select = { lines = "35-155" } },
+  { ref = "test.evidence-wiki.cli", select = { lines = "35-160" } },
 ]
 
 [[claims]]

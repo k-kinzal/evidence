@@ -1,7 +1,7 @@
 version = 1
 id = "agents"
 title = "AGENTS.md"
-description = "Vision, philosophy, and architecture of evidence: the only primary source of the project. Every other pair derives from it."
+description = "The primary source for the vision, philosophy, and architecture of Evidence."
 tags = ["primary"]
 subject = "../AGENTS.md"
 

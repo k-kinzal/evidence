@@ -34,10 +34,10 @@ select = { heading = "## Description" }
 note = "The order of the check (lock, journal recovery, verification of local and shared stores, pruning only when clean and not bare, the list in `gc.json`) follows the Object Store section and the Core's `gc`, and the test shows a damaged shared part reported without anything removed."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "517-552" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "499-534" } },
   { ref = "code.evidence.store", select = { lines = "77-99" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1388-1444" } }]
 
 [[claims]]
 id = "options"
@@ -55,7 +55,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.evidence.format.config", select = { lines = "114-126" } },
   { ref = "code.evidence.format.config", select = { lines = "69-87" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "554-568" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "536-550" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } }]
 
 [[claims]]
@@ -66,8 +66,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "506-515" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } }]
+  { ref = "code.evidence.distributed.inspect", select = { lines = "488-497" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1388-1444" } }]
 
 [[claims]]
 id = "exit-status"
@@ -76,7 +76,7 @@ note = "A corrupt object exits 1 and a command that cannot run (such as a held l
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1388-1444" } }]
 
 [[claims]]
 id = "examples"
@@ -85,9 +85,9 @@ note = "The transcripts show the summary line, a bare peer that is not pruned, a
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "517-552" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "499-534" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1388-1444" } }]
 
 [[claims]]
 id = "see-also"

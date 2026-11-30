@@ -31,42 +31,42 @@ evidence = [
 [[claims]]
 id = "description"
 select = { lines = "13-38" }
-note = "Inaccurate: the merge does not refuse as a whole on local edits; it checks each evidence ID inside the loop, so merge records already stored for earlier IDs remain when a later ID is refused (worktree.rs merge_branch); otherwise the per-ID integration with both heads as parents, the skip of IDs already contained, fetching objects for both sides and the base, restoring afterwards, and the absence of a fast-forward follow the Branches and Merging sections, the merge code, and the merge tests."
+note = "Integrates branch heads per evidence ID and stops at unrecorded local edits. Earlier IDs may already have merge records when a later ID is refused."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "276-281" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } }]
 
 [[claims]]
 id = "how-versions-are-combined"
 select = { lines = "39-64" }
-note = "Inaccurate: differently changed values of a definition are a conflict named after the value (for example `title`), not on `definition`, which is used only when the merged text fails to parse (merge.rs combine-parts and merge-toml-value, the definition-conflict test, and the Merging table); the rest, the part-by-part three-way rule, line merging of plaintext text, the deterministic choice among replay results, the newer acquisition locator, per-claim pins, conflicts on path, deletion and availability, and the conflict record that keeps the base and blocks branching and switching, follows the merge code and tests."
+note = "Merges each part against the common ancestor and keeps the ancestor's snapshot for conflicts. Differing concurrent acquisition locators and different concurrent pins for one claim produce conflicts."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.store", select = { lines = "230-247" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "64-90" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "124-151" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "182-229" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "327-349" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "350-387" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "388-423" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "425-481" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "65-91" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "92-124" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "126-153" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "184-231" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "329-351" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "352-356" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "357-416" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "418-469" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "459-547" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1371-1404" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1610-1649" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1651-1701" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1845-1941" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1611-1650" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1652-1702" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1860-1956" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } }]
 
 [[claims]]
@@ -75,7 +75,7 @@ select = { lines = "65-68" }
 note = "`merge` works on records already held and runs no production; fetching another branch is done by `update --branch`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
 
@@ -87,7 +87,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } },
   { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
 ]
 
@@ -100,8 +100,8 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence-cli.commands", select = { lines = "429-438" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "351-368" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } }]
 
 [[claims]]
 id = "exit-status"
@@ -112,8 +112,8 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } }]
 
 [[claims]]
 id = "examples"
@@ -124,10 +124,10 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "429-468" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "425-506" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "418-494" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } }]
 
 [[claims]]

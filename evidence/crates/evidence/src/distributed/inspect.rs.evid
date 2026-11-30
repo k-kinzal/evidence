@@ -6,7 +6,7 @@ subject = "../../../../../crates/evidence/src/distributed/inspect.rs"
 
 [[claims]]
 id = "module-header"
-select = { lines = "1-16" }
+select = { lines = "1-15" }
 note = "Imports of `evidence log`, `evidence diff`, and `evidence gc`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -66,7 +66,7 @@ evidence = [
 
 [[claims]]
 id = "plain-text"
-select = { lines = "245-261" }
+select = { lines = "245-265" }
 note = "Reads a shared plaintext snapshot as text when it is a file of at most 512 KiB without NUL bytes."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -75,7 +75,7 @@ evidence = [
 
 [[claims]]
 id = "snapshot-body"
-select = { lines = "263-324" }
+select = { lines = "267-297" }
 note = "Reads the subject a version names for comparison: a text, a binary digest and size, or a directory listing walked by tree identity, or locked when its content is not held."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -84,7 +84,7 @@ evidence = [
 
 [[claims]]
 id = "working-body"
-select = { lines = "326-363" }
+select = { lines = "299-342" }
 note = "Reads the working subject in the same form, excluding what is not part of a snapshot."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -93,7 +93,7 @@ evidence = [
 
 [[claims]]
 id = "compare-versions"
-select = { lines = "365-448" }
+select = { lines = "344-430" }
 note = "Compares the subjects of two versions; confidential content is read only through a replay object the worktree can already open, otherwise it is reported unreadable; text differences are shown as a unified diff, directories by entry."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -103,7 +103,7 @@ evidence = [
 
 [[claims]]
 id = "claim-changes"
-select = { lines = "450-468" }
+select = { lines = "432-450" }
 note = "Names the claims whose selected part changed or no longer resolves between two texts. The spec does not describe this part of `evidence diff`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -112,22 +112,22 @@ evidence = [
 
 [[claims]]
 id = "unified-diff"
-select = { lines = "470-504" }
+select = { lines = "452-486" }
 note = "Formats the line edits between two texts as a unified diff."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "344-430" } },
 ]
 
 [[claims]]
 id = "gc-report"
-select = { lines = "506-515" }
+select = { lines = "488-497" }
 note = "The result of `evidence gc`: what was checked, what is corrupt, and how many snapshots were removed."
 evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
 
 [[claims]]
 id = "gc"
-select = { lines = "517-552" }
+select = { lines = "499-534" }
 note = "`evidence gc` holds the project lock, recovers the journal, verifies records, local objects and shared parts, and removes unreachable local objects only when nothing is corrupt; records and shared objects are never removed."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
@@ -136,6 +136,6 @@ evidence = [
 
 [[claims]]
 id = "auto-gc"
-select = { lines = "554-568" }
+select = { lines = "536-550" }
 note = "With `gc.auto`, collection runs after an update at most once a day and only once the participant holds at least 1024 records."
 evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]

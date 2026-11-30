@@ -21,9 +21,9 @@ note = "Merging works per evidence ID and per part of the record, so disjoint ch
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "64-90" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
-  { ref = "test.evidence.distributed.merge", select = { lines = "150-227" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "65-91" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "92-124" } },
+  { ref = "test.evidence.distributed.merge", select = { lines = "144-221" } },
 ]
 
 [[claims]]

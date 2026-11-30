@@ -68,7 +68,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "862-908" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
   { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } },
 ]
 
 [[claims]]
@@ -84,7 +84,7 @@ evidence = [
   { ref = "code.evidence.status", select = { lines = "270-309" } },
   { ref = "code.evidence.update", select = { lines = "602-678" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "862-908" } },
-  { ref = "test.evidence.acceptance", select = { lines = "726-753" } },
+  { ref = "test.evidence.acceptance", select = { lines = "728-755" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
 ]
 
@@ -124,7 +124,7 @@ evidence = [
   { ref = "code.evidence.update", select = { lines = "790-874" } },
   { ref = "code.evidence.update", select = { lines = "1543-1580" } },
   { ref = "test.evidence.project", select = { lines = "2154-2225" } },
-  { ref = "test.evidence.acceptance", select = { lines = "726-753" } },
+  { ref = "test.evidence.acceptance", select = { lines = "728-755" } },
 ]
 
 [[claims]]
@@ -160,7 +160,7 @@ evidence = [
   { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
   { ref = "code.evidence-cli.commands", select = { lines = "306-346" } },
-  { ref = "test.evidence.acceptance", select = { lines = "706-724" } },
+  { ref = "test.evidence.acceptance", select = { lines = "708-726" } },
   { ref = "test.evidence.project", select = { lines = "1152-1197" } },
   { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
 ]

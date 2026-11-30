@@ -23,7 +23,7 @@ note = "A push is never refused for being concurrent: the peer keeps both versio
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "163-205" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "165-191" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
 ]
@@ -36,8 +36,8 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "526-595" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "211-269" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "213-271" } },
 ]
 
 [[claims]]
@@ -48,7 +48,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "229-258" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
   { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
 ]

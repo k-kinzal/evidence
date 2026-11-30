@@ -37,13 +37,13 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "269-274" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "636-696" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1114-1164" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1115-1165" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } }]
 
 [[claims]]
 id = "options"
@@ -63,8 +63,8 @@ note = "Configured remotes are opened for missing objects and `branch.NAME.remot
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } }]
 
 [[claims]]
 id = "output"
@@ -83,7 +83,7 @@ evidence = [
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
 
 [[claims]]
@@ -98,8 +98,8 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1114-1164" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1166-1213" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1115-1165" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } }]
 
 [[claims]]
 id = "see-also"

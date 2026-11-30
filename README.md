@@ -36,6 +36,13 @@ cargo install --git https://github.com/k-kinzal/evidence --locked evidence-cli
 
 See [Getting Started](docs/book/getting-started/index.md).
 
+## Evidence as a reference project
+
+This repository uses Evidence to trace its own specification, implementation, tests, and
+documentation. The `.evid` files in [`evidence/`](evidence/) connect those subjects to their
+sources. The [specification](spec/README.md#how-this-specification-is-traced) shows how to
+inspect the citations, review changes, and reproduce a generated subject.
+
 ## Experimental applications
 
 - [Evidence Workbench](crates/evidence-gui/README.md) is a native GPUI client for tracing, reviewing, and updating Evidence projects. It exercises the public Evidence interfaces to surface gaps and bugs while Core remains the development priority.

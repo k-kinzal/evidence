@@ -25,7 +25,7 @@ id = "installing-the-cli"
 select = { heading = "## Installing the CLI" }
 note = "The workspace has several member packages with binaries, and the `evidence-cli` package builds the `evidence` binary from `crates/evidence-cli`; Cargo's own error text and install directory have no source in the project."
 evidence = [
-  { ref = "manifest.workspace", select = { lines = "3-29" } },
+  { ref = "manifest.workspace", select = { lines = "3-30" } },
   { ref = "manifest.evidence-cli", select = { lines = "1-11" } },
   { ref = "manifest.evidence-cli", select = { lines = "13-17" } }]
 

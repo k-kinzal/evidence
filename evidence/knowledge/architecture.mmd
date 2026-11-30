@@ -1,0 +1,15 @@
+flowchart TB
+    cli["evidence CLI"]
+    client["evidence-client"]
+    subgraph ext["extension"]
+        assess["assess"]
+        wiki["wiki"]
+        more["..."]
+    end
+    evidence["evidence"]
+    ledger["ledger"]
+    cli --> client
+    client --> evidence
+    client -. invokes registered implementations .-> ext
+    ext --> evidence
+    evidence --> ledger

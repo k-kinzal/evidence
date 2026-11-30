@@ -21,10 +21,10 @@ note = "The key is Argon2id (64 MiB, 3 passes, 4 lanes) over a 16-byte salt, the
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "code.evidence.replay", select = { lines = "1-20" } },
-  { ref = "code.evidence.replay", select = { lines = "99-147" } },
-  { ref = "code.evidence.replay", select = { lines = "194-197" } },
-  { ref = "code.evidence.replay", select = { lines = "203-237" } },
-  { ref = "test.evidence.unit.replay_integrity", select = { lines = "37-56" } },
+  { ref = "code.evidence.replay", select = { lines = "99-149" } },
+  { ref = "code.evidence.replay", select = { lines = "196-199" } },
+  { ref = "code.evidence.replay", select = { lines = "205-267" } },
+  { ref = "test.evidence.unit.replay_integrity", select = { lines = "41-65" } },
 ]
 
 [[claims]]
@@ -44,8 +44,8 @@ note = "A clone restores public content and leaves replay versions waiting with 
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
-  { ref = "code.evidence.replay", select = { lines = "248-316" } },
-  { ref = "code.evidence.replay", select = { lines = "406-424" } },
+  { ref = "code.evidence.replay", select = { lines = "275-343" } },
+  { ref = "code.evidence.replay", select = { lines = "433-451" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
   { ref = "test.evidence-cli.cli", select = { lines = "947-1076" } },
 ]
@@ -56,9 +56,9 @@ select = { heading = "## The Wrong Bytes" }
 note = "Different input bytes derive a different key, a failed authentication is indistinguishable from missing inputs, and the version keeps waiting."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
-  { ref = "code.evidence.replay", select = { lines = "438-468" } },
-  { ref = "test.evidence.distributed.worktree", select = { lines = "68-103" } },
-  { ref = "test.evidence.unit.replay_integrity", select = { lines = "5-35" } },
+  { ref = "code.evidence.replay", select = { lines = "474-522" } },
+  { ref = "test.evidence.distributed.worktree", select = { lines = "68-106" } },
+  { ref = "test.evidence.unit.replay_integrity", select = { lines = "5-39" } },
 ]
 
 [[claims]]
@@ -68,7 +68,7 @@ note = "Inputs can come from a rerun or a `reconstruct` command, and a Git check
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.replay", select = { lines = "363-395" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1703-1843" } },
+  { ref = "code.evidence.replay", select = { lines = "390-422" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1704-1858" } },
   { ref = "test.evidence-cli.cli", select = { lines = "1231-1283" } },
 ]

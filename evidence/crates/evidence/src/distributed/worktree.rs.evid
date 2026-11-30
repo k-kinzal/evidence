@@ -6,7 +6,7 @@ subject = "../../../../../crates/evidence/src/distributed/worktree.rs"
 
 [[claims]]
 id = "module-header"
-select = { lines = "1-21" }
+select = { lines = "1-22" }
 note = "Imports of the worktree side of the Ledger, and the receipt name under which a participant marks the records it wrote itself."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -14,7 +14,7 @@ evidence = [
 
 [[claims]]
 id = "sync-report-and-issue"
-select = { lines = "23-43" }
+select = { lines = "24-44" }
 note = "What a push reports (records and parts sent, evidence whose content could not be sent) and the Ledger's diagnostics by evidence ID."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -23,7 +23,7 @@ evidence = [
 
 [[claims]]
 id = "local-view"
-select = { lines = "45-80" }
+select = { lines = "46-81" }
 note = "The worktree's local, never transferred state: the current branch by name, line and starting versions, its branches, which version of each evidence ID its files hold, deleted branch names, and the private content of versions that cannot be transferred."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -33,13 +33,13 @@ evidence = [
 
 [[claims]]
 id = "derived-comparison"
-select = { lines = "82-95" }
+select = { lines = "89-102" }
 note = "The outcome of comparing concurrent encrypted results of one method: not applicable, none openable, or the one to keep."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
 
 [[claims]]
 id = "worktree-open"
-select = { lines = "97-128" }
+select = { lines = "104-135" }
 note = "Opens the worktree with its record store, all records (verified on load), and its local view; exposes the current branch and the applied version of an ID."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -48,13 +48,13 @@ evidence = [
 
 [[claims]]
 id = "stage-and-save-view"
-select = { lines = "130-141" }
+select = { lines = "137-149" }
 note = "Writes the local view through a journal transaction, alone or together with the files of an adoption."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "author-record"
-select = { lines = "143-148" }
+select = { lines = "151-153" }
 note = "Stores a record written by this participant and marks it as its own."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
@@ -63,13 +63,13 @@ evidence = [
 
 [[claims]]
 id = "branch-remote-restriction"
-select = { lines = "150-161" }
+select = { lines = "155-163" }
 note = "With `branch.NAME.remote`, only the participant's own records and records received from that remote can advance the branch."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 
 [[claims]]
 id = "heads"
-select = { lines = "163-205" }
+select = { lines = "165-191" }
 note = "The heads of each evidence ID on a branch line: versions no other version of the ID on the branch descends from; a conflict whose parents are covered by another head is superseded by it."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -79,16 +79,16 @@ evidence = [
 
 [[claims]]
 id = "current-heads"
-select = { lines = "207-214" }
+select = { lines = "193-200" }
 note = "The heads of the current branch, falling back to the starting versions the branch was created from."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "163-205" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "165-191" } },
 ]
 
 [[claims]]
 id = "connect-remotes"
-select = { lines = "216-227" }
+select = { lines = "202-213" }
 note = "Opens a peer for every configured `remote.NAME.url`, refusing invalid remote names."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 
@@ -276,14 +276,14 @@ evidence = [{ ref = "spec.ledger", select = { heading = "## Immutability" } }]
 
 [[claims]]
 id = "capture-commit"
-select = { lines = "1028-1048" }
+select = { lines = "1211-1219" }
 note = "Commits the lockfile and the view in one journal transaction."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "local-only-reason"
-select = { lines = "1032-1066" }
-note = "States why a version's content cannot be restored: an acquisition with locator or schedule but no reconstruction command, a private editable subject with no replay inputs, or an accepted subject with no portable snapshot.  Deviates: the propagated reason `replay needs the exact locally available bytes of ID` is never written into a record's `local_only`, only reported by status and push."
+select = { lines = "1222-1252" }
+note = "Identifies acquisitions without reconstruction, private editable subjects with no replay inputs, and accepted subjects without portable snapshots."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
@@ -291,8 +291,8 @@ evidence = [
 
 [[claims]]
 id = "issues-local-only"
-select = { lines = "1068-1108" }
-note = "Status lists every pair whose content stays local with its reason, and propagates `replay needs the exact locally available bytes of ID` to every pair whose replay needs a local-only input, transitively."
+select = { lines = "1254-1305" }
+note = "Propagates local-only reasons through the replay inputs so every affected pair names an unavailable prerequisite."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
@@ -322,7 +322,7 @@ select = { lines = "1144-1151" }
 note = "Loads the worktree's local view, defaulting to branch main with nothing applied."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "46-81" } },
 ]
 
 [[claims]]
@@ -337,7 +337,7 @@ select = { lines = "1162-1168" }
 note = "Adds a diagnostic for an evidence ID."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "23-43" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "24-44" } },
 ]
 
 [[claims]]

@@ -92,8 +92,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
   { ref = "code.evidence.format.config", select = { lines = "10-45" } },
   { ref = "code.evidence.format.schema", select = { lines = "60-80" } },
-  { ref = "code.xtask.main", select = { lines = "56-62" } },
-  { ref = "code.xtask.main", select = { lines = "64-82" } },
+  { ref = "code.xtask.main", select = { lines = "36-42" } },
+  { ref = "code.xtask.main", select = { lines = "44-62" } },
   { ref = "test.xtask.unit.schemas", select = { lines = "1-26" } },
   { ref = "test.evidence.format", select = { lines = "661-696" } },
 ]

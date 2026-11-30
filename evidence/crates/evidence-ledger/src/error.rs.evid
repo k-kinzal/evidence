@@ -1,0 +1,15 @@
+version = 1
+id = "code.evidence-ledger.error"
+title = "crates/evidence-ledger/src/error.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-ledger/src/error.rs"
+
+[[claims]]
+id = "ledger-errors"
+select = { lines = "3-40" }
+note = "Ledger operations report I/O paths, invariant and configuration errors, lock contention, and underlying object errors."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+]

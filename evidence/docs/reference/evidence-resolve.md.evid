@@ -43,9 +43,9 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1712-1795" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1182-1186" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1610-1649" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1651-1701" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1611-1650" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1652-1702" } }]
 
 [[claims]]
 id = "options"
@@ -69,7 +69,7 @@ evidence = [
   { ref = "code.evidence.format.config", select = { lines = "48-55" } },
   { ref = "code.evidence.format.config", select = { lines = "98-112" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1611-1646" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "216-227" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } }]
 
 [[claims]]
 id = "output"
@@ -78,7 +78,7 @@ note = "The CLI prints `Resolved ID at VERSION.` or `Wrote conflict markers for 
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } }]
 
 [[claims]]
@@ -91,7 +91,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "283-335" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1440-1451" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1610-1649" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1611-1650" } }]
 
 [[claims]]
 id = "examples"
@@ -104,7 +104,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1712-1795" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } }]
 

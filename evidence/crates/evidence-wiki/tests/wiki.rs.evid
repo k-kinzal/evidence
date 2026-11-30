@@ -56,9 +56,9 @@ select = { lines = "169-351" }
 note = "Verifies the maintenance report's wanted pages and categories, unpaired files, outdated categories, unused sources, term candidates, unlinked mentions, uncited pages, and that each finding names its skill."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
-  { ref = "code.evidence-wiki.check", select = { lines = "179-368" } },
-  { ref = "code.evidence-wiki.check", select = { lines = "377-504" } },
-  { ref = "code.evidence-wiki.check", select = { lines = "521-643" } },
+  { ref = "code.evidence-wiki.check", select = { lines = "179-375" } },
+  { ref = "code.evidence-wiki.check", select = { lines = "384-511" } },
+  { ref = "code.evidence-wiki.check", select = { lines = "528-650" } },
 ]
 
 [[claims]]
@@ -72,9 +72,9 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
   { ref = "code.evidence-wiki.html", select = { lines = "35-49" } },
   { ref = "code.evidence-wiki.html", select = { lines = "155-250" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "372-489" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "591-1115" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1484-1512" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "371-488" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "603-1160" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1529-1557" } },
 ]
 
 [[claims]]
@@ -83,8 +83,8 @@ select = { lines = "443-541" }
 note = "Verifies that a category page lists its subcategories, that an empty category says so and links to its parent, and that the categories page nests subcategories as a tree."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Categories" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "591-783" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1138-1191" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "603-804" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1183-1236" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1678-1707" } },
 ]
 
@@ -115,14 +115,14 @@ evidence = [
 
 [[claims]]
 id = "test-builds-a-static-site"
-select = { lines = "842-867" }
+select = { lines = "842-876" }
 note = "Verifies that a build writes every page, history, the search index, the bundled assets including vendored libraries, and the attachments pages show, with links relative to the site root."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
   { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "31-51" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "52-66" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "67-83" } },
+  { ref = "code.evidence-wiki.export", select = { lines = "31-71" } },
+  { ref = "code.evidence-wiki.export", select = { lines = "72-86" } },
+  { ref = "code.evidence-wiki.export", select = { lines = "87-122" } },
   { ref = "code.evidence-wiki.assets", select = { lines = "50-52" } },
   { ref = "code.evidence-wiki.assets", select = { lines = "53-63" } },
   { ref = "code.evidence-wiki.assets", select = { lines = "64-166" } },
@@ -130,7 +130,7 @@ evidence = [
 
 [[claims]]
 id = "mcp-call-helper"
-select = { lines = "869-872" }
+select = { lines = "878-881" }
 note = "Calls an MCP tool through a JSON-RPC `tools/call` message and returns its result."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
@@ -150,18 +150,18 @@ evidence = [
 
 [[claims]]
 id = "test-mcp-productions-and-character-offsets"
-select = { lines = "958-1025" }
+select = { lines = "967-1034" }
 note = "Verifies that the evidence tool reports how a generated page is produced and its last successful run, and that read_page slices text by characters with a continuation offset."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "499-609" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "703-765" } },
+  { ref = "code.evidence-wiki.mcp", select = { lines = "499-612" } },
+  { ref = "code.evidence-wiki.mcp", select = { lines = "706-771" } },
 ]
 
 [[claims]]
 id = "test-mcp-lists-browses-and-batches"
-select = { lines = "1027-1125" }
+select = { lines = "1036-1134" }
 note = "Verifies list_pages paging and kind filters, browse of directories, links by direction with category members, resolve, the maintenance tool returning the report, and that a batch is answered in order without notifications."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
@@ -169,83 +169,83 @@ evidence = [
   { ref = "code.evidence-wiki.mcp", select = { lines = "198-207" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "256-270" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "304-404" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "629-701" } },
+  { ref = "code.evidence-wiki.mcp", select = { lines = "632-704" } },
 ]
 
 [[claims]]
 id = "test-mcp-tables-grep-and-sections"
-select = { lines = "1127-1170" }
+select = { lines = "1136-1179" }
 note = "Verifies that read_page describes a table, query_table runs read-only SQL, grep returns lines with context filtered by kind, a missing section is reported, and an unknown page suggests similar ones."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
   { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "272-287" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "424-449" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "499-627" } },
+  { ref = "code.evidence-wiki.mcp", select = { lines = "499-630" } },
   { ref = "code.evidence-wiki.search", select = { lines = "264-316" } },
   { ref = "code.evidence-wiki.table", select = { lines = "271-352" } },
 ]
 
 [[claims]]
 id = "test-claim-quotes-and-pin-history"
-select = { lines = "1172-1275" }
+select = { lines = "1181-1284" }
 note = "Verifies that a claim's evidence quotes the cited passage as escaped plain text with its page and section, states matched, stale and broken claims in words, lists the citing statement under Evidence for, and shows the pin with its recorder in the history."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "875-1115" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1546-1565" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "896-1160" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1591-1610" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1584-1651" } },
 ]
 
 [[claims]]
 id = "test-due-production-and-hand-edited-subject"
-select = { lines = "1277-1327" }
+select = { lines = "1286-1336" }
 note = "Verifies that the notice above a page names the pair's state, distinguishing a production that is due from a subject edited by hand after its production wrote it."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "591-783" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "603-804" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1653-1676" } },
 ]
 
 [[claims]]
 id = "test-quotes-only-selected-passages"
-select = { lines = "1329-1408" }
+select = { lines = "1338-1417" }
 note = "Verifies that a quote contains only the passage the citation selects, by lines, marker, or JSON pointer, as plain text without tables, images, or code."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1007-1061" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1034-1106" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1567-1641" } },
 ]
 
 [[claims]]
 id = "test-history-of-production-attempts"
-select = { lines = "1410-1476" }
+select = { lines = "1419-1485" }
 note = "Verifies that a page's history lists, newest first, changed, unchanged and failed runs of its production with their dates and the inputs they read."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "875-960" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "896-987" } },
 ]
 
 [[claims]]
 id = "test-subject-formats-and-downloads"
-select = { lines = "1478-1581" }
+select = { lines = "1487-1590" }
 note = "Verifies how a page shows its subject by format: text with escaping, a directory's files, binary files as downloads with their sizes, an absent subject, an unreadable table, the generated overview home, and the same cases through read_page."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
   { ref = "code.evidence-wiki.wiki", select = { lines = "577-673" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "359-369" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "511-783" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "358-368" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "510-804" } },
   { ref = "code.evidence-wiki.html", select = { lines = "1722-1734" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "499-609" } },
+  { ref = "code.evidence-wiki.mcp", select = { lines = "499-612" } },
 ]
 
 [[claims]]
 id = "test-new-pages-and-init"
-select = { lines = "1583-1639" }
+select = { lines = "1592-1648" }
 note = "Verifies that init writes a home page and installs the skills, that new writes a page and its evidence file with an ID from its path and a `[wiki]` table the Core accepts, and that an existing evidence file is not overwritten."
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },

@@ -9,8 +9,8 @@ id = "test-header-and-adapter-fixture"
 select = { lines = "1-15" }
 note = "The helper constructs a test adapter with a fixed connection and no credential using the adapter fields directly."
 evidence = [
-  { ref = "code.evidence-assess.adapter", select = { lines = "96-100" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "119-123" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "97-101" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "120-124" } },
 ]
 
 [[claims]]
@@ -19,7 +19,7 @@ select = { lines = "17-58" }
 note = "Every provider has the default endpoint and model of the table, and none where the table has none."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "52-93" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "53-94" } },
 ]
 
 [[claims]]
@@ -28,8 +28,8 @@ select = { lines = "60-112" }
 note = "The test spawns itself with a credential and inspects the resulting header names and values for each supported protocol."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "83-92" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "143-211" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "84-93" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "144-212" } },
 ]
 
 [[claims]]
@@ -38,7 +38,7 @@ select = { lines = "114-148" }
 note = "Only an HTTPS endpoint configures the client with the system's trust roots; without loadable roots, connecting fails with an error."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "143-212" } },
 ]
 
 [[claims]]
@@ -47,7 +47,7 @@ select = { lines = "150-212" }
 note = "The test examines each native request shape. The claim and citation excerpts are quoted separately from the instructions and questions."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "213-259" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "214-260" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "11-28" } },
 ]
 
@@ -57,8 +57,8 @@ select = { lines = "214-265" }
 note = "Answers are found by question for both answer shapes, a refusal is recorded as refused, a missing answer fails, and a confidence outside 0 to 1 is dropped."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "308-357" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "300-306" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "329-378" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "321-327" } },
 ]
 
 [[claims]]
@@ -67,8 +67,8 @@ select = { lines = "267-299" }
 note = "An unknown label, missing probabilities, a chosen label below another, or a sum far from 1 fails with the corresponding error naming the question."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "308-357" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "359-395" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "329-378" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "380-416" } },
 ]
 
 [[claims]]
@@ -77,5 +77,5 @@ select = { lines = "301-340" }
 note = "A distribution rounded to two decimals is accepted and kept; three labels, a duplicated label, or a negative probability is rejected."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "359-395" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "380-416" } },
 ]

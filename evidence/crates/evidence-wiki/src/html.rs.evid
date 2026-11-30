@@ -66,175 +66,175 @@ evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { r
 
 [[claims]]
 id = "page-and-id-links"
-select = { lines = "263-284" }
+select = { lines = "263-283" }
 note = "Links to pages by title or ID, and status labels. Inconsistent: a link's hover title is the subject path, while pages are not to show paths."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
 
 [[claims]]
 id = "page-lists"
-select = { lines = "286-315" }
+select = { lines = "285-314" }
 note = "Pages in listings by title, with a summary on hover and member counts for categories."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }, { ref = "spec.extensions", select = { heading = "### Categories" } }]
 
 [[claims]]
 id = "tabs"
-select = { lines = "317-338" }
+select = { lines = "316-337" }
 note = "The URL of a page's history and the Read and History tabs."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
 
 [[claims]]
 id = "formatting-helpers"
-select = { lines = "340-369" }
+select = { lines = "339-368" }
 note = "Counts, dates, the warning or error class of a pair state, and file sizes for downloads."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }, { ref = "spec.freshness", select = { heading = "## The State of a Pair" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
 
 [[claims]]
 id = "layout"
-select = { lines = "371-489" }
+select = { lines = "370-488" }
 note = "The document around every page: the policy as a meta tag, no referrer, only the stylesheets and scripts the page needs from the wiki itself, search and navigation in the header, contents beside the text, and the language from the configuration."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }, { ref = "spec.extensions", select = { heading = "### Static Site and Server" } }, { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
 
 [[claims]]
 id = "special-page"
-select = { lines = "491-509" }
+select = { lines = "490-508" }
 note = "A list, search, or maintenance page with a line of what it is."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
 
 [[claims]]
 id = "overview"
-select = { lines = "511-560" }
+select = { lines = "510-559" }
 note = "The generated overview: counts, categories with their sizes, and recently changed pages."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
 
 [[claims]]
 id = "home-and-page"
-select = { lines = "562-589" }
+select = { lines = "574-601" }
 note = "The front page is the configured home page or a generated overview; every other page is p/ID.html."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
 
 [[claims]]
 id = "page-markdown-with-markers"
-select = { lines = "591-644" }
+select = { lines = "603-660" }
 note = "A page starts with a notice naming its state when the pair is not ok; Markdown is rendered with a marker for each claim after the statement it qualifies.  Deviates: the content of confidential knowledge is rendered like any other, and no page says its content is withheld."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.model", select = { heading = "## Confidentiality" } }]
 
 [[claims]]
 id = "page-other-views"
-select = { lines = "645-713" }
+select = { lines = "661-734" }
 note = "Tables as grids, text with line numbers, images, directories whose files can be downloaded, binary files as a download link, and nothing for a missing subject."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
 
 [[claims]]
 id = "page-members-and-evidence"
-select = { lines = "714-783" }
+select = { lines = "735-804" }
 note = "A category page lists its visible members, subcategories first; then come the Evidence and Evidence for sections, and the page is laid out with its tabs and footer."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Categories" } }, { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
 
 [[claims]]
 id = "subtitle"
-select = { lines = "785-805" }
+select = { lines = "806-826" }
 note = "Under the title: the page's aliases, and the description of a page without running text."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
 
 [[claims]]
 id = "page-footer"
-select = { lines = "807-873" }
+select = { lines = "828-894" }
 note = "The categories (a wanted one linking to the list of categories), tags, and the author and date of the last change."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Categories" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
 
 [[claims]]
 id = "history"
-select = { lines = "875-960" }
+select = { lines = "896-987" }
 note = "The History of a page, newest first: when statements were checked against their sources and when it was generated from them, which statements were concerned, and who recorded it."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
 
 [[claims]]
 id = "evidence-section"
-select = { lines = "962-1005" }
+select = { lines = "989-1032" }
 note = "Lists every claim under Evidence: the section it covers, its state in words, each citation, and the note."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }, { ref = "spec.freshness", select = { heading = "## The State of a Claim" } }]
 
 [[claims]]
 id = "quote"
-select = { lines = "1007-1061" }
+select = { lines = "1034-1106" }
 note = "One citation: the passage it selects quoted as plain text, or a table described by its rows and columns, then the page and section or lines it is in.  Deviates: the passage is taken from the present text of the source even when the citation names a fixed revision, not from the version the citation resolves to, and confidential content is quoted like any other."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }, { ref = "spec.model", select = { heading = "## Confidentiality" } }]
 
 [[claims]]
 id = "evidence-for"
-select = { lines = "1063-1115" }
+select = { lines = "1108-1160" }
 note = "Evidence for: the statements of other visible pages that cite this page, by page and section, which are its incoming citation edges."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
 
 [[claims]]
 id = "all-pages"
-select = { lines = "1117-1136" }
+select = { lines = "1162-1181" }
 note = "The list of all visible pages by title."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
 
 [[claims]]
 id = "categories-page"
-select = { lines = "1138-1191" }
+select = { lines = "1183-1236" }
 note = "The categories as a tree from the top-level ones, followed by the wanted categories and the pages that name them."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Categories" } }]
 
 [[claims]]
 id = "tags-page"
-select = { lines = "1193-1229" }
+select = { lines = "1238-1274" }
 note = "Tags and the visible pages that have them."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
 
 [[claims]]
 id = "search-page"
-select = { lines = "1231-1240" }
+select = { lines = "1276-1285" }
 note = "The search page, filled in the browser."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Search and Grep" } }, { ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
 
 [[claims]]
 id = "maintenance-actions"
-select = { lines = "1242-1282" }
+select = { lines = "1287-1327" }
 note = "The maintenance page: the summary and each finding with its count, skill, and meaning."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
 
 [[claims]]
 id = "maintenance-sections"
-select = { lines = "1283-1445" }
+select = { lines = "1328-1490" }
 note = "One section per kind of finding, in the order of the report."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
 
 [[claims]]
 id = "agents-page"
-select = { lines = "1447-1456" }
+select = { lines = "1492-1501" }
 note = "The agents page of the server, filled from the API."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
 
 [[claims]]
 id = "not-found"
-select = { lines = "1458-1482" }
+select = { lines = "1503-1527" }
 note = "A page for a name that matches nothing, leading to a search for it."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }]
 
 [[claims]]
 id = "search-index"
-select = { lines = "1484-1513" }
+select = { lines = "1529-1558" }
 note = "The search index written with the site: per visible page its title, aliases, kind, path, categories, tags, summary, headings, and the beginning of its text."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }, { ref = "spec.extensions", select = { heading = "### Search and Grep" } }]
 
 [[claims]]
 id = "contents-and-claim-section"
-select = { lines = "1515-1544" }
+select = { lines = "1560-1589" }
 note = "The contents beside the text, and the section a claim covers, named by the heading at its first line."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
 
 [[claims]]
 id = "evidence-state"
-select = { lines = "1546-1565" }
+select = { lines = "1591-1610" }
 note = "A claim's state in words: matched as checked on the pin date, stale as changed since that date or not checked yet, broken as a source that cannot be found."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }, { ref = "spec.freshness", select = { heading = "## The State of a Claim" } }]
 
 [[claims]]
 id = "reference-selector"
-select = { lines = "1567-1582" }
+select = { lines = "1612-1636" }
 note = "The selector of a citation, read from its key.  Deviates: the fixed revision is dropped, so the quote is not taken from it."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }, { ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 

@@ -13,4 +13,26 @@ evidence = [{ ref = "spec.overview", select = { lines = 1 } }, { ref = "agents",
 [[claims]]
 id = "how-this-specification-is-traced"
 select = { heading = "## How This Specification Is Traced" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+evidence = [
+  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
+  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "code.evidence.journal", select = { lines = "194-224" } },
+  { ref = "test.evidence.unit.journal_recovery", select = { lines = "5-32" } },
+  { ref = "doc.reference.evidence-graph", select = { heading = "### Edges" } },
+  { ref = "doc.book.git.evidence-in-git", select = { heading = "## Restoring a Fresh Checkout" } },
+  { ref = "doc.reference.evidence-update", select = { heading = "### Recording Pins" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
+]
+
+[[claims]]
+id = "generated-evidence"
+select = { heading = "### Generated evidence" }
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "knowledge.architecture" },
+  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
+  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
+]

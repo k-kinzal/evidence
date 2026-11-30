@@ -12,7 +12,7 @@ evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }]
 
 [[claims]]
 id = "delete"
-select = { lines = "108-135" }
+select = { lines = "102-129" }
 note = "Deletes a member's evidence file and subject, never a subject outside the project, and records the removal in the local history."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
@@ -21,7 +21,7 @@ evidence = [
 
 [[claims]]
 id = "remove-files"
-select = { lines = "137-148" }
+select = { lines = "131-142" }
 note = "Removes the lockfile entries and the files through one journal transaction."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },

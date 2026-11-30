@@ -44,8 +44,8 @@ evidence = [
   { ref = "code.evidence.project", select = { lines = "320-327" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "213-238" } }]
 
 [[claims]]
 id = "options"
@@ -76,8 +76,8 @@ note = "The `Sent N record(s) and M object part(s).` line, one `Local or unavail
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "23-43" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "24-44" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } }]
 
 [[claims]]
 id = "exit-status"
@@ -88,7 +88,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "211-236" } }]
+  { ref = "test.evidence-daemon.cli", select = { lines = "213-238" } }]
 
 [[claims]]
 id = "examples"
@@ -101,9 +101,9 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "128-181" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "238-269" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "130-183" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "240-271" } }]
 
 [[claims]]
 id = "see-also"

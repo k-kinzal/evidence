@@ -6,7 +6,7 @@ subject = "../../../crates/evidence/README.md"
 
 [[claims]]
 id = "intro"
-select = { lines = "1-14" }
+select = { lines = "1-15" }
 note = "Core exposes the project API used by the client and extensions."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
@@ -40,7 +40,7 @@ evidence = [
 
 [[claims]]
 id = "interface-example"
-select = { lines = "35-62" }
+select = { lines = "37-65" }
 note = "A compiled doctest that initializes a project, writes a hand-written subject with a whole `[[primary]]` part, updates, pins an explicit target, lists statuses and checks full coverage; the README is included as a doctest, and the Project methods it calls are those of the project module."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
@@ -60,8 +60,8 @@ evidence = [
 
 [[claims]]
 id = "interface-methods"
-select = { lines = "64-77" }
-note = "Inaccurate: the Ask/Change table lists `add`, `remove` and `prune_store`, which exist as library methods (Project::add, Project::remove, Project::prune_store) but are used by no front end, are not CLI commands, and have no basis in the specification, where an evidence file is removed by deleting it (a `define` record marked deleted) and the store is collected by `evidence gc` (Project::gc); the table also omits gc and the Ledger operations (push, branches, merge, resolve, revert, log, diff). The rest (lock held by changing methods, Project::at, result types serialized to `--json`) matches the code."
+select = { lines = "67-80" }
+note = "Lists the Core project methods for inspection, updates, history, and store management. Worktree updates hold the project lock."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
@@ -84,7 +84,7 @@ evidence = [
 
 [[claims]]
 id = "format-module"
-select = { lines = "79-83" }
+select = { lines = "82-86" }
 note = "The public `format` module: the file format types, parsing with schema and semantic diagnostics, and the two schema generators; the validation layers of the specification define what parsing checks, and the format module exports these items."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -123,10 +123,10 @@ evidence = [
   { ref = "code.evidence.exec", select = { lines = "314-343" } },
   { ref = "code.evidence.journal", select = { lines = "1-15" } },
   { ref = "test.evidence.acceptance", select = { lines = "230-247" } },
-  { ref = "test.evidence.acceptance", select = { lines = "580-640" } },
-  { ref = "test.evidence.acceptance", select = { lines = "706-724" } },
-  { ref = "test.evidence.acceptance", select = { lines = "726-753" } },
-  { ref = "test.evidence.acceptance", select = { lines = "919-958" } },
+  { ref = "test.evidence.acceptance", select = { lines = "582-642" } },
+  { ref = "test.evidence.acceptance", select = { lines = "708-726" } },
+  { ref = "test.evidence.acceptance", select = { lines = "728-755" } },
+  { ref = "test.evidence.acceptance", select = { lines = "921-960" } },
   { ref = "test.evidence.project", select = { lines = "1246-1294" } },
 ]
 
@@ -139,9 +139,9 @@ evidence = [
   { ref = "code.evidence.lib", select = { lines = "28-60" } },
   { ref = "code.evidence.lib", select = { lines = "62-83" } },
   { ref = "code.evidence.project", select = { lines = "1-25" } },
-  { ref = "code.evidence.layout", select = { lines = "1-10" } },
+  { ref = "code.evidence.layout", select = { lines = "1-12" } },
   { ref = "code.evidence.workspace", select = { lines = "1-16" } },
-  { ref = "code.evidence.update", select = { lines = "1-33" } },
+  { ref = "code.evidence.update", select = { lines = "1-32" } },
   { ref = "code.evidence.status", select = { lines = "1-20" } },
   { ref = "code.evidence.coverage", select = { lines = "1-190" } },
   { ref = "code.evidence.pin", select = { lines = "1-26" } },
@@ -156,7 +156,7 @@ id = "tests"
 select = { heading = "## Tests" }
 note = "Describes the test suites (acceptance workflows, end-to-end Project tests, format diagnostics and schemas, unit and property tests of planning and journal recovery) and that they run real programs on Unix; the test files' headers and the cited tests show this, though the list omits tests/add.rs."
 evidence = [
-  { ref = "spec.readme", select = { heading = "## How This Specification Is Traced" } },
+  { ref = "spec.readme", select = { lines = "30-37" } },
   { ref = "test.evidence.acceptance", select = { lines = "1-11" } },
   { ref = "test.evidence.project", select = { lines = "1-18" } },
   { ref = "test.evidence.project", select = { lines = "984-1089" } },
@@ -170,6 +170,6 @@ evidence = [
   { ref = "test.evidence.format", select = { lines = "597-659" } },
   { ref = "code.evidence.graph_props", select = { lines = "65-90" } },
   { ref = "test.evidence.unit.journal_recovery", select = { lines = "1-3" } },
-  { ref = "code.evidence.layout", select = { lines = "381" } }, { ref = "code.evidence.journal", select = { lines = "144-225" } },
+  { ref = "test.evidence.unit.journal_recovery", select = { lines = "68-80" } },
   { ref = "manifest.workspace", select = { lines = "30" } },
 ]

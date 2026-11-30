@@ -20,8 +20,8 @@ note = "The global, project, and local layers with their paths and precedence, t
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "code.evidence.layout", select = { lines = "12-16" } },
-  { ref = "code.evidence.layout", select = { lines = "18-36" } },
+  { ref = "code.evidence.layout", select = { lines = "14-19" } },
+  { ref = "code.evidence.layout", select = { lines = "27-45" } },
   { ref = "code.evidence.layout", select = { lines = "84-100" } },
   { ref = "code.evidence.layout", select = { lines = "187-198" } },
   { ref = "code.evidence.layout", select = { lines = "301-317" } },

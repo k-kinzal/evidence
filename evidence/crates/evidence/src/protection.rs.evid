@@ -16,7 +16,7 @@ select = { lines = "13-15" }
 note = "Imports for reading the private state of pairs from the lockfile."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.protection", select = { lines = "17-80" } },
+  { ref = "code.evidence.protection", select = { lines = "17-81" } },
 ]
 
 [[claims]]
@@ -39,7 +39,7 @@ evidence = [
 
 [[claims]]
 id = "shared-snapshots"
-select = { lines = "40-44" }
+select = { lines = "40-45" }
 note = "The shared forms an accepted version can have: a replay object or a plaintext snapshot."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
@@ -48,13 +48,13 @@ evidence = [
 
 [[claims]]
 id = "open-state"
-select = { lines = "46-55" }
+select = { lines = "47-56" }
 note = "Opens private state sealed with the project key, distinguishing malformed ciphertext, failed authentication, and invalid content."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
 
 [[claims]]
 id = "read-definition-with-state"
-select = { lines = "57-80" }
+select = { lines = "58-81" }
 note = "Parses a public definition and attaches the private state this participant can unlock, reporting a diagnostic when it cannot."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },

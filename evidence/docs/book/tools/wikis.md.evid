@@ -25,10 +25,10 @@ evidence = [
   { ref = "code.evidence-wiki.wiki", select = { lines = "1-18" } },
   { ref = "code.evidence-wiki.wiki", select = { lines = "228-265" } },
   { ref = "code.evidence-wiki.wiki", select = { lines = "623-673" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "591-644" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "962-1005" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1546-1565" } },
-  { ref = "test.evidence-wiki.wiki", select = { lines = "1172-1275" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "603-660" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "989-1032" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1591-1610" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "1181-1284" } },
 ]
 
 [[claims]]
@@ -55,9 +55,9 @@ evidence = [
   { ref = "code.evidence-wiki.scaffold", select = { lines = "234-288" } },
   { ref = "code.evidence-wiki.scaffold", select = { lines = "290-362" } },
   { ref = "code.evidence-wiki.wiki", select = { lines = "302-352" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "499-561" } },
+  { ref = "code.evidence-wiki.mcp", select = { lines = "499-563" } },
   { ref = "code.evidence-wiki.search", select = { lines = "137-216" } },
-  { ref = "test.evidence-wiki.cli", select = { lines = "35-155" } },
+  { ref = "test.evidence-wiki.cli", select = { lines = "35-160" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "93-135" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "137-167" } },
 ]
@@ -69,8 +69,8 @@ note = "`check` prints a summary and one action per kind of finding with its ski
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
   { ref = "code.evidence-wiki.check", select = { lines = "15-48" } },
-  { ref = "code.evidence-wiki.check", select = { lines = "249-275" } },
-  { ref = "code.evidence-wiki.check", select = { lines = "377-468" } },
+  { ref = "code.evidence-wiki.check", select = { lines = "249-282" } },
+  { ref = "code.evidence-wiki.check", select = { lines = "384-475" } },
   { ref = "code.evidence-wiki.main", select = { lines = "287-311" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "169-351" } },
 ]
@@ -95,13 +95,13 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
   { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
   { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "31-51" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "52-66" } },
+  { ref = "code.evidence-wiki.export", select = { lines = "31-71" } },
+  { ref = "code.evidence-wiki.export", select = { lines = "72-86" } },
   { ref = "code.evidence-wiki.html", select = { lines = "35-49" } },
   { ref = "code.evidence-wiki.html", select = { lines = "78-101" } },
   { ref = "code.evidence-wiki.server", select = { lines = "96-169" } },
   { ref = "code.evidence-wiki.main", select = { lines = "242-286" } },
-  { ref = "test.evidence-wiki.wiki", select = { lines = "842-867" } },
-  { ref = "test.evidence-wiki.cli", select = { lines = "194-291" } },
-  { ref = "test.evidence-wiki.unit.server", select = { lines = "145-226" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "842-876" } },
+  { ref = "test.evidence-wiki.cli", select = { lines = "199-303" } },
+  { ref = "test.evidence-wiki.unit.server", select = { lines = "157-269" } },
 ]

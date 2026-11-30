@@ -6,7 +6,7 @@ subject = "../../../../../crates/evidence/src/distributed/mod.rs"
 
 [[claims]]
 id = "module-header"
-select = { lines = "1-28" }
+select = { lines = "1-24" }
 note = "The Ledger's versioning and synchronization: records, the record store, merging, inspection, transport, and the worktree, with their public types."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -15,7 +15,7 @@ evidence = [
 
 [[claims]]
 id = "sync-options"
-select = { lines = "30-37" }
+select = { lines = "26-33" }
 note = "`--offline` works from local records; `--branch NAME` fetches another branch without applying it."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },

@@ -30,8 +30,8 @@ select = { heading = "## How the Storage Is Chosen" }
 note = "The table is the decision of `Dependencies::decide`: omitted follows the dependencies, `true` encrypts, `false` yields plaintext only over plaintext dependencies and otherwise fails."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "121-161" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "132-169" } },
   { ref = "test.evidence.project", select = { lines = "449-571" } },
   { ref = "test.evidence.project", select = { lines = "385-427" } },
 ]
@@ -44,7 +44,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
-  { ref = "test.evidence.distributed.worktree", select = { lines = "157-201" } },
+  { ref = "test.evidence.distributed.worktree", select = { lines = "160-204" } },
 ]
 
 [[claims]]
@@ -53,7 +53,7 @@ select = { heading = "## Asking for Plaintext" }
 note = "A plaintext request over an encrypted input fails the run with the quoted reason and adopts nothing."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
   { ref = "test.evidence.project", select = { lines = "441-447" } },
   { ref = "test.evidence.project", select = { lines = "449-571" } },
 ]
@@ -64,7 +64,7 @@ select = { heading = "## Asking for Encryption" }
 note = "`encryption = true` encrypts regardless of dependencies, which matters because only declared inputs and citations are followed."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
   { ref = "test.evidence.project", select = { lines = "742-800" } },
 ]
 

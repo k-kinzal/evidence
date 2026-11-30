@@ -70,8 +70,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence.project", select = { lines = "48-61" } },
-  { ref = "code.evidence.workspace", select = { lines = "189-244" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.workspace", select = { lines = "187-242" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } }]
 
 [[claims]]
@@ -86,7 +86,7 @@ evidence = [
   { ref = "code.evidence.status", select = { lines = "157-204" } },
   { ref = "code.evidence.status", select = { lines = "223-255" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1388-1444" } }]
 
 [[claims]]
 id = "exit-status"
@@ -116,7 +116,7 @@ evidence = [
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1112" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } }]
 
 [[claims]]
 id = "see-also"

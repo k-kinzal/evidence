@@ -57,12 +57,12 @@ select = { heading = "## Mirroring Another Peer" }
 note = "A bare peer with remotes fetches records and their objects on `update` (main unless `--branch`), can be cloned like any peer, and pushes all its records across branches, as the update of a bare peer and push implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "229-258" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "82-126" } }]
+  { ref = "test.evidence-daemon.cli", select = { lines = "82-128" } }]
 
 [[claims]]
 id = "reachable-over-network"

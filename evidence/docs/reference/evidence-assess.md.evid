@@ -37,7 +37,7 @@ evidence = [
 
 [[claims]]
 id = "description-overview"
-select = { lines = "26-41" }
+select = { lines = "29-44" }
 note = "Coverage is measured locally without writing or contacting anyone, while citation assessment sends claimed and cited texts to a decision API and keeps an assessment record that is an account of the evaluation, not a judgment of truth."
 evidence = [
   { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
@@ -48,7 +48,7 @@ evidence = [
 
 [[claims]]
 id = "description-coverage"
-select = { lines = "42-90" }
+select = { lines = "45-97" }
 note = "The line statuses, the backed, by-claims and narrow shares over non-blank lines in scope, the adopted version for produced subjects, the table with skipped non-text pairs, usage coverage, the five requirement states, and broad ranges until acknowledged follow the spec's coverage sections and the Core's coverage, as the coverage tests verify."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Counted Lines" } },
@@ -72,7 +72,7 @@ evidence = [
 
 [[claims]]
 id = "description-citation-correctness"
-select = { lines = "91-142" }
+select = { lines = "98-150" }
 note = "Capture of present texts, grouping of identical citations into named questions, separate claims and citations fields, `--jobs` and `--timeout` without redirects, the archive as run ID encrypted with `store.encryption`, the `.asse` record beside the evidence file in every pair involved, the four labels with contradiction first, and refused or failed results still recorded follow the spec and the Extension and Core code, as the CLI tests show."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
@@ -84,9 +84,9 @@ evidence = [
   { ref = "code.evidence-assess.lib", select = { lines = "169-258" } },
   { ref = "code.evidence-assess.lib", select = { lines = "286-318" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "11-28" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "193-239" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "308-357" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "359-395" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "214-260" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "329-378" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "380-416" } },
   { ref = "test.evidence-assess.cli", select = { lines = "320-400" } },
   { ref = "test.evidence-assess.cli", select = { lines = "548-598" } },
   { ref = "test.evidence-assess.cli", select = { lines = "628-677" } },
@@ -94,8 +94,8 @@ evidence = [
 
 [[claims]]
 id = "description-replay"
-select = { lines = "143-155" }
-note = "A replay resends the archived requests as a new run referring to the original, requires the archive locally, and requires the recorded provider, model, and endpoint, as the spec, the replay plan, and the replay tests define."
+select = { lines = "151-163" }
+note = "Replays archived requests with the original provider, model, and endpoint and records a new run. Public archives can be shared through Git or Ledger."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
   { ref = "code.evidence-assess.lib", select = { lines = "320-378" } },
@@ -110,9 +110,9 @@ select = { heading = "### Decision API Providers" }
 note = "The provider table with default models, endpoints, credential variables and headers, the requirement of a model or endpoint where none is defaulted, and HTTPS verification against system roots match the spec's table and the adapter, as the provider tests check."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "30-50" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "52-93" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "31-51" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "53-94" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "143-212" } },
   { ref = "code.evidence-assess.lib", select = { lines = "124-167" } },
   { ref = "test.evidence-assess.cli", select = { lines = "91-183" } },
   { ref = "test.evidence-assess.cli", select = { lines = "481-546" } },
@@ -121,7 +121,7 @@ evidence = [
 
 [[claims]]
 id = "common-options"
-select = { lines = "175-219" }
+select = { lines = "217-266" }
 note = "`-C`, `--provider` (default `jev`), `--endpoint`, `--model`, `--api-key-env` with their `ASSESS_*` defaults, `--jobs` 1-64 default 4, `--timeout` at least 1 default 120, and `--json` are the global arguments, with the endpoint, credential, and replay rules of the adapter and replay plan; the tests check incomplete configuration and credentials exit 2."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
@@ -130,13 +130,13 @@ evidence = [
   { ref = "code.evidence-assess.main", select = { lines = "16-51" } },
   { ref = "code.evidence-assess.lib", select = { lines = "124-167" } },
   { ref = "code.evidence-assess.lib", select = { lines = "320-378" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "143-212" } },
   { ref = "test.evidence-assess.cli", select = { lines = "91-183" } },
   { ref = "test.evidence-assess.cli", select = { lines = "185-246" } }]
 
 [[claims]]
 id = "coverage-options"
-select = { lines = "220-261" }
+select = { lines = "267-308" }
 note = "The coverage targets and `--lines`, `--min`, `--used`, `--from`, `--files`, `--requirements`, `--revision`, and `--broad` with their conflicts match the coverage arguments and the report chosen for them, and the coverage tests exercise each."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
@@ -151,7 +151,7 @@ evidence = [
 
 [[claims]]
 id = "citation-correctness-options"
-select = { lines = "262-272" }
+select = { lines = "309-319" }
 note = "Targets with optional `#CLAIM`, at least one claim, and `--questions-per-request` 1-64 default 16, as declared and checked by the selection test."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
@@ -162,7 +162,7 @@ evidence = [
 
 [[claims]]
 id = "replay-options"
-select = { lines = "273-280" }
+select = { lines = "320-327" }
 note = "`replay` takes a target linked to the run and the run ID."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
@@ -189,12 +189,12 @@ note = "The `ASSESS_*` defaults, the providers' credential variables, and `NO_CO
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
   { ref = "code.evidence-assess.main", select = { lines = "16-51" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "52-93" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "53-94" } },
   { ref = "code.evidence-assess.coverage", select = { lines = "591-635" } }]
 
 [[claims]]
 id = "output-text"
-select = { lines = "309-349" }
+select = { lines = "357-397" }
 note = "The column headers and lines of the coverage table, the detailed report, `--used`, `--requirements`, `--broad`, and the `Assessment RUN` lines of an evaluation are the formats the Extension prints, as the coverage and CLI tests compare."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
@@ -243,7 +243,7 @@ evidence = [
 
 [[claims]]
 id = "examples-coverage"
-select = { lines = "383-469" }
+select = { lines = "438-524" }
 note = "The coverage transcripts (project table, detailed report, requirement coverage below `--min` exiting 1, `--used --lines`, and broad ranges before and after acknowledgment and with a configured share) show the formats and statuses the coverage code prints and the coverage tests verify."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
@@ -263,7 +263,7 @@ evidence = [
 
 [[claims]]
 id = "examples-assessment"
-select = { lines = "470-506" }
+select = { lines = "525-561" }
 note = "A connection failure recorded as a failed run exiting 1, a missing credential exiting 2 before sending, and a replay that requires the recorded endpoint and replays every pair of the run as a new run, as the evaluation and replay code implement and the CLI tests verify."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
@@ -271,8 +271,8 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
   { ref = "code.evidence-assess.lib", select = { lines = "169-258" } },
   { ref = "code.evidence-assess.lib", select = { lines = "320-378" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "125-191" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "241-306" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "143-212" } },
+  { ref = "code.evidence-assess.adapter", select = { lines = "262-327" } },
   { ref = "test.evidence-assess.cli", select = { lines = "185-246" } },
   { ref = "test.evidence-assess.cli", select = { lines = "320-400" } },
   { ref = "test.evidence-assess.cli", select = { lines = "402-437" } },

@@ -6,7 +6,7 @@ subject = "../../docs/about.md"
 
 [[claims]]
 id = "intro"
-select = { lines = "1-12" }
+select = { lines = "1-13" }
 note = "Top-anchored: documents fall out of date silently when what they rest on changes, and Evidence produces and maintains knowledge from those grounds as a dependency system, as the vision and the overview state."
 evidence = [
   { ref = "agents", select = { heading = "## Vision" } },
@@ -65,7 +65,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
   { ref = "code.evidence.distributed.store", select = { lines = "215-222" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "92-124" } },
 ]
 
 [[claims]]
@@ -93,8 +93,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.reproduction", select = { heading = "## Reproduction and Confidentiality" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "121-161" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "132-169" } },
 ]
 
 [[claims]]

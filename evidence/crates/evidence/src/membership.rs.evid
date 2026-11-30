@@ -6,60 +6,60 @@ subject = "../../../../crates/evidence/src/membership.rs"
 
 [[claims]]
 id = "module-header"
-select = { lines = "1-16" }
+select = { lines = "1-15" }
 note = "Module that keeps the member pairs of a list in step with the list's entries."
 evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }]
 
 [[claims]]
 id = "member-change-report"
-select = { lines = "18-48" }
+select = { lines = "17-47" }
 note = "What an update reports for a member: added, moved, removed, kept because other pairs depend on it, or skipped because it cannot become a member."
 evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }]
 
 [[claims]]
 id = "listing"
-select = { lines = "50-67" }
+select = { lines = "49-66" }
 note = "Reads the entries from the present version of the list, which for a generated list is its adopted version, so editing its file adds or removes no members."
 evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "spec.freshness", select = { heading = "## The Present Version" } }]
 
 [[claims]]
 id = "sync-listed-entries"
-select = { lines = "69-116" }
+select = { lines = "68-114" }
 note = "Creates the member of a new entry, moves a member whose entry yields another path, and refreshes an unchanged path; entries that cannot become members are left to the load-time report."
 evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }]
 
 [[claims]]
 id = "sync-removed-entries"
-select = { lines = "118-163" }
+select = { lines = "116-161" }
 note = "With `on_removed = \"delete\"`, removes members no longer listed and records the removal, but keeps and reports a member that other pairs depend on."
 evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "spec.interfaces", select = { heading = "### Members" } }]
 
 [[claims]]
 id = "member-targets"
-select = { lines = "165-207" }
+select = { lines = "163-205" }
 note = "Computes each member's evidence file from its ID and subject templates, refusing a path outside the project or inside `.evidence/` and a path another entry already uses."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "spec.updating", select = { heading = "## Members" } }]
 
 [[claims]]
 id = "create-member"
-select = { lines = "209-234" }
+select = { lines = "207-232" }
 note = "Writes a new member's evidence file and its recorded entry in one journal transaction, refusing an occupied path so that the next update retries it."
 evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "refresh-member-entry"
-select = { lines = "236-269" }
+select = { lines = "234-267" }
 note = "For a member without productions, records the changed entry of its list in its state through a journal transaction."
 evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "move-member"
-select = { lines = "271-287" }
+select = { lines = "269-295" }
 note = "Moves a member's subject and evidence file to the path its entry now yields, keeping its ID and history.  Deviates: the two renames are not one journal transaction, so an interruption between them leaves the subject and its evidence file apart."
 evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "prune-empty-dirs"
-select = { lines = "289-298" }
+select = { lines = "297-306" }
 note = "Removes directories left empty after a member was moved or removed, stopping at the parent's directory."
-evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "code.evidence.membership", select = { lines = "118-163" } }, { ref = "code.evidence.membership", select = { lines = "271-287" } }]
+evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }, { ref = "code.evidence.membership", select = { lines = "116-161" } }, { ref = "code.evidence.membership", select = { lines = "269-295" } }]

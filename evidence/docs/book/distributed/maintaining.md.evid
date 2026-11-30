@@ -22,7 +22,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "260-302" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "369-407" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
 ]
 
 [[claims]]
@@ -42,7 +42,7 @@ select = { heading = "## Receiving a Branch" }
 note = "`update --branch NAME` stores another branch's records and lists the branch without changing the working copy, and `log --branch` shows its versions on top of the current head, as the sync options and log implement and the fetch-another-branch test verifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "30-37" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
@@ -58,7 +58,7 @@ evidence = [
   { ref = "code.evidence.distributed.inspect", select = { lines = "136-180" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
   { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1302-1360" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1303-1361" } },
 ]
 
 [[claims]]
@@ -84,7 +84,7 @@ select = { heading = "## Controlling Which Peer Moves Main" }
 note = "With `branch.main.remote`, records from other remotes are stored and visible to `log --all` but advance `main` only when they are the participant's own or arrived through the named remote, as the branch-remote restriction and receipts implement and the upstream test verifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "229-258" } },
   { ref = "code.evidence.distributed.store", select = { lines = "213-214" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },

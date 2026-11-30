@@ -81,7 +81,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-122" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-124" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1137" } },
 ]
 
@@ -92,7 +92,7 @@ note = "`branch.main.remote` adopts only the selected peer's versions; `push` ne
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
 ]
 
@@ -166,8 +166,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "260-434" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-122" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "425-506" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-124" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "418-494" } },
 ]
 
 [[claims]]
@@ -178,7 +178,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-122" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-124" } },
 ]
 
 [[claims]]
@@ -210,7 +210,7 @@ evidence = [
 
 [[claims]]
 id = "test-switching-restores-private-snapshots-without-export"
-select = { lines = "1063-1112" }
+select = { lines = "1063-1113" }
 note = "A confidential hand-written subject is local-only; switching branches restores its private versions; `push` sends records but no object and lists it as local."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
@@ -224,7 +224,7 @@ evidence = [
 
 [[claims]]
 id = "test-switching-hides-definitions-of-other-branch"
-select = { lines = "1114-1164" }
+select = { lines = "1115-1165" }
 note = "Evidence files of pairs absent from the target branch are removed while their subjects stay, and they return on switching back."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
@@ -233,7 +233,7 @@ evidence = [
 
 [[claims]]
 id = "test-merging-disjoint-edits"
-select = { lines = "1166-1213" }
+select = { lines = "1167-1214" }
 note = "`switch` is refused while a local edit is unrecorded; merging disjoint line edits records a `merge` with both parents and plaintext content; merging again changes nothing; merging the current branch is refused."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -241,35 +241,35 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "425-506" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "418-494" } },
 ]
 
 [[claims]]
 id = "test-working-tree-diff-of-directory"
-select = { lines = "1215-1273" }
+select = { lines = "1216-1274" }
 note = "`diff` of a directory subject lists added, removed, and changed files, ignores a top-level `.git`, shows a nested file's text with `ID:PATH`, and rejects a path leaving the subject. The `ID:PATH` form is not described in the spec."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "344-430" } },
 ]
 
 [[claims]]
 id = "test-large-text-diff-reports-line-counts"
-select = { lines = "1275-1300" }
+select = { lines = "1276-1301" }
 note = "A large text difference is summarized by line counts."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "470-504" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "344-430" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "452-486" } },
 ]
 
 [[claims]]
 id = "test-diff-reports-claim-ranges"
-select = { lines = "1302-1360" }
+select = { lines = "1303-1361" }
 note = "`diff` reports changed definition values, the subject text, and claims whose selection changed or no longer resolves."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -277,22 +277,22 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "450-468" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "432-450" } },
 ]
 
 [[claims]]
 id = "test-binary-diff-reports-sizes"
-select = { lines = "1362-1385" }
+select = { lines = "1363-1386" }
 note = "A binary difference reports sizes without bytes."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "344-430" } },
 ]
 
 [[claims]]
 id = "test-gc-reports-corrupt-shared-chunks"
-select = { lines = "1387-1443" }
+select = { lines = "1388-1444" }
 note = "`gc` reports a damaged shared part and the snapshot it belongs to, exits 1, removes nothing, and `status` lists them until repaired."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
@@ -300,13 +300,13 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
   { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "517-552" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "499-534" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1137" } },
 ]
 
 [[claims]]
 id = "test-diff-and-revert-select-recorded-revision"
-select = { lines = "1445-1509" }
+select = { lines = "1446-1510" }
 note = "`diff ID@VERSION` with another version, `--stat`, `--definition`, `--subject`, `log --all`, and `revert ID@VERSION` act on the named version; versions of different IDs cannot be compared."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -322,7 +322,7 @@ evidence = [
 
 [[claims]]
 id = "test-overlapping-branch-edits-require-resolution"
-select = { lines = "1511-1608" }
+select = { lines = "1512-1609" }
 note = "Overlapping edits make a conflict on `subject` (exit 1) that keeps the working file; no branch can be created meanwhile; `resolve` writes markers and a pin is refused while they remain; `--take theirs` records the resolution."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -338,7 +338,7 @@ evidence = [
 
 [[claims]]
 id = "test-binary-conflicts-need-explicit-choice"
-select = { lines = "1610-1649" }
+select = { lines = "1611-1650" }
 note = "A binary conflict cannot be resolved with markers and keeps the bytes until a side is taken."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -348,18 +348,18 @@ evidence = [
 
 [[claims]]
 id = "test-definition-conflicts-write-both-alternatives"
-select = { lines = "1651-1701" }
+select = { lines = "1652-1702" }
 note = "A conflicting definition value is written as commented alternatives, and pinning the edited definition records the `resolve`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "153-229" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "155-231" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1712-1794" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
 ]
 
 [[claims]]
 id = "test-reconstruct-source-and-replay-encrypted-directory"
-select = { lines = "1703-1843" }
+select = { lines = "1704-1858" }
 note = "A clone reconstructs the acquisition from the recorded locator and replays the encrypted directory without running it; an unreadable version is reported as such; a missing replay manifest is corrupt; local content in the subject directory is never replaced."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
@@ -367,28 +367,28 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
   { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
-  { ref = "code.evidence.replay", select = { lines = "250-316" } },
-  { ref = "code.evidence.replay", select = { lines = "550-591" } },
+  { ref = "code.evidence.replay", select = { lines = "277-343" } },
+  { ref = "code.evidence.replay", select = { lines = "604-645" } },
   { ref = "code.evidence.exec", select = { lines = "181-204" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "365-448" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "344-430" } },
   { ref = "code.evidence.project", select = { lines = "463-490" } },
 ]
 
 [[claims]]
 id = "test-merging-replay-results-uses-decodable-version"
-select = { lines = "1845-1941" }
+select = { lines = "1860-1956" }
 note = "Concurrent encrypted results of the same definition are not a conflict: the merge keeps the one that opens with the inputs held."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "459-547" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-122" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-124" } },
 ]
 
 [[claims]]
 id = "test-equivalent-replay-inputs-choose-deterministically"
-select = { lines = "1943-2046" }
-note = "While no concurrent result can be opened the ID waits; once inputs are held every participant keeps the same, deterministically chosen result."
+select = { lines = "1958-2047" }
+note = "Different replay outputs for equivalent captured inputs cause a subject conflict with both versions recorded as parents."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },

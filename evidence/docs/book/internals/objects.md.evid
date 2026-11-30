@@ -25,8 +25,8 @@ evidence = [
   { ref = "code.cas-fs.store", select = { lines = "151-177" } },
   { ref = "code.cas-fs.chunks", select = { lines = "1-14" } },
   { ref = "code.evidence.layout", select = { lines = "385-388" } },
-  { ref = "code.evidence.replay", select = { lines = "239-246" } },
-  { ref = "code.evidence.lockfile", select = { lines = "371-380" } },
+  { ref = "code.evidence.replay", select = { lines = "269-273" } },
+  { ref = "code.evidence.lockfile", select = { lines = "419-425" } },
 ]
 
 [[claims]]
@@ -38,7 +38,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.cas-fs.store", select = { lines = "194-244" } },
-  { ref = "code.evidence.plain", select = { lines = "16-44" } },
+  { ref = "code.evidence.plain", select = { lines = "16-41" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "270-322" } },
   { ref = "code.evidence.distributed.store", select = { lines = "214-215" } },
   { ref = "code.evidence.layout", select = { lines = "301-317" } },
@@ -52,23 +52,23 @@ select = { heading = "## Productions and the Lockfile" }
 note = "Each lockfile entry names the manifest of the accepted plaintext snapshot and the identity of the definition it was accepted with, enough for a checkout to restore it."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
-  { ref = "code.evidence.lockfile", select = { lines = "273-287" } },
-  { ref = "code.evidence.plain", select = { lines = "50-53" } }, { ref = "code.evidence-ledger.shared", select = { lines = "268" } },
+  { ref = "code.evidence.lockfile", select = { lines = "24-78" } },
+  { ref = "code.evidence.lockfile", select = { lines = "321-335" } },
+  { ref = "code.evidence.plain", select = { lines = "47-50" } }, { ref = "code.evidence-ledger.shared", select = { lines = "268" } },
   { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
 ]
 
 [[claims]]
 id = "directories"
 select = { heading = "## Directories"  }
-note = "Inaccurate: a tree has the `cas-fs-tree 1` header and sorted kind, ID, name lines as stated, but it is not free of permissions or file modes, since the `exec` kind records the executable bit (and `link` symbolic links), as the tree code and executable-kind test show."
+note = "A tree records sorted names, object IDs, and entry kinds. The executable bit and symbolic link target affect tree identity."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "code.cas-fs.tree", select = { lines = "1-6" } },
   { ref = "code.cas-fs.tree", select = { lines = "8-50" } },
   { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
   { ref = "code.cas-fs.store", select = { lines = "687-727" } },
-  { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
+  { ref = "code.evidence.lockfile", select = { lines = "24-78" } },
   { ref = "test.cas-fs.store", select = { lines = "17-52" } },
   { ref = "test.cas-fs.store", select = { lines = "154-185" } },
 ]
@@ -95,8 +95,8 @@ evidence = [
   { ref = "code.cas-fs.store", select = { lines = "246-289" } },
   { ref = "code.cas-fs.cipher", select = { lines = "81-115" } },
   { ref = "code.evidence.layout", select = { lines = "334-355" } },
-  { ref = "code.evidence.replay", select = { lines = "99-147" } },
-  { ref = "code.evidence.lockfile", select = { lines = "382-434" } },
+  { ref = "code.evidence.replay", select = { lines = "99-149" } },
+  { ref = "code.evidence.lockfile", select = { lines = "427-481" } },
   { ref = "test.evidence.project", select = { lines = "449-571" } },
   { ref = "test.cas-fs.store", select = { lines = "499-555" } },
 ]
@@ -110,7 +110,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.cas-fs.store", select = { lines = "348-366" } },
   { ref = "code.cas-fs.chunks", select = { lines = "147-177" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "517-552" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "499-534" } },
   { ref = "test.cas-fs.store", select = { lines = "297-315" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1387-1443" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1388-1444" } },
 ]

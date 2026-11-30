@@ -11,7 +11,7 @@ note = "A record is one immutable version of one evidence ID written for pins, r
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "46-81" } },
 ]
 
 [[claims]]
@@ -27,7 +27,7 @@ evidence = [
 [[claims]]
 id = "looking-at-a-record"
 select = { heading = "## Looking at a Record" }
-note = "Inaccurate: the location, canonical compact JSON, 4 MiB limit, and fields match the record code, but the table limits `base` to conflicts while `merge` records carry it too, as the Records diagram (\"base, for merge and conflict\") and the merge code show."
+note = "Describes the canonical records, their size limit and path, and their fields. A merge or conflict can carry its common ancestor as base."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
@@ -37,8 +37,8 @@ evidence = [
   { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
   { ref = "code.cas-fs.store", select = { lines = "559-563" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
-  { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
+  { ref = "code.evidence.lockfile", select = { lines = "24-78" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-64" } },
   { ref = "test.evidence.distributed.record", select = { lines = "15-69" } },
 ]
 
@@ -54,7 +54,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
   { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } },
 ]
 
 [[claims]]
@@ -64,12 +64,12 @@ note = "Merge and conflict records have all concurrent heads as parents and carr
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-64" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "92-124" } },
   { ref = "code.evidence.distributed.store", select = { lines = "76-211" } },
   { ref = "code.evidence.distributed.store", select = { lines = "215-222" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1511-1608" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } },
 ]
 
 [[claims]]
@@ -79,11 +79,11 @@ note = "The applied versions and branch live in `distributed/local/view.json` an
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1-21" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1-22" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "46-81" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
   { ref = "code.evidence.distributed.store", select = { lines = "213-214" } },
-  { ref = "code.evidence.layout", select = { lines = "12-16" } },
+  { ref = "code.evidence.layout", select = { lines = "14-19" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
 ]
 

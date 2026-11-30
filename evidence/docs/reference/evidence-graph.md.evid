@@ -89,12 +89,12 @@ note = "`discovery.ignore` adds patterns of paths skipped when evidence files ar
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.format.config", select = { lines = "89-96" } },
-  { ref = "code.evidence.workspace", select = { lines = "189-244" } }]
+  { ref = "code.evidence.workspace", select = { lines = "187-242" } }]
 
 [[claims]]
 id = "output"
 select = { heading = "## Output" }
-note = "Inaccurate: a query with `RETURN` that matches nothing prints the table's header row (its columns are kept), not an empty graph, as `run` prints the table whenever no node is selected and the typed-values test shows; DOT, the scalar table with JSON cells and its column names, and the `graph` JSON shape otherwise follow `run`, the query code, and the tests."
+note = "Graph results use DOT, scalar results use a table, and RETURN with no matched rows prints the column headers."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-client.graph", select = { lines = "15-47" } },

@@ -85,7 +85,7 @@ note = "A branch is a named line of records starting at `main`, a worktree is on
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence.distributed.record", select = { lines = "1-15" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "45-80" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "46-81" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
   { ref = "doc.reference.evidence-switch", select = { lines = "1" } },
   { ref = "doc.book.branching.nutshell", select = { lines = "1" } },
@@ -135,7 +135,7 @@ select = { heading = "## Conflict" }
 note = "Concurrent versions that cannot be combined become a `conflict` record with both sides as parents, listed by status, written as markers or taken with `resolve --take`, as Merging and Conflicts defines and the merge, status and resolve code implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "91-122" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "92-124" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1712-1795" } },
@@ -196,7 +196,7 @@ evidence = [
   { ref = "code.evidence.workspace", select = { lines = "40-72" } },
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
   { ref = "code.evidence.workspace", select = { lines = "633-673" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "61-120" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } }]
 
 [[claims]]
@@ -292,7 +292,7 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "code.evidence.update", select = { lines = "790-874" } },
   { ref = "code.evidence.status", select = { lines = "532-587" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "50-109" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "61-120" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### inputs" } },
 ]
 
@@ -316,8 +316,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
   { ref = "code.evidence.journal", select = { lines = "1-15" } },
-  { ref = "code.evidence.journal", select = { lines = "79-96" } },
-  { ref = "code.evidence.journal", select = { lines = "164-195" } },
+  { ref = "code.evidence.journal", select = { lines = "101-119" } },
+  { ref = "code.evidence.journal", select = { lines = "193-224" } },
   { ref = "doc.book.internals.journal", select = { lines = "1" } },
 ]
 
@@ -330,7 +330,7 @@ evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "1-28" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "1-24" } },
   { ref = "doc.book.internals.ledger", select = { lines = "1" } },
 ]
 
@@ -365,8 +365,8 @@ select = { heading = "## Lockfile" }
 note = "`.evidence/evidence.lock` names each pair's plaintext snapshot, replay object or pins and is committed with the shared stores under `.evidence/objects/` so a checkout can restore, as Sharing Through Git defines and the lockfile module implements."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.lockfile", select = { lines = "1-21" } },
-  { ref = "code.evidence.lockfile", select = { lines = "23-54" } },
+  { ref = "code.evidence.lockfile", select = { lines = "1-22" } },
+  { ref = "code.evidence.lockfile", select = { lines = "24-78" } },
   { ref = "doc.book.git.evidence-in-git", select = { lines = "1" } },
 ]
 
@@ -388,7 +388,7 @@ select = { heading = "## Merge" }
 note = "`evidence merge BRANCH` records a `merge` with both sides as parents and turns what cannot be combined into a conflict, as Merging and Conflicts defines and the merge record and branch merge implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-63" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-64" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
   { ref = "doc.book.branching.basic-branching-and-merging", select = { lines = "1" } },
 ]
@@ -456,7 +456,7 @@ note = "A pin records the subject version, the identity of the claimed part and 
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
-  { ref = "code.evidence.format.state", select = { lines = "210-234" } },
+  { ref = "code.evidence.format.state", select = { lines = "212-236" } },
   { ref = "code.evidence.pin", select = { lines = "209-253" } },
   { ref = "code.evidence.update", select = { lines = "1074-1154" } },
   { ref = "doc.book.basics.citing-knowledge", select = { lines = "1" } },
@@ -502,7 +502,7 @@ evidence = [
   { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "code.evidence.format.evid", select = { lines = "263-326" } },
-  { ref = "code.evidence.format.state", select = { lines = "141-173" } },
+  { ref = "code.evidence.format.state", select = { lines = "143-175" } },
   { ref = "doc.book.basics.recording-knowledge", select = { lines = "1" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## Productions" } },
 ]
@@ -573,8 +573,8 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence.replay", select = { lines = "203-237" } },
-  { ref = "code.evidence.replay", select = { lines = "248-316" } },
+  { ref = "code.evidence.replay", select = { lines = "205-267" } },
+  { ref = "code.evidence.replay", select = { lines = "275-343" } },
   { ref = "code.evidence-assess.lib", select = { lines = "320-378" } },
   { ref = "doc.book.internals.replay", select = { lines = "1" } },
 ]
@@ -598,9 +598,9 @@ note = "A run is one execution of a production; a success records method, input 
 evidence = [
   { ref = "spec.updating", select = { heading = "## The Life of a Run" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-  { ref = "code.evidence.format.state", select = { lines = "141-173" } },
-  { ref = "code.evidence.format.state", select = { lines = "196-208" } },
-  { ref = "code.evidence.format.state", select = { lines = "283-310" } },
+  { ref = "code.evidence.format.state", select = { lines = "143-175" } },
+  { ref = "code.evidence.format.state", select = { lines = "198-210" } },
+  { ref = "code.evidence.format.state", select = { lines = "285-312" } },
   { ref = "code.evidence.update", select = { lines = "1582-1611" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### When a Production Runs" } },
 ]
@@ -665,7 +665,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.format.evid", select = { lines = "92-99" } },
   { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-48" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
   { ref = "doc.book.customizing.storage-policy", select = { lines = "1" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "## [storage]" } },
 ]
@@ -686,7 +686,7 @@ note = "With `branch.NAME.remote`, only own records and those received from that
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "150-161" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
   { ref = "doc.reference.guides.config-file", select = { heading = "### branch.<name>.remote" } },
   { ref = "doc.book.branching.branch-management", select = { lines = "1" } },
 ]
@@ -712,7 +712,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1445-1509" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } },
   { ref = "doc.book.basics.viewing-history", select = { lines = "1" } },
 ]
 

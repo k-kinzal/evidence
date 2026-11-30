@@ -7,7 +7,7 @@ subject = "../README.md"
 
 [[claims]]
 id = "intro"
-select = { lines = "1-10" }
+select = { lines = "1-9" }
 evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
 note = "Top-anchored range: the title, badge, tagline, and summary."
 
@@ -19,7 +19,7 @@ evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "age
 [[claims]]
 id = "requirements"
 select = { heading = "## Requirements" }
-evidence = [{ ref = "manifest.workspace", select = { lines = "28-32" } }]
+evidence = [{ ref = "manifest.workspace", select = { toml_pointer = "/workspace/package/rust-version" } }]
 
 [[claims]]
 id = "installation"
@@ -32,6 +32,11 @@ select = { heading = "## Getting Started" }
 evidence = [{ ref = "doc.book.getting-started.index", select = { lines = 1 } }]
 
 [[claims]]
+id = "reference-project"
+select = { heading = "## Evidence as a reference project" }
+evidence = [{ ref = "spec.readme", select = { heading = "## How This Specification Is Traced" } }]
+
+[[claims]]
 id = "development"
 select = { heading = "## Development" }
 evidence = [{ ref = "doc.performance", select = { lines = "1-11" } }]
@@ -39,14 +44,15 @@ evidence = [{ ref = "doc.performance", select = { lines = "1-11" } }]
 [[claims]]
 id = "license"
 select = { heading = "## License" }
-evidence = [{ ref = "manifest.workspace", select = { lines = "28-32" } }]
+evidence = [{ ref = "manifest.workspace", select = { toml_pointer = "/workspace/package/license" } }]
 
 [[claims]]
 id = "experimental-applications"
 select = { heading = "## Experimental applications" }
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Experimental Applications" } },
-  { ref = "manifest.workspace", select = { lines = "17-30" } },
+  { ref = "manifest.workspace", select = { toml_pointer = "/workspace/members" } },
+  { ref = "manifest.workspace", select = { toml_pointer = "/workspace/default-members" } },
   { ref = "readme.evidence-gui", select = { heading = "# Evidence Workbench" } },
   { ref = "readme.evidence-wiki", select = { heading = "# evidence-wiki" } },
   { ref = "readme.evidence-knownledge", select = { heading = "# evidence-knownledge" } },

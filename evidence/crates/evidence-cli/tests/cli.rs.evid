@@ -238,7 +238,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "25-34" } },
   { ref = "code.evidence-cli.commands", select = { lines = "520-619" } },
-  { ref = "code.evidence.layout", select = { lines = "40-42" } },
+  { ref = "code.evidence.layout", select = { lines = "49-51" } },
   { ref = "code.evidence.layout", select = { lines = "122-124" } },
   { ref = "code.evidence.layout", select = { lines = "189-198" } },
 ]
@@ -252,7 +252,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "code.evidence-cli.commands", select = { lines = "264-284" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
-  { ref = "code.evidence.membership", select = { lines = "71-163" } },
+  { ref = "code.evidence.membership", select = { lines = "70-161" } },
   { ref = "code.evidence.update", select = { lines = "547-574" } },
 ]
 
@@ -265,8 +265,8 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
   { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
   { ref = "code.evidence.journal", select = { lines = "22-27" } },
-  { ref = "code.evidence.journal", select = { lines = "81-96" } },
-  { ref = "code.evidence.journal", select = { lines = "166-195" } },
+  { ref = "code.evidence.journal", select = { lines = "103-119" } },
+  { ref = "code.evidence.journal", select = { lines = "195-224" } },
   { ref = "code.evidence.project", select = { lines = "271-273" } },
 ]
 
@@ -282,10 +282,10 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
   { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
-  { ref = "code.evidence.replay", select = { lines = "22-147" } },
-  { ref = "code.evidence.replay", select = { lines = "250-316" } },
-  { ref = "code.evidence.replay", select = { lines = "438-532" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-47" } },
+  { ref = "code.evidence.replay", select = { lines = "22-149" } },
+  { ref = "code.evidence.replay", select = { lines = "277-343" } },
+  { ref = "code.evidence.replay", select = { lines = "474-586" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "28-58" } },
   { ref = "code.evidence.project", select = { lines = "404-414" } },
   { ref = "code.evidence.project", select = { lines = "463-490" } },
 ]
@@ -316,9 +316,9 @@ evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
   { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence.plain", select = { lines = "16-44" } },
+  { ref = "code.evidence.plain", select = { lines = "16-41" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "270-322" } },
-  { ref = "code.evidence.plain", select = { lines = "90-148" } },
+  { ref = "code.evidence.plain", select = { lines = "87-145" } },
   { ref = "code.evidence.project", select = { lines = "463-490" } },
   { ref = "code.evidence.layout", select = { lines = "302-317" } },
 ]
@@ -331,9 +331,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay", select = { lines = "22-147" } },
-  { ref = "code.evidence.replay", select = { lines = "347-361" } },
-  { ref = "code.evidence.replay", select = { lines = "250-316" } },
+  { ref = "code.evidence.replay", select = { lines = "22-149" } },
+  { ref = "code.evidence.replay", select = { lines = "374-388" } },
+  { ref = "code.evidence.replay", select = { lines = "277-343" } },
 ]
 
 [[claims]]
@@ -342,8 +342,8 @@ select = { lines = "1285-1319" }
 note = "A directory result whose inputs are a directory and a file is restored by replay once a clone holds both inputs."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay", select = { lines = "250-316" } },
-  { ref = "code.evidence.replay", select = { lines = "363-395" } },
+  { ref = "code.evidence.replay", select = { lines = "277-343" } },
+  { ref = "code.evidence.replay", select = { lines = "390-422" } },
 ]
 
 [[claims]]
@@ -354,8 +354,8 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
   { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } },
   { ref = "code.evidence.update", select = { lines = "239-535" } },
-  { ref = "code.evidence.membership", select = { lines = "71-163" } },
-  { ref = "code.evidence.plain", select = { lines = "90-148" } },
+  { ref = "code.evidence.membership", select = { lines = "70-161" } },
+  { ref = "code.evidence.plain", select = { lines = "87-145" } },
 ]
 
 [[claims]]
@@ -378,7 +378,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
   { ref = "spec.reproduction", select = { heading = "## Reproduction and Confidentiality" } },
-  { ref = "code.evidence.lockfile", select = { lines = "382-434" } },
+  { ref = "code.evidence.lockfile", select = { lines = "427-481" } },
   { ref = "code.evidence.pin", select = { lines = "211-389" } },
-  { ref = "code.evidence.remove", select = { lines = "111-135" } },
+  { ref = "code.evidence.remove", select = { lines = "105-129" } },
 ]

@@ -12,3 +12,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
 ]
 note = "Defines the Ledger surface for a client that supplies its own record schema."
+
+[[claims]]
+id = "ledger-result"
+select = { lines = 21 }
+evidence = [{ ref = "code.evidence-ledger.error", select = { lines = "3-40" } }]
+note = "Exposes the shared Ledger result and error types."

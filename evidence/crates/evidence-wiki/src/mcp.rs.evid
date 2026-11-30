@@ -78,36 +78,36 @@ evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agen
 
 [[claims]]
 id = "read-page-metadata"
-select = { lines = "499-561" }
+select = { lines = "499-563" }
 note = "A page's metadata (ID, path, aliases, categories, tags, description, state of its evidence, links) and its outline."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
 
 [[claims]]
 id = "read-page-content"
-select = { lines = "563-609" }
+select = { lines = "565-612" }
 note = "A page's content by section or in slices of characters; a table as its columns and first rows."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
 
 [[claims]]
 id = "section"
-select = { lines = "611-627" }
+select = { lines = "614-630" }
 note = "The lines of a section found by its anchor or normalized heading text."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }]
 
 [[claims]]
 id = "browse"
-select = { lines = "629-653" }
+select = { lines = "632-656" }
 note = "The subdirectories and pages directly inside a directory."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
 
 [[claims]]
 id = "links"
-select = { lines = "655-701" }
+select = { lines = "658-704" }
 note = "Links in both directions, missing targets, categories, members of a category, and the pages that cite this one."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### Categories" } }, { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
 
 [[claims]]
 id = "evidence"
-select = { lines = "703-765" }
+select = { lines = "706-771" }
 note = "A page's state as the Core reports it with reasons, every claim with its state, lines, sources, note, and pin time, how the page is produced with its last success, and what cites it."
 evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.freshness", select = { heading = "## The State of a Claim" } }, { ref = "spec.freshness", select = { heading = "## The State of a Pair" } }, { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } }]

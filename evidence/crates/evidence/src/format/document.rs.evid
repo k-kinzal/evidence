@@ -45,13 +45,13 @@ evidence = [
 
 [[claims]]
 id = "schema-errors"
-select = { lines = "145-178" }
+select = { lines = "145-185" }
 note = "Schema errors at the offending value, replaced by a file-rule diagnostic at the same place."
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
 
 [[claims]]
 id = "from-json"
-select = { lines = "180-199" }
+select = { lines = "187-206" }
 note = "Validates a composed member definition by the same schema and file rules."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Members" } },
@@ -60,7 +60,7 @@ evidence = [
 
 [[claims]]
 id = "pattern-message"
-select = { lines = "201-221" }
+select = { lines = "208-228" }
 note = "Readable messages for malformed IDs, durations, revisions, namespaces, and line ranges."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -69,7 +69,7 @@ evidence = [
 
 [[claims]]
 id = "read-and-validator"
-select = { lines = "223-238" }
+select = { lines = "230-245" }
 note = "Reads an evidence file from disk, and the validator built from the schema generated from the types the Core reads."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -78,7 +78,7 @@ evidence = [
 
 [[claims]]
 id = "check-id-and-subject"
-select = { lines = "240-264" }
+select = { lines = "247-276" }
 note = "File rules: the form of the evidence ID, and a `subject` that names a file or directory rather than an evidence file."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
@@ -87,19 +87,19 @@ evidence = [
 
 [[claims]]
 id = "check-subject-writers"
-select = { lines = "265-285" }
+select = { lines = "277-297" }
 note = "File rule: at most one production writes the subject."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
 
 [[claims]]
 id = "check-production-names"
-select = { lines = "286-314" }
+select = { lines = "298-326" }
 note = "File rules: unique production names, and `writes` naming subject, claims, or both without repetition."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Productions" } }]
 
 [[claims]]
 id = "check-namespaces"
-select = { lines = "315-348" }
+select = { lines = "327-360" }
 note = "File rules: a namespace exactly when the production writes claims, and namespaces in one file may not overlap."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } }]
 

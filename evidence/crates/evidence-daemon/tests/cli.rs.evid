@@ -25,7 +25,7 @@ evidence = [
 
 [[claims]]
 id = "test-daemon-fixture"
-select = { lines = "82-126" }
+select = { lines = "82-128" }
 note = "A bare peer configured to receive pushes to main from loopback, served by a daemon process that is waited for until it accepts connections and killed when dropped."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
@@ -35,7 +35,7 @@ evidence = [
 
 [[claims]]
 id = "test-push-and-fetch-through-daemon"
-select = { lines = "128-181" }
+select = { lines = "130-183" }
 note = "Two worktrees name the daemon as a tcp remote; each pinned version pushed by one is fetched and restored by the other with the same history, and the bare peer gets no working files."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -49,7 +49,7 @@ evidence = [
 
 [[claims]]
 id = "test-clone-from-daemon"
-select = { lines = "183-209" }
+select = { lines = "185-211" }
 note = "Cloning the daemon's tcp address creates a worktree that holds the latest version and the same history as the author."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -60,7 +60,7 @@ evidence = [
 
 [[claims]]
 id = "test-push-to-unlisted-branch-denied"
-select = { lines = "211-236" }
+select = { lines = "213-238" }
 note = "A push of a branch the sender's address may not write is refused, and the daemon's records and branches stay as they were."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
@@ -70,7 +70,7 @@ evidence = [
 
 [[claims]]
 id = "test-policy-read-at-start"
-select = { lines = "238-269" }
+select = { lines = "240-271" }
 note = "After the daemon is restarted with a policy allowing the branch, the same push adds only the new record with its content, and the branch appears on the peer with the author's history."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
