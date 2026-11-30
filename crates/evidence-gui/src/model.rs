@@ -48,6 +48,14 @@ pub(crate) struct Workspace {
 }
 
 impl Workspace {
+    pub fn name(&self) -> String {
+        self.root
+            .file_name()
+            .unwrap_or(self.root.as_os_str())
+            .to_string_lossy()
+            .into_owned()
+    }
+
     pub fn open(directory: &Path) -> Result<(Self, Project)> {
         let (project, config_error) = Client::new(directory).project_for_status()?;
         let config_valid = config_error.is_none();
@@ -285,8 +293,13 @@ pub(crate) fn inspect_pair(
     all_branches: bool,
 ) -> Result<Detail> {
     if tab == Tab::History {
+        let versions = match project.version_log(id, None, all_branches) {
+            Ok(versions) => versions,
+            Err(core::Error::NotFound(missing)) if missing == id => Vec::new(),
+            Err(error) => return Err(error.into()),
+        };
         return Ok(Detail::History(History {
-            versions: project.version_log(id, None, all_branches)?,
+            versions,
             events: project.history(id).map_err(Into::into),
         }));
     }
@@ -301,21 +314,21 @@ pub(crate) fn inspect_pair(
             definition: preview(&pair.evid_path),
         },
         Tab::Coverage => {
-            let usage = report::usage(&project, &[(pair, None)], None)?
+            let usage = report::usage(project, &[(pair, None)], None)?
                 .into_iter()
                 .next()
                 .context("No usage report")?
                 .1
                 .map_err(Into::into);
             Detail::Coverage(Box::new(Coverage {
-                subject: report::coverage(&project, pair).map_err(Into::into),
+                subject: report::coverage(project, pair).map_err(Into::into),
                 usage,
-                requirements: report::requirements(&project, pair, None).map_err(Into::into),
+                requirements: report::requirements(project, pair, None).map_err(Into::into),
             }))
         }
         Tab::Assessments => Detail::Assessments {
             pair: Box::new(project.show(pair)),
-            file: Assessments::new(&project).file(pair).map_err(Into::into),
+            file: Assessments::new(project).file(pair).map_err(Into::into),
         },
         _ => Detail::Pair {
             pair: Box::new(project.show(pair)),

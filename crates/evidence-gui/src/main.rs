@@ -2,6 +2,7 @@ mod dialogs;
 mod graph;
 mod input;
 mod inspector;
+mod menus;
 mod model;
 mod screens;
 mod theme;
@@ -11,8 +12,8 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use gpui::{
-    AppContext, Application, Bounds, KeyBinding, Menu, MenuItem, TitlebarOptions, WindowBounds,
-    WindowOptions, px, size,
+    AppContext, Application, Bounds, KeyBinding, TitlebarOptions, WindowBounds, WindowOptions, px,
+    size,
 };
 
 fn main() -> ExitCode {
@@ -47,22 +48,8 @@ fn main() -> ExitCode {
             None,
         )]);
         cx.on_action(|_: &workbench::Quit, cx| cx.quit());
-        cx.set_menus(vec![
-            Menu {
-                name: "Evidence".into(),
-                items: vec![MenuItem::action("Quit Evidence", workbench::Quit)],
-            },
-            Menu {
-                name: "Project".into(),
-                items: vec![
-                    MenuItem::action("Open Project…", workbench::OpenProject),
-                    MenuItem::action("Close Project", workbench::CloseProject),
-                    MenuItem::action("Find Evidence…", workbench::FindEvidence),
-                    MenuItem::action("Refresh", workbench::Reload),
-                ],
-            },
-        ]);
-        let bounds = Bounds::centered(None, size(px(1440.), px(920.)), cx);
+        menus::install(cx);
+        let bounds = Bounds::centered(None, size(px(1360.), px(844.)), cx);
         let window = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -75,7 +62,7 @@ fn main() -> ExitCode {
                 ..Default::default()
             },
             move |window, cx| {
-                let workbench = cx.new(|cx| workbench::Workbench::new(cx));
+                let workbench = cx.new(workbench::Workbench::new);
                 workbench.update(cx, |view, cx| {
                     view.focus(window);
                     if let Some(path) = path {

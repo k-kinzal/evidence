@@ -12,7 +12,22 @@ evidence = [{ ref = "design.evidence-gui", select = { heading = "## Purpose and 
 [[claims]]
 id = "launch"
 select = { heading = "## Launch" }
-evidence = [{ ref = "manifest.evidence-gui" }, { ref = "code.evidence-gui.main" }]
+evidence = [
+  { ref = "manifest.evidence-gui" },
+  { ref = "code.evidence-gui.main" },
+  { ref = "code.evidence-gui.bundle" },
+  { ref = "code.evidence-gui.bundle-info" },
+]
+
+[[claims]]
+id = "desktop-controls"
+select = { heading = "## Desktop controls" }
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
+  { ref = "code.evidence-gui.menus" },
+  { ref = "code.evidence-gui.screens" },
+  { ref = "code.evidence-gui.workbench" },
+]
 
 [[claims]]
 id = "workflows"

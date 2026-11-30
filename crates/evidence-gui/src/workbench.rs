@@ -6,7 +6,7 @@ use anyhow::Result;
 use evidence_client::{GraphReport, core};
 use gpui::{
     App, ClipboardItem, Context, Entity, FocusHandle, Focusable, KeyBinding, PathPromptOptions,
-    Render, ScrollHandle, Window, actions, div, point, prelude::*, px, rgb,
+    Pixels, Render, ScrollHandle, Window, actions, div, point, prelude::*, px, rgb,
 };
 use serde_json::Value;
 
@@ -155,12 +155,16 @@ pub(crate) struct Workbench {
     pub page: Page,
     pub selected: Option<String>,
     pub selection_history: Vec<String>,
-    pub graph_page: [usize; 2],
     pub relation_filter: Option<core::Relation>,
     pub library_filter: LibraryFilter,
     pub library_page: usize,
     pub tab: Tab,
     pub inspect: bool,
+    pub inspector_width: Pixels,
+    pub split_drag: Option<Pixels>,
+    pub splitter_focus: FocusHandle,
+    pub popup: Option<crate::menus::Popup>,
+    window_title: String,
     pub all_branches: bool,
     pub detail: Option<Result<Detail>>,
     pub detail_cache: BTreeMap<&'static str, Result<Detail>>,
@@ -204,12 +208,16 @@ impl Workbench {
             page: Page::Graph,
             selected: None,
             selection_history: Vec::new(),
-            graph_page: [0, 0],
             relation_filter: None,
             library_filter: LibraryFilter::All,
             library_page: 0,
             tab: Tab::Overview,
             inspect: true,
+            inspector_width: px(384.),
+            split_drag: None,
+            splitter_focus: cx.focus_handle(),
+            popup: None,
+            window_title: String::new(),
             all_branches: false,
             detail: None,
             detail_cache: BTreeMap::new(),
@@ -260,9 +268,12 @@ impl Workbench {
                             .workspace
                             .as_ref()
                             .is_some_and(|old| old.root == workspace.root);
-                        view.recent.retain(|path| *path != workspace.root);
-                        view.recent.insert(0, workspace.root.clone());
-                        view.recent.truncate(6);
+                        if view.recent.first() != Some(&workspace.root) {
+                            view.recent.retain(|path| *path != workspace.root);
+                            view.recent.insert(0, workspace.root.clone());
+                            view.recent.truncate(6);
+                            crate::menus::refresh_recent(&view.recent, cx);
+                        }
                         if !same {
                             view.page = if workspace.bare {
                                 Page::Branches
@@ -271,7 +282,6 @@ impl Workbench {
                             };
                             view.selected = None;
                             view.selection_history.clear();
-                            view.graph_page = [0, 0];
                             view.relation_filter = None;
                             view.library_filter = LibraryFilter::All;
                             view.library_page = 0;
@@ -288,7 +298,6 @@ impl Workbench {
                             workspace.is_known(id) || same && view.tab == Tab::History
                         }) {
                             view.selected = workspace.initial_pair();
-                            view.graph_page = [0, 0];
                         }
                         let project = Arc::new(project);
                         view.workspace = Some(workspace);
@@ -426,8 +435,10 @@ impl Workbench {
             if let Some(last) = self.selected.replace(id) {
                 self.selection_history.push(last);
             }
-            self.graph_page = [0, 0];
             self.clear_detail();
+            if self.page == Page::Graph {
+                self.scroll.set_offset(point(px(0.), px(0.)));
+            }
         } else if self.tab != tab {
             self.cache_detail();
         } else {
@@ -447,10 +458,17 @@ impl Workbench {
 
     pub fn go_back(&mut self, cx: &mut Context<Self>) {
         if let Some(id) = self.selection_history.pop() {
+            self.tab = if self
+                .workspace
+                .as_ref()
+                .is_some_and(|ws| ws.rows.contains_key(&id))
+            {
+                Tab::Overview
+            } else {
+                Tab::History
+            };
             self.selected = Some(id);
             self.clear_detail();
-            self.graph_page = [0, 0];
-            self.tab = Tab::Overview;
             self.inspector_scroll.set_offset(point(px(0.), px(0.)));
             self.inspect = true;
             self.navigate(Page::Graph, cx);
@@ -459,7 +477,7 @@ impl Workbench {
 
     fn detail_key(&self) -> &'static str {
         match self.tab {
-            Tab::Overview | Tab::Claims | Tab::Assessments => "pair",
+            Tab::Overview | Tab::Claims => "pair",
             Tab::History if self.all_branches => "all-history",
             tab => tab.label(),
         }
@@ -615,6 +633,7 @@ impl Workbench {
     }
 
     pub fn show_text(&mut self, content: PanelText, cx: &mut Context<Self>) {
+        self.popup = None;
         self.panel_epoch += 1;
         self.modal_scroll.set_offset(point(px(0.), px(0.)));
         self.modal = Some(Modal::Text(content));
@@ -776,40 +795,67 @@ impl Workbench {
 
 impl Render for Workbench {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let title = self.workspace.as_ref().map_or_else(
+            || "Evidence Workbench".to_owned(),
+            |workspace| format!("{} — Evidence", workspace.name()),
+        );
+        if title != self.window_title {
+            window.set_window_title(&title);
+            self.window_title = title;
+        }
         let layout = if self.workspace.is_some() {
             self.render_workspace(window, cx).into_any_element()
         } else {
             self.welcome(cx).into_any_element()
         };
-        let has_modal = self.modal.is_some();
-        div()
+        let root = div()
             .id("workbench")
             .key_context("Workbench")
             .track_focus(&self.focus)
             .tab_group()
-            .on_action(
-                cx.listener(|view, _: &CloseProject, window, cx| view.close_project(window, cx)),
+            .when(
+                self.modal.is_none() && self.busy.is_none() && !self.loading,
+                |root| {
+                    root.on_action(
+                        cx.listener(|view, _: &OpenProject, _, cx| view.pick_project(cx)),
+                    )
+                    .when(self.workspace.is_some(), |root| {
+                        root.on_action(cx.listener(|view, _: &Reload, _, cx| view.refresh(cx)))
+                            .on_action(cx.listener(|view, _: &CloseProject, window, cx| {
+                                view.close_project(window, cx)
+                            }))
+                    })
+                },
             )
-            .on_action(cx.listener(|_, _: &NextControl, window, _| window.focus_next()))
-            .on_action(cx.listener(|_, _: &PreviousControl, window, _| window.focus_prev()))
-            .on_action(cx.listener(|view, _: &OpenProject, _, cx| {
-                if view.modal.is_none() {
-                    view.pick_project(cx);
+            .when(
+                self.modal.is_none() && self.workspace.as_ref().is_some_and(|ws| !ws.bare),
+                |root| {
+                    root.on_action(
+                        cx.listener(|view, _: &FindEvidence, window, cx| view.find(window, cx)),
+                    )
+                    .when(!self.selection_history.is_empty(), |root| {
+                        root.on_action(cx.listener(|view, _: &Back, _, cx| view.go_back(cx)))
+                    })
+                },
+            )
+            .on_action(cx.listener(|view, _: &NextControl, window, cx| {
+                if view.popup.is_some() {
+                    view.close_popup(window, cx);
+                } else {
+                    window.focus_next();
                 }
             }))
-            .on_action(cx.listener(|view, _: &FindEvidence, window, cx| view.find(window, cx)))
-            .on_action(cx.listener(|view, _: &Reload, _, cx| {
-                if view.modal.is_none() {
-                    view.refresh(cx);
-                }
-            }))
-            .on_action(cx.listener(|view, _: &Back, _, cx| {
-                if view.modal.is_none() {
-                    view.go_back(cx);
+            .on_action(cx.listener(|view, _: &PreviousControl, window, cx| {
+                if view.popup.is_some() {
+                    view.close_popup(window, cx);
+                } else {
+                    window.focus_prev();
                 }
             }))
             .on_action(cx.listener(|view, _: &Dismiss, window, cx| {
-                if view.modal.is_some() {
+                if view.popup.is_some() {
+                    view.close_popup(window, cx);
+                } else if view.modal.is_some() {
                     view.dismiss(window, cx);
                 }
             }))
@@ -822,6 +868,15 @@ impl Render for Workbench {
                     _ => {}
                 }),
             )
+            .when(self.popup.is_some(), |root| {
+                root.on_key_down(cx.listener(Self::popup_key))
+            });
+        let root = if cfg!(target_os = "macos") {
+            root
+        } else {
+            root.child(self.window_menu_bar(cx))
+        };
+        self.desktop_actions(root, cx)
             .size_full()
             .flex()
             .flex_col()
@@ -836,6 +891,9 @@ impl Render for Workbench {
             .text_size(px(13.))
             .child(layout)
             .child(self.status_bar(cx))
-            .when(has_modal, |root| root.child(self.render_modal(cx)))
+            .when(self.modal.is_some(), |root| {
+                root.child(self.render_modal(cx))
+            })
+            .children(self.popup_layer(window, cx))
     }
 }

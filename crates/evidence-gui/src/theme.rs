@@ -4,23 +4,23 @@ use gpui::{
     point, prelude::*, px, rgb,
 };
 
-pub(crate) const BASE: u32 = 0x11131b;
-pub(crate) const RAIL: u32 = 0x171923;
-pub(crate) const PANEL: u32 = 0x1b1e2a;
-pub(crate) const CARD: u32 = 0x202331;
-pub(crate) const HOVER: u32 = 0x2a2d40;
-pub(crate) const BORDER: u32 = 0x313548;
-pub(crate) const GRID: u32 = 0x282b3c;
-pub(crate) const TEXT: u32 = 0xf1f0fa;
-pub(crate) const MUTED: u32 = 0xaeb2c7;
-pub(crate) const DIM: u32 = 0x8c92ad;
-pub(crate) const ACCENT: u32 = 0xb0a6ff;
-pub(crate) const ACCENT_SOLID: u32 = 0xa698ff;
-pub(crate) const ACCENT_BG: u32 = 0x31294e;
-pub(crate) const MINT: u32 = 0x77dfbf;
+pub(crate) const BASE: u32 = 0x15191f;
+pub(crate) const RAIL: u32 = 0x1c2129;
+pub(crate) const PANEL: u32 = 0x1b2027;
+pub(crate) const CARD: u32 = 0x262d37;
+pub(crate) const HOVER: u32 = 0x2d3745;
+pub(crate) const BORDER: u32 = 0x343e4b;
+pub(crate) const POPUP: u32 = 0x252d38;
+pub(crate) const TEXT: u32 = 0xe7ecf2;
+pub(crate) const MUTED: u32 = 0xb1bccb;
+pub(crate) const DIM: u32 = 0x8c9aab;
+pub(crate) const ACCENT: u32 = 0x8cbdff;
+pub(crate) const ACCENT_SOLID: u32 = 0x83b6fc;
+pub(crate) const ACCENT_BG: u32 = 0x203d5b;
+pub(crate) const MINT: u32 = 0x85d9aa;
 pub(crate) const AMBER: u32 = 0xf0c489;
 pub(crate) const RED: u32 = 0xff9d9f;
-pub(crate) const BLUE: u32 = 0x8dc9ff;
+pub(crate) const BLUE: u32 = 0x82caea;
 
 pub(crate) fn mono() -> SharedString {
     if cfg!(target_os = "macos") {
@@ -42,7 +42,6 @@ pub(crate) fn column() -> Div {
 pub(crate) fn eyebrow(text: impl Into<SharedString>) -> Div {
     div()
         .text_size(px(10.))
-        .font_family(mono())
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(rgb(DIM))
         .child(text.into())
@@ -94,7 +93,7 @@ pub(crate) fn surface() -> Div {
         .bg(rgb(PANEL))
         .border_1()
         .border_color(rgb(BORDER))
-        .rounded(px(9.))
+        .rounded(px(3.))
 }
 
 pub(crate) fn divide() -> Div {
@@ -115,7 +114,7 @@ pub(crate) fn button(
     kind: Button,
 ) -> Stateful<Div> {
     let (color, background, hovered, border) = match kind {
-        Button::Primary => (0x19152c, ACCENT_SOLID, 0xbcb0ff, ACCENT_SOLID),
+        Button::Primary => (0x102339, ACCENT_SOLID, 0xa7ceff, ACCENT_SOLID),
         Button::Neutral => (TEXT, CARD, HOVER, BORDER),
         Button::Quiet => (MUTED, RAIL, HOVER, RAIL),
         Button::Danger => (RED, CARD, HOVER, BORDER),
@@ -124,9 +123,9 @@ pub(crate) fn button(
         .id(id)
         .justify_center()
         .flex_none()
-        .h(px(32.))
+        .h(px(28.))
         .px_3()
-        .rounded(px(6.))
+        .rounded(px(4.))
         .border_1()
         .border_color(rgb(border))
         .bg(rgb(background))
@@ -162,7 +161,7 @@ pub(crate) fn claim_color(health: ClaimHealth) -> u32 {
 
 pub(crate) fn relation(relation: Relation) -> (&'static str, u32) {
     match relation {
-        Relation::Claim => ("Citation", ACCENT),
+        Relation::Claim => ("Citation", 0xbdb0fa),
         Relation::Input => ("Input", MINT),
         Relation::Member => ("Membership", BLUE),
     }
@@ -246,6 +245,23 @@ pub(crate) fn icon(name: &'static str, color: u32, size: f32) -> AnyElement {
             &[(10.5, 10.5), (14.5, 14.5)],
         ],
         "chevron" => &[&[(6., 4.), (10., 8.), (6., 12.)]],
+        "refresh" => &[
+            &[
+                (12.5, 5.5),
+                (10., 3.),
+                (5., 3.),
+                (2.5, 5.5),
+                (2.5, 10.5),
+                (5., 13.),
+                (10., 13.),
+                (13.5, 9.5),
+            ],
+            &[(13., 1.5), (13., 6.), (8.5, 6.)],
+        ],
+        "inspector" => &[
+            &[(1.5, 3.), (14.5, 3.), (14.5, 13.), (1.5, 13.), (1.5, 3.)],
+            &[(9.5, 3.), (9.5, 13.)],
+        ],
         "left" => &[&[(10., 4.), (6., 8.), (10., 12.)]],
         "lock" => &[
             &[(3., 7.), (13., 7.), (13., 14.), (3., 14.), (3., 7.)],

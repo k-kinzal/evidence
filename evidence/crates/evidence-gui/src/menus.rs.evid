@@ -1,0 +1,15 @@
+version = 1
+id = "code.evidence-gui.menus"
+title = "evidence-gui/src/menus.rs"
+tags = ["code", "gui"]
+subject = "../../../../crates/evidence-gui/src/menus.rs"
+
+[[claims]]
+id = "desktop-commands"
+select = { whole = true }
+note = "Connects application and row-scoped menus to inspection, project operations, and exact record comparisons."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
+  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+]

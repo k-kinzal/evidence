@@ -9,5 +9,6 @@ id = "implementation"
 select = { whole = true }
 note = "Starts the native workbench and opens the selected project directory."
 evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
   { ref = "design.evidence-gui", select = { heading = "## Purpose and boundaries" } },
 ]

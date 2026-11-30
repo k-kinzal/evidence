@@ -1,0 +1,14 @@
+version = 1
+id = "code.evidence-gui.bundle-info"
+title = "Evidence Workbench macOS bundle metadata"
+tags = ["code", "gui", "macos"]
+subject = "../../../../crates/evidence-gui/macos/Info.plist"
+
+[[claims]]
+id = "application-identity"
+select = { whole = true }
+note = "Declares the executable and the application identity shared with the desktop entry point."
+evidence = [
+  { ref = "code.evidence-gui.main" },
+  { ref = "manifest.evidence-gui" },
+]

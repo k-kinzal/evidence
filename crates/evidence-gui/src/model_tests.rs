@@ -304,3 +304,14 @@ fn preview_is_bounded_and_does_not_treat_binary_as_text() {
     fs::write(&path, b"abc\0def").unwrap();
     assert!(preview(&path).is_err());
 }
+
+#[test]
+fn a_working_definition_without_records_has_empty_history() {
+    let project = fixture();
+    let Detail::History(history) = detail(project.path(), "brief", Tab::History, false).unwrap()
+    else {
+        panic!("expected history");
+    };
+    assert!(history.versions.is_empty());
+    assert!(history.events.unwrap().is_empty());
+}

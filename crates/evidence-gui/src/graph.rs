@@ -1,44 +1,70 @@
-//! A neighborhood of the selected evidence ID. Arrows point from grounds to users.
+//! A trace of the selected Evidence ID. Arrows follow the flow from grounds to users.
 
 use evidence_client::core::{Edge, Relation};
 use gpui::{
-    AnyElement, Context, Div, FontWeight, PathBuilder, Pixels, Point, canvas, div, fill, point,
-    prelude::*, px, relative, rgb,
+    Context, Div, FontWeight, MouseButton, PathBuilder, canvas, div, point, prelude::*, px, rgb,
 };
 
 use crate::model::{Tab, Workspace};
 use crate::theme::*;
 use crate::workbench::Workbench;
 
-const PAGE_SIZE: usize = 4;
-const CARD_WIDTH: f32 = 0.276;
-const INSET: f32 = 0.036;
-const FIRST: f32 = 60.;
-const ROW_HEIGHT: f32 = 68.;
-const NODE_HEIGHT: f32 = 54.;
-const CENTER_Y: f32 = FIRST + 1.5 * ROW_HEIGHT + NODE_HEIGHT / 2.;
-
-fn neighbor_y(count: usize, index: usize) -> f32 {
-    CENTER_Y + (index as f32 - count.saturating_sub(1) as f32 / 2.) * ROW_HEIGHT
-}
+const ROW_HEIGHT: f32 = 37.;
+const LANE_WIDTH: f32 = 96.;
+const TRUNK: f32 = 48.;
 
 impl Workbench {
-    pub fn graph(&self, workspace: &Workspace, cx: &Context<Self>) -> AnyElement {
-        let Some(id) = self.selected.as_deref() else {
-            return surface()
-                .p_8()
-                .gap_2()
-                .child("This project has no evidence pairs yet")
-                .child(subtext(
-                    "Add a subject or clone a peer to start exploring its evidence.",
-                ))
-                .child(
-                    button("graph-add", "Add evidence", Button::Primary)
-                        .on_click(cx.listener(|view, _, window, cx| view.add_form(window, cx))),
+    pub fn graph_toolbar(&self, cx: &Context<Self>) -> Div {
+        row().gap_1().children(
+            [
+                None,
+                Some(Relation::Claim),
+                Some(Relation::Input),
+                Some(Relation::Member),
+            ]
+            .into_iter()
+            .map(|filter| {
+                let (label, color) = filter.map_or(("All Links", DIM), relation);
+                let active = self.relation_filter == filter;
+                button(
+                    label,
+                    label,
+                    if active {
+                        Button::Neutral
+                    } else {
+                        Button::Quiet
+                    },
                 )
-                .into_any_element();
+                .h(px(23.))
+                .px_2()
+                .when_some(filter, |item, _| item.child(dot(color, 5.)))
+                .when(active, |item| {
+                    item.bg(rgb(ACCENT_BG)).border_color(rgb(ACCENT_BG))
+                })
+                .on_click(cx.listener(move |v, _, _, cx| {
+                    v.relation_filter = filter;
+                    cx.notify();
+                }))
+            }),
+        )
+    }
+
+    pub fn graph(&self, workspace: &Workspace, cx: &Context<Self>) -> Div {
+        let Some(id) = self.selected.as_deref() else {
+            return column()
+                .p_5()
+                .gap_2()
+                .child("This project has no evidence pairs.")
+                .when(self.editable(), |body| {
+                    body.child(
+                        row().child(
+                            button("first-pair", "Add Evidence…", Button::Neutral)
+                                .on_click(cx.listener(|v, _, w, cx| v.add_form(w, cx))),
+                        ),
+                    )
+                });
         };
-        let columns: [Vec<&Edge>; 2] = [false, true].map(|downstream| {
+        let trace: [Vec<&Edge>; 2] = [false, true].map(|downstream| {
             workspace
                 .neighbors(id, downstream)
                 .iter()
@@ -48,364 +74,273 @@ impl Workbench {
                 })
                 .collect()
         });
-        let starts = [0, 1].map(|col| {
-            self.graph_page[col].min(columns[col].len().saturating_sub(1) / PAGE_SIZE) * PAGE_SIZE
-        });
-        let visible: [&[&Edge]; 2] = [0, 1].map(|col| {
-            &columns[col][starts[col]..(starts[col] + PAGE_SIZE).min(columns[col].len())]
-        });
-        let center = workspace.rows.get(id);
-        let title = center.map_or_else(|| id.to_owned(), |row| row.title.clone());
+        let focus = workspace.rows.get(id);
+        let id_owned = id.to_owned();
 
         column()
-            .gap_3()
             .child(
                 row()
-                    .justify_between()
-                    .flex_wrap()
-                    .child(
-                        row().gap_1().flex_wrap().children(
-                            [
-                                None,
-                                Some(Relation::Claim),
-                                Some(Relation::Input),
-                                Some(Relation::Member),
-                            ]
-                            .into_iter()
-                            .map(|filter| {
-                                let active = self.relation_filter == filter;
-                                let (label, color) = filter.map_or(("All links", DIM), relation);
-                                button(
-                                    label,
-                                    label,
-                                    if active {
-                                        Button::Neutral
-                                    } else {
-                                        Button::Quiet
-                                    },
-                                )
-                                .when(filter.is_some(), |item| item.child(dot(color, 6.)))
-                                .when(active, |item| item.border_color(rgb(ACCENT)))
-                                .on_click(cx.listener(
-                                    move |view, _, _, cx| {
-                                        view.relation_filter = filter;
-                                        view.graph_page = [0, 0];
-                                        cx.notify();
-                                    },
-                                ))
-                            }),
-                        ),
+                    .px_3()
+                    .h(px(26.))
+                    .flex_none()
+                    .gap_3()
+                    .bg(rgb(PANEL))
+                    .border_b_1()
+                    .border_color(rgb(BORDER))
+                    .child(eyebrow("Trace").w(px(LANE_WIDTH)).flex_none())
+                    .child(eyebrow("Evidence / Subject").flex_1())
+                    .child(eyebrow("Relationship").w(px(116.)).flex_none()),
+            )
+            .child(section("Grounds", trace[0].len()))
+            .when(trace[0].is_empty(), |body| {
+                body.child(empty("No matching grounds"))
+            })
+            .children(trace[0].iter().enumerate().map(|(index, edge)| {
+                Self::edge_row(workspace, edge, index, true, index != 0, true, cx)
+            }))
+            .child(
+                row()
+                    .id("focused-pair")
+                    .h(px(45.))
+                    .flex_none()
+                    .px_3()
+                    .gap_3()
+                    .bg(rgb(ACCENT_BG))
+                    .border_t_1()
+                    .border_b_1()
+                    .border_color(rgb(BORDER))
+                    .tab_index(0)
+                    .focus(|s| s.border_color(rgb(ACCENT)))
+                    .on_mouse_down(
+                        MouseButton::Right,
+                        cx.listener(move |v, e: &gpui::MouseDownEvent, w, cx| {
+                            v.pair_menu(id_owned.clone(), e.position, w, cx);
+                        }),
                     )
-                    .when(!self.selection_history.is_empty(), |bar| {
-                        bar.child(
-                            button("graph-back", "Back", Button::Quiet)
-                                .child(icon("left", DIM, 12.))
-                                .on_click(cx.listener(|view, _, _, cx| view.go_back(cx))),
-                        )
-                    }),
+                    .on_click(cx.listener(|v, _, _, cx| {
+                        v.inspect = true;
+                        cx.notify();
+                    }))
+                    .child(lane(
+                        None,
+                        false,
+                        !trace[0].is_empty(),
+                        !trace[1].is_empty(),
+                        45.,
+                        true,
+                    ))
+                    .child(
+                        column()
+                            .flex_1()
+                            .gap_px()
+                            .child(div().truncate().font_weight(FontWeight::SEMIBOLD).child(
+                                focus.map_or_else(|| id.to_owned(), |row| row.title.clone()),
+                            ))
+                            .child(code(id.to_owned()).truncate()),
+                    )
+                    .child(
+                        eyebrow("Selected Pair")
+                            .w(px(116.))
+                            .flex_none()
+                            .text_color(rgb(ACCENT)),
+                    ),
+            )
+            .child(
+                row()
+                    .h(px(27.))
+                    .px_3()
+                    .gap_3()
+                    .flex_none()
+                    .bg(rgb(PANEL))
+                    .child(lane(
+                        None,
+                        false,
+                        !trace[1].is_empty(),
+                        !trace[1].is_empty(),
+                        27.,
+                        false,
+                    ))
+                    .child(eyebrow(format!("Used by   {}", trace[1].len())).text_color(rgb(MUTED))),
+            )
+            .children(trace[1].iter().enumerate().map(|(index, edge)| {
+                Self::edge_row(
+                    workspace,
+                    edge,
+                    index,
+                    false,
+                    true,
+                    index + 1 != trace[1].len(),
+                    cx,
+                )
+            }))
+            .when(trace[1].is_empty(), |body| {
+                body.child(empty("No matching users"))
+            })
+            .child(
+                row()
+                    .px_3()
+                    .h(px(29.))
+                    .gap_3()
+                    .border_t_1()
+                    .border_color(rgb(BORDER))
+                    .bg(rgb(PANEL))
+                    .child(div().flex_1())
+                    .child(code("╌╌ Fixed revision").text_color(rgb(MUTED))),
+            )
+    }
+
+    fn edge_row(
+        workspace: &Workspace,
+        edge: &Edge,
+        index: usize,
+        ground: bool,
+        continues_before: bool,
+        continues_after: bool,
+        cx: &Context<Self>,
+    ) -> impl IntoElement {
+        let target = workspace.rows.get(&edge.id);
+        let own = edge.id.clone();
+        let context_id = own.clone();
+        let tab = if target.is_some() {
+            Tab::Overview
+        } else {
+            Tab::History
+        };
+        let title = target.map_or_else(|| own.clone(), |row| row.title.clone());
+        let (label, color) = relation(edge.relation);
+        row()
+            .id((if ground { "ground" } else { "user" }, index))
+            .h(px(ROW_HEIGHT))
+            .px_3()
+            .gap_3()
+            .flex_none()
+            .cursor_pointer()
+            .tab_index(0)
+            .bg(rgb(if index.is_multiple_of(2) { BASE } else { PANEL }))
+            .hover(|s| s.bg(rgb(HOVER)))
+            .focus(|s| s.bg(rgb(ACCENT_BG)))
+            .on_click(cx.listener(move |v, _, _, cx| {
+                v.select(own.clone(), tab, cx);
+            }))
+            .on_mouse_down(
+                MouseButton::Right,
+                cx.listener(move |v, e: &gpui::MouseDownEvent, w, cx| {
+                    v.pair_menu(context_id.clone(), e.position, w, cx);
+                }),
+            )
+            .child(lane(
+                Some((color, edge.fixed)),
+                ground,
+                continues_before,
+                continues_after,
+                ROW_HEIGHT,
+                false,
+            ))
+            .child(
+                column()
+                    .flex_1()
+                    .gap_px()
+                    .child(div().truncate().child(title))
+                    .child(
+                        code(target.map_or_else(
+                            || "No working definition".to_owned(),
+                            |row| row.subject.clone(),
+                        ))
+                        .text_size(px(10.))
+                        .line_height(px(13.))
+                        .truncate(),
+                    ),
             )
             .child(
                 column()
-                    .rounded(px(10.))
-                    .border_1()
-                    .border_color(rgb(BORDER))
-                    .overflow_hidden()
-                    .child(
-                        div()
-                            .relative()
-                            .h(px(344.))
-                            .bg(rgb(BASE))
-                            .child(wires(visible))
-                            .child(
-                                div()
-                                    .absolute()
-                                    .top(px(18.))
-                                    .left(relative(INSET))
-                                    .w(relative(CARD_WIDTH))
-                                    .child(eyebrow(format!("GROUNDS  /  {}", columns[0].len()))),
-                            )
-                            .child(
-                                div()
-                                    .absolute()
-                                    .top(px(18.))
-                                    .left(relative((1. - CARD_WIDTH) / 2.))
-                                    .w(relative(CARD_WIDTH))
-                                    .child(eyebrow("IN FOCUS")),
-                            )
-                            .child(
-                                div()
-                                    .absolute()
-                                    .top(px(18.))
-                                    .right(relative(INSET))
-                                    .w(relative(CARD_WIDTH))
-                                    .child(eyebrow(format!("USED BY  /  {}", columns[1].len()))),
-                            )
-                            .child(
-                                column()
-                                    .absolute()
-                                    .top(px(CENTER_Y - 43.))
-                                    .left(relative((1. - CARD_WIDTH) / 2.))
-                                    .id("center-node")
-                                    .h(px(86.))
-                                    .w(relative(CARD_WIDTH))
-                                    .px_3()
-                                    .justify_center()
-                                    .gap_1()
-                                    .bg(rgb(ACCENT_BG))
-                                    .border_1()
-                                    .border_color(rgb(ACCENT_SOLID))
-                                    .rounded(px(8.))
-                                    .cursor_pointer()
-                                    .on_click(cx.listener(|view, _, _, cx| {
-                                        view.inspect = true;
-                                        cx.notify();
-                                    }))
-                                    .child(
-                                        eyebrow(center.map_or("UNAVAILABLE", |row| {
-                                            match row.content {
-                            evidence_client::core::format::ContentMode::Editable => "EDITABLE",
-                            evidence_client::core::format::ContentMode::Produced => "PRODUCED",
-                        }
-                                        }))
-                                        .text_color(rgb(ACCENT)),
-                                    )
-                                    .child(
-                                        div()
-                                            .font_weight(FontWeight::SEMIBOLD)
-                                            .text_size(px(14.))
-                                            .truncate()
-                                            .child(title),
-                                    )
-                                    .child(code(id.to_owned()).truncate()),
-                            )
-                            .children([0, 1].into_iter().flat_map(|col| {
-                                visible[col].iter().enumerate().map(move |(index, edge)| {
-                                    graph_node(workspace, edge, col, visible[col].len(), index, cx)
-                                })
-                            }))
-                            .children(
-                                [0, 1]
-                                    .into_iter()
-                                    .filter(|col| columns[*col].is_empty())
-                                    .map(|col| {
-                                        div()
-                                            .absolute()
-                                            .top(px(CENTER_Y - 10.))
-                                            .w(relative(CARD_WIDTH))
-                                            .when(col == 0, |item| item.left(relative(INSET)))
-                                            .when(col == 1, |item| item.right(relative(INSET)))
-                                            .child(subtext(if col == 0 {
-                                                "No matching grounds"
-                                            } else {
-                                                "No matching users"
-                                            }))
-                                    }),
-                            ),
-                    )
-                    .when(
-                        columns.iter().any(|column| column.len() > PAGE_SIZE),
-                        |graph| {
-                            graph.child(
-                                row()
-                                    .min_h(px(45.))
-                                    .px_3()
-                                    .py_1()
-                                    .border_t_1()
-                                    .border_color(rgb(BORDER))
-                                    .bg(rgb(RAIL))
-                                    .child(graph_pager(0, starts[0], columns[0].len(), cx))
-                                    .child(div().flex_1())
-                                    .child(graph_pager(1, starts[1], columns[1].len(), cx)),
-                            )
-                        },
-                    ),
+                    .w(px(116.))
+                    .flex_none()
+                    .child(div().text_size(px(11.)).text_color(rgb(color)).child(label))
+                    .when(edge.fixed, |cell| cell.child(eyebrow("Fixed revision"))),
             )
-            .child(
-                row()
-                    .gap_3()
-                    .flex_wrap()
-                    .child(subtext(
-                        "Arrows point from grounds toward the evidence that uses them.",
-                    ))
-                    .child(
-                        row()
-                            .gap_1()
-                            .child(div().text_color(rgb(DIM)).child("╌╌"))
-                            .child(subtext("Fixed revision")),
-                    ),
-            )
-            .into_any_element()
     }
 }
 
-fn graph_pager(col: usize, offset: usize, total: usize, cx: &Context<Workbench>) -> Div {
-    if total <= PAGE_SIZE {
-        return div();
-    }
-    let range = format!(
-        "{}–{} of {}",
-        offset + 1,
-        (offset + PAGE_SIZE).min(total),
-        total
-    );
+fn section(label: &'static str, count: usize) -> Div {
     row()
-        .gap_1()
-        .child(eyebrow(range))
-        .when(offset > 0, |item| {
-            item.child(
-                button(("graph-prev", col), "‹", Button::Quiet).on_click(cx.listener(
-                    move |view, _, _, cx| {
-                        view.graph_page[col] = offset / PAGE_SIZE - 1;
-                        cx.notify();
-                    },
-                )),
-            )
-        })
-        .when(offset + PAGE_SIZE < total, |item| {
-            item.child(
-                button(("graph-next", col), "›", Button::Quiet).on_click(cx.listener(
-                    move |view, _, _, cx| {
-                        view.graph_page[col] = offset / PAGE_SIZE + 1;
-                        cx.notify();
-                    },
-                )),
-            )
-        })
+        .px_3()
+        .gap_2()
+        .h(px(27.))
+        .flex_none()
+        .child(eyebrow(format!("{label}   {count}")).text_color(rgb(MUTED)))
 }
 
-fn graph_node(
-    workspace: &Workspace,
-    edge: &Edge,
-    col: usize,
-    count: usize,
-    index: usize,
-    cx: &Context<Workbench>,
-) -> AnyElement {
-    let (relation, color) = relation(edge.relation);
-    let node = workspace.rows.get(&edge.id);
-    let title = node.map_or_else(|| edge.id.clone(), |row| row.title.clone());
-    let id = edge.id.clone();
-    let height = neighbor_y(count, index) - NODE_HEIGHT / 2.;
-    let node_status = node.map_or(RED, |row| row.health.map_or(DIM, |state| health(state).1));
-    column()
-        .id(("graph-node", col * PAGE_SIZE + index))
-        .absolute()
-        .top(px(height))
-        .when(col == 0, |item| item.left(relative(INSET)))
-        .when(col == 1, |item| item.right(relative(INSET)))
-        .w(relative(CARD_WIDTH))
-        .h(px(NODE_HEIGHT))
-        .justify_center()
-        .px_2()
-        .gap(px(3.))
-        .rounded(px(7.))
-        .border_1()
-        .border_color(rgb(BORDER))
-        .bg(rgb(CARD))
-        .cursor_pointer()
-        .hover(move |style| style.bg(rgb(HOVER)).border_color(rgb(color)))
-        .focus(|style| style.border_color(rgb(ACCENT)))
-        .tab_index(0)
-        .on_click(cx.listener(move |view, _, _, cx| view.select(id.clone(), Tab::Overview, cx)))
-        .child(
-            row().gap_1().child(dot(node_status, 5.)).child(
-                div()
-                    .text_size(px(12.))
-                    .font_weight(FontWeight::MEDIUM)
-                    .truncate()
-                    .child(title),
-            ),
-        )
-        .child(
-            div()
-                .truncate()
-                .text_size(px(10.))
-                .text_color(rgb(color))
-                .child(format!(
-                    "{relation}{}",
-                    if edge.fixed {
-                        " · fixed"
-                    } else if node.is_none() {
-                        " · unavailable"
-                    } else {
-                        ""
-                    }
-                )),
-        )
-        .into_any_element()
+fn empty(label: &'static str) -> Div {
+    subtext(label).px_3().py_2()
 }
 
-fn wires(edges: [&[&Edge]; 2]) -> AnyElement {
-    let edges = edges.map(|col| {
-        col.iter()
-            .map(|edge| (relation(edge.relation).1, edge.fixed))
-            .collect::<Vec<_>>()
-    });
+fn lane(
+    edge: Option<(u32, bool)>,
+    ground: bool,
+    before: bool,
+    after: bool,
+    height: f32,
+    focused: bool,
+) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |bounds, (), window, _| {
-            let mut y = bounds.top() + px(9.);
-            while y < bounds.bottom() {
-                let mut x = bounds.left() + px(9.);
-                while x < bounds.right() {
-                    window.paint_quad(fill(
-                        gpui::Bounds::new(point(x, y), gpui::size(px(1.2), px(1.2))),
-                        rgb(GRID),
-                    ));
-                    x += px(18.);
+            let at = |x, y| point(bounds.left() + px(x), bounds.top() + px(y));
+            let y = height / 2.;
+            let paint = |points: &[(f32, f32)], color, window: &mut gpui::Window| {
+                let mut path = PathBuilder::stroke(px(1.35));
+                if let Some((&(x, y), rest)) = points.split_first() {
+                    path.move_to(at(x, y));
+                    for &(x, y) in rest {
+                        path.line_to(at(x, y));
+                    }
                 }
-                y += px(18.);
+                if let Ok(path) = path.build() {
+                    window.paint_path(path, rgb(color));
+                }
+            };
+            if before || after {
+                paint(
+                    &[
+                        (TRUNK, if before { 0. } else { y }),
+                        (TRUNK, if after { height } else { y }),
+                    ],
+                    DIM,
+                    window,
+                );
             }
-            let at = |x, y| point(bounds.left() + bounds.size.width * x, bounds.top() + px(y));
-            for (col, edges) in edges.iter().enumerate() {
-                for (index, (color, fixed)) in edges.iter().enumerate() {
-                    let neighbor = neighbor_y(edges.len(), index);
-                    let (start, end) = if col == 0 {
-                        (
-                            at(INSET + CARD_WIDTH, neighbor),
-                            at((1. - CARD_WIDTH) / 2., CENTER_Y),
-                        )
-                    } else {
-                        (
-                            at((1. + CARD_WIDTH) / 2., CENTER_Y),
-                            at(1. - INSET - CARD_WIDTH, neighbor),
-                        )
-                    };
-                    paint_wire(start, end, *color, *fixed, window);
+            if let Some((color, fixed)) = edge {
+                let (start, end) = if ground { (13., TRUNK) } else { (TRUNK, 82.) };
+                if fixed {
+                    let mut x = start;
+                    while x < end {
+                        paint(&[(x, y), ((x + 3.5).min(end), y)], color, window);
+                        x += 6.;
+                    }
+                } else {
+                    paint(&[(start, y), (end, y)], color, window);
                 }
+                paint(
+                    &[(end - 5., y - 4.), (end, y), (end - 5., y + 4.)],
+                    color,
+                    window,
+                );
+            } else if focused {
+                paint(
+                    &[
+                        (TRUNK, y - 5.),
+                        (TRUNK + 5., y),
+                        (TRUNK, y + 5.),
+                        (TRUNK - 5., y),
+                        (TRUNK, y - 5.),
+                    ],
+                    ACCENT,
+                    window,
+                );
             }
         },
     )
-    .absolute()
-    .size_full()
-    .into_any_element()
-}
-
-fn paint_wire(
-    start: Point<Pixels>,
-    end: Point<Pixels>,
-    color: u32,
-    fixed: bool,
-    window: &mut gpui::Window,
-) {
-    let mut path = if fixed {
-        PathBuilder::stroke(px(1.5)).dash_array(&[px(4.), px(4.)])
-    } else {
-        PathBuilder::stroke(px(1.5))
-    };
-    let stop = point(end.x - px(5.), end.y);
-    let mid = (start.x + stop.x) * 0.5;
-    path.move_to(start);
-    path.cubic_bezier_to(stop, point(mid, start.y), point(mid, stop.y));
-    if let Ok(path) = path.build() {
-        window.paint_path(path, gpui::rgba((color << 8) | 184));
-    }
-    let mut arrow = PathBuilder::fill();
-    arrow.move_to(end);
-    arrow.line_to(point(end.x - px(5.), end.y - px(3.)));
-    arrow.line_to(point(end.x - px(5.), end.y + px(3.)));
-    arrow.close();
-    if let Ok(path) = arrow.build() {
-        window.paint_path(path, rgb(color));
-    }
+    .w(px(LANE_WIDTH))
+    .h(px(height))
+    .flex_none()
 }

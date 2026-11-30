@@ -5014,6 +5014,76 @@
         }
       }
     },
+    "code.evidence-gui.bundle": {
+      "plain": {
+        "object": "sha256:928470fdd24f8332bc1342a54c0338c35a66bb76de373a1210c4e0f31880e6b6",
+        "definition": "sha256:eb01d72fe199ce4cd151899839add5adb1f952da57e895349f26f6ea877f9731"
+      },
+      "pins": {
+        "storage": "plain",
+        "claims": {
+          "package": {
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
+            "definition": "sha256:9bfba2609431115cfdd6b0f77435d72fbc8fa843cdcf5b016377339ee729481f",
+            "content": {
+              "snapshot": "sha256:02e754b3df78bec362353f4e80e2568cffd45b1d9d57385fedfa4387b969e320",
+              "storage": "plain",
+              "fragment": "sha256:0ce3c98e561105332b610888a7d338ea0ac58a3ddf636e4892c09989b41f08c1"
+            },
+            "evidence": [
+              {
+                "key": "design.evidence-gui#heading=## Desktop workspace",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
+                "storage": "plain",
+                "fragment": "sha256:164fd3060f25174e0d26d49b733780fe1c6572319539c6a1784e0fce2defe870"
+              },
+              {
+                "key": "manifest.evidence-gui",
+                "snapshot": "sha256:f609e04e0cfd7fc12c79eb365b9ad6672a74cc0a495e2fab400c7c015fa00291",
+                "storage": "plain"
+              },
+              {
+                "key": "code.evidence-gui.bundle-info",
+                "snapshot": "sha256:40a98ff198a074090364f842748957c7092c9985090310e1dc3944e049973a6d",
+                "storage": "plain"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "code.evidence-gui.bundle-info": {
+      "plain": {
+        "object": "sha256:352357483837f2952e2d58d9e8d834f8c7320d44b4ee306c647f218b3a1612ae",
+        "definition": "sha256:391a76ee89c09b6becd04fc5ca347f90f2d449cd5cc8ee9b6211bb7cfd6b57c3"
+      },
+      "pins": {
+        "storage": "plain",
+        "claims": {
+          "application-identity": {
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
+            "definition": "sha256:c72836cb8709241d8df9a0580d4e5050373f57602bc74f333f88919b83bdde23",
+            "content": {
+              "snapshot": "sha256:40a98ff198a074090364f842748957c7092c9985090310e1dc3944e049973a6d",
+              "storage": "plain",
+              "fragment": "sha256:3db3b8e18e14e2c0d43113b0e48fb997919ad4398158bbe5d075477c86bec7bd"
+            },
+            "evidence": [
+              {
+                "key": "code.evidence-gui.main",
+                "snapshot": "sha256:770a0ebaaabe7487a292e16e0fe659c965bc5b17b5286546be00e527ecad080a",
+                "storage": "plain"
+              },
+              {
+                "key": "manifest.evidence-gui",
+                "snapshot": "sha256:f609e04e0cfd7fc12c79eb365b9ad6672a74cc0a495e2fab400c7c015fa00291",
+                "storage": "plain"
+              }
+            ]
+          }
+        }
+      }
+    },
     "code.evidence-gui.dialogs": {
       "plain": {
         "object": "sha256:d95f6cf4ce30a6f8faf95aef4a7211ac2db3f92b759606854d5ca4a0ebdedcc1",
@@ -5023,7 +5093,7 @@
         "storage": "plain",
         "claims": {
           "implementation": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
             "definition": "sha256:ab32dca00a5692610c4e09f0232dbf229c6ad6219ffeebdc5ad57b5fea47af4a",
             "content": {
               "snapshot": "sha256:ebdb28964c97bba8884e2088ca3af0222ab2e7dba411fee8cf27ce7cf0dbf5b5",
@@ -5033,19 +5103,19 @@
             "evidence": [
               {
                 "key": "design.evidence-gui#heading=## Updating and reproducing",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:afcee7bfe04939a9b1660f81168c6b749957a76db757a454d2b4c4458b78cb8c"
               },
               {
                 "key": "design.evidence-gui#heading=## History and synchronization",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
-                "fragment": "sha256:77acf5ef3ea4d5b7e3e8df90aecf519d982f2ea791664d258bbcc34d97a2aaaf"
+                "fragment": "sha256:db4dea22d14bf87fcbb50623278a6efceabd0ba708d7d317efb9528a09881f20"
               },
               {
                 "key": "design.evidence-gui#heading=## Settings and tooling",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:2acc1addc436519f9e97888e1c82999c42f961be72b590b2b909b7c1b4a86a82"
               }
@@ -5056,26 +5126,43 @@
     },
     "code.evidence-gui.graph": {
       "plain": {
-        "object": "sha256:1e85d2e99eb8b78fe57f61fd1e232ea25c474453e435c1c6fd380ff87bccbc38",
-        "definition": "sha256:c7a0dffb7c2a9ac29ca242d47b037313aceee3cd2df5531d8e84939723f24fe7"
+        "object": "sha256:3febb6671b379c2650e5669389a6b49fc5bba7317105f5ee89850213d494069a",
+        "definition": "sha256:4f6bc2c6a8c52e96f74148e03c49754eadc3fe5e779b09fca07fc9d13e59bca8"
       },
       "pins": {
         "storage": "plain",
         "claims": {
           "implementation": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
-            "definition": "sha256:ea7a9a3b0b4dab361ab9f0be0d8a443543164896ab1647631e7baec9901808af",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
+            "definition": "sha256:8d4722c707ce2c5a7cd6d54a1b3907610f304e4bd9a16601c9fbafd10d297a9d",
             "content": {
-              "snapshot": "sha256:bfbc83402febcb081b15bfe2f5c59c67d15b5a21e93969831f0aa85ea9fee007",
+              "snapshot": "sha256:bb999d73fa245598677f2d765f84ebc6d4f3ae135ba254b4696f8fdc2f3f7adb",
               "storage": "plain",
-              "fragment": "sha256:08c5c1d96cd1c2152d6490086dfa3f25b5980275278d723cb5068447ce6f5311"
+              "fragment": "sha256:e07aba3d3b4d679a2c8663647967a47572c081277ca3efe6d5c286222a65f266"
             },
             "evidence": [
               {
-                "key": "design.evidence-gui#heading=## Browsing the evidence graph",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "key": "design.evidence-gui#heading=## Desktop workspace",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
-                "fragment": "sha256:ba2acedbc027a1f66454fce068fb18dfbe39d2a1a8cbffda8101eb0a99a711dd"
+                "fragment": "sha256:164fd3060f25174e0d26d49b733780fe1c6572319539c6a1784e0fce2defe870"
+              },
+              {
+                "key": "code.evidence-gui.model#lines=163-169",
+                "snapshot": "sha256:a274ba47e8b8fb3d86f20e1d4d1646ce1cfc6417453cff1440e121539728ace5",
+                "storage": "plain",
+                "fragment": "sha256:9ff3bf8c426f3487a03b9be75989970817e5095193d8c2921bcca23f208078d1"
+              },
+              {
+                "key": "code.evidence-gui.menus",
+                "snapshot": "sha256:03e8898414a1e2fea541d0fe9c36582af0b00ff2d1429b01a4cbc8e8e2457d6f",
+                "storage": "plain"
+              },
+              {
+                "key": "design.evidence-gui#heading=## Browsing the evidence graph",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
+                "storage": "plain",
+                "fragment": "sha256:31782a75a6641e10a5e50b18aa1ea6fe2f7933d0d5d5f12d4ea19f34f645bc39"
               }
             ]
           }
@@ -5091,7 +5178,7 @@
         "storage": "plain",
         "claims": {
           "implementation": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
             "definition": "sha256:104992f73296a691aae676b7644d8748b1c460c24fbbf8b056fa7ffae0c31435",
             "content": {
               "snapshot": "sha256:418c8252b67622b8d425d2d82bc487acae72267c6e0fdf8925c5d6ba127fad05",
@@ -5101,13 +5188,13 @@
             "evidence": [
               {
                 "key": "design.evidence-gui#heading=## Browsing the evidence graph",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
-                "fragment": "sha256:ba2acedbc027a1f66454fce068fb18dfbe39d2a1a8cbffda8101eb0a99a711dd"
+                "fragment": "sha256:31782a75a6641e10a5e50b18aa1ea6fe2f7933d0d5d5f12d4ea19f34f645bc39"
               },
               {
                 "key": "design.evidence-gui#heading=## Settings and tooling",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:2acc1addc436519f9e97888e1c82999c42f961be72b590b2b909b7c1b4a86a82"
               }
@@ -5118,55 +5205,66 @@
     },
     "code.evidence-gui.inspector": {
       "plain": {
-        "object": "sha256:1c27eeb106416d71ef0d00b60b874c30618d6bf013cc9d29983846c854fdc2ec",
-        "definition": "sha256:8f8d85b76cd576326caebe5b4bfb2737b005056a4b1147a5b15971039a44f823"
+        "object": "sha256:5c50085b72b0cf18e36f08a5ec4b890b475d8fef20d1224a8607008c67319671",
+        "definition": "sha256:d24e0f3cb99964c0a0370053fc683745269de5890617ca1e96df05573a30ba05"
       },
       "pins": {
         "storage": "plain",
         "claims": {
           "citation-requirement-label": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
-            "definition": "sha256:484e4bf188c1a1d90b186933351af3e0fbdf17fd874cedc942cc79df55c49353",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
+            "definition": "sha256:c6eab4fd2bd0927fec85a3f196c76ae01f2253fcddd3e6baa8977ce4c2116f63",
             "content": {
-              "snapshot": "sha256:c4f44e2b8e1931612388c44cc8ed77b22fea64e5d0e4d53b4c7fb261aa72453a",
+              "snapshot": "sha256:3dc32779927917b1a1ba483ff252630a57292117e768bc378074b88fe9f89918",
               "storage": "plain",
-              "fragment": "sha256:acf736460fdb7ba3645094966ea6eb1e06f9d64baf54ef925ce83b6b1ede839d"
+              "fragment": "sha256:5d052e13f8b88d7fca004d2466026b5d9aa0fcc1921424da3f76f17332fb6572"
             },
             "evidence": [
               {
                 "key": "design.evidence-gui#heading=## Reviewing claims and coverage",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:10888326df8abb09aa71e88ac81fbd3de880fe66b4c695ba93a10278106d4af6"
               },
               {
-                "key": "code.evidence-gui.model#lines=320-335",
-                "snapshot": "sha256:4e02722071e14ed7040c8d031d04a31b07de61fbf46458138e371034996a3a73",
+                "key": "code.evidence-gui.model#lines=333-348",
+                "snapshot": "sha256:a274ba47e8b8fb3d86f20e1d4d1646ce1cfc6417453cff1440e121539728ace5",
                 "storage": "plain",
                 "fragment": "sha256:1429fa7c85fbdacf96db0b0cac385ed8805059b3ccbd1aa8e6feedee67b9360b"
               }
             ]
           },
           "implementation": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
-            "definition": "sha256:b44301a73308dd7b1ce92ee95da249db0b687f70cf151ecfcfbb2bf86842cb54",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
+            "definition": "sha256:8d0f70a2952b3f9b4a2c2fdd9713ff9c3ee044a21da2a0e8072d5826f2bc15b0",
             "content": {
-              "snapshot": "sha256:c4f44e2b8e1931612388c44cc8ed77b22fea64e5d0e4d53b4c7fb261aa72453a",
+              "snapshot": "sha256:3dc32779927917b1a1ba483ff252630a57292117e768bc378074b88fe9f89918",
               "storage": "plain",
-              "fragment": "sha256:8a264e5072932cdb954011807da8d1c705002a7df18214e821328674177b31e9"
+              "fragment": "sha256:7aa5049f49a73dbb4981d1b40c942fe5e373625e20800f84cb87052cb36564ae"
             },
             "evidence": [
               {
+                "key": "design.evidence-gui#heading=## Desktop workspace",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
+                "storage": "plain",
+                "fragment": "sha256:164fd3060f25174e0d26d49b733780fe1c6572319539c6a1784e0fce2defe870"
+              },
+              {
+                "key": "code.evidence-gui.menus",
+                "snapshot": "sha256:03e8898414a1e2fea541d0fe9c36582af0b00ff2d1429b01a4cbc8e8e2457d6f",
+                "storage": "plain"
+              },
+              {
                 "key": "design.evidence-gui#heading=## Reviewing claims and coverage",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:10888326df8abb09aa71e88ac81fbd3de880fe66b4c695ba93a10278106d4af6"
               },
               {
                 "key": "design.evidence-gui#heading=## History and synchronization",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
-                "fragment": "sha256:77acf5ef3ea4d5b7e3e8df90aecf519d982f2ea791664d258bbcc34d97a2aaaf"
+                "fragment": "sha256:db4dea22d14bf87fcbb50623278a6efceabd0ba708d7d317efb9528a09881f20"
               }
             ]
           }
@@ -5175,24 +5273,30 @@
     },
     "code.evidence-gui.main": {
       "plain": {
-        "object": "sha256:33d2bbb69a0c3c45a2496ef1a20ebfa7abd0ea071b1d1f25d10fb3418066c1c7",
-        "definition": "sha256:22105c89fd9b44ab60743a940cbd7915914ff9c6399870ce8d77effd8540c8b4"
+        "object": "sha256:68770efc8b87ef78a750589597c3cf22aa31810a1c1be8c61665b65242010d40",
+        "definition": "sha256:11a5c64665c58a813e27b6301571e83df7babee0bf578566b6af78bf1f749a1a"
       },
       "pins": {
         "storage": "plain",
         "claims": {
           "implementation": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
-            "definition": "sha256:07021d0cdf847029ff42ac2bd581ce0e1b87127fc6bd48ca8a00cd4f416470ee",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
+            "definition": "sha256:5e274bb3a0612862eaa22da3b6c7c159ebf277cea0cc8cec1c97833560d6eb38",
             "content": {
-              "snapshot": "sha256:9ead79220782c06b1469173ec815977a9bb2bb8d0c12ee08f8a42da117b0281e",
+              "snapshot": "sha256:770a0ebaaabe7487a292e16e0fe659c965bc5b17b5286546be00e527ecad080a",
               "storage": "plain",
-              "fragment": "sha256:b540772c365c17bda2dc1b1614805e88aa781f54dd63015bf0bb21ecd99a0863"
+              "fragment": "sha256:32456f4eee10d829b345be51384b4710e7b26615bb100055c235f5393f6d122a"
             },
             "evidence": [
               {
+                "key": "design.evidence-gui#heading=## Desktop workspace",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
+                "storage": "plain",
+                "fragment": "sha256:164fd3060f25174e0d26d49b733780fe1c6572319539c6a1784e0fce2defe870"
+              },
+              {
                 "key": "design.evidence-gui#heading=## Purpose and boundaries",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:6e2edcb76cad3eb930c676d515e72df8de3c5578f75ff791dad6b5c5e917c655"
               }
@@ -5201,26 +5305,66 @@
         }
       }
     },
+    "code.evidence-gui.menus": {
+      "plain": {
+        "object": "sha256:262fd49dd7e74d5563633a3799cf0b8058286a6ab21607bad17747bfdb3e61d6",
+        "definition": "sha256:5f73a6cb182d14062fab54aaeb64341c3463467c5dfd50dfabb11bbed41b592d"
+      },
+      "pins": {
+        "storage": "plain",
+        "claims": {
+          "desktop-commands": {
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
+            "definition": "sha256:50b14e09037f376b9ae3c2a5b1d301b1becbbf3967f4f57769604b0282cfd80e",
+            "content": {
+              "snapshot": "sha256:03e8898414a1e2fea541d0fe9c36582af0b00ff2d1429b01a4cbc8e8e2457d6f",
+              "storage": "plain",
+              "fragment": "sha256:f21bc06b8b3e771ce3c389d467835c799063df08d30931ddc5da3dd0a2ad3147"
+            },
+            "evidence": [
+              {
+                "key": "design.evidence-gui#heading=## Desktop workspace",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
+                "storage": "plain",
+                "fragment": "sha256:164fd3060f25174e0d26d49b733780fe1c6572319539c6a1784e0fce2defe870"
+              },
+              {
+                "key": "design.evidence-gui#heading=## History and synchronization",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
+                "storage": "plain",
+                "fragment": "sha256:db4dea22d14bf87fcbb50623278a6efceabd0ba708d7d317efb9528a09881f20"
+              },
+              {
+                "key": "spec.model#heading=## The Knowledge Graph",
+                "snapshot": "sha256:26c782baad006e6bef44f2614d7cc0b4f235fbe65618e160455c4355db0d6bee",
+                "storage": "plain",
+                "fragment": "sha256:f27add6f590ca01f1f2719ad8619c465c14d144f680c847adf2e357379900403"
+              }
+            ]
+          }
+        }
+      }
+    },
     "code.evidence-gui.model": {
       "plain": {
-        "object": "sha256:0bfc457c6a3a05a6bd7c0f7d60e954785df1c7903e00074f68331f91536cfcb5",
-        "definition": "sha256:110da19e4d150dd3a4acb2e1b3796c0d5ad29603b6ac250ea570e502ebd5f2e2"
+        "object": "sha256:d05dd597d86a9549041e550644948839e05880d1a6d70284f82a68218b303d1a",
+        "definition": "sha256:cc911ce0afdb53408f8def12c9b1750bb740354db13a53f2a8070451138682a8"
       },
       "pins": {
         "storage": "plain",
         "claims": {
           "citation-annotations": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
-            "definition": "sha256:8b2ca40771eb6f83eb86069340580d99678978badb6a51ac03eef84f76dcbe48",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
+            "definition": "sha256:acb7f4892c977c0dc05368709ae6ef89dbc278c0adbaf864ffb3a84f10b61f2c",
             "content": {
-              "snapshot": "sha256:4e02722071e14ed7040c8d031d04a31b07de61fbf46458138e371034996a3a73",
+              "snapshot": "sha256:a274ba47e8b8fb3d86f20e1d4d1646ce1cfc6417453cff1440e121539728ace5",
               "storage": "plain",
               "fragment": "sha256:1429fa7c85fbdacf96db0b0cac385ed8805059b3ccbd1aa8e6feedee67b9360b"
             },
             "evidence": [
               {
                 "key": "design.evidence-gui#heading=## Reviewing claims and coverage",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:10888326df8abb09aa71e88ac81fbd3de880fe66b4c695ba93a10278106d4af6"
               },
@@ -5239,41 +5383,41 @@
             ]
           },
           "implementation": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
             "definition": "sha256:3d89368a01503d497fe5445bc314348836b143b6b24a085d9505ecde8f90b012",
             "content": {
-              "snapshot": "sha256:4e02722071e14ed7040c8d031d04a31b07de61fbf46458138e371034996a3a73",
+              "snapshot": "sha256:a274ba47e8b8fb3d86f20e1d4d1646ce1cfc6417453cff1440e121539728ace5",
               "storage": "plain",
-              "fragment": "sha256:c500b16fa5e20e51cdb9d4dd15d9d1356e47587ac129d83ea714f863a5980c1a"
+              "fragment": "sha256:c5f526bb59da8d630f358ab097fe726514cb60a689ecdcad2163d08082973002"
             },
             "evidence": [
               {
                 "key": "design.evidence-gui#heading=## Purpose and boundaries",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:6e2edcb76cad3eb930c676d515e72df8de3c5578f75ff791dad6b5c5e917c655"
               },
               {
                 "key": "design.evidence-gui#heading=## Updating and reproducing",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:afcee7bfe04939a9b1660f81168c6b749957a76db757a454d2b4c4458b78cb8c"
               },
               {
                 "key": "design.evidence-gui#heading=## History and synchronization",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
-                "fragment": "sha256:77acf5ef3ea4d5b7e3e8df90aecf519d982f2ea791664d258bbcc34d97a2aaaf"
+                "fragment": "sha256:db4dea22d14bf87fcbb50623278a6efceabd0ba708d7d317efb9528a09881f20"
               }
             ]
           },
           "update-diagnostics": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
-            "definition": "sha256:669597f3f7767e07b42bbec465a602ef2752a1267ee9a142090b0601dd2cad8a",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
+            "definition": "sha256:f91d41b8e251965cc654ea69b30ebd158ff2de543fba2e67e62826887b3d4edd",
             "content": {
-              "snapshot": "sha256:4e02722071e14ed7040c8d031d04a31b07de61fbf46458138e371034996a3a73",
+              "snapshot": "sha256:a274ba47e8b8fb3d86f20e1d4d1646ce1cfc6417453cff1440e121539728ace5",
               "storage": "plain",
-              "fragment": "sha256:d13188f5764eac4dd65b82a2c6ad06d694a12bddef51b0bb9b851c2515e3e72a"
+              "fragment": "sha256:4e44cb0bb82c61aded7aa6ff8af7b4109851d37e2704dfda5973bcaceda7d2f9"
             },
             "evidence": [
               {
@@ -5284,7 +5428,7 @@
               },
               {
                 "key": "design.evidence-gui#heading=## Updating and reproducing",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:afcee7bfe04939a9b1660f81168c6b749957a76db757a454d2b4c4458b78cb8c"
               }
@@ -5295,36 +5439,47 @@
     },
     "code.evidence-gui.screens": {
       "plain": {
-        "object": "sha256:95c163129458d7d8716710e1923934bd3dedbdeb1e9e861fd5ac817ef2249d1c",
-        "definition": "sha256:b4a55b5f9f3ce1cec2fdd56297197db622c141f848faf16d4663ddf0ba161b9b"
+        "object": "sha256:cf8f6bd6a11414a37586dacc9174bed0eac2ac824a568252fa235515433ce3f6",
+        "definition": "sha256:00ae4d3c0f0769fd5c494b21cdf7bf2733032423d406cc6a71ec2eb733c6c262"
       },
       "pins": {
         "storage": "plain",
         "claims": {
           "implementation": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
-            "definition": "sha256:12bbdf1503e77b8e5fd5cd30a94e631b7f204ff9d737905cbfe8ea229c3cca6c",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
+            "definition": "sha256:768566740fd5d0ab77c4808a2f4d7226d7bd8775041ce1d87fa10090129f16f8",
             "content": {
-              "snapshot": "sha256:a429c2bc84abcb733b953c1e8d080c534595851aef6e5fc6ea7099e2d952840b",
+              "snapshot": "sha256:88f963e86a619453dc2574ef42cba956dd5a45fb2f52069bd4e531f0032338bc",
               "storage": "plain",
-              "fragment": "sha256:eee37c570448728fb8902ddb8980dd03fd50f82f59b3afffde2534b7811a6035"
+              "fragment": "sha256:e9a04b55529537db9936736ea8aac174de955c7c666463b84c13d8c85dda21dc"
             },
             "evidence": [
               {
-                "key": "design.evidence-gui#heading=## Browsing the evidence graph",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "key": "design.evidence-gui#heading=## Desktop workspace",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
-                "fragment": "sha256:ba2acedbc027a1f66454fce068fb18dfbe39d2a1a8cbffda8101eb0a99a711dd"
+                "fragment": "sha256:164fd3060f25174e0d26d49b733780fe1c6572319539c6a1784e0fce2defe870"
+              },
+              {
+                "key": "code.evidence-gui.menus",
+                "snapshot": "sha256:03e8898414a1e2fea541d0fe9c36582af0b00ff2d1429b01a4cbc8e8e2457d6f",
+                "storage": "plain"
+              },
+              {
+                "key": "design.evidence-gui#heading=## Browsing the evidence graph",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
+                "storage": "plain",
+                "fragment": "sha256:31782a75a6641e10a5e50b18aa1ea6fe2f7933d0d5d5f12d4ea19f34f645bc39"
               },
               {
                 "key": "design.evidence-gui#heading=## History and synchronization",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
-                "fragment": "sha256:77acf5ef3ea4d5b7e3e8df90aecf519d982f2ea791664d258bbcc34d97a2aaaf"
+                "fragment": "sha256:db4dea22d14bf87fcbb50623278a6efceabd0ba708d7d317efb9528a09881f20"
               },
               {
                 "key": "design.evidence-gui#heading=## Settings and tooling",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:2acc1addc436519f9e97888e1c82999c42f961be72b590b2b909b7c1b4a86a82"
               }
@@ -5335,30 +5490,36 @@
     },
     "code.evidence-gui.theme": {
       "plain": {
-        "object": "sha256:c4cde3e2007832d35f0af2b0b91914a62a75f783eb8867c2e312990d812d91da",
-        "definition": "sha256:6da4420335181201863e352faf26bdec83badaedfcb0a870348b70102f6dfc6e"
+        "object": "sha256:b19aad6aeece2b2e442981a9952c786da8a6b502e7a0283709133289392f1f55",
+        "definition": "sha256:786d369efabd9c973589923c17131428c43e99ea91d28abb956503bd877c05ff"
       },
       "pins": {
         "storage": "plain",
         "claims": {
           "implementation": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
-            "definition": "sha256:d21d18833953f890aa0698a434424b6a9a829664dd43985a6cb10583fbdede3b",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
+            "definition": "sha256:8c774f3bf6b31706342c3f84548f284b3ea770546502a20bb5892b0a5d0c7872",
             "content": {
-              "snapshot": "sha256:08d45e0cad756ca8cd07878eb327bd2925ad48e6a3613938b017afca59f9e21d",
+              "snapshot": "sha256:92ed2d1b218fb91ccd683a6cc3fb36757952e7bbcf3fffda49c3a3c8b31a15a5",
               "storage": "plain",
-              "fragment": "sha256:808913c1f1b063174bef3c457ef8f8e612210d89b51cb33f8c2774dac1b3b42d"
+              "fragment": "sha256:0e27063d81788c22ad68ebfc5c8e3f08f460b462b1a44cb7768341b3c9161bef"
             },
             "evidence": [
               {
-                "key": "design.evidence-gui#heading=## Browsing the evidence graph",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "key": "design.evidence-gui#heading=## Desktop workspace",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
-                "fragment": "sha256:ba2acedbc027a1f66454fce068fb18dfbe39d2a1a8cbffda8101eb0a99a711dd"
+                "fragment": "sha256:164fd3060f25174e0d26d49b733780fe1c6572319539c6a1784e0fce2defe870"
+              },
+              {
+                "key": "design.evidence-gui#heading=## Browsing the evidence graph",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
+                "storage": "plain",
+                "fragment": "sha256:31782a75a6641e10a5e50b18aa1ea6fe2f7933d0d5d5f12d4ea19f34f645bc39"
               },
               {
                 "key": "design.evidence-gui#heading=## Reviewing claims and coverage",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:10888326df8abb09aa71e88ac81fbd3de880fe66b4c695ba93a10278106d4af6"
               }
@@ -5369,36 +5530,42 @@
     },
     "code.evidence-gui.workbench": {
       "plain": {
-        "object": "sha256:0bebc8336bd00097e99acd91d2b84bd37d2c81bfcc17afa4a7012abffab03124",
-        "definition": "sha256:cb9c6fd89f85be4a6169b60e6ce2efbbfbe0f9f6f96c17b31ec2f63fd9e302d6"
+        "object": "sha256:b33fc0b877f0da96148d110e4e3dceab657ea20c3f720b8b50378c685a73649b",
+        "definition": "sha256:9312c8898bd1f2b0f955979e969e206e308dd26f9763738637fa03f80c020e5c"
       },
       "pins": {
         "storage": "plain",
         "claims": {
           "implementation": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
-            "definition": "sha256:154d25c96711eb97e91812952f5b0c1021297b40937f6003159ffefba8116f44",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
+            "definition": "sha256:b7e32086b0fa1639f8ee65988f7abde9af8a52776389bd1f967195cb98786771",
             "content": {
-              "snapshot": "sha256:277466f6716547b11a44d69455bf1f1654bc11f62e094bb0ed5fb1355389e53a",
+              "snapshot": "sha256:54d4fbec2a8f413085f1d12365bdbac5563d09fa55f51f42944792dee898f826",
               "storage": "plain",
-              "fragment": "sha256:fce11255c85979f5fd3f70d1d705ed8fa778e48827cc567c95e48f24037c4505"
+              "fragment": "sha256:911ad9a1c6004419927dffb1657de981e6f318a2eccd1e01e3b6b22d69f70c7d"
             },
             "evidence": [
               {
+                "key": "design.evidence-gui#heading=## Desktop workspace",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
+                "storage": "plain",
+                "fragment": "sha256:164fd3060f25174e0d26d49b733780fe1c6572319539c6a1784e0fce2defe870"
+              },
+              {
                 "key": "design.evidence-gui#heading=## Purpose and boundaries",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:6e2edcb76cad3eb930c676d515e72df8de3c5578f75ff791dad6b5c5e917c655"
               },
               {
                 "key": "design.evidence-gui#heading=## Browsing the evidence graph",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
-                "fragment": "sha256:ba2acedbc027a1f66454fce068fb18dfbe39d2a1a8cbffda8101eb0a99a711dd"
+                "fragment": "sha256:31782a75a6641e10a5e50b18aa1ea6fe2f7933d0d5d5f12d4ea19f34f645bc39"
               },
               {
                 "key": "design.evidence-gui#heading=## Settings and tooling",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:2acc1addc436519f9e97888e1c82999c42f961be72b590b2b909b7c1b4a86a82"
               }
@@ -32389,17 +32556,17 @@
     },
     "design.evidence-gui": {
       "plain": {
-        "object": "sha256:a3ace72c547c6f56ffa1060472694eb68f6da0cf77d4057fc96271fc8b5e28e8",
-        "definition": "sha256:6f8ba77e92d0f2b9dd2f055bc8fe0a1dd0a11920ebd75510f815958fdc5e55c2"
+        "object": "sha256:d95f32fd9e26cba6459a4b9fc94456b82f36c1c6c8e264abf0c51354c2f19446",
+        "definition": "sha256:bcc0545804014b260a82b63c8f1da5b83fd0b6db46314064d35406b356101e83"
       },
       "pins": {
         "storage": "plain",
         "claims": {
           "boundary": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
             "definition": "sha256:5ec55513f2260103bffbcd04a5994bfbb6af917e3e18df837c3eb397dd6120aa",
             "content": {
-              "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+              "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
               "storage": "plain",
               "fragment": "sha256:6e2edcb76cad3eb930c676d515e72df8de3c5578f75ff791dad6b5c5e917c655"
             },
@@ -32424,13 +32591,48 @@
               }
             ]
           },
+          "desktop": {
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
+            "definition": "sha256:e214ab8f79a9fdbcf2fde3bb330cf672300a29d4cfe14462c09b8cfcbe1ebf95",
+            "content": {
+              "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
+              "storage": "plain",
+              "fragment": "sha256:164fd3060f25174e0d26d49b733780fe1c6572319539c6a1784e0fce2defe870"
+            },
+            "evidence": [
+              {
+                "key": "agents#heading=## Architecture",
+                "snapshot": "sha256:e8a4946f47cad503b572111689664ca2d42dfe55a8b8f6e8019c7b83f0ab2cdb",
+                "storage": "plain",
+                "fragment": "sha256:912d8c96ec79e21d9fab5d7e9e0a36d734a4de754f1cb2ab389e84c2c1cbac0e"
+              },
+              {
+                "key": "spec.model#heading=## Pieces of Knowledge",
+                "snapshot": "sha256:26c782baad006e6bef44f2614d7cc0b4f235fbe65618e160455c4355db0d6bee",
+                "storage": "plain",
+                "fragment": "sha256:14d6e6b74f7da700186707f7ddc7b59560faadbe7d0a26b51c52a6eecce307b7"
+              },
+              {
+                "key": "spec.ledger#heading=## History",
+                "snapshot": "sha256:1fb0f5df62de26ab9c78ba4e08fba81a8e5579c89fc44527912fa8f9cadf6e59",
+                "storage": "plain",
+                "fragment": "sha256:38499fda4680d12b6dc99f4495420cb5ac67467b6b4ceef56f22a2c48c7d59be"
+              },
+              {
+                "key": "spec.interfaces#heading=## The Rust Client",
+                "snapshot": "sha256:d64125e5be3dca0d8f399ce9554150028c0a25abfced7e9570dcc3c6791930c8",
+                "storage": "plain",
+                "fragment": "sha256:58aaf3ff6c58fc74460fd2583e20555f5f572670f31ee2f35a3704ed455b3ea2"
+              }
+            ]
+          },
           "graph": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
             "definition": "sha256:1f24f2bafca34c4bd75ab2aead17c7ce06a7ac08203a2052e1f325644eae4228",
             "content": {
-              "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+              "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
               "storage": "plain",
-              "fragment": "sha256:ba2acedbc027a1f66454fce068fb18dfbe39d2a1a8cbffda8101eb0a99a711dd"
+              "fragment": "sha256:31782a75a6641e10a5e50b18aa1ea6fe2f7933d0d5d5f12d4ea19f34f645bc39"
             },
             "evidence": [
               {
@@ -32454,12 +32656,12 @@
             ]
           },
           "history": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
             "definition": "sha256:5b920d42ed5a0fa146ce62aa00044465eb7bdc72dbcfcd37100d0bc466a30e78",
             "content": {
-              "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+              "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
               "storage": "plain",
-              "fragment": "sha256:77acf5ef3ea4d5b7e3e8df90aecf519d982f2ea791664d258bbcc34d97a2aaaf"
+              "fragment": "sha256:db4dea22d14bf87fcbb50623278a6efceabd0ba708d7d317efb9528a09881f20"
             },
             "evidence": [
               {
@@ -32483,10 +32685,10 @@
             ]
           },
           "review": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
             "definition": "sha256:d767740ff8cd93ae7cba5edd263127a3c7c5323e90cadcacbbca4ccefc2b4091",
             "content": {
-              "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+              "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
               "storage": "plain",
               "fragment": "sha256:10888326df8abb09aa71e88ac81fbd3de880fe66b4c695ba93a10278106d4af6"
             },
@@ -32530,10 +32732,10 @@
             ]
           },
           "tools": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
             "definition": "sha256:85871bfbe13bec2ee3b0db0997d477a4677cb2eb591b4ed10dffc15f03a65546",
             "content": {
-              "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+              "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
               "storage": "plain",
               "fragment": "sha256:2acc1addc436519f9e97888e1c82999c42f961be72b590b2b909b7c1b4a86a82"
             },
@@ -32559,10 +32761,10 @@
             ]
           },
           "update": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
             "definition": "sha256:09afdd27c50fb25f4159f629085e6040ce9ba57209f01a55056590cbce7407c7",
             "content": {
-              "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+              "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
               "storage": "plain",
               "fragment": "sha256:afcee7bfe04939a9b1660f81168c6b749957a76db757a454d2b4c4458b78cb8c"
             },
@@ -72873,17 +73075,17 @@
     },
     "readme": {
       "plain": {
-        "object": "sha256:87baac76c041eb1a7fd10fe89a590eae947af0d7b69dd8653c8c0dedf6c7d106",
+        "object": "sha256:4c68b36477c85824988b9431209d2bc3e9215d874f7362043c5dcb75c2f444e7",
         "definition": "sha256:7b9da6983fc28cec240a3e0eff3c94ec3a6baefe45ed5b84bca1248edcd1086f"
       },
       "pins": {
         "storage": "plain",
         "claims": {
           "development": {
-            "recorded_at": "2026-11-30T00:12:39.867579Z",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
             "definition": "sha256:f19a60f7a005d314150d406da9a094a7747930a59934f55f486f783b080096a3",
             "content": {
-              "snapshot": "sha256:13e74ead181a331b1bd01a121281daabf3787a56e13827329abab4883ca8e6ab",
+              "snapshot": "sha256:a1f0546b7870882ad8ad551381d4591c2a36db6f46789c2359d36c993d910bda",
               "storage": "plain",
               "fragment": "sha256:97d1e5a3fb74fc795598df814094de9334fb82b1b6595f185710479a96b0a276"
             },
@@ -72897,12 +73099,12 @@
             ]
           },
           "experimental-applications": {
-            "recorded_at": "2026-11-30T00:12:39.867579Z",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
             "definition": "sha256:270592565e42bdaf8962d527e03fe932c7949eb8d29fd76ef8bb8c83d6bad69d",
             "content": {
-              "snapshot": "sha256:13e74ead181a331b1bd01a121281daabf3787a56e13827329abab4883ca8e6ab",
+              "snapshot": "sha256:a1f0546b7870882ad8ad551381d4591c2a36db6f46789c2359d36c993d910bda",
               "storage": "plain",
-              "fragment": "sha256:e56f76f0493b4ef595786328b54aea6fa43d7e4156d9a079e707483aab82ee7e"
+              "fragment": "sha256:4ed986ecd5f609c5919246cf8cdd05923414eec942564e93a3b99e33823d5892"
             },
             "evidence": [
               {
@@ -72925,9 +73127,9 @@
               },
               {
                 "key": "readme.evidence-gui#heading=# Evidence Workbench",
-                "snapshot": "sha256:af1aa52604cfd29b9e3f79328449175466ea9d67828daea5f3229e23baea9d05",
+                "snapshot": "sha256:41e8a5c622eda9c8074aa85086adc902f7ab1879a9b881a51bd01df2f2283702",
                 "storage": "plain",
-                "fragment": "sha256:aaae962513d9dbec66b54018b8e821f5500446e509ae4860b63ff2154db08ce6"
+                "fragment": "sha256:09e919756b35be8e34fa6bf2123dc78bb4eb634d0f0af0696c8eb0d093e97827"
               },
               {
                 "key": "readme.evidence-wiki#heading=# evidence-wiki",
@@ -72944,10 +73146,10 @@
             ]
           },
           "getting-started": {
-            "recorded_at": "2026-11-30T00:12:39.867579Z",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
             "definition": "sha256:0952315b8243ab5b74e151936ba11dcf94f2970bf628a51741c848a09db54565",
             "content": {
-              "snapshot": "sha256:13e74ead181a331b1bd01a121281daabf3787a56e13827329abab4883ca8e6ab",
+              "snapshot": "sha256:a1f0546b7870882ad8ad551381d4591c2a36db6f46789c2359d36c993d910bda",
               "storage": "plain",
               "fragment": "sha256:2a08f531cfe53f6054296e2bb397c012766f282f84d4711bda3568b56d6dd11f"
             },
@@ -72961,10 +73163,10 @@
             ]
           },
           "installation": {
-            "recorded_at": "2026-11-30T00:12:39.867579Z",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
             "definition": "sha256:16794b0e627ca8b93c7d24aa16a9a10f2d9402bf8f9e2044d4f6e461a2ed9062",
             "content": {
-              "snapshot": "sha256:13e74ead181a331b1bd01a121281daabf3787a56e13827329abab4883ca8e6ab",
+              "snapshot": "sha256:a1f0546b7870882ad8ad551381d4591c2a36db6f46789c2359d36c993d910bda",
               "storage": "plain",
               "fragment": "sha256:0db1e1d5cecbe4cb5881d5c8fd2f91fa60be3889db29a6aaff73baf9757e3392"
             },
@@ -72984,10 +73186,10 @@
             ]
           },
           "intro": {
-            "recorded_at": "2026-11-30T00:12:39.867579Z",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
             "definition": "sha256:fd69ec1e367e1ae71b38bf85ab908d14b7d1d9e1f6715d3f525995376c1f7309",
             "content": {
-              "snapshot": "sha256:13e74ead181a331b1bd01a121281daabf3787a56e13827329abab4883ca8e6ab",
+              "snapshot": "sha256:a1f0546b7870882ad8ad551381d4591c2a36db6f46789c2359d36c993d910bda",
               "storage": "plain",
               "fragment": "sha256:25c62f8d955e9f152a1af891ba588e70e0dba34ba30427c1202e8f3e1fb328de"
             },
@@ -73013,10 +73215,10 @@
             ]
           },
           "license": {
-            "recorded_at": "2026-11-30T00:12:39.867579Z",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
             "definition": "sha256:c2c6cae95ca2821ec119488f6ad32ff00b49d2fee496cca2acf44b99bd49f017",
             "content": {
-              "snapshot": "sha256:13e74ead181a331b1bd01a121281daabf3787a56e13827329abab4883ca8e6ab",
+              "snapshot": "sha256:a1f0546b7870882ad8ad551381d4591c2a36db6f46789c2359d36c993d910bda",
               "storage": "plain",
               "fragment": "sha256:24fcfa223e9e9c90ce20992d4460de945928814c7b11c2d75e62d6d6fdae4517"
             },
@@ -73030,10 +73232,10 @@
             ]
           },
           "reference-project": {
-            "recorded_at": "2026-11-30T00:12:39.867579Z",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
             "definition": "sha256:0596f3f18240a600b6ed1180085d67b0dddf0007593703591d9fb81eb0ea5439",
             "content": {
-              "snapshot": "sha256:13e74ead181a331b1bd01a121281daabf3787a56e13827329abab4883ca8e6ab",
+              "snapshot": "sha256:a1f0546b7870882ad8ad551381d4591c2a36db6f46789c2359d36c993d910bda",
               "storage": "plain",
               "fragment": "sha256:4d97bbac137d496cbddea46f0b6664bd6270336e4c24f48610628777e2818b9a"
             },
@@ -73047,10 +73249,10 @@
             ]
           },
           "requirements": {
-            "recorded_at": "2026-11-30T00:12:39.867579Z",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
             "definition": "sha256:3a4063e41411b27a0ef2d5bcf2bd9f1bb24e615e23f03e84445b8e576773929a",
             "content": {
-              "snapshot": "sha256:13e74ead181a331b1bd01a121281daabf3787a56e13827329abab4883ca8e6ab",
+              "snapshot": "sha256:a1f0546b7870882ad8ad551381d4591c2a36db6f46789c2359d36c993d910bda",
               "storage": "plain",
               "fragment": "sha256:a15c05c989372067f127829e3d0082a9d20c0426735e56171b477e627a5060c5"
             },
@@ -73064,10 +73266,10 @@
             ]
           },
           "use-cases": {
-            "recorded_at": "2026-11-30T00:12:39.867579Z",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
             "definition": "sha256:9d936e78ee2cc2d308f1899de7d96fa44ecb86aa0653a1d5d5d99c49805597bd",
             "content": {
-              "snapshot": "sha256:13e74ead181a331b1bd01a121281daabf3787a56e13827329abab4883ca8e6ab",
+              "snapshot": "sha256:a1f0546b7870882ad8ad551381d4591c2a36db6f46789c2359d36c993d910bda",
               "storage": "plain",
               "fragment": "sha256:d3edf0a7fe8a29c2e68f120a08905c8d9b5c4928e91d1fd90f72018ad650ccf8"
             },
@@ -75351,19 +75553,51 @@
     },
     "readme.evidence-gui": {
       "plain": {
-        "object": "sha256:de7559c30dc3e467cecb57ca09434ed6293652387da29d0df4b4766f06bd786f",
-        "definition": "sha256:7d01f5bafb9d445d7d94d88c97eabbaf01ae22c3b19f9d5d37061561e8a55c01"
+        "object": "sha256:0a2bdc70bd27adae99539cae4a9fd2457b25a9e1dffd5ea4e99b3d7bfce4687a",
+        "definition": "sha256:47d92e9bf6a6b933fb46adbcd43868e0e1b31e82319ded7d2808399637515412"
       },
       "pins": {
         "storage": "plain",
         "claims": {
+          "desktop-controls": {
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
+            "definition": "sha256:20a5de089c8d2d740681d74865041de4f7104c8cbf82293615bde0edc8a577ee",
+            "content": {
+              "snapshot": "sha256:41e8a5c622eda9c8074aa85086adc902f7ab1879a9b881a51bd01df2f2283702",
+              "storage": "plain",
+              "fragment": "sha256:ca86a67892da29b675d5470aae12b87234ea219d9025433e2aaae0a245492987"
+            },
+            "evidence": [
+              {
+                "key": "design.evidence-gui#heading=## Desktop workspace",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
+                "storage": "plain",
+                "fragment": "sha256:164fd3060f25174e0d26d49b733780fe1c6572319539c6a1784e0fce2defe870"
+              },
+              {
+                "key": "code.evidence-gui.menus",
+                "snapshot": "sha256:03e8898414a1e2fea541d0fe9c36582af0b00ff2d1429b01a4cbc8e8e2457d6f",
+                "storage": "plain"
+              },
+              {
+                "key": "code.evidence-gui.screens",
+                "snapshot": "sha256:88f963e86a619453dc2574ef42cba956dd5a45fb2f52069bd4e531f0032338bc",
+                "storage": "plain"
+              },
+              {
+                "key": "code.evidence-gui.workbench",
+                "snapshot": "sha256:54d4fbec2a8f413085f1d12365bdbac5563d09fa55f51f42944792dee898f826",
+                "storage": "plain"
+              }
+            ]
+          },
           "development": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
             "definition": "sha256:db0aee610423f9484518fb7c07a6de8efd86ba6a71b0a4bfbc2fe80cb5535e85",
             "content": {
-              "snapshot": "sha256:af1aa52604cfd29b9e3f79328449175466ea9d67828daea5f3229e23baea9d05",
+              "snapshot": "sha256:41e8a5c622eda9c8074aa85086adc902f7ab1879a9b881a51bd01df2f2283702",
               "storage": "plain",
-              "fragment": "sha256:08781d5fae392228eb84f037de2386315e919ce080ad8dcc13cf6372e9d7dd4d"
+              "fragment": "sha256:8bffe9bc3c960afade56781ae077b5ffb0b6c5e0c46f9bd1884ed73c63114ebe"
             },
             "evidence": [
               {
@@ -75373,7 +75607,7 @@
               },
               {
                 "key": "test.evidence-gui.model",
-                "snapshot": "sha256:e6ca6c0efdfd4c5b418e7a4fc3c4b0d9e5a2d5f2562327d79bded058bf1945e4",
+                "snapshot": "sha256:27ae4d17a6893fa580e02e062a31bd8f738c88c79ffe5c10f4f9c06455a14dc9",
                 "storage": "plain"
               },
               {
@@ -75385,12 +75619,12 @@
             ]
           },
           "launch": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
-            "definition": "sha256:674c015d07800c638e88635bfae5ed9d1c7ec0ee63f6c2a5d404e53823125bf2",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
+            "definition": "sha256:d38af41823ff978205c536d2bb5f3e183906862b694a66e65a04f4ec48ac4b53",
             "content": {
-              "snapshot": "sha256:af1aa52604cfd29b9e3f79328449175466ea9d67828daea5f3229e23baea9d05",
+              "snapshot": "sha256:41e8a5c622eda9c8074aa85086adc902f7ab1879a9b881a51bd01df2f2283702",
               "storage": "plain",
-              "fragment": "sha256:ea27f4db367b30a0a0216c86e1efbde70a7a9e6c56cfb02a613336dca3e883ca"
+              "fragment": "sha256:ffc5f83d03d1cd70a58def4de49f9b98e55ee84d622ebe705d5821eb9d398c81"
             },
             "evidence": [
               {
@@ -75400,64 +75634,74 @@
               },
               {
                 "key": "code.evidence-gui.main",
-                "snapshot": "sha256:9ead79220782c06b1469173ec815977a9bb2bb8d0c12ee08f8a42da117b0281e",
+                "snapshot": "sha256:770a0ebaaabe7487a292e16e0fe659c965bc5b17b5286546be00e527ecad080a",
+                "storage": "plain"
+              },
+              {
+                "key": "code.evidence-gui.bundle",
+                "snapshot": "sha256:02e754b3df78bec362353f4e80e2568cffd45b1d9d57385fedfa4387b969e320",
+                "storage": "plain"
+              },
+              {
+                "key": "code.evidence-gui.bundle-info",
+                "snapshot": "sha256:40a98ff198a074090364f842748957c7092c9985090310e1dc3944e049973a6d",
                 "storage": "plain"
               }
             ]
           },
           "purpose": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
             "definition": "sha256:2fe596f76194d140dc377114938fafc643d40f3e351d6ce910e0f452e3610bd7",
             "content": {
-              "snapshot": "sha256:af1aa52604cfd29b9e3f79328449175466ea9d67828daea5f3229e23baea9d05",
+              "snapshot": "sha256:41e8a5c622eda9c8074aa85086adc902f7ab1879a9b881a51bd01df2f2283702",
               "storage": "plain",
-              "fragment": "sha256:1c9b75ee5c465644c7d60f129db431f40cf49bf8b4e7d244c9952472a84876ea"
+              "fragment": "sha256:d0654e567f5189ce578627260c9434d7117afc4ff568629c71270812662b4598"
             },
             "evidence": [
               {
                 "key": "design.evidence-gui#heading=## Purpose and boundaries",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:6e2edcb76cad3eb930c676d515e72df8de3c5578f75ff791dad6b5c5e917c655"
               }
             ]
           },
           "workflows": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:42:10.787785Z",
             "definition": "sha256:e6490ba66bf083b2312de75f61a4beba1efd3ff84dc3d5ab93df066b13897682",
             "content": {
-              "snapshot": "sha256:af1aa52604cfd29b9e3f79328449175466ea9d67828daea5f3229e23baea9d05",
+              "snapshot": "sha256:41e8a5c622eda9c8074aa85086adc902f7ab1879a9b881a51bd01df2f2283702",
               "storage": "plain",
-              "fragment": "sha256:cc9908b3880fa50683121a42cfe5e9171661c4a6952a19c841834c95bf5f0b06"
+              "fragment": "sha256:07c650ac94c3768813502e3ab67827a7c6eb84860a5be43f77b2e5d3b118ff5b"
             },
             "evidence": [
               {
                 "key": "design.evidence-gui#heading=## Browsing the evidence graph",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
-                "fragment": "sha256:ba2acedbc027a1f66454fce068fb18dfbe39d2a1a8cbffda8101eb0a99a711dd"
+                "fragment": "sha256:31782a75a6641e10a5e50b18aa1ea6fe2f7933d0d5d5f12d4ea19f34f645bc39"
               },
               {
                 "key": "design.evidence-gui#heading=## Reviewing claims and coverage",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:10888326df8abb09aa71e88ac81fbd3de880fe66b4c695ba93a10278106d4af6"
               },
               {
                 "key": "design.evidence-gui#heading=## Updating and reproducing",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:afcee7bfe04939a9b1660f81168c6b749957a76db757a454d2b4c4458b78cb8c"
               },
               {
                 "key": "design.evidence-gui#heading=## History and synchronization",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
-                "fragment": "sha256:77acf5ef3ea4d5b7e3e8df90aecf519d982f2ea791664d258bbcc34d97a2aaaf"
+                "fragment": "sha256:db4dea22d14bf87fcbb50623278a6efceabd0ba708d7d317efb9528a09881f20"
               },
               {
                 "key": "design.evidence-gui#heading=## Settings and tooling",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:2acc1addc436519f9e97888e1c82999c42f961be72b590b2b909b7c1b4a86a82"
               }
@@ -86418,84 +86662,107 @@
     },
     "test.evidence-gui.model": {
       "plain": {
-        "object": "sha256:f4396977ebc8067c588fda4cde0761473e3bd99a97c7de58cf0d1c6b433ec023",
-        "definition": "sha256:3a955cc7e5939b82fb676f8cae2221089453eed059482232d9077c58801c3a8f"
+        "object": "sha256:14dc9944399555d87ab14725e52d9828be33cefb529ad526feb5d7664aa6322e",
+        "definition": "sha256:e576e6b2c78b75c24766174f5a46187aabddaf6adea96b33a9c6b72068efdb7d"
       },
       "pins": {
         "storage": "plain",
         "claims": {
           "citation-annotation-boundary": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
-            "definition": "sha256:0c38ae712f47f889082d6eadd02a0a23263894b7dd293d2c9011b15088874db6",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
+            "definition": "sha256:185a478d94a3ca8733ebd298869a447996af318b130e4dea9e7a0852d11c495b",
             "content": {
-              "snapshot": "sha256:e6ca6c0efdfd4c5b418e7a4fc3c4b0d9e5a2d5f2562327d79bded058bf1945e4",
+              "snapshot": "sha256:27ae4d17a6893fa580e02e062a31bd8f738c88c79ffe5c10f4f9c06455a14dc9",
               "storage": "plain",
               "fragment": "sha256:ac2497758893bb0ff11f5e5f5b6818a1ed45475de52d94f40e28d33e4af93fa4"
             },
             "evidence": [
               {
                 "key": "design.evidence-gui#heading=## Reviewing claims and coverage",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:10888326df8abb09aa71e88ac81fbd3de880fe66b4c695ba93a10278106d4af6"
               },
               {
-                "key": "code.evidence-gui.model#lines=320-335",
-                "snapshot": "sha256:4e02722071e14ed7040c8d031d04a31b07de61fbf46458138e371034996a3a73",
+                "key": "code.evidence-gui.model#lines=333-348",
+                "snapshot": "sha256:a274ba47e8b8fb3d86f20e1d4d1646ce1cfc6417453cff1440e121539728ace5",
                 "storage": "plain",
                 "fragment": "sha256:1429fa7c85fbdacf96db0b0cac385ed8805059b3ccbd1aa8e6feedee67b9360b"
               }
             ]
           },
-          "update-and-review-definition-diagnostics": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
-            "definition": "sha256:c6563daffe1243b84919e3fe7796bfc8666f29dc612d3baa11572c446d0cce5b",
+          "empty-history": {
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
+            "definition": "sha256:06a320c9306d2f96daee061cc895e943aee90d3aa52638c0844cdd07af1a1d23",
             "content": {
-              "snapshot": "sha256:e6ca6c0efdfd4c5b418e7a4fc3c4b0d9e5a2d5f2562327d79bded058bf1945e4",
+              "snapshot": "sha256:27ae4d17a6893fa580e02e062a31bd8f738c88c79ffe5c10f4f9c06455a14dc9",
+              "storage": "plain",
+              "fragment": "sha256:842b95d17826651f4772fee6649909ec99a6b193fab855455056ff9a0c9c9c9b"
+            },
+            "evidence": [
+              {
+                "key": "code.evidence-gui.model#lines=295-305",
+                "snapshot": "sha256:a274ba47e8b8fb3d86f20e1d4d1646ce1cfc6417453cff1440e121539728ace5",
+                "storage": "plain",
+                "fragment": "sha256:3147a67d711597b3829bc5248353e5624f2588f1cb7b27cc60c257a0f65937f6"
+              },
+              {
+                "key": "design.evidence-gui#heading=## History and synchronization",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
+                "storage": "plain",
+                "fragment": "sha256:db4dea22d14bf87fcbb50623278a6efceabd0ba708d7d317efb9528a09881f20"
+              }
+            ]
+          },
+          "update-and-review-definition-diagnostics": {
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
+            "definition": "sha256:3e9ee402565f5eb2a03da4616134560ac05f57a398d47951d81921a84ce7ceff",
+            "content": {
+              "snapshot": "sha256:27ae4d17a6893fa580e02e062a31bd8f738c88c79ffe5c10f4f9c06455a14dc9",
               "storage": "plain",
               "fragment": "sha256:380377353d224ad619564f54ec98d464c3ce1a7b08adaef1a62a9edce02a2da7"
             },
             "evidence": [
               {
-                "key": "code.evidence-gui.model#lines=596-623",
-                "snapshot": "sha256:4e02722071e14ed7040c8d031d04a31b07de61fbf46458138e371034996a3a73",
+                "key": "code.evidence-gui.model#lines=600-635",
+                "snapshot": "sha256:a274ba47e8b8fb3d86f20e1d4d1646ce1cfc6417453cff1440e121539728ace5",
                 "storage": "plain",
-                "fragment": "sha256:d13188f5764eac4dd65b82a2c6ad06d694a12bddef51b0bb9b851c2515e3e72a"
+                "fragment": "sha256:4e44cb0bb82c61aded7aa6ff8af7b4109851d37e2704dfda5973bcaceda7d2f9"
               },
               {
                 "key": "design.evidence-gui#heading=## Updating and reproducing",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:afcee7bfe04939a9b1660f81168c6b749957a76db757a454d2b4c4458b78cb8c"
               }
             ]
           },
           "workflow": {
-            "recorded_at": "2026-11-30T00:06:27.477086Z",
+            "recorded_at": "2026-11-30T00:39:12.742142Z",
             "definition": "sha256:329e5d8edcb954c0c228896c4064bcf0f6622bd988637fa56e6b01450a5cf66d",
             "content": {
-              "snapshot": "sha256:e6ca6c0efdfd4c5b418e7a4fc3c4b0d9e5a2d5f2562327d79bded058bf1945e4",
+              "snapshot": "sha256:27ae4d17a6893fa580e02e062a31bd8f738c88c79ffe5c10f4f9c06455a14dc9",
               "storage": "plain",
-              "fragment": "sha256:fe2f6177db13c6c4e0e06aa6c31536c113823b3577660b8d9f1638d0e362776a"
+              "fragment": "sha256:009c6ee9be90ee3e85fa29bc2a50c19261543451cb5d914be4418aade843e57e"
             },
             "evidence": [
               {
                 "key": "design.evidence-gui#heading=## Reviewing claims and coverage",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:10888326df8abb09aa71e88ac81fbd3de880fe66b4c695ba93a10278106d4af6"
               },
               {
                 "key": "design.evidence-gui#heading=## Updating and reproducing",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
                 "fragment": "sha256:afcee7bfe04939a9b1660f81168c6b749957a76db757a454d2b4c4458b78cb8c"
               },
               {
                 "key": "design.evidence-gui#heading=## History and synchronization",
-                "snapshot": "sha256:0307c06111b673ccbb1961d05c1c731cb1ec526c0fe67e73e2e17609406aaa5e",
+                "snapshot": "sha256:2b0c746c4b31c005e0e35c85b3dff96a3e0c6e5504e938205a6c52e600d49c38",
                 "storage": "plain",
-                "fragment": "sha256:77acf5ef3ea4d5b7e3e8df90aecf519d982f2ea791664d258bbcc34d97a2aaaf"
+                "fragment": "sha256:db4dea22d14bf87fcbb50623278a6efceabd0ba708d7d317efb9528a09881f20"
               }
             ]
           }

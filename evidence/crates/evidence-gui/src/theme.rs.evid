@@ -9,6 +9,7 @@ id = "implementation"
 select = { whole = true }
 note = "Keeps link kinds and knowledge states visually distinguishable across native screens."
 evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
   { ref = "design.evidence-gui", select = { heading = "## Browsing the evidence graph" } },
   { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
 ]

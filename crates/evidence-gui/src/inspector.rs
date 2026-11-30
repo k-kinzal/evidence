@@ -5,52 +5,80 @@ use std::path::Path;
 use evidence_client::core::{
     PairView,
     distributed::{Difference, RecordKind},
-    format::{Reference, Selector},
+    format::{ObjectId, Reference, Selector},
 };
-use gpui::{AnyElement, Context, Div, FontWeight, div, prelude::*, px, relative, rgb};
+use gpui::{
+    AnyElement, Context, Div, FontWeight, MouseButton, Pixels, div, prelude::*, px, relative, rgb,
+};
 
 use crate::model::{self, Detail, Excerpt, Operation, Preview, Tab, Workspace};
 use crate::screens::json;
 use crate::theme::*;
 use crate::workbench::{Page, PanelText, Workbench};
 
+#[derive(Clone)]
+pub(crate) struct Revision {
+    pub id: String,
+    pub version: ObjectId,
+    pub parents: Vec<ObjectId>,
+    pub conflict: bool,
+    pub text: String,
+}
+
+impl Revision {
+    pub fn reference(&self) -> String {
+        format!("{}@{}", self.id, self.version)
+    }
+}
+
 impl Workbench {
-    pub fn inspector(&self, workspace: &Workspace, width: f32, cx: &Context<Self>) -> AnyElement {
+    pub fn inspector(
+        &self,
+        workspace: &Workspace,
+        width: Pixels,
+        cx: &Context<Self>,
+    ) -> AnyElement {
         let Some(id) = self.selected.as_deref() else {
             return div().into_any_element();
         };
         let pair = workspace.rows.get(id);
         let title = pair.map_or_else(|| id.to_owned(), |row| row.title.clone());
         column()
-            .w(px(width))
+            .w(width)
             .h_full()
             .flex_none()
             .min_h_0()
             .bg(rgb(RAIL))
-            .border_l_1()
-            .border_color(rgb(BORDER))
             .child(
                 column()
-                    .p_4()
-                    .gap_2()
+                    .p_3()
+                    .gap_1()
                     .flex_none()
                     .child(
                         row()
                             .justify_between()
-                            .child(eyebrow("PAIR INSPECTOR"))
-                            .child(button("copy-id", "Copy ID", Button::Quiet).on_click({
-                                let id = id.to_owned();
-                                move |_, _, cx| Self::copy(id.clone(), cx)
-                            })),
+                            .items_start()
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .text_size(px(15.))
+                                    .line_height(px(19.))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .child(title),
+                            )
+                            .child(
+                                button("pair-actions", "⋯", Button::Quiet)
+                                    .h(px(24.))
+                                    .px_2()
+                                    .on_click(cx.listener({
+                                        let id = id.to_owned();
+                                        move |v, e: &gpui::ClickEvent, w, cx| {
+                                            v.pair_menu(id.clone(), e.position(), w, cx)
+                                        }
+                                    })),
+                            ),
                     )
-                    .child(
-                        div()
-                            .text_size(px(20.))
-                            .line_height(px(24.))
-                            .font_weight(FontWeight::BOLD)
-                            .child(title),
-                    )
-                    .child(code(id.to_owned()))
+                    .child(code(id.to_owned()).w_full().overflow_hidden())
                     .child(
                         row()
                             .flex_wrap()
@@ -69,36 +97,32 @@ impl Workbench {
                             }),
                     ),
             )
-            .child(
-                row()
-                    .gap_1()
-                    .flex_wrap()
-                    .px_3()
-                    .pb_3()
-                    .flex_none()
-                    .children(Tab::ALL.into_iter().map(|tab| {
-                        let active = self.tab == tab;
-                        let id = id.to_owned();
-                        button(
-                            tab.label(),
-                            tab.label(),
-                            if active {
-                                Button::Neutral
-                            } else {
-                                Button::Quiet
-                            },
-                        )
-                        .h(px(26.))
-                        .w(relative(0.32))
-                        .px_1()
-                        .when(active, |item| {
-                            item.text_color(rgb(ACCENT)).border_color(rgb(ACCENT))
-                        })
-                        .on_click(
-                            cx.listener(move |view, _, _, cx| view.select(id.clone(), tab, cx)),
-                        )
-                    })),
-            )
+            .child(row().gap_0().px_1().flex_none().bg(rgb(PANEL)).children(
+                Tab::ALL.into_iter().map(|tab| {
+                    let active = self.tab == tab;
+                    let id = id.to_owned();
+                    let label = match tab {
+                        Tab::Assessments => "Assess",
+                        _ => tab.label(),
+                    };
+                    row()
+                        .id(tab.label())
+                        .h(px(29.))
+                        .flex_1()
+                        .justify_center()
+                        .gap_0()
+                        .border_b_2()
+                        .border_color(rgb(if active { ACCENT } else { PANEL }))
+                        .text_size(px(11.))
+                        .text_color(rgb(if active { TEXT } else { MUTED }))
+                        .hover(|s| s.bg(rgb(HOVER)))
+                        .focus(|s| s.bg(rgb(HOVER)))
+                        .tab_index(0)
+                        .cursor_pointer()
+                        .child(label)
+                        .on_click(cx.listener(move |v, _, _, cx| v.select(id.clone(), tab, cx)))
+                }),
+            ))
             .child(divide())
             .child(
                 column()
@@ -111,21 +135,25 @@ impl Workbench {
                     .gap_4()
                     .when(self.tab == Tab::History, |body| {
                         body.child(
-                            button(
-                                "all-branches",
-                                if self.all_branches {
-                                    "All branches"
-                                } else {
-                                    "Current branch"
-                                },
-                                Button::Neutral,
-                            )
-                            .on_click(cx.listener(|view, _, _, cx| {
-                                view.all_branches = !view.all_branches;
-                                view.clear_detail();
-                                view.load_detail(cx);
-                                cx.notify();
-                            })),
+                            row().child(
+                                button(
+                                    "all-branches",
+                                    if self.all_branches {
+                                        "All branches"
+                                    } else {
+                                        "Current branch"
+                                    },
+                                    Button::Neutral,
+                                )
+                                .on_click(cx.listener(
+                                    |view, _, _, cx| {
+                                        view.all_branches = !view.all_branches;
+                                        view.clear_detail();
+                                        view.load_detail(cx);
+                                        cx.notify();
+                                    },
+                                )),
+                            ),
                         )
                     })
                     .child(match self.detail.as_ref() {
@@ -695,124 +723,98 @@ impl Workbench {
                         ),
                 )
             })
-            .children(history.versions.iter().enumerate().map(|(index, entry)| {
-                let version = entry.version.to_string();
-                let hash = format!("{id}@{version}");
-                let compare = entry
-                    .record
-                    .parents
-                    .first()
-                    .map(|parent| format!("{id}@{parent}"));
-                let record = &entry.record;
-                let attention = record.kind == RecordKind::Conflict;
-                let kind = format!("{:?}", record.kind);
-                let record_json = json(&serde_json::to_value(record).unwrap_or_default());
-                surface()
-                    .p_3()
-                    .gap_2()
-                    .child(
-                        row()
-                            .flex_wrap()
-                            .child(chip(kind, if attention { RED } else { ACCENT }))
-                            .child(code(entry.version.short())),
-                    )
-                    .child(subtext(format!(
-                        "{}{}",
-                        record.branch,
-                        record
-                            .at
-                            .map_or_else(String::new, |time| format!(" · {time}"))
-                    )))
-                    .when_some(record.author.clone(), |item, author| {
-                        item.child(subtext(author))
-                    })
-                    .when(record.deleted, |item| {
-                        item.child(chip("Deleted definition", AMBER))
-                    })
-                    .when_some(record.local_only.clone(), |item, message| {
-                        item.child(subtext(message).text_color(rgb(AMBER)))
-                    })
-                    .when(!record.parents.is_empty(), |item| {
-                        item.child(code(format!(
-                            "Parents {}",
-                            record
-                                .parents
-                                .iter()
-                                .map(|parent| parent.short())
-                                .collect::<Vec<_>>()
-                                .join(", ")
-                        )))
-                    })
-                    .when(!entry.changes.is_empty(), |item| {
-                        item.child(subtext(entry.changes.join(" · ")))
-                    })
-                    .child(
-                        row()
-                            .flex_wrap()
-                            .child(button(("record", index), "Record", Button::Quiet).on_click(
-                                cx.listener({
-                                    let version = version.clone();
-                                    move |view, _, _, cx| {
-                                        view.show_text(
-                                            PanelText {
-                                                title: "Immutable record".into(),
-                                                subtitle: version.clone(),
-                                                text: record_json.clone(),
-                                                error: false,
-                                                actions: Vec::new(),
-                                            },
-                                            cx,
-                                        )
-                                    }
-                                }),
-                            ))
-                            .when(compare.is_some() || attention, |bar| {
-                                bar.child(
-                                    button(
-                                        ("parent-diff", index),
-                                        if attention {
-                                            "Conflict diff"
-                                        } else {
-                                            "Diff parent"
+            .when(!history.versions.is_empty(), |body| {
+                body.child(
+                    column()
+                        .border_t_1()
+                        .border_color(rgb(BORDER))
+                        .child(
+                            row()
+                                .h(px(25.))
+                                .px_2()
+                                .bg(rgb(CARD))
+                                .child(eyebrow("Revision").w(px(78.)).flex_none())
+                                .child(eyebrow("Operation / Branch").flex_1())
+                                .child(eyebrow("Parents").w(px(48.)).flex_none()),
+                        )
+                        .children(history.versions.iter().enumerate().map(|(index, entry)| {
+                            let record = &entry.record;
+                            let revision = Revision {
+                                id: id.to_owned(),
+                                version: entry.version,
+                                parents: record.parents.clone(),
+                                conflict: record.kind == RecordKind::Conflict,
+                                text: json(&serde_json::to_value(record).unwrap_or_default()),
+                            };
+                            let context = revision.clone();
+                            row()
+                                .id(("revision", index))
+                                .h(px(39.))
+                                .px_2()
+                                .flex_none()
+                                .gap_2()
+                                .border_b_1()
+                                .border_color(rgb(BORDER))
+                                .bg(rgb(if index.is_multiple_of(2) { PANEL } else { RAIL }))
+                                .hover(|s| s.bg(rgb(HOVER)))
+                                .focus(|s| s.bg(rgb(ACCENT_BG)))
+                                .tab_index(0)
+                                .cursor_pointer()
+                                .on_click(cx.listener(move |v, _, _, cx| {
+                                    v.show_text(
+                                        PanelText {
+                                            title: "Immutable record".into(),
+                                            subtitle: revision.version.to_string(),
+                                            text: revision.text.clone(),
+                                            error: false,
+                                            actions: Vec::new(),
                                         },
-                                        Button::Neutral,
+                                        cx,
                                     )
-                                    .on_click(cx.listener(
-                                        move |view, _, _, cx| {
-                                            if attention {
-                                                view.show_diff(hash.clone(), None, cx);
-                                            } else if let Some(compare) = &compare {
-                                                view.show_diff(
-                                                    compare.clone(),
-                                                    Some(hash.clone()),
-                                                    cx,
-                                                );
-                                            }
-                                        },
-                                    )),
+                                }))
+                                .on_mouse_down(
+                                    MouseButton::Right,
+                                    cx.listener(move |v, e: &gpui::MouseDownEvent, w, cx| {
+                                        v.revision_menu(&context, e.position, w, cx)
+                                    }),
                                 )
-                            })
-                            .when(self.editable() && !attention, |bar| {
-                                bar.child(
-                                    button(("revert", index), "Revert…", Button::Quiet).on_click(
-                                        cx.listener({
-                                            let id = id.to_owned();
-                                            move |view, _, window, cx| {
-                                                view.confirm(
-                                                    Operation::Revert {
-                                                        id: id.clone(),
-                                                        version: version.clone(),
+                                .child(
+                                    code(entry.version.short())
+                                        .w(px(78.))
+                                        .flex_none()
+                                        .text_color(rgb(ACCENT))
+                                        .truncate(),
+                                )
+                                .child(
+                                    column()
+                                        .flex_1()
+                                        .child(
+                                            div()
+                                                .truncate()
+                                                .text_color(rgb(
+                                                    if record.kind == RecordKind::Conflict {
+                                                        RED
+                                                    } else {
+                                                        TEXT
                                                     },
-                                                    window,
-                                                    cx,
-                                                )
-                                            }
+                                                ))
+                                                .child(format!(
+                                                    "{:?} · {}",
+                                                    record.kind, record.branch
+                                                )),
+                                        )
+                                        .when_some(record.at, |row, time| {
+                                            row.child(eyebrow(time.to_string()).truncate())
                                         }),
-                                    ),
                                 )
-                            }),
-                    )
-            }))
+                                .child(
+                                    code(record.parents.len().to_string())
+                                        .w(px(48.))
+                                        .flex_none(),
+                                )
+                        })),
+                )
+            })
             .child(eyebrow("LOCAL RUNS & PINS"))
             .child(match &history.events {
                 Ok(events) if events.is_empty() => subtext("No local run or pin events."),

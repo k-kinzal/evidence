@@ -12,18 +12,40 @@ Opening a workspace displays its known graph links while freshness and validatio
 File previews, coverage, history, and graph queries load on demand. Operations run off the UI thread. Only one UI-initiated mutation
 runs at a time. Core's locking and journal govern the same worktree when a CLI process is active.
 
+## Desktop workspace
+
+A project occupies one window with a project sidebar, a main pane, and a resizable inspector.
+The sidebar keeps branches and peers in view. The main pane switches between the evidence
+trace, pair table, and review queue while the selection stays available in the inspector.
+The toolbar holds frequent actions. The menu bar groups commands by scope and enables them
+according to focus and workspace state. macOS uses the system menu bar. Other platforms use an
+in-window menu bar. The macOS bundle can be launched from Finder. Open Recent lists projects opened in the current session.
+
+Context menus target the pair ID, immutable record ID, branch, or peer on the clicked row.
+Opening a menu on an adjacent pair leaves the graph focus in place. Inspecting or focusing
+the pair is an explicit action. Submenus group inspection, comparisons, and copy targets.
+Changes that require choices or confirmation use a focused dialog. GPUI dispatches actions
+to the same Workbench operations from menus and keyboard shortcuts.
+
+The layout draws on the repository sidebar, graph rows, and selection details described in the
+[GitKraken Desktop documentation](https://help.gitkraken.com/gitkraken-desktop/interface/).
+Menu placement and contextual commands follow the
+[macOS menu bar](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar)
+and [context menu guidelines](https://developer.apple.com/design/human-interface-guidelines/context-menus).
+
 ## Browsing the evidence graph
 
-The graph centers on one Evidence ID. Its incoming visual arrows point from grounds to that ID.
-Outgoing arrows point to the pairs that use it. The arrows show the flow of knowledge from source
-to dependent. Core's pair edges determine which endpoints exist and whether the relation is a
-citation, production input, or membership. A dashed link means every reference represented by
-that link selects a fixed revision. A source with a missing working definition stays visible.
+The trace is centered on one Evidence ID. Its ground rows feed into the selected pair.
+From there the trace leads to its users. Color and text distinguish citation, production input,
+and membership. A dashed link means every reference represented by that link selects a fixed
+revision. A source with a missing working definition stays visible and can be inspected by ID.
+The trace comes from the project graph. Use Claims for the exact selections and revisions of
+citations, and Overview for production inputs and their method.
 
-Paging and link filters constrain what is on screen. Selecting a node recenters the neighborhood
-and updates the inspector. **Back** restores the previous focus. Global find and the library
-use the same evidence metadata with independent search state. The right panel can be hidden
-to leave more space for the graph.
+Selecting a row recenters the neighborhood. Back restores the previous focus. Global find and
+the evidence table use the same pair metadata with independent search state. Downstream Impact
+uses Core's transitive traversal, where a change to the current version does not follow a
+fixed-only link.
 
 ## Reviewing claims and coverage
 
@@ -52,8 +74,10 @@ and the issues emitted by Core. The GUI never substitutes a working file for a f
 
 ## History and synchronization
 
-History is scoped to an Evidence ID. Immutable records display their parent IDs and branch.
-Local run and pin events are shown separately. Diffs and reverts use Core's version resolution.
+History is scoped to an Evidence ID. The revision table shows the branch and parent count.
+A pair with no reachable records has an empty revision table. Opening a record shows the full parent IDs and other immutable fields. The Compare submenu names each
+parent and uses exact record IDs. Local run and pin events appear separately. Diffs and reverts
+use Core's version resolution.
 A branch conflict stays visible in Review, where the user can inspect the recorded sides or
 prepare the working definition for manual resolution. Peer exchange and configuration use
 the Core interfaces for clone, update, and push. Authentication and confidentiality remain

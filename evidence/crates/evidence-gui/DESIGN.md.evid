@@ -14,6 +14,17 @@ evidence = [
 ]
 
 [[claims]]
+id = "desktop"
+select = { heading = "## Desktop workspace" }
+note = "Applies the Client boundary and stable Evidence identities to native navigation, contextual actions, and secondary views."
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+]
+
+[[claims]]
 id = "graph"
 select = { heading = "## Browsing the evidence graph" }
 evidence = [

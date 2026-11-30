@@ -9,7 +9,7 @@ id = "update-and-review-definition-diagnostics"
 select = { lines = "90-120" }
 note = "Checks that an invalid definition needs attention in the plan and update, and remains visible in Review."
 evidence = [
-  { ref = "code.evidence-gui.model", select = { lines = "596-623" } },
+  { ref = "code.evidence-gui.model", select = { lines = "600-635" } },
   { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
 ]
 
@@ -28,5 +28,14 @@ select = { lines = "160-173" }
 note = "Checks that the Workbench can show the requirement from assessment alongside Core freshness."
 evidence = [
   { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
-  { ref = "code.evidence-gui.model", select = { lines = "320-335" } },
+  { ref = "code.evidence-gui.model", select = { lines = "333-348" } },
+]
+
+[[claims]]
+id = "empty-history"
+select = { lines = "309-317" }
+note = "Checks that a working definition is inspectable before any immutable versions have been recorded."
+evidence = [
+  { ref = "code.evidence-gui.model", select = { lines = "295-305" } },
+  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
 ]
