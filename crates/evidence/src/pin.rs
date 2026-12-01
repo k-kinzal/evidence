@@ -11,6 +11,7 @@ use evidence_ledger::objects::ObjectId;
 use jiff::Timestamp;
 use serde::Serialize;
 
+use crate::adoption::AdoptedSubjects;
 use crate::error::{Error, Result};
 use crate::fingerprint;
 use crate::format::{
@@ -18,7 +19,6 @@ use crate::format::{
 };
 use crate::history::{self, Event, PinEvent};
 use crate::layout::Layout;
-use crate::lockfile::LockFile;
 use crate::snapshot::{ResolveError, Resolver, Version, capture, disk_snapshot};
 use crate::status::ANCHOR_LIMIT;
 use crate::storage_policy;
@@ -42,7 +42,7 @@ pub(crate) fn build(
     source: &PinSource<'_>,
 ) -> std::result::Result<PinRecord, Vec<String>> {
     let mut problems = Vec::new();
-    let selection = match claim.select.resolve_with_content(text) {
+    let selection = match resolver.selections.select(&claim.select, text) {
         Ok(s) => Some(s),
         Err(e) => {
             problems.push(format!("range {}: {e}", claim.select));
@@ -57,6 +57,9 @@ pub(crate) fn build(
         });
         match resolved {
             Ok((version, fragment)) => evidence.push(PinnedReference {
+                directory: Some(
+                    version.object().kind == evidence_ledger::objects::ObjectKind::Tree,
+                ),
                 key: reference.key(),
                 snapshot: version.snapshot(),
                 storage: version.storage(),
@@ -79,6 +82,7 @@ pub(crate) fn build(
         run: source.run.map(str::to_owned),
         definition: fingerprint::claim(claim),
         content: PinnedContent {
+            directory: Some(subject.object().kind == evidence_ledger::objects::ObjectKind::Tree),
             snapshot: Some(subject.snapshot()),
             storage: subject.storage(),
             fragment,
@@ -212,6 +216,7 @@ pub(crate) fn pin(
     cwd: &Path,
     now: Timestamp,
     opts: &PinOptions,
+    work: &mut crate::distributed::Worktree,
 ) -> Result<PinReport> {
     if opts.targets.is_empty() {
         return Err(Error::Usage(
@@ -219,7 +224,7 @@ pub(crate) fn pin(
         ));
     }
     let ws = Workspace::load(layout)?;
-    let resolver = Resolver::new(&ws);
+    let resolver = Resolver::for_inspection(&ws);
     let by = opts
         .by
         .clone()
@@ -297,7 +302,9 @@ pub(crate) fn pin(
         }
         let publish_plain = match deps.decide(&resolver, pair) {
             Ok(class) => {
-                if let Version::Captured { storage, .. } = &mut version {
+                if let Version::Captured { storage, .. } | Version::Frozen(_, storage) =
+                    &mut version
+                {
                     *storage = class;
                 }
                 class == SnapshotStorage::Plain
@@ -313,6 +320,7 @@ pub(crate) fn pin(
         };
         let captured = match &version {
             Version::Captured { snapshot, .. } => Some(*snapshot),
+            Version::Frozen(snapshot, _) => Some(snapshot.root.digest),
             Version::Stored(..) => None,
         };
         let keep = |v: Version| -> std::result::Result<Version, ResolveError> {
@@ -382,7 +390,7 @@ pub(crate) fn pin(
     if opts.dry_run || report.has_failures() {
         return Ok(report);
     }
-    commit(layout, &resolver, &planned, by.as_deref(), now)?;
+    commit(work, layout, &resolver, &planned, by.as_deref(), now)?;
     report.recorded = true;
     Ok(report)
 }
@@ -469,6 +477,7 @@ fn subject_for_pin(
 
 /// Records the planned pins of every pair together, refusing on any conflict.
 fn commit(
+    work: &mut crate::distributed::Worktree,
     layout: &Layout,
     resolver: &Resolver<'_>,
     planned: &[Planned<'_>],
@@ -476,8 +485,29 @@ fn commit(
     now: Timestamp,
 ) -> Result<()> {
     let mut tx = layout.journal().begin("pin")?;
-    let mut lock = LockFile::load(layout)?;
+    let layout = &layout.staging(&mut tx)?;
+    let mut lock = AdoptedSubjects::load(layout)?;
+    let mut published = BTreeMap::new();
+    for pin in planned.iter().filter(|p| p.publish_plain) {
+        if resolver.keep(&pin.subject)?.object() != pin.subject.object() {
+            return Err(Error::Conflict(format!(
+                "{} changed while pinning",
+                pin.pair.subject_rel
+            )));
+        }
+        if let Some(plain) = crate::plain::publish(
+            layout,
+            resolver.store,
+            pin.pair,
+            (pin.subject.object(), pin.subject.storage()),
+        )? {
+            published.insert(&pin.pair.id, plain);
+            lock.staged_public
+                .insert(pin.pair.id.clone(), pin.subject.snapshot());
+        }
+    }
     let mut events = Vec::new();
+    let mut transitions = Vec::new();
     for p in planned {
         let current = std::fs::read_to_string(&p.pair.evid_path)
             .map_err(|e| Error::io(&p.pair.evid_path, e))?;
@@ -505,27 +535,16 @@ fn commit(
                 p.pair.evid_rel
             )));
         }
-        if resolver.keep(&p.subject)?.snapshot() != p.subject.snapshot() {
+        if !p.publish_plain && resolver.keep(&p.subject)?.object() != p.subject.object() {
             tx.abort();
             return Err(Error::Conflict(format!(
                 "{} changed while pinning; nothing was recorded",
                 p.pair.subject_rel
             )));
         }
-        let version = Some((p.subject.snapshot(), p.subject.storage()));
+        let version = Some((p.subject.object(), p.subject.storage()));
         let previous = lock.shared(&p.text)?;
-        let plain = if p.publish_plain {
-            crate::plain::publish(layout, resolver.store, p.pair, version)?
-        } else {
-            None
-        };
-        if p.pins.is_empty()
-            && plain.is_none()
-            && previous.replay.is_none()
-            && previous.plain.is_none()
-        {
-            continue;
-        }
+        let plain = published.get(&p.pair.id).copied();
         let mut state = lock
             .state(layout, &p.text)
             .and_then(crate::protection::writable)
@@ -554,6 +573,17 @@ fn commit(
             acquisition: previous.acquisition,
         };
         lock.stage_state(layout, &mut tx, &p.text, &state, shared)?;
+        transitions.push(work.stage_subject(
+            p.pair,
+            &p.text,
+            Some(p.subject.snapshot()),
+            Some(p.subject.object()),
+            lock.entry(&crate::adoption::identity(&p.text)?),
+            crate::distributed::RecordKind::Pin,
+            None,
+            now,
+            &mut tx,
+        )?);
         if p.pins.is_empty() {
             continue;
         }
@@ -564,10 +594,12 @@ fn commit(
         event.versions = p.pins.values().flat_map(recorded_versions).collect();
         events.push((p.pair.id.clone(), event));
     }
-    lock.stage(layout, &mut tx)?;
-    tx.commit()?;
     for (id, event) in events {
-        history::append(layout, &id, &event)?;
+        history::stage(layout, &mut tx, &id, &event)?;
+    }
+    tx.commit()?;
+    for transition in transitions {
+        work.accept(transition);
     }
     Ok(())
 }
@@ -576,7 +608,7 @@ fn commit(
 #[cfg(test)]
 pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) -> Result<()> {
     let ws = Workspace::load(layout)?;
-    let resolver = Resolver::new(&ws);
+    let resolver = Resolver::for_inspection(&ws);
     let pair = ws
         .get(target)
         .ok_or_else(|| Error::NotFound(target.into()))?;
@@ -586,6 +618,7 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
         subject_for_pin(&resolver, pair, true).map_err(Error::Invalid)?;
     let captured = match &version {
         Version::Captured { snapshot, .. } => Some(*snapshot),
+        Version::Frozen(snapshot, _) => Some(snapshot.root.digest),
         Version::Stored(..) => None,
     };
     let stored = resolver.keep(&version)?;
@@ -609,6 +642,7 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
     }
     between();
     commit(
+        &mut crate::distributed::Worktree::open(layout)?,
         layout,
         &resolver,
         &[Planned {
@@ -639,12 +673,12 @@ mod tests {
             .unwrap();
         let root = layout.root().to_path_buf();
         std::fs::write(root.join("req.md"), "# R\n\nR1\n").unwrap();
-        std::fs::write(root.join("req.md.evid"), "version = 1\nid = \"req\"\n").unwrap();
+        std::fs::write(root.join("req.md.evid"), "version = 2\nid = \"req\"\n").unwrap();
         std::fs::write(root.join("d.md"), "# D\n\nD1\n").unwrap();
         let evid = root.join("d.md.evid");
         std::fs::write(
             &evid,
-            "version = 1\nid = \"d\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"3\" }\nevidence = [\"req\"]\n",
+            "version = 2\nid = \"d\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"3\" }\nevidence = [\"req\"]\n",
         )
         .unwrap();
         let before = std::fs::read_to_string(&evid).unwrap();
@@ -669,8 +703,9 @@ mod tests {
         plan_then(&layout, "d", || {}).unwrap();
         let stored = std::fs::read_to_string(&evid).unwrap();
         assert_eq!(stored, before);
-        assert!(layout.meta_dir().join("evidence.lock").is_file());
-        let state = crate::protection::state_in(&layout, &stored).unwrap();
+        assert!(!layout.meta_dir().join("evidence.lock").exists());
+        assert!(!layout.ledger().accepted_heads("main").unwrap().is_empty());
+        let state = crate::protection::state_in(&layout, "d", &stored).unwrap();
         assert!(state.pins.contains_key("c"));
     }
 }

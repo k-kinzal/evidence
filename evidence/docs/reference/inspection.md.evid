@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.inspection"
 title = "Inspection and Comparison"
 tags = ["docs"]
 subject = "../../../docs/reference/inspection.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "commands"

@@ -28,7 +28,7 @@ requirement matches, wiki page kinds, and daemon admission rules belong to the E
 that define them.
 
 The evidence definition has two uses. As a portable document, it preserves the opaque
-annotations written by Extensions, including existing version 1 fields. As an inspection
+annotations written under the owning Extension’s namespace. As an inspection
 result, it describes the evidence graph with the fields that Core understands.
 `Project::show` and the Client's property graph use this inspection result for definitions,
 productions, claims, and references. An Extension that owns annotations reads them from the
@@ -57,9 +57,7 @@ manifest and object parts through Ledger. A reader resolves links through the pa
 ancestry and verifies the content identity before passing bytes to the Extension. The
 Extension decides how to decode those bytes, whether they apply, and how to replay its work.
 
-Version 1 readers carry the original top-level fields and unnamespaced public object links
-for compatibility. The owning Extension reads those values. New definitions and links use
-namespaces.
+Definitions and public object links identify the Extension that owns each annotation.
 
 | Extension | Program | Adds | Its own files |
 |---|---|---|---|
@@ -78,9 +76,9 @@ presentation and the interpretation of its domain data.
 |---|---|---|
 | Wiki | Pairs, subject versions, citations, and freshness | Page kinds, aliases, categories, links, and presentation |
 | Workbench | Subjects, graph relations, freshness, history, and operation results | Navigation, review screens, and combining Core facts with assessment results |
-| Knownledge | Production inputs, subject validation, citations, pins, and immutable history | Ontology, extraction and model policy, and queries over the domain graph |
+| Knowledge | Production inputs, subject validation, citations, pins, and immutable history | Ontology, extraction and model policy, and queries over the domain graph |
 
-A Knownledge graph is an Evidence subject. Describing an entity or relationship in that
+A Knowledge graph is an Evidence subject. Describing an entity or relationship in that
 graph requires an Evidence claim selecting that part of the subject and citing its source.
 When generation produces the graph, the production records the exact inputs and adopts the
 output with its generated claims. The same dependency and freshness rules apply to a graph
@@ -119,7 +117,7 @@ evidence file. How the page shows its subject follows from the subject's format:
 | absent | a notice that the subject does not exist |
 
 The wiki reads its presentation fields from `[extensions.wiki]` in the evidence definition
-and validates those fields when it builds the wiki. It also reads the legacy `[wiki]` table.
+and validates those fields when it builds the wiki.
 `evidence-wiki new` writes a page and its evidence file together:
 
 ```sh
@@ -130,7 +128,7 @@ evidence-wiki new wiki/terms/offside-rule.md --title "Offside rule" --kind term 
 
 ```toml
 # wiki/terms/offside-rule.md.evid, as written by the command above
-version = 1
+version = 2
 id = "terms.offside-rule"
 title = "Offside rule"
 description = "When a player may not receive the ball."
@@ -246,7 +244,7 @@ The pages never show files, paths, or evidence files. A reader trusts a statemen
 what it rests on, and where a subject happens to be stored is not part of that; the model
 already treats the path as replaceable by identifying knowledge by its ID. The visual design
 of pages, including the placement of the evidence, is described in
-[`crates/evidence-wiki/DESIGN.md`](../crates/evidence-wiki/DESIGN.md).
+[`experimental/evidence-wiki/DESIGN.md`](../experimental/evidence-wiki/DESIGN.md).
 
 ### Rendering and Safety
 
@@ -507,7 +505,7 @@ update knowledge: every participant can do both without ever reaching another.
 
 The daemon serves the project that contains its directory, a worktree or a bare peer, on the
 address given by `--listen`, `127.0.0.1:7467` by default. Peers name it as a remote
-`tcp://HOST:PORT`, where the port defaults to 7467. It serves only the Ledger: the records of
+`tls://HOST:PORT`, where the port defaults to 7467. It serves only the Ledger: the records of
 the project and the objects in its store. It never reads or changes working files, runs
 productions, merges, or resolves conflicts, because AGENTS.md leaves what to accept and how to
 advance history to each receiving side. A daemon is not an authority; it is a place where
@@ -602,15 +600,18 @@ A daemon that others can reach must not be exhausted by them. Its limits:
 The daemon exits with status 1 when it cannot start, for example because its directory does
 not exist or its address is in use.
 
-### No Authentication
+### Transport Authentication
 
-The daemon does not authenticate peers. Anyone who can connect can fetch every record of every
-branch and every object in the store. This is consistent with AGENTS.md, which makes the
-structure of records public, but only because confidential content is stored and served in
-encrypted form; it is still disclosed in that form to whoever connects. The write policy is
-based on the sender's address, which identifies a network location, not a person. The
-consequence is that the daemon listens on the loopback interface unless told otherwise, and a
-daemon listening elsewhere is as open as the network it is reachable from.
+A listener outside loopback requires a TLS identity. Both participants verify the peer's
+certificate chain against their configured CA using TLS 1.3. Clients also verify the
+server name. Each process reads its CA, certificate chain and private key from the PEM
+files named by `EVIDENCE_TLS_CA`, `EVIDENCE_TLS_CERT` and `EVIDENCE_TLS_KEY`.
+Use `tls://HOST[:PORT]` for such connections. A loopback listener without a TLS identity
+accepts local clients using `tcp://127.0.0.1[:PORT]`.
+
+An admitted client can fetch record headers and shared objects. The project content key
+and storage grants govern access to confidential payloads. Pushes also require the
+daemon's receive setting and an address rule for the offered branch.
 
 ## Reconciliation
 

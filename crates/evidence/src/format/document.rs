@@ -53,7 +53,7 @@ impl Parsed {
         self.diagnostics.iter().any(Diagnostic::is_error)
     }
 
-    fn only(diagnostics: Vec<Diagnostic>) -> Self {
+    pub(crate) fn only(diagnostics: Vec<Diagnostic>) -> Self {
         Self {
             file: None,
             member: None,
@@ -96,7 +96,7 @@ pub fn parse(text: &str, path: &Path) -> Parsed {
         }
     };
     let lines = Lines { text, doc: &doc };
-    let json = match toml::from_str::<serde_json::Value>(text) {
+    let json = match toml_edit::de::from_document::<serde_json::Value>(doc.clone().into_mut()) {
         Ok(json) => json,
         Err(e) => {
             return Parsed::only(vec![Diagnostic::error("toml", e.to_string()).in_file(path)]);
@@ -116,16 +116,11 @@ pub fn parse(text: &str, path: &Path) -> Parsed {
         None => {}
     }
     let mut diagnostics = schema_errors(evid_validator(), &json, &lines, path);
-    let file = match toml::from_str::<EvidenceFile>(text) {
+    let file = match serde_json::from_value::<EvidenceFile>(json) {
         Ok(file) => Some(file),
         Err(e) => {
             if diagnostics.is_empty() {
-                let line = e.span().map(|s| line_of(text, s.start));
-                diagnostics.push(
-                    Diagnostic::error("toml", e.message().to_owned())
-                        .in_file(path)
-                        .at_line(line),
-                );
+                diagnostics.push(Diagnostic::error("toml", e.to_string()).in_file(path));
             }
             None
         }
@@ -186,13 +181,14 @@ fn prefer_semantic(diagnostics: &mut Vec<Diagnostic>) {
 
 /// Validates and checks a definition given as JSON (a composed member).
 pub(crate) fn from_json(doc: &serde_json::Value) -> (Option<EvidenceFile>, Vec<Diagnostic>) {
+    let doc = doc.clone();
     let mut diagnostics: Vec<Diagnostic> = evid_validator()
-        .iter_errors(doc)
+        .iter_errors(&doc)
         .map(|e| {
             Diagnostic::error("schema", e.to_string()).at_pointer(e.instance_path().to_string())
         })
         .collect();
-    let file = match serde_json::from_value::<EvidenceFile>(doc.clone()) {
+    let file = match serde_json::from_value::<EvidenceFile>(doc) {
         Ok(file) => file,
         Err(e) => {
             if diagnostics.is_empty() {
@@ -224,14 +220,6 @@ pub(crate) fn pattern_message(pointer: &str, value: &serde_json::Value) -> Strin
         }
         "lines" => format!("invalid line range {shown}: use `12` or `40-58`"),
         _ => format!("invalid value {shown} for `{field}`"),
-    }
-}
-
-/// Reads and parses an evidence file from disk.
-pub(crate) fn read(path: &Path) -> Parsed {
-    match std::fs::read_to_string(path) {
-        Ok(text) => parse(&text, path),
-        Err(e) => Parsed::only(vec![Diagnostic::error("io", e.to_string()).in_file(path)]),
     }
 }
 
@@ -437,7 +425,7 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
             interval: None,
             inputs: Vec::new(),
             locator: std::collections::BTreeMap::new(),
-            acquisition: None,
+            acquisition: false,
             reconstruct: Vec::new(),
         };
         check_action(&probe, verify, "/verify", ActionKind::Verify, &mut out);
@@ -491,14 +479,14 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
             ));
         }
         for (j, r) in claim.evidence.iter().enumerate() {
-            if let Reference::Detailed(d) = r {
-                if d.alias.is_some() {
-                    out.push(err(
-                        "reference",
-                        "`as` belongs in production inputs, not claim references".into(),
-                        &format!("{ptr}/evidence/{j}/as"),
-                    ));
-                }
+            if let Reference::Detailed(d) = r
+                && d.alias.is_some()
+            {
+                out.push(err(
+                    "reference",
+                    "`as` belongs in production inputs, not claim references".into(),
+                    &format!("{ptr}/evidence/{j}/as"),
+                ));
             }
         }
     }
@@ -623,8 +611,7 @@ fn check_action(
                 Placeholder::Env(_) if stored => {
                     out.push(err(
                         "placeholder",
-                        "`{env.NAME}` is not allowed in a locator value: the locator is \
-                         published in the lockfile and version records, and environment variables may hold secrets"
+                        "`{env.NAME}` is not allowed in a locator value: locator values identify acquisition versions and environment variables may hold secrets"
                             .into(),
                         &field,
                     ));

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-ledger.tests.local"
 title = "crates/evidence/src/tests/layout_key.rs"
 tags = ["test"]
 subject = "../../../../../crates/evidence/src/tests/layout_key.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-same-key-and-no-replacement"
@@ -10,8 +13,8 @@ select = { lines = "5-32" }
 note = "The key is created only on request, ignored by Git, 32 bytes, reopened identically, and never replaced once encrypted objects exist."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.layout", select = { lines = "445-469" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
+  { ref = "code.evidence.layout", select = { lines = "470-494" } },
 ]
 
 [[claims]]
@@ -20,7 +23,7 @@ select = { lines = "34-62" }
 note = "Concurrent creators all end up with the one persisted project key."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.layout", select = { lines = "445-469" } },
+  { ref = "code.evidence.layout", select = { lines = "470-494" } },
   { ref = "code.evidence-ledger.local", select = { lines = "47-67" } },
 ]
 
@@ -30,7 +33,7 @@ select = { lines = "64-88" }
 note = "A private path that is not a directory, a malformed key, and a `.gitignore` that is not a regular file are refused and left as they are."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.layout", select = { lines = "445-503" } },
+  { ref = "code.evidence.layout", select = { lines = "470-537" } },
   { ref = "code.evidence-ledger.local", select = { lines = "10-45" } },
   { ref = "code.evidence-ledger.local", select = { lines = "69-94" } },
 ]
@@ -49,6 +52,6 @@ id = "test-git-rules-appended"
 select = { lines = "115-129" }
 note = "Git rules are appended to existing rules once, and not duplicated when already present with CRLF endings."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.layout", select = { lines = "475-503" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
+  { ref = "code.evidence.layout", select = { lines = "500-537" } },
 ]

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.exec"
 title = "crates/evidence/src/exec.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/exec.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"

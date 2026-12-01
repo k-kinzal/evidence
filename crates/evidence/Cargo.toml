@@ -9,7 +9,13 @@ repository.workspace = true
 authors.workspace = true
 keywords = ["evidence", "provenance", "lineage", "osint"]
 
+[features]
+xml = ["span-select/xml"]
+html = ["span-select/html"]
+yaml = ["span-select/yaml"]
+
 [dependencies]
+evidence-transport.workspace = true
 evidence-ledger.workspace = true
 argon2.workspace = true
 figment.workspace = true

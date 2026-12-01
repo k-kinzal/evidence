@@ -30,13 +30,13 @@ fn protected_state_distinguishes_malformed_ciphertext_from_invalid_plaintext() {
 fn pending_snapshot_locks_refuse_replacement_until_their_data_is_restored() {
     use evidence_ledger::objects::ObjectId;
 
+    use crate::adoption::AcceptedSubject;
     use crate::format::{PlainSnapshot, ReplayState};
-    use crate::lockfile::Entry;
 
     let dir = tempfile::tempdir().unwrap();
     crate::Project::init(dir.path()).unwrap();
     let layout = Layout::open(dir.path()).unwrap();
-    let definition = "version = 1\nid = 'snapshot'\n";
+    let definition = "version = 2\nid = 'snapshot'\n";
     let plain = PlainSnapshot {
         object: ObjectId::of(b"plaintext manifest held by the peer"),
         definition: ObjectId::of(definition.as_bytes()),
@@ -49,34 +49,27 @@ fn pending_snapshot_locks_refuse_replacement_until_their_data_is_restored() {
     };
     for (entry, reason) in [
         (
-            Entry {
+            AcceptedSubject {
                 plain: Some(plain),
-                ..Entry::default()
+                ..AcceptedSubject::default()
             },
             "the accepted snapshot is locked; restore its plaintext chunks from Git first",
         ),
         (
-            Entry {
+            AcceptedSubject {
                 replay: Some(replay),
-                ..Entry::default()
+                ..AcceptedSubject::default()
             },
             "the accepted snapshot is locked; retrieve its exact input versions first",
         ),
     ] {
-        let mut lock = LockFile::load(&layout).unwrap();
+        let mut lock = AdoptedSubjects::load(&layout).unwrap();
         lock.replace("snapshot", entry.clone());
-        let mut tx = layout.journal().begin("pending-test").unwrap();
-        lock.stage(&layout, &mut tx).unwrap();
-        tx.commit().unwrap();
-
-        let lock_path = layout.meta_dir().join("evidence.lock");
-        let recorded = fs::read(&lock_path).unwrap();
-        let lock = LockFile::load(&layout).unwrap();
         let state = lock.state(&layout, definition).unwrap();
         let pending = state.pending.as_ref().unwrap();
         assert_eq!(pending.plain, entry.plain);
         assert_eq!(pending.replay, entry.replay);
         assert_eq!(writable(state).unwrap_err(), reason);
-        assert_eq!(fs::read(&lock_path).unwrap(), recorded);
+        assert_eq!(lock.entry("snapshot"), entry);
     }
 }

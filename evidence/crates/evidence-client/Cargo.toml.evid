@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "manifest.evidence-client"
 title = "crates/evidence-client/Cargo.toml"
 tags = ["manifest"]
 subject = "../../../crates/evidence-client/Cargo.toml"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "package"
@@ -10,7 +13,7 @@ select = { lines = "1-9" }
 note = "The client is a separate library crate in the Evidence workspace."
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "manifest.workspace", select = { lines = "3-28" } },
+  { ref = "manifest.workspace", select = { lines = "3-27" } },
 ]
 
 [[claims]]

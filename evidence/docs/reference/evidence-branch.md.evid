@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.evidence-branch"
 title = "evidence branch"
 tags = ["docs"]
 subject = "../../../docs/reference/evidence-branch.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "title"
@@ -35,15 +38,15 @@ note = "Branches as named lines with a fixed `main` line and random lines for cr
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "248-251" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "253-267" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1371-1404" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1406-1413" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "238-247" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "287-290" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-299" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1711-1720" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1800-1836" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1838-1845" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "158-161" } }, { ref = "code.evidence.distributed.record", select = { lines = "429-438" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1046-1095" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "400-481" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1550-1647" } }]
 
 [[claims]]
 id = "options"
@@ -62,11 +65,11 @@ note = "`user.name` is the author of the `define` records captured before branch
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.format.config", select = { lines = "48-55" } },
-  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "248-267" } }]
+  { ref = "code.evidence.format.config", select = { lines = "44-51" } },
+  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "501-516" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1412-1456" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "287-299" } }]
 
 [[claims]]
 id = "output"
@@ -74,8 +77,8 @@ select = { heading = "## Output" }
 note = "Listing prints `* NAME` or `  NAME` per branch and, with `--json`, the `branches` key with `current` and `names`; creating and deleting print nothing, as the CLI's `branch` arm prints and the listing test checks."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1046-1095" } }]
 
 [[claims]]
 id = "exit-status"
@@ -84,9 +87,9 @@ note = "Every refusal of `branch` is an error, which the CLI maps to exit status
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1371-1413" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "354-362" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1800-1845" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1046-1095" } }]
 
 [[claims]]
 id = "examples"
@@ -94,13 +97,13 @@ select = { heading = "## Examples" }
 note = "The transcripts show the moving current-branch marker, a branch listed after `update --branch` fetched it, deletion refused for the current branch, an invalid name, and a bare peer that lists but cannot create, which the listing, fetching, and worktree-requirement code produce and the tests verify."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1371-1413" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "260-270" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1711-1720" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1800-1845" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "354-362" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1046-1095" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "400-481" } }]
 
 [[claims]]
 id = "see-also"

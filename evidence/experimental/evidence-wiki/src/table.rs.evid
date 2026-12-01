@@ -1,0 +1,62 @@
+version = 2
+id = "code.evidence-wiki.table"
+title = "experimental/evidence-wiki/src/table.rs"
+tags = ["code"]
+subject = "../../../../experimental/evidence-wiki/src/table.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-6" }
+note = "Tables from CSV, TSV, JSON, JSON Lines, and TOML subjects, and SQL over them in an in-memory database."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
+
+[[claims]]
+id = "table-kind"
+select = { lines = "8-48" }
+note = "The table formats and how a subject's file name selects one."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
+
+[[claims]]
+id = "table-views"
+select = { lines = "50-98" }
+note = "Rows and columns with nested values, given as JSON for grids, as records for charts, and as CSV for agents."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
+
+[[claims]]
+id = "table-from-values"
+select = { lines = "100-165" }
+note = "Turns JSON values into rows and columns: arrays of objects as records, an object by its largest array of objects or else its entries, a scalar as one value."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
+
+[[claims]]
+id = "cell-values"
+select = { lines = "167-192" }
+note = "Cells as text, and typed cells of delimited text: numbers become numbers, empty cells null."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
+
+[[claims]]
+id = "parse"
+select = { lines = "194-262" }
+note = "Parses each table format, naming empty or extra columns and making duplicated column names unique."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
+
+[[claims]]
+id = "sql-name"
+select = { lines = "264-269" }
+note = "The SQL table name of a page ID."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
+
+[[claims]]
+id = "query"
+select = { lines = "271-356" }
+note = "Runs one SQL statement on a copy of the rows in an in-memory database that forbids ATTACH and accepts only read-only statements, returning at most a number of rows."
+evidence = [{ ref = "spec.extensions", select = { heading = "### The Server's Security Model" } }, { ref = "spec.extensions", select = { heading = "### Static Site and Server" } }, { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
+
+[[claims]]
+id = "tests"
+select = { lines = "358-417" }
+note = "Unit tests: delimited text is typed and its columns named; JSON shapes, JSON Lines, and TOML become tables; queries are read-only and truncated."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } }, { ref = "code.evidence-wiki.table", select = { lines = "194-262" } }, { ref = "code.evidence-wiki.table", select = { lines = "100-165" } }, { ref = "code.evidence-wiki.table", select = { lines = "271-356" } }, { ref = "code.evidence-wiki.table", select = { lines = "264-269" } }]

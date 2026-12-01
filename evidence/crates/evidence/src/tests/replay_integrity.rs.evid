@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence.unit.replay_integrity"
 title = "crates/evidence/src/tests/replay_integrity.rs"
 tags = ["test"]
 subject = "../../../../../crates/evidence/src/tests/replay_integrity.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-module-header"
@@ -20,7 +23,7 @@ note = "An absent replay object does not open and the version keeps waiting; a t
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
-  { ref = "code.evidence.replay", select = { lines = "453-522" } },
+  { ref = "code.evidence.replay", select = { lines = "554-634" } },
 ]
 
 [[claims]]
@@ -29,8 +32,8 @@ select = { lines = "41-66" }
 note = "Derives the replay key bound to the ID and inputs from the exact input bytes, and encrypts test frames, with a length-prefixed state header, under it."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay", select = { lines = "196-267" } },
-  { ref = "code.evidence.replay", select = { lines = "390-422" } },
+  { ref = "code.evidence.replay", select = { lines = "273-369" } },
+  { ref = "code.evidence.replay", select = { lines = "490-522" } },
 ]
 
 [[claims]]
@@ -40,5 +43,5 @@ note = "A replay object that authenticates but carries an invalid type, an overs
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "spec.reproduction", select = { heading = "## What Is Guaranteed" } },
-  { ref = "code.evidence.replay", select = { lines = "523-564" } },
+  { ref = "code.evidence.replay", select = { lines = "635-681" } },
 ]

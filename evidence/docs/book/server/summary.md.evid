@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.server.summary"
 title = "Summary"
 tags = ["docs"]
 subject = "../../../../docs/book/server/summary.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "running-a-shared-peer"

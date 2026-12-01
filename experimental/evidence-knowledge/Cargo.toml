@@ -1,0 +1,32 @@
+[package]
+name = "evidence-knowledge"
+description = "Evidence-backed ontologies, knowledge graphs, and decision traces"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["evidence", "ontology", "knowledge-graph", "provenance"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+evidence.workspace = true
+jiff.workspace = true
+percent-encoding.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+span-select.workspace = true
+tempfile.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["process"] }
+
+[dev-dependencies]
+evidence-reconcile = { path = "../../crates/evidence-reconcile" }
+
+[lints]
+workspace = true

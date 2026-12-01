@@ -38,8 +38,18 @@ pub trait Record: Clone + Serialize + DeserializeOwned {
     /// Path components reserved by this client when exchanging directory objects.
     const RESERVED_NAMES: &'static [&'static str] = &[];
 
+    /// Projects unlocked process-local payloads back to their stored representation.
+    fn wire(&self) -> std::borrow::Cow<'_, Self> {
+        std::borrow::Cow::Borrowed(self)
+    }
+
     /// Returns the structural fields used for graph validation and synchronization.
     fn links(&self) -> RecordLinks<'_>;
+
+    /// Checks the supported wire version and public metadata without parsing a client payload.
+    fn validate_wire(&self) -> Result<()> {
+        Ok(())
+    }
 
     /// Checks client-specific invariants before a record can enter the ledger.
     fn validate(&self) -> Result<()> {
@@ -59,6 +69,18 @@ pub trait Record: Clone + Serialize + DeserializeOwned {
 
 /// Validates a record and encodes the exact bytes used to calculate its identity.
 pub fn encode_record(record: &impl Record) -> Result<Vec<u8>> {
+    let record = record.wire();
+    record.validate()?;
+    canonical_bytes(record.as_ref())
+}
+
+/// Encodes a stored record for relay, checking only the versioned wire format and links.
+pub fn transfer_bytes(record: &impl Record) -> Result<Vec<u8>> {
+    canonical_bytes(record.wire().as_ref())
+}
+
+fn canonical_bytes(record: &impl Record) -> Result<Vec<u8>> {
+    record.validate_wire()?;
     let links = record.links();
     if !valid_record_id(links.id)
         || !valid_name(links.branch)
@@ -76,8 +98,8 @@ pub fn encode_record(record: &impl Record) -> Result<Vec<u8>> {
             links.id
         )));
     }
-    record.validate()?;
-    let bytes = serde_json::to_vec(record).map_err(invalid_json)?;
+    let value = serde_json::to_value(record).map_err(invalid_json)?;
+    let bytes = canonical_json(&value)?;
     if bytes.len() > MAX_RECORD {
         return Err(Error::Invalid(
             "evidence record exceeds the size limit".into(),
@@ -86,13 +108,35 @@ pub fn encode_record(record: &impl Record) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
+// Record integers must survive an ECMAScript numeric round trip across implementations.
+fn canonical_json(value: &serde_json::Value) -> Result<Vec<u8>> {
+    fn interoperable(value: &serde_json::Value) -> bool {
+        const MAX_SAFE: u64 = (1 << 53) - 1;
+        match value {
+            serde_json::Value::Object(map) => map.values().all(interoperable),
+            serde_json::Value::Array(values) => values.iter().all(interoperable),
+            serde_json::Value::Number(n) if n.is_u64() => n.as_u64().is_some_and(|v| v <= MAX_SAFE),
+            serde_json::Value::Number(n) if n.is_i64() => {
+                n.as_i64().is_some_and(|v| v.unsigned_abs() <= MAX_SAFE)
+            }
+            _ => true,
+        }
+    }
+    if !interoperable(value) {
+        return Err(Error::Invalid(
+            "record integer exceeds the interoperable JSON range".into(),
+        ));
+    }
+    serde_json_canonicalizer::to_vec(value).map_err(invalid_json)
+}
+
 /// Checks a record's identity, canonical encoding, and structure before returning it.
 pub fn decode_record<R: Record>(id: ObjectId, bytes: &[u8]) -> Result<R> {
     if bytes.len() > MAX_RECORD || ObjectId::of(bytes) != id {
         return Err(Error::Invalid(format!("invalid record hash {id}")));
     }
     let record: R = serde_json::from_slice(bytes).map_err(invalid_json)?;
-    if encode_record(&record)? != bytes {
+    if canonical_bytes(&record)? != bytes {
         return Err(Error::Invalid(format!("noncanonical record {id}")));
     }
     Ok(record)
@@ -127,4 +171,19 @@ pub fn portable_path(path: &str) -> bool {
         && !path.contains(['\\', ':'])
         && !path.chars().any(char::is_control)
         && path.split('/').all(|part| !matches!(part, "" | "." | ".."))
+}
+
+#[cfg(test)]
+mod canonical_tests {
+    use super::canonical_json;
+
+    #[test]
+    fn utf16_key_order_and_interoperable_numbers() {
+        let value = serde_json::json!({"\u{e000}": -0.0, "\u{10000}": 4.5});
+        assert_eq!(
+            canonical_json(&value).ok().as_deref(),
+            Some("{\"\u{10000}\":4.5,\"\u{e000}\":0}".as_bytes())
+        );
+        assert!(canonical_json(&serde_json::json!({"n": [9_007_199_254_740_993_u64]})).is_err());
+    }
 }

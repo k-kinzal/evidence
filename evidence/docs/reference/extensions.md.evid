@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.extensions"
 title = "Extensions"
 tags = ["docs"]
 subject = "../../../docs/reference/extensions.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "extensions"
@@ -13,8 +16,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
   { ref = "doc.install", select = { lines = "1" } },
   { ref = "doc.reference.evidence-assess", select = { lines = "1" } },

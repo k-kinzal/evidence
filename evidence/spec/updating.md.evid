@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "spec.updating"
 title = "Updating"
 tags = ["spec"]
 subject = "../../spec/updating.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"

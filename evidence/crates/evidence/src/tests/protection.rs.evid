@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence.unit.protection"
 title = "crates/evidence/src/tests/protection.rs"
 tags = ["test"]
 subject = "../../../../../crates/evidence/src/tests/protection.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-module-header"
@@ -24,8 +27,8 @@ evidence = [
 
 [[claims]]
 id = "test-pending-snapshot-locks"
-select = { lines = "29-82" }
-note = "An accepted version that is not yet restored, plaintext or replay, cannot be replaced and reports what it waits for, without changing the lockfile."
+select = { lines = "29-75" }
+note = "An accepted version that is not yet restored, plaintext or replay, cannot be replaced and reports what it waits for, while preserving the selected record."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
   { ref = "code.evidence.protection", select = { lines = "17-38" } },

@@ -1,17 +1,20 @@
-version = 1
+version = 2
 id = "doc.book.distributed.acquisitions"
 title = "Acquisitions and Reconstruction"
 tags = ["docs"]
 subject = "../../../../docs/book/distributed/acquisitions.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
 select = { lines = "1-9" }
 note = "An acquisition brings data from outside the project, and peers never send each other its bytes, as the reproduction spec and the capture of acquisition records define."
 evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Three Kinds of Knowledge" } },
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1311-1341" } },
 ]
 
 [[claims]]
@@ -22,23 +25,23 @@ evidence = [
   { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1311-1341" } },
   { ref = "code.evidence.distributed.record", select = { lines = "37-42" } },
 ]
 
 [[claims]]
 id = "which-productions"
 select = { heading = "## Which Productions Are Acquisitions" }
-note = "A subject writer without inputs is an acquisition unless `acquisition = false`, and one with inputs only with `acquisition = true`; an inputless result is encrypted unless plaintext is requested and is otherwise reported `the accepted subject has no portable snapshot`, as the production kind, the storage policy and the local-only reasons implement."
+note = "A subject writer explicitly declares acquisition when participants must obtain the external source independently. The input count does not determine this contract."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-  { ref = "code.evidence.format.evid", select = { lines = "328-347" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
+  { ref = "code.evidence.format.evid", select = { lines = "341-360" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "9-24" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1699" } },
 ]
 
 [[claims]]
@@ -47,8 +50,8 @@ select = { heading = "## Each Peer Runs Its Own Acquisitions" }
 note = "Without a reconstruction command, a received acquisition arrives without content and the recipient's update runs the acquisition itself, possibly getting other data, as the capture of acquisition records and the reproduction spec's local-only versions describe."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
-  { ref = "code.evidence.update", select = { lines = "948-1009" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1311-1341" } },
+  { ref = "code.evidence.update", select = { lines = "1001-1062" } },
 ]
 
 [[claims]]
@@ -58,13 +61,13 @@ note = "`locator` values, fixed text or trimmed command output, are evaluated af
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence.format.evid", select = { lines = "263-326" } },
-  { ref = "code.evidence.format.evid", select = { lines = "432-440" } },
+  { ref = "code.evidence.format.evid", select = { lines = "276-339" } },
+  { ref = "code.evidence.format.evid", select = { lines = "445-453" } },
   { ref = "code.evidence.exec", select = { lines = "180-204" } },
-  { ref = "code.evidence.update", select = { lines = "948-1009" } },
-  { ref = "code.evidence.update", select = { lines = "1040-1043" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1704-1858" } },
+  { ref = "code.evidence.update", select = { lines = "1001-1062" } },
+  { ref = "code.evidence.update", select = { lines = "1093-1097" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1311-1341" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1742-1899" } },
   { ref = "code.evidence.exec", select = { lines = "460-480" } },
 ]
 
@@ -75,9 +78,9 @@ note = "An acquisition with an interval or locator but no `reconstruct` is local
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1699" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
 ]
 
 [[claims]]
@@ -87,9 +90,9 @@ note = "An acquisition rests on no dependency and is encrypted by default, its d
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
-  { ref = "code.evidence.replay", select = { lines = "275-343" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1704-1858" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
+  { ref = "code.evidence.replay", select = { lines = "377-443" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1742-1899" } },
 ]
 
 [[claims]]
@@ -97,7 +100,7 @@ id = "acquisitions-and-git"
 select = { heading = "## Acquisitions and Git" }
 note = "Git can share a public acquisition snapshot. Peer capture removes the plaintext snapshot and retains the eligible acquisition recipe and proof."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "985-1001" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1610-1646" } },
 ]

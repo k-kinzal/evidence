@@ -42,8 +42,8 @@ evidence file without the subject, and its dependents wait (see
 [evidence clone](evidence-clone.md#examples)).
 
 Pushing to a peer served by [evidence daemon](evidence-daemon.md) requires that the
-daemon accept pushes from this address for the target branch (`daemon.receive` and
-`daemon.write` in the daemon's project) and that the push stay within its size limits.
+daemon accept pushes from this address for the target branch (`extensions.daemon.receive` and
+`extensions.daemon.write` in the daemon's project) and that the push stay within its size limits.
 Otherwise, the push fails with an error from the peer, such as
 `peer: this daemon is read-only`.
 

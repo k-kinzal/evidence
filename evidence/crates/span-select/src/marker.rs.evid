@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.span-select.marker"
 title = "crates/span-select/src/marker.rs"
 tags = ["code"]
 subject = "../../../../crates/span-select/src/marker.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "has-token"

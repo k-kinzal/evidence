@@ -1,12 +1,15 @@
-version = 1
+version = 2
 id = "spec.reproduction"
 title = "Reproduction"
 tags = ["spec"]
 subject = "../../spec/reproduction.md"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "intro"
-select = { lines = "1-16" }
+select = { lines = "1-6" }
 note = "Top-anchored: the title and the introduction."
 evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
 
@@ -17,7 +20,7 @@ evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibilit
 
 [[claims]]
 id = "a-running-example"
-select = { heading = "## A Running Example" }
+select = { heading = "## A Worked Example" }
 note = "The earlier running example supplies the score project. The numbered releases and private notes are introduced here for the reproduction example."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## A Running Example" } },
@@ -26,7 +29,7 @@ evidence = [
 
 [[claims]]
 id = "three-kinds-of-knowledge"
-select = { heading = "## Three Kinds of Knowledge" }
+select = { heading = "## How a Recipient Obtains Content" }
 evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
 
 [[claims]]

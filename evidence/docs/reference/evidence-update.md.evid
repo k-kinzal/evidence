@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.evidence-update"
 title = "evidence update"
 tags = ["docs"]
 subject = "../../../docs/reference/evidence-update.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "title"
@@ -39,22 +42,22 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } },
-  { ref = "code.evidence.update", select = { lines = "302-313" } },
-  { ref = "code.evidence.update", select = { lines = "320-355" } },
-  { ref = "code.evidence.update", select = { lines = "423-462" } },
-  { ref = "code.evidence.update", select = { lines = "1269-1338" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "689-759" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "846-892" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-219" } },
+  { ref = "code.evidence.update", select = { lines = "303-314" } },
+  { ref = "code.evidence.update", select = { lines = "321-356" } },
+  { ref = "code.evidence.update", select = { lines = "434-473" } },
+  { ref = "code.evidence.update", select = { lines = "1339-1424" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "149-196" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "709-779" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "842-919" } }]
 
 [[claims]]
 id = "definition-diagnostics"
 select = { lines = "62-65" }
 evidence = [
   { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
-  { ref = "code.evidence.update", select = { lines = "498-529" } },
+  { ref = "code.evidence.update", select = { lines = "509-540" } },
   { ref = "test.evidence-cli.cli", select = { lines = "281-339" } },
 ]
 
@@ -67,16 +70,16 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Propagation" } },
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "code.evidence.update", select = { lines = "227-236" } },
-  { ref = "code.evidence.update", select = { lines = "238-300" } },
-  { ref = "code.evidence.update", select = { lines = "602-678" } },
-  { ref = "code.evidence.update", select = { lines = "576-600" } },
-  { ref = "code.evidence.status", select = { lines = "407-458" } },
-  { ref = "code.evidence.status", select = { lines = "459-476" } },
-  { ref = "code.evidence.status", select = { lines = "477-498" } },
-  { ref = "code.evidence.status", select = { lines = "499-518" } },
-  { ref = "code.evidence.status", select = { lines = "519-530" } },
+  { ref = "code.evidence.update", select = { lines = "238-301" } },
+  { ref = "code.evidence.update", select = { lines = "614-691" } },
+  { ref = "code.evidence.update", select = { lines = "588-612" } },
+  { ref = "code.evidence.status", select = { lines = "429-480" } },
+  { ref = "code.evidence.status", select = { lines = "481-498" } },
+  { ref = "code.evidence.status", select = { lines = "499-520" } },
+  { ref = "code.evidence.status", select = { lines = "521-540" } },
+  { ref = "code.evidence.status", select = { lines = "541-552" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
-  { ref = "test.evidence.project", select = { lines = "1222-1271" } }]
+  { ref = "test.evidence.project", select = { lines = "1259-1308" } }]
 
 [[claims]]
 id = "recording-pins"
@@ -85,10 +88,10 @@ note = "`--pin` records the subject and pins the selected claims (all or `ID#CLA
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.pin", select = { lines = "181-195" } },
-  { ref = "code.evidence.pin", select = { lines = "209-253" } },
-  { ref = "code.evidence.pin", select = { lines = "342-389" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
+  { ref = "code.evidence.pin", select = { lines = "185-199" } },
+  { ref = "code.evidence.pin", select = { lines = "213-258" } },
+  { ref = "code.evidence.pin", select = { lines = "350-397" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "221-285" } },
   { ref = "test.evidence.acceptance", select = { lines = "475-492" } },
   { ref = "test.evidence.acceptance", select = { lines = "1076-1095" } }]
 
@@ -101,14 +104,14 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "244-258" } },
   { ref = "code.evidence.update", select = { lines = "34-49" } },
-  { ref = "code.evidence.update", select = { lines = "314-318" } },
-  { ref = "code.evidence.update", select = { lines = "397-422" } },
+  { ref = "code.evidence.update", select = { lines = "315-319" } },
+  { ref = "code.evidence.update", select = { lines = "408-433" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "400-481" } }]
 
 [[claims]]
 id = "configuration"
@@ -116,15 +119,15 @@ select = { heading = "## Configuration" }
 note = "The keys an update reads (peers, branch upstream, jobs, timeout, store, user, gc.auto, discovery.ignore) are those of the configuration types and the spec's table."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.format.config", select = { lines = "48-55" } },
-  { ref = "code.evidence.format.config", select = { lines = "57-67" } },
-  { ref = "code.evidence.format.config", select = { lines = "69-87" } },
-  { ref = "code.evidence.format.config", select = { lines = "89-96" } },
-  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "code.evidence.format.config", select = { lines = "114-126" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "536-550" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
+  { ref = "code.evidence.format.config", select = { lines = "44-51" } },
+  { ref = "code.evidence.format.config", select = { lines = "53-63" } },
+  { ref = "code.evidence.format.config", select = { lines = "65-83" } },
+  { ref = "code.evidence.format.config", select = { lines = "85-92" } },
+  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
+  { ref = "code.evidence.format.config", select = { lines = "110-122" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "501-516" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "578-595" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } }]
 
 [[claims]]
 id = "output"
@@ -133,15 +136,15 @@ note = "The display order, diagnostic and pin lines, and JSON fields follow the 
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-263" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "264-284" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "306-346" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "347-355" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "260-278" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "279-299" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "300-320" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "321-361" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "362-370" } },
   { ref = "code.evidence.update", select = { lines = "70-144" } },
   { ref = "code.evidence.update", select = { lines = "147-225" } },
-  { ref = "code.evidence.pin", select = { lines = "117-179" } },
+  { ref = "code.evidence.pin", select = { lines = "121-183" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } }]
 
 [[claims]]
@@ -153,11 +156,11 @@ evidence = [
   { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "code.evidence.update", select = { lines = "147-225" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
   { ref = "test.evidence-cli.cli", select = { lines = "281-339" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-263" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "463-503" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "260-278" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "694-713" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "483-523" } }]
 
 [[claims]]
 id = "examples"
@@ -166,14 +169,14 @@ note = "The transcripts show first runs, input changes with affected pairs, isol
 evidence = [
   { ref = "spec.updating", select = { heading = "## The Example, Updated" } },
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "306-346" } },
-  { ref = "code.evidence.update", select = { lines = "602-678" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "321-361" } },
+  { ref = "code.evidence.update", select = { lines = "614-691" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
-  { ref = "test.evidence.project", select = { lines = "1222-1271" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "694-713" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "400-481" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "781-892" } },
+  { ref = "test.evidence.project", select = { lines = "1259-1308" } },
   { ref = "test.evidence.acceptance", select = { lines = "1076-1095" } }]
 
 [[claims]]

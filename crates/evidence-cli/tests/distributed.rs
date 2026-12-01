@@ -60,6 +60,18 @@ impl Test {
         .success();
     }
 
+    fn key_holder(&self, name: &str, owner: &Path, peer: &Path) -> PathBuf {
+        let reader = self.init(name, false);
+        fs::create_dir_all(reader.join(".evidence/private")).unwrap();
+        fs::copy(
+            owner.join(".evidence/private/key"),
+            reader.join(".evidence/private/key"),
+        )
+        .unwrap();
+        self.remote(&reader, peer);
+        reader
+    }
+
     fn clone(&self, peer: &Path, name: &str) -> PathBuf {
         self.run(self.root.path(), &["clone", peer.to_str().unwrap(), name])
             .success();
@@ -70,21 +82,22 @@ impl Test {
 fn public(dir: &Path, id: &str, text: &str) {
     fs::write(
         dir.join(format!("{id}.txt.evid")),
-        format!("version = 1\nid = {id:?}\n[storage]\nencryption = false\n"),
+        format!("version = 2\nid = {id:?}\n[storage]\nencryption = false\n"),
     )
     .unwrap();
     fs::write(dir.join(format!("{id}.txt")), text).unwrap();
 }
 
 fn relay_manifest(relay: &Path, version: &Value) -> PathBuf {
-    let object: evidence_ledger::objects::ObjectId = version["record"]["lock"]["plain"]["object"]
-        .as_str()
-        .unwrap()
-        .parse()
-        .unwrap();
+    let object: evidence_ledger::objects::ObjectId =
+        version["record"]["adoption"]["plain"]["object"]
+            .as_str()
+            .unwrap()
+            .parse()
+            .unwrap();
     let hex = object.to_hex();
     relay
-        .join(".evidence/distributed/objects/plain/v1/manifest")
+        .join(".evidence/objects/plain/v1/manifest")
         .join(&hex[..2])
         .join(&hex[2..])
 }
@@ -142,7 +155,7 @@ fn fetch_is_partial_and_dry_run_does_not_restore_subjects() {
     public(&author, "input", "input\n");
     public(&author, "unrelated", "elsewhere\n");
     fs::write(author.join("report.txt.evid"),
-        "version = 1\nid = \"report\"\n\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\ninputs = [\"input\"]\nrun = [\"cp\", \"{input.input}\", \"{output}\"]\n").unwrap();
+        "version = 2\nid = \"report\"\n[storage]\nencryption = false\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\ninputs = [\"input\"]\nrun = [\"cp\", \"{input.input}\", \"{output}\"]\n").unwrap();
     test.run(&author, &["update", "--pin", "input", "unrelated"])
         .success();
     test.run(&author, &["update"]).success();
@@ -151,6 +164,7 @@ fn fetch_is_partial_and_dry_run_does_not_restore_subjects() {
 
     test.remote(&reader, &relay);
     let fetched = test.json(&reader, &["update", "--dry-run", "report"]);
+    assert!(!reader.join(".evidence/distributed/records").exists());
     let count = fetched["update"]["fetched"].as_u64().unwrap();
     assert!(count >= 2);
     test.run(&reader, &["log", "unrelated", "--all"])
@@ -262,7 +276,7 @@ fn a_concurrent_deletion_and_edit_require_a_parent_version_to_resolve() {
     let deletion = test.json(&author, &["log", "notes"])["log"][0]["version"].clone();
     test.run(&author, &["push"]).success();
     let definition =
-        "version = 1\nid = 'notes'\ntitle = 'Concurrent edit'\n[storage]\nencryption = false\n";
+        "version = 2\nid = 'notes'\ntitle = 'Concurrent edit'\n[storage]\nencryption = false\n";
     fs::write(reader.join("notes.txt.evid"), definition).unwrap();
     test.run(&reader, &["update", "--offline"]).success();
     let edit = test.json(&reader, &["log", "notes"])["log"][0]["version"].clone();
@@ -406,6 +420,12 @@ fn fetching_another_branch_preserves_main_until_an_explicit_switch() {
     assert!(fetched["update"]["fetched"].as_u64().unwrap() >= 1);
     assert_eq!(fetched["update"]["runs"], json!([]));
     assert_eq!(
+        test.json(&reader, &["branch"])["branches"]["names"],
+        json!(["main"])
+    );
+    test.run(&reader, &["update", "--branch", "preview"])
+        .success();
+    assert_eq!(
         test.json(&reader, &["branch"])["branches"],
         json!({"current":"main", "names":["main","preview"]})
     );
@@ -508,13 +528,13 @@ fn incoming_snapshot_respects_a_missing_subject_owned_by_another_pair() {
     let author = test.init("author", false);
     let reader = test.init("reader", false);
     let incoming =
-        "version = 1\nid = 'incoming'\nsubject = 'payload.txt'\n[storage]\nencryption = false\n";
+        "version = 2\nid = 'incoming'\nsubject = 'payload.txt'\n[storage]\nencryption = false\n";
     fs::write(author.join("incoming.txt.evid"), incoming).unwrap();
     fs::write(author.join("payload.txt"), "published payload\n").unwrap();
     test.run(&author, &["update", "--pin", "incoming"])
         .success();
 
-    let owner = "version = 1\nid = 'owner'\nsubject = 'payload.txt'\n";
+    let owner = "version = 2\nid = 'owner'\nsubject = 'payload.txt'\n";
     fs::write(reader.join("owner.txt.evid"), owner).unwrap();
     fs::write(reader.join("payload.txt"), "local payload\n").unwrap();
     test.run(&reader, &["update", "--pin", "owner"]).success();
@@ -540,7 +560,7 @@ fn incoming_snapshot_respects_a_missing_subject_owned_by_another_pair() {
         owner.as_bytes()
     );
 
-    fs::write(reader.join("owner.txt.evid"), "version = 1\nid = 'owner'\n").unwrap();
+    fs::write(reader.join("owner.txt.evid"), "version = 2\nid = 'owner'\n").unwrap();
     fs::write(reader.join("owner.txt"), "local payload\n").unwrap();
     test.run(&reader, &["update", "--offline"]).success();
     assert_eq!(
@@ -581,7 +601,7 @@ fn moving_a_peer_definition_waits_for_an_occupied_destination_to_be_cleared() {
 
     fs::create_dir(reader.join("moved")).unwrap();
     let occupied = reader.join("moved/notes.txt.evid");
-    let existing = "version = 1\nid = 'separate'\n";
+    let existing = "version = 2\nid = 'separate'\n";
     fs::write(&occupied, existing).unwrap();
     fs::write(reader.join("moved/notes.txt"), "local work\n").unwrap();
     let blocked = test.run(&reader, &["--json", "update"]).code(1);
@@ -696,7 +716,7 @@ fn missing_peer_objects_block_dependent_updates_until_the_objects_arrive() {
     public(&author, "notes", contents);
     fs::write(
         author.join("report.txt.evid"),
-        r#"version = 1
+        r#"version = 2
 id = "report"
 [storage]
 encryption = false
@@ -817,7 +837,7 @@ fn peer_dry_run_reports_divergence_and_online_update_combines_the_heads() {
     );
     let fetched = test.json(&b, &["log", "notes"]);
     let fetched = fetched["log"].as_array().unwrap();
-    assert!(fetched.iter().any(|version| version["version"] == a_head));
+    assert!(!fetched.iter().any(|version| version["version"] == a_head));
     assert!(fetched.iter().any(|version| version["version"] == b_head));
     assert!(
         fetched
@@ -828,8 +848,10 @@ fn peer_dry_run_reports_divergence_and_online_update_combines_the_heads() {
     let manifest = relay_manifest(&relay, &a_log["log"][0]);
     let bytes = fs::read(&manifest).unwrap();
     fs::remove_file(&manifest).unwrap();
-    let lock_path = b.join(".evidence/evidence.lock");
-    let previous_lock = fs::read(&lock_path).unwrap();
+    let adoptions = evidence_ledger::Ledger::<evidence_client::core::distributed::Record>::at(
+        b.join(".evidence/distributed"),
+    );
+    let previous_lock = adoptions.accepted_heads("main").unwrap();
     let blocked = test.run(&b, &["--json", "update", "notes"]).code(1);
     let blocked: Value = serde_json::from_slice(&blocked.get_output().stdout).unwrap();
     assert!(
@@ -844,8 +866,15 @@ fn peer_dry_run_reports_divergence_and_online_update_combines_the_heads() {
         "{blocked}"
     );
     assert_eq!(fs::read(b.join("notes.txt")).unwrap(), b"first\nnew last\n");
-    assert_eq!(fs::read(&lock_path).unwrap(), previous_lock);
-    assert_eq!(test.json(&b, &["log", "notes"])["log"], json!(fetched));
+    assert_eq!(adoptions.accepted_heads("main").unwrap(), previous_lock);
+    let imported = test.json(&b, &["log", "notes"]);
+    assert!(
+        imported["log"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v["version"] == a_head)
+    );
 
     fs::write(manifest, bytes).unwrap();
     test.run(&b, &["update", "notes"]).success();
@@ -890,6 +919,7 @@ fn resolving_fetched_concurrent_versions_keeps_the_local_snapshot_and_both_paren
         fs::read_to_string(right.join("notes.txt")).unwrap(),
         "right editing\n"
     );
+    test.run(&right, &["update", "notes"]).code(1);
     let resolution = test.json(&right, &["resolve", "notes", "--take", "ours"]);
     assert_eq!(resolution["resolve"]["id"], "notes");
     assert_eq!(
@@ -1031,10 +1061,14 @@ fn lists_current_branch_and_removes_only_an_inactive_local_branch() {
         .success()
         .stdout("* main\n  proposal\n");
     test.run(&repo, &["switch", "proposal"]).success();
-    let view = repo.join(".evidence/distributed/local/view.json");
-    let mut bytes = fs::read(&view).unwrap();
+    let index = evidence_ledger::index::Index::at(repo.join(".evidence/private/worktree.sqlite"));
+    let journal = evidence_ledger::journal::Journal::at(repo.join(".evidence"));
+    let mut bytes = index.get("worktree", "branch").unwrap().unwrap();
     bytes.resize(2 * 1024 * 1024, b' ');
-    fs::write(&view, bytes).unwrap();
+    let mut tx = journal.begin("large-view").unwrap();
+    tx.stage_index(&index, "worktree", "branch", Some(&bytes))
+        .unwrap();
+    tx.commit().unwrap();
     assert_eq!(
         test.json(&repo, &["branch"])["branches"],
         json!({"current":"proposal", "names":["main","proposal"]})
@@ -1066,12 +1100,16 @@ fn switching_branches_restores_private_snapshots_without_exporting_their_bytes()
     let repo = test.init("private", false);
     let relay = test.init("relay", true);
     let subject = repo.join("notes.txt");
-    fs::write(repo.join("notes.txt.evid"), "version = 1\nid = 'notes'\n").unwrap();
+    fs::write(
+        repo.join("notes.txt.evid"),
+        "version = 2\nid = 'notes'\n[storage]\ngrant = 'local_only'\n",
+    )
+    .unwrap();
     fs::write(&subject, "private main\n").unwrap();
     test.run(&repo, &["update", "--pin", "notes"]).success();
     let main = test.json(&repo, &["log", "notes"])["log"][0].clone();
     assert!(main["record"]["local_only"].is_string());
-    assert_eq!(main["record"]["lock"]["plain"], Value::Null);
+    assert_eq!(main["record"]["adoption"]["plain"], Value::Null);
     test.run(&repo, &["branch", "preview"]).success();
     test.run(&repo, &["switch", "preview"])
         .success()
@@ -1200,7 +1238,7 @@ fn merging_disjoint_edits_writes_a_snapshot_for_both_parents() {
     assert_eq!(parents.len(), 2);
     assert!(parents.contains(&main));
     assert!(parents.contains(&proposal));
-    assert!(top["record"]["lock"]["plain"]["object"].is_string());
+    assert!(top["record"]["adoption"]["plain"]["object"].is_string());
 
     assert_eq!(test.json(&repo, &["merge", "proposal"])["merge"], json!([]));
     assert_eq!(test.json(&repo, &["log", "notes"]), log);
@@ -1219,7 +1257,7 @@ fn working_tree_diff_reports_directory_changes_and_nested_snapshot_text() {
     let repo = test.init("directory-diff", false);
     fs::write(
         repo.join("archive.evid"),
-        "version = 1\nid = \"archive\"\nformat = \"directory\"\n[storage]\nencryption = false\n",
+        "version = 2\nid = \"archive\"\nformat = \"directory\"\n[storage]\nencryption = false\n",
     )
     .unwrap();
     let dir = repo.join("archive");
@@ -1307,7 +1345,7 @@ fn diff_reports_changed_and_missing_claim_ranges_against_the_adopted_text() {
     public(&repo, "source", "source text\n");
     fs::write(
         repo.join("notes.md.evid"),
-        r###"version = 1
+        r###"version = 2
 id = "notes"
 title = "Before"
 [storage]
@@ -1366,7 +1404,7 @@ fn binary_diff_reports_sizes_without_emitting_binary_bytes() {
     let repo = test.init("binary-diff", false);
     fs::write(
         repo.join("blob.bin.evid"),
-        "version = 1\nid = \"blob\"\n[storage]\nencryption = false\n",
+        "version = 2\nid = \"blob\"\n[storage]\nencryption = false\n",
     )
     .unwrap();
     fs::write(repo.join("blob.bin"), b"\0a").unwrap();
@@ -1393,10 +1431,10 @@ fn gc_reports_corrupt_shared_chunks_without_pruning_the_snapshot() {
     public(&repo, "notes", body);
     test.run(&repo, &["update", "--pin", "notes"]).success();
     let log = test.json(&repo, &["log", "notes"]);
-    let object = log["log"][0]["record"]["lock"]["plain"]["object"]
+    let object = log["log"][0]["record"]["adoption"]["plain"]["object"]
         .as_str()
         .unwrap();
-    let store = repo.join(".evidence/distributed/objects/plain/v1");
+    let store = repo.join(".evidence/objects/plain/v1");
     let digest = evidence_ledger::objects::ObjectId::of(body.as_bytes()).to_hex();
     let chunk = store.join("chunk").join(&digest[..2]).join(&digest[2..]);
     assert_eq!(fs::read(&chunk).unwrap(), body.as_bytes());
@@ -1456,7 +1494,7 @@ fn diff_and_revert_select_the_requested_recorded_revision() {
     let first = format!("notes@{first}");
     fs::write(
         repo.join("notes.txt.evid"),
-        "version = 1\nid = \"notes\"\ntitle = \"New title\"\n[storage]\nencryption = false\n",
+        "version = 2\nid = \"notes\"\ntitle = \"New title\"\n[storage]\nencryption = false\n",
     )
     .unwrap();
     fs::write(repo.join("notes.txt"), "revised\n").unwrap();
@@ -1561,7 +1599,7 @@ fn overlapping_branch_edits_require_resolution_and_keep_both_parents_in_history(
     let reader_definition = reader.join("notes.txt.evid");
     assert!(!reader_definition.exists());
     assert!(!reader.join("notes.txt").exists());
-    let unrelated = "version = 1\nid = 'different-notes'\n";
+    let unrelated = "version = 2\nid = 'different-notes'\n";
     fs::write(&reader_definition, unrelated).unwrap();
     test.run(&reader, &["resolve", "notes"])
         .failure()
@@ -1715,11 +1753,12 @@ fn reconstructs_the_recorded_source_and_replays_an_encrypted_directory() {
     fs::write(
         author.join("raw.txt.evid"),
         format!(
-            r#"version = 1
+            r#"version = 2
 id = "raw"
 
 [[productions]]
 name = "fetch"
+acquisition = true
 writes = ["subject"]
 run = ["sh", "-c", 'cp "$1/$(cat "$1/latest")" "$2"', "sh", {up:?}, "{{output}}"]
 reconstruct = ["cp", "{up}/{{locator.version}}", "{{output}}"]
@@ -1728,8 +1767,10 @@ locator.version = ["cat", "{up}/latest"]
         ),
     )
     .unwrap();
-    fs::write(author.join("derived.evid"), r#"version = 1
+    fs::write(author.join("derived.evid"), r#"version = 2
 id = "derived"
+[storage]
+grant = "high_entropy_inputs"
 
 [[productions]]
 name = "generate"
@@ -1741,7 +1782,8 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
     test.remote(&author, &hub);
     test.run(&author, &["push"]).success();
     fs::write(upstream.join("latest"), "2\n").unwrap();
-    let clone = test.clone(&hub, "clone");
+    let clone = test.key_holder("clone", &author, &hub);
+    test.run(&clone, &["update"]).success();
     assert_eq!(
         fs::read_to_string(clone.join("raw.txt")).unwrap(),
         "original data from source\n"
@@ -1752,9 +1794,11 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
     );
     assert!(!clone.join("generated.marker").exists());
     let version = test.json(&hub, &["log", "raw"]);
-    assert!(version["log"][0]["record"]["lock"]["plain"].is_null());
+    assert!(version["log"][0]["record"]["adoption"]["plain"].is_null());
+    assert!(version["log"][0]["record"]["adoption"]["acquisition"].is_null());
+    let opened = test.json(&author, &["log", "raw"]);
     assert_eq!(
-        version["log"][0]["record"]["lock"]["acquisition"]["locator"]["version"],
+        opened["log"][0]["record"]["adoption"]["acquisition"]["locator"]["version"],
         "1"
     );
     let derived = test.json(&hub, &["log", "derived"]);
@@ -1780,12 +1824,12 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
     assert!(!clone.join("generated.marker").exists());
     fs::write(item, "original data from source\n").unwrap();
 
-    let replay: evidence_ledger::objects::ObjectId = derived["log"][0]["record"]["lock"]["replay"]
-        ["object"]
-        .as_str()
-        .unwrap()
-        .parse()
-        .unwrap();
+    let replay: evidence_ledger::objects::ObjectId =
+        derived["log"][0]["record"]["adoption"]["replay"]["object"]
+            .as_str()
+            .unwrap()
+            .parse()
+            .unwrap();
     let hash = replay.to_hex();
     let manifest = clone
         .join(".evidence/objects/replay/v1/manifest")
@@ -1844,15 +1888,12 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
     assert!(!clone.join("generated.marker").exists());
 
     fs::write(upstream.join("2"), "rewritten release\n").unwrap();
-    let unreproduced = test.root.path().join("unreproduced");
-    test.run(
-        test.root.path(),
-        &["clone", hub.to_str().unwrap(), "unreproduced"],
-    )
-    .code(1)
-    .stdout(predicate::str::contains(
-        "does not match the recorded acquisition",
-    ));
+    let unreproduced = test.key_holder("unreproduced", &author, &hub);
+    test.run(&unreproduced, &["update"])
+        .code(1)
+        .stdout(predicate::str::contains(
+            "does not match the recorded acquisition",
+        ));
     assert!(!unreproduced.join("raw.txt").exists());
     assert!(!unreproduced.join("derived/item.txt").exists());
 }
@@ -1867,11 +1908,12 @@ fn merging_replay_results_uses_the_version_decodable_with_current_inputs() {
     fs::write(
         left.join("raw.txt.evid"),
         format!(
-            r#"version = 1
+            r#"version = 2
 id = "raw"
 
 [[productions]]
 name = "fetch"
+acquisition = true
 writes = ["subject"]
 run = ["cp", {:?}, "{{output}}"]
 "#,
@@ -1881,8 +1923,10 @@ run = ["cp", {:?}, "{{output}}"]
     .unwrap();
     fs::write(
         left.join("result.txt.evid"),
-        r#"version = 1
+        r#"version = 2
 id = "result"
+[storage]
+grant = "high_entropy_inputs"
 
 [[productions]]
 name = "render"
@@ -1907,7 +1951,8 @@ run = ["sh", "-c", 'printf "%s\n" "$1"; cat "$2"', "sh", "{env.EVIDENCE_TEST_LAB
     render(&left, "common render");
     test.remote(&left, &relay);
     test.run(&left, &["push"]).success();
-    let right = test.clone(&relay, "right");
+    let right = test.key_holder("right", &left, &relay);
+    test.run(&right, &["update"]);
     test.run(&right, &["update", "--offline", "--isolated", "raw"])
         .success();
     test.run(&right, &["update", "--offline"]).success();
@@ -1965,11 +2010,12 @@ fn different_replay_results_for_equivalent_inputs_conflict() {
     fs::write(
         alice.join("raw.txt.evid"),
         format!(
-            r#"version = 1
+            r#"version = 2
 id = "raw"
 
 [[productions]]
 name = "fetch"
+acquisition = true
 writes = ["subject"]
 run = ["cp", {:?}, "{{output}}"]
 "#,
@@ -1979,8 +2025,10 @@ run = ["cp", {:?}, "{{output}}"]
     .unwrap();
     fs::write(
         alice.join("generated.txt.evid"),
-        r#"version = 1
+        r#"version = 2
 id = "generated"
+[storage]
+grant = "high_entropy_inputs"
 
 [[productions]]
 name = "generate"
@@ -2003,7 +2051,8 @@ run = ["sh", "-c", 'printf "%s\n" "$1" > "$2"', "sh", "{env.EVIDENCE_TEST_VARIAN
     update(&alice, "common");
     test.remote(&alice, &hub);
     test.run(&alice, &["push"]).success();
-    let bob = test.clone(&hub, "second");
+    let bob = test.key_holder("second", &alice, &hub);
+    test.run(&bob, &["update"]);
     let mut chosen = Vec::new();
     for (dir, value) in [(&alice, "one"), (&bob, "two")] {
         update(dir, value);
@@ -2013,8 +2062,7 @@ run = ["sh", "-c", 'printf "%s\n" "$1" > "$2"', "sh", "{env.EVIDENCE_TEST_VARIAN
     }
     chosen.sort_unstable();
 
-    let reader = test.init("third", false);
-    test.remote(&reader, &hub);
+    let reader = test.key_holder("third", &alice, &hub);
     let unavailable = test.run(&reader, &["--json", "update"]).code(1);
     let unavailable: Value = serde_json::from_slice(&unavailable.get_output().stdout).unwrap();
     assert!(
@@ -2053,8 +2101,10 @@ fn restored_public_production_tracks_the_accepted_input_versions() {
     public(&author, "scores", "16\n");
     fs::write(
         author.join("total.txt.evid"),
-        r#"version = 1
+        r#"version = 2
 id = "total"
+[storage]
+encryption = false
 [[productions]]
 name = "sum"
 inputs = ["scores"]
@@ -2085,14 +2135,19 @@ fn a_confidential_head_leaves_no_plaintext_snapshot_to_restore() {
     fs::write(author.join("notes.txt"), "now confidential\n").unwrap();
     fs::write(
         author.join("notes.txt.evid"),
-        "version = 1\nid = 'notes'\n[storage]\nencryption = true\n",
+        "version = 2\nid = 'notes'\n[storage]\nencryption = true\ngrant = 'local_only'\n",
     )
     .unwrap();
     test.run(&author, &["update", "--offline", "--pin", "notes"])
         .success();
     let history = test.json(&author, &["log", "notes"]);
-    assert!(history["log"][0]["record"]["lock"]["plain"].is_null());
+    assert!(history["log"][0]["record"]["adoption"]["plain"].is_null());
     assert!(history["log"][0]["record"]["local_only"].is_string());
+    fs::copy(
+        author.join(".evidence/private/key"),
+        reader.join(".evidence/private/key"),
+    )
+    .unwrap();
     test.run(&reader, &["update"]).success();
     assert!(!reader.join("notes.txt").exists());
     let fresh = test.clone(&author, "fresh");
@@ -2133,10 +2188,11 @@ fn failed_revert_keeps_the_previous_branch_head() {
 fn records_transitive_replay_availability_when_only_the_reason_changes() {
     let test = Test::new();
     let author = test.init("author", false);
-    let acquired = r#"version = 1
+    let acquired = r#"version = 2
 id = "source"
 [[productions]]
 name = "fetch"
+acquisition = true
 writes = ["subject"]
 run = ["sh", "-c", 'echo "input" > "$1"', "sh", "{output}"]
 "#;
@@ -2149,8 +2205,10 @@ locator.release = ["printf", "input"]
         fs::write(
             author.join(format!("{id}.txt.evid")),
             format!(
-                r#"version = 1
+                r#"version = 2
 id = {id:?}
+[storage]
+grant = "high_entropy_inputs"
 [[productions]]
 name = "derive"
 writes = ["subject"]
@@ -2165,7 +2223,7 @@ run = ["cp", "{{input.{input}}}", "{{output}}"]
     test.run(&author, &["update", "--offline"]).success();
     let leaf = || test.json(&author, &["log", "leaf"])["log"][0].clone();
     let before = leaf();
-    assert!(before["record"]["lock"]["replay"].is_object());
+    assert!(before["record"]["adoption"]["replay"].is_object());
     assert!(before["record"]["local_only"].is_null());
 
     fs::write(&definition, acquired).unwrap();
@@ -2175,7 +2233,7 @@ run = ["cp", "{{input.{input}}}", "{{output}}"]
     };
     capture();
     let local = leaf();
-    assert_eq!(local["record"]["lock"], before["record"]["lock"]);
+    assert_eq!(local["record"]["adoption"], before["record"]["adoption"]);
     assert_eq!(local["record"]["parents"][0], before["version"]);
     assert_eq!(
         local["record"]["local_only"],
@@ -2189,4 +2247,111 @@ run = ["cp", "{{input.{input}}}", "{{output}}"]
     let available = leaf();
     assert_eq!(available["record"]["parents"][0], local["version"]);
     assert!(available["record"]["local_only"].is_null());
+}
+
+#[test]
+fn a_branch_without_edits_transfers_its_original_seed() {
+    let test = Test::new();
+    let author = test.init("author", false);
+    let relay = test.init("relay", true);
+    public(&author, "b", "base");
+    test.run(&author, &["update", "--pin", "b"]).success();
+    test.run(&author, &["branch", "draft"]).success();
+    public(&author, "b", "new main");
+    test.run(&author, &["update", "--pin", "b"]).success();
+    test.remote(&author, &relay);
+    test.run(&author, &["push"]).success();
+    let reader = test.clone(&relay, "reader");
+    test.run(&author, &["switch", "draft"]).success();
+    test.run(&author, &["push"]).success();
+    test.run(&reader, &["update", "--branch", "draft"])
+        .success();
+    test.run(&reader, &["switch", "draft"]).success();
+    assert_eq!(fs::read(reader.join("b.txt")).unwrap(), b"base");
+}
+
+#[test]
+fn a_failed_switch_can_be_retried_without_losing_the_old_branch() {
+    let test = Test::new();
+    let repo = test.init("repo", false);
+    test.run(&repo, &["branch", "draft"]).success();
+    test.run(&repo, &["switch", "draft"]).success();
+    for id in ["a", "z"] {
+        public(&repo, id, id);
+    }
+    test.run(&repo, &["update", "--pin", "a", "z"]).success();
+    test.run(&repo, &["switch", "main"]).success();
+    fs::create_dir(repo.join("z.txt.evid")).unwrap();
+    test.run(&repo, &["switch", "draft"]).failure();
+    assert_eq!(test.json(&repo, &["branch"])["branches"]["current"], "main");
+    assert!(!repo.join("a.txt.evid").exists());
+    fs::remove_dir(repo.join("z.txt.evid")).unwrap();
+    test.run(&repo, &["switch", "draft"]).success();
+    assert!(repo.join("a.txt.evid").is_file());
+    assert!(repo.join("z.txt.evid").is_file());
+}
+
+#[test]
+fn project_key_restores_a_private_note_without_exposing_its_definition_to_the_relay() {
+    let test = Test::new();
+    let origin = test.init("source", false);
+    let relay = test.init("relay", true);
+    let reader = test.init("reader", false);
+    fs::write(origin.join("note.txt"), b"yes\n").unwrap();
+    let definition = "version = 2\nid = 'note'\ntitle = 'Private assessment heading'\n";
+    fs::write(origin.join("note.txt.evid"), definition).unwrap();
+    test.run(&origin, &["update", "--pin", "note"]).success();
+    test.remote(&origin, &relay);
+    test.run(&origin, &["push", "peer"]).success();
+    let stored = evidence_ledger::Ledger::<evidence_client::core::distributed::Record>::at(
+        relay.join(".evidence/distributed"),
+    )
+    .records()
+    .unwrap();
+    assert!(stored.values().all(|record| record.definition.is_empty()));
+    for record in stored.values() {
+        let wire = String::from_utf8(evidence_ledger::encode_record(record).unwrap()).unwrap();
+        assert!(!wire.contains("Private assessment heading"));
+        assert!(!wire.contains(&evidence_ledger::ObjectId::of(b"yes\n").to_hex()));
+    }
+    test.remote(&reader, &relay);
+    test.run(&reader, &["update"]);
+    assert!(!reader.join("note.txt.evid").exists());
+    fs::copy(
+        origin.join(".evidence/private/key"),
+        reader.join(".evidence/private/key"),
+    )
+    .unwrap();
+    test.run(&reader, &["update"]).success();
+    assert_eq!(fs::read(reader.join("note.txt")).unwrap(), b"yes\n");
+    assert_eq!(
+        fs::read_to_string(reader.join("note.txt.evid")).unwrap(),
+        definition
+    );
+}
+
+#[test]
+fn a_mirrored_definition_restores_its_project_relative_subject_on_another_peer() {
+    let test = Test::new();
+    let source = test.init("mirror-source", false);
+    let remote = test.init("mirror-peer", true);
+    test.remote(&source, &remote);
+    fs::create_dir_all(source.join("evidence/docs")).unwrap();
+    fs::create_dir_all(source.join("docs")).unwrap();
+    fs::write(source.join("docs/page.md"), "mirror content\n").unwrap();
+    fs::write(
+        source.join("evidence/docs/page.md.evid"),
+        "version = 2\nid = 'page'\nsubject = '../../docs/page.md'\n[storage]\nencryption = false\n",
+    )
+    .unwrap();
+    test.run(&source, &["update", "--offline"]).success();
+    test.run(&source, &["update", "--offline", "--pin", "page"])
+        .success();
+    test.run(&source, &["push", "peer"]).success();
+    let clone = test.clone(&remote, "mirror-clone");
+    assert_eq!(
+        fs::read_to_string(clone.join("docs/page.md")).unwrap(),
+        "mirror content\n"
+    );
+    assert!(clone.join("evidence/docs/page.md.evid").is_file());
 }

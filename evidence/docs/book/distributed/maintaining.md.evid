@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.distributed.maintaining"
 title = "Maintaining a Project"
 tags = ["docs"]
 subject = "../../../../docs/book/distributed/maintaining.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -19,10 +22,10 @@ note = "A received record is stored, then adopted only if it is on the current b
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "260-302" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "369-407" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "663-705" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "706-754" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "776-814" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "501-516" } },
 ]
 
 [[claims]]
@@ -31,9 +34,9 @@ select = { heading = "## Setting Up the Shared Peer" }
 note = "The daemon policy limits TCP pushes by branch and client CIDR. A filesystem offer follows the local Ledger path instead."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "591-607" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "123-147" } },
-  { ref = "test.evidence.distributed.transport", select = { lines = "212-254" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "771-787" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "172-195" } },
+  { ref = "code.evidence-transport.tests", select = { lines = "215-257" } },
 ]
 
 [[claims]]
@@ -43,10 +46,10 @@ note = "`update --branch NAME` stores another branch's records and lists the bra
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1711-1720" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2141-2171" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "400-481" } },
 ]
 
 [[claims]]
@@ -55,10 +58,10 @@ select = { heading = "## Reviewing the Change" }
 note = "A log line lists the parts a record changed, `subject` for a content change and definition values key by key, as the log's changed parts implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "136-180" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1303-1361" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "136-181" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "183-244" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-483" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1341-1399" } },
 ]
 
 [[claims]]
@@ -69,13 +72,13 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "585-600" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "369-407" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1406-1413" } },
-  { ref = "code.evidence.status", select = { lines = "772-793" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1981-2047" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "986-1001" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "776-814" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1838-1845" } },
+  { ref = "code.evidence.status", select = { lines = "801-822" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
 ]
 
 [[claims]]
@@ -84,10 +87,10 @@ select = { heading = "## Controlling Which Peer Moves Main" }
 note = "With `branch.main.remote`, records from other remotes are stored and visible to `log --all` but advance `main` only when they are the participant's own or arrived through the named remote, as the branch-remote restriction and receipts implement and the upstream test verifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "229-258" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "213-214" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
-  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "501-516" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "610-661" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "102-104" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2141-2171" } },
+  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
 ]

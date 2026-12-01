@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.tools.summary"
 title = "Summary"
 tags = ["docs"]
 subject = "../../../../docs/book/tools/summary.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "graph"

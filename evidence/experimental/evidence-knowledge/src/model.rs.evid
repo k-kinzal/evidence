@@ -1,0 +1,16 @@
+version = 2
+id = "code.evidence-knowledge.model"
+title = "evidence-knowledge/src/model.rs"
+tags = ["knowledge", "experimental"]
+subject = "../../../../experimental/evidence-knowledge/src/model.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "validation"
+select = { whole = true }
+evidence = [
+  { ref = "design.evidence-knowledge", select = { heading = "## Research" } },
+  { ref = "design.evidence-knowledge", select = { heading = "## Record boundaries" } },
+]

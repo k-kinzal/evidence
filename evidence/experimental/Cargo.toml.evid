@@ -1,0 +1,14 @@
+version = 2
+id = "manifest.experimental"
+title = "experimental/Cargo.toml"
+tags = ["manifest"]
+subject = "../../experimental/Cargo.toml"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "responsibility"
+select = { whole = true }
+note = "Wiki, Knowledge and the desktop workbench build together in the experimental workspace."
+evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]

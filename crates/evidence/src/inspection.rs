@@ -40,10 +40,116 @@ impl<'a> Inspection<'a> {
         })
     }
 
+    /// Captures the live working copy, including manual changes to a produced subject.
+    /// The returned bytes and version are frozen together for presentation.
+    pub fn working_subject(&self, id: &str) -> Result<Subject<'_, 'a>> {
+        let pair = self
+            .resolver
+            .ws
+            .get(id)
+            .ok_or_else(|| Error::NotFound(id.into()))?;
+        if pair.file.content_mode() == crate::format::ContentMode::Editable {
+            return self.subject(id, RefVersion::Current);
+        }
+        let class = pair
+            .file
+            .state
+            .as_ref()
+            .and_then(|s| s.content.as_ref())
+            .and_then(|c| c.storage)
+            .unwrap_or(crate::format::SnapshotStorage::Encrypted);
+        let version = crate::snapshot::capture(&pair.subject_path, id, class)
+            .map_err(|e| Error::Invalid(e.to_string()))?;
+        Ok(Subject {
+            resolver: &self.resolver,
+            version,
+        })
+    }
+
+    /// Reads the confirmed passage of a citation, applying the recorded access class and selector.
+    pub fn pinned_excerpt(
+        &self,
+        citation: &crate::ReferenceStatus,
+        public_only: bool,
+    ) -> Result<Option<String>> {
+        let Some(id) = citation.pinned_snapshot else {
+            return Ok(None);
+        };
+        if public_only && citation.pinned_storage != Some(SnapshotStorage::Plain) {
+            return Ok(None);
+        }
+        let version = self
+            .resolver
+            .stored(id, citation.pinned_storage, citation.pinned_directory)
+            .map_err(|e| Error::Invalid(e.to_string()))?;
+        self.excerpt(citation, version, public_only)
+    }
+
+    fn excerpt(
+        &self,
+        citation: &crate::ReferenceStatus,
+        version: Version,
+        public_only: bool,
+    ) -> Result<Option<String>> {
+        let subject = Subject {
+            resolver: &self.resolver,
+            version,
+        };
+        if public_only && subject.storage() != Some(SnapshotStorage::Plain) {
+            return Ok(None);
+        }
+        let text = subject.text(citation.reference.path())?;
+        match citation.reference.selector() {
+            Some(selector) => selector
+                .extract(&text)
+                .map(|s| Some(s.to_owned()))
+                .map_err(|e| Error::Invalid(e.to_string())),
+            None => Ok(Some(text)),
+        }
+    }
+
+    /// Resolves the confirmed and current passages of each citation against one reader.
+    /// Each result retains the typed reference and version identities when a passage
+    /// cannot be read. Set `public_only` to withhold non-public excerpt text.
+    pub fn citations<'s>(
+        &self,
+        claim: &'s crate::ClaimStatus,
+        public_only: bool,
+    ) -> Vec<CitationView<'s>> {
+        claim
+            .references
+            .iter()
+            .map(|reference| {
+                let confirmed = self.pinned_excerpt(reference, public_only);
+                let current = self
+                    .resolver
+                    .version_of(&reference.reference)
+                    .map_err(|e| Error::Invalid(e.to_string()))
+                    .and_then(|version| self.excerpt(reference, version, public_only));
+                CitationView {
+                    reference,
+                    confirmed,
+                    current,
+                }
+            })
+            .collect()
+    }
+
     /// Resolves the claim ranges and current freshness of a pair against the same reader.
     pub fn claims(&self, pair: &Pair) -> Vec<ClaimSelection> {
         status::evaluate_claims_at(&self.resolver, pair, self.now)
     }
+}
+
+/// One citation, its version identities and the selected text at both observations.
+#[derive(Debug)]
+pub struct CitationView<'s> {
+    /// Resolution metadata, including the confirmed and currently resolved snapshots.
+    pub reference: &'s crate::ReferenceStatus,
+    /// Confirmed passage, if recorded and permitted.
+    pub confirmed: Result<Option<String>>,
+    /// Current passage, if available and permitted.
+    pub current: Result<Option<String>>,
 }
 
 /// A claim's resolved selection and freshness in its current version.
@@ -82,7 +188,17 @@ impl Subject<'_, '_> {
 
     /// Whether the given path has the bytes of this version.
     pub fn matches_path(&self, path: &std::path::Path) -> bool {
-        disk_snapshot(path) == Some(self.snapshot())
+        std::fs::symlink_metadata(path).is_ok_and(|m| {
+            m.is_dir() == (self.version.object().kind == evidence_ledger::objects::ObjectKind::Tree)
+                && (m.is_file() || m.is_dir())
+        }) && disk_snapshot(path) == Some(self.snapshot())
+    }
+
+    /// Reads one file from exactly this snapshot.
+    pub fn bytes(&self, path: Option<&str>) -> Result<Vec<u8>> {
+        self.resolver
+            .bytes(&self.version, path)
+            .map_err(|e| Error::Invalid(e.to_string()))
     }
 
     /// Reads the text of one file of the subject.
@@ -103,25 +219,6 @@ impl Subject<'_, '_> {
 
 /// Files of a version: `[None]` for a file, the sorted paths of a directory.
 fn files_of(resolver: &Resolver<'_>, version: &Version) -> Result<Vec<Option<String>>> {
-    fn walk_disk(root: &std::path::Path, dir: &std::path::Path, out: &mut Vec<String>) {
-        let Ok(entries) = std::fs::read_dir(dir) else {
-            return;
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            let Ok(rel) = path.strip_prefix(root) else {
-                continue;
-            };
-            if !crate::snapshot::snapshot_filter(rel) {
-                continue;
-            }
-            if path.is_dir() {
-                walk_disk(root, &path, out);
-            } else {
-                out.push(rel.to_string_lossy().replace('\\', "/"));
-            }
-        }
-    }
     fn walk_store(
         store: &evidence_ledger::objects::Store,
         id: &ObjectId,
@@ -143,19 +240,15 @@ fn files_of(resolver: &Resolver<'_>, version: &Version) -> Result<Vec<Option<Str
     }
     let mut out = Vec::new();
     match version {
-        Version::Stored(id, _) => {
-            let store = version.store(resolver.store);
-            if store.kind(id) != Some(evidence_ledger::objects::ObjectKind::Tree) {
+        Version::Stored(_, _) | Version::Frozen(_, _) => {
+            let object = version.object();
+            let store = version.read_store(resolver.store);
+            if object.kind != evidence_ledger::objects::ObjectKind::Tree {
                 return Ok(vec![None]);
             }
-            walk_store(&store, id, "", &mut out)?;
+            walk_store(&store, &object.digest, "", &mut out)?;
         }
-        Version::Captured { path, bytes, .. } => {
-            if bytes.is_some() || path.is_file() {
-                return Ok(vec![None]);
-            }
-            walk_disk(path, path, &mut out);
-        }
+        Version::Captured { .. } => return Ok(vec![None]),
     }
     out.sort();
     Ok(out.into_iter().map(Some).collect())

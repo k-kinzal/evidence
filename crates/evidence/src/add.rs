@@ -63,6 +63,9 @@ pub struct AddOptions {
 
 /// Creates a new evidence file and returns its path. The result is validated before writing.
 pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<PathBuf> {
+    let _lock = layout.lock()?;
+    let layout = &layout.writable()?;
+    layout.journal().recover()?;
     let subject = normalize(&cwd.join(&opts.subject));
     let evid = match &opts.evid {
         Some(path) => normalize(&cwd.join(path)),
@@ -109,7 +112,7 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
 
     let q = |s: &str| toml_edit::Value::from(s).to_string();
     let mut text = String::new();
-    text.push_str("version = 1\n");
+    text.push_str("version = 2\n");
     text.push_str(&format!("id = {}\n", q(&id)));
     if let Some(t) = &opts.title {
         text.push_str(&format!("title = {}\n", q(t)));
@@ -125,6 +128,9 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
         text.push_str(&format!(
             "\n[[productions]]\nname = \"{name}\"\nwrites = [\"subject\"]\n"
         ));
+        if matches!(opts.template, Template::Source) {
+            text.push_str("acquisition = true\n");
+        }
         if opts.run.is_empty() {
             text.push_str(
                 "run = [\"program\", \"--write-to\", \"{output}\"]   # TODO: the command\n",
@@ -171,10 +177,26 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
             "the new evidence file would be invalid: {d}"
         )));
     }
-    if let Some(parent) = evid.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| Error::io(parent, e))?;
-    }
-    std::fs::write(&evid, text).map_err(|e| Error::io(&evid, e))?;
+    let mut tx = layout.journal().begin("add")?;
+    tx.stage_bytes(&evid, text.as_bytes())?;
+    let dependencies = parsed
+        .file
+        .iter()
+        .flat_map(|f| &f.productions)
+        .flat_map(|p| &p.inputs)
+        .map(|r| r.id().to_owned())
+        .collect();
+    let mut work = crate::distributed::Worktree::open(layout)?;
+    work.stage_definition(
+        &id,
+        &evid,
+        &text,
+        dependencies,
+        false,
+        jiff::Timestamp::now(),
+        &mut tx,
+    )?;
+    tx.commit()?;
     Ok(evid)
 }
 

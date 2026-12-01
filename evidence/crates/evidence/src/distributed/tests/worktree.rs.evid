@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence.distributed.worktree"
 title = "crates/evidence/src/distributed/tests/worktree.rs"
 tags = ["test"]
 subject = "../../../../../../crates/evidence/src/distributed/tests/worktree.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-module-header-and-fixtures"
@@ -10,8 +13,8 @@ select = { lines = "1-26" }
 note = "A fixture definition record and a helper that records a conflict on `title`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-124" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "151-153" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-155" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "493-499" } },
 ]
 
 [[claims]]
@@ -21,58 +24,58 @@ note = "A conflict covering more concurrent edits supersedes an earlier one as h
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "165-200" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "518-553" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2141-2171" } },
 ]
 
 [[claims]]
 id = "test-replay-base-needs-exact-inputs"
-select = { lines = "68-106" }
+select = { lines = "68-116" }
 note = "The encrypted base of a conflict opens from its replay object with the exact input bytes and not with different ones, and reading it writes no working file."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "549-583" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "970-1004" } },
 ]
 
 [[claims]]
 id = "test-version-prefixes"
-select = { lines = "108-158" }
+select = { lines = "118-168" }
 note = "Version prefixes are scoped to the evidence ID, case-insensitive with or without `sha256:`, refused when ambiguous or not hexadecimal; the default version is refused while concurrent versions exist."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1710" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2108-2180" } },
 ]
 
 [[claims]]
 id = "test-push-to-same-store"
-select = { lines = "160-204" }
+select = { lines = "170-214" }
 note = "A private hand-written root is reported local-only with its reason, and pushing to the participant's own store sends nothing and changes neither records, view, nor files."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1108" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
 ]
 
 [[claims]]
 id = "test-invalid-remote-stops-update"
-select = { lines = "206-453" }
+select = { lines = "216-470" }
 note = "An invalid remote name fails the update before any version is adopted or any file changes; with a valid remote the update succeeds without a new version."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "555-566" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
 ]
 
 [[claims]]
 id = "test-switch-refusals"
-select = { lines = "455-517" }
+select = { lines = "472-534" }
 note = "Switching to a missing branch, a name that belongs to two lines, or a branch with unresolved concurrent versions is refused and leaves the branch, view, and working files unchanged."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1328-1369" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1722-1791" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1914-1980" } },
 ]

@@ -13,7 +13,7 @@ Before looking at them, recall the pieces each arrangement is built from:
 - A **bare peer**, optionally served by **the daemon**, holds records without a working
   copy.
 - `branch.<name>.remote` limits which remote can advance a branch in your project.
-- `[daemon.write]` limits who can push which branch to a daemon.
+- `[extensions.daemon.write]` limits who can push which branch to a daemon.
 
 The workflows differ only in how these pieces are combined.
 
@@ -52,10 +52,10 @@ Evidence, you set this up with a served bare peer whose daemon accepts topic bra
 contributors but blocks direct pushes to `main`:
 
 ```toml
-[daemon]
+[extensions.daemon]
 receive = true
 
-[daemon.write]
+[extensions.daemon.write]
 main = []
 "*" = ["192.168.10.0/24"]
 ```

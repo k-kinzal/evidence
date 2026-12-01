@@ -1,20 +1,23 @@
-version = 1
+version = 2
 id = "code.evidence.history"
 title = "crates/evidence/src/history.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/history.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "module-header"
-select = { lines = "1-10" }
+select = { lines = "2-10" }
 note = "The participant's local, append-only log of runs, pins, and removals, kept under `.evidence/history/` and not shared."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }, { ref = "spec.updating", select = { heading = "## Adopting Atomically" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.updating", select = { heading = "## Adopting Atomically" } }]
 
 [[claims]]
 id = "event"
 select = { lines = "12-57" }
 note = "One logged event: when, the operation and its result, the run with the versions it read and adopted, pins, who, and the message of a failed attempt, plus the snapshot versions it mentions."
-evidence = [{ ref = "spec.updating", select = { heading = "## When a Run Fails" } }, { ref = "spec.updating", select = { heading = "## Adopting Atomically" } }, { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+evidence = [{ ref = "spec.updating", select = { heading = "## When a Run Fails" } }, { ref = "spec.updating", select = { heading = "## Adopting Atomically" } }, { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
 
 [[claims]]
 id = "pin-event"
@@ -30,18 +33,18 @@ evidence = [{ ref = "spec.updating", select = { heading = "## When a Run Fails" 
 
 [[claims]]
 id = "append"
-select = { lines = "115-143" }
+select = { lines = "113-142" }
 note = "Appends an event to the pair's log, sealed with the project key when encryption is on."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
 
 [[claims]]
 id = "read"
-select = { lines = "145-180" }
+select = { lines = "144-182" }
 note = "Reads a pair's log oldest first, opening sealed lines with the project key and skipping lines sealed by another key or malformed."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
 
 [[claims]]
 id = "referenced-snapshots"
-select = { lines = "182-207" }
+select = { lines = "184-205" }
 note = "Collects every version named by the local history so that collection retains it."
 evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]

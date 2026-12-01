@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.basics.working-with-peers"
 title = "Working with Peers"
 tags = ["docs"]
 subject = "../../../../docs/book/basics/working-with-peers.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -21,9 +24,9 @@ evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-138" } },
   { ref = "code.evidence-ledger.fs", select = { lines = "33-56" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "369-407" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "776-814" } },
   { ref = "code.evidence-ledger.tests.record", select = { lines = "90-131" } },
 ]
 
@@ -34,30 +37,30 @@ note = "`init --bare` creates a bare peer, `config set --local remote.origin.url
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "186-195" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1291-1315" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1685-1709" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "105-147" } },
 ]
 
 [[claims]]
 id = "showing-your-peers"
 select = { heading = "## Showing Your Peers" }
-note = "A peer is the configuration entry `remote.NAME.url`, a path or `tcp://HOST[:PORT]`, shown by `config list --show-origin` and `config get`; the local layer is ignored by Git, and `clone` stores the canonical absolute path of its origin."
+note = "A peer is the configuration entry `remote.NAME.url`, a path or `tls://HOST[:PORT]`, shown by `config list --show-origin` and `config get`; the local layer is ignored by Git, and `clone` stores the canonical absolute path of its origin."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
+  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
   { ref = "code.evidence.layout", select = { lines = "14-19" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
 ]
 
 [[claims]]
@@ -66,11 +69,11 @@ select = { heading = "## Adding a Peer" }
 note = "Any number of `remote.NAME.url` entries may be set; with several, `push` without a name is refused with `choose a remote configured as remote.NAME.url`, while updates fetch from every remote."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "229-258" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
+  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "555-566" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "610-661" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
 ]
 
 [[claims]]
@@ -81,14 +84,14 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "347-355" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } },
-  { ref = "test.evidence.distributed.worktree", select = { lines = "160-204" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "166-521" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "362-370" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } },
+  { ref = "test.evidence.distributed.worktree", select = { lines = "170-214" } },
 ]
 
 [[claims]]
@@ -98,13 +101,13 @@ note = "Status reads only local records; `update --dry-run` fetches and reports 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "260-302" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1199-1225" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "324-356" } }, { ref = "code.evidence.distributed.transport", select = { lines = "148" } },
-  { ref = "code.evidence.update", select = { lines = "320-355" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "663-705" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1563-1616" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-transport.lib", select = { lines = "172-195" } },
+  { ref = "code.evidence.update", select = { lines = "321-356" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "260-270" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "149-196" } },
 ]
 
 [[claims]]
@@ -115,14 +118,14 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "269-274" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "276-281" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "283-313" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "315-325" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "test.evidence.distributed.worktree", select = { lines = "206-453" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "326-328" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "303-308" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "310-340" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "342-352" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "555-566" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "test.evidence.distributed.worktree", select = { lines = "216-470" } },
 ]
 
 [[claims]]
@@ -132,13 +135,13 @@ note = "An unrecorded edit is never replaced, `update --pin` fetches unless `--o
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "221-285" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "706-754" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "19-64" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "418-469" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "471-494" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "463-503" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "452-503" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "505-528" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "483-523" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "781-892" } },
 ]
 
 [[claims]]
@@ -150,7 +153,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "610-634" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "758-840" } },
 ]

@@ -11,11 +11,10 @@ use serde::{Deserialize, Serialize};
 use span_select::Selector;
 
 use crate::format::state::{SnapshotIdSchema, State};
-use crate::format::v1::{DefinitionFields, clear_template_annotations};
 use crate::format::{ExtensionData, member::Members};
 
 /// Format version written by this version of Evidence.
-pub(crate) const FORMAT_VERSION: u32 = 1;
+pub(crate) const FORMAT_VERSION: u32 = 2;
 
 /// A complete evidence file: definition plus tool-managed state.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -25,7 +24,7 @@ pub(crate) const FORMAT_VERSION: u32 = 1;
     description = "Evidence file defining a subject, how it is produced, and its claims. Usually a sidecar `<subject>.evid` next to the subject; `subject` places the subject elsewhere."
 )]
 pub struct EvidenceFile {
-    /// Format version. Must be `1`.
+    /// File format version. Version 2 uses explicit distribution contracts.
     pub version: u32,
     /// Stable identifier, unique within the project.
     #[schemars(length(max = 128), regex(pattern = r"^[a-z0-9][a-z0-9._-]*$"))]
@@ -76,8 +75,6 @@ pub struct EvidenceFile {
     /// Opaque metadata keyed by its owning extension.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub extensions: ExtensionData,
-    #[serde(flatten)]
-    legacy: DefinitionFields,
 
     /// Makes the subject a list (a JSON array or JSONL) whose entries are kept as member
     /// pairs, each generated from a template and updated on its own.
@@ -96,6 +93,21 @@ pub struct StoragePolicy {
     /// `true` encrypts the subject. `false` permits plaintext with plaintext dependencies.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub encryption: Option<bool>,
+    /// Recovery permission, independent of the citations. Defaults to the project key in version 2.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grant: Option<Grant>,
+}
+
+/// Who may recover a confidential snapshot.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Grant {
+    /// Participants holding the project key.
+    ProjectKey,
+    /// Explicitly grants holders of high-entropy inputs access by possession.
+    HighEntropyInputs,
+    /// Keep accepted content on this worktree.
+    LocalOnly,
 }
 
 /// Whether a subject is edited directly or written by a production.
@@ -137,18 +149,20 @@ pub enum ClaimSource<'a> {
 }
 
 impl EvidenceFile {
-    /// A legacy extension field carried through the version 1 format.
-    pub fn legacy_extension_field(&self, field: &str) -> Option<&serde_json::Value> {
-        self.legacy.get(field)
+    pub(crate) fn grant(&self) -> Grant {
+        self.storage
+            .as_ref()
+            .and_then(|p| p.grant)
+            .unwrap_or(Grant::ProjectKey)
     }
 
     /// The definition and loaded state as understood by Core, for graph inspection.
     ///
     /// Use the original file with [`super::render`] to preserve opaque annotations.
+    #[must_use]
     pub fn evidence_definition(&self) -> Self {
         let mut file = self.clone();
         file.extensions.clear();
-        file.legacy = DefinitionFields::default();
         if let Some(members) = &mut file.members {
             clear_template_annotations(&mut members.template);
         }
@@ -161,7 +175,6 @@ impl EvidenceFile {
                 .flat_map(|state| state.generated.values_mut().flatten()),
         ) {
             claim.extensions.clear();
-            claim.legacy_broad = None;
             for reference in &mut claim.evidence {
                 reference.clear_annotations();
             }
@@ -317,8 +330,8 @@ pub struct Production {
     pub locator: BTreeMap<String, LocatorValue>,
     /// Whether this subject writer retrieves external data. Defaults to true for inputless
     /// subject writers. Set false for jobs that generate original content.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub acquisition: Option<bool>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub acquisition: bool,
     /// Optional acquisition command for rebuilding a published version. Uses the same execution
     /// settings as `run` and can expand `{locator.KEY}` in its arguments.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -328,7 +341,7 @@ pub struct Production {
 impl Production {
     /// Whether the writer acquires data that peers have to obtain individually.
     pub fn is_acquisition(&self) -> bool {
-        self.writes_subject() && self.acquisition.unwrap_or(self.inputs.is_empty())
+        self.writes_subject() && self.acquisition
     }
 
     /// Whether the production writes the subject.
@@ -492,8 +505,6 @@ pub struct Claim {
     /// Opaque metadata keyed by its owning extension.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub extensions: ExtensionData,
-    #[serde(default, rename = "broad", skip_serializing_if = "Option::is_none")]
-    legacy_broad: Option<serde_json::Value>,
 }
 
 impl Claim {
@@ -505,15 +516,6 @@ impl Claim {
             evidence,
             note: None,
             extensions: ExtensionData::new(),
-            legacy_broad: None,
-        }
-    }
-
-    /// A legacy extension field carried through the version 1 format.
-    pub fn legacy_extension_field(&self, field: &str) -> Option<&serde_json::Value> {
-        match field {
-            "broad" => self.legacy_broad.as_ref(),
-            _ => None,
         }
     }
 }
@@ -563,8 +565,6 @@ pub struct ReferenceDetail {
     /// Opaque metadata keyed by its owning extension.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub extensions: ExtensionData,
-    #[serde(default, rename = "satisfies", skip_serializing_if = "Option::is_none")]
-    pub(crate) legacy_satisfies: Option<serde_json::Value>,
 }
 
 /// The version a reference resolves to.
@@ -612,7 +612,6 @@ impl Reference {
     fn clear_annotations(&mut self) {
         if let Self::Detailed(detail) = self {
             detail.extensions.clear();
-            detail.legacy_satisfies = None;
         }
     }
 
@@ -653,14 +652,6 @@ impl Reference {
     /// Opaque metadata owned by the named extension.
     pub fn extension(&self, name: &str) -> Option<&serde_json::Value> {
         self.detailed()?.extensions.get(name)
-    }
-
-    /// A legacy extension field carried through the version 1 format.
-    pub fn legacy_extension_field(&self, field: &str) -> Option<&serde_json::Value> {
-        match field {
-            "satisfies" => self.detailed()?.legacy_satisfies.as_ref(),
-            _ => None,
-        }
     }
 
     /// A stable textual key: `id`, then `:path`, `#selector`, and `@revision` when present.
@@ -804,6 +795,31 @@ impl JsonSchema for Interval {
             "description": "Duration such as `30m`, `6h`, `1d`, `2weeks`.",
             "pattern": "^\\s*[0-9]+\\s*[a-zA-Z]+(\\s*[0-9]+\\s*[a-zA-Z]+)*\\s*$"
         })
+    }
+}
+
+fn objects(
+    value: Option<&mut serde_json::Value>,
+) -> impl Iterator<Item = &mut serde_json::Map<String, serde_json::Value>> {
+    value
+        .and_then(serde_json::Value::as_array_mut)
+        .into_iter()
+        .flatten()
+        .filter_map(serde_json::Value::as_object_mut)
+}
+
+fn clear_template_annotations(template: &mut serde_json::Map<String, serde_json::Value>) {
+    template.remove("extensions");
+    for claim in objects(template.get_mut("claims")) {
+        claim.remove("extensions");
+        for reference in objects(claim.get_mut("evidence")) {
+            reference.remove("extensions");
+        }
+    }
+    for production in objects(template.get_mut("productions")) {
+        for input in objects(production.get_mut("inputs")) {
+            input.remove("extensions");
+        }
     }
 }
 

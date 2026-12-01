@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "spec.ledger"
 title = "The Ledger"
 tags = ["spec"]
 subject = "../../spec/ledger.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -47,7 +50,7 @@ evidence = [{ ref = "agents", select = { heading = "#### Security" } }]
 
 [[claims]]
 id = "sharing-through-git"
-select = { heading = "## Sharing Through Git" }
+select = { heading = "## Sharing Through Git and Peers" }
 evidence = [{ ref = "agents", select = { heading = "#### Decentralization" } }, { ref = "agents", select = { heading = "#### Identity" } }, { ref = "agents", select = { heading = "#### Security" } }]
 
 [[claims]]

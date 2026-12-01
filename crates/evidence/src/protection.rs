@@ -10,12 +10,12 @@ use evidence_ledger::objects::EncryptionKey;
 #[path = "tests/protection.rs"]
 mod tests;
 
-use crate::format::{self, PlainSnapshot, ReplayState, State, document};
+use crate::adoption::AdoptedSubjects;
+use crate::format::{self, PlainSnapshot, ReplayState, State};
 use crate::layout::Layout;
-use crate::lockfile::LockFile;
 
-pub(crate) fn state_in(layout: &Layout, text: &str) -> Result<State, String> {
-    LockFile::load(layout)
+pub(crate) fn state_in(layout: &Layout, id: &str, text: &str) -> Result<State, String> {
+    AdoptedSubjects::for_id(layout, id)
         .map_err(|e| e.to_string())?
         .state(layout, text)
 }
@@ -56,9 +56,21 @@ pub(crate) fn open_state(
 }
 
 /// Parses the public definition and unlocks locally available metadata for normal readers.
-pub(crate) fn read(layout: &Layout, lock: &LockFile, path: &Path) -> format::Parsed {
-    let Ok(text) = fs::read_to_string(path) else {
-        return document::read(path);
+pub(crate) fn read(
+    layout: &Layout,
+    lock: &AdoptedSubjects,
+    path: &Path,
+) -> (format::Parsed, Option<format::ObjectId>) {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            return (
+                format::Parsed::only(vec![
+                    format::Diagnostic::error("io", error.to_string()).in_file(path),
+                ]),
+                None,
+            );
+        }
     };
     let mut parsed = format::parse(&text, path);
     let mut unlock = || {
@@ -77,5 +89,5 @@ pub(crate) fn read(layout: &Layout, lock: &LockFile, path: &Path) -> format::Par
     {
         member.state = (!state.is_empty()).then_some(state);
     }
-    parsed
+    (parsed, Some(format::ObjectId::of(text.as_bytes())))
 }

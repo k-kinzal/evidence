@@ -1,12 +1,15 @@
-version = 1
+version = 2
 id = "code.evidence-ledger.lib"
 title = "crates/evidence-ledger/src/lib.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-ledger/src/lib.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "crate-boundary"
-select = { lines = "1-28" }
+select = { lines = "1-30" }
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -15,6 +18,6 @@ note = "Defines the Ledger surface for a client that supplies its own record sch
 
 [[claims]]
 id = "ledger-result"
-select = { lines = 21 }
-evidence = [{ ref = "code.evidence-ledger.error", select = { lines = "3-40" } }]
+select = { lines = 22 }
+evidence = [{ ref = "code.evidence-ledger.error", select = { lines = "3-44" } }]
 note = "Exposes the shared Ledger result and error types."

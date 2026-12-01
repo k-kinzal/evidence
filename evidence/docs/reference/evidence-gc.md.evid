@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.evidence-gc"
 title = "evidence gc"
 tags = ["docs"]
 subject = "../../../docs/reference/evidence-gc.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "title"
@@ -34,10 +37,10 @@ select = { heading = "## Description" }
 note = "The order of the check (lock, journal recovery, verification of local and shared stores, pruning only when clean and not bare, the list in `gc.json`) follows the Object Store section and the Core's `gc`, and the test shows a damaged shared part reported without anything removed."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "499-534" } },
-  { ref = "code.evidence.store", select = { lines = "77-99" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1388-1444" } }]
+  { ref = "code.evidence.distributed.inspect", select = { lines = "500-530" } },
+  { ref = "code.evidence.store", select = { lines = "102-124" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1701-1745" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1426-1482" } }]
 
 [[claims]]
 id = "options"
@@ -53,10 +56,10 @@ select = { heading = "## Configuration" }
 note = "`gc.auto` runs the check after an update once 1024 records are held and the last check is more than a day old, and `store.path` names the local store, as the spec and the configuration and auto-collection code define."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.format.config", select = { lines = "114-126" } },
-  { ref = "code.evidence.format.config", select = { lines = "69-87" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "536-550" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } }]
+  { ref = "code.evidence.format.config", select = { lines = "110-122" } },
+  { ref = "code.evidence.format.config", select = { lines = "65-83" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "578-595" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-219" } }]
 
 [[claims]]
 id = "output"
@@ -65,9 +68,9 @@ note = "The summary line, one `Corrupt object` line per address, and the `gc` JS
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "488-497" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1388-1444" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "159-174" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "489-498" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1426-1482" } }]
 
 [[claims]]
 id = "exit-status"
@@ -75,8 +78,8 @@ select = { heading = "## Exit Status" }
 note = "A corrupt object exits 1 and a command that cannot run (such as a held lock) exits 2, per the exit status table, the CLI's `gc`, and the corrupt-chunk test."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1388-1444" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "159-174" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1426-1482" } }]
 
 [[claims]]
 id = "examples"
@@ -84,10 +87,10 @@ select = { heading = "## Examples" }
 note = "The transcripts show the summary line, a bare peer that is not pruned, a damaged shared chunk reported with its manifest and exit 1 followed by `corrupt-object` in `status`, and the JSON form, all behavior the corrupt-chunk test verifies."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "499-534" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1388-1444" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "159-174" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "500-530" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1701-1745" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1426-1482" } }]
 
 [[claims]]
 id = "see-also"

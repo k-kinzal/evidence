@@ -7,7 +7,7 @@ evid - the evidence file format, `<subject>.evid`
 ## Synopsis
 
 ```toml
-version = 1                      # required, always 1
+version = 2                      # required
 id = "<evidence id>"             # required
 title = "…"
 description = "…"
@@ -46,18 +46,18 @@ id = "<claim id>"
 select = <selector>
 evidence = [<reference>, …]
 note = "…"
-broad = "…"
+extensions.assess.broad = "…"
 
 [[primary]]
 select = <selector>
 note = "…"
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "<requirement id>"
 select = <selector>
 note = "…"
 
-[[scope]]
+[[extensions.assess.scope]]
 path = "<path inside a directory subject>"
 select = <selector>
 exclude = true | false
@@ -70,7 +70,7 @@ subject = "<template using {member.FIELD}>"
 on_removed = "keep" | "delete"
 [members.template]               # any definition key except version, id, subject, members
 
-[wiki]
+[extensions.wiki]
 kind = "article" | "category" | "term"
 aliases = ["…"]
 categories = ["…"]
@@ -79,7 +79,7 @@ hidden = true | false
 
 ```toml
 # A member file, written by `evidence update` for one entry of a parent's list
-version = 1
+version = 2
 member_of = "<parent id>"
 member = "<entry key>"
 # any other definition key overrides the parent's template
@@ -152,10 +152,10 @@ an editable subject with stale claims waits for you to review and pin it. See
 
 ### `version`
 
-Integer, required. The format version; must be `1`. Any other value is an error:
+Integer, required. The format version must be `2`. Any other value is an error:
 
 ```text
-error[schema] findings/raw.json.evid:1 /version: 1 was expected
+error[schema] findings/raw.json.evid:1 (/version): 2 was expected
 ```
 
 ### `id`
@@ -227,9 +227,9 @@ subject through the `path` of a [reference](#references) or a [scope entry](#sco
 The remaining top-level keys are tables and arrays of tables, each described in its own
 section: [`[storage]`](#storage) for snapshot encryption; [`[[productions]]`](#productions),
 [`[verify]`](#verify), and [`[schema]`](#schema) for producing and validating the subject;
-[`[[claims]]`](#claims), [`[[primary]]`](#primary), [`[[requirements]]`](#requirements),
-and [`[[scope]]`](#scope) for linking ranges to evidence and counting coverage;
-[`[members]`](#members) for generating pairs from a list; and [`[wiki]`](#wiki) for wiki
+[`[[claims]]`](#claims), [`[[primary]]`](#primary), [`[[extensions.assess.requirements]]`](#requirements),
+and [`[[extensions.assess.scope]]`](#scope) for linking ranges to evidence and counting coverage;
+[`[members]`](#members) for generating pairs from a list; and [`[extensions.wiki]`](#wiki) for wiki
 presentation.
 
 Unknown keys are errors:
@@ -240,97 +240,15 @@ error[schema] w.md.evid:3 /colour: Additional properties are not allowed ('colou
 
 ## `[storage]`
 
-`[storage]` controls whether new snapshots of the subject are stored encrypted. In
-Evidence, confidentiality propagates along the dependency graph: a subject derived from
-private content is private, and a subject whose origin is unknown is treated as private.
+`encryption = false` requests public storage. Each dependency must be known and public, including cited versions and a member's parent. Private projects default to encrypted storage even for a subject with only public inputs.
 
-| Key | Type | Default | Meaning |
-|---|---|---|---|
-| `encryption` | boolean | inherited | `true` always encrypts. `false` requests plaintext and fails if any dependency is encrypted or unknown. When omitted, the policy is inherited from the dependencies. |
+| Setting | Recovery of confidential content |
+| --- | --- |
+| `grant = "project_key"` (default) | Participants with the project key can open the accepted snapshot. |
+| `grant = "high_entropy_inputs"` | Possession of the required, high-entropy input bytes permits decryption. |
+| `grant = "local_only"` | The originating worktree retains the content. |
 
-The dependencies of a subject are the inputs of the production that writes it, the
-references of its claims (other than references to itself), and, for a member, the parent
-list. Without `encryption`, a new snapshot is stored in plaintext only when the subject
-has at least one dependency and every dependency is known to be plaintext; otherwise it is
-encrypted. A subject with no dependencies at all, such as an acquisition or a written note
-that cites nothing, is therefore encrypted unless it specifies `encryption = false`.
-
-The following project illustrates each case. `pub.md` and `priv.md` cite nothing; only
-`pub` requests plaintext.
-
-```toml
-# pub.md.evid
-version = 1
-id = "pub"
-
-[storage]
-encryption = false
-
-[[primary]]
-select = { whole = true }
-```
-
-```toml
-# priv.md.evid
-version = 1
-id = "priv"
-
-[[primary]]
-select = { whole = true }
-```
-
-```toml
-# fromPub.txt.evid: no [storage], one plaintext input
-version = 1
-id = "from-pub"
-
-[[productions]]
-name = "copy"
-writes = ["subject"]
-inputs = ["pub"]
-run = ["cp", "{input.pub}", "{output}"]
-```
-
-`from-priv` is identical with `inputs = ["priv"]`, `forced` is `from-pub` with
-`[storage] encryption = true`, and `cite.md.evid` and `cite2.md.evid` are editable reports
-whose single claim cites `pub` and `priv`, respectively. After `evidence update`, the
-shared lockfile `.evidence/evidence.lock` lists a plaintext object (`plain`) for exactly
-the subjects whose storage resolved to plaintext:
-
-| Pair | Dependencies | Resolved storage | Lockfile entry |
-|---|---|---|---|
-| `pub` | none, `encryption = false` | plaintext | `plain` |
-| `priv` | none | encrypted | none |
-| `from-pub` | `pub` (plaintext) | plaintext, inherited | `plain` |
-| `from-priv` | `priv` (encrypted) | encrypted, inherited | `replay` |
-| `forced` | `pub`, `encryption = true` | encrypted | none |
-| `cite` | claim cites `pub` | plaintext, inherited | `plain`, `pins` |
-| `cite2` | claim cites `priv` | encrypted, inherited | `replay`, `pins` |
-
-An encrypted subject that can be rebuilt from its inputs receives a replay entry instead
-(see [Replay](../../book/internals/replay.md)); `evidence status` marks the others
-`local-only`:
-
-```text
-local-only  forced  the accepted subject has no portable snapshot
-local-only  priv  the private editable subject has no replay inputs
-local-only  cite2  replay needs the exact locally available bytes of priv
-local-only  from-priv  replay needs the exact locally available bytes of priv
-```
-
-Requesting plaintext over a private dependency fails at run time, and nothing is adopted:
-
-```text
-failed    summary/count    never run; run `evidence update`
-          `summary` requests plaintext snapshots ([storage] encryption = false), but `raw` is encrypted
-```
-
-When the dependencies of a produced plaintext subject are no longer plaintext, the pair
-becomes stale (`storage-changed`) so the next update stores it encrypted. Setting
-[`store.encryption = false`](config-file.md#storeencryption) in the configuration disables
-encryption for the whole project, and every `[storage]` table is ignored. See
-[Storage Policy](../../book/customizing/storage-policy.md) and
-[Snapshot Encryption](../../book/internals/encryption.md).
+A citation describes provenance. Declaring an input-possession grant is a separate decision. Acquisitions use an explicit `acquisition = true` on the production. In a project with encryption disabled, a request to publish confidential or unresolved inputs fails before adoption.
 
 ## Productions
 
@@ -355,7 +273,7 @@ See [Recording Knowledge](../../book/basics/recording-knowledge.md).
 | `timeout` | duration | `execution.timeout` | Terminate the program after this duration. |
 | `interval` | duration | none | Minimum time between runs by a plain `evidence update`. |
 | `locator` | table | `{}` | Where the content came from, recorded after each run. |
-| `acquisition` | boolean | `true` for an inputless subject writer | Whether the production retrieves external data. |
+| `acquisition` | boolean | `false` | Whether the production retrieves external data. |
 | `reconstruct` | array of strings | `[]` | Command that rebuilds a published version. |
 
 ### When a Production Runs
@@ -451,7 +369,7 @@ instead determines which changes count. In this example, only a change to the fi
 makes `in` stale:
 
 ```toml
-version = 1
+version = 2
 id = "in"
 
 [[productions]]
@@ -554,10 +472,8 @@ locator.version = ["report-version", "{output}"]
 ### `acquisition`
 
 Boolean. Indicates whether this subject writer retrieves external data that each
-[peer](glossary.md#peer) must obtain for itself using its own credentials. The default is
-`true` for a production that writes the subject and has no inputs, and `false` otherwise.
-Set `false` for an inputless production that generates original content, and `true` for a
-production that has inputs but also fetches external data. An acquisition without
+[peer](glossary.md#peer) must obtain for itself using its own credentials. Set `acquisition = true` for this contract, regardless of the production’s
+inputs. The field defaults to `false`. An acquisition without
 `reconstruct` is `local-only`: other peers receive its record but cannot rebuild the
 content:
 
@@ -579,15 +495,16 @@ error[reconstruct-acquisition] w.md.evid:20 /productions/1/reconstruct: a recons
 error[reconstruct-placeholder] w.md.evid:20 /productions/1/reconstruct/1: unknown locator placeholder `{locator.v}`
 ```
 
-When `reconstruct` is defined, the record that peers receive publishes the locator values,
-so store only public version or time-range information in them.
+When `reconstruct` is defined, the adoption records the observed locator values.
+A confidential definition seals them with the project key. A public definition exposes them to peers.
 
 ```toml
-version = 1
+version = 2
 id = "report"
 
 [[productions]]
 name = "fetch"
+acquisition = true
 writes = ["subject"]
 run = ["fetch-report", "--latest", "--output", "{output}"]
 reconstruct = ["fetch-report", "--version", "{locator.version}", "--output", "{output}"]
@@ -757,7 +674,7 @@ of other subjects on which the text is based. See
 | `select` | selector | required | The range of the subject this claim covers. |
 | `evidence` | array of references | required | What the range relates to; at least one. |
 | `note` | string | none | Free-form note (reasoning, caveats). Part of the definition. |
-| `broad` | string | none | Why this claim's range, or a range it references, is intentionally broad. |
+| `extensions.assess.broad` | string | none | Why this claim's range, or a range it references, is intentionally broad. |
 
 Claim IDs consist of letters of either case, digits, `.`, `_`, and `-`, starting with a
 letter or digit. A claim with an empty `evidence` array is an error; content that requires
@@ -780,7 +697,7 @@ Only the selected part counts. In this example, the claim `impact` cites only th
 finding, while `background` cites the whole file:
 
 ```toml
-version = 1
+version = 2
 id = "doc"
 
 [[claims]]
@@ -808,10 +725,10 @@ are also reported as `claim-broken` errors.
 ### `broad`
 
 A range is *broad* when it covers more than
-[`coverage.broad_share`](config-file.md#coveragebroad_share) of a file's non-blank lines in
-a file with at least [`coverage.broad_min_lines`](config-file.md#coveragebroad_min_lines)
+[`extensions.assess.coverage.broad_share`](config-file.md#extensionsassesscoveragebroad_share) of a file's non-blank lines in
+a file with at least [`extensions.assess.coverage.broad_min_lines`](config-file.md#extensionsassesscoveragebroad_min_lines)
 non-blank lines. A reference in the string form selects the whole subject, so it is broad
-whenever the file is long enough. `broad = "…"` acknowledges the claim's broad ranges and
+whenever the file is long enough. `extensions.assess.broad = "…"` acknowledges the claim's broad ranges and
 explains why. Acknowledged ranges are still reported and still excluded from *narrow*
 coverage, but `evidence assess coverage --broad` no longer fails because of them:
 
@@ -833,9 +750,9 @@ from matched claims.
 | `select` | selector | required | The range; `{ whole = true }` for the whole subject. |
 | `note` | string | none | Free-form note. |
 
-## `[[requirements]]`
+## `[[extensions.assess.requirements]]`
 
-In new definitions, write `[[extensions.assess.requirements]]`. The Assessment Extension also accepts the version 1 shorthand below. A requirement names a part of the subject. A claim elsewhere satisfies it with a reference to this
+Declare requirements in `[[extensions.assess.requirements]]`. A requirement names a part of the subject. A claim elsewhere satisfies it with a reference to this
 subject that names the requirement in `satisfies`; requirement coverage then reports which
 requirements are matched.
 
@@ -847,11 +764,11 @@ requirements are matched.
 
 ```toml
 # defs/policy.evid
-version = 1
+version = 2
 id = "policy"
 subject = "../spec/policy.md"
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "sla-high"
 select = { marker = "sla" }
 note = "Patch deadline for high findings."
@@ -865,7 +782,7 @@ select = { whole = true }
 [[claims]]
 id = "deadline"
 select = { lines = "12" }
-evidence = [{ ref = "policy", select = { marker = "sla" }, satisfies = "sla-high" }]
+evidence = [{ ref = "policy", select = { marker = "sla" }, extensions.assess.satisfies = "sla-high" }]
 ```
 
 ```console
@@ -878,7 +795,7 @@ Use `extensions = { assess = { satisfies = "sla-high" } }` in a new citation. Th
 Assessment Extension reports a broken requirement citation when its metadata names an
 undeclared requirement or the selected text differs from the declared range.
 
-## `[[scope]]`
+## `[[extensions.assess.scope]]`
 
 Use `[[extensions.assess.scope]]` for new definitions. These entries say which parts of the subject coverage counts. Without any including entry, the whole
 subject counts; entries with `exclude = true` then remove parts, such as front matter or
@@ -893,7 +810,7 @@ count.
 | `note` | string | none | Why the part is included or excluded. |
 
 ```toml
-[[scope]]
+[[extensions.assess.scope]]
 select = { lines = "1-3" }
 exclude = true
 note = "Front matter."
@@ -908,10 +825,10 @@ reports/triage.md sha256:c436b7763a37  100.0% backed (100.0% by matched claims, 
 For a directory subject, include one directory and exclude a line of one file in it:
 
 ```toml
-[[scope]]
+[[extensions.assess.scope]]
 path = "guide"
 
-[[scope]]
+[[extensions.assess.scope]]
 path = "guide/install.md"
 select = { lines = "2" }
 exclude = true
@@ -975,7 +892,7 @@ is kept and reported.
 
 ```toml
 # cves.jsonl.evid
-version = 1
+version = 2
 id = "cves"
 
 [members]
@@ -1034,7 +951,7 @@ removed member 102 of cves  cves/102.md.evid
 ```toml
 # Member of `cves`: generated by `evidence update` from its `[members]` template.
 # Fields added here override the template for this member only.
-version = 1
+version = 2
 member_of = "cves"
 member = "101"
 ```
@@ -1054,9 +971,9 @@ template's `tags`. The ID, subject, and members of a member come from the parent
 error[member] cves/101.md.evid:6 /id: `id` of a member comes from its parent's `[members]`
 ```
 
-## `[wiki]`
+## `[extensions.wiki]`
 
-Use `[extensions.wiki]` to configure how the subject appears in a wiki. The Wiki Extension reads that table and the legacy `[wiki]` shorthand.
+Use `[extensions.wiki]` to configure how the subject appears in a wiki. The Wiki Extension reads this namespace.
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
@@ -1066,7 +983,7 @@ Use `[extensions.wiki]` to configure how the subject appears in a wiki. The Wiki
 | `hidden` | boolean | `false` | Exclude the page from navigation, listings, and search; it can still be linked. |
 
 ```toml
-[wiki]
+[extensions.wiki]
 kind = "article"
 aliases = ["Policy"]
 categories = ["Security"]
@@ -1095,11 +1012,10 @@ The detailed form is a table:
 | `path` | string | claims, inputs | For a directory subject: the file inside the directory. |
 | `revision` | snapshot ID | claims, inputs | A fixed version: `sha256:` followed by 64 lowercase hex digits. |
 | `as` | string | inputs | Name used in `{input.<name>}`; defaults to the ID. |
-| `satisfies` | string | claims | ID of a requirement declared by the referenced pair. |
+| `extensions.assess.satisfies` | string | claims | ID of a requirement declared by the referenced pair. |
 
-`as` in a claim reference and `satisfies` in an input are errors
-(`` `as` belongs in production inputs, not claim references ``,
-`` `satisfies` belongs in claim references, not inputs ``). An ID that names no pair is an
+Core rejects `as` in a claim reference. Assessment reads requirement IDs from
+`extensions.assess.satisfies` on claim references. An ID that names no pair is an
 error unless the reference has a fixed revision:
 
 ```text
@@ -1148,8 +1064,8 @@ shorter name.
 
 ### `satisfies`
 
-The ID of a requirement declared in the referenced pair's `[[requirements]]`. It must not
-be empty, and the target must declare it. See [`[[requirements]]`](#requirements).
+Set `extensions.assess.satisfies` to the ID of a requirement declared in the referenced pair's `[[extensions.assess.requirements]]`. It must not
+be empty, and the target must declare it. See [`[[extensions.assess.requirements]]`](#requirements).
 
 ### Reference Keys
 
@@ -1336,7 +1252,7 @@ To cite a Rust method by name, give the source file and your parser script evide
 in `parser.marked.evid`:
 
 ```toml
-version = 1
+version = 2
 id = "parser-markers"
 format = "text"
 

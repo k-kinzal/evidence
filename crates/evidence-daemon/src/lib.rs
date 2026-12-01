@@ -24,18 +24,17 @@ impl Extension for Daemon {
         let (ledger, config) = distributed::peer(&directory)?;
         let config: DaemonConfig = config
             .get("extensions.daemon")
-            .or_else(|| config.get("daemon"))
             .map(serde_json::from_value)
             .transpose()
             .map_err(|error| Error::Config(format!("daemon: {error}")))?
             .unwrap_or_default();
-        let policy = evidence_ledger::transport::Policy::new(
+        let policy = evidence_transport::Policy::new(
             config.receive,
             config.write,
             config.push_bytes,
             config.peer_bytes,
         )?;
-        Ok(evidence_ledger::transport::serve(ledger, &listen, policy)?)
+        Ok(evidence_transport::serve(ledger, &listen, policy)?)
     }
 }
 

@@ -24,73 +24,19 @@ name other IDs.*
 
 ## Looking at a Record
 
-Records live under `.evidence/distributed/records/`, named by their ID and fanned out into
-subdirectories by their first two hex digits. On disk, they're compact JSON in a canonical
-format with no extra whitespace, and the ID is computed from those exact bytes:
-
-```console
-$ head -c 300 .evidence/distributed/records/10/7d6cb7b3f9f517140a34f850da0519073b9f650de2785acc54ae26a7be43be
-{"version":1,"id":"bands","line":"main","branch":"main","parents":[],"kind":"define","at":"2026-11-28T07:08:09.900849Z","path":"reports/bands.txt.evid","definition":"version = 1\nid = \"bands\"\n\n[[productions]]\nname = \"count\"\nwrites = [\"subject\"]\ninputs = [\"salaries\"]\nrun = [\"sh\", \"-c
-$ shasum -a 256 .evidence/distributed/records/10/7d6cb7b3f9f517140a34f850da0519073b9f650de2785acc54ae26a7be43be
-107d6cb7b3f9f517140a34f850da0519073b9f650de2785acc54ae26a7be43be  .evidence/distributed/records/10/7d6cb7b3f9f517140a34f850da0519073b9f650de2785acc54ae26a7be43be
-```
-
-Formatted for readability, here's the record written when `evidence update` adopted
-`total`:
-
-```json
-{
-    "version": 1,
-    "id": "total",
-    "line": "main",
-    "branch": "main",
-    "parents": [
-        "sha256:7f1a214f435336858d367116dcaa302e4d67a8dc84912c028466379700548fe2"
-    ],
-    "kind": "run",
-    "at": "2026-11-28T07:08:08.513759Z",
-    "path": "reports/total.txt.evid",
-    "definition": "version = 1\nid = \"total\"\n\n[[productions]]\nname = \"sum\"\nwrites = [\"subject\"]\ninputs = [\"scores\"]\nstdout = true\nrun = [\"awk\", \"-F,\", \"{{ s += $2 }} END {{ print s }}\", \"{input.scores}\"]\n",
-    "dependencies": [
-        "scores"
-    ],
-    "lock": {
-        "plain": {
-            "object": "sha256:07270c4c608d1dda0936e21b840b345bdd5c35052a9591580e45160d9783c20b",
-            "definition": "sha256:fad41e835a25cb05965449d793f02dddbe5b68d961fa3fc9e7dfadf5dd666f69"
-        }
-    }
-}
-```
-
-Reading top to bottom, the record belongs to `total` on `main`, and its parent is
-`7f1a214f…`—the `define` record written when the evidence file was first seen. Its `kind`
-is `run` because a production produced it, and it embeds the full text of the evidence
-file so a peer can recreate `reports/total.txt.evid` from the record alone. `dependencies`
-lists `scores` as its input, and `lock.plain` matches the lockfile entry: the output
-manifest (`07270c…`) and the hash of the evidence file it was accepted with.
-
-The full set of record fields:
+The record address is the SHA-256 of its RFC 8785 canonical JSON bytes. The first two hex digits form the subdirectory under `.evidence/distributed/records/`. Use `evidence log ID` to inspect the revisions that belong to a subject.
 
 | Field | Meaning |
-|-------|---------|
-| `version` | Record format version, currently `1` |
-| `id` | The evidence ID |
-| `branch` | The branch name |
-| `line` | An immutable identifier of the branch; `main` for the main branch |
-| `parents` | IDs of direct predecessors (all records of the same evidence ID) |
-| `kind` | Why the version was recorded (see below) |
-| `at`, `author` | Self-reported time and author (`user.name`, when set) |
-| `path` | Path of the evidence file in the project |
-| `definition` | The evidence file's text |
-| `dependencies` | Evidence IDs used by this version's productions, claims, or list parent |
-| `lock` | How a peer can restore the subject: `plain`, `replay`, `pins`, or `acquisition` locator values |
-| `local_only` | Why a peer cannot restore the subject, if it cannot |
-| `deleted` | `true` when this version removes the evidence file |
-| `base` | The last common version for a merge or conflict, when one exists |
-| `conflicts` | Entries that could not be combined in a conflict |
+| --- | --- |
+| `version`, `id`, `path` | The wire version (2), evidence ID and project-relative definition path |
+| `branch`, `line`, `parents` | The branch name, immutable branch line and causal predecessors |
+| `kind`, `at`, `author` | The adoption decision and any self-reported attribution |
+| `definition`, `envelope` | The public definition text or its authenticated encrypted payload |
+| `dependencies` | Identifiers used by this revision |
+| `observation`, `adoption` | The observed execution and the selected result, recovery grant and pins |
+| `deleted`, `base`, `conflicts`, `needs_run` | Deletion, merge base, unresolved fields and outstanding execution |
 
-A record is at most 4 MiB.
+A shared branch head references the selected record. A different branch or participant may select another revision from the same history.
 
 ## Kinds of Records
 
@@ -156,18 +102,7 @@ missing or foreign parent is rejected.
 
 ## What Each Working Copy Keeps for Itself
 
-Records are shared, but which record a working copy has applied is local. That state lives
-in `.evidence/distributed/local/`, which is Git-ignored and never sent to peers:
-
-- `view.json` tracks the current branch and which record is applied to the working files
-  for each evidence ID.
-- `receipts/` tracks which records arrived from which remote, using `_authored` for
-  records created in this working copy. This is what `branch.<name>.remote` checks: only
-  authored records and records with a receipt from the upstream remote can advance the
-  branch.
-
-Because this state is local, two clones holding the exact same records can have different
-files on disk—one might be on another branch or simply haven't updated yet.
+`.evidence/private/worktree.sqlite` records the applied revision, branch selection, execution state and local history. Under `.evidence/distributed/local/`, the catalog indexes revision tips and source receipts identify the records received from an upstream. These local rows can differ between two participants holding the same portable history.
 
 ## Tampering
 

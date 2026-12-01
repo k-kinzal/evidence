@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.graph_props"
 title = "crates/evidence/src/graph_props.rs"
 tags = ["test"]
 subject = "../../../../crates/evidence/src/graph_props.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-module-header"
@@ -45,9 +48,9 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "code.evidence.workspace", select = { lines = "562-577" } },
-  { ref = "code.evidence.workspace", select = { lines = "592-631" } },
-  { ref = "code.evidence.workspace", select = { lines = "633-673" } },
+  { ref = "code.evidence.workspace", select = { lines = "582-597" } },
+  { ref = "code.evidence.workspace", select = { lines = "612-651" } },
+  { ref = "code.evidence.workspace", select = { lines = "653-693" } },
 ]
 
 [[claims]]
@@ -57,6 +60,6 @@ note = "Verifies that a back edge among inputs is reported as a cycle diagnostic
 evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.workspace", select = { lines = "389-394" } },
-  { ref = "code.evidence.workspace", select = { lines = "633-673" } },
+  { ref = "code.evidence.workspace", select = { lines = "409-414" } },
+  { ref = "code.evidence.workspace", select = { lines = "653-693" } },
 ]

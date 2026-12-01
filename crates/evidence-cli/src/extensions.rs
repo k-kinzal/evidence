@@ -13,8 +13,9 @@ use crate::cli::{Cli, ColorChoice};
 use crate::say;
 
 pub(crate) fn run(cli: &Cli, name: &OsStr, args: &[OsString]) -> Result<ExitCode> {
-    let mut client = Client::new(cli.directory.as_deref().unwrap_or_else(|| Path::new(".")));
-    client.register_extension(
+    let client = Client::new(cli.directory.as_deref().unwrap_or_else(|| Path::new(".")));
+    let mut extensions = client.extensions();
+    extensions.register(
         name,
         PathExtension {
             name: name.to_owned(),
@@ -24,7 +25,7 @@ pub(crate) fn run(cli: &Cli, name: &OsStr, args: &[OsString]) -> Result<ExitCode
             verbose: cli.verbose,
         },
     )?;
-    Ok(client.call_extension::<PathExtension>(name, args.to_vec())?)
+    Ok(extensions.call(name, args.to_vec())?)
 }
 
 struct PathExtension {

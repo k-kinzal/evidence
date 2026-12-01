@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.evidence-status"
 title = "evidence status"
 tags = ["docs"]
 subject = "../../../docs/reference/evidence-status.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "title"
@@ -39,17 +42,17 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-373" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "374-393" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "394-396" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "397-427" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "377-388" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "389-408" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "409-411" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "412-442" } },
   { ref = "code.evidence.status", select = { lines = "22-62" } },
   { ref = "code.evidence.status", select = { lines = "98-128" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1699" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1701-1745" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "898-945" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "925-972" } }]
 
 [[claims]]
 id = "options"
@@ -69,9 +72,9 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.project", select = { lines = "48-61" } },
-  { ref = "code.evidence.workspace", select = { lines = "187-242" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
+  { ref = "code.evidence.project", select = { lines = "56-69" } },
+  { ref = "code.evidence.workspace", select = { lines = "188-255" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "501-516" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } }]
 
 [[claims]]
@@ -80,13 +83,13 @@ select = { heading = "## Output" }
 note = "The `status` envelope holds `pairs`, `diagnostics`, `pending_adoptions`, and `distributed`, with the pair, claim, and reason fields of the Core's status types, as the Output section shows and the status tests read."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-373" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "377-388" } },
   { ref = "code.evidence.status", select = { lines = "64-96" } },
-  { ref = "code.evidence.status", select = { lines = "130-155" } },
-  { ref = "code.evidence.status", select = { lines = "157-204" } },
-  { ref = "code.evidence.status", select = { lines = "223-255" } },
+  { ref = "code.evidence.status", select = { lines = "130-165" } },
+  { ref = "code.evidence.status", select = { lines = "167-217" } },
+  { ref = "code.evidence.status", select = { lines = "236-271" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1388-1444" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1426-1482" } }]
 
 [[claims]]
 id = "exit-status"
@@ -94,7 +97,7 @@ select = { heading = "## Exit Status" }
 note = "`status` exits 0 whenever its inspection completes and 2 outside a project, as the exit status section, the CLI's status, and the outside-a-project test show."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "397-427" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "412-442" } },
   { ref = "test.evidence-cli.cli", select = { lines = "399-409" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } }]
 
@@ -106,17 +109,17 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "374-427" } },
-  { ref = "code.evidence.status", select = { lines = "407-458" } },
-  { ref = "code.evidence.status", select = { lines = "499-518" } },
-  { ref = "code.evidence.status", select = { lines = "704-733" } },
-  { ref = "code.evidence.status", select = { lines = "735-750" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "389-442" } },
+  { ref = "code.evidence.status", select = { lines = "429-480" } },
+  { ref = "code.evidence.status", select = { lines = "521-540" } },
+  { ref = "code.evidence.status", select = { lines = "727-762" } },
+  { ref = "code.evidence.status", select = { lines = "764-779" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1701-1745" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "262-335" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } }]
 
 [[claims]]
 id = "see-also"

@@ -3,7 +3,7 @@
 use evidence::{Error, Project, Result};
 use serde::{Deserialize, Serialize};
 
-/// `[coverage]`
+/// `[extensions.assess.coverage]`
 ///
 /// A claim whose range, or a reference whose selection, takes more than `broad_share` of a
 /// file's non-blank lines is *broad*: one claim backing a whole document, or one reference
@@ -42,9 +42,7 @@ impl CoverageConfig {
 /// Loads the owning extension configuration from the effective project configuration.
 pub fn load(project: &Project) -> Result<CoverageConfig> {
     let config = project.config();
-    let value = config
-        .get("extensions.assess.coverage")
-        .or_else(|| config.get("coverage"));
+    let value = config.get("extensions.assess.coverage");
     let config: CoverageConfig = value
         .map(serde_json::from_value)
         .transpose()

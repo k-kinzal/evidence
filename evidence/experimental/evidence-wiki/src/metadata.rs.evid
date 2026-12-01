@@ -1,0 +1,19 @@
+version = 2
+id = "code.evidence-wiki.metadata"
+title = "experimental/evidence-wiki/src/metadata.rs"
+tags = ["code"]
+subject = "../../../../experimental/evidence-wiki/src/metadata.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "wiki-policy"
+select = { lines = "9-71" }
+note = "Wiki reads its page settings from its extension namespace in the portable definition."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
+  { ref = "spec.extensions", select = { heading = "## Experimental Applications" } },
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+  { ref = "code.evidence.format.schema", select = { lines = "10-18" } },
+]

@@ -1,4 +1,3 @@
-use std::any::Any;
 use std::collections::{BTreeMap, btree_map::Entry};
 use std::ffi::{OsStr, OsString};
 use std::fmt::Display;
@@ -7,7 +6,30 @@ use thiserror::Error;
 
 use crate::{Client, Extension};
 
-pub(super) type Extensions = BTreeMap<OsString, Box<dyn Any + Send + Sync>>;
+type Handler<Q, R, E> = Box<dyn Extension<Request = Q, Response = R, Error = E>>;
+
+/// Named operations with one request/response interface in a client's directory.
+/// Different implementations can be selected by name without a concrete type or a downcast.
+pub struct ExtensionRegistry<'a, Q, R, E> {
+    client: &'a Client,
+    handlers: BTreeMap<OsString, Handler<Q, R, E>>,
+}
+
+impl<Q, R, E> std::fmt::Debug for ExtensionRegistry<'_, Q, R, E> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_list().entries(self.handlers.keys()).finish()
+    }
+}
+
+impl Client {
+    /// Creates a registry for callers sharing one extension interface.
+    pub fn extensions<Q, R, E: Display>(&self) -> ExtensionRegistry<'_, Q, R, E> {
+        ExtensionRegistry {
+            client: self,
+            handlers: BTreeMap::new(),
+        }
+    }
+}
 
 /// An extension could not be added to the client.
 #[derive(Debug, Error)]
@@ -26,17 +48,14 @@ pub enum ExtensionCallError<E: Display> {
     /// The name has no registration in this client.
     #[error("extension `{}` is not registered", .0.to_string_lossy())]
     NotRegistered(OsString),
-    /// The extension under this name has a different implementation type.
-    #[error("extension `{}` is registered with a different type", .0.to_string_lossy())]
-    WrongType(OsString),
     /// The registered implementation failed while processing the request.
     #[error("{0:#}")]
     Failed(E),
 }
 
-impl Client {
+impl<Q: 'static, R: 'static, F: Display + 'static> ExtensionRegistry<'_, Q, R, F> {
     /// Register an extension under a name. An existing registration is kept on error.
-    pub fn register_extension<E: Extension>(
+    pub fn register<E: Extension<Request = Q, Response = R, Error = F>>(
         &mut self,
         name: impl Into<OsString>,
         extension: E,
@@ -50,7 +69,7 @@ impl Client {
         {
             return Err(RegistrationError::InvalidName(name));
         }
-        match self.extensions.entry(name) {
+        match self.handlers.entry(name) {
             Entry::Vacant(entry) => {
                 entry.insert(Box::new(extension));
                 Ok(())
@@ -59,24 +78,13 @@ impl Client {
         }
     }
 
-    /// Call a registered extension of type `E` with its own request and response types.
-    ///
-    /// The request is passed the client's directory without changing the working directory
-    /// of the process. The extension is responsible for any side effects of the request.
-    pub fn call_extension<E: Extension>(
-        &self,
-        name: impl AsRef<OsStr>,
-        request: E::Request,
-    ) -> Result<E::Response, ExtensionCallError<E::Error>> {
+    /// Dispatches to the named implementation in the client's directory.
+    pub fn call(&self, name: impl AsRef<OsStr>, request: Q) -> Result<R, ExtensionCallError<F>> {
         let name = name.as_ref();
-        let extension = self
-            .extensions
+        self.handlers
             .get(name)
             .ok_or_else(|| ExtensionCallError::NotRegistered(name.to_owned()))?
-            .downcast_ref::<E>()
-            .ok_or_else(|| ExtensionCallError::WrongType(name.to_owned()))?;
-        extension
-            .call(&self.directory, request)
+            .call(&self.client.directory, request)
             .map_err(ExtensionCallError::Failed)
     }
 }

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.error"
 title = "crates/evidence/src/error.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/error.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "no-project-errors"
@@ -38,7 +41,7 @@ evidence = [
 
 [[claims]]
 id = "error-helpers"
-select = { lines = "56-79" }
+select = { lines = "56-95" }
 note = "A constructor for I/O errors with their path, and the Result alias used by every Project operation, whose errors make a command exit with a non-zero status."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },

@@ -9,6 +9,7 @@ repository.workspace = true
 authors.workspace = true
 
 [dependencies]
+evidence-transport.workspace = true
 clap.workspace = true
 evidence.workspace = true
 evidence-ledger.workspace = true

@@ -1,12 +1,15 @@
-version = 1
+version = 2
 id = "code.evidence-ledger.error"
 title = "crates/evidence-ledger/src/error.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-ledger/src/error.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "ledger-errors"
-select = { lines = "3-40" }
+select = { lines = "3-44" }
 note = "Ledger operations report I/O paths, invariant and configuration errors, lock contention, and underlying object errors."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },

@@ -8,9 +8,10 @@
 #![warn(missing_docs)]
 
 pub mod fs;
+mod heads;
+pub mod index;
 pub mod journal;
 pub mod objects;
-pub mod transport;
 
 mod error;
 mod ledger;
@@ -19,11 +20,12 @@ mod record;
 mod shared;
 
 pub use error::{Error, Result};
-pub use ledger::{History, Ledger};
+pub use ledger::{BranchManifest, History, Ledger};
 pub use local::{create_key, prepare_key_directory, read_key};
 pub use objects::ObjectId;
 pub use record::{
-    MAIN, MAX_RECORD, Record, RecordLinks, decode_record, encode_record, portable_path, valid_name,
+    MAIN, MAX_RECORD, Record, RecordLinks, decode_record, encode_record, portable_path,
+    transfer_bytes, valid_name,
 };
 pub use shared::{Domain, ObjectRoot, Part, SharedObjects, validate_tree as validate_shared_tree};
 

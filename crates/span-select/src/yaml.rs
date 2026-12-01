@@ -42,8 +42,8 @@ impl Node {
     }
 }
 
-fn invalid(message: impl ToString) -> SelectError {
-    SelectError::InvalidDocument("YAML", message.to_string())
+fn invalid(message: impl Into<String>) -> SelectError {
+    SelectError::InvalidDocument("YAML", message.into())
 }
 
 fn next<'a>(
@@ -52,7 +52,7 @@ fn next<'a>(
     events
         .next()
         .ok_or_else(|| invalid("unexpected end of events"))?
-        .map_err(invalid)
+        .map_err(|e| invalid(e.to_string()))
 }
 
 fn integer(raw: &str) -> Option<Result<Value, SelectError>> {

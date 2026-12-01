@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.customizing.index"
 title = "Customizing Evidence"
 tags = ["docs"]
 subject = "../../../../docs/book/customizing/index.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"

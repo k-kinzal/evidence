@@ -1,45 +1,48 @@
-version = 1
+version = 2
 id = "code.evidence-client.lib"
 title = "crates/evidence-client/src/lib.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-client/src/lib.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "client-and-project"
-select = { lines = "1-52" }
+select = { lines = "1-40" }
 note = "The client stores a directory and a private registry, re-exports Core, and opens a project on demand. A status inspection can open a project even when configuration is invalid."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "code.evidence.project", select = { lines = "41-61" } },
-  { ref = "code.evidence-client.extensions", select = { lines = 10 } },
+  { ref = "code.evidence.project", select = { lines = "49-69" } },
+  { ref = "code.evidence-client.extensions", select = { lines = "13-16" } },
 ]
 
 [[claims]]
 id = "initialize-and-clone"
-select = { lines = "54-71" }
+select = { lines = "42-59" }
 note = "Initialize a worktree or bare peer or clone a peer relative to the client directory."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence.project", select = { lines = "63-72" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "44-94" } },
+  { ref = "code.evidence.project", select = { lines = "71-80" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "46-96" } },
 ]
 
 [[claims]]
 id = "status"
-select = { lines = "73-97" }
+select = { lines = "61-93" }
 note = "Collect pairs needing attention, validation and configuration diagnostics, interrupted adoptions, and Ledger notices."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence.project", select = { lines = "169-172" } },
-  { ref = "code.evidence.project", select = { lines = "324-338" } },
-  { ref = "code.evidence.project", select = { lines = "408-411" } },
+  { ref = "code.evidence.project", select = { lines = "211-223" } },
+  { ref = "code.evidence.project", select = { lines = "375-389" } },
+  { ref = "code.evidence.project", select = { lines = "474-477" } },
 ]
 
 [[claims]]
 id = "graph"
-select = { lines = "99-103" }
+select = { lines = "95-101" }
 note = "Open the project and return a typed report from the read-only property graph."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
@@ -48,7 +51,7 @@ evidence = [
 
 [[claims]]
 id = "status-report"
-select = { lines = "105-116" }
+select = { lines = "103-114" }
 note = "Expose the status report as typed data with the fields used by the CLI JSON output."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
@@ -57,7 +60,7 @@ evidence = [
 
 [[claims]]
 id = "doctests"
-select = { lines = "118-120" }
+select = { lines = "116-118" }
 note = "Compile the client README integration examples as doctests."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },

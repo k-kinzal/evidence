@@ -42,13 +42,11 @@ struct Definition {
 impl Definition {
     fn read(pair: &Pair) -> Result<Self> {
         let file = &pair.file;
-        let value = file.extensions.get("assess").cloned().unwrap_or_else(|| {
-            let fields: serde_json::Map<_, _> = ["requirements", "scope"]
-                .into_iter()
-                .filter_map(|key| Some((key.to_owned(), file.legacy_extension_field(key)?.clone())))
-                .collect();
-            serde_json::Value::Object(fields)
-        });
+        let value = file
+            .extensions
+            .get("assess")
+            .cloned()
+            .unwrap_or_else(|| serde_json::Value::Object(serde_json::Map::new()));
         let definition: Self = serde_json::from_value(value).map_err(|error| {
             Error::Invalid(format!("{}: assessment metadata: {error}", pair.evid_rel))
         })?;
@@ -85,7 +83,6 @@ fn requirement_metadata(reference: &Reference) -> Option<&serde_json::Value> {
     reference
         .extension("assess")
         .and_then(|data| data.get("satisfies"))
-        .or_else(|| reference.legacy_extension_field("satisfies"))
 }
 
 /// Requirement ID declared by the assessment metadata of this citation.
@@ -171,8 +168,7 @@ fn broad_note(claim: &evidence::format::Claim) -> Result<Option<String>> {
     let field = claim
         .extensions
         .get("assess")
-        .and_then(|data| data.get("broad"))
-        .or_else(|| claim.legacy_extension_field("broad"));
+        .and_then(|data| data.get("broad"));
     field
         .map(|value| {
             value
@@ -193,7 +189,7 @@ fn broad_note(claim: &evidence::format::Claim) -> Result<Option<String>> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LineStatus {
-    /// Outside the scope the subject's `[[scope]]` declares (not counted).
+    /// Outside the scope the subject's `[[extensions.assess.scope]]` declares (not counted).
     Excluded,
     /// Inside no claim and no primary range.
     Uncovered,
@@ -315,7 +311,7 @@ pub struct CoverageReport {
     pub lines: Vec<LineStatus>,
 }
 
-/// A claim range or a reference that selects a broad part of a file (`[coverage]`).
+/// A claim range or a reference that selects a broad part of a file (`[extensions.assess.coverage]`).
 #[derive(Debug, Clone, Serialize)]
 pub struct BroadRange {
     /// The claim (`<id>#<claim>`).
@@ -688,7 +684,7 @@ fn scope_path_matches(path: Option<&str>, file: Option<&str>) -> bool {
     file == path || file.starts_with(&format!("{path}/"))
 }
 
-/// Which lines of `file` (text `text`) the pair's `[[scope]]` counts (index 0 = line 1).
+/// Which lines of `file` (text `text`) the pair's `[[extensions.assess.scope]]` counts (index 0 = line 1).
 /// Entries that do not resolve are reported in `unresolved` and count nothing.
 fn scope_mask(
     scope: &[Scope],
@@ -743,7 +739,7 @@ fn scope_mask(
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum UsageStatus {
-    /// Outside the scope the subject's `[[scope]]` declares.
+    /// Outside the scope the subject's `[[extensions.assess.scope]]` declares.
     Excluded,
     /// In scope, but no claim's reference selects it.
     Unused,

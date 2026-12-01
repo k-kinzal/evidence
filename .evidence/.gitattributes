@@ -2,4 +2,5 @@ objects/plain/v1/** binary -filter -ident
 objects/replay/v1/** binary -filter -ident -delta
 objects/pins/v1/** binary -filter -ident -delta
 distributed/records/** binary -filter -ident -delta
-distributed/objects/** binary -filter -ident -delta
+distributed/heads/** binary -filter -ident
+distributed/branches/** binary -filter -ident -delta

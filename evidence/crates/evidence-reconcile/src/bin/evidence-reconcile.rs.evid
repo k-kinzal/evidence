@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-reconcile.cli"
 title = "Reconciliation control CLI"
 tags = ["code"]
 subject = "../../../../../crates/evidence-reconcile/src/bin/evidence-reconcile.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "arguments-and-dispatch"

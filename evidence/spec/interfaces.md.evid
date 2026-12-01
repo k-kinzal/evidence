@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "spec.interfaces"
 title = "Interfaces"
 tags = ["spec"]
 subject = "../../spec/interfaces.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -13,7 +16,7 @@ evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
 [[claims]]
 id = "the-evidence-file"
 select = { heading = "## The Evidence File" }
-broad = "The evidence file is one format; every subsection is the written form of the same model concepts, so citing them one by one would name no narrower source."
+extensions.assess.broad = "The evidence file is one format; every subsection is the written form of the same model concepts, so citing them one by one would name no narrower source."
 evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]
 
 [[claims]]

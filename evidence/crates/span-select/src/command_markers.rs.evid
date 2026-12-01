@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.span-select.command-markers"
 title = "crates/span-select/src/command_markers.rs"
 tags = ["code"]
 subject = "../../../../crates/span-select/src/command_markers.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "index"

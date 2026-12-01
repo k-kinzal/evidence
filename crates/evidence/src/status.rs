@@ -142,6 +142,16 @@ pub struct ClaimReason {
 /// One reference of a claim, as resolved now.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ReferenceStatus {
+    /// Typed reference, including the selected path and range.
+    #[serde(skip)]
+    pub reference: Reference,
+    /// Version confirmed by the matching pin.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pinned_snapshot: Option<ObjectId>,
+    #[serde(skip)]
+    pub(crate) pinned_storage: Option<SnapshotStorage>,
+    #[serde(skip)]
+    pub(crate) pinned_directory: Option<bool>,
     /// Reference key.
     pub key: String,
     /// Evidence id.
@@ -157,6 +167,9 @@ pub struct ReferenceStatus {
 /// Status of one claim.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ClaimStatus {
+    /// Version of the subject when this claim was confirmed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pinned_subject: Option<ObjectId>,
     /// Claim id.
     pub id: String,
     /// The production that generated it (`None`: hand-written).
@@ -223,6 +236,9 @@ pub struct ProductionStatus {
 /// Status of a pair.
 #[derive(Debug, Clone, Serialize)]
 pub struct PairStatus {
+    /// The latest local recovery or execution observation for the adopted subject.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub observation: Option<crate::format::SubjectObservation>,
     /// Evidence id.
     pub id: String,
     /// Whether the subject is editable or produced.
@@ -260,10 +276,15 @@ pub(crate) const ANCHOR_LIMIT: usize = 4096;
 
 /// Computes the status of every pair.
 pub(crate) fn statuses(ws: &Workspace, now: Timestamp) -> Vec<PairStatus> {
-    let resolver = Resolver::for_inspection(ws);
-    ws.pairs()
+    statuses_with(&Resolver::for_inspection(ws), now)
+}
+
+pub(crate) fn statuses_with(resolver: &Resolver<'_>, now: Timestamp) -> Vec<PairStatus> {
+    resolver
+        .ws
+        .pairs()
         .iter()
-        .map(|p| status_with(&resolver, p, now))
+        .map(|p| status_with(resolver, p, now))
         .collect()
 }
 
@@ -278,6 +299,7 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
     let state = file.state();
     let mode = file.content_mode();
     let mut out = PairStatus {
+        observation: state.observation,
         id: pair.id.clone(),
         content: mode,
         health: Health::Ok,
@@ -367,7 +389,7 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
         && let Ok((_, text)) = subject_text(resolver, pair)
     {
         for p in &file.primary {
-            if let Err(e) = p.select.resolve(&text) {
+            if let Err(e) = resolver.selections.select(&p.select, &text) {
                 out.notices.push(Notice {
                     code: "primary-unresolvable",
                     detail: None,
@@ -677,6 +699,7 @@ fn evaluate_claim(
     let state = pair.file.state();
     let pin = state.pins.get(&claim.id);
     let mut status = ClaimStatus {
+        pinned_subject: pin.and_then(|p| p.content.snapshot),
         id: claim.id.clone(),
         generated_by: match source {
             ClaimSource::Written => None,
@@ -704,7 +727,7 @@ fn evaluate_claim(
             "subject-unavailable",
             format!("subject: {e}"),
         ),
-        Ok((_, text)) => match claim.select.resolve_with_content(text) {
+        Ok((_, text)) => match resolver.selections.select(&claim.select, text) {
             Ok((s, content)) => {
                 status.lines = Some((*s.lines.start(), *s.lines.end()));
                 claimed = Some(ObjectId::of(content.as_bytes()));
@@ -722,8 +745,14 @@ fn evaluate_claim(
     let mut resolved = Vec::new();
     for reference in &claim.evidence {
         let r = resolver.resolve(reference);
+        let key = reference.key();
+        let pinned = pin.and_then(|p| p.evidence.iter().find(|r| r.key == key));
         status.references.push(ReferenceStatus {
-            key: reference.key(),
+            reference: reference.clone(),
+            pinned_snapshot: pinned.map(|v| v.snapshot),
+            pinned_storage: pinned.and_then(|v| v.storage),
+            pinned_directory: pinned.and_then(|v| v.directory),
+            key,
             id: reference.id().to_owned(),
             revision: reference.revision().map(|r| r.to_string()),
             snapshot: r.as_ref().ok().map(|r| r.version.snapshot().to_string()),

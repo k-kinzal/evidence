@@ -1,6 +1,6 @@
 # Build output (also holds `cargo llvm-cov` reports)
 /target/
-/crates/evidence-gui/target/
+/experimental/target/
 
 # insta: snapshots awaiting review (`cargo insta review`)
 *.snap.new

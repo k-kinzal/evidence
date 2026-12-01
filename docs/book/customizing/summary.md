@@ -7,10 +7,10 @@ a value comes from. Put shared behavior, such as ignored directories and coverag
 thresholds, in the project layer, and machine-specific settings, such as peers, in the
 local layer.
 
-The storage policy decides what can leave your project. Knowledge with no dependencies is
-encrypted and stays local by default. Derived knowledge inherits the storage policy of its
-dependencies, and `[storage] encryption` in an evidence file lets you mark original data
-shareable or keep a result private when its command reads undeclared data.
+In an encrypted project, the default grant lets participants with the project key recover
+a confidential snapshot. Set `[storage] encryption = false` on a pair to publish it as
+plaintext. Every dependency must be public. An explicit `local_only` grant keeps the
+content in its originating worktree.
 
 Extensions are programs named `evidence-<name>` on your `PATH`. They read the project
 through `evidence --json`, return their exit status through `evidence`, and can add their

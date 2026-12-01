@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.format.diagnostic"
 title = "crates/evidence/src/format/diagnostic.rs"
 tags = ["code"]
 subject = "../../../../../crates/evidence/src/format/diagnostic.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "severity"

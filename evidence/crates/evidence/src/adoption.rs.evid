@@ -1,0 +1,125 @@
+version = 2
+id = "code.evidence.adoption"
+title = "crates/evidence/src/adoption.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/adoption.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "module-header"
+select = { lines = "1-20" }
+note = "The selected Ledger records supply accepted snapshots and pins. Execution state is local to the worktree."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
+
+[[claims]]
+id = "lock-types"
+select = { lines = "22-70" }
+note = "An accepted subject names its public or encrypted representation and its pins. Typed roots describe which shared objects it retains."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } }]
+
+[[claims]]
+id = "entry-and-replace"
+select = { lines = "75-88" }
+note = "The in-memory view can replace or remove a single accepted subject by ID."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
+
+[[claims]]
+id = "load"
+select = { lines = "90-134" }
+note = "The active branch heads identify the immutable records from which the worktree reads accepted subjects."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } }]
+
+[[claims]]
+id = "state"
+select = { lines = "136-187" }
+note = "Reads a pair's private state, falling back to the shared entry: its accepted versions waiting to be opened and its pins, opening sealed pins only with the matching project key and otherwise marking them locked."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } }]
+
+[[claims]]
+id = "pending-and-shared"
+select = { lines = "189-206" }
+note = "The accepted subject identifies a pending restoration and its shared representations."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } }]
+
+[[claims]]
+id = "stage-state"
+select = { lines = "208-304" }
+note = "Stages a pair's state and lock entry together. Shares plain pins when the selected subject and citations match published plaintext snapshots."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
+
+[[claims]]
+id = "stage-restored-and-lock"
+select = { lines = "306-322" }
+note = "Restoration stages private worktree state against the selected record."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
+
+[[claims]]
+id = "stage-remove"
+select = { lines = "324-334" }
+note = "Removes a pair's lock entry and stages the deletion of its private state within the removing transaction."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
+
+[[claims]]
+id = "collection-support"
+select = { lines = "52-69" }
+note = "Lists the shared snapshots that collection retains and verifies the shared pin store, reporting a sealed pin object that is missing."
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+
+[[claims]]
+id = "render"
+select = { lines = "105-134" }
+note = "The worktree builds its in-memory adoption map from selected Ledger heads."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
+
+[[claims]]
+id = "entry-pending-and-locked-pins"
+select = { lines = "337-354" }
+note = "An entry with a shared snapshot is an accepted version waiting to be opened; pins sealed by another participant's key are marked locked."
+evidence = [{ ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+
+[[claims]]
+id = "lock-path-and-identity"
+select = { lines = "356-371" }
+note = "Shared heads live under the Ledger root. Member identity uses its parent ID and key."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.interfaces", select = { heading = "### Members" } }]
+
+[[claims]]
+id = "stage-private-state"
+select = { lines = "373-401" }
+note = "Binds private state to the evidence ID and its lock entry and stages it, sealed with the project key when encryption is on."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+
+[[claims]]
+id = "read-private-state"
+select = { lines = "404-423" }
+note = "The worktree reads state by evidence ID from its local index and opens confidential state with the project key."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+
+[[claims]]
+id = "pin-store"
+select = { lines = "423-429" }
+note = "The shared store of sealed pins under `objects/pins/v1/` and the context their sealing is bound to."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
+
+[[claims]]
+id = "publish-pins"
+select = { lines = "431-485" }
+note = "Publishes pins in plaintext only when the subject and every cited version are published in plaintext, dropping self-reported fields; otherwise seals them with the project key."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } }]
+
+[[claims]]
+id = "json-error"
+select = { lines = "487-492" }
+note = "Serialization errors identify the adopted subject as their source."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "code.evidence.adoption", select = { lines = "105-134" } }]
+
+[[claims]]
+id = "content-roots"
+select = { lines = "50-70" }
+note = "The shared objects a record names: its plaintext snapshot, its replay object, and its sealed pins."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
+]

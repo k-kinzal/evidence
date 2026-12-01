@@ -102,11 +102,11 @@ The table below lists all supported keys. See the
 | `store.encryption` | `true` | Encryption of new snapshots and metadata |
 | `store.path` | `.evidence/objects` | Location of the object store |
 | `discovery.ignore` | `[]` | Gitignore-style patterns skipped when finding evidence files |
-| `coverage.broad_share` | `0.5` | [evidence assess](evidence-assess.md) |
-| `coverage.broad_min_lines` | `40` | [evidence assess](evidence-assess.md) |
+| `extensions.assess.coverage.broad_share` | `0.5` | [evidence assess](evidence-assess.md) |
+| `extensions.assess.coverage.broad_min_lines` | `40` | [evidence assess](evidence-assess.md) |
 | `remote.NAME.url` | none | Peers for `update`, `push`, `switch`, `merge`, `resolve`, and `revert` |
 | `branch.NAME.remote` | none | Upstream of branch `NAME` |
-| `daemon.receive`, `daemon.write.BRANCH`, `daemon.push_bytes`, `daemon.peer_bytes` | see [evidence daemon](evidence-daemon.md) | [evidence daemon](evidence-daemon.md) |
+| `extensions.daemon.receive`, `extensions.daemon.write.BRANCH`, `extensions.daemon.push_bytes`, `extensions.daemon.peer_bytes` | see [evidence daemon](evidence-daemon.md) | [evidence daemon](evidence-daemon.md) |
 | `gc.auto` | `false` | Periodic `gc` after `update` |
 
 ## Output

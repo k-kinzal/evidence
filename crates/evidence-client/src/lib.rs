@@ -4,32 +4,21 @@
 mod extensions;
 mod graph;
 
-use std::fmt;
 use std::path::{Path, PathBuf};
 
 pub use evidence as core;
 pub use evidence::Extension;
-pub use extensions::{ExtensionCallError, RegistrationError};
+pub use extensions::{ExtensionCallError, ExtensionRegistry, RegistrationError};
 pub use graph::{GraphEdge, GraphNode, GraphReport, GraphTable};
 use serde::Serialize;
 
 use crate::core::{Health, PairStatus, Project, Result, UpdateReport, distributed};
 use crate::core::{distributed::Issue, format::Diagnostic};
-use extensions::Extensions;
 
 /// Access to the Evidence project containing a directory and to caller-registered extensions.
+#[derive(Debug)]
 pub struct Client {
     directory: PathBuf,
-    extensions: Extensions,
-}
-
-impl fmt::Debug for Client {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Client")
-            .field("directory", &self.directory)
-            .field("extensions", &self.extensions.keys())
-            .finish()
-    }
 }
 
 impl Client {
@@ -37,7 +26,6 @@ impl Client {
     pub fn new(directory: impl Into<PathBuf>) -> Self {
         Self {
             directory: directory.into(),
-            extensions: Extensions::new(),
         }
     }
 
@@ -72,13 +60,21 @@ impl Client {
 
     /// Inspect pairs that need attention, validation diagnostics, and pending changes.
     pub fn status(&self) -> Result<StatusReport> {
+        let guard = Project::read_scope(&self.directory)?;
+        if guard.pending() != 0 {
+            return Ok(StatusReport {
+                pending_adoptions: guard.pending(),
+                pairs: vec![],
+                diagnostics: vec![],
+                distributed: vec![],
+            });
+        }
         let (project, config_error) = self.project_for_status()?;
-        let pairs = project
-            .statuses()
+        let (statuses, mut diagnostics) = project.checked_statuses();
+        let pairs = statuses
             .into_iter()
             .filter(|status| status.health != Health::Ok)
             .collect();
-        let mut diagnostics = project.validate(&[])?;
         if !diagnostics.iter().any(|diagnostic| {
             matches!(diagnostic.code, "config" | "toml")
                 && diagnostic
@@ -98,6 +94,8 @@ impl Client {
 
     /// Read the property graph or select a part of it with a read-only GQL query.
     pub fn graph(&self, query: Option<&str>) -> anyhow::Result<GraphReport> {
+        let guard = Project::read_scope(&self.directory)?;
+        anyhow::ensure!(guard.pending() == 0, "worktree recovery is pending");
         graph::read(&self.project()?, query)
     }
 }

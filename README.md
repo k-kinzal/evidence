@@ -45,11 +45,11 @@ inspect the citations, review changes, and reproduce a generated subject.
 
 ## Experimental applications
 
-- [Evidence Workbench](crates/evidence-gui/README.md) is a desktop application for tracing, reviewing, and updating Evidence projects. It exercises the public Evidence interfaces to surface gaps and bugs while Core remains the development priority.
-- [evidence-wiki](crates/evidence-wiki/README.md) presents an Evidence project as an agent-maintained wiki.
-- [evidence-knownledge](crates/evidence-knownledge/README.md) builds evidence-backed ontologies, knowledge graphs, and decision traces for agents to query.
+- [Evidence Workbench](experimental/evidence-gui/README.md) is a desktop application for tracing, reviewing, and updating Evidence projects. It exercises the public Evidence interfaces to surface gaps and bugs while Core remains the development priority.
+- [evidence-wiki](experimental/evidence-wiki/README.md) presents an Evidence project as an agent-maintained wiki.
+- [evidence-knowledge](experimental/evidence-knowledge/README.md) builds evidence-backed ontologies, knowledge graphs, and decision traces for agents to query.
 
-Build the experimental extensions explicitly with `cargo build -p evidence-wiki -p evidence-knownledge`.
+Build the experimental extensions explicitly with `cargo build --manifest-path experimental/Cargo.toml -p evidence-wiki -p evidence-knowledge`.
 
 ## Development
 

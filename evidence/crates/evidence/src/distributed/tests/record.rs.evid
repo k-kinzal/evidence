@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence.distributed.record"
 title = "crates/evidence/src/distributed/tests/record.rs"
 tags = ["test"]
 subject = "../../../../../../crates/evidence/src/distributed/tests/record.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-module-header-and-fixture"
@@ -10,7 +13,7 @@ select = { lines = "1-13" }
 note = "Imports and a fixture record for `notes` on main."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "99-133" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "140-272" } },
 ]
 
 [[claims]]
@@ -19,8 +22,8 @@ select = { lines = "15-69" }
 note = "A record decodes only under its own digest and only from its canonical bytes; a reformatted encoding of the same record is rejected as noncanonical."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "238" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "69-142" } },
+  { ref = "code.evidence.distributed.record", select = { lines = 429 } },
 ]
 
 [[claims]]
@@ -30,9 +33,9 @@ note = "Records with non-portable paths, a wrong version or ID, a subject outsid
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "59-86" } }, { ref = "code.evidence.distributed.record", select = { lines = "171-176" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "177-206" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "238-247" } }, { ref = "code.evidence-ledger.record", select = { lines = "124-130" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "69-108" } }, { ref = "code.evidence.distributed.record", select = { lines = "329-334" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "335-398" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "158-161" } }, { ref = "code.evidence.distributed.record", select = { lines = "429-438" } }, { ref = "code.evidence-ledger.record", select = { lines = "168-174" } },
 ]
 
 [[claims]]
@@ -42,7 +45,7 @@ note = "A conflict needs sorted unique parents, at least two of them, and confli
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "59-86" } }, { ref = "code.evidence.distributed.record", select = { lines = "171-176" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "207-236" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "114-117" } }, { ref = "code.evidence.distributed.record", select = { lines = "238-247" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "69-108" } }, { ref = "code.evidence.distributed.record", select = { lines = "329-334" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "399-427" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "158-161" } }, { ref = "code.evidence.distributed.record", select = { lines = "429-438" } },
 ]

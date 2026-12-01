@@ -5,10 +5,13 @@ use std::path::Path;
 
 use serde::Serialize;
 
+use crate::adoption::AdoptedSubjects;
+use crate::distributed::Worktree;
 use crate::error::{Error, Result};
 use crate::history;
 use crate::layout::Layout;
 use crate::workspace::{Pair, Workspace};
+use evidence_ledger::journal::Transaction;
 
 /// Result of [`remove`].
 #[derive(Debug, Clone, Serialize)]
@@ -29,7 +32,13 @@ pub struct Removed {
 /// keep working from the object store and do not block. A parent
 /// (`[members]`) is removed together with its members; a member its parent still lists is
 /// refused unless `force`, because the next update would bring it back.
-pub(crate) fn remove(layout: &Layout, cwd: &Path, target: &str, force: bool) -> Result<Removed> {
+pub(crate) fn remove(
+    layout: &Layout,
+    cwd: &Path,
+    target: &str,
+    keep_subject: bool,
+    force: bool,
+) -> Result<Removed> {
     let _lock = layout.lock()?;
     let layout = &layout.writable()?;
     layout.journal().recover()?;
@@ -78,18 +87,54 @@ pub(crate) fn remove(layout: &Layout, cwd: &Path, target: &str, force: bool) -> 
         )));
     }
     let now = jiff::Timestamp::now();
+    let mut tx = layout.journal().begin("remove")?;
+    let mut lock = AdoptedSubjects::load(layout)?;
+    let mut work = Worktree::open(layout)?;
     let mut files = Vec::new();
     for member in &members {
-        files.extend(delete(layout, member, true, now)?.0);
+        files.extend(
+            stage_delete(
+                layout,
+                member,
+                keep_subject,
+                now,
+                &mut work,
+                &mut lock,
+                &mut tx,
+            )?
+            .0,
+        );
     }
     // Member files whose definition could not be composed.
     for f in ws.member_files() {
         if f.parent == pair.id && !members.iter().any(|m| m.evid_path == f.evid_path) {
-            remove_files(layout, &f.evid_path, None)?;
+            let text =
+                std::fs::read_to_string(&f.evid_path).map_err(|e| Error::io(&f.evid_path, e))?;
+            work.stage_definition(
+                &crate::adoption::identity(&text)?,
+                &f.evid_path,
+                &text,
+                BTreeSet::from([f.parent.clone()]),
+                true,
+                now,
+                &mut tx,
+            )?;
+            lock.stage_remove(layout, &mut tx, &text)?;
+            tx.stage_delete(&f.evid_path);
             files.push(layout.relative(&f.evid_path));
         }
     }
-    let (own, kept_outside) = delete(layout, pair, true, now)?;
+    let (own, kept_outside) = stage_delete(
+        layout,
+        pair,
+        keep_subject,
+        now,
+        &mut work,
+        &mut lock,
+        &mut tx,
+    )?;
+
+    tx.commit()?;
     files.splice(0..0, own);
     Ok(Removed {
         id: pair.id.clone(),
@@ -103,10 +148,28 @@ pub(crate) fn remove(layout: &Layout, cwd: &Path, target: &str, force: bool) -> 
 /// `keep_subject`) and records the removal in its history. Returns the removed files and a
 /// subject kept because it lies outside the project.
 pub(crate) fn delete(
+    work: &mut Worktree,
     layout: &Layout,
     pair: &Pair,
     keep_subject: bool,
     now: jiff::Timestamp,
+) -> Result<(Vec<String>, Option<String>)> {
+    let mut tx = layout.journal().begin("remove")?;
+    let mut lock = AdoptedSubjects::for_id(layout, &pair.id)?;
+    let result = stage_delete(layout, pair, keep_subject, now, work, &mut lock, &mut tx)?;
+
+    tx.commit()?;
+    Ok(result)
+}
+
+fn stage_delete(
+    layout: &Layout,
+    pair: &Pair,
+    keep_subject: bool,
+    now: jiff::Timestamp,
+    work: &mut Worktree<'_>,
+    lock: &mut AdoptedSubjects,
+    tx: &mut Transaction,
 ) -> Result<(Vec<String>, Option<String>)> {
     let mut files = Vec::new();
     files.push(pair.evid_rel.clone());
@@ -114,7 +177,28 @@ pub(crate) fn delete(
         .then(|| pair.subject_path.display().to_string());
     let subject = (!keep_subject && !pair.outside_project && pair.subject_path.exists())
         .then_some(pair.subject_path.as_path());
-    remove_files(layout, &pair.evid_path, subject)?;
+    if subject.is_some_and(|path| !crate::replay::safe_subject(layout.root(), path)) {
+        return Err(Error::Invalid(format!(
+            "unsafe subject path {}",
+            pair.subject_path.display()
+        )));
+    }
+    let text =
+        std::fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
+    work.stage_definition(
+        &pair.id,
+        &pair.evid_path,
+        &text,
+        pair.dependencies().into_iter().collect(),
+        true,
+        now,
+        tx,
+    )?;
+    lock.stage_remove(layout, tx, &text)?;
+    tx.stage_delete(&pair.evid_path);
+    if let Some(subject) = subject {
+        tx.stage_delete(subject);
+    }
     if subject.is_some() {
         files.push(pair.subject_rel.clone());
     }
@@ -124,19 +208,6 @@ pub(crate) fn delete(
         event.previous = Some(snapshot.clone());
         event.versions.push((snapshot, content.storage));
     }
-    history::append(layout, &pair.id, &event)?;
+    history::stage(layout, tx, &pair.id, &event)?;
     Ok((files, kept_outside))
-}
-
-fn remove_files(layout: &Layout, evid: &Path, subject: Option<&Path>) -> Result<()> {
-    let text = std::fs::read_to_string(evid).map_err(|e| Error::io(evid, e))?;
-    let mut lock = crate::lockfile::LockFile::load(layout)?;
-    let mut tx = layout.journal().begin("remove")?;
-    lock.stage_remove(layout, &mut tx, &text)?;
-    lock.stage(layout, &mut tx)?;
-    tx.stage_delete(evid);
-    if let Some(subject) = subject {
-        tx.stage_delete(subject);
-    }
-    Ok(tx.commit()?)
 }

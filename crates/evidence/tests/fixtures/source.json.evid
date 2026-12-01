@@ -1,5 +1,5 @@
 # Raw findings from BigQuery
-version = 1
+version = 2
 id = "vulns-raw"
 title = "Raw vulnerability findings"
 tags = ["vuln", "raw"]

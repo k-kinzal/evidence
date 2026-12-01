@@ -1,4 +1,4 @@
-version = 1
+version = 2
 id = "agents"
 title = "AGENTS.md"
 description = "The primary source for the vision, philosophy, and architecture of Evidence."

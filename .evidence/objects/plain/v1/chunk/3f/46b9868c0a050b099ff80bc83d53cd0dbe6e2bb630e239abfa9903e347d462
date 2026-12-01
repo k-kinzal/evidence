@@ -1,0 +1,2633 @@
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use evidence_ledger::objects::{ObjectId, ObjectKind, ObjectRef};
+use jiff::Timestamp;
+use serde::{Deserialize, Serialize};
+
+use super::merge;
+use super::record::{self, MAIN, Record, RecordKind};
+use evidence_ledger::{History, Ledger};
+use evidence_transport::Peer;
+
+type Records = History<Record>;
+type Store = Ledger<Record>;
+use crate::adoption::{AcceptedSubject, AdoptedSubjects, Pins};
+use crate::format::{self, ContentMode, document};
+use crate::layout::{DIR, Layout};
+use crate::snapshot::disk_snapshot;
+use crate::workspace::{Pair, Workspace};
+use crate::{Error, Result};
+use evidence_ledger::journal::Transaction;
+
+/// New records and warnings from a synchronization.
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct SyncReport {
+    /// Records transferred for the first time.
+    pub records: usize,
+    /// Object parts transferred for the first time.
+    pub objects: usize,
+    /// Evidence whose subject is local to its author or whose objects are unavailable.
+    pub unshared: Vec<String>,
+}
+
+/// An item that needs attention in the distributed worktree.
+#[derive(Debug, Clone, Serialize)]
+pub struct Issue {
+    /// Evidence ID.
+    pub id: String,
+    /// Stable diagnostic code.
+    pub code: &'static str,
+    /// Human-readable detail.
+    pub message: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct Branch {
+    name: String,
+    line: String,
+    #[serde(default)]
+    seed: BTreeMap<String, ObjectId>,
+}
+
+impl Default for Branch {
+    fn default() -> Self {
+        Self {
+            name: MAIN.into(),
+            line: MAIN.into(),
+            seed: BTreeMap::new(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct Applied {
+    record: ObjectId,
+    disk: Option<ObjectId>,
+    #[serde(default)]
+    replacing: bool,
+}
+
+#[derive(Debug, Default, Serialize, Deserialize)]
+struct View {
+    current: Branch,
+    branches: BTreeMap<String, Branch>,
+    applied: BTreeMap<String, Applied>,
+    #[serde(default)]
+    hidden_branches: BTreeSet<String>,
+    #[serde(default)]
+    local_snapshots: BTreeMap<ObjectId, LocalSnapshot>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(transparent)]
+struct LocalSnapshot(ObjectRef);
+
+impl LocalSnapshot {
+    fn resolve(self, layout: &Layout) -> Result<Option<(ObjectRef, format::SnapshotStorage)>> {
+        let local = layout.store()?;
+        for class in [
+            format::SnapshotStorage::Encrypted,
+            format::SnapshotStorage::Plain,
+        ] {
+            let store = local.scoped(class.into());
+            let object = self.0;
+            if store.contains_ref(object) {
+                return Ok(Some((object, class)));
+            }
+        }
+        Ok(None)
+    }
+}
+
+pub(crate) struct Transition {
+    record: Record,
+    applied: Applied,
+    local: Option<LocalSnapshot>,
+}
+
+struct Restoration {
+    snapshot: ObjectRef,
+    storage: format::SnapshotStorage,
+    state: Option<format::State>,
+}
+
+enum DerivedComparison {
+    NotApplicable,
+    Unreadable,
+    Preferred(ObjectId),
+}
+
+impl DerivedComparison {
+    fn preferred(&self) -> Option<ObjectId> {
+        match self {
+            Self::Preferred(id) => Some(*id),
+            Self::NotApplicable | Self::Unreadable => None,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub(crate) struct Worktree<'a> {
+    pub(crate) layout: &'a Layout,
+    pub(super) store: Store,
+    pub(super) records: Records,
+    view: View,
+    conflicts: BTreeMap<String, ObjectId>,
+    peers: Vec<(String, Peer<Record>)>,
+    preview_receipts: BTreeMap<String, BTreeSet<ObjectId>>,
+    pub(super) try_object_peers: bool,
+}
+
+impl<'a> Worktree<'a> {
+    pub(crate) fn open(layout: &'a Layout) -> Result<Self> {
+        let store = layout.ledger();
+        let view = load_view(layout)?;
+        let upstream = layout
+            .config()
+            .config
+            .branch
+            .get(&view.current.name)
+            .and_then(|branch| branch.remote.as_ref());
+        let records = store.worktree_frontier(
+            &view.current.line,
+            view.applied
+                .values()
+                .map(|a| a.record)
+                .chain(view.current.seed.values().copied()),
+            |hash| {
+                upstream
+                    .is_none_or(|remote| store.authored(hash) || store.has_receipt(remote, hash))
+            },
+        )?;
+        Self::from_history(layout, store, view, records)
+    }
+
+    pub(crate) fn open_history(layout: &'a Layout, id: Option<&str>) -> Result<Self> {
+        let store = layout.ledger();
+        let records = match id {
+            Some(id) => store.records_for(id)?,
+            None => store.records()?,
+        };
+        Self::from_history(layout, store, load_view(layout)?, records)
+    }
+
+    fn from_history(
+        layout: &'a Layout,
+        store: Store,
+        view: View,
+        mut records: Records,
+    ) -> Result<Self> {
+        records.open_payloads(|r| r.opened(layout))?;
+        Ok(Self {
+            layout,
+            store,
+            records,
+            view,
+            peers: Vec::new(),
+            conflicts: BTreeMap::new(),
+            preview_receipts: BTreeMap::new(),
+            try_object_peers: false,
+        })
+    }
+
+    /// Stages the new revision and exactly one accepted head alongside the caller's output.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn stage_subject(
+        &self,
+        pair: &Pair,
+        text: &str,
+        disk: Option<ObjectId>,
+        local: Option<ObjectRef>,
+        adoption: AcceptedSubject,
+        kind: RecordKind,
+        observation: Option<super::ObservationRef>,
+        now: Timestamp,
+        tx: &mut Transaction,
+    ) -> Result<Transition> {
+        let mut record = Record::new(pair.id.clone(), pair.evid_rel.clone(), text.to_owned());
+        let parent = self
+            .conflicts
+            .get(&pair.id)
+            .copied()
+            .or_else(|| self.applied(&pair.id));
+        record.parents.extend(parent);
+        record.branch.clone_from(&self.view.current.name);
+        record.line.clone_from(&self.view.current.line);
+        record.at = Some(now);
+        record
+            .author
+            .clone_from(&self.layout.config().config.user.name);
+        record.kind = if parent
+            .and_then(|h| self.records.get(&h))
+            .is_some_and(|r| r.kind == RecordKind::Conflict)
+        {
+            RecordKind::Resolve
+        } else {
+            kind
+        };
+        record.dependencies = pair.dependencies().into_iter().collect();
+        if let Some(replay) = &adoption.replay {
+            record.dependencies.extend(replay.inputs.iter().cloned());
+        }
+        record.dependencies.remove(&pair.id);
+        record.local_only = Self::local_only(
+            pair,
+            &adoption,
+            self.layout.config().config.store.encryption_enabled(),
+        )
+        .or_else(|| {
+            adoption
+                .replay
+                .as_ref()?
+                .inputs
+                .iter()
+                .find(|id| {
+                    self.applied(id)
+                        .and_then(|hash| self.records.get(&hash))
+                        .is_some_and(|record| record.local_only.is_some())
+                })
+                .map(|input| format!("replay needs the exact locally available bytes of {input}"))
+        });
+        record.observation = observation.or_else(|| {
+            parent
+                .and_then(|hash| self.records.get(&hash))
+                .filter(|previous| {
+                    previous.definition == text
+                        && previous.adoption.plain == adoption.plain
+                        && previous.adoption.replay == adoption.replay
+                })
+                .and_then(|previous| previous.observation)
+        });
+        record.adoption = adoption;
+        self.stage_transition(record, disk, local, tx)
+    }
+
+    fn stage_applied(&self, id: &str, applied: &Applied, tx: &mut Transaction) -> Result<()> {
+        tx.stage_index(
+            &self.layout.index(),
+            "applied",
+            id,
+            Some(&serde_json::to_vec(applied).map_err(record::invalid_json)?),
+        )?;
+        self.store
+            .stage_head(&self.view.current.line, id, applied.record, tx)?;
+        Ok(())
+    }
+
+    fn stage_transition(
+        &self,
+        record: Record,
+        disk: Option<ObjectId>,
+        local: Option<ObjectRef>,
+        tx: &mut Transaction,
+    ) -> Result<Transition> {
+        let record = record.for_publication(self.layout)?;
+        let hash = self.store.stage_authored(&self.records, &record, tx)?;
+        let applied = Applied {
+            record: hash,
+            disk,
+            replacing: false,
+        };
+        self.stage_applied(&record.id, &applied, tx)?;
+        let index = self.layout.index();
+        let local = local
+            .filter(|_| {
+                record.adoption.acquisition.is_some()
+                    || (record.local_only.is_some()
+                        && record.adoption.plain.is_none()
+                        && record.adoption.replay.is_none())
+            })
+            .map(LocalSnapshot);
+        if let Some(object) = local {
+            tx.stage_index(
+                &index,
+                "local_snapshot",
+                &hash.to_string(),
+                Some(&serde_json::to_vec(&object).map_err(record::invalid_json)?),
+            )?;
+        }
+        Ok(Transition {
+            record,
+            applied,
+            local,
+        })
+    }
+
+    pub(crate) fn accept(&mut self, transition: Transition) {
+        self.conflicts.remove(&transition.record.id);
+        let hash = transition.applied.record;
+        self.view
+            .applied
+            .insert(transition.record.id.clone(), transition.applied);
+        if let Some(local) = transition.local {
+            self.view.local_snapshots.insert(hash, local);
+        }
+        self.records.remember(hash, transition.record);
+    }
+
+    pub(super) fn branch(&self) -> &str {
+        &self.view.current.name
+    }
+
+    pub(super) fn applied(&self, id: &str) -> Option<ObjectId> {
+        self.view.applied.get(id).map(|applied| applied.record)
+    }
+
+    pub(crate) fn replacement(&self, id: &str) -> Option<ObjectId> {
+        self.view
+            .applied
+            .get(id)
+            .filter(|row| row.replacing)
+            .and_then(|row| row.disk)
+    }
+
+    pub(crate) fn stage_materialized(
+        &mut self,
+        id: &str,
+        digest: ObjectId,
+        tx: &mut Transaction,
+    ) -> Result<()> {
+        let record = if let Some(record) = self.applied(id) {
+            record
+        } else if let Some(record) = self.store.accepted_head(&self.view.current.line, id)? {
+            record
+        } else {
+            return Ok(());
+        };
+        if self
+            .view
+            .applied
+            .get(id)
+            .is_some_and(|row| !row.replacing && row.disk == Some(digest))
+        {
+            return Ok(());
+        }
+        let row = Applied {
+            record,
+            disk: Some(digest),
+            replacing: false,
+        };
+        tx.stage_index(
+            &self.layout.index(),
+            "applied",
+            id,
+            Some(&serde_json::to_vec(&row).map_err(record::invalid_json)?),
+        )?;
+        self.view.applied.insert(id.to_owned(), row);
+        Ok(())
+    }
+
+    pub(crate) fn stage_view(&self, tx: &mut Transaction) -> Result<()> {
+        let index = self.layout.index();
+        let branch = serde_json::to_vec(&(
+            &self.view.current,
+            &self.view.branches,
+            &self.view.hidden_branches,
+        ))
+        .map_err(record::invalid_json)?;
+        if index.get("worktree", "branch")?.as_ref() != Some(&branch) {
+            tx.stage_index(&index, "worktree", "branch", Some(&branch))?;
+        }
+        stage_rows(
+            &index,
+            tx,
+            "applied",
+            self.view
+                .applied
+                .iter()
+                .map(|(id, value)| (id.clone(), value)),
+        )?;
+        stage_rows(
+            &index,
+            tx,
+            "local_snapshot",
+            self.view
+                .local_snapshots
+                .iter()
+                .map(|(hash, value)| (hash.to_string(), value)),
+        )?;
+        Ok(())
+    }
+
+    /// Adopts a new or deleted definition without a second discovery pass.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn stage_definition(
+        &mut self,
+        id: &str,
+        path: &Path,
+        text: &str,
+        dependencies: BTreeSet<String>,
+        deleted: bool,
+        now: Timestamp,
+        tx: &mut Transaction,
+    ) -> Result<()> {
+        let mut record = Record::new(id.to_owned(), self.layout.relative(path), text.to_owned());
+        if !record::portable_path(&record.path)
+            || !crate::replay::safe_subject(self.layout.root(), path)
+        {
+            return Err(Error::Invalid(format!(
+                "unsafe definition path {}",
+                path.display()
+            )));
+        }
+        record.dependencies = dependencies;
+        record.dependencies.remove(id);
+        record.parents = self.applied(id).into_iter().collect();
+        let heads = self.current_heads();
+        if heads
+            .get(id)
+            .is_some_and(|heads| heads.as_slice() != record.parents)
+        {
+            return Err(Error::Conflict(format!(
+                "integrate pending versions of {id} before changing its definition"
+            )));
+        }
+        record.branch.clone_from(&self.view.current.name);
+        record.line.clone_from(&self.view.current.line);
+        record
+            .author
+            .clone_from(&self.layout.config().config.user.name);
+        record.at = Some(now);
+        record.deleted = deleted;
+        let disk = if deleted {
+            None
+        } else {
+            self.view.applied.get(id).and_then(|a| a.disk)
+        };
+        if !deleted && let Some(previous) = self.applied(id).and_then(|h| self.records.get(&h)) {
+            record.adoption.clone_from(&previous.adoption);
+            record.local_only.clone_from(&previous.local_only);
+            record.observation = previous.observation.filter(|_| previous.definition == text);
+        }
+        if let Some(subject) = document::definition_in(text)
+            .and_then(|doc| doc.get("subject")?.as_str().map(PathBuf::from))
+        {
+            let subject = crate::workspace::normalize(
+                &path.parent().unwrap_or(self.layout.root()).join(subject),
+            );
+            if !crate::workspace::inside(self.layout.root(), &subject) {
+                record.local_only = Some(record::EXTERNAL_SUBJECT.into());
+            }
+        }
+        if deleted {
+            tx.stage_index(
+                &self.layout.index(),
+                "state",
+                &crate::adoption::identity(text)?,
+                None,
+            )?;
+        }
+        let transition = self.stage_transition(record, disk, None, tx)?;
+        self.accept(transition);
+        Ok(())
+    }
+
+    fn save_view(&self) -> Result<()> {
+        let mut tx = self.layout.journal().begin("branch")?;
+        self.stage_view(&mut tx)?;
+        Ok(tx.commit()?)
+    }
+
+    pub(super) fn author(&mut self, entry: Record) -> Result<ObjectId> {
+        Ok(self.store.author_in(
+            &mut self.records,
+            entry.for_publication(self.layout)?,
+            &self.layout.journal(),
+        )?)
+    }
+
+    fn visible(&self, hash: ObjectId, branch: &str) -> bool {
+        self.layout
+            .config()
+            .config
+            .branch
+            .get(branch)
+            .and_then(|c| c.remote.as_deref())
+            .is_none_or(|remote| {
+                self.store.authored(hash)
+                    || self.store.has_receipt(remote, hash)
+                    || self
+                        .preview_receipts
+                        .get(remote)
+                        .is_some_and(|r| r.contains(&hash))
+            })
+    }
+
+    pub(super) fn heads(&self, branch: &str, line: &str) -> BTreeMap<String, Vec<ObjectId>> {
+        let mut heads = self.records.heads(line, |hash| self.visible(hash, branch));
+        for candidates in heads.values_mut() {
+            if candidates.len() < 2 {
+                continue;
+            }
+            let covered: BTreeMap<_, _> = candidates
+                .iter()
+                .map(|id| (*id, self.records.ancestors([*id])))
+                .collect();
+            candidates.retain(|id| {
+                let record = &self.records[id];
+                record.kind != RecordKind::Conflict
+                    || !covered.iter().any(|(other, ancestors)| {
+                        other != id
+                            && record.parents.iter().all(|p| ancestors.contains(p))
+                            && (self.records[other].kind != RecordKind::Conflict
+                                || !self.records[other]
+                                    .parents
+                                    .iter()
+                                    .all(|p| covered[id].contains(p))
+                                || other < id)
+                    })
+            });
+        }
+        heads
+    }
+
+    pub(crate) fn current_heads(&self) -> BTreeMap<String, Vec<ObjectId>> {
+        let branch = &self.view.current;
+        let mut heads = self.heads(&branch.name, &branch.line);
+        for (id, hash) in &branch.seed {
+            heads.entry(id.clone()).or_insert_with(|| vec![*hash]);
+        }
+        heads
+    }
+
+    pub(super) fn connect(&mut self, selected: Option<&str>) -> Result<()> {
+        for (name, conf) in &self.layout.config().config.remote {
+            if !record::valid_name(name) {
+                return Err(Error::Config(format!("invalid remote name `{name}`")));
+            }
+            if selected.is_none_or(|selected| selected == name) {
+                self.peers
+                    .push((name.clone(), open_peer(self.layout.root(), &conf.url)?));
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn fetch(
+        &mut self,
+        branch: &str,
+        scope: Option<&BTreeSet<String>>,
+        dry_run: bool,
+    ) -> Result<usize> {
+        let mut added = 0;
+        for (name, peer) in &mut self.peers {
+            if peer.local_root().is_some_and(|path| {
+                fs::canonicalize(path)
+                    .ok()
+                    .zip(fs::canonicalize(self.store.root()).ok())
+                    .is_some_and(|(a, b)| a == b)
+            }) {
+                continue;
+            }
+
+            if dry_run {
+                let before = self.records.len();
+                let receipt = peer.preview(&mut self.records, branch, scope)?;
+                self.preview_receipts.insert(name.clone(), receipt);
+                added += self.records.len() - before;
+                continue;
+            }
+            added += peer.fetch_into(
+                &self.store,
+                &self.layout.journal(),
+                &mut self.records,
+                name,
+                branch,
+                scope,
+            )?;
+        }
+        self.records.open_payloads(|r| r.opened(self.layout))?;
+        if !dry_run {
+            let selected = self.records.select(branch, scope);
+            self.fetch_roots(selected.values().flat_map(|record| {
+                record
+                    .attachment_objects()
+                    .chain(record.observation.map(super::ObservationRef::root))
+            }))?;
+        }
+        Ok(added)
+    }
+
+    pub(super) fn linked_objects(
+        &self,
+        id: &str,
+        namespace: Option<&str>,
+    ) -> crate::attachments::ObjectLinks {
+        self.records
+            .ancestors(self.applied(id))
+            .iter()
+            .filter_map(|hash| self.records[hash].linked_objects(namespace))
+            .flatten()
+            .map(|(&id, &manifest)| (id, manifest))
+            .collect()
+    }
+
+    pub(super) fn prepared(
+        &mut self,
+        targets: Option<&BTreeSet<String>>,
+        dry_run: bool,
+    ) -> Result<(Vec<Issue>, BTreeSet<String>)> {
+        let heads = self.current_heads();
+        let scope = targets.map(|ids| self.records.dependencies(ids.clone()));
+        let applying = !dry_run
+            && heads.iter().any(|(id, candidates)| {
+                scope.as_ref().is_none_or(|ids| ids.contains(id))
+                    && candidates.as_slice() != self.applied(id).as_slice()
+            });
+        let local = applying.then(|| Workspace::load(self.layout)).transpose()?;
+        let mut issues = Vec::new();
+        let mut blocked = BTreeSet::new();
+        let mut waiting = BTreeSet::new();
+        for (id, heads) in heads {
+            if scope.as_ref().is_some_and(|ids| !ids.contains(&id)) {
+                continue;
+            }
+            if heads.iter().any(|hash| {
+                let r = &self.records[hash];
+                r.locked()
+                    && !(r.deleted
+                        && (self.applied(&id).is_none() || self.applied(&id) == Some(*hash)))
+            }) {
+                issue(
+                    &mut issues,
+                    &id,
+                    "locked-definition",
+                    "the project key is required to adopt this definition",
+                );
+                waiting.insert(id.clone());
+                blocked.insert(id);
+                continue;
+            }
+            if dry_run {
+                if heads.len() > 1 {
+                    issue(
+                        &mut issues,
+                        &id,
+                        "diverged",
+                        "would integrate concurrent versions",
+                    );
+                } else if self.applied(&id) != heads.first().copied() {
+                    let record = &self.records[&heads[0]];
+                    let parsed = format::parse(&record.definition, Path::new(&record.path));
+                    let names = parsed
+                        .file
+                        .iter()
+                        .flat_map(|f| &f.productions)
+                        .map(|p| p.name.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    let message = if record.deleted {
+                        "would remove definition".to_owned()
+                    } else if names.is_empty() {
+                        "would adopt definition".to_owned()
+                    } else {
+                        format!("would adopt definition with productions {names}")
+                    };
+                    issue(&mut issues, &id, "incoming", &message);
+                }
+                continue;
+            }
+            let head = if let [head] = heads.as_slice() {
+                *head
+            } else {
+                let parents = self.conflict_parents(&heads);
+                let mut ready = true;
+                for hash in parents
+                    .iter()
+                    .copied()
+                    .chain(self.records.common_ancestor(&parents))
+                {
+                    let lock = self.records[&hash].adoption.clone();
+                    if lock.plain.is_some() && !self.fetch_objects(&lock)? {
+                        ready = false;
+                    }
+                }
+                if !ready {
+                    issue(
+                        &mut issues,
+                        &id,
+                        "missing-object",
+                        "waiting for a version required for merging",
+                    );
+                    waiting.insert(id.clone());
+                    blocked.insert(id);
+                    continue;
+                }
+                let comparison = self.compare_derived(&parents)?;
+                if matches!(comparison, DerivedComparison::Unreadable) {
+                    issue(
+                        &mut issues,
+                        &id,
+                        "missing-object",
+                        "waiting for the inputs needed to compare concurrent replay results",
+                    );
+                    waiting.insert(id.clone());
+                    blocked.insert(id);
+                    continue;
+                }
+                let integrated = merge::combine(
+                    &self.records,
+                    parents,
+                    &self.view.current.line,
+                    self.branch(),
+                    &self.store.object_store(),
+                    comparison.preferred(),
+                )?;
+                self.author(integrated)?
+            };
+            let next = self.records[&head].clone();
+            if next.kind == RecordKind::Conflict {
+                self.conflicts.insert(id.clone(), head);
+                blocked.insert(id.clone());
+                waiting.insert(id.clone());
+                issue(
+                    &mut issues,
+                    &id,
+                    "conflict",
+                    &format!("unresolved {}", next.conflicts.join(", ")),
+                );
+                continue;
+            }
+            let already_present = self.applied(&id) == Some(head)
+                && !worktree_missing(self.layout.root(), &next)
+                && self
+                    .view
+                    .applied
+                    .get(&id)
+                    .is_some_and(|a| !a.replacing && a.disk.is_some());
+            let available = already_present || self.install_objects(&next)?;
+            if !available && self.applied(&id).is_some() {
+                issue(
+                    &mut issues,
+                    &id,
+                    "missing-object",
+                    "waiting for the accepted version",
+                );
+                waiting.insert(id.clone());
+                blocked.insert(id);
+                continue;
+            }
+            if self.applied(&id) != Some(head)
+                && let Some(local) = &local
+                && let Err(error) = self.apply_entry(Some(head), &next, false, None, local)
+            {
+                if let Error::Conflict(message) = error {
+                    issue(&mut issues, &id, "local-edit", &message);
+                    waiting.insert(id.clone());
+                    blocked.insert(id);
+                    continue;
+                }
+                return Err(error);
+            }
+            if !available {
+                issue(
+                    &mut issues,
+                    &id,
+                    "missing-object",
+                    "the accepted version is unavailable from the configured peers",
+                );
+                waiting.insert(id.clone());
+                blocked.insert(id);
+            }
+        }
+        // Keep unresolved inputs from flowing into downstream productions. The existing
+        // workspace resolver continues to expose whichever version this worktree can read.
+        let mut more = true;
+        while more {
+            more = false;
+            for record in self
+                .current_heads()
+                .values()
+                .flatten()
+                .map(|hash| &self.records[hash])
+            {
+                if record.dependencies.iter().any(|dep| waiting.contains(dep))
+                    && waiting.insert(record.id.clone())
+                {
+                    more = true;
+                    blocked.insert(record.id.clone());
+                    issue(
+                        &mut issues,
+                        &record.id,
+                        "waiting",
+                        "waiting for an input to become available",
+                    );
+                }
+            }
+        }
+        Ok((issues, blocked))
+    }
+
+    pub(super) fn conflict_parents(&self, heads: &[ObjectId]) -> Vec<ObjectId> {
+        let mut parents = BTreeSet::new();
+        for head in heads {
+            if self.records[head].kind == RecordKind::Conflict {
+                parents.extend(self.records[head].parents.iter().copied());
+            } else {
+                parents.insert(*head);
+            }
+        }
+        let earlier = self.records.ancestors(
+            parents
+                .iter()
+                .flat_map(|hash| self.records[hash].parents.iter().copied()),
+        );
+        let maximal: Vec<_> = parents.difference(&earlier).copied().collect();
+        if maximal.len() < 2 {
+            heads.to_vec()
+        } else {
+            maximal
+        }
+    }
+
+    fn compare_derived(&mut self, parents: &[ObjectId]) -> Result<DerivedComparison> {
+        let Some(first) = parents.first().map(|id| &self.records[id]) else {
+            return Ok(DerivedComparison::NotApplicable);
+        };
+        let Some(basis) = first.adoption.replay.as_ref() else {
+            return Ok(DerivedComparison::NotApplicable);
+        };
+        let parsed = format::parse(&first.definition, Path::new(&first.path));
+        if parsed
+            .file
+            .as_ref()
+            .and_then(format::EvidenceFile::subject_writer)
+            .is_none_or(format::Production::is_acquisition)
+            || parents.iter().any(|id| {
+                let candidate = &self.records[id];
+                candidate.deleted
+                    || candidate.definition != first.definition
+                    || candidate
+                        .adoption
+                        .replay
+                        .as_ref()
+                        .is_none_or(|replay| replay.inputs != basis.inputs)
+            })
+        {
+            return Ok(DerivedComparison::NotApplicable);
+        }
+        let candidates = parents
+            .iter()
+            .map(|id| (*id, self.records[id].clone()))
+            .collect::<Vec<_>>();
+        if candidates
+            .iter()
+            .all(|(_, candidate)| candidate.adoption.replay == first.adoption.replay)
+        {
+            return Ok(DerivedComparison::NotApplicable);
+        }
+        let ws = Workspace::load(self.layout)?;
+        let mut readable = Vec::new();
+        for (hash, candidate) in candidates {
+            if !self.install_objects(&candidate)? {
+                return Ok(DerivedComparison::Unreadable);
+            }
+            if let Some(replay) = candidate.adoption.replay.as_ref()
+                && let Some(snapshot) =
+                    crate::replay::open_snapshot(self.layout, &ws, &candidate.id, replay)?
+            {
+                readable.push((hash, snapshot));
+            }
+        }
+        if readable.len() == parents.len() {
+            return Ok(
+                if readable
+                    .iter()
+                    .all(|(_, snapshot)| *snapshot == readable[0].1)
+                {
+                    DerivedComparison::Preferred(readable[0].0)
+                } else {
+                    DerivedComparison::NotApplicable
+                },
+            );
+        }
+        if readable.is_empty() {
+            return Ok(DerivedComparison::Unreadable);
+        }
+        let heads = self.current_heads();
+        let inputs_are_current = parents
+            .first()
+            .and_then(|id| self.records[id].adoption.replay.as_ref())
+            .is_some_and(|replay| {
+                replay.inputs.iter().all(|id| {
+                    let current = heads.get(id).and_then(|heads| match heads.as_slice() {
+                        [head] => Some(*head),
+                        _ => None,
+                    });
+                    current.is_some()
+                        && self.applied(id) == current
+                        && ws.get(id).is_some_and(|pair| {
+                            let state = pair.file.state();
+                            state.pending.is_none()
+                                && self.view.applied.get(id).is_some_and(|a| {
+                                    !a.replacing
+                                        && a.disk.is_some()
+                                        && a.disk == disk_snapshot(&pair.subject_path)
+                                })
+                        })
+                })
+            });
+        if inputs_are_current {
+            Ok(readable
+                .into_iter()
+                .map(|(hash, _)| hash)
+                .min()
+                .map_or(DerivedComparison::Unreadable, DerivedComparison::Preferred))
+        } else {
+            Ok(DerivedComparison::Unreadable)
+        }
+    }
+
+    fn read_version(&mut self, hash: ObjectId) -> Result<Option<Restoration>> {
+        let ancestor = self.records[&hash].clone();
+        self.restore_record(hash, &ancestor)
+    }
+
+    fn restore_record(&mut self, hash: ObjectId, ancestor: &Record) -> Result<Option<Restoration>> {
+        if let Some(plain) = ancestor.adoption.plain
+            && self.install_objects(ancestor)?
+        {
+            let snapshot = self.store.object_store().restore_snapshot(
+                &self
+                    .layout
+                    .store()?
+                    .scoped(evidence_ledger::objects::Storage::Plain),
+                plain.object,
+                crate::plain::snapshot_kind(plain),
+            )?;
+            return Ok(Some(Restoration {
+                snapshot: ObjectRef {
+                    digest: snapshot,
+                    kind: crate::plain::snapshot_kind(plain),
+                },
+                storage: format::SnapshotStorage::Plain,
+                state: None,
+            }));
+        }
+        if let Some(replay) = &ancestor.adoption.replay
+            && self.install_objects(ancestor)?
+        {
+            let workspace = Workspace::load(self.layout)?;
+            if let Some((state, snapshot)) =
+                crate::replay::open_version(self.layout, &workspace, &ancestor.id, replay)?
+            {
+                return Ok(Some(Restoration {
+                    snapshot,
+                    storage: format::SnapshotStorage::Encrypted,
+                    state: Some(state),
+                }));
+            }
+        }
+        let local = self.view.local_snapshots.get(&hash).copied();
+        if let Some(local) = local
+            && let Some((snapshot, storage)) = local.resolve(self.layout)?
+        {
+            return Ok(Some(Restoration {
+                snapshot,
+                storage,
+                state: None,
+            }));
+        }
+        Ok(None)
+    }
+
+    pub(super) fn fetch_objects(&mut self, lock: &AcceptedSubject) -> Result<bool> {
+        self.fetch_roots(lock.objects())
+    }
+
+    fn fetch_roots(
+        &mut self,
+        roots: impl IntoIterator<Item = evidence_ledger::ObjectRoot>,
+    ) -> Result<bool> {
+        let relay = self.store.object_store();
+        let mut tx: Option<Transaction> = if self.layout.journal().stages_objects(&relay) {
+            None
+        } else {
+            Some(self.layout.journal().begin("fetch-objects")?)
+        };
+        let relay = match tx.as_mut() {
+            Some(tx) => tx.objects(&relay)?,
+            None => relay,
+        };
+        let complete = relay.copy_from(roots, |key| {
+            if self.try_object_peers {
+                self.try_object_peers = false;
+                for (name, config) in &self.layout.config().config.remote {
+                    match open_peer(self.layout.root(), &config.url) {
+                        Ok(peer) => self.peers.push((name.clone(), peer)),
+                        Err(error) => tracing::debug!(remote = name, %error, "peer is unavailable"),
+                    }
+                }
+            }
+            for (_, peer) in &mut self.peers {
+                if let Some(bytes) = peer.get(key)? {
+                    return Ok(Some(bytes));
+                }
+            }
+            Ok(None)
+        })?;
+        if let Some(tx) = tx
+            && !tx.is_empty()
+        {
+            tx.commit()?;
+        }
+        Ok(complete)
+    }
+
+    pub(super) fn install_objects(&mut self, record: &Record) -> Result<bool> {
+        // A worktree-sealed pin from another peer cannot be used here. Replay contains
+        // the pins available to this worktree once it has the prerequisite bytes.
+        let mut usable = record.adoption.clone();
+        if matches!(usable.pins, Some(Pins::Encrypted { key, .. }) if self.layout.key().is_none_or(|k| k.id() != key))
+        {
+            usable.pins = None;
+        }
+        let mut roots = usable.objects();
+        roots.extend(record.observation.map(super::ObservationRef::root));
+        roots.extend(record.attachment_objects());
+        self.fetch_roots(roots)
+    }
+
+    fn apply_entry(
+        &mut self,
+        existing_hash: Option<ObjectId>,
+        entry: &Record,
+        explicit: bool,
+        restoration: Option<Restoration>,
+        local: &Workspace,
+    ) -> Result<ObjectId> {
+        let mut locks = AdoptedSubjects::for_id(self.layout, &entry.id)?;
+        let mut tx = self.layout.journal().begin("sync")?;
+        let hash = self.stage_entry(
+            existing_hash,
+            entry,
+            explicit,
+            restoration,
+            local,
+            &mut locks,
+            &mut tx,
+        )?;
+
+        tx.commit()?;
+        Ok(hash)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn stage_entry(
+        &mut self,
+        existing_hash: Option<ObjectId>,
+        entry: &Record,
+        explicit: bool,
+        restoration: Option<Restoration>,
+        local: &Workspace,
+        locks: &mut AdoptedSubjects,
+        tx: &mut Transaction,
+    ) -> Result<ObjectId> {
+        let applied = self.view.applied.get(&entry.id);
+        if let Some(hash) = existing_hash
+            && applied.is_some_and(|old| old.record == hash)
+        {
+            return Ok(hash);
+        }
+        if entry.deleted
+            && applied.is_none()
+            && let Some(hash) = existing_hash
+        {
+            let tombstone = Applied {
+                record: hash,
+                disk: None,
+                replacing: false,
+            };
+            self.stage_applied(&entry.id, &tombstone, tx)?;
+            self.view.applied.insert(entry.id.clone(), tombstone);
+            return Ok(hash);
+        }
+        if entry.locked() {
+            return Err(Error::Conflict(format!(
+                "{} requires its project key",
+                entry.id
+            )));
+        }
+        evidence_ledger::Record::validate(entry)?;
+        if entry.local_only.as_deref() == Some(record::EXTERNAL_SUBJECT) {
+            return Err(Error::Conflict(format!(
+                "{} uses a subject path local to its author",
+                entry.id
+            )));
+        }
+        let old = applied.and_then(|prev| self.records.get(&prev.record));
+        let next_path = self.layout.root().join(&entry.path);
+        let old_path = old.map(|old| self.layout.root().join(&old.path));
+        let existing = local.get(&entry.id);
+        let dirty = || {
+            Error::Conflict(format!(
+                "record or preserve local edits before replacing {}",
+                entry.path
+            ))
+        };
+
+        if !crate::replay::safe_subject(self.layout.root(), &next_path)
+            || old_path
+                .as_ref()
+                .is_some_and(|p| !crate::replay::safe_subject(self.layout.root(), p))
+        {
+            return Err(dirty());
+        }
+        let generated_markers = explicit
+            && existing.is_some_and(|pair| pair.evid_path == next_path)
+            && fs::read_to_string(&next_path)
+                .is_ok_and(|s| self.has_conflict_markers(&entry.id, &s));
+        let matches_checkout = old.is_none()
+            && existing.is_some_and(|pair| pair.evid_path == next_path)
+            && fs::read(&next_path).is_ok_and(|bytes| bytes == entry.definition.as_bytes());
+        if fs::symlink_metadata(&next_path).is_ok_and(|meta| {
+            !meta.is_file()
+                || old_path.as_ref() != Some(&next_path) && !generated_markers && !matches_checkout
+        }) {
+            return Err(dirty());
+        }
+        if let Some(old) = old.filter(|old| !old.deleted)
+            && !explicit
+        {
+            let path = self.layout.root().join(&old.path);
+            let text = record::read(&path, record::MAX_RECORD)?;
+            if text.as_deref() != Some(old.definition.as_bytes()) {
+                return Err(dirty());
+            }
+        }
+        if existing.is_some_and(|p| old_path.as_ref() != Some(&p.evid_path))
+            && !generated_markers
+            && !matches_checkout
+        {
+            return Err(dirty());
+        }
+        let next_subject = subject_path(self.layout.root(), entry)?;
+        if !crate::replay::safe_subject(self.layout.root(), &next_subject)
+            || next_subject == next_path
+            || document::subject_path(&next_subject).is_some()
+            || local.pairs().iter().any(|p| {
+                p.id != entry.id
+                    && (p.subject_path == next_subject
+                        || p.subject_path == next_path
+                        || p.evid_path.starts_with(&next_subject)
+                        || p.evid_path == next_path
+                        || next_subject.starts_with(&p.evid_path))
+            })
+        {
+            return Err(dirty());
+        }
+
+        let lock_id = crate::adoption::identity(&entry.definition)?;
+        let prev = locks.entry(&lock_id);
+        let subject_changed = old.is_none_or(|old| {
+            old.adoption.plain != entry.adoption.plain
+                || old.adoption.public_run != entry.adoption.public_run
+                || old.adoption.replay != entry.adoption.replay
+                || old.adoption.acquisition != entry.adoption.acquisition
+        }) || existing.is_some_and(|p| p.subject_path != next_subject);
+        let has_subject = entry.adoption.plain.is_some() || entry.adoption.replay.is_some();
+        let disk = crate::snapshot::observed_disk(self.layout, &next_subject, None)?;
+        let checkout_snapshot = if matches_checkout {
+            entry
+                .adoption
+                .plain
+                .map(|plain| crate::plain::snapshot_id(self.layout, plain))
+                .transpose()?
+        } else {
+            None
+        };
+        let accepted = applied
+            .and_then(|a| a.disk)
+            .or(checkout_snapshot)
+            .or_else(|| {
+                existing.and_then(|p| p.file.state.as_ref()?.content.as_ref().map(|c| c.snapshot))
+            });
+        let local_snapshot = if let Some(version) = &restoration {
+            Some((version.snapshot, version.storage))
+        } else if let Some(id) = existing_hash
+            .and_then(|hash| self.view.local_snapshots.get(&hash))
+            .copied()
+        {
+            id.resolve(self.layout)?
+        } else {
+            None
+        };
+        let withdraw_public_subject = !entry.deleted
+            && entry.local_only.is_some()
+            && entry.adoption.acquisition.is_none()
+            && !has_subject
+            && local_snapshot.is_none()
+            && old.is_some_and(|old| old.adoption.plain.is_some())
+            && disk.is_some();
+        if withdraw_public_subject && disk != accepted {
+            return Err(dirty());
+        }
+        let replace_subject = (subject_changed || explicit || local_snapshot.is_some())
+            && (has_subject || local_snapshot.is_some())
+            && disk.is_some()
+            && !entry.deleted;
+        if replace_subject
+            && (disk != accepted && disk != local_snapshot.map(|(object, _)| object.digest)
+                || existing.is_some_and(|p| p.subject_path != next_subject))
+            && !explicit
+        {
+            return Err(Error::Conflict(format!(
+                "record or preserve local edits before replacing {}",
+                self.layout.relative(&next_subject)
+            )));
+        }
+        let output = if let Some((snapshot, class)) = local_snapshot
+            && !entry.deleted
+            && (disk != Some(snapshot.digest)
+                || (snapshot.kind == ObjectKind::Tree) != next_subject.is_dir())
+        {
+            let tmp = crate::replay::staging_dir(self.layout)?;
+            let store = self.layout.store()?.scoped(class.into());
+            store.materialize_ref(snapshot, &tmp.path().join("subject"))?;
+            Some(tmp)
+        } else {
+            None
+        };
+        if let Some(tmp) = output {
+            tx.stage_path(&next_subject, &tmp.path().join("subject"))?;
+        }
+        if withdraw_public_subject {
+            tx.stage_delete(&next_subject);
+        }
+        let hash = match existing_hash {
+            Some(hash) => hash,
+            None => self.store.stage_authored(
+                &self.records,
+                &entry.clone().for_publication(self.layout)?,
+                tx,
+            )?,
+        };
+        if !has_subject && let Some((snapshot, _)) = local_snapshot {
+            tx.stage_index(
+                &self.layout.index(),
+                "local_snapshot",
+                &hash.to_string(),
+                Some(&serde_json::to_vec(&LocalSnapshot(snapshot)).map_err(record::invalid_json)?),
+            )?;
+            self.view
+                .local_snapshots
+                .insert(hash, LocalSnapshot(snapshot));
+        }
+        if entry.deleted {
+            if old.as_ref().is_some_and(|old| !old.deleted)
+                && let Some(path) = &old_path
+            {
+                tx.stage_delete(path);
+            }
+        } else {
+            tx.stage_bytes(&next_path, entry.definition.as_bytes())?;
+            if let Some(old_path) = old_path.filter(|path| path != &next_path) {
+                tx.stage_delete(&old_path);
+            }
+        }
+        let new_lock = if entry.deleted {
+            AcceptedSubject::default()
+        } else if !subject_changed && !explicit && old.is_some() {
+            AcceptedSubject {
+                pins: entry.adoption.pins.clone(),
+                ..prev
+            }
+        } else {
+            entry.adoption.clone()
+        };
+        locks.replace(&lock_id, new_lock);
+        if let Some(version) = restoration {
+            let mut state = if let Some(state) = version.state {
+                state
+            } else {
+                locks
+                    .state(self.layout, &entry.definition)
+                    .map_err(Error::Invalid)?
+            };
+            if entry.adoption.replay.is_none() {
+                let file = format::parse(&entry.definition, &next_path).file;
+                if let Some(writer) = file.as_ref().and_then(format::EvidenceFile::subject_writer) {
+                    state.content = Some(format::ContentRecord {
+                        directory: Some(version.snapshot.kind == ObjectKind::Tree),
+                        snapshot: version.snapshot.digest,
+                        storage: Some(version.storage),
+                        updated_at: entry
+                            .adoption
+                            .public_run
+                            .as_ref()
+                            .map_or(jiff::Timestamp::UNIX_EPOCH, |run| run.at),
+                        production: Some(writer.name.clone()),
+                        run: None,
+                    });
+                    state.runs.remove(&writer.name);
+                    if let Some(run) = &entry.adoption.public_run {
+                        state.runs.insert(writer.name.clone(), run.clone());
+                    }
+                }
+                if entry.adoption.plain.is_some() {
+                    state.observation = Some(format::SubjectObservation::RestoredPlain);
+                }
+                state.shared_baseline = entry.adoption.plain.map(|plain| plain.definition);
+            }
+            state.pending = None;
+            locks.stage_restored_state(self.layout, tx, &entry.definition, &state)?;
+        }
+        let applied = Applied {
+            record: hash,
+            disk: if withdraw_public_subject {
+                None
+            } else {
+                local_snapshot
+                    .map(|(snapshot, _)| snapshot.digest)
+                    .or(if replace_subject { disk } else { accepted })
+            },
+            replacing: replace_subject && local_snapshot.is_none(),
+        };
+        self.stage_applied(&entry.id, &applied, tx)?;
+        self.view.applied.insert(entry.id.clone(), applied);
+        Ok(hash)
+    }
+
+    /// Incorporate definitions edited with an ordinary text editor before integration.
+    pub(super) fn discover_edits(&mut self, now: Timestamp, skip: &BTreeSet<String>) -> Result<()> {
+        let ws = Workspace::load(self.layout)?;
+        let mut subjects = AdoptedSubjects::load(self.layout)?;
+        let mut tx = self.layout.journal().begin("definition-edits")?;
+        if self.stage_edits(
+            &ws,
+            now,
+            skip,
+            &crate::attachments::load(self.layout)?,
+            &mut subjects,
+            &mut tx,
+        )? {
+            tx.commit()?;
+        } else {
+            tx.abort();
+        }
+        Ok(())
+    }
+
+    pub(crate) fn stage_edits(
+        &mut self,
+        ws: &Workspace,
+        now: Timestamp,
+        skip: &BTreeSet<String>,
+        attachments: &[crate::attachments::Attachment],
+        subjects: &mut AdoptedSubjects,
+        tx: &mut Transaction,
+    ) -> Result<bool> {
+        let objects = tx.objects(&self.store.object_store())?;
+        let heads = self.current_heads();
+        let resolver = crate::snapshot::Resolver::new(ws);
+        let mut entries = BTreeMap::new();
+        let mut candidates = Vec::new();
+        for pair in ws.pairs() {
+            entries.insert(pair.id.as_str(), subjects.entry(&pair.id));
+            if skip.contains(&pair.id)
+                || !record::portable_path(&pair.evid_rel)
+                || !pair.outside_project
+                    && pair.file.subject.as_ref().is_some_and(|p| {
+                        record::subject_relative(Path::new(&pair.evid_rel), p).is_none()
+                    })
+                || !crate::replay::safe_subject(self.layout.root(), &pair.evid_path)
+            {
+                continue;
+            }
+            let text =
+                fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
+            if ws.definition_revisions(pair).any(|(path, hash)| {
+                path == &pair.evid_path && *hash != ObjectId::of(text.as_bytes())
+            }) {
+                return Err(Error::Conflict(format!(
+                    "{} changed since discovery",
+                    pair.evid_rel
+                )));
+            }
+            let head = heads
+                .get(&pair.id)
+                .and_then(|versions| match versions.as_slice() {
+                    [h] => Some(*h),
+                    _ => None,
+                });
+            let old = self.applied(&pair.id).and_then(|h| self.records.get(&h));
+            if let Some(record) = head.and_then(|h| self.records.get(&h)) {
+                if old.is_none()
+                    && !record.deleted
+                    && record.definition == text
+                    && record.path == pair.evid_rel
+                {
+                    continue;
+                }
+                if record.kind == RecordKind::Conflict
+                    && (conflict_markers(&text, record)
+                        || old.is_some_and(|r| r.definition == text)
+                        || old.is_none()
+                            && record
+                                .parents
+                                .iter()
+                                .any(|p| self.records[p].definition == text))
+                {
+                    continue;
+                }
+            }
+            let key = crate::adoption::identity(&text)?;
+            let mut adoption = subjects.entry(&key);
+            let writer = pair.file.subject_writer();
+            if adoption
+                .acquisition
+                .as_ref()
+                .is_some_and(|a| !a.matches(writer))
+                || writer.is_some_and(format::Production::is_acquisition)
+                    && (adoption.plain.is_some() || adoption.replay.is_some())
+            {
+                subjects.stage_state(
+                    self.layout,
+                    tx,
+                    &text,
+                    &pair.file.state(),
+                    crate::protection::SharedSnapshots::default(),
+                )?;
+                adoption = subjects.entry(&key);
+            }
+            if adoption.plain.is_some()
+                && pair.subject_path.exists()
+                && pair.file.state().pending.is_none()
+            {
+                let allowed = if let Some(writer) = pair.file.subject_writer() {
+                    crate::status::production_reasons(ws, pair, writer, now)
+                        .iter()
+                        .all(|r| r.code != "storage-changed")
+                        && pair.file.storage.as_ref().and_then(|s| s.encryption) != Some(true)
+                } else {
+                    crate::storage_policy::editable(&resolver, pair)
+                        == Ok(format::SnapshotStorage::Plain)
+                };
+                if !allowed {
+                    subjects.stage_state(
+                        self.layout,
+                        tx,
+                        &text,
+                        &pair.file.state(),
+                        crate::protection::SharedSnapshots::default(),
+                    )?;
+                    adoption = subjects.entry(&key);
+                }
+            }
+            entries.insert(&pair.id, adoption);
+            candidates.push((pair, text, head));
+        }
+        let availability = self.replay_availability(ws, &entries, &heads);
+        let mut dirty = false;
+        for (pair, text, head) in candidates {
+            let previous = self.view.applied.get(&pair.id);
+            let old = previous.and_then(|a| self.records.get(&a.record));
+            let adoption = entries.remove(pair.id.as_str()).unwrap_or_default();
+            let local_only = availability.get(pair.id.as_str()).cloned();
+            let mut inherited: Option<crate::attachments::NamespacedLinks> = None;
+            let links = crate::attachments::publish(
+                self.layout,
+                attachments,
+                pair,
+                |namespace, id| {
+                    if let Some(head) = old
+                        && head
+                            .linked_objects(Some(namespace))
+                            .is_some_and(|links| links.contains_key(&id))
+                    {
+                        return Ok(true);
+                    }
+                    if inherited.is_none() {
+                        let history = self.store.records_for(&pair.id)?;
+                        let mut all = crate::attachments::NamespacedLinks::new();
+                        for hash in history.ancestors(self.applied(&pair.id)) {
+                            if let Some(record) = history.get(&hash) {
+                                for (namespace, links) in &record.attachments {
+                                    all.entry(namespace.clone()).or_default().extend(links);
+                                }
+                            }
+                        }
+                        inherited = Some(all);
+                    }
+                    Ok(inherited
+                        .as_ref()
+                        .and_then(|links| links.get(namespace))
+                        .is_some_and(|links| links.contains_key(&id)))
+                },
+                &objects,
+            )?;
+            if old.is_some_and(|r| {
+                r.definition == text
+                    && r.path == pair.evid_rel
+                    && r.adoption == adoption
+                    && r.local_only == local_only
+            }) && links.is_empty()
+            {
+                continue;
+            }
+            let mut record = Record::new(pair.id.clone(), pair.evid_rel.clone(), text);
+            let conflict = head.filter(|h| self.records[h].kind == RecordKind::Conflict);
+            record.kind = if conflict.is_some() {
+                RecordKind::Resolve
+            } else {
+                RecordKind::Define
+            };
+            record
+                .parents
+                .extend(conflict.or_else(|| self.applied(&pair.id)).or(head));
+            record.branch.clone_from(&self.view.current.name);
+            record.line.clone_from(&self.view.current.line);
+            record.at = Some(now);
+            record
+                .author
+                .clone_from(&self.layout.config().config.user.name);
+            record.dependencies = pair.dependencies().into_iter().collect();
+            if let Some(replay) = &adoption.replay {
+                record.dependencies.extend(replay.inputs.iter().cloned());
+            }
+            record.dependencies.remove(&pair.id);
+            record.observation = old
+                .filter(|r| r.definition == record.definition && r.adoption == adoption)
+                .and_then(|r| r.observation);
+            record.adoption = adoption;
+            record.attachments = links;
+            record.local_only = local_only;
+            let disk = if previous.is_none()
+                && (record.adoption.plain.is_some()
+                    || record.adoption.replay.is_some()
+                    || pair.file.content_mode() == ContentMode::Produced
+                        && pair
+                            .file
+                            .state
+                            .as_ref()
+                            .is_some_and(|s| s.pending.is_none()))
+            {
+                crate::snapshot::observed_disk(self.layout, &pair.subject_path, Some(tx))?
+            } else {
+                previous.and_then(|a| a.disk)
+            };
+            let transition = self.stage_transition(record, disk, None, tx)?;
+            self.accept(transition);
+            dirty = true;
+        }
+        let owners: BTreeMap<_, _> = ws
+            .pairs()
+            .iter()
+            .map(|pair| (pair.evid_rel.as_str(), pair.id.as_str()))
+            .collect();
+        let deleted: Vec<_> = self
+            .view
+            .applied
+            .iter()
+            .filter_map(|(id, a)| {
+                let record = self.records.get(&a.record)?;
+                (!record.deleted
+                    && !skip.contains(id)
+                    && (!self.layout.root().join(&record.path).exists()
+                        || owners
+                            .get(record.path.as_str())
+                            .is_some_and(|owner| *owner != id)))
+                .then(|| record.clone())
+            })
+            .collect();
+        for previous in deleted {
+            self.stage_definition(
+                &previous.id,
+                self.layout.root().join(previous.path).as_path(),
+                &previous.definition,
+                previous.dependencies,
+                true,
+                now,
+                tx,
+            )?;
+            dirty = true;
+        }
+        Ok(dirty)
+    }
+
+    fn local_only(pair: &Pair, lock: &AcceptedSubject, encryption: bool) -> Option<String> {
+        if pair.outside_project {
+            return Some(record::EXTERNAL_SUBJECT.into());
+        }
+        if let Some(writer) = pair.file.subject_writer().filter(|p| p.is_acquisition()) {
+            return writer
+                .reconstruct
+                .is_empty()
+                .then(|| "the acquisition has no reconstruction command".into());
+        }
+        if lock.plain.is_some() || lock.replay.is_some() {
+            return None;
+        }
+        if pair.file.grant() == format::Grant::LocalOnly {
+            return Some("the storage grant keeps this subject on its worktree".into());
+        }
+        if encryption
+            && pair.file.content_mode() == ContentMode::Editable
+            && pair.dependencies().is_empty()
+            && pair.file.storage.as_ref().and_then(|s| s.encryption) != Some(false)
+            && pair
+                .file
+                .state
+                .as_ref()
+                .is_none_or(|state| state.content.is_none())
+        {
+            return Some("the private editable subject has no replay inputs".into());
+        }
+        (pair.subject_path.exists()
+            && (lock.pins.is_some()
+                || pair
+                    .file
+                    .state
+                    .as_ref()
+                    .is_some_and(|s| s.content.is_some())))
+        .then(|| "the accepted subject has no portable snapshot".into())
+    }
+
+    fn replay_availability<'w>(
+        &self,
+        ws: &'w Workspace,
+        entries: &BTreeMap<&'w str, AcceptedSubject>,
+        heads: &BTreeMap<String, Vec<ObjectId>>,
+    ) -> BTreeMap<&'w str, String> {
+        let mut unavailable = BTreeMap::new();
+        let mut dependents = BTreeMap::<&str, Vec<&str>>::new();
+        let mut frontier = BTreeSet::new();
+        for pair in ws.pairs() {
+            let id = pair.id.as_str();
+            let entry = &entries[id];
+            if let Some(reason) = Self::local_only(pair, entry, ws.encryption_enabled()) {
+                unavailable.insert(id, reason);
+                frontier.insert(id);
+                continue;
+            }
+            if let Some(replay) = &entry.replay {
+                for input in &replay.inputs {
+                    let input = input.as_str();
+                    dependents.entry(input).or_default().push(id);
+                    if !entries.contains_key(input)
+                        || heads.get(input).into_iter().flatten().any(|hash| {
+                            self.applied(input) != Some(*hash)
+                                && self.records[hash].local_only.is_some()
+                        })
+                    {
+                        frontier.insert(input);
+                    }
+                }
+            }
+        }
+        // Breadth first so every recorded reason points toward an unavailable
+        // prerequisite even when the replay inputs form a cycle.
+        while !frontier.is_empty() {
+            let mut next = BTreeSet::new();
+            for input in frontier {
+                for &id in dependents.get(input).into_iter().flatten() {
+                    if let std::collections::btree_map::Entry::Vacant(reason) =
+                        unavailable.entry(id)
+                    {
+                        reason.insert(format!(
+                            "replay needs the exact locally available bytes of {input}"
+                        ));
+                        next.insert(id);
+                    }
+                }
+            }
+            frontier = next;
+        }
+        unavailable
+    }
+
+    pub(super) fn issues(&self, ws: &Workspace) -> Vec<Issue> {
+        let mut issues = Vec::new();
+        let heads = self.current_heads();
+        let entries = ws
+            .pairs()
+            .iter()
+            .map(|pair| {
+                let lock = self
+                    .applied(&pair.id)
+                    .and_then(|id| self.records.get(&id))
+                    .map_or_else(AcceptedSubject::default, |record| record.adoption.clone());
+                (pair.id.as_str(), lock)
+            })
+            .collect();
+        for (id, reason) in self.replay_availability(ws, &entries, &heads) {
+            issue(&mut issues, id, "local-only", &reason);
+        }
+        for (id, heads) in heads {
+            if heads.len() > 1
+                || heads
+                    .iter()
+                    .any(|hash| self.records[hash].kind == RecordKind::Conflict)
+            {
+                issue(
+                    &mut issues,
+                    &id,
+                    "conflict",
+                    "unresolved concurrent versions",
+                );
+            }
+        }
+        if let Ok(Some(bytes)) = record::read(&self.layout.gc_report_path(), record::MAX_RECORD)
+            && let Ok(corrupt) = serde_json::from_slice::<Vec<String>>(&bytes)
+        {
+            for digest in corrupt {
+                issue(
+                    &mut issues,
+                    &digest,
+                    "corrupt-object",
+                    "object verification failed",
+                );
+            }
+        }
+        issues
+    }
+}
+
+fn worktree_missing(root: &Path, record: &Record) -> bool {
+    subject_path(root, record).map_or(true, |path| !path.exists())
+}
+
+fn stage_rows<'a, T: Serialize + 'a>(
+    index: &evidence_ledger::index::Index,
+    tx: &mut Transaction,
+    namespace: &str,
+    rows: impl IntoIterator<Item = (String, &'a T)>,
+) -> Result<()> {
+    let mut previous: BTreeMap<_, _> = index.entries(namespace)?.into_iter().collect();
+    for (key, value) in rows {
+        let bytes = serde_json::to_vec(value).map_err(record::invalid_json)?;
+        if previous.remove(&key).as_ref() != Some(&bytes) {
+            tx.stage_index(index, namespace, &key, Some(&bytes))?;
+        }
+    }
+    for key in previous.into_keys() {
+        tx.stage_index(index, namespace, &key, None)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn current_line(layout: &Layout) -> Result<String> {
+    let Some(bytes) = layout.index().get("worktree", "branch")? else {
+        return Ok(MAIN.into());
+    };
+    let (branch, _, _): (Branch, serde::de::IgnoredAny, serde::de::IgnoredAny) =
+        serde_json::from_slice(&bytes).map_err(record::invalid_json)?;
+    Ok(branch.line)
+}
+
+fn load_view(layout: &Layout) -> Result<View> {
+    let index = layout.index();
+    let mut view = View::default();
+    if let Some(bytes) = index.get("worktree", "branch")? {
+        (view.current, view.branches, view.hidden_branches) =
+            serde_json::from_slice(&bytes).map_err(record::invalid_json)?;
+    }
+    for (id, bytes) in index.entries("applied")? {
+        view.applied.insert(
+            id,
+            serde_json::from_slice(&bytes).map_err(record::invalid_json)?,
+        );
+    }
+    for (id, bytes) in index.entries("local_snapshot")? {
+        let id = id
+            .parse::<ObjectId>()
+            .map_err(|_| Error::Invalid("invalid local snapshot record ID".into()))?;
+        view.local_snapshots.insert(
+            id,
+            serde_json::from_slice(&bytes).map_err(record::invalid_json)?,
+        );
+    }
+    Ok(view)
+}
+
+pub(super) fn issue(issues: &mut Vec<Issue>, id: &str, code: &'static str, message: &str) {
+    issues.push(Issue {
+        id: id.to_owned(),
+        code,
+        message: message.to_owned(),
+    });
+}
+
+pub(super) fn subject_path(root: &Path, entry: &Record) -> Result<PathBuf> {
+    let path = root.join(&entry.path);
+    let parsed = format::parse(&entry.definition, &path);
+    let result = if let Some(subject) = parsed.file.and_then(|f| f.subject) {
+        root.join(
+            record::subject_relative(Path::new(&entry.path), &subject)
+                .ok_or_else(|| Error::Invalid("subject path escapes project".into()))?,
+        )
+    } else {
+        document::subject_path(&path)
+            .ok_or_else(|| Error::Invalid("missing subject path".into()))?
+    };
+    Ok(result)
+}
+
+fn conflict_markers(text: &str, record: &Record) -> bool {
+    record.parents.iter().any(|id| {
+        let marker = format!("<<<<<<< evidence {}", id.short());
+        text.lines()
+            .any(|line| line == marker || line.strip_prefix("# ") == Some(&marker))
+    })
+}
+
+pub(crate) fn bare(root: &Path) -> bool {
+    root.join(DIR).join("bare").is_file()
+}
+
+pub(super) fn initialize_bare(root: &Path) -> Result<()> {
+    let dir = root.join(DIR);
+    Layout::ledger_at(root).initialize()?;
+    record::put(&dir.join("bare"), b"")?;
+    Ok(())
+}
+
+pub(super) fn targets(
+    layout: &Layout,
+    cwd: &Path,
+    targets: &[String],
+) -> Result<Option<BTreeSet<String>>> {
+    if targets.is_empty() {
+        return Ok(None);
+    }
+    let ws = Workspace::load(layout)?;
+    let mut ids = BTreeSet::new();
+    for target in targets {
+        match ws.select(layout, cwd, std::slice::from_ref(target)) {
+            Ok(pairs) => {
+                ids.extend(pairs.iter().map(|p| p.id.clone()));
+                ids.extend(pairs.iter().flat_map(|p| p.dependencies()));
+            }
+            Err(Error::NotFound(_)) => {
+                ids.insert(target.clone());
+                if let Some((id, _)) = target.rsplit_once('#') {
+                    ids.insert(id.to_owned());
+                }
+            }
+            Err(other) => return Err(other),
+        }
+    }
+    Ok(Some(ids))
+}
+
+fn open_peer(root: &Path, url: &str) -> Result<Peer<Record>> {
+    if let Some(address) = url.strip_prefix("tls://") {
+        return Ok(Peer::tls(address)?);
+    }
+    if let Some(address) = url.strip_prefix("tcp://") {
+        return Ok(Peer::tcp(address)?);
+    }
+    if url.contains("://") {
+        return Err(Error::Usage(format!("unsupported peer URL `{url}`")));
+    }
+    let dir = root.join(url);
+    if !dir.join(DIR).is_dir() {
+        return Err(Error::NoProject(dir));
+    }
+    Ok(Peer::local(Layout::ledger_at(&dir).with_read_journal(
+        evidence_ledger::journal::Journal::at(dir.join(DIR)),
+    )))
+}
+
+pub(super) fn push(layout: &Layout, remote: Option<&str>) -> Result<SyncReport> {
+    let mut wt = Worktree::open_history(layout, None)?;
+    let config = &layout.config().config.remote;
+    let remote = match remote {
+        Some(remote) => config
+            .get(remote)
+            .ok_or_else(|| Error::NotFound(remote.into()))?,
+        None if config.len() == 1 => config
+            .values()
+            .next()
+            .ok_or_else(|| Error::Usage("no remote configured".into()))?,
+        None => {
+            return Err(Error::Usage(
+                "choose a remote configured as remote.NAME.url".into(),
+            ));
+        }
+    };
+    let mut peer = open_peer(layout.root(), &remote.url)?;
+    if peer
+        .local_root()
+        .and_then(|root| fs::canonicalize(root).ok())
+        .is_some_and(|path| path == wt.store.root())
+    {
+        return Ok(SyncReport::default());
+    }
+    let selected = if bare(layout.root()) {
+        wt.records.clone()
+    } else {
+        wt.records.select(wt.branch(), None)
+    };
+    let mut report = SyncReport::default();
+    let mut missing = BTreeSet::new();
+    for id in selected.parent_first() {
+        let record = &selected[&id];
+        if !record.adoption.objects().is_empty() {
+            wt.fetch_objects(&record.adoption)?;
+        }
+        let result = peer.offer(id, &wt.store)?;
+        report.records += usize::from(result.added);
+        report.objects += result.objects;
+        if !result.complete {
+            missing.insert(format!("{} (objects unavailable)", record.id));
+        }
+    }
+    for manifest in selected.branches().values() {
+        peer.offer_branch(manifest)?;
+    }
+    for issue in wt.issues(&Workspace::load(layout)?) {
+        if issue.code == "local-only" {
+            missing.insert(format!("{} ({})", issue.id, issue.message));
+        }
+    }
+    for hash in wt.current_heads().values().flatten() {
+        let record = &wt.records[hash];
+        if let Some(why) = &record.local_only {
+            missing.insert(format!("{} ({why})", record.id));
+        }
+    }
+    report.unshared = missing.into_iter().collect();
+    Ok(report)
+}
+
+impl Worktree<'_> {
+    pub(super) fn local_snapshots(
+        &self,
+        drop_history: bool,
+    ) -> Result<Vec<(ObjectId, Option<ObjectKind>)>> {
+        let mut retained = BTreeSet::new();
+        if drop_history {
+            // The current applied state already supplies storage-qualified roots.
+            // Keep bases and unapplied branch tips that would otherwise be lost.
+            let applied: BTreeSet<_> = self.view.applied.values().map(|a| a.record).collect();
+            for name in self.branches() {
+                let branch = self.branch_spec(&name)?;
+                retained.extend(branch.seed.values().copied());
+                retained.extend(
+                    self.heads(&name, &branch.line)
+                        .into_values()
+                        .flatten()
+                        .filter(|hash| !applied.contains(hash)),
+                );
+            }
+        }
+        Ok(self
+            .view
+            .local_snapshots
+            .iter()
+            .filter(|(hash, _)| !drop_history || retained.contains(hash))
+            .map(|(_, snapshot)| (snapshot.0.digest, Some(snapshot.0.kind)))
+            .collect())
+    }
+
+    pub(super) fn branches(&self) -> BTreeSet<String> {
+        self.view
+            .branches
+            .keys()
+            .cloned()
+            .chain(self.records.values().map(|r| r.branch.clone()))
+            .chain(self.records.branches().values().map(|m| m.name.clone()))
+            .chain([MAIN.to_owned()])
+            .filter(|name| !self.view.hidden_branches.contains(name))
+            .collect()
+    }
+
+    fn branch_spec(&self, name: &str) -> Result<Branch> {
+        if self.view.hidden_branches.contains(name) {
+            return Err(Error::NotFound(name.into()));
+        }
+        if name == MAIN {
+            return Ok(Branch::default());
+        }
+        let mut manifests = self
+            .records
+            .branches()
+            .iter()
+            .filter(|(_, m)| m.name == name);
+        if let Some((line, manifest)) = manifests.next() {
+            if manifests.next().is_some() {
+                return Err(Error::Conflict(format!(
+                    "multiple branches are named `{name}`"
+                )));
+            }
+            for (id, hash) in &manifest.seed {
+                if self.records.get(hash).is_none_or(|r| &r.id != id) {
+                    return Err(Error::Invalid(format!(
+                        "missing branch seed for `{id}`; fetch branch `{name}`"
+                    )));
+                }
+            }
+            return Ok(Branch {
+                name: name.to_owned(),
+                line: line.to_string(),
+                seed: manifest.seed.clone(),
+            });
+        }
+        // A pre-manifest branch can only be switched to with its original local seed.
+        let lines: BTreeSet<_> = self
+            .records
+            .values()
+            .filter(|r| r.branch == name)
+            .map(|r| &r.line)
+            .collect();
+        if lines.len() > 1 {
+            return Err(Error::Conflict(format!(
+                "multiple branches are named `{name}`"
+            )));
+        }
+        if let Some(line) = lines.first()
+            && self.heads(name, line).values().any(|heads| heads.len() > 1)
+        {
+            return Err(Error::Conflict(format!(
+                "branch `{name}` has unresolved concurrent versions"
+            )));
+        }
+        self.view
+            .branches
+            .get(name)
+            .cloned()
+            .ok_or_else(|| Error::NotFound(name.into()))
+    }
+
+    pub(super) fn create_branch(&mut self, name: &str) -> Result<()> {
+        if !record::valid_name(name) || self.branches().contains(name) {
+            return Err(Error::Usage(format!("invalid or existing branch `{name}`")));
+        }
+        let heads = self.current_heads();
+        if heads
+            .values()
+            .any(|h| h.len() != 1 || self.records[&h[0]].kind == RecordKind::Conflict)
+        {
+            return Err(Error::Conflict(
+                "resolve the current branch before creating a branch".into(),
+            ));
+        }
+        let seed: BTreeMap<_, _> = heads
+            .into_iter()
+            .map(|(id, heads)| (id, heads[0]))
+            .collect();
+        let mut nonce = [0u8; 32];
+        getrandom::fill(&mut nonce)
+            .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
+        let manifest = evidence_ledger::BranchManifest {
+            name: name.to_owned(),
+            nonce: ObjectId::of(&nonce),
+            seed: seed.clone(),
+        };
+        let line = manifest.line()?.to_string();
+        self.view.hidden_branches.remove(name);
+        self.view.branches.insert(
+            name.to_owned(),
+            Branch {
+                name: name.to_owned(),
+                line,
+                seed,
+            },
+        );
+        let mut tx = self.layout.journal().begin("branch")?;
+        self.stage_view(&mut tx)?;
+        self.store.stage_manifest(&manifest, &mut tx)?;
+        Ok(tx.commit()?)
+    }
+
+    pub(super) fn delete_branch(&mut self, name: &str) -> Result<()> {
+        if name == MAIN || name == self.branch() || !self.branches().contains(name) {
+            return Err(Error::Usage(format!("cannot delete local branch `{name}`")));
+        }
+        self.view.branches.remove(name);
+        self.view.hidden_branches.insert(name.to_owned());
+        self.save_view()
+    }
+
+    pub(super) fn record_unresolved(&mut self, id: &str) -> Result<()> {
+        let heads = self.current_heads();
+        let Some(heads) = heads.get(id).filter(|heads| heads.len() > 1) else {
+            return Ok(());
+        };
+        let parents = self.conflict_parents(heads);
+        for parent in parents
+            .iter()
+            .copied()
+            .chain(self.records.common_ancestor(&parents))
+        {
+            self.fetch_objects(&self.records[&parent].adoption.clone())?;
+        }
+        let record = merge::combine(
+            &self.records,
+            parents,
+            &self.view.current.line,
+            self.branch(),
+            &self.store.object_store(),
+            None,
+        )?;
+        self.author(record)?;
+        Ok(())
+    }
+
+    pub(super) fn unresolved_markers(&self, pair: &Pair) -> bool {
+        self.conflicts.get(&pair.id).is_some_and(|head| {
+            [&pair.evid_path, &pair.subject_path].iter().any(|path| {
+                path.is_file()
+                    && fs::read_to_string(path)
+                        .is_ok_and(|s| conflict_markers(&s, &self.records[head]))
+            })
+        })
+    }
+
+    pub(super) fn has_conflict_markers(&self, id: &str, text: &str) -> bool {
+        self.conflict(id)
+            .is_ok_and(|(_, record)| conflict_markers(text, record))
+    }
+
+    pub(super) fn conflict(&self, id: &str) -> Result<(ObjectId, &Record)> {
+        let heads = self.current_heads();
+        if let Some([hash]) = heads.get(id).map(Vec::as_slice)
+            && let Some(record) = self.records.get(hash)
+            && record.kind == RecordKind::Conflict
+        {
+            return Ok((*hash, record));
+        }
+        Err(Error::Usage(format!(
+            "no recorded conflict for `{id}`; run update first"
+        )))
+    }
+
+    fn check_clean(&self, ws: &Workspace, id: &str) -> Result<()> {
+        let Some(pair) = ws.get(id) else {
+            return Ok(());
+        };
+        let previous = self.view.applied.get(id);
+        let definition =
+            fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
+        if let Some(previous) = previous
+            && self.records[&previous.record].definition == definition
+            && (pair.file.content_mode() != ContentMode::Editable
+                || !pair.subject_path.exists()
+                || previous.disk.is_none()
+                    && self.records[&previous.record].adoption == AcceptedSubject::default()
+                || previous.disk
+                    == crate::snapshot::observed_disk(self.layout, &pair.subject_path, None)?)
+        {
+            return Ok(());
+        }
+        Err(Error::Conflict(format!(
+            "record or preserve local edits in {}",
+            pair.evid_rel
+        )))
+    }
+
+    pub(super) fn switch(&mut self, name: &str) -> Result<()> {
+        if name == self.branch() {
+            return Ok(());
+        }
+        let branch = self.branch_spec(name)?;
+        let workspace = Workspace::load(self.layout)?;
+        for id in self.view.applied.keys() {
+            self.check_clean(&workspace, id)?;
+        }
+        let saved = self.view.current.clone();
+        self.view.current = branch;
+        let next = self.current_heads();
+        let old_only: Vec<_> = self
+            .view
+            .applied
+            .keys()
+            .filter(|id| !next.contains_key(*id))
+            .cloned()
+            .collect();
+        self.view.current = saved;
+        if next
+            .values()
+            .any(|h| h.len() != 1 || self.records[&h[0]].kind == RecordKind::Conflict)
+        {
+            return Err(Error::Conflict(format!(
+                "branch `{name}` has unresolved concurrent versions"
+            )));
+        }
+        let mut tx = self.layout.journal().begin("switch")?;
+        self.store = self
+            .store
+            .clone()
+            .with_objects(tx.objects(&self.store.object_store())?);
+        for hash in next.values().flatten() {
+            if !self.install_objects(&self.records[hash].clone())? {
+                return Err(Error::Invalid(format!(
+                    "run update to get objects for {}",
+                    self.records[hash].id
+                )));
+            }
+        }
+
+        let mut locks = AdoptedSubjects::load(self.layout)?;
+        self.view.current = self.branch_spec(name)?;
+        let mut targets = BTreeSet::new();
+        for hash in next.values().flatten() {
+            let entry = self.records[hash].clone();
+            if !entry.deleted {
+                for path in [
+                    self.layout.root().join(&entry.path),
+                    subject_path(self.layout.root(), &entry)?,
+                ] {
+                    if targets
+                        .iter()
+                        .any(|other: &PathBuf| path.starts_with(other) || other.starts_with(&path))
+                    {
+                        return Err(Error::Conflict(format!(
+                            "overlapping branch paths at {}",
+                            path.display()
+                        )));
+                    }
+                    targets.insert(path);
+                }
+            }
+            if self.applied(&entry.id) == Some(*hash) {
+                self.store
+                    .stage_head(&self.view.current.line, &entry.id, *hash, &mut tx)?;
+                continue;
+            }
+            let restoration = if entry.deleted {
+                None
+            } else {
+                self.read_version(*hash)?
+            };
+            if restoration.is_none()
+                && (entry.adoption.plain.is_some() || entry.adoption.replay.is_some())
+            {
+                return Err(Error::Conflict(format!(
+                    "cannot restore {} on branch `{name}`",
+                    entry.id
+                )));
+            }
+            self.stage_entry(
+                Some(*hash),
+                &entry,
+                false,
+                restoration,
+                &workspace,
+                &mut locks,
+                &mut tx,
+            )?;
+        }
+        for id in old_only {
+            let record = &self.records[&self.view.applied[&id].record];
+            let path = self.layout.root().join(&record.path);
+            if !crate::replay::safe_subject(self.layout.root(), &path) || targets.contains(&path) {
+                return Err(Error::Conflict(format!(
+                    "unsafe or occupied path {}",
+                    path.display()
+                )));
+            }
+            tx.stage_delete(&path);
+            locks.stage_remove(self.layout, &mut tx, &record.definition)?;
+            self.view.applied.remove(&id);
+        }
+
+        self.stage_view(&mut tx)?;
+        Ok(tx.commit()?)
+    }
+
+    pub(super) fn merge_branch(&mut self, name: &str) -> Result<Vec<Issue>> {
+        if name == self.branch() {
+            return Err(Error::Usage("cannot merge the current branch".into()));
+        }
+        let branch = self.branch_spec(name)?;
+        let current = self.current_heads();
+        let workspace = Workspace::load(self.layout)?;
+        let mut tx = self.layout.journal().begin("merge")?;
+        let objects = tx.objects(&self.store.object_store())?;
+        self.store = self.store.clone().with_objects(objects);
+        let mut lock = AdoptedSubjects::load(self.layout)?;
+        let mut issues = Vec::new();
+        let mut paths = BTreeSet::new();
+        for (id, mut parents) in self.heads(name, &branch.line) {
+            self.check_clean(&workspace, &id)?;
+            let previous = current.get(&id).cloned().unwrap_or_default();
+            if parents.iter().all(|parent| {
+                self.records
+                    .ancestors(previous.iter().copied())
+                    .contains(parent)
+            }) {
+                continue;
+            }
+            parents.extend(previous);
+            parents.sort_unstable();
+            parents.dedup();
+            for hash in parents
+                .iter()
+                .copied()
+                .chain(self.records.common_ancestor(&parents))
+            {
+                self.fetch_objects(&self.records[&hash].adoption.clone())?;
+            }
+            let comparison = self.compare_derived(&parents)?;
+            let entry = merge::combine(
+                &self.records,
+                parents,
+                &self.view.current.line,
+                self.branch(),
+                &self.store.object_store(),
+                comparison.preferred(),
+            )?;
+            let hash = self.store.stage_authored(
+                &self.records,
+                &entry.clone().for_publication(self.layout)?,
+                &mut tx,
+            )?;
+            if entry.kind == RecordKind::Conflict {
+                issue(
+                    &mut issues,
+                    &id,
+                    "conflict",
+                    &format!("unresolved {}", entry.conflicts.join(", ")),
+                );
+                continue;
+            }
+            for path in [
+                self.layout.root().join(&entry.path),
+                subject_path(self.layout.root(), &entry)?,
+            ] {
+                if paths
+                    .iter()
+                    .any(|other: &PathBuf| other.starts_with(&path) || path.starts_with(other))
+                {
+                    return Err(Error::Conflict(format!(
+                        "overlapping merge paths at {}",
+                        path.display()
+                    )));
+                }
+                paths.insert(path);
+            }
+            if entry.needs_run {
+                issue(
+                    &mut issues,
+                    &id,
+                    "needs-run",
+                    "the merged production requires a new observation",
+                );
+            }
+            let restoration = self.restore_record(hash, &entry)?;
+            if !entry.deleted
+                && restoration.is_none()
+                && (entry.adoption.plain.is_some() || entry.adoption.replay.is_some())
+            {
+                return Err(Error::Conflict(format!(
+                    "cannot restore merged subject for {id}"
+                )));
+            }
+            self.stage_entry(
+                Some(hash),
+                &entry,
+                false,
+                restoration,
+                &workspace,
+                &mut lock,
+                &mut tx,
+            )?;
+        }
+
+        self.stage_view(&mut tx)?;
+        tx.commit()?;
+        Ok(issues)
+    }
+
+    pub(super) fn revert(
+        &mut self,
+        id: &str,
+        version: Option<&str>,
+        now: Timestamp,
+    ) -> Result<ObjectId> {
+        self.check_clean(&Workspace::load(self.layout)?, id)?;
+        let current = self.current_heads();
+        let latest = current.get(id).ok_or_else(|| Error::NotFound(id.into()))?;
+        let [head] = latest.as_slice() else {
+            return Err(Error::Conflict(format!("{id} has concurrent versions")));
+        };
+        let prior = if let Some(version) = version {
+            self.version(id, version)?
+        } else {
+            let entry = &self.records[head];
+            entry
+                .ancestor
+                .or_else(|| entry.parents.first().copied())
+                .ok_or_else(|| Error::Usage(format!("{id} has no previous version")))?
+        };
+        self.adopt_version(prior, *head, RecordKind::Revert, now, false)
+    }
+
+    pub(super) fn adopt_version(
+        &mut self,
+        version: ObjectId,
+        parent: ObjectId,
+        kind: RecordKind,
+        now: Timestamp,
+        explicit: bool,
+    ) -> Result<ObjectId> {
+        let mut entry = self.records[&version].clone();
+        if entry.kind == RecordKind::Conflict || !self.install_objects(&entry)? {
+            return Err(Error::Invalid(format!(
+                "version {} cannot be restored",
+                version.short()
+            )));
+        }
+        entry.parents = vec![parent];
+        entry.kind = kind;
+        entry.clear_attachments();
+        entry.at = Some(now);
+        entry
+            .author
+            .clone_from(&self.layout.config().config.user.name);
+        entry.branch.clone_from(&self.view.current.name);
+        entry.line.clone_from(&self.view.current.line);
+        entry.conflicts.clear();
+        entry.ancestor = None;
+        let snapshot = if entry.deleted {
+            None
+        } else if let Some(snapshot) = self.read_version(version)? {
+            if entry
+                .adoption
+                .public_run
+                .as_ref()
+                .is_some_and(|run| run.subject != Some(snapshot.snapshot.digest))
+            {
+                return Err(Error::Invalid(
+                    "production inputs refer to a different snapshot".into(),
+                ));
+            }
+            Some(snapshot)
+        } else if entry.adoption.plain.is_some()
+            || entry.adoption.replay.is_some()
+            || entry.adoption.acquisition.is_some()
+        {
+            return Err(Error::Invalid(format!(
+                "version {} cannot be restored",
+                version.short()
+            )));
+        } else {
+            None
+        };
+        let hash = self.apply_entry(
+            None,
+            &entry,
+            explicit,
+            snapshot,
+            &Workspace::load(self.layout)?,
+        )?;
+        self.records = self.store.records()?;
+        self.records.open_payloads(|r| r.opened(self.layout))?;
+        Ok(hash)
+    }
+
+    pub(super) fn version(&self, id: &str, prefix: &str) -> Result<ObjectId> {
+        let prefix = prefix
+            .strip_prefix("sha256:")
+            .unwrap_or(prefix)
+            .to_ascii_lowercase();
+        if prefix.is_empty() || !prefix.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(Error::Usage(format!("invalid version `{prefix}`")));
+        }
+        let matched: Vec<_> = self
+            .records
+            .iter()
+            .filter(|(hash, r)| r.id == id && hash.to_hex().starts_with(&prefix))
+            .map(|(hash, _)| *hash)
+            .collect();
+        match matched.as_slice() {
+            [id] => Ok(*id),
+            [] => Err(Error::NotFound(format!("{id}@{prefix}"))),
+            _ => Err(Error::Usage(format!(
+                "ambiguous version `{prefix}` for {id}"
+            ))),
+        }
+    }
+
+    pub(super) fn log(&self, id: &str, branch: Option<&str>, all: bool) -> Result<Vec<ObjectId>> {
+        let branch = if let Some(branch) = branch {
+            self.branch_spec(branch)?
+        } else {
+            self.view.current.clone()
+        };
+        let reachable = if all {
+            self.records
+                .iter()
+                .filter(|(_, r)| r.id == id)
+                .map(|(hash, _)| *hash)
+                .collect()
+        } else {
+            let heads = self.heads(&branch.name, &branch.line);
+            self.records.ancestors(
+                heads
+                    .get(id)
+                    .into_iter()
+                    .flatten()
+                    .copied()
+                    .chain(branch.seed.get(id).copied()),
+            )
+        };
+        if reachable.is_empty() {
+            return Err(Error::NotFound(id.into()));
+        }
+        let mut order = self.records.parent_first();
+        order.retain(|id| reachable.contains(id));
+        order.reverse();
+        Ok(order)
+    }
+
+    pub(super) fn default_version(&self, id: &str) -> Result<ObjectId> {
+        match self.current_heads().get(id).map(Vec::as_slice) {
+            Some([one]) => Ok(*one),
+            Some(_) => Err(Error::Conflict(format!("{id} has concurrent versions"))),
+            None => Err(Error::NotFound(id.into())),
+        }
+    }
+
+    pub(super) fn resolve_markers(&mut self, id: &str) -> Result<()> {
+        let (_, conflict) = self.conflict(id)?;
+        let conflict = conflict.clone();
+        self.check_clean(&Workspace::load(self.layout)?, id)?;
+        let on_disk = self
+            .applied(id)
+            .and_then(|hash| self.records.get(&hash))
+            .cloned();
+        let path = self
+            .layout
+            .root()
+            .join(on_disk.as_ref().map_or(&conflict.path, |r| &r.path));
+        if !crate::replay::safe_subject(self.layout.root(), &path) {
+            return Err(Error::Conflict(format!("unsafe path {}", path.display())));
+        }
+        if on_disk.is_none() && path.exists() {
+            return Err(Error::Conflict(format!(
+                "{} already exists",
+                path.display()
+            )));
+        }
+        let mut tx = self.layout.journal().begin("resolve")?;
+        let mut staged = false;
+        if conflict.conflicts.iter().any(|field| field != "subject") {
+            let mut text = String::new();
+            for parent in &conflict.parents {
+                text.push_str(&format!("# <<<<<<< evidence {}\n", parent.short()));
+                for line in self.records[parent].definition.lines() {
+                    text.push_str("# ");
+                    text.push_str(line);
+                    text.push('\n');
+                }
+                text.push_str("# >>>>>>>\n");
+            }
+            text.push_str(&conflict.definition);
+            tx.stage_bytes(&path, text.as_bytes())?;
+            staged = true;
+        }
+        if conflict.conflicts.iter().any(|field| field == "subject") {
+            let mut text = String::new();
+            let subject = subject_path(self.layout.root(), on_disk.as_ref().unwrap_or(&conflict))?;
+            if !crate::replay::safe_subject(self.layout.root(), &subject) {
+                tx.abort();
+                return Err(Error::Conflict(format!(
+                    "unsafe path {}",
+                    subject.display()
+                )));
+            }
+            for parent in &conflict.parents {
+                if !self.fetch_objects(&self.records[parent].adoption.clone())?
+                    || self.records[parent].adoption.plain.is_none()
+                {
+                    tx.abort();
+                    return Err(Error::Usage(
+                        "use resolve --take for locked, binary, or directory snapshots".into(),
+                    ));
+                }
+                let plain = self.records[parent]
+                    .adoption
+                    .plain
+                    .ok_or_else(|| Error::Invalid("missing snapshot".into()))?;
+                let body = super::inspect::plain_text(&self.store.object_store(), plain)?
+                    .ok_or_else(|| {
+                        Error::Usage("use resolve --take for binary or directory snapshots".into())
+                    })?;
+                text.push_str(&format!(
+                    "<<<<<<< evidence {}\n{body}\n>>>>>>>\n",
+                    parent.short()
+                ));
+            }
+            if !path.exists() && !staged {
+                tx.stage_bytes(&path, conflict.definition.as_bytes())?;
+            }
+            tx.stage_bytes(&subject, text.as_bytes())?;
+            staged = true;
+        }
+        if staged {
+            Ok(tx.commit()?)
+        } else {
+            tx.abort();
+            Err(Error::Usage("use resolve --take for this conflict".into()))
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "tests/worktree.rs"]
+mod tests;

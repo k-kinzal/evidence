@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.output"
 title = "crates/evidence/src/output.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/output.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "json-envelope-version"
@@ -34,7 +37,7 @@ id = "pair-view-new"
 select = { lines = "58-87" }
 note = "Builds the Core definition view, freshness, worktree comparison, and evidence edges."
 evidence = [
-  { ref = "code.evidence.format.evid", select = { lines = "145-170" } },
+  { ref = "code.evidence.format.evid", select = { lines = "159-183" } },
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },

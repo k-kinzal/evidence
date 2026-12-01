@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "bench.core-ledger"
 title = "crates/evidence/benches/core-ledger.rs"
 tags = ["benchmark"]
 subject = "../../../../crates/evidence/benches/core-ledger.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "measurement"
@@ -12,7 +15,7 @@ note = "Record individual elapsed times with explicit fixture sizes and a separa
 
 [[claims]]
 id = "core-workloads"
-select = { lines = "157-327" }
+select = { lines = "157-333" }
 evidence = [
   "code.evidence.project",
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
@@ -23,7 +26,7 @@ note = "Exercise graph reads, citations, updates, pins, and restoration using th
 
 [[claims]]
 id = "ledger-workloads"
-select = { lines = "329-465" }
+select = { lines = "335-473" }
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },

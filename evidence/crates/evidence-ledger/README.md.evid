@@ -1,8 +1,11 @@
-version = 1
-id = "readme.cas-fs"
+version = 2
+id = "readme.evidence-ledger"
 title = "evidence-ledger"
 tags = ["docs"]
 subject = "../../../crates/evidence-ledger/README.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -12,8 +15,8 @@ evidence = [
   { ref = "agents", select = { heading = "#### Identity" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.cas-fs.lib", select = { lines = "1-19" } },
-  { ref = "manifest.cas-fs", select = { lines = "1-11" } },
+  { ref = "code.evidence-ledger.objects.lib", select = { lines = "1-19" } },
+  { ref = "manifest.evidence-ledger", select = { lines = "1-11" } },
 ]
 
 [[claims]]
@@ -24,26 +27,26 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.cas-fs.id", select = { lines = "1-43" } },
-  { ref = "code.cas-fs.tree", select = { lines = "52-95" } },
-  { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
-  { ref = "code.cas-fs.store", select = { lines = "29-38" } },
-  { ref = "code.cas-fs.store", select = { lines = "88-131" } },
-  { ref = "code.cas-fs.store", select = { lines = "194-244" } },
-  { ref = "code.cas-fs.store", select = { lines = "291-300" } },
-  { ref = "code.cas-fs.store", select = { lines = "302-346" } },
-  { ref = "code.cas-fs.store", select = { lines = "368-390" } },
-  { ref = "code.cas-fs.store", select = { lines = "392-424" } },
-  { ref = "code.cas-fs.store", select = { lines = "441-472" } },
-  { ref = "code.cas-fs.store", select = { lines = "474-492" } },
-  { ref = "code.cas-fs.store", select = { lines = "494-524" } },
-  { ref = "code.cas-fs.store", select = { lines = "564-599" } },
-  { ref = "code.cas-fs.store", select = { lines = "635-643" } },
-  { ref = "code.cas-fs.chunks", select = { lines = "16-53" } },
-  { ref = "code.cas-fs.cipher", select = { lines = "23-49" } },
-  { ref = "test.cas-fs.store", select = { lines = "261-275" } },
-  { ref = "test.cas-fs.store", select = { lines = "277-295" } },
-  { ref = "test.cas-fs.store", select = { lines = "297-315" } },
+  { ref = "code.evidence-ledger.objects.id", select = { lines = "1-43" } },
+  { ref = "code.evidence-ledger.objects.tree", select = { lines = "52-95" } },
+  { ref = "code.evidence-ledger.objects.tree", select = { lines = "97-114" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "50-59" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "114-159" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "237-287" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "334-365" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "367-454" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "476-516" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "518-559" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "576-607" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "609-655" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "653-691" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "731-766" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "807-815" } },
+  { ref = "code.evidence-ledger.objects.chunks", select = { lines = "16-60" } },
+  { ref = "code.evidence-ledger.objects.cipher", select = { lines = "23-49" } },
+  { ref = "test.evidence-ledger.objects.store", select = { lines = "261-275" } },
+  { ref = "test.evidence-ledger.objects.store", select = { lines = "277-295" } },
+  { ref = "test.evidence-ledger.objects.store", select = { lines = "297-315" } },
 ]
 
 [[claims]]
@@ -52,12 +55,12 @@ select = { heading = "## Example" }
 note = "A compiled doctest that stores a directory as a tree, checks that hash_path gives the same id, resolves a path inside it, and verifies the store; the README is included as a doctest and the round-trip test checks the same behavior."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-ledger.lib", select = { lines = "34-36" } },
-  { ref = "code.cas-fs.store", select = { lines = "291-300" } },
-  { ref = "code.cas-fs.store", select = { lines = "368-390" } },
-  { ref = "code.cas-fs.store", select = { lines = "441-472" } },
-  { ref = "code.cas-fs.store", select = { lines = "635-643" } },
-  { ref = "test.cas-fs.store", select = { lines = "17-52" } },
+  { ref = "code.evidence-ledger.lib", select = { lines = "36-38" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "334-365" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "476-516" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "576-607" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "807-815" } },
+  { ref = "test.evidence-ledger.objects.store", select = { lines = "17-52" } },
 ]
 
 [[claims]]
@@ -67,12 +70,12 @@ note = "Local plaintext objects use the `blob/` and `tree/` directories and a tw
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.cas-fs.store", select = { lines = "60-86" } },
-  { ref = "code.cas-fs.store", select = { lines = "151-177" } },
-  { ref = "code.cas-fs.store", select = { lines = "559-562" } },
-  { ref = "code.cas-fs.tree", select = { lines = "1-6" } },
-  { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
-  { ref = "test.cas-fs.store", select = { lines = "187-238" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "84-112" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "179-205" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "726-729" } },
+  { ref = "code.evidence-ledger.objects.tree", select = { lines = "1-6" } },
+  { ref = "code.evidence-ledger.objects.tree", select = { lines = "97-114" } },
+  { ref = "test.evidence-ledger.objects.store", select = { lines = "187-238" } },
 ]
 
 [[claims]]
@@ -81,7 +84,7 @@ select = { lines = "50-56" }
 note = "Object paths are split by the leading hex digits of the content address."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "manifest.cas-fs", select = { lines = "28" } },
-  { ref = "code.cas-fs.id", select = { lines = "84-95" } },
-  { ref = "manifest.workspace", select = { lines = "30" } },
+  { ref = "manifest.evidence-ledger", select = { lines = "13-26" } },
+  { ref = "code.evidence-ledger.objects.id", select = { lines = "84-95" } },
+  { ref = "manifest.workspace", select = { lines = "53-96" } },
 ]

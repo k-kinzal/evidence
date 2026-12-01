@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.span-select.json"
 title = "crates/span-select/src/json.rs"
 tags = ["code"]
 subject = "../../../../crates/span-select/src/json.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "scanner"

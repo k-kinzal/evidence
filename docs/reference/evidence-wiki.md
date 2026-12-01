@@ -1,6 +1,6 @@
 # evidence wiki
 
-> An extension, installed separately with `cargo install --path crates/evidence-wiki`.
+> An extension, installed separately with `cargo install --path experimental/evidence-wiki`.
 > `evidence wiki ARGS` runs `evidence-wiki ARGS`; see [Extensions](extensions.md).
 
 ## Name
@@ -448,7 +448,7 @@ $ evidence wiki new wiki/terms/sbom.md --title SBOM --kind term --alias "Softwar
   "page": "wiki/terms/sbom.md"
 }
 $ cat wiki/terms/sbom.md.evid
-version = 1
+version = 2
 id = "terms.sbom"
 title = "SBOM"
 description = "An inventory of software components."

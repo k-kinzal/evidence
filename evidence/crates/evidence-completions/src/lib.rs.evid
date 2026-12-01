@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-completions.lib"
 title = "crates/evidence-completions/src/lib.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-completions/src/lib.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "shell-and-script"

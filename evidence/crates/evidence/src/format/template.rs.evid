@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.format.template"
 title = "crates/evidence/src/format/template.rs"
 tags = ["code"]
 subject = "../../../../../crates/evidence/src/format/template.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-docs"

@@ -24,9 +24,12 @@ pub enum Domain {
 /// Address of a manifest or chunk in a shared object store.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct Part {
-    pub(crate) domain: Domain,
-    pub(crate) manifest: bool,
-    pub(crate) id: ObjectId,
+    /// Storage namespace.
+    pub domain: Domain,
+    /// True for a manifest, false for a data chunk.
+    pub manifest: bool,
+    /// Digest of this part.
+    pub id: ObjectId,
 }
 
 impl Part {
@@ -40,9 +43,10 @@ impl Part {
 }
 
 /// Chunked objects shared through Git or a peer.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct SharedObjects {
     root: PathBuf,
+    fallbacks: Vec<PathBuf>,
     reserved_names: &'static [&'static str],
 }
 
@@ -51,8 +55,70 @@ impl SharedObjects {
     pub fn at(root: impl Into<PathBuf>) -> Self {
         Self {
             root: root.into(),
+            fallbacks: Vec::new(),
             reserved_names: &[],
         }
+    }
+
+    pub(crate) fn overlay(&self, root: PathBuf) -> Self {
+        let fallbacks = std::iter::once(self.root.clone())
+            .chain(self.fallbacks.iter().cloned())
+            .collect();
+        Self {
+            root,
+            fallbacks,
+            reserved_names: self.reserved_names,
+        }
+    }
+
+    pub(crate) fn store_path(&self) -> &std::path::Path {
+        &self.root
+    }
+
+    /// Only parts reachable from published versions are transferable.
+    pub fn published_parts(
+        &self,
+        roots: impl IntoIterator<Item = ObjectRoot>,
+    ) -> Result<HashSet<Part>> {
+        let mut parts = HashSet::new();
+        let mut trees = HashSet::new();
+        let mut pending: Vec<_> = roots.into_iter().collect();
+        while let Some(root) = pending.pop() {
+            let key = Part::manifest(root.domain, root.id);
+            let first = parts.insert(key);
+            let tree = root.kind == ObjectKind::Tree && trees.insert(key);
+            if !first && !tree {
+                continue;
+            }
+            let chunks = self.chunks(root.domain);
+            if !chunks.contains(&root.id) {
+                continue;
+            }
+            for id in chunks.manifest_chunks(&root.id)? {
+                parts.insert(Part {
+                    id,
+                    manifest: false,
+                    ..key
+                });
+            }
+            if tree {
+                let reader = chunks.open(&root.id)?;
+                let size = reader.size();
+                if let Ok((tree, ids)) = read_tree(reader, size, self.reserved_names) {
+                    pending.extend(tree.entries().iter().zip(ids).map(|(entry, id)| {
+                        ObjectRoot::plain(
+                            id,
+                            if entry.kind == EntryKind::Tree {
+                                ObjectKind::Tree
+                            } else {
+                                ObjectKind::Blob
+                            },
+                        )
+                    }));
+                }
+            }
+        }
+        Ok(parts)
     }
 
     /// Rejects client-reserved path components when reading or publishing shared trees.
@@ -69,6 +135,7 @@ impl SharedObjects {
             Domain::Pins => "pins/v1",
         };
         ChunkStore::new(self.root.join(dir), self.root.join("tmp"))
+            .with_fallbacks(self.fallbacks.iter().map(|root| root.join(dir)).collect())
     }
 
     /// Reports whether the address of a shared object is available locally.
@@ -150,6 +217,11 @@ pub struct ObjectRoot {
 }
 
 impl ObjectRoot {
+    /// Manifest namespace and address.
+    pub fn manifest(self) -> (Domain, ObjectId) {
+        (self.domain, self.id)
+    }
+
     /// Names the shared manifest of a plaintext file or directory.
     pub fn plain(id: ObjectId, kind: ObjectKind) -> Self {
         Self {

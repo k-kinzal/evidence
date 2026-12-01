@@ -66,14 +66,14 @@ impl Project {
 
     fn pipeline(&self) {
         self.write("high.json", r#"[{"id":"CVE-1","severity":"high"}]"#);
-        self.write("high.json.evid", "version = 1\nid = \"high\"\n");
+        self.write("high.json.evid", "version = 2\nid = \"high\"\n");
         self.write(
             "report.md",
             "# Report\n\n## Findings\n\nCVE-1 is high.\n\nUnbacked.\n",
         );
         self.write(
             "report.md.evid",
-            "version = 1\nid = \"report\"\n\n[[claims]]\nid = \"findings\"\nselect = { heading = \"## Findings\" }\nevidence = [\"high\"]\n",
+            "version = 2\nid = \"report\"\n\n[[claims]]\nid = \"findings\"\nselect = { heading = \"## Findings\" }\nevidence = [\"high\"]\n",
         );
     }
 }
@@ -110,13 +110,13 @@ fn usage_project() -> Project {
     p.write("source.txt", &source);
     p.write(
         "source.txt.evid",
-        "version = 1\nid = \"source\"\n\n[[scope]]\nselect = { lines = \"41-50\" }\nexclude = true\nnote = \"appendix\"\n",
+        "version = 2\nid = \"source\"\n\n[[extensions.assess.scope]]\nselect = { lines = \"41-50\" }\nexclude = true\nnote = \"appendix\"\n",
     );
     p.write("lib/a.txt", "alpha\nbeta\n");
     p.write("lib/b.txt", "gamma\n");
     p.write(
         "lib.evid",
-        "version = 1\nid = \"lib\"\nsubject = \"lib\"\nformat = \"directory\"\n",
+        "version = 2\nid = \"lib\"\nsubject = \"lib\"\nformat = \"directory\"\n",
     );
     p.write(
         "page.md",
@@ -125,7 +125,7 @@ fn usage_project() -> Project {
     p.write(
         "page.md.evid",
         concat!(
-            "version = 1\nid = \"page\"\n\n",
+            "version = 2\nid = \"page\"\n\n",
             "[[claims]]\nid = \"one\"\nselect = { heading = \"## One\" }\n",
             "evidence = [{ ref = \"source\", select = { lines = \"1-10\" } }]\n\n",
             "[[claims]]\nid = \"two\"\nselect = { heading = \"## Two\" }\n",
@@ -183,7 +183,10 @@ fn broad_ranges_are_reported_until_acknowledged() {
     assert_eq!(broad["broad"][0]["claim"], "page#three");
     assert_eq!(broad["broad"][0]["selected"], 40);
     // The threshold comes from the configuration.
-    p.write(".evidence/config.toml", "[coverage]\nbroad_share = 1.0\n");
+    p.write(
+        ".evidence/config.toml",
+        "[extensions.assess.coverage]\nbroad_share = 1.0\n",
+    );
     p.cmd(&["coverage", "--broad"]).assert().success();
     p.write(".evidence/config.toml", "");
     let page = std::fs::read_to_string(p.dir.child("page.md.evid").path()).unwrap();
@@ -191,7 +194,7 @@ fn broad_ranges_are_reported_until_acknowledged() {
         "page.md.evid",
         &page.replacen(
             "evidence = [\"source\"]\n",
-            "evidence = [\"source\"]\nbroad = \"the section is about the whole source\"\n",
+            "evidence = [\"source\"]\nextensions.assess.broad = \"the section is about the whole source\"\n",
             1,
         ),
     );
@@ -207,7 +210,7 @@ fn coverage_uses_the_adopted_text_and_reports_unresolved_annotations() {
     p.write("original.txt", "Primary line\nAppendix\n");
     p.write(
         "generated.txt.evid",
-        r#"version = 1
+        r#"version = 2
 id = "generated"
 
 [[productions]]
@@ -221,11 +224,11 @@ select = { lines = "1" }
 [[primary]]
 select = { lines = "7" }
 
-[[scope]]
+[[extensions.assess.scope]]
 select = { lines = "2" }
 exclude = true
 
-[[scope]]
+[[extensions.assess.scope]]
 select = { lines = "9" }
 exclude = true
 "#,
@@ -263,7 +266,7 @@ fn subject_coverage_honours_scope_and_reports_narrow_share() {
     let page = std::fs::read_to_string(p.dir.child("page.md.evid").path()).unwrap();
     p.write(
         "page.md.evid",
-        &format!("{page}\n[[scope]]\nselect = {{ heading = \"## Three\" }}\nexclude = true\n"),
+        &format!("{page}\n[[extensions.assess.scope]]\nselect = {{ heading = \"## Three\" }}\nexclude = true\n"),
     );
     let c = &p.json(&["coverage", "page"])["coverage"];
     assert_eq!(c["counts"]["excluded"], 2);
@@ -331,14 +334,14 @@ fn requirement_reports_distinguish_satisfied_and_uncovered_requirements() {
     p.write(
         "req.md.evid",
         r#"
-version = 1
+version = 2
 id = "req"
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "login-mfa"
 select = { lines = "1" }
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "audit-logs"
 select = { lines = "2" }
 "#,
@@ -347,13 +350,13 @@ select = { lines = "2" }
     p.write(
         "design.md.evid",
         r#"
-version = 1
+version = 2
 id = "design"
 
 [[claims]]
 id = "totp"
 select = { whole = true }
-evidence = [{ ref = "req", select = { lines = "1" }, satisfies = "login-mfa" }]
+evidence = [{ ref = "req", select = { lines = "1" }, extensions.assess.satisfies = "login-mfa" }]
 "#,
     );
     p.pin(&["design"]);
@@ -395,7 +398,7 @@ fn coverage_totals_mix_claim_states_and_weight_different_subject_sizes() {
     let p = Project::new();
     p.write(
         ".evidence/config.toml",
-        "[coverage]\nbroad_min_lines = 3\nbroad_share = 0.5\n",
+        "[extensions.assess.coverage]\nbroad_min_lines = 3\nbroad_share = 0.5\n",
     );
     for (id, text) in [
         ("proof", "one\ntwo\nthree\nfour\nappendix\n"),
@@ -406,12 +409,12 @@ fn coverage_totals_mix_claim_states_and_weight_different_subject_sizes() {
         p.write(&format!("{id}.txt"), text);
         p.write(
             &format!("{id}.txt.evid"),
-            &format!("version = 1\nid = {id:?}\n"),
+            &format!("version = 2\nid = {id:?}\n"),
         );
     }
     p.write(
         "proof.txt.evid",
-        "version = 1\nid = 'proof'\n[[scope]]\nselect = { lines = '5' }\nexclude = true\n",
+        "version = 2\nid = 'proof'\n[[extensions.assess.scope]]\nselect = { lines = '5' }\nexclude = true\n",
     );
     p.write(
         "first.txt",
@@ -419,7 +422,7 @@ fn coverage_totals_mix_claim_states_and_weight_different_subject_sizes() {
     );
     p.write(
         "first.txt.evid",
-        r"version = 1
+        r"version = 2
 id = 'first'
 
 [[primary]]
@@ -440,7 +443,7 @@ id = 'broken'
 select = { lines = '4' }
 evidence = [{ ref = 'proof', select = { lines = '3' } }, 'removed']
 
-[[scope]]
+[[extensions.assess.scope]]
 select = { lines = '5' }
 exclude = true
 ",
@@ -451,7 +454,7 @@ exclude = true
     );
     p.write(
         "second.txt.evid",
-        r"version = 1
+        r"version = 2
 id = 'second'
 [[claims]]
 id = 'wide'

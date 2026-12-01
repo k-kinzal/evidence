@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.replay"
 title = "crates/evidence/src/replay.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/replay.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
@@ -12,7 +15,7 @@ evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]
 
 [[claims]]
 id = "publish-eligibility"
-select = { lines = "22-98" }
+select = { lines = "22-140" }
 note = "A replay object is offered only for encrypted content that is a function of dependencies at least one of which is confidential, and never for members or lists of members, a version computed from its own previous version or citing itself at a fixed revision, two versions of the same dependency, or more than 256 dependencies; an unchanged basis reuses the existing object."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
@@ -22,7 +25,7 @@ evidence = [
 
 [[claims]]
 id = "publish-encrypt"
-select = { lines = "99-149" }
+select = { lines = "141-221" }
 note = "Encrypts the adopted content with its portable state (runs with their inputs, pins with their citations, returned claims) but without run identifiers, failed attempts, who recorded a pin, and locator values, under a key derived from the exact content of the replay inputs, and stores it in the shared replay store."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
@@ -31,52 +34,52 @@ evidence = [
 
 [[claims]]
 id = "same-basis"
-select = { lines = "151-171" }
+select = { lines = "223-243" }
 note = "Whether a new state rests on the same content, judgments, runs and inputs as the one an existing replay object was made for."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay", select = { lines = "22-98" } },
+  { ref = "code.evidence.replay", select = { lines = "22-140" } },
 ]
 
 [[claims]]
 id = "replay-dependencies"
-select = { lines = "173-194" }
+select = { lines = "245-271" }
 note = "The replay inputs and their versions: the inputs runs read and the versions pins cite; a version reading itself or two versions of the same knowledge has none."
 evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]
 
 [[claims]]
 id = "key-context"
-select = { lines = "196-199" }
+select = { lines = "273-276" }
 note = "Binds the key to the evidence ID and the list of replay inputs, so an object cannot be presented as the content of another ID."
 evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]
 
 [[claims]]
 id = "replay-io-error"
-select = { lines = "201-203" }
+select = { lines = "278-280" }
 note = "Maps a stream error while writing or reading a replay object."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay", select = { lines = "99-149" } },
+  { ref = "code.evidence.replay", select = { lines = "141-221" } },
 ]
 
 [[claims]]
 id = "key-derivation"
-select = { lines = "205-267" }
+select = { lines = "282-369" }
 note = "Hashes the salt, the context and the exact bytes of every input, then derives the key with Argon2id, deliberately slow so that guessing inputs is expensive."
 evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]
 
 [[claims]]
 id = "replay-store"
-select = { lines = "269-273" }
+select = { lines = "371-375" }
 note = "Replay objects are kept in the shared store `objects/replay/v1/`."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
 ]
 
 [[claims]]
 id = "restore-available"
-select = { lines = "275-343" }
+select = { lines = "377-443" }
 note = "Restores accepted versions whose replay objects open with the inputs present, round after round in dependency order as long as something new opens, refusing malformed input lists."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
@@ -86,7 +89,7 @@ evidence = [
 
 [[claims]]
 id = "safe-subject"
-select = { lines = "345-366" }
+select = { lines = "445-466" }
 note = "A path to restore or read lies inside the project, outside `.git` and `.evidence`, and passes through no symbolic link."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -95,7 +98,7 @@ evidence = [
 
 [[claims]]
 id = "snapshot-stream"
-select = { lines = "368-388" }
+select = { lines = "468-488" }
 note = "Streams a file snapshot as is and a directory snapshot as a canonical archive, as replay input or body."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
@@ -104,7 +107,7 @@ evidence = [
 
 [[claims]]
 id = "input-files"
-select = { lines = "390-422" }
+select = { lines = "490-522" }
 note = "Reads the content of every replay input from the working files; a missing input means the object cannot be opened."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
@@ -113,16 +116,16 @@ evidence = [
 
 [[claims]]
 id = "staging-dir"
-select = { lines = "424-431" }
+select = { lines = "524-531" }
 note = "A scratch directory inside the project for staging restored content."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.replay", select = { lines = "433-451" } },
+  { ref = "code.evidence.replay", select = { lines = "533-552" } },
 ]
 
 [[claims]]
 id = "restore-one"
-select = { lines = "433-451" }
+select = { lines = "533-552" }
 note = "Opens one replay object, stages its content, and commits the restoration."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
@@ -131,13 +134,13 @@ evidence = [
 
 [[claims]]
 id = "open-snapshot"
-select = { lines = "453-472" }
+select = { lines = "554-573" }
 note = "Opens a replay object only to learn the snapshot it contains, without restoring it."
 evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]
 
 [[claims]]
 id = "decode-authenticate"
-select = { lines = "474-522" }
+select = { lines = "575-634" }
 note = "Derives the key from the inputs held and decrypts; a failed authentication is indistinguishable from inputs not held, and the version keeps waiting; the same inputs are not tried twice."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
@@ -146,7 +149,7 @@ evidence = [
 
 [[claims]]
 id = "decode-verify-snapshot"
-select = { lines = "523-564" }
+select = { lines = "635-681" }
 note = "Decodes the portable state and content, requires the state's inputs to be exactly the replay inputs, and the decoded content of generated knowledge to have the snapshot ID recorded as its adopted version."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
@@ -155,7 +158,7 @@ evidence = [
 
 [[claims]]
 id = "decode-verify-inputs"
-select = { lines = "565-586" }
+select = { lines = "685-724" }
 note = "Each input used must have the snapshot ID recorded for it."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
@@ -164,16 +167,16 @@ evidence = [
 
 [[claims]]
 id = "replaceable"
-select = { lines = "588-602" }
+select = { lines = "726-740" }
 note = "Whether working content consists only of files and directories that a snapshot would contain."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
-  { ref = "code.evidence.replay", select = { lines = "604-645" } },
+  { ref = "code.evidence.replay", select = { lines = "742-785" } },
 ]
 
 [[claims]]
 id = "commit-restored"
-select = { lines = "604-645" }
+select = { lines = "742-785" }
 note = "Never replaces local content that is not a version the worktree applied (`has local content; refusing to replace it with a recovered version`), and writes the subject and its private state through one journal transaction."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
@@ -182,6 +185,6 @@ evidence = [
 
 [[claims]]
 id = "unit-tests-module"
-select = { lines = "647-649" }
+select = { lines = "787-789" }
 note = "Includes the unit tests kept in `tests/replay_integrity.rs`."
 evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]

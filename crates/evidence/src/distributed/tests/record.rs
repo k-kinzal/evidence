@@ -8,7 +8,7 @@ fn notes() -> Record {
     Record::new(
         "notes".into(),
         "wiki/notes.md.evid".into(),
-        "version = 1\nid = \"notes\"\n".into(),
+        "version = 2\nid = \"notes\"\n".into(),
     )
 }
 
@@ -98,7 +98,7 @@ fn encodes_only_consistent_record_paths_identities_and_branch_metadata() {
     }
     for record in [
         Record {
-            version: 2,
+            version: 3,
             ..candidate.clone()
         },
         Record {
@@ -110,7 +110,7 @@ fn encodes_only_consistent_record_paths_identities_and_branch_metadata() {
             ..candidate.clone()
         },
         Record {
-            definition: "version = 1\nid = \"notes\"\nsubject = \"../private.md\"\n".into(),
+            definition: "version = 2\nid = \"notes\"\nsubject = \"../../private.md\"\n".into(),
             ..candidate.clone()
         },
         Record {
@@ -203,9 +203,9 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
     };
     let mut record = Record {
         dependencies: replay.inputs.iter().cloned().collect(),
-        lock: Entry {
+        adoption: AcceptedSubject {
             replay: Some(replay.clone()),
-            ..Entry::default()
+            ..AcceptedSubject::default()
         },
         ..candidate
     };
@@ -236,7 +236,7 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
             ..replay
         },
     ] {
-        record.lock.replay = Some(replay);
+        record.adoption.replay = Some(replay);
         assert!(
             matches!(
                 encode_record(&record),
@@ -245,7 +245,7 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
             "{record:?}"
         );
     }
-    record.lock.replay = None;
+    record.adoption.replay = None;
     for dependency in ["notes", "source#", "source#\n", "#member"] {
         record.dependencies = BTreeSet::from([dependency.into()]);
         assert!(
@@ -259,43 +259,31 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
 }
 
 #[test]
-fn retains_the_address_and_wire_bytes_of_a_pre_split_record() {
-    let bytes = br#"{"version":1,"id":"notes","line":"main","branch":"main","parents":[],"kind":"define","at":"2026-11-29T04:44:09.230221Z","path":"notes.md.evid","definition":"version = 1\nid = \"notes\"\n\n[[primary]]\nselect = { whole = true }\n","dependencies":[],"local_only":"the private editable subject has no replay inputs"}"#;
-    let id = "sha256:b190354fd759eba71d3e57766c86e76b4db3c2009dccb3fe867d605a7e364eae"
-        .parse()
-        .unwrap();
-    let record = decode_record::<Record>(id, bytes).unwrap();
-    assert_eq!(encode_record(&record).unwrap(), bytes);
-    let dir = tempfile::tempdir().unwrap();
-    let ledger = evidence_ledger::Ledger::at(dir.path());
-    assert_eq!(ledger.save(&record).unwrap(), id);
-    assert_eq!(ledger.record(id).unwrap(), Some(record));
+fn rejects_unsupported_and_noncanonical_record_encodings() {
+    let mut record = notes();
+    record.version = 1;
+    assert!(encode_record(&record).is_err());
+    record.version = 2;
+    let mut bytes = encode_record(&record).unwrap();
+    bytes.push(b' ');
+    assert!(decode_record::<Record>(ObjectId::of(&bytes), &bytes).is_err());
 }
 
 #[test]
-fn legacy_public_links_keep_their_wire_identity() {
+fn namespaced_links_survive_a_canonical_round_trip() {
     let mut record = notes();
     let object = ObjectId::of(b"object");
     let manifest = ObjectId::of(b"manifest");
-    let plain = String::from_utf8(encode_record(&record).unwrap()).unwrap();
-    let (prefix, _) = plain.rsplit_once('}').unwrap();
-    let old = format!(r#"{prefix},"assessments":{{"{object}":"{manifest}"}}}}"#);
-    let id = ObjectId::of(old.as_bytes());
-    let decoded = decode_record::<Record>(id, old.as_bytes()).unwrap();
-    assert_eq!(
-        decoded.linked_objects(None).unwrap().get(&object),
-        Some(&manifest)
-    );
-    assert_eq!(encode_record(&decoded).unwrap(), old.as_bytes());
-
     record
         .attachments
         .insert("example".into(), [(object, manifest)].into());
     let bytes = encode_record(&record).unwrap();
-    assert_ne!(ObjectId::of(&bytes), id);
-    let new = decode_record::<Record>(ObjectId::of(&bytes), &bytes).unwrap();
+    let decoded = decode_record::<Record>(ObjectId::of(&bytes), &bytes).unwrap();
     assert_eq!(
-        new.linked_objects(Some("example")).unwrap().get(&object),
+        decoded
+            .linked_objects(Some("example"))
+            .unwrap()
+            .get(&object),
         Some(&manifest)
     );
 }

@@ -193,22 +193,22 @@ Name the player with the fewest points.
 EOF
 
 cat > reports/brief.md.evid <<'EOF'
-version = 1
+version = 2
 id = "brief"
 title = "Report brief"
 
 [storage]
 encryption = false
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "total"
 select = { heading = "## Total" }
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "leader"
 select = { heading = "## Leader" }
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "lowest"
 select = { heading = "## Lowest" }
 EOF
@@ -221,12 +221,12 @@ the summary's claims:
 [[claims]]
 id = "total"
 select = { heading = "## Total" }
-evidence = ["total", { ref = "brief", select = { heading = "## Total" }, satisfies = "total" }]
+evidence = ["total", { ref = "brief", select = { heading = "## Total" }, extensions.assess.satisfies = "total" }]
 
 [[claims]]
 id = "leader"
 select = { heading = "## Leader" }
-evidence = ["top", { ref = "scores", select = { lines = 5 } }, { ref = "brief", select = { heading = "## Leader" }, satisfies = "leader" }]
+evidence = ["top", { ref = "scores", select = { lines = 5 } }, { ref = "brief", select = { heading = "## Leader" }, extensions.assess.satisfies = "leader" }]
 note = "Line 5 of the scores is Erin's row."
 ```
 
@@ -260,10 +260,10 @@ with the version's full identifier.
 ## Scope
 
 By default, an entire source counts toward usage coverage. Nobody needs to cite the
-brief's title, so exclude it with a `[[scope]]` entry in the brief's evidence file:
+brief's title, so exclude it with a `[[extensions.assess.scope]]` entry in the brief's evidence file:
 
 ```toml
-[[scope]]
+[[extensions.assess.scope]]
 select = { lines = "1-2" }
 exclude = true
 note = "Title."
@@ -284,14 +284,14 @@ including entry, only the included ranges count.
 A claim that covers an entire document with a citation of an entire source makes coverage
 look complete without saying which part supports what. Evidence calls such ranges *broad*.
 A range is broad when it covers more than half of the non-blank lines of a file that has
-at least 40 of them. Both thresholds are configurable: `coverage.broad_share` (default
-`0.5`) and `coverage.broad_min_lines` (default `40`).
+at least 40 of them. Both thresholds are configurable: `extensions.assess.coverage.broad_share` (default
+`0.5`) and `extensions.assess.coverage.broad_min_lines` (default `40`).
 
 The summary is far too short to have broad ranges. To see one in action, lower the minimum
 for this working copy only:
 
 ```console
-$ evidence config set --local coverage.broad_min_lines 1
+$ evidence config set --local extensions.assess.coverage.broad_min_lines 1
 ```
 
 Then add a claim stating that the whole page rests on the score table:
@@ -326,7 +326,7 @@ Sometimes a broad claim is legitimate, such as a summary that genuinely rests on
 source as a whole. Acknowledge it on the claim with a reason:
 
 ```toml
-broad = "The summary as a whole rests on the score table."
+extensions.assess.broad = "The summary as a whole rests on the score table."
 ```
 
 ```console

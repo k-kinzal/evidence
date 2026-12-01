@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-assess.adapter"
 title = "crates/evidence-assess/src/adapter.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-assess/src/adapter.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"

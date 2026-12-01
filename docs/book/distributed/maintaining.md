@@ -18,7 +18,7 @@ the history of your current branch, which your project decides when you update:
 - When an upstream is set for the branch, only records received through that remote count.
 
 Nobody else can make that decision for you. A maintainer's control over a project comes
-from two places: what the shared peer accepts (configured with `[daemon.write]`) and what
+from two places: what the shared peer accepts (configured with `[extensions.daemon.write]`) and what
 each project adopts (configured with `branch.<name>.remote`).
 
 ## Setting Up the Shared Peer
@@ -27,10 +27,10 @@ Ana serves the bare peer `shared` with the daemon and lets the team's network pu
 branch except `main`:
 
 ```toml
-[daemon]
+[extensions.daemon]
 receive = true
 
-[daemon.write]
+[extensions.daemon.write]
 main = []
 "*" = ["127.0.0.0/8"]
 ```
@@ -197,5 +197,5 @@ flowchart LR
 `main` forward.*
 
 Set the same upstream in every clone that should follow the reviewed line. Paired with
-`[daemon.write]` on the shared peer, it ensures the main line changes only through the
+`[extensions.daemon.write]` on the shared peer, it ensures the main line changes only through the
 maintainer while contributors can keep pushing branches whenever they like.

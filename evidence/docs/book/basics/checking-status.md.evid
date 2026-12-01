@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.basics.checking-status"
 title = "Checking Status"
 tags = ["docs"]
 subject = "../../../../docs/book/basics/checking-status.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -11,7 +14,7 @@ note = "Top-anchored: `status` answers what is no longer current and why, as the
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-373" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "377-388" } },
 ]
 
 [[claims]]
@@ -22,9 +25,9 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "code.evidence.status", select = { lines = "1-20" } },
-  { ref = "code.evidence.status", select = { lines = "311-332" } },
-  { ref = "code.evidence.status", select = { lines = "334-365" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "397-427" } },
+  { ref = "code.evidence.status", select = { lines = "333-354" } },
+  { ref = "code.evidence.status", select = { lines = "356-387" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "412-442" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
 ]
 
@@ -36,13 +39,13 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence.status", select = { lines = "22-62" } },
-  { ref = "code.evidence.status", select = { lines = "407-458" } },
-  { ref = "code.evidence.status", select = { lines = "459-476" } },
-  { ref = "code.evidence.status", select = { lines = "499-518" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "374-393" } },
+  { ref = "code.evidence.status", select = { lines = "429-480" } },
+  { ref = "code.evidence.status", select = { lines = "481-498" } },
+  { ref = "code.evidence.status", select = { lines = "521-540" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "389-408" } },
   { ref = "code.evidence-cli.output", select = { lines = "61-68" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
-  { ref = "test.evidence.project", select = { lines = "1273-1288" } },
+  { ref = "test.evidence.project", select = { lines = "1310-1325" } },
 ]
 
 [[claims]]
@@ -51,12 +54,12 @@ select = { heading = "## Diagnostics" }
 note = "Diagnostics with severity, stable code, file, line, and pointer are printed below the pairs; the example codes (`schema`, `duplicate-id`, `unknown-ref`, `placeholder`, `claim-broken`, `missing-subject`) come from validation, and the published schema `schemas/evid.schema.json` is the one editors use."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "394-396" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "409-411" } },
   { ref = "code.evidence.format.diagnostic", select = { lines = "27-45" } },
-  { ref = "code.evidence.validate", select = { lines = "93-102" } },
-  { ref = "code.evidence.validate", select = { lines = "124-146" } },
-  { ref = "code.evidence.workspace", select = { lines = "402-437" } },
-  { ref = "code.evidence.workspace", select = { lines = "439-508" } },
+  { ref = "code.evidence.validate", select = { lines = "101-110" } },
+  { ref = "code.evidence.validate", select = { lines = "132-154" } },
+  { ref = "code.evidence.workspace", select = { lines = "422-457" } },
+  { ref = "code.evidence.workspace", select = { lines = "459-528" } },
   { ref = "code.evidence.format.template", select = { lines = "41-70" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } },
   { ref = "test.evidence.format", select = { lines = "162-184" } },
@@ -69,12 +72,12 @@ note = "After the pairs, status prints the Ledger's `local-only` notices with th
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "397-427" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1109-1138" } },
-  { ref = "test.evidence.distributed.worktree", select = { lines = "160-204" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "248-321" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "412-442" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1699" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1701-1745" } },
+  { ref = "test.evidence.distributed.worktree", select = { lines = "170-214" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "262-335" } },
 ]
 
 [[claims]]
@@ -86,7 +89,7 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.status", select = { lines = "98-128" } },
-  { ref = "code.evidence.status", select = { lines = "532-587" } },
+  { ref = "code.evidence.status", select = { lines = "554-609" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "test.evidence.acceptance", select = { lines = "271-385" } },
 ]
@@ -98,12 +101,12 @@ note = "`status` exits 0 whatever it finds and emits one JSON envelope with pair
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-373" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "377-388" } },
   { ref = "code.evidence.status", select = { lines = "64-96" } },
-  { ref = "code.evidence.status", select = { lines = "157-204" } },
-  { ref = "code.evidence.status", select = { lines = "223-255" } },
+  { ref = "code.evidence.status", select = { lines = "167-217" } },
+  { ref = "code.evidence.status", select = { lines = "236-271" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "260-270" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "694-713" } },
 ]

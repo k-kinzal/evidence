@@ -1,0 +1,16 @@
+version = 2
+id = "schema.evidence-knowledge.ontology"
+title = "evidence-knowledge/schemas/ontology.schema.json"
+tags = ["knowledge", "experimental"]
+subject = "../../../../experimental/evidence-knowledge/schemas/ontology.schema.json"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "shape"
+select = { whole = true }
+evidence = [
+  { ref = "code.evidence-knowledge.model" },
+  { ref = "code.evidence-knowledge.lib" },
+]

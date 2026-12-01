@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence.unit.journal_recovery"
 title = "crates/evidence-ledger/src/tests/journal_recovery.rs"
 tags = ["test"]
 subject = "../../../../../crates/evidence-ledger/src/tests/journal_recovery.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-module-header"
@@ -10,36 +13,36 @@ select = { lines = "1-3" }
 note = "Imports the journal module under test."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "1-15" } },
+  { ref = "code.evidence.journal", select = { lines = "1-20" } },
 ]
 
 [[claims]]
 id = "test-committed-deletions-roll-forward"
-select = { lines = "5-33" }
+select = { lines = "5-34" }
 note = "A committed transaction whose deletions name a file already absent is completed by recovery, leaves unrelated journal files alone, and is no longer pending."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "29-46" } },
-  { ref = "code.evidence.journal", select = { lines = "121-130" } },
-  { ref = "code.evidence.journal", select = { lines = "132-158" } },
-  { ref = "code.evidence.journal", select = { lines = "193-237" } },
+  { ref = "code.evidence.journal", select = { lines = "34-56" } },
+  { ref = "code.evidence.journal", select = { lines = "210-219" } },
+  { ref = "code.evidence.journal", select = { lines = "258-294" } },
+  { ref = "code.evidence.journal", select = { lines = "369-415" } },
 ]
 
 [[claims]]
 id = "test-directory-replacement-restored-on-failure"
-select = { lines = "35-66" }
+select = { lines = "36-67" }
 note = "A directory being replaced is moved aside and put back when the replacement cannot be moved in, and is replaced whole when it can."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "253-281" } },
+  { ref = "code.evidence.journal", select = { lines = "508-538" } },
 ]
 
 [[claims]]
 id = "test-lock-released-with-duplicated-descriptor"
-select = { lines = "68-80" }
+select = { lines = "69-81" }
 note = "A second writer is refused until the guard is dropped, even if a duplicate of the lock file descriptor stays open."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "172-187" } },
-  { ref = "code.evidence.journal", select = { lines = "240-251" } },
+  { ref = "code.evidence.journal", select = { lines = "308-363" } },
+  { ref = "code.evidence.journal", select = { lines = "440-506" } },
 ]

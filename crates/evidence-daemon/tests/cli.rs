@@ -1,10 +1,10 @@
 #![allow(clippy::unwrap_used)]
 
-use std::io::Read;
+use std::io::{BufRead, BufReader, Read};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::Path;
 use std::process::{Child, Command, Output, Stdio};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 struct Daemon(Child);
 
@@ -16,30 +16,32 @@ impl Drop for Daemon {
 }
 
 fn start_daemon(directory: &Path) -> (Daemon, SocketAddr, TcpStream) {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let addr = listener.local_addr().unwrap();
-    drop(listener);
     let mut daemon = Daemon(
         Command::new(env!("CARGO_BIN_EXE_evidence-daemon"))
             .arg("-C")
             .arg(directory)
-            .args(["--listen", &addr.to_string()])
+            .args(["--listen", "127.0.0.1:0"])
             .env("EVIDENCE_CONFIG_DIR", directory.join(".test-config"))
-            .env_remove("EVIDENCE_LOG")
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
+            .env("EVIDENCE_LOG", "evidence_transport=info")
+            .stdout(Stdio::piped())
             .spawn()
             .unwrap(),
     );
-    let deadline = Instant::now() + Duration::from_secs(15);
-    loop {
-        if let Ok(stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(100)) {
-            return (daemon, addr, stream);
+    let stdout = daemon.0.stdout.take().unwrap();
+    let (send, receive) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+            if let Some((_, address)) = line.split_once("listening on ")
+                && let Ok(address) = address.trim().parse::<SocketAddr>()
+            {
+                let _ = send.send(address);
+            }
         }
-        assert!(daemon.0.try_wait().unwrap().is_none(), "daemon stopped");
-        assert!(Instant::now() < deadline, "daemon did not bind to {addr}");
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    });
+    let timeout = Duration::from_secs(15);
+    let addr = receive.recv_timeout(timeout).unwrap();
+    let stream = TcpStream::connect_timeout(&addr, timeout).unwrap();
+    (daemon, addr, stream)
 }
 
 fn run(directory: &Path, listen: &str) -> Output {
@@ -121,7 +123,7 @@ fn transfers_pinned_public_versions_through_the_running_daemon() {
     evidence::distributed::initialize_bare(relay.path()).unwrap();
     std::fs::write(
         relay.path().join(".evidence/config.toml"),
-        "[daemon]\nreceive = true\n[daemon.write]\nmain = [\"127.0.0.0/24\"]\n",
+        "[extensions.daemon]\nreceive = true\n[extensions.daemon.write]\nmain = [\"127.0.0.0/24\"]\n",
     )
     .unwrap();
     let (active, addr, startup) = start_daemon(relay.path());
@@ -137,7 +139,7 @@ fn transfers_pinned_public_versions_through_the_running_daemon() {
         )
         .unwrap();
     }
-    let definition = "version = 1\nid = 'notes'\n[storage]\nencryption = false\n";
+    let definition = "version = 2\nid = 'notes'\n[storage]\nencryption = false\n";
     std::fs::write(author.path().join("notes.txt.evid"), definition).unwrap();
 
     let mut author_project = evidence::Project::open(author.path()).unwrap();
@@ -240,7 +242,7 @@ fn transfers_pinned_public_versions_through_the_running_daemon() {
     drop(active);
     std::fs::write(
         relay.path().join(".evidence/config.toml"),
-        "[daemon]\nreceive = true\n[daemon.write]\nreview = [\"127.0.0.1\"]\n",
+        "[extensions.daemon]\nreceive = true\n[extensions.daemon.write]\nreview = [\"127.0.0.1\"]\n",
     )
     .unwrap();
     let (_active, addr, startup) = start_daemon(relay.path());

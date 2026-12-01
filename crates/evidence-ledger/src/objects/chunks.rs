@@ -18,6 +18,7 @@ const MAX_CHUNKS: usize = (CHUNK_SIZE - HEADER) / 32;
 pub struct ChunkStore {
     root: PathBuf,
     tmp: PathBuf,
+    fallbacks: Vec<PathBuf>,
 }
 
 impl ChunkStore {
@@ -26,7 +27,13 @@ impl ChunkStore {
         Self {
             root: root.into(),
             tmp: tmp.into(),
+            fallbacks: Vec::new(),
         }
+    }
+
+    pub(crate) fn with_fallbacks(mut self, roots: Vec<PathBuf>) -> Self {
+        self.fallbacks = roots;
+        self
     }
 
     /// Starts a streaming write. The manifest is saved only on a successful finish.
@@ -145,16 +152,23 @@ impl ChunkStore {
     }
 
     fn path(&self, kind: &str, id: &ObjectId) -> PathBuf {
-        split_path(&self.root.join(kind), id)
+        let path = split_path(&self.root.join(kind), id);
+        if path.exists() {
+            return path;
+        }
+        self.fallbacks
+            .iter()
+            .map(|dir| split_path(&dir.join(kind), id))
+            .find(|p| p.exists())
+            .unwrap_or(path)
     }
 
     fn list(&self, kind: &str) -> Result<Vec<ObjectId>, Error> {
-        let dir = self.root.join(kind);
-        if dir.is_dir() {
-            list_at(&dir)
-        } else {
-            Ok(Vec::new())
+        let mut ids = std::collections::BTreeSet::new();
+        for dir in std::iter::once(&self.root).chain(&self.fallbacks) {
+            ids.extend(list_at(&dir.join(kind))?);
         }
+        Ok(ids.into_iter().collect())
     }
 
     fn read_checked(&self, kind: &str, id: &ObjectId) -> Result<Vec<u8>, Error> {

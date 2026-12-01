@@ -15,7 +15,7 @@ evidence clone <REMOTE> [DESTINATION]
 Creates a new project tracking the peer `REMOTE` and brings it up to date. `clone`
 performs these steps in order:
 
-1. Resolves `REMOTE`. A `tcp://HOST[:PORT]` URL is used as given. Any other value is
+1. Resolves `REMOTE`. A `tls://HOST[:PORT]` or loopback `tcp://` URL is used as given. A filesystem path is
    treated as a path to a project or bare peer; it is resolved to an absolute path
    against the current directory (or `-C DIR`) and must exist.
 2. Chooses the destination. When `DESTINATION` is omitted, the new directory is named
@@ -35,15 +35,15 @@ The new project starts on `main`. Other branches on the peer are not fetched; fe
 later with `evidence update --branch NAME`.
 
 A clone receives only what the peer shares. A subject recorded as local-only by its author
-(such as a private editable subject or one derived from it) arrives as an evidence file
-without the subject, leaving its dependents waiting. `update` reports these with
+(for example, a subject with a `local_only` grant) leaves its dependents waiting for content.
+A confidential definition also requires its project key. `update` reports these with
 `missing-object`, `waiting`, and `note` lines and exits with `1`, and
 [evidence status](evidence-status.md) reports those pairs as `missing` or `broken`.
 
 ## Options
 
 `REMOTE`
-: Peer to clone from: a path to a project or bare peer, or `tcp://HOST[:PORT]` for a peer
+: Peer to clone from: a path to a project or bare peer, or `tls://HOST[:PORT]` for a peer
   served by [evidence daemon](evidence-daemon.md). The port defaults to `7467`. Other URL
   schemes are rejected with `unsupported peer URL`.
 
@@ -57,7 +57,7 @@ See [Global Options](setup.md#global-options).
 
 `remote.origin.url`
 : Written by `clone` to `.evidence/config.local.toml` in the new project, set to the
-  resolved `REMOTE` path or `tcp://` URL. Subsequent `update` and `push` commands in the
+  resolved `REMOTE` path or peer URL. Subsequent `update` and `push` commands in the
   clone use it.
 
 `user.name`, `execution.jobs`, `execution.timeout`, `store.encryption`, `store.path`

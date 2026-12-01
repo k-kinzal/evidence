@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.span-select.lib"
 title = "crates/span-select/src/lib.rs"
 tags = ["code"]
 subject = "../../../../crates/span-select/src/lib.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "crate-docs"
@@ -12,43 +15,43 @@ note = "Lists the selector kinds and what each selects, and describes resolution
 
 [[claims]]
 id = "modules-and-exports"
-select = { lines = "32-52" }
+select = { lines = "32-54" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 note = "The modules of the generic crate and its public types."
 
 [[claims]]
 id = "select-error"
-select = { lines = "55-116" }
+select = { lines = "57-121" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.model", select = { heading = "## Parts of Knowledge" } }]
 note = "The ways resolution fails: a range past the end, a heading that is missing or ambiguous, invalid JSON or pointers, missing pointers, bad markers, and content that is missing or ambiguous."
 
 [[claims]]
 id = "line-range"
-select = { lines = "118-159" }
+select = { lines = "123-164" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "A 1-based inclusive range written `N` or `START-END`; a zero or reversed range is invalid as written."
 
 [[claims]]
 id = "line-range-serde"
-select = { lines = "161-184" }
+select = { lines = "166-189" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "Reads a range as an integer (`lines = 16`) or as text (`lines = \"40-58\"`)."
 
 [[claims]]
 id = "line-range-schema"
-select = { lines = "186-201" }
+select = { lines = "191-206" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "spec.overview", select = { heading = "## Components" } }]
 note = "The JSON Schema of a line range, generated with the types so that schema and parser agree."
 
 [[claims]]
 id = "selector"
-select = { lines = "203-248" }
+select = { lines = "208-253" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "The selector enum defines the keys and payloads of the single-key selector table."
 
 [[claims]]
 id = "command-marker-selector"
-select = { lines = "242-243" }
+select = { lines = "247-248" }
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Command Markers" } },
   { ref = "code.span-select.command-markers", select = { lines = "23-33" } },
@@ -57,31 +60,31 @@ note = "Names a command-produced range by its marker name."
 
 [[claims]]
 id = "display"
-select = { lines = "250-269" }
+select = { lines = "255-274" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "A short textual form of each selector for messages."
 
 [[claims]]
 id = "span"
-select = { lines = "271-301" }
+select = { lines = "276-309" }
 evidence = [{ ref = "spec.model", select = { heading = "## Parts of Knowledge" } }]
 note = "The single part a selector resolves to, as a byte range and its line range."
 
 [[claims]]
 id = "resolve"
-select = { lines = "303-359" }
+select = { lines = "365-430" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.model", select = { heading = "## Parts of Knowledge" } }]
 note = "Resolves a selector against a document to exactly one span or fails."
 
 [[claims]]
 id = "find-unique"
-select = { lines = "361-399" }
+select = { lines = "432-470" }
 evidence = [{ ref = "spec.freshness", select = { heading = "## The State of a Claim" } }, { ref = "spec.freshness", select = { heading = "## Sameness of Content" } }]
 note = "Finds the place where pinned text now lies, only when it occurs exactly once."
 
 [[claims]]
 id = "comparison-content"
-select = { lines = "311-333" }
+select = { lines = "373-395" }
 note = "Returns source coordinates and the representation used to compare the selected content."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },

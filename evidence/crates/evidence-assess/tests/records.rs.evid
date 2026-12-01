@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence-assess.records"
 title = "crates/evidence-assess/tests/records.rs"
 tags = ["test"]
 subject = "../../../../crates/evidence-assess/tests/records.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "workflow"

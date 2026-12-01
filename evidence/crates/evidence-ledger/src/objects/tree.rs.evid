@@ -1,8 +1,11 @@
-version = 1
-id = "code.cas-fs.tree"
+version = 2
+id = "code.evidence-ledger.objects.tree"
 title = "crates/evidence-ledger/src/objects/tree.rs"
 tags = ["code"]
 subject = "../../../../../crates/evidence-ledger/src/objects/tree.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "tree-header"
@@ -43,11 +46,11 @@ note = "An entry name is a single path component: not empty, `.`, or `..`, and w
 [[claims]]
 id = "test-encode-sorted"
 select = { lines = "152-176" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.tree", select = { lines = "52-95" } }, { ref = "code.cas-fs.tree", select = { lines = "97-114" } }, { ref = "code.cas-fs.tree", select = { lines = "116-143" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "52-95" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "97-114" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "116-143" } }]
 note = "Checks that entries are sorted by name and that the encoding round-trips to the same identity."
 
 [[claims]]
 id = "test-rejects-names"
 select = { lines = "178-190" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.tree", select = { lines = "52-95" } }, { ref = "code.cas-fs.tree", select = { lines = "145-150" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "52-95" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "145-150" } }]
 note = "Checks that duplicate names and names that are not single components are rejected."

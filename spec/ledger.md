@@ -92,7 +92,7 @@ Equal directories therefore have equal identities on every machine, and changing
 of a large directory produces a new identity for that file and for the trees on its path,
 while everything else is shared with the previous version.
 
-The identity of a record is the digest of its compact canonical JSON encoding. A record whose
+The identity of a record is the digest of its compact canonical JSON encoding. Records use the JSON Canonicalization Scheme (RFC 8785), including UTF-16 property-name ordering, ECMAScript number serialization and the original array order. Integer fields are restricted to the interoperable range from −(2⁵³−1) through 2⁵³−1. Larger exact values use strings. A record whose
 bytes are not exactly the canonical encoding of what they contain is rejected, even if its
 digest matches, because otherwise two encodings of the same record would have different
 identities. A record is at most 4 MiB.
@@ -165,6 +165,11 @@ both the subject and the definition.
 
 ### Branches
 
+A new branch carries an immutable seed manifest containing its name, nonce and the
+per-ID heads at creation. It transfers even when no record has been written on the branch.
+Peers resolve the line from that manifest and reject ambiguous branch names.
+
+
 A **branch** is a named set of histories. Every record states the branch it was recorded on,
 by name and by **line**, an identifier fixed when the branch is created. The main branch is
 `main` and its line is `main`; any other branch receives a line derived from its name, its
@@ -205,8 +210,11 @@ a conflict, while no disagreement is ever settled by discarding one side.
 Generated results with different content are never combined line by line. The receiver can
 reuse a replay result that matches the accepted input versions. When several results can be
 opened, equal snapshot identities allow the same record to be selected deterministically.
-Different snapshot identities yield a subject conflict. When the receiver can open none of
-the results, the evidence ID waits.
+Compare output identities only among candidates for the accepted method and inputs.
+When independent definition edits compose a new method, its parents retain their observations.
+A merged method with no applicable result needs a run. Competing adoptions for the same
+method and inputs require resolution when their output identities differ. An applicable
+result whose bytes are unavailable waits for restoration.
 
 Concurrent changes to the same pin or acquisition locator produce a conflict. Independent
 plaintext pins merge per claim. Plaintext subject merging is limited to 256 KiB per side and
@@ -260,7 +268,7 @@ shared content and has no working files. Each participant holds its records loca
 record versions, update, branch, and resolve without contacting anyone.
 
 Participants exchange records with **remotes**, named in configuration as `remote.NAME.url`.
-A remote is the path of another participant's project directory, or `tcp://HOST[:PORT]` for a
+A remote is the path of another participant's project directory, or `tls://HOST[:PORT]` for a
 participant served by the daemon described in [Extensions](extensions.md), on port 7467 unless
 another is given.
 
@@ -304,8 +312,8 @@ can advance the branch. This is how a team treats one peer as authoritative with
 Ledger needing any consensus.
 
 A participant need not hold everything. An update or a fetch for named targets selects those
-evidence IDs and everything they depend on, transitively, and nothing else; `--dry-run`
-fetches records without restoring or running anything. A participant holding everything can
+evidence IDs and everything they depend on, transitively, and nothing else. A dry run can read incoming records into memory. It creates no receipts, locks,
+transactions, objects or working files. An offline preview uses only local records. A participant holding everything can
 serve as the center, typically a bare peer that every worktree pushes to and updates from, but
 the center is a convenience: every record carries its own proof of identity and history, so
 correctness rests on the records, not on whoever relays them.
@@ -323,189 +331,68 @@ same local store is a no-op, with zero records, zero object parts, and no notice
 
 ## Atomicity
 
-Adopting a version almost always changes several files together: the subject, its evidence
-file, the lockfile, the worktree's private state, and the record of which versions its files
-hold. If only some of them changed, the project would contradict itself. Every adoption is
-therefore a **journal transaction**: the new version of every file is staged in
-`.evidence/journal/`, a manifest maps each staged file to its destination, and then a commit
-marker is written. Only after the marker exists are the staged files moved into place and the
-transaction removed. Writing the marker is the moment of decision.
+A writer takes the exclusive project lock before recovering interrupted work. A journal unit
+stages file replacements, deletions, immutable ledger records, shareable object parts and
+SQLite row changes. Staged data and parent directories are synchronized before the durable
+decision. Recovery can repeat file moves and index updates after an interruption.
 
-```mermaid
-stateDiagram-v2
-    [*] --> Staging: begin
-    Staging --> Discarded: stops before the marker
-    Staging --> Committed: manifest, then commit marker written
-    Committed --> Applying: files moved into place
-    Applying --> Applied: all moved
-    Applying --> Committed: stops midway
-    Committed --> Applying: next changing operation rolls forward
-    Discarded --> [*]: next changing operation removes it
-    Applied --> [*]: transaction removed
-```
+Switch and branch merge prepare their destination paths, restorations, records and applied
+heads together. Update and pin may evaluate several dependent adoptions. An operation undo
+journal saves the previous files and database rows before applying each unit for the next
+production to read. A single final marker accepts the complete operation. Without that
+marker recovery restores the saved values in reverse order. A failed production may be
+recorded as a failed attempt alongside successful independent productions. External command
+side effects outside the declared adoption are controlled by that command.
 
-Every operation that changes the project first recovers the journal: it completes every
-transaction that carries the marker and discards every one that does not. An adoption that
-stops before its commitment therefore changes nothing, and one that stops after it is
-completed by the next operation. Whatever any operation reads after recovery, the files of
-one adoption are all old or all new. Operations that only read the project do not recover;
-they leave the journal alone and report the adoptions waiting to be completed.
-
-| The process stops | Files right after | `evidence status` | Next `evidence update` |
-|---|---|---|---|
-| before the commit marker | all old | the pair is stale, as before | discards the transaction and runs again |
-| after the first file was moved | mixed | `1 interrupted adoption(s) will be completed by the next update.` | completes the transaction; nothing runs again |
-
-Record transfers add immutable objects and records. When an authored record represents
-an adoption, publication belongs to the adoption transaction. A revert stages the new
-record for publication after the worktree writes. An update stages a worktree-local run
-receipt with the adopted output, so recovery can record the completed run without
-executing the production again. Record capture publishes the resulting version and
-clears the receipt in the same transaction.
-
-Restoring content is atomic in the same way. Content received from a peer or taken from an
-earlier version is staged and moved into place by a transaction, and a directory being
-replaced is moved aside first and put back if the replacement cannot be moved in. A
-restoration that fails, because an object is missing, because a local edit is in the way, or
-because the target branch is not ready, leaves the local content as it was.
-
-Operations that change the project hold an exclusive project lock, `.evidence/lock`, for
-their whole duration. A second one started meanwhile is refused at once with "another
-`evidence` process is modifying this project" instead of interleaving with the first.
+Status and graph inspection use a shared project lock. While recovery is pending, status
+reports the pending count and defers inspection. Dry runs take a shared read interval and
+never initialize storage, create keys or run recovery. A process that reads ordinary
+filesystem paths directly does not participate in the project lock. Such a process can see
+provisional bytes during an update or between a crash and recovery.
 
 ## Confidentiality
 
-Records are shared, but content may not be passed to everyone. The Ledger keeps the two
-apart: the structure of a record, its identity, parents, kind, evidence file text,
-dependencies, and the identities of the shared objects it names, always travels in the open,
-while content can be kept confidential.
-
-Whether new content is kept in plaintext or encrypted follows the graph, because content
-derived from confidential content would reveal it. The decision is made for every new
-version from the versions it rests on: the inputs its production read, the versions its claims
-cite, the list it is a member of, and its own previous content when the method reads it.
-
-```mermaid
-flowchart TD
-    start(["new version of a subject"]) --> global{"encryption turned off<br/>for the whole project?"}
-    global -- yes --> allowed{"encryption requested or<br/>any dependency not public?"}
-    allowed -- yes --> fail
-    allowed -- no --> plain["plaintext"]
-    global -- no --> req{"evidence file requests plaintext?<br/>[storage] encryption = false"}
-    req -- yes --> allp{"every dependency known<br/>to be plaintext?"}
-    allp -- yes --> plain
-    allp -- no --> fail["refused: nothing is adopted"]
-    req -- no --> some{"at least one dependency,<br/>and every one known plaintext?"}
-    some -- yes --> plain
-    some -- no --> enc["encrypted"]
-```
-
-A dependency whose storage cannot be determined, for example because its content is not
-present, counts as confidential, and so does the absence of any dependency: knowledge that
-rests on nothing has unknown origins, so a hand-written root such as `scores` is encrypted
-unless its evidence file requests plaintext. Confidentiality can be removed only by that
-request, and only for a pair whose dependencies are all plaintext. A request that cannot be
-honored fails the run with the reason, for example "`derived` requests plaintext snapshots
-([storage] encryption = false), but `secret` is encrypted", and adopts nothing. Citations may
-form cycles, and a cycle is judged as a whole: hand-written knowledge on a cycle is plaintext
-when everything the cycle rests on from outside is plaintext and every member would be
-plaintext on its own terms, so documents that cite one another can be public together, while
-one confidential member makes every member that depends on it confidential. When the
-dependencies of generated knowledge kept in plaintext stop being plaintext, the knowledge
-becomes stale, so that its next version is encrypted. A project that holds nothing
-confidential can set `store.encryption = false`. The workspace then treats roots as public by
-default and publishes eligible snapshots in plaintext. A definition that requires encryption
-or depends on confidential or unresolved content is refused.
-
-Pins follow the same rule. They are published in plaintext only when the subject version and
-every version they cite are published in plaintext and every pinned claim was written by hand,
-since the claims a method returns are part of its result; otherwise they are sealed with the
-project key, and the record names only the key's public identifier and the sealed object.
-
-Confidential content can be opened by two kinds of participant, as AGENTS.md requires:
-
-- the holder of the **project key**, 32 random bytes created on the first changing operation
-  in `.evidence/private/key`, readable only by its owner, never committed and never
-  transferred;
-- the holder of the content of its dependencies. Encrypted generated and derived content is
-  published as a **replay object**, encrypted under a key derived from the exact content of
-  the versions it rests on. A participant that has those exact versions can open it without
-  any key, and one that does not cannot open it. [Reproduction](reproduction.md)
-  defines how such content is recreated.
-
-In the running example with default settings, `scores` is encrypted and has no dependencies,
-so its content is never published. `total` and `summary` are published as replay objects. A
-clone receives all records but cannot open either; once its owner supplies a `scores.csv`
-with exactly the recorded bytes, the next update restores `total` and `summary`, pins
-included.
-
-A run that returns pins while the prior pins are sealed under a different key
-fails adoption. The participant must open those pins before it can replace them.
-A run returning no pins preserves the sealed references. A shared plaintext pin
-omits `anchor` (the text used for moved-text matching), `recorded_by`, and `run`.
-The original worktree can retain all three in its local state.
-
-If an adopted snapshot is pending and a production that writes claims has yet
-to be restored or replaced, its previous claims state is an unknown dependency.
-The classifier requires a confidential snapshot until that dependency is known.
-A production replacing its own claims classifies the new claims separately.
-
-The project key in `.evidence/private/key` must be an owner-only, regular 32-byte
-file on Unix. Once the private encrypted-object lookup exists, a missing key is
-an error and the tool refuses to generate a replacement. Keep the original key
-with protected backups of the lookup.
+Core determines whether a result may be public from its explicit policy and the storage
+classes of its dependencies. An unresolved or confidential dependency prevents plaintext
+publication. A private version 2 definition is sealed for the project key. Its public header
+carries the evidence ID, path, branch, parents, dependency IDs and ciphertext links.
 
 ### Structure Without Content
 
-Some content cannot be transferred at all: a confidential subject that rests on nothing, a
-version whose replay needs content that is itself not transferable, data that every
-participant must fetch with its own credentials. The record is transferred anyway, so that
-every participant knows that the version exists, what it is defined as, and what it depends
-on, and the record states in its `local_only` field why its content cannot be restored.
+Relays can read filenames and the dependency graph even when they cannot open a definition. Choose paths that are suitable for disclosure. Storage and recovery policy are specified in
+[Obtaining and checking an adopted version](reproduction.md).
 
-| Reason stated | Situation |
+## Sharing Through Git and Peers
+
+Git and peer transfer use the same immutable records, branch manifests and shareable chunks.
+The currently adopted shareable values are indexed per evidence ID. A fresh checkout reads
+these references without constructing a repository-wide lockfile.
+
+| Location under `.evidence/` | Scope and contents |
 |---|---|
-| the private editable subject has no replay inputs | hand-written, confidential, and resting on nothing |
-| replay needs the exact locally available bytes of `ID` | its replay depends on content that is itself local |
-| the accepted subject has no portable snapshot | no shareable form of the adopted content exists |
-| the acquisition has no reconstruction command | acquired data that no command can fetch again |
+| `distributed/records/`, `distributed/branches/` | Immutable versions and per-branch seed manifests |
+| `distributed/heads/` | Per-branch, per-identifier pointers to the chosen immutable records |
+| `objects/{plain,replay,pins}/v1/` | Shareable manifests and chunks used by Git and by peer transport |
+| `private/worktree.sqlite` | Participant-local state, history and applied branch view |
+| `private/`, `objects/{blob,tree,sealed}/` | Keys, private indexes and local materializations |
+| `distributed/local/`, `journal/`, `lock` | Local transfer receipts, recovery data and writer lock |
 
-Content brought in by an acquisition is never transferred between participants. When its
-production declares how the data is fetched again, the record carries the locator values
-instead, and each participant fetches the data itself. `evidence status` and
-`evidence push` list every pair whose content stays local, with its reason.
+Projects may track a public subject directly in Git. A record still names its immutable
+snapshot so that peer transfer, partial checkouts and recovery do not depend on the
+current Git working tree. Git can deduplicate identical blob bytes. With chunked large files,
+tracking both the materialized file and all chunks can consume additional Git space.
+Projects can track the immutable representation and ignore the generated materialization.
+Git permissions govern any definition or subject deliberately committed in cleartext.
 
-## Sharing Through Git
+## Peer transport
 
-A project is often kept in a Git repository, and a checkout must be able to restore every
-shareable subject without contacting any peer. The shareable content is therefore published
-inside `.evidence/` in **shared stores**, and the lockfile `.evidence/evidence.lock` names,
-for each shareable evidence ID, its plaintext snapshot or replay object and associated pins.
-A public generated snapshot also records the public input versions used in its run. For a
-reconstructable acquisition, the lockfile carries the locator and a salted verification value
-for the accepted content. Committing the evidence files, the lockfile,
-and the shared stores is enough for a fresh checkout to restore those subjects with
-`evidence update --offline`; committing the records as well carries each ID's history.
-
-| In `.evidence/` | Shared through Git | Contents |
-|---|---|---|
-| `config.toml` | yes | project configuration |
-| `evidence.lock` | yes | accepted shareable versions and pins |
-| `objects/plain/v1/`, `objects/replay/v1/`, `objects/pins/v1/` | yes | shared content, as manifests and parts |
-| `distributed/records/` | yes | records |
-| `distributed/objects/` | yes | the parts that records name, as exchanged with peers |
-| `config.local.toml` | no | this worktree's configuration, including remotes |
-| `private/` | no | the project key, private state, the indexes of encrypted objects and derived record roots |
-| `objects/blob/`, `objects/tree/`, `objects/sealed/`, `objects/tmp/` | no | the local object store |
-| `distributed/local/` | no | the worktree's branch, applied versions, receipts, verification results |
-| `history/` | no | the local log of runs and pins, encrypted when encryption is on |
-| `journal/`, `lock`, `cache/`, `tmp/` | no | transactions, the project lock, caches, scratch space |
-
-The first changing operation writes these rules into `.evidence/.gitignore` and
-`.evidence/.gitattributes`, appending them to rules a project already has rather than
-replacing them. The shared stores and records are marked `binary -filter -ident`, because any
-transformation of their bytes, such as line-ending conversion, would break the identities
-every read depends on.
+The transport library provides filesystem, loopback TCP and mutually authenticated TLS
+connections. Use `tls://hostname:port` for a network peer. Configure the CA bundle,
+certificate chain and private key as PEM files through `EVIDENCE_TLS_CA`, `EVIDENCE_TLS_CERT`
+and `EVIDENCE_TLS_KEY` on each participant. The client checks the server name and both peers
+verify the other's certificate against the configured trust roots. A TLS identity grants
+transport access to published records and their reachable parts. Opening a confidential
+definition or subject requires the corresponding content grant.
 
 ## The Object Store
 

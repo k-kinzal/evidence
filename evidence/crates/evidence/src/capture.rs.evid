@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.capture"
 title = "crates/evidence/src/capture.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/capture.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "selected-text"

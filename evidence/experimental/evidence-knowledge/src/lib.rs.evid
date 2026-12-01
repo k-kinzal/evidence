@@ -1,0 +1,16 @@
+version = 2
+id = "code.evidence-knowledge.lib"
+title = "evidence-knowledge/src/lib.rs"
+tags = ["knowledge", "experimental"]
+subject = "../../../../experimental/evidence-knowledge/src/lib.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "extension"
+select = { whole = true }
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "design.evidence-knowledge", select = { heading = "## Record boundaries" } },
+]

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.getting-started.first-time-setup"
 title = "First-Time Setup"
 tags = ["docs"]
 subject = "../../../../docs/book/getting-started/first-time-setup.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -22,13 +25,13 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "code.evidence.layout", select = { lines = "14-19" } },
   { ref = "code.evidence.layout", select = { lines = "27-45" } },
-  { ref = "code.evidence.layout", select = { lines = "84-100" } },
+  { ref = "code.evidence.layout", select = { lines = "82-100" } },
   { ref = "code.evidence.layout", select = { lines = "187-198" } },
-  { ref = "code.evidence.layout", select = { lines = "301-317" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } },
+  { ref = "code.evidence.layout", select = { lines = "308-324" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "610-634" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "758-840" } },
 ]
 
 [[claims]]
@@ -39,10 +42,10 @@ evidence = [
   { ref = "agents", select = { heading = "#### History" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.format.config", select = { lines = "48-55" } },
-  { ref = "code.evidence.pin", select = { lines = "106-115" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
+  { ref = "code.evidence.format.config", select = { lines = "44-51" } },
+  { ref = "code.evidence.pin", select = { lines = "110-119" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1412-1456" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-483" } },
 ]
 
 [[claims]]
@@ -53,10 +56,10 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
-  { ref = "code.evidence.format.config", select = { lines = "57-67" } },
-  { ref = "code.evidence.format.config", select = { lines = "69-87" } },
-  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
+  { ref = "code.evidence.format.config", select = { lines = "53-63" } },
+  { ref = "code.evidence.format.config", select = { lines = "65-83" } },
+  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
 ]

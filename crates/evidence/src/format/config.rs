@@ -30,10 +30,6 @@ pub struct Config {
     /// Opaque configuration keyed by its owning extension.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub extensions: crate::format::ExtensionData,
-    #[serde(default, rename = "coverage", skip_serializing_if = "Option::is_none")]
-    legacy_coverage: Option<serde_json::Value>,
-    #[serde(default, rename = "daemon", skip_serializing_if = "Option::is_none")]
-    legacy_daemon: Option<serde_json::Value>,
     /// Named peers for P2P synchronization.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub remote: BTreeMap<String, RemoteConfig>,
@@ -99,7 +95,7 @@ pub struct DiscoveryConfig {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RemoteConfig {
-    /// A project-relative path, absolute path, or `tcp://HOST[:PORT]`.
+    /// A filesystem path, a `tls://HOST[:PORT]` URL, or a loopback `tcp://` URL.
     pub url: String,
 }
 

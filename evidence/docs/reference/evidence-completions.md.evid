@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.evidence-completions"
 title = "evidence completions"
 tags = ["docs"]
 subject = "../../../docs/reference/evidence-completions.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -11,7 +14,7 @@ note = "Top-anchored: the title and the note that `evidence completions` is the 
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
   { ref = "doc.reference.extensions", select = { lines = "1" } },
 ]
 
@@ -44,8 +47,8 @@ evidence = [
   { ref = "code.evidence-completions._evidence", select = { lines = "29-37" } },
   { ref = "code.evidence-completions.evidence-fish", select = { lines = "30-37" } },
   { ref = "code.evidence-completions.evidence-fish", select = { lines = "38-47" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "159-182" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "160-183" } },
   { ref = "test.evidence-completions.cli", select = { lines = "5-23" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
   { ref = "doc.reference.setup", select = { lines = "1" } },
@@ -76,8 +79,8 @@ note = "The program only prints a bundled script and the scripts only ask the bi
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
   { ref = "code.evidence-completions.main", select = { lines = "17-20" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "159-182" } }]
+  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "160-183" } }]
 
 [[claims]]
 id = "output"
@@ -109,7 +112,7 @@ evidence = [
   { ref = "code.evidence-completions.evidence-bash", select = { lines = "15-20" } },
   { ref = "code.evidence-completions.evidence-bash", select = { lines = "29-36" } },
   { ref = "code.evidence-completions.evidence-bash", select = { lines = "38-45" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
   { ref = "test.evidence-completions.cli", select = { lines = "5-23" } }]
 

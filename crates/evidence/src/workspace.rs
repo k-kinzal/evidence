@@ -179,12 +179,25 @@ pub(crate) struct Workspace {
     encryption: bool,
     pairs: Vec<Pair>,
     by_id: HashMap<String, usize>,
+    definitions: HashMap<PathBuf, crate::format::ObjectId>,
     member_files: Vec<MemberOnDisk>,
     /// Problems found while loading (parse errors, duplicate ids, unknown references, cycles).
     pub(crate) diagnostics: Vec<Diagnostic>,
 }
 
 impl Workspace {
+    pub(crate) fn empty(layout: &Layout) -> Result<Self> {
+        Ok(Self {
+            store: layout.store()?,
+            encryption: layout.config().config.store.encryption_enabled(),
+            pairs: Vec::new(),
+            by_id: HashMap::new(),
+            definitions: HashMap::new(),
+            member_files: Vec::new(),
+            diagnostics: Vec::new(),
+        })
+    }
+
     /// Discovers and parses every evidence file of the project.
     pub(crate) fn load(layout: &Layout) -> Result<Self> {
         let root = layout.root().to_path_buf();
@@ -241,6 +254,17 @@ impl Workspace {
         Self::from_paths(layout, &paths)
     }
 
+    /// Source bytes used to parse this definition and compose its member template.
+    pub(crate) fn definition_revisions<'a>(
+        &'a self,
+        pair: &'a Pair,
+    ) -> impl Iterator<Item = (&'a PathBuf, &'a crate::format::ObjectId)> {
+        let parent = pair.membership.as_ref().and_then(|m| self.get(&m.parent));
+        std::iter::once(pair)
+            .chain(parent)
+            .filter_map(|p| self.definitions.get_key_value(&p.evid_path))
+    }
+
     /// The object store.
     pub(crate) fn store(&self) -> &evidence_ledger::objects::Store {
         &self.store
@@ -251,22 +275,18 @@ impl Workspace {
     }
 
     fn from_paths(layout: &Layout, paths: &[PathBuf]) -> Result<Self> {
-        let lock = crate::lockfile::LockFile::load(layout)?;
-        let mut ws = Self {
-            store: layout.store()?,
-            encryption: layout.config().config.store.encryption_enabled(),
-            pairs: Vec::new(),
-            by_id: HashMap::new(),
-            member_files: Vec::new(),
-            diagnostics: Vec::new(),
-        };
+        let lock = crate::adoption::AdoptedSubjects::load(layout)?;
+        let mut ws = Self::empty(layout)?;
         // Parse everything first: a directory subject declared by another evidence file (for
         // example a synced repository) may contain evidence files of its own, which are
         // content, not part of this project.
         let parsed: Vec<_> = paths
             .iter()
             .map(|path| {
-                let parsed = crate::protection::read(layout, &lock, path);
+                let (parsed, revision) = crate::protection::read(layout, &lock, path);
+                if let Some(revision) = revision {
+                    ws.definitions.insert(path.clone(), revision);
+                }
                 let subject = parsed.file.as_ref().and_then(|f| subject_of(path, f));
                 (path, parsed, subject)
             })

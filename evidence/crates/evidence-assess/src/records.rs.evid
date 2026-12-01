@@ -1,48 +1,51 @@
-version = 1
+version = 2
 id = "code.evidence.assessment"
 title = "crates/evidence-assess/src/records.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-assess/src/records.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "module-header"
-select = { lines = "1-14" }
+select = { lines = "1-13" }
 note = "Module documentation, imports and the format version of assessment records and archives."
 evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
 
 [[claims]]
 id = "outcome-and-result"
-select = { lines = "17-47" }
+select = { lines = "16-46" }
 note = "A claim's outcome is a value, a refusal, or a failure with its error, recorded with the request and question it came from."
 evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
 
 [[claims]]
 id = "method-run-file-archive"
-select = { lines = "49-103" }
+select = { lines = "48-102" }
 note = "The kind of evaluation, evaluator and model; a run named by the identity of its archive; the .asse record of one pair as runs in recorded order; and the archive holding all results and the complete exchange."
 evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
 
 [[claims]]
 id = "assessment-file"
-select = { lines = "105-134" }
+select = { lines = "104-133" }
 note = "The record sits beside the evidence file with .asse in place of .evid and must belong to the pair's evidence ID."
 evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
 
 [[claims]]
 id = "check-path"
-select = { lines = "235-241" }
+select = { lines = "224-230" }
 note = "Refuses to treat a .asse path as a record when it is the subject of a pair. The specification does not state this guard."
 evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
 
 [[claims]]
 id = "record-validate"
-select = { lines = "241" }
+select = { lines = 230 }
 note = "A run with no results is not recorded; every version it names must still be in the object store, and results are grouped by the pair whose claims were evaluated, so cited pairs get no record."
 evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
 
 [[claims]]
 id = "record-write"
-select = { lines = "241" }
+select = { lines = 230 }
 note = "Stores the archive first, protected according to the evaluated inputs, under the identity that names the run, then appends the run to the record of every pair in one transaction."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
@@ -52,7 +55,7 @@ evidence = [
 
 [[claims]]
 id = "read-archive"
-select = { lines = "242-482" }
+select = { lines = "231-418" }
 note = "Reads an archive back only if it matches its identity and agrees with the record that names it."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
@@ -61,7 +64,7 @@ evidence = [
 
 [[claims]]
 id = "core-capture"
-select = { lines = "265-280" }
+select = { lines = "254-269" }
 note = "Validates the companion files and sends claim targets to the Core reader."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
@@ -70,7 +73,7 @@ evidence = [
 
 [[claims]]
 id = "adopt-evaluation"
-select = { lines = "309-410" }
+select = { lines = "298-394" }
 note = "Validates replay bindings, encodes the assessment and submits it with inputs and companion files to Core."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
@@ -80,7 +83,7 @@ evidence = [
 
 [[claims]]
 id = "read-public"
-select = { lines = "458-551" }
+select = { lines = "396-487" }
 note = "Decodes local and linked assessment records and checks that an archive applies to its owner."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
@@ -90,8 +93,8 @@ evidence = [
 
 [[claims]]
 id = "recover"
-select = { lines = "413-456" }
-note = "Recovers legacy archive registrations and seals confidential sidecar entries in one transaction."
+select = { lines = "298-394" }
+note = "Recording an assessment stages its local summary and stores the attachment under its owner and confidentiality policy."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "agents", select = { heading = "#### Security" } },

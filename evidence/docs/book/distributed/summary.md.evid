@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.distributed.summary"
 title = "Summary"
 tags = ["docs"]
 subject = "../../../../docs/book/distributed/summary.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "what-you-can-do"

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.replay_archive"
 title = "crates/evidence/src/replay_archive.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/replay_archive.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"

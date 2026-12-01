@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-reconcile.daemon"
 title = "reconciled daemon executable"
 tags = ["code"]
 subject = "../../../../../crates/evidence-reconcile/src/bin/reconciled.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "foreground-service"

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-reconcile.registry"
 title = "Local reconciliation registry"
 tags = ["code"]
 subject = "../../../../crates/evidence-reconcile/src/registry.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "local-state-and-locks"

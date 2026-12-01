@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.lib"
 title = "crates/evidence/src/lib.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/lib.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "crate-docs"

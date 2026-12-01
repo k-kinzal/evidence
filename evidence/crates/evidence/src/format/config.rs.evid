@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.format.config"
 title = "crates/evidence/src/format/config.rs"
 tags = ["code"]
 subject = "../../../../../crates/evidence/src/format/config.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
@@ -12,7 +15,7 @@ evidence = [{ ref = "spec.interfaces", select = { heading = "## Configuration" }
 
 [[claims]]
 id = "config"
-select = { lines = "10-45" }
+select = { lines = "10-41" }
 note = "The sections of configuration, with unknown keys rejected in every layer."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
@@ -21,7 +24,7 @@ evidence = [
 
 [[claims]]
 id = "user-config"
-select = { lines = "48-55" }
+select = { lines = "44-51" }
 note = "The optional user name supplies the default author recorded for pins and versions."
 evidence = [
   { ref = "doc.reference.guides.config-file", select = { heading = "### user.name" } },
@@ -30,7 +33,7 @@ evidence = [
 
 [[claims]]
 id = "execution-config"
-select = { lines = "57-67" }
+select = { lines = "53-63" }
 note = "`[execution]`: parallel jobs, by default the number of processors, and the default time limit of a command."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
@@ -39,7 +42,7 @@ evidence = [
 
 [[claims]]
 id = "store-config"
-select = { lines = "69-87" }
+select = { lines = "65-83" }
 note = "`[store]`: the object store directory, default `.evidence/objects`, and whether new snapshots are encrypted, default true."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
@@ -49,14 +52,14 @@ evidence = [
 
 [[claims]]
 id = "discovery-config"
-select = { lines = "89-96" }
+select = { lines = "85-92" }
 note = "`[discovery] ignore`: additional gitignore-style patterns of paths that are not part of the project."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } }]
 
 [[claims]]
 id = "remote-and-branch-config"
-select = { lines = "98-112" }
-note = "`[remote.NAME] url`, a path or `tcp://HOST[:PORT]`, and `[branch.NAME] remote`, the only peer a branch adopts records from."
+select = { lines = "94-108" }
+note = "`[remote.NAME] url`, a path or `tls://HOST[:PORT]`, and `[branch.NAME] remote`, the only peer a branch adopts records from."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -64,7 +67,7 @@ evidence = [
 
 [[claims]]
 id = "gc-config"
-select = { lines = "114-126" }
+select = { lines = "110-122" }
 note = "`[gc] auto`: whether updates also verify and collect objects."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
@@ -74,7 +77,7 @@ evidence = [
 [[claims]]
 id = "extension-data"
 select = { lines = "30-36" }
-note = "Carries namespaced configuration with compatibility for version 1 keys."
+note = "Extension configuration is stored in the extensions namespace."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },

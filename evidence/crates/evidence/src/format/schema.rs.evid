@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.format.schema"
 title = "crates/evidence/src/format/schema.rs"
 tags = ["code"]
 subject = "../../../../../crates/evidence/src/format/schema.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"

@@ -109,7 +109,7 @@ fn claims_references_and_inputs() {
     assert!(render.owns("api.get-users") && !render.owns("intro"));
 
     let mixed = parse(
-        r"version = 1
+        r"version = 2
 id = 'report'
 
 [[productions]]
@@ -141,10 +141,10 @@ evidence = [
 }
 
 #[test]
-fn definitions_and_members_require_version_1() {
+fn definitions_and_members_reject_unknown_versions() {
     for text in [
-        "version = 2\nid = \"subject\"\n",
-        "version = 2\nmember_of = \"list\"\nmember = \"entry\"\n",
+        "version = 3\nid = \"subject\"\n",
+        "version = 3\nmember_of = \"list\"\nmember = \"entry\"\n",
     ] {
         let parsed = parse(text, Path::new("subject.evid"));
         assert!(parsed.file.is_none() && parsed.member.is_none());
@@ -161,7 +161,7 @@ fn definitions_and_members_require_version_1() {
 
 #[test]
 fn schema_errors_have_lines_and_pointers() {
-    let text = "version = 1\nid = \"x\"\n\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"curl\"]\ninterval = 5\n";
+    let text = "version = 2\nid = \"x\"\n\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"curl\"]\ninterval = 5\n";
     let parsed = parse(text, Path::new("bad.evid"));
     assert!(parsed.has_errors());
     let d = &parsed.diagnostics[0];
@@ -169,7 +169,7 @@ fn schema_errors_have_lines_and_pointers() {
     assert_eq!(d.pointer.as_deref(), Some("/productions/0/interval"));
     assert_eq!(d.line, Some(8));
 
-    let invalid_id = parse("version = 1\nid = 'Upper Case'\n", Path::new("bad.evid"));
+    let invalid_id = parse("version = 2\nid = 'Upper Case'\n", Path::new("bad.evid"));
     let id = invalid_id
         .diagnostics
         .iter()
@@ -183,7 +183,7 @@ fn schema_errors_have_lines_and_pointers() {
     );
 
     let invalid = parse(
-        r"version = 1
+        r"version = 2
 id = 'Upper Case'
 subject = []
 [[productions]]
@@ -224,11 +224,12 @@ run = ['printf', 'data']
 
 #[test]
 fn environment_placeholders_are_allowed_in_commands_and_rejected_in_stored_locators() {
-    let definition = r#"version = 1
+    let definition = r#"version = 2
 id = "snapshot"
 
 [[productions]]
 name = "fetch"
+acquisition = true
 writes = ["subject"]
 run = ["cp", "{env.INPUT_FILE}", "{output}"]
 reconstruct = ["cp", "{locator.path}", "{output}"]
@@ -267,10 +268,10 @@ locator = { path = "source.txt" }
 
 #[test]
 fn unknown_fields_and_production_rules() {
-    let parsed = parse("version = 1\nid = \"x\"\ncolour = 1\n", Path::new("x"));
+    let parsed = parse("version = 2\nid = \"x\"\ncolour = 1\n", Path::new("x"));
     assert!(parsed.diagnostics.iter().any(|d| d.code == "schema"));
     let parsed = parse(
-        "version = 1\nid = \"x\"\nkind = \"source\"\n",
+        "version = 2\nid = \"x\"\nkind = \"source\"\n",
         Path::new("x"),
     );
     assert!(
@@ -278,7 +279,7 @@ fn unknown_fields_and_production_rules() {
         "the definition schema rejects kind"
     );
 
-    let two_writers = "version = 1\nid = \"x\"\n[[productions]]\nname = \"a\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n[[productions]]\nname = \"b\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n";
+    let two_writers = "version = 2\nid = \"x\"\n[[productions]]\nname = \"a\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n[[productions]]\nname = \"b\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n";
     let codes: Vec<_> = parse(two_writers, Path::new("x"))
         .diagnostics
         .iter()
@@ -286,13 +287,13 @@ fn unknown_fields_and_production_rules() {
         .collect();
     assert!(codes.contains(&"subject-writers"), "{codes:?}");
 
-    let no_namespace = "version = 1\nid = \"x\"\n[[productions]]\nname = \"a\"\nwrites = [\"claims\"]\nrun = [\"true\"]\n";
+    let no_namespace = "version = 2\nid = \"x\"\n[[productions]]\nname = \"a\"\nwrites = [\"claims\"]\nrun = [\"true\"]\n";
     assert!(parse(no_namespace, Path::new("x")).has_errors());
 }
 
 #[test]
 fn claim_rules() {
-    let text = "version = 1\nid = \"r\"\n\n[[claims]]\nid = \"a\"\nselect = { lines = \"1-2\" }\nevidence = []\n\n[[claims]]\nid = \"a\"\nselect = { lines = \"3\" }\nevidence = [\"x\"]\n";
+    let text = "version = 2\nid = \"r\"\n\n[[claims]]\nid = \"a\"\nselect = { lines = \"1-2\" }\nevidence = []\n\n[[claims]]\nid = \"a\"\nselect = { lines = \"3\" }\nevidence = [\"x\"]\n";
     let parsed = parse(text, Path::new("r.md.evid"));
     let msgs: Vec<_> = parsed
         .diagnostics
@@ -308,7 +309,7 @@ fn claim_rules() {
 
 #[test]
 fn rejects_misconfigured_productions_and_references_at_the_offending_fields() {
-    let text = r#"version = 1
+    let text = r#"version = 2
 id = "report"
 subject = "report.md.evid"
 
@@ -316,7 +317,7 @@ subject = "report.md.evid"
 name = "render"
 writes = ["subject", "subject"]
 namespace = "derived"
-inputs = ["report", { ref = "other", as = "report", satisfies = "ready" }]
+inputs = ["report", { ref = "other", as = "report", extensions.assess.satisfies = "ready" }]
 run = [" "]
 reconstruct = ["cp", "{locator.version}", "{output}"]
 
@@ -334,18 +335,18 @@ name = "empty"
 writes = []
 run = ["echo"]
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "ready"
 select = { lines = "1" }
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "ready"
 select = { lines = "3" }
 
 [[claims]]
 id = "remark"
 select = { lines = "2" }
-evidence = [{ ref = "source", satisfies = "" }]
+evidence = [{ ref = "source", extensions.assess.satisfies = "" }]
 "#;
     let path = Path::new("reports/broken.md.evid");
     let parsed = parse(text, path);
@@ -451,8 +452,8 @@ evidence = [{ ref = "source", satisfies = "" }]
 #[test]
 fn definitions_and_members_reject_embedded_state() {
     for definition in [
-        "version = 1\nid = \"source\"\n",
-        "version = 1\nmember_of = \"list\"\nmember = \"entry\"\n",
+        "version = 2\nid = \"source\"\n",
+        "version = 2\nmember_of = \"list\"\nmember = \"entry\"\n",
     ] {
         let text = format!(
             "{definition}\n# ---- Managed by `evidence`. Do not edit below this line. ----\n[state]\n"
@@ -508,20 +509,20 @@ fn render_round_trips() {
 #[test]
 fn evidence_inspection_preserves_core_fields_and_keeps_wire_annotations_intact() {
     let path = Path::new("review.md.evid");
-    let text = r#"version = 1
+    let text = r#"version = 2
 id = "review"
 title = "Review"
 
 [[claims]]
 id = "checked"
 select = { lines = 1 }
-evidence = [{ ref = "source", satisfies = "signoff" }]
-broad = "A historical explanation."
+evidence = [{ ref = "source", extensions.assess.satisfies = "signoff" }]
+extensions.assess.broad = "A cross-cutting claim."
 
 [extensions.example]
 summary = "Added by an extension"
 
-[wiki]
+[extensions.wiki]
 kind = "term"
 
 [members]
@@ -535,7 +536,7 @@ kind = "term"
 [[members.template.claims]]
 id = "checked"
 select = { lines = 1 }
-evidence = [{ ref = "source-{member.name}", satisfies = "signoff" }]
+evidence = [{ ref = "source-{member.name}", extensions.assess.satisfies = "signoff" }]
 "#;
     let mut original = parse(text, path).file.unwrap();
     let mut generated = original.claims[0].clone();
@@ -552,12 +553,8 @@ evidence = [{ ref = "source-{member.name}", satisfies = "signoff" }]
     assert!(serde_json::to_value(&view).unwrap().get("wiki").is_none());
     for (claim, _) in view.all_claims() {
         assert_eq!(claim.evidence[0].id(), "source");
-        assert!(claim.legacy_extension_field("broad").is_none());
-        assert!(
-            claim.evidence[0]
-                .legacy_extension_field("satisfies")
-                .is_none()
-        );
+        assert!(claim.extensions.is_empty());
+        assert!(claim.evidence[0].extension("assess").is_none());
     }
     assert!(view.claim("findings.generated").is_some());
     let member = view.members.as_ref().unwrap();
@@ -570,7 +567,6 @@ evidence = [{ ref = "source-{member.name}", satisfies = "signoff" }]
     let rendered = render(&original).unwrap();
     let original_doc: toml::Table = toml::from_str(text).unwrap();
     let rendered_doc: toml::Table = toml::from_str(&rendered).unwrap();
-    assert_eq!(rendered_doc["wiki"], original_doc["wiki"]);
     assert_eq!(rendered_doc["extensions"], original_doc["extensions"]);
     assert_eq!(rendered_doc["members"], original_doc["members"]);
     assert_eq!(parse(&rendered, path).file.unwrap().claims, original.claims);
@@ -591,18 +587,18 @@ fn published_schemas_reject_explicit_nulls_at_optional_fields() {
     use serde_json::{Value, json};
 
     let evidence = json!({
-        "version": 1,
+        "version": 2,
         "id": "document",
         "title": "Review notes",
         "verify": {"run": ["test", "-s", "{output}"]},
         "claims": [{
             "id": "statement",
             "select": {"lines": "1"},
-            "evidence": [{"ref": "source", "path": "document.txt", "satisfies": "review"}]
+            "evidence": [{"ref": "source", "path": "document.txt", "extensions": {"assess": {"satisfies": "review"}}}]
         }]
     });
     let config = json!({
-        "coverage": {"broad_min_lines": 40, "broad_share": 0.5},
+        "extensions": {"assess": {"coverage": {"broad_min_lines": 40, "broad_share": 0.5}}},
         "store": {"encryption": false, "path": "objects"}
     });
     for (schema, complete, fields) in [
@@ -650,12 +646,12 @@ fn configuration_omits_default_policies_and_round_trips_explicit_ones() {
 
     let configured = toml::from_str::<Config>(
         r#"
-[daemon]
+[extensions.daemon]
 receive = true
 push_bytes = 1024
 peer_bytes = 8192
 
-[daemon.write]
+[extensions.daemon.write]
 main = ["127.0.0.1/32"]
 
 [gc]
@@ -664,11 +660,11 @@ auto = true
     )
     .unwrap();
     let saved = serde_json::to_value(&configured).unwrap();
-    assert_eq!(saved["daemon"]["receive"], true);
-    assert_eq!(saved["daemon"]["push_bytes"], 1024);
-    assert_eq!(saved["daemon"]["peer_bytes"], 8192);
+    assert_eq!(saved["extensions"]["daemon"]["receive"], true);
+    assert_eq!(saved["extensions"]["daemon"]["push_bytes"], 1024);
+    assert_eq!(saved["extensions"]["daemon"]["peer_bytes"], 8192);
     assert_eq!(
-        saved["daemon"]["write"]["main"],
+        saved["extensions"]["daemon"]["write"]["main"],
         serde_json::json!(["127.0.0.1/32"])
     );
     assert_eq!(saved["gc"]["auto"], true);
@@ -681,22 +677,22 @@ fn diagnostics_snapshot() {
     let cases = [
         (
             "schema.json.evid",
-            "version = 1\nid = \"raw\"\n\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"curl\", \"-o\", \"{output}\", \"https://example.com\"]\ninterval = \"soon\"\n",
+            "version = 2\nid = \"raw\"\n\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"curl\", \"-o\", \"{output}\", \"https://example.com\"]\ninterval = \"soon\"\n",
         ),
         (
             "semantic.md.evid",
-            "version = 1\nid = \"Bad Id\"\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"1-2\" }\nevidence = [\"x\"]\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"3\" }\nevidence = [{ ref = \"x\", as = \"y\" }]\n",
+            "version = 2\nid = \"Bad Id\"\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"1-2\" }\nevidence = [\"x\"]\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"3\" }\nevidence = [{ ref = \"x\", as = \"y\" }]\n",
         ),
-        ("syntax.json.evid", "version = 1\nid = \n"),
+        ("syntax.json.evid", "version = 2\nid = \n"),
         (
             "command.json.evid",
-            "version = 1\nid = \"c\"\n[[productions]]\nname = \"t\"\nwrites = [\"subject\"]\ninputs = [\"raw\"]\nrun = [\"jq\", \".\", \"{input.raw}\", \"{input.sbom}\", \"{outptu}\", \"{claims}\"]\nlocator = { token = \"{env.TOKEN}\", commit = [] }\n[verify]\nrun = [\"test\", \"-s\", \"{output}\"]\nstdout = true\n",
+            "version = 2\nid = \"c\"\n[[productions]]\nname = \"t\"\nwrites = [\"subject\"]\ninputs = [\"raw\"]\nrun = [\"jq\", \".\", \"{input.raw}\", \"{input.sbom}\", \"{outptu}\", \"{claims}\"]\nlocator = { token = \"{env.TOKEN}\", commit = [] }\n[verify]\nrun = [\"test\", \"-s\", \"{output}\"]\nstdout = true\n",
         ),
         (
             "namespaces.json.evid",
-            "version = 1\nid = \"n\"\n[[productions]]\nname = \"a\"\nwrites = [\"claims\"]\nnamespace = \"gen\"\nrun = [\"true\"]\n[[productions]]\nname = \"b\"\nwrites = [\"claims\"]\nnamespace = \"gen.sub\"\nrun = [\"true\"]\n[[claims]]\nid = \"gen.mine\"\nselect = { lines = \"1\" }\nevidence = [\"x\"]\n",
+            "version = 2\nid = \"n\"\n[[productions]]\nname = \"a\"\nwrites = [\"claims\"]\nnamespace = \"gen\"\nrun = [\"true\"]\n[[productions]]\nname = \"b\"\nwrites = [\"claims\"]\nnamespace = \"gen.sub\"\nrun = [\"true\"]\n[[claims]]\nid = \"gen.mine\"\nselect = { lines = \"1\" }\nevidence = [\"x\"]\n",
         ),
-        ("invalid-version.json.evid", "version = 2\nid = \"d\"\n"),
+        ("invalid-version.json.evid", "version = 3\nid = \"d\"\n"),
     ];
     let mut out = String::new();
     for (name, text) in cases {
@@ -715,16 +711,16 @@ fn published_schema_covers_member_files() {
     let schema = evidence::format::evid_schema();
     let validator = jsonschema::validator_for(&schema).unwrap();
     let json = |text: &str| toml::from_str::<serde_json::Value>(text).unwrap();
-    let member = json("version = 1\nmember_of = \"space\"\nmember = \"7\"\ntitle = \"x\"\n");
+    let member = json("version = 2\nmember_of = \"space\"\nmember = \"7\"\ntitle = \"x\"\n");
     assert!(validator.is_valid(&member));
     let full = json(
-        "version = 1\nid = \"space\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\"]\n[members]\nkey = \"/id\"\nid = \"p-{member.id}\"\nsubject = \"{member.id}.md\"\n",
+        "version = 2\nid = \"space\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\"]\n[members]\nkey = \"/id\"\nid = \"p-{member.id}\"\nsubject = \"{member.id}.md\"\n",
     );
     assert!(validator.is_valid(&full));
     assert!(!validator.is_valid(&json("version = 1\n")));
 
     let parsed = evidence::format::parse(
-        "version = 1\nmember_of = \"space\"\nmember = \"7\"\nid = \"nope\"\n",
+        "version = 2\nmember_of = \"space\"\nmember = \"7\"\nid = \"nope\"\n",
         std::path::Path::new("m.evid"),
     );
     assert!(parsed.member.is_none());

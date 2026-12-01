@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-assess.coverage"
 title = "crates/evidence-assess/src/coverage.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-assess/src/coverage.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"

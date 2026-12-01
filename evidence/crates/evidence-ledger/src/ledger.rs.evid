@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.distributed.store"
 title = "crates/evidence-ledger/src/ledger.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-ledger/src/ledger.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
@@ -12,13 +15,13 @@ evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } 
 
 [[claims]]
 id = "record-store"
-select = { lines = "17-29" }
+select = { lines = "45-88" }
 note = "The record store under `.evidence/distributed/` and the map of records by identity."
 evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
 
 [[claims]]
 id = "record-read-save"
-select = { lines = "47-65" }
+select = { lines = "106-124" }
 note = "Reads a record by its address, checking it against its identity and canonical form whenever it is loaded, and saves a record create-only under the digest of its encoding."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
@@ -28,7 +31,7 @@ evidence = [
 
 [[claims]]
 id = "load-with-parents"
-select = { lines = "138-169" }
+select = { lines = "381-530" }
 note = "Loads records together with their ancestors by address and checks that every parent exists and belongs to the same evidence ID."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -37,7 +40,7 @@ evidence = [
 
 [[claims]]
 id = "receipts"
-select = { lines = "171-193" }
+select = { lines = "532-554" }
 note = "Marks which records are present from each remote. Reuse verifies the existing empty receipt, while creation remains atomic."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -46,13 +49,13 @@ evidence = [
 
 [[claims]]
 id = "exchanged-object-store"
-select = { lines = "195-198" }
+select = { lines = "556-561" }
 note = "The store of parts exchanged with peers, `.evidence/distributed/objects/`."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
 
 [[claims]]
 id = "validate-edges"
-select = { lines = "359-384" }
+select = { lines = "797-845" }
 note = "Checks the graph of records: every parent exists, is not the record itself, and has the same evidence ID, and a merge base is a common ancestor of every parent."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -62,35 +65,35 @@ evidence = [
 
 [[claims]]
 id = "ancestors"
-select = { lines = "227-229" }
+select = { lines = "661-663" }
 note = "The ancestors of versions along the chain of parents."
 evidence = [{ ref = "spec.ledger", select = { heading = "## History" } }]
 
 [[claims]]
 id = "parent-first-order"
-select = { lines = "251-275" }
+select = { lines = "685-709" }
 note = "Orders records so that every record comes after its parents, the order in which records are transferred and stored."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 
 [[claims]]
 id = "transitive-dependencies"
-select = { lines = "278-298" }
+select = { lines = "712-732" }
 note = "Extends a set of evidence IDs by everything they depend on, transitively, as recorded."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 
 [[claims]]
 id = "test-loads-parents-missed-by-scan"
-select = { lines = "410-434" }
+select = { lines = "871-921" }
 note = "A record whose parents were missed by the inventory scan is loaded with its ancestors by address, and loading fails when an ancestor is missing."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "76-211" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "135-581" } },
 ]
 
 [[claims]]
 id = "merge-base"
-select = { lines = "232-248" }
+select = { lines = "666-682" }
 note = "The base of concurrent versions: a maximal common ancestor of all of them."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -99,7 +102,7 @@ evidence = [
 
 [[claims]]
 id = "fetch-scope"
-select = { lines = "327-357" }
+select = { lines = "761-795" }
 note = "The records of a branch, limited to the target IDs (or evidence file paths) and everything they depend on, transitively, and closed under their ancestors."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Fetching Records" } },

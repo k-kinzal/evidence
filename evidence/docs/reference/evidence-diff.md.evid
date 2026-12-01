@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.evidence-diff"
 title = "evidence diff"
 tags = ["docs"]
 subject = "../../../docs/reference/evidence-diff.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "title"
@@ -38,12 +41,12 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1704-1710" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1216-1274" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2108-2129" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2174-2180" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "198-260" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1254-1312" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1550-1647" } }]
 
 [[claims]]
 id = "options"
@@ -52,8 +55,8 @@ note = "Filters the comparison to TOML key changes with --definition and to subj
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "485-533" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } }]
 
 [[claims]]
 id = "configuration"
@@ -70,19 +73,19 @@ note = "Definition lines with indented old and new values, the unified diff with
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "485-533" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "18-40" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "136-180" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "182-243" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "344-430" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "432-450" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "452-486" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1216-1274" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1276-1301" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1303-1361" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1363-1386" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } }]
+  { ref = "code.evidence.distributed.inspect", select = { lines = "136-181" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "183-244" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "345-431" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "433-451" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "453-487" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1254-1312" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1314-1339" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1341-1399" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1401-1424" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1550-1647" } }]
 
 [[claims]]
 id = "exit-status"
@@ -92,9 +95,9 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1704-1710" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2108-2129" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2174-2180" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } }]
 
 [[claims]]
 id = "examples"
@@ -102,13 +105,13 @@ select = { heading = "## Examples" }
 note = "The transcripts show working-file differences with `--stat` and `--definition`, two recorded versions, both sides of a conflict, the JSON form, and the errors for mismatched IDs and a non-hexadecimal version, behavior the comparison code produces and the distributed tests check."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "485-533" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "452-486" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1303-1361" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } }]
+  { ref = "code.evidence.distributed.inspect", select = { lines = "453-487" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2108-2129" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1341-1399" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1550-1647" } }]
 
 [[claims]]
 id = "see-also"

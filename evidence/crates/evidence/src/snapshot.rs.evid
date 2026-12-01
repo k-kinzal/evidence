@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.snapshot"
 title = "crates/evidence/src/snapshot.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/snapshot.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
@@ -24,7 +27,7 @@ evidence = [
 
 [[claims]]
 id = "version"
-select = { lines = "35-71" }
+select = { lines = "132-207" }
 note = "A resolved version: one kept in the object store, or a hand-written subject captured from disk with its bytes read once, each with its protection."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
@@ -33,7 +36,7 @@ evidence = [
 
 [[claims]]
 id = "resolve-error"
-select = { lines = "73-116" }
+select = { lines = "209-252" }
 note = "Why a version or part cannot be resolved, with stable codes: unknown knowledge, a missing subject, never generated, a revision not stored, a protection conflict, unreadable, not text, or a selector that does not resolve."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
@@ -42,13 +45,13 @@ evidence = [
 
 [[claims]]
 id = "resolved"
-select = { lines = "118-124" }
+select = { lines = "254-260" }
 note = "A resolved citation: its version and the identity of the selected part, none for a whole subject."
 evidence = [{ ref = "spec.freshness", select = { heading = "## Sameness of Content" } }]
 
 [[claims]]
 id = "resolver"
-select = { lines = "126-186" }
+select = { lines = "262-324" }
 note = "Shares storage decisions and bounded captures of editable files within one inspection, so selected content and its identity use the same bytes."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
@@ -57,7 +60,7 @@ evidence = [
 
 [[claims]]
 id = "current"
-select = { lines = "188-214" }
+select = { lines = "326-352" }
 note = "The present version of a pair: the adopted version of generated knowledge, the captured file of hand-written knowledge, or the version held while the pair is in conflict."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
@@ -66,13 +69,13 @@ evidence = [
 
 [[claims]]
 id = "current-snapshot"
-select = { lines = "216-230" }
+select = { lines = "354-368" }
 note = "Returns an adopted or captured identity when available, otherwise hashes the editable subject on disk."
 evidence = [{ ref = "spec.freshness", select = { heading = "## The Present Version" } }]
 
 [[claims]]
 id = "stored"
-select = { lines = "238-250" }
+select = { lines = "391-404" }
 note = "A stored version is available only if the object store holds it."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
@@ -81,7 +84,7 @@ evidence = [
 
 [[claims]]
 id = "fixed"
-select = { lines = "252-276" }
+select = { lines = "406-435" }
 note = "A citation fixed to a revision names that content permanently; its protection is taken from what the pair recorded, and is left undecided when records disagree."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
@@ -90,7 +93,7 @@ evidence = [
 
 [[claims]]
 id = "version-of-and-resolve"
-select = { lines = "278-300" }
+select = { lines = "437-459" }
 note = "The version a citation resolves to, present or fixed, and the identity of its selected part."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
@@ -99,13 +102,13 @@ evidence = [
 
 [[claims]]
 id = "fragment"
-select = { lines = "302-318" }
+select = { lines = "461-479" }
 note = "The identity of the part a path and selector select: none for the whole subject, the object of a file inside a directory, or the hash of the selected text."
 evidence = [{ ref = "spec.freshness", select = { heading = "## Sameness of Content" } }]
 
 [[claims]]
 id = "text-and-bytes"
-select = { lines = "320-382" }
+select = { lines = "481-550" }
 note = "Reads the text or bytes of a version, or of a file inside a directory version."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
@@ -114,7 +117,7 @@ evidence = [
 
 [[claims]]
 id = "object-at"
-select = { lines = "384-398" }
+select = { lines = "555-572" }
 note = "The identity of the object at a path inside a version."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
@@ -123,7 +126,7 @@ evidence = [
 
 [[claims]]
 id = "keep"
-select = { lines = "400-413" }
+select = { lines = "574-594" }
 note = "Stores a version in the object store, a captured file from the bytes already read, so that what was read is what is kept."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
@@ -132,16 +135,16 @@ evidence = [
 
 [[claims]]
 id = "describe"
-select = { lines = "415-420" }
+select = { lines = "596-601" }
 note = "Names a version, or a file inside it, in error messages."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.snapshot", select = { lines = "320-398" } },
+  { ref = "code.evidence.snapshot", select = { lines = "481-572" } },
 ]
 
 [[claims]]
 id = "capture"
-select = { lines = "422-447" }
+select = { lines = "603-639" }
 note = "Captures a hand-written subject from disk, reading a small file's bytes once so that its identity and every part come from the same bytes."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
@@ -150,6 +153,6 @@ evidence = [
 
 [[claims]]
 id = "selected-hash"
-select = { lines = "449-455" }
+select = { lines = "459-475" }
 note = "Hashes the comparison content determined by the selector against the captured subject bytes."
 evidence = [{ ref = "spec.freshness", select = { heading = "## Sameness of Content" } }]

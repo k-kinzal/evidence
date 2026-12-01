@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     "crates/evidence-assess",
     "crates/evidence-ledger",
+    "crates/evidence-transport",
     "crates/span-select",
     "crates/evidence",
     "crates/evidence-cli",
@@ -10,25 +11,10 @@ members = [
     "crates/evidence-completions",
     "crates/evidence-daemon",
     "crates/evidence-reconcile",
-    "crates/evidence-knownledge",
-    "crates/evidence-wiki",
     "xtask",
 ]
 # Fuzz targets need nightly and libFuzzer: `cargo +nightly fuzz run <target>` (see fuzz/).
-exclude = ["fuzz", "crates/evidence-gui"]
-# Experimental extensions are built explicitly with `-p` or `--workspace`.
-default-members = [
-    "crates/evidence-assess",
-    "crates/evidence-ledger",
-    "crates/span-select",
-    "crates/evidence",
-    "crates/evidence-cli",
-    "crates/evidence-client",
-    "crates/evidence-completions",
-    "crates/evidence-daemon",
-    "crates/evidence-reconcile",
-]
-
+exclude = ["fuzz", "experimental"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
@@ -66,6 +52,7 @@ format_push_string = "allow"
 
 [workspace.dependencies]
 # internal
+evidence-transport = { path = "crates/evidence-transport", version = "0.1.0" }
 evidence-ledger = { path = "crates/evidence-ledger", version = "0.1.0" }
 span-select = { path = "crates/span-select", version = "0.1.0" }
 evidence = { path = "crates/evidence", version = "0.1.0" }

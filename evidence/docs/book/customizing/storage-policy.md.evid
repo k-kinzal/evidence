@@ -1,32 +1,35 @@
-version = 1
+version = 2
 id = "doc.book.customizing.storage-policy"
 title = "Storage Policy"
 tags = ["docs"]
 subject = "../../../../docs/book/customizing/storage-policy.md"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "intro"
-select = { lines = "1-16" }
-note = "Every snapshot is plaintext, shareable through peers and Git, or encrypted, whose record still travels and which status lists as local-only, as Confidentiality and Structure Without Content define."
+select = { lines = "1-4" }
+note = "A snapshot's storage and recovery grant determine which participants can open or restore it."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "code.evidence.storage_policy", select = { lines = "1-7" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1699" } },
 ]
 
 [[claims]]
 id = "the-rule-content-must-not-leak"
 select = { heading = "## The Rule: Content Must Not Leak" }
-note = "Storage follows the dependencies of a version: none means encrypted, all plaintext means plaintext, any encrypted or unknown means encrypted, and `[storage] encryption` requests plaintext or forces encryption, as the decision code implements and the project test checks."
+note = "Plaintext publication requires explicit policy and public dependencies. Confidential or unknown dependencies prevent publication."
 evidence = [
   { ref = "agents", select = { heading = "#### Security" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.model", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "61-120" } },
-  { ref = "test.evidence.project", select = { lines = "449-571" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "9-24" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "58-117" } },
+  { ref = "test.evidence.project", select = { lines = "488-611" } },
 ]
 
 [[claims]]
@@ -36,11 +39,11 @@ note = "A hand-written root is local-only until it requests plaintext, downstrea
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "132-169" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "70-77" } },
-  { ref = "test.evidence.project", select = { lines = "449-571" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "129-166" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "82-89" } },
+  { ref = "test.evidence.project", select = { lines = "488-611" } },
 ]
 
 [[claims]]
@@ -50,10 +53,10 @@ note = "Knowledge derived from a private root is encrypted with the propagated l
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
-  { ref = "test.evidence.project", select = { lines = "385-427" } },
-  { ref = "test.evidence.project", select = { lines = "449-571" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1699" } },
+  { ref = "test.evidence.project", select = { lines = "416-466" } },
+  { ref = "test.evidence.project", select = { lines = "488-611" } },
 ]
 
 [[claims]]
@@ -63,8 +66,8 @@ note = "Storage classification uses declared dependencies. Explicit encryption p
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-58" } },
-  { ref = "code.evidence.status", select = { lines = "408-542" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "26-55" } },
+  { ref = "code.evidence.status", select = { lines = "430-564" } },
 ]
 
 [[claims]]
@@ -74,11 +77,11 @@ note = "Push sends records without the content and lists local pairs with their 
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
-  { ref = "code.evidence.layout", select = { lines = "445-467" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
+  { ref = "code.evidence.layout", select = { lines = "470-492" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-138" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } },
 ]
 
 [[claims]]
@@ -87,5 +90,5 @@ select = { heading = "## Choosing a Policy" }
 note = "Summarizes the policy rules of Confidentiality as a table of situations."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
 ]

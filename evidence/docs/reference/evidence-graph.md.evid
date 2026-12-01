@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.evidence-graph"
 title = "evidence graph"
 tags = ["docs"]
 subject = "../../../docs/reference/evidence-graph.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "title"
@@ -48,7 +51,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } }]
 
 [[claims]]
 id = "edges"
@@ -60,8 +63,8 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "15-47" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "846-892" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "842-919" } }]
 
 [[claims]]
 id = "queries"
@@ -71,7 +74,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } }]
 
 [[claims]]
 id = "options"
@@ -88,8 +91,8 @@ select = { heading = "## Configuration" }
 note = "`discovery.ignore` adds patterns of paths skipped when evidence files are found, so ignored pairs never reach the graph."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.format.config", select = { lines = "89-96" } },
-  { ref = "code.evidence.workspace", select = { lines = "187-242" } }]
+  { ref = "code.evidence.format.config", select = { lines = "85-92" } },
+  { ref = "code.evidence.workspace", select = { lines = "188-255" } }]
 
 [[claims]]
 id = "output"
@@ -103,8 +106,8 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "240-267" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } }]
 
 [[claims]]
 id = "exit-status"
@@ -114,7 +117,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } }]
 
 [[claims]]
 id = "examples-full-graph"
@@ -124,7 +127,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } }]
 
 [[claims]]
 id = "examples-scalar-tables"
@@ -133,7 +136,7 @@ note = "Queries returning only scalars print a tab-separated table of JSON cells
 evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } }]
 
 [[claims]]
 id = "examples-path-subgraph"
@@ -154,7 +157,7 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } }]
 
 [[claims]]
 id = "see-also"

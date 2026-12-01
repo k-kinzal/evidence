@@ -16,8 +16,8 @@ use evidence::format::RunStatus;
 use evidence::{PinOptions, Project, UpdateOptions};
 use evidence_ledger::journal::Journal;
 use evidence_ledger::objects::{ObjectKind, Store};
-use evidence_ledger::transport::Peer;
 use evidence_ledger::{Domain, Ledger, MAIN, ObjectId, ObjectRoot, Record, RecordLinks};
+use evidence_transport::Peer;
 use serde::{Deserialize, Serialize};
 
 type Result<T = ()> = std::result::Result<T, Box<dyn Error>>;
@@ -165,13 +165,13 @@ fn core(bench: &mut Bench, root: &Path) -> Result {
     fs::write(dir.join("source.txt"), &text)?;
     fs::write(
         dir.join("source.txt.evid"),
-        "version = 1\nid = 'source'\n[storage]\nencryption = false\n\
+        "version = 2\nid = 'source'\n[storage]\nencryption = false\n\
          [[primary]]\nselect = { whole = true }\n",
     )?;
     for index in 0..bench.pairs {
         let group = dir.join(format!("notes/{}", index / 32));
         fs::create_dir_all(&group)?;
-        let mut definition = format!("version = 1\nid = 'note-{index}'\n");
+        let mut definition = format!("version = 2\nid = 'note-{index}'\n");
         for line in 1..=4 {
             writeln!(
                 definition,
@@ -194,7 +194,7 @@ fn core(bench: &mut Bench, root: &Path) -> Result {
     }
     fs::write(
         dir.join("result.txt.evid"),
-        "version = 1\nid = 'result'\n[storage]\nencryption = false\n\
+        "version = 2\nid = 'result'\n[storage]\nencryption = false\n\
          [[productions]]\nname = 'copy'\nwrites = ['subject']\ninputs = ['source']\n\
          run = ['cp', '{input.source}', '{output}']\n",
     )?;
@@ -283,9 +283,15 @@ fn core(bench: &mut Bench, root: &Path) -> Result {
 }
 
 fn source_text() -> String {
-    (0..4096)
-        .map(|row| format!("{row:04} The source line has facts cited by four claims per report.\n"))
-        .collect()
+    use std::fmt::Write as _;
+    let mut source = String::new();
+    for row in 0..4096 {
+        let _ = writeln!(
+            source,
+            "{row:04} The source line has facts cited by four claims per report."
+        );
+    }
+    source
 }
 
 fn project_reads(bench: &mut Bench, prefix: &str, dir: &Path, target: Option<&str>) -> Result {
@@ -381,16 +387,18 @@ fn history(bench: &mut Bench, root: &Path) -> Result {
         count,
         |_| peer_destination(root),
         |_, (dir, target, mut records)| {
-            let added = peer.fetch_into(&target, &mut records, "origin", MAIN, None)?;
+            let journal = Journal::at(target.root());
+            let added = peer.fetch_into(&target, &journal, &mut records, "origin", MAIN, None)?;
             assert_eq!(added, count);
             Ok((dir, records))
         },
     )?;
     if "ledger.history.refetch".starts_with(&bench.filter) {
         let (_dir, target, mut records) = peer_destination(root)?;
-        peer.fetch_into(&target, &mut records, "origin", MAIN, None)?;
+        let journal = Journal::at(target.root());
+        peer.fetch_into(&target, &journal, &mut records, "origin", MAIN, None)?;
         bench.measure("ledger.history.refetch", count, |_| {
-            let added = peer.fetch_into(&target, &mut records, "origin", MAIN, None)?;
+            let added = peer.fetch_into(&target, &journal, &mut records, "origin", MAIN, None)?;
             assert_eq!(added, 0);
             Ok(added)
         })?;

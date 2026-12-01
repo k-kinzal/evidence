@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "manifest.evidence-completions"
 title = "crates/evidence-completions/Cargo.toml"
 tags = ["manifest"]
 subject = "../../../crates/evidence-completions/Cargo.toml"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "package"

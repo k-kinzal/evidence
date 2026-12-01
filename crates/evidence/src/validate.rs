@@ -16,6 +16,15 @@ pub(crate) fn validate(
     ws: &Workspace,
     only: Option<&[String]>,
 ) -> Vec<Diagnostic> {
+    validate_with(layout, &Resolver::for_inspection(ws), only)
+}
+
+pub(crate) fn validate_with(
+    layout: &Layout,
+    resolver: &Resolver<'_>,
+    only: Option<&[String]>,
+) -> Vec<Diagnostic> {
+    let ws = resolver.ws;
     let mut out = Vec::new();
     if only.is_none() {
         out.extend(validate_config(layout));
@@ -36,12 +45,11 @@ pub(crate) fn validate(
         );
     }
     let store = layout.store().ok();
-    let resolver = Resolver::for_inspection(ws);
     for pair in ws.pairs() {
         if only.is_some_and(|o| !o.contains(&pair.id)) {
             continue;
         }
-        out.extend(validate_pair(&resolver, pair, store.as_ref()));
+        out.extend(validate_pair(resolver, pair, store.as_ref()));
     }
     out
 }

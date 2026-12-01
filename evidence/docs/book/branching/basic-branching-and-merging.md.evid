@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.branching.basic-branching-and-merging"
 title = "Basic Branching and Merging"
 tags = ["docs"]
 subject = "../../../../docs/book/branching/basic-branching-and-merging.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -19,13 +22,13 @@ note = "`evidence switch` prints `Switched to NAME.`, the listing stars the curr
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "306-355" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "374-393" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
-  { ref = "code.evidence.status", select = { lines = "772-793" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "321-370" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "389-408" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1914-1980" } },
+  { ref = "code.evidence.status", select = { lines = "801-822" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
 ]
 
 [[claims]]
@@ -35,10 +38,10 @@ note = "Switching back writes main's recorded versions without running productio
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1888-1912" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1914-1980" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } },
 ]
 
 [[claims]]
@@ -48,13 +51,13 @@ note = "`evidence merge NAME` merges into the current branch, prints nothing and
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "429-468" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "444-483" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1981-2047" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "19-64" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-138" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
 ]
 
 [[claims]]
@@ -64,9 +67,9 @@ note = "Claims citing merged knowledge are stale until a person revises and pins
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.status", select = { lines = "772-793" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "397-427" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1406-1413" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
+  { ref = "code.evidence.status", select = { lines = "801-822" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "412-442" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1838-1845" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1046-1095" } },
 ]

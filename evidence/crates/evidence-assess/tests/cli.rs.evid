@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence-assess.cli"
 title = "crates/evidence-assess/tests/cli.rs"
 tags = ["test"]
 subject = "../../../../crates/evidence-assess/tests/cli.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-header-and-answer-fixture"
@@ -19,7 +22,7 @@ select = { lines = "23-71" }
 note = "A project with a log and two pairs, foo and bar, whose claims cite lines of the log; three claims cite the same line."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "260-284" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "251-275" } },
 ]
 
 [[claims]]
@@ -38,8 +41,8 @@ note = "A missing endpoint or model, a non-HTTP or unparsable endpoint, a cloudf
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "124-167" } },
-  { ref = "code.evidence-assess.main", select = { lines = "84-93" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "117-160" } },
+  { ref = "code.evidence-assess.main", select = { lines = "82-91" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "143-212" } },
 ]
 
@@ -60,7 +63,7 @@ note = "An unknown PAIR#CLAIM and a pair without claims exit with 2 before anyth
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "260-284" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "251-275" } },
 ]
 
 [[claims]]
@@ -81,11 +84,11 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "169-258" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "286-318" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "162-249" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "277-309" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "262-327" } },
-  { ref = "code.evidence.assessment", select = { lines = "241" } },
-  { ref = "code.evidence.assessment", select = { lines = "242-482" } },
+  { ref = "code.evidence.assessment", select = { lines = 230 } },
+  { ref = "code.evidence.assessment", select = { lines = "231-418" } },
 ]
 
 [[claims]]
@@ -95,7 +98,7 @@ note = "After the source changes and the store is pruned, a replay with another 
 evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "320-378" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "311-369" } },
 ]
 
 [[claims]]
@@ -104,9 +107,9 @@ select = { lines = "439-479" }
 note = "A replay at the recorded endpoint records a new run whose archive refers to the original and holds the same requests and results, printing one line per original result."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "320-378" } },
-  { ref = "code.evidence-assess.main", select = { lines = "166-193" } },
-  { ref = "code.evidence.assessment", select = { lines = "242-482" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "311-369" } },
+  { ref = "code.evidence-assess.main", select = { lines = "154-181" } },
+  { ref = "code.evidence.assessment", select = { lines = "231-418" } },
 ]
 
 [[claims]]
@@ -126,9 +129,9 @@ note = "A run over two pairs appears with the same ID in both records, each with
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "169-258" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "162-249" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "278-319" } },
-  { ref = "code.evidence.assessment", select = { lines = "241" } },
+  { ref = "code.evidence.assessment", select = { lines = 230 } },
 ]
 
 [[claims]]
@@ -137,8 +140,8 @@ select = { lines = "548-677" }
 note = "The test changes the files, invokes pruning, then replays the exact original requests and verifies the original and replayed runs."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "320-378" } },
-  { ref = "code.evidence.assessment", select = { lines = "568" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "311-369" } },
+  { ref = "code.evidence.assessment", select = { lines = "452-486" } },
 ]
 
 [[claims]]
@@ -148,9 +151,9 @@ note = "The replay sends the same requests as the original; claims citing the sa
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "286-318" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "277-309" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "214-260" } },
-  { ref = "code.evidence.assessment", select = { lines = "136-200" } },
+  { ref = "code.evidence.assessment", select = { lines = "135-202" } },
 ]
 
 [[claims]]
@@ -172,7 +175,7 @@ select = { lines = "745-801" }
 note = "gemini sends its default model, the state as input and its own credential header; cloudflare takes the model from the endpoint, sends no model, and its answers are read from the result."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "124-167" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "117-160" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "53-94" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "214-260" } },
   { ref = "code.evidence-assess.adapter", select = { lines = "321-327" } },

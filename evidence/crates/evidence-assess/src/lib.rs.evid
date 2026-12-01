@@ -1,13 +1,16 @@
-version = 1
+version = 2
 id = "code.evidence-assess.lib"
 title = "crates/evidence-assess/src/lib.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-assess/src/lib.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "request-and-report"
-select = { lines = "1-101" }
-note = "Typed settings, requests, and reports for citation evaluation, replay, and legacy sidecar migration."
+select = { lines = "1-94" }
+note = "Typed settings, requests, and reports for citation evaluation and replay."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
@@ -17,7 +20,7 @@ evidence = [
 
 [[claims]]
 id = "plan-and-run-exchange"
-select = { lines = "102-122" }
+select = { lines = "95-115" }
 note = "Bind captured claims to questions and archive the connection, exchanges, and original run ID for a replay."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
@@ -26,7 +29,7 @@ evidence = [
 
 [[claims]]
 id = "connection"
-select = { lines = "124-167" }
+select = { lines = "117-160" }
 note = "Resolve evaluator settings and validate request limits before constructing the adapter. Read credentials from the environment."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
@@ -35,19 +38,19 @@ evidence = [
 
 [[claims]]
 id = "invoke"
-select = { lines = "169-258" }
+select = { lines = "162-249" }
 note = "Capture selected claims through Core. Check permission to send confidential excerpts, dispatch requests, and record the outcomes through Core before returning the report."
 evidence = [
   { ref = "code.evidence.extension", select = { lines = "9-19" } },
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "agents", select = { heading = "#### Security" } },
-  { ref = "code.evidence.project", select = { lines = "204-230" } },
+  { ref = "code.evidence.project", select = { lines = "255-281" } },
 ]
 
 [[claims]]
 id = "select"
-select = { lines = "260-284" }
+select = { lines = "251-275" }
 note = "Resolve targets to claims and reject an unknown or empty selection."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
@@ -56,7 +59,7 @@ evidence = [
 
 [[claims]]
 id = "prepare"
-select = { lines = "286-318" }
+select = { lines = "277-309" }
 note = "Group claims with identical ordered citations and batch their questions."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
@@ -64,7 +67,7 @@ evidence = [
 
 [[claims]]
 id = "replay"
-select = { lines = "320-378" }
+select = { lines = "311-369" }
 note = "Validate the archived connection and resend the original requests with their original bindings."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
@@ -73,7 +76,7 @@ evidence = [
 
 [[claims]]
 id = "send"
-select = { lines = "380-408" }
+select = { lines = "371-399" }
 note = "Run requests concurrently within the configured job limit and return responses in request order."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },

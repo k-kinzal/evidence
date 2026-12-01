@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.store"
 title = "crates/evidence/src/store.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/store.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
@@ -12,19 +15,19 @@ evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } 
 
 [[claims]]
 id = "roots-definitions-and-content"
-select = { lines = "12-42" }
+select = { lines = "24-54" }
 note = "Collection roots: fixed revisions written in definitions and the adopted content of every pair."
 evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
 
 [[claims]]
 id = "roots-runs-and-pins"
-select = { lines = "43-68" }
+select = { lines = "55-89" }
 note = "Collection roots: the results and inputs of runs and the versions named by pins."
 evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
 
 [[claims]]
 id = "prune"
-select = { lines = "70-78" }
+select = { lines = "91-103" }
 note = "Library-only collection under the lock after recovering the journal. Unspecified: `drop_history` can remove snapshots that only the local history names."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
@@ -33,7 +36,7 @@ evidence = [
 
 [[claims]]
 id = "prune-locked"
-select = { lines = "77-99" }
+select = { lines = "102-124" }
 note = "Removes local objects not reached from the roots, the versions retained by opaque derived records and, unless dropped, by the local history, and the local-only content `gc` passes in; called by `gc` once verification found nothing corrupt."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },

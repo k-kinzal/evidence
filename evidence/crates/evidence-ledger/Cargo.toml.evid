@@ -1,8 +1,11 @@
-version = 1
-id = "manifest.cas-fs"
+version = 2
+id = "manifest.evidence-ledger"
 title = "crates/evidence-ledger/Cargo.toml"
 tags = ["manifest"]
 subject = "../../../crates/evidence-ledger/Cargo.toml"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "package"
@@ -12,18 +15,18 @@ note = "Declares the evidence-ledger crate for immutable record histories, conte
 
 [[claims]]
 id = "dependencies"
-select = { lines = "13-23" }
+select = { lines = "13-25" }
 evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }]
 note = "SHA-256 and hex for identities, XChaCha20-Poly1305, system randomness and zeroizing for encrypted objects and the project key, and temporary files for atomic writes."
 
 [[claims]]
 id = "dev-dependencies"
-select = { lines = "25-27" }
+select = { lines = "27-29" }
 evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }]
 note = "Property testing and temporary stores used by the tests of identity and of the object store."
 
 [[claims]]
 id = "features"
-select = { lines = "17" }
+select = { lines = 19 }
 evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
 note = "The Ledger depends on Serde for canonical record encoding and object IDs."

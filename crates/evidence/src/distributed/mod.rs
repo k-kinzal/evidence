@@ -4,6 +4,7 @@ mod inspect;
 mod merge;
 mod record;
 mod worktree;
+pub(crate) use worktree::current_line;
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -16,12 +17,11 @@ use crate::workspace::Workspace;
 use crate::{Error, PinOptions, PinReport, Result, UpdateOptions, UpdateReport};
 
 pub use inspect::{Difference, GcReport, LogEntry};
-pub use record::{Record, RecordKind};
+pub use record::{ObservationRef, Record, RecordKind};
 pub use worktree::{Issue, SyncReport};
 
 pub(crate) use record::Acquisition;
-use worktree::Worktree;
-pub(crate) use worktree::{bare, replacement};
+pub(crate) use worktree::{Worktree, bare};
 
 /// Synchronization options for an update.
 #[derive(Debug, Clone, Default)]
@@ -36,7 +36,9 @@ pub struct SyncOptions {
 pub fn peer(dir: &Path) -> Result<(evidence_ledger::Ledger<Record>, crate::LoadedConfig)> {
     let root = Layout::discover(dir)?;
     Ok((
-        Layout::ledger_at(&root),
+        Layout::ledger_at(&root).with_read_journal(evidence_ledger::journal::Journal::at(
+            root.join(".evidence"),
+        )),
         crate::LoadedConfig::load(Some(&root))?,
     ))
 }
@@ -102,12 +104,19 @@ pub(crate) fn push(layout: &Layout, remote: Option<&str>) -> Result<SyncReport> 
     worktree::push(layout, remote)
 }
 
+pub(crate) fn retained_snapshots(
+    layout: &Layout,
+    drop_history: bool,
+) -> Result<Vec<(ObjectId, Option<evidence_ledger::objects::ObjectKind>)>> {
+    Worktree::open_history(layout, None)?.local_snapshots(drop_history)
+}
+
 pub(crate) fn linked_objects(
     layout: &Layout,
     id: &str,
     namespace: Option<&str>,
 ) -> Result<crate::attachments::ObjectLinks> {
-    Ok(Worktree::open(layout)?.linked_objects(id, namespace))
+    Ok(Worktree::open_history(layout, Some(id))?.linked_objects(id, namespace))
 }
 
 pub(crate) fn status(layout: &Layout, ws: &Workspace) -> Result<Vec<Issue>> {
@@ -121,11 +130,18 @@ pub(crate) fn update(
     options: &UpdateOptions,
     sync: &SyncOptions,
 ) -> Result<UpdateReport> {
-    let _guard = if !options.dry_run || !sync.offline && !layout.config().config.remote.is_empty() {
-        Some(layout.lock()?)
-    } else {
+    let _guard = if options.dry_run {
         None
+    } else {
+        Some(layout.lock()?)
     };
+    let read_guard = options
+        .dry_run
+        .then(|| layout.journal().read_lock())
+        .transpose()?;
+    if read_guard.as_ref().is_some_and(|r| r.pending() != 0) {
+        return Err(Error::Conflict("update recovery is pending".into()));
+    }
     let dry_layout;
     let layout = if options.dry_run || worktree::bare(layout.root()) {
         layout
@@ -134,6 +150,31 @@ pub(crate) fn update(
         dry_layout.journal().recover()?;
         &dry_layout
     };
+    if options.dry_run {
+        return update_locked(layout, cwd, now, options, sync);
+    }
+    if worktree::bare(layout.root()) {
+        layout.journal().recover()?;
+        return layout
+            .journal()
+            .operation(|| update_locked(layout, cwd, now, options, sync));
+    }
+    let report = layout
+        .journal()
+        .operation(|| update_locked(layout, cwd, now, options, sync))?;
+    if layout.config().config.gc.auto {
+        inspect::auto_gc(layout, sync.branch.as_deref())?;
+    }
+    Ok(report)
+}
+
+fn update_locked(
+    layout: &Layout,
+    cwd: &Path,
+    now: Timestamp,
+    options: &UpdateOptions,
+    sync: &SyncOptions,
+) -> Result<UpdateReport> {
     let mut wt = Worktree::open(layout)?;
     let branch = sync
         .branch
@@ -146,7 +187,7 @@ pub(crate) fn update(
     let use_worktree = branch == wt.branch() && !bare;
     let scope = worktree::targets(layout, cwd, &options.targets)?;
     if use_worktree && !options.dry_run {
-        wt.capture(now, &BTreeSet::new(), &BTreeSet::new(), &BTreeSet::new())?;
+        wt.discover_edits(now, &BTreeSet::new())?;
     }
     let mut fetched = 0;
     if !sync.offline {
@@ -157,7 +198,7 @@ pub(crate) fn update(
         if !options.dry_run && !sync.offline {
             let selected = wt.records.select(&branch, scope.as_ref());
             for record in selected.values() {
-                wt.fetch_objects(&record.lock)?;
+                wt.fetch_objects(&record.adoption)?;
             }
         }
         return Ok(UpdateReport {
@@ -167,7 +208,8 @@ pub(crate) fn update(
         });
     }
     let (issues, blocked) = wt.prepared(scope.as_ref(), options.dry_run)?;
-    let mut report = match crate::update::update(layout, cwd, now, options, &blocked) {
+    let mut report = match crate::update::execute_plan(layout, cwd, now, options, &blocked, &mut wt)
+    {
         Ok(report) => report,
         Err(Error::NotFound(_)) if !issues.is_empty() => UpdateReport {
             dry_run: options.dry_run,
@@ -177,32 +219,7 @@ pub(crate) fn update(
     };
     report.fetched = fetched;
     report.distributed = issues;
-    if !options.dry_run {
-        let ran = report
-            .runs
-            .iter()
-            .filter(|r| {
-                matches!(
-                    r.status,
-                    Some(crate::format::RunStatus::Changed | crate::format::RunStatus::Unchanged)
-                )
-            })
-            .map(|r| r.id.clone())
-            .collect();
-        wt.capture(now, &ran, &BTreeSet::new(), &blocked)?;
-        if layout.config().config.gc.auto {
-            inspect::auto_gc(layout, &wt)?;
-        }
-    }
     Ok(report)
-}
-
-pub(crate) fn pending_run_path(layout: &Layout, id: &str) -> std::path::PathBuf {
-    layout
-        .meta_dir()
-        .join("local")
-        .join("pending-runs")
-        .join(evidence_ledger::objects::ObjectId::of(id.as_bytes()).to_hex())
 }
 
 pub(crate) fn pin(
@@ -212,11 +229,18 @@ pub(crate) fn pin(
     opts: &PinOptions,
     offline: bool,
 ) -> Result<PinReport> {
-    let _guard = if !opts.dry_run || !offline && !layout.config().config.remote.is_empty() {
-        Some(layout.lock()?)
-    } else {
+    let _guard = if opts.dry_run {
         None
+    } else {
+        Some(layout.lock()?)
     };
+    let read_guard = opts
+        .dry_run
+        .then(|| layout.journal().read_lock())
+        .transpose()?;
+    if read_guard.as_ref().is_some_and(|r| r.pending() != 0) {
+        return Err(Error::Conflict("pin recovery is pending".into()));
+    }
     let writable;
     let layout = if opts.dry_run {
         layout
@@ -225,6 +249,21 @@ pub(crate) fn pin(
         writable.journal().recover()?;
         &writable
     };
+    if opts.dry_run {
+        return pin_locked(layout, cwd, now, opts, offline);
+    }
+    layout
+        .journal()
+        .operation(|| pin_locked(layout, cwd, now, opts, offline))
+}
+
+fn pin_locked(
+    layout: &Layout,
+    cwd: &Path,
+    now: Timestamp,
+    opts: &PinOptions,
+    offline: bool,
+) -> Result<PinReport> {
     if worktree::bare(layout.root()) {
         return Err(Error::Usage(
             "a bare peer has no working subjects to pin".into(),
@@ -253,26 +292,14 @@ pub(crate) fn pin(
     }
     let ws = Workspace::load(layout)?;
     for pair in ws.pairs() {
-        if scope.as_ref().is_none_or(|ids| ids.contains(&pair.id))
-            && wt.conflict(&pair.id).is_ok()
-            && [&pair.evid_path, &pair.subject_path].iter().any(|path| {
-                path.is_file()
-                    && std::fs::read_to_string(path)
-                        .is_ok_and(|s| wt.has_conflict_markers(&pair.id, &s))
-            })
-        {
+        if scope.as_ref().is_none_or(|ids| ids.contains(&pair.id)) && wt.unresolved_markers(pair) {
             return Err(Error::Conflict(format!(
                 "{} still contains conflict markers",
                 pair.id
             )));
         }
     }
-    let report = crate::pin::pin(layout, cwd, now, opts)?;
-    if report.recorded {
-        let pins = report.pairs.iter().map(|p| p.id.clone()).collect();
-        wt.capture(now, &BTreeSet::new(), &pins, &BTreeSet::new())?;
-    }
-    Ok(report)
+    crate::pin::pin(layout, cwd, now, opts, &mut wt)
 }
 
 pub(crate) fn branches(layout: &Layout) -> Result<(String, BTreeSet<String>)> {
@@ -290,7 +317,7 @@ pub(crate) fn change_branch(
         if delete {
             wt.delete_branch(name)
         } else {
-            wt.capture(now, &BTreeSet::new(), &BTreeSet::new(), &BTreeSet::new())?;
+            wt.discover_edits(now, &BTreeSet::new())?;
             wt.create_branch(name)
         }
     })
@@ -351,9 +378,9 @@ fn write<T>(layout: &Layout, op: impl FnOnce(&mut Worktree<'_>) -> Result<T>) ->
     let _lock = layout.lock()?;
     let writable = layout.writable()?;
     writable.journal().recover()?;
-    let mut worktree = Worktree::open(&writable)?;
+    let mut worktree = Worktree::open_history(&writable, None)?;
     worktree.try_object_peers = true;
     op(&mut worktree)
 }
 
-pub(crate) use inspect::{diff, gc, log};
+pub(crate) use inspect::{diff, gc, log, verify};

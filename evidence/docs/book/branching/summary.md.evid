@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.branching.summary"
 title = "Summary"
 tags = ["docs"]
 subject = "../../../../docs/book/branching/summary.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "branches-switching-merging"

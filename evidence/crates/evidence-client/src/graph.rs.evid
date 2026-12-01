@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-client.graph"
 title = "crates/evidence-client/src/graph.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-client/src/graph.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "graph-elements"
@@ -20,8 +23,8 @@ note = "Pairs, productions, and claims become nodes with Core properties. Inputs
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-  { ref = "code.evidence.format.evid", select = { lines = "145-170" } },
-  { ref = "code.evidence.project", select = { lines = "120-128" } },
+  { ref = "code.evidence.format.evid", select = { lines = "159-183" } },
+  { ref = "code.evidence.project", select = { lines = "162-170" } },
 ]
 
 [[claims]]

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.tools.index"
 title = "Evidence Tools"
 tags = ["docs"]
 subject = "../../../../docs/book/tools/index.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "questions-status-leaves-open"

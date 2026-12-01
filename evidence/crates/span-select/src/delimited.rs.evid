@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.span-select.delimited"
 title = "crates/span-select/src/delimited.rs"
 tags = ["code"]
 subject = "../../../../crates/span-select/src/delimited.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "coordinates-and-records"

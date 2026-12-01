@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.internals.index"
 title = "Evidence Internals"
 tags = ["docs"]
 subject = "../../../../docs/book/internals/index.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -41,11 +44,11 @@ select = { lines = "20-26" }
 note = "Navigational list of the chapter's pages, each summarized in one clause."
 evidence = [
   { ref = "doc.book.internals.ledger", select = { lines = "1-6" } },
-  { ref = "doc.book.internals.objects", select = { lines = "1-6" } },
+  { ref = "doc.book.internals.objects", select = { lines = "1-4" } },
   { ref = "doc.book.internals.records", select = { lines = "1-7" } },
-  { ref = "doc.book.internals.journal", select = { lines = "1-13" } },
+  { ref = "doc.book.internals.journal", select = { lines = "1-4" } },
   { ref = "doc.book.internals.encryption", select = { lines = "1-8" } },
-  { ref = "doc.book.internals.replay", select = { lines = "1-14" } },
+  { ref = "doc.book.internals.replay", select = { lines = "1-6" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
 ]
 
@@ -54,6 +57,6 @@ id = "running-example"
 select = { lines = "28-30" }
 note = "Names the running project of the chapter, whose pairs are introduced in Objects."
 evidence = [
-  { ref = "doc.book.internals.objects", select = { lines = "1-6" } },
+  { ref = "doc.book.internals.objects", select = { lines = "1-4" } },
   { ref = "doc.book.internals.objects", select = { heading = "## Encrypted Material" } },
 ]

@@ -11,6 +11,8 @@ keywords = ["cas", "content-addressed", "storage", "merkle", "snapshot"]
 categories = ["filesystem"]
 
 [dependencies]
+serde_json_canonicalizer = "0.4.1"
+rusqlite.workspace = true
 chacha20poly1305.workspace = true
 getrandom.workspace = true
 hex.workspace = true

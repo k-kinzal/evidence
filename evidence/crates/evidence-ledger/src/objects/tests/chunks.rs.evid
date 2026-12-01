@@ -1,11 +1,14 @@
-version = 1
-id = "test.cas-fs.unit.chunks"
+version = 2
+id = "test.evidence-ledger.objects.unit.chunks"
 title = "crates/evidence-ledger/src/objects/tests/chunks.rs"
 tags = ["test"]
 subject = "../../../../../../crates/evidence-ledger/src/objects/tests/chunks.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "test-manifest-capacity"
 select = { lines = "1-39" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.chunks", select = { lines = "1-14" } }, { ref = "code.cas-fs.chunks", select = { lines = "202-238" } }, { ref = "code.cas-fs.chunks", select = { lines = "91-103" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "1-14" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "216-252" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "98-110" } }]
 note = "Checks that a manifest at its 4 MiB limit accepts its last part and rejects the next without storing it."

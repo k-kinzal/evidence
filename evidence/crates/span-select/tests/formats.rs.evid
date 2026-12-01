@@ -1,12 +1,15 @@
-version = 1
+version = 2
 id = "test.span-select.formats"
 title = "crates/span-select/tests/formats.rs"
 tags = ["tests"]
 subject = "../../../../crates/span-select/tests/formats.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "yaml"
-select = { lines = "6-88" }
+select = { lines = "7-90" }
 note = "Covers YAML Unicode offsets, JSON value comparison, and unsupported YAML syntax."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
@@ -15,7 +18,7 @@ evidence = [
 
 [[claims]]
 id = "toml"
-select = { lines = "90-122" }
+select = { lines = "92-124" }
 note = "Checks nested TOML values, table spans, and rejection of split table declarations."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
@@ -24,7 +27,7 @@ evidence = [
 
 [[claims]]
 id = "json-lines"
-select = { lines = "124-145" }
+select = { lines = "126-147" }
 note = "Checks JSON Lines record numbering and source spans with blank lines and CRLF."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
@@ -33,7 +36,7 @@ evidence = [
 
 [[claims]]
 id = "xpath"
-select = { lines = "147-192" }
+select = { lines = "150-195" }
 note = "Checks XML source ranges, namespaces, and XPath results that cannot be selected."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### XML and HTML" } },
@@ -42,7 +45,7 @@ evidence = [
 
 [[claims]]
 id = "css"
-select = { lines = "194-218" }
+select = { lines = "198-222" }
 note = "Checks unique explicit HTML element ranges and ambiguous or implicit endings."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### XML and HTML" } },
@@ -51,7 +54,7 @@ evidence = [
 
 [[claims]]
 id = "tables"
-select = { lines = "220-248" }
+select = { lines = "224-252" }
 note = "Checks CSV and TSV ranges, field values, and multiline quoted records."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
@@ -60,7 +63,7 @@ evidence = [
 
 [[claims]]
 id = "text"
-select = { lines = "250-279" }
+select = { lines = "254-283" }
 note = "Checks UTF-8 text directives, percent escapes, and ambiguous ranges."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Text Fragments" } },

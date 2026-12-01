@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.protection"
 title = "crates/evidence/src/protection.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/protection.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
@@ -12,19 +15,19 @@ evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }
 
 [[claims]]
 id = "state-imports"
-select = { lines = "13-15" }
-note = "Imports for reading the private state of pairs from the lockfile."
+select = { lines = "14-16" }
+note = "Imports for reading the private state of pairs from the selected Ledger record and local index."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.protection", select = { lines = "17-81" } },
+  { ref = "code.evidence.protection", select = { lines = "17-93" } },
 ]
 
 [[claims]]
 id = "state-in"
 select = { lines = "17-21" }
-note = "The private state of the pair a definition text names, from the lockfile."
+note = "The private state of the pair a definition text names, from the selected Ledger record and local index."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
 ]
 
@@ -43,7 +46,7 @@ select = { lines = "40-45" }
 note = "The shared forms an accepted version can have: a replay object or a plaintext snapshot."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
 ]
 
 [[claims]]
@@ -54,7 +57,7 @@ evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }
 
 [[claims]]
 id = "read-definition-with-state"
-select = { lines = "58-81" }
+select = { lines = "58-93" }
 note = "Parses a public definition and attaches the private state this participant can unlock, reporting a diagnostic when it cannot."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },

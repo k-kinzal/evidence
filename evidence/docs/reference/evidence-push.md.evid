@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.evidence-push"
 title = "evidence push"
 tags = ["docs"]
 subject = "../../../docs/reference/evidence-push.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "title"
@@ -19,7 +22,7 @@ note = "`push` sends records and shared objects to a peer, as the command table 
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "86-88" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "88-90" } }]
 
 [[claims]]
 id = "synopsis"
@@ -39,13 +42,13 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
-  { ref = "code.evidence.project", select = { lines = "320-327" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "213-238" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
+  { ref = "code.evidence.project", select = { lines = "371-378" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "125-195" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } }]
 
 [[claims]]
 id = "options"
@@ -54,8 +57,8 @@ note = "REMOTE names a configured peer, defaults to the only one, and is require
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
   { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
 ]
 
@@ -65,9 +68,9 @@ select = { heading = "## Configuration" }
 note = "`remote.NAME.url` names the push destination and the peers asked for missing objects, resolved against the project root, as the remote configuration and peer opening show."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "585-600" } }]
+  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "986-1001" } }]
 
 [[claims]]
 id = "output"
@@ -75,9 +78,9 @@ select = { heading = "## Output" }
 note = "The `Sent N record(s) and M object part(s).` line, one `Local or unavailable` line per unshared ID, and the `push` JSON key with `records`, `objects`, and `unshared` are printed by the CLI's push."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "24-44" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } }]
 
 [[claims]]
 id = "exit-status"
@@ -85,10 +88,10 @@ select = { heading = "## Exit Status" }
 note = "Push exits 0 even with unshared content, and 2 when no peer is chosen, the name is unknown, or the peer cannot be reached or refuses, as the CLI's push and the remote-selection and daemon tests show."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "213-238" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } }]
 
 [[claims]]
 id = "examples"
@@ -97,13 +100,13 @@ note = "The transcripts show a push and an empty repeat, a private subject liste
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "425-493" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "130-183" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "240-271" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "132-185" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "242-273" } }]
 
 [[claims]]
 id = "see-also"

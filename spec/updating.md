@@ -86,7 +86,7 @@ run = ["grep", "-qxE", "[0-9]+", "{output}"]
 
 ```toml
 # count.txt.evid
-version = 1
+version = 2
 id = "count"
 
 [[productions]]
@@ -99,7 +99,7 @@ run = ["awk", "-F,", "NR > 1 {{ n += 1 }} END {{ print n }}", "{input.scores}"]
 
 ```toml
 # mean.txt.evid
-version = 1
+version = 2
 id = "mean"
 
 [[productions]]
@@ -198,14 +198,13 @@ stateDiagram-v2
     Checking --> Staged: every condition for adoption holds
     Checking --> Failed: a condition does not hold
     Staged --> Failed: the definition changed during the run
-    Staged --> Adopted: the adoption is committed
+    Staged --> Adopted: available to later stages of this update
     Adopted --> [*]: changed or unchanged
     Failed --> [*]: the failure is recorded, the adopted version stays
 ```
 
-A run that is interrupted, for instance because the process is killed, changes no knowledge
-if it stops before its adoption is committed, and is completed by the next changing operation
-if it stops after the commit. The sections below define each state in turn.
+The enclosing update commits its staged results together. The next changing operation
+recovers an interrupted update according to its commit marker. The sections below define each state in turn.
 
 ## What a Run Sees
 
@@ -299,6 +298,10 @@ adopted document available. The production history records the method, input sna
 IDs, and resulting marked snapshot through the ordinary run and adoption records.
 Reading a marker in status, coverage, or a citation uses the stored index.
 
+## Definition revisions and execution observations
+
+Each production records the exact definition digest, input versions, identified method and typed output it observed. The observation has its own immutable manifest. An adoption references the selected observation and advances the identifier's branch head in the same transaction as the output. Editing a definition, restoring bytes or pinning a manual change cannot create an execution observation. When merged definitions change the method, the parent observations remain in history and the merged definition needs a new execution.
+
 ## Conditions for Adoption
 
 A result becomes the knowledge only when everything the definition demands of it holds. The
@@ -350,25 +353,17 @@ update goes on, since failures of independent knowledge have nothing to do with 
 
 ## Adopting Atomically
 
-Adopting a run changes several things that only make sense together: the subject's content
-where it is kept, the record of the run with the versions it read, the generated claims and
-the pins made for them, and the entries of the lockfile that other participants rely on.
-If only some of them changed, the project would claim that a run produced content it did not
-produce, or would pin claims against content that is not there. They are therefore adopted
-through one journal transaction per run. Everything is staged first, and the commitment is a
-single act. [Atomicity](ledger.md) in the Ledger chapter defines the mechanism.
+Each run stages its subject, observed input versions, generated claims, pins and per-ID
+adoption reference together. Later stages of the same update can read these results under
+the project writer lock. The journal retains the previous files and index rows until the
+update reaches its single commit decision.
 
-The unit of adoption is the run, not the update. An update that is interrupted after some
-stages leaves the runs it has adopted in place and the rest unrun. Each piece of knowledge is
-then either at its old version or at its new one, and the knowledge not yet regenerated is
-still out of date, so the next update continues where this one stopped. A run interrupted
-before its commitment changes nothing, and one interrupted after it is completed by the next
-operation that changes the project. Operations that only read report the number of
-adoptions waiting to be completed, and leave them alone.
-
-The versions adopted in an update are recorded in the Ledger as versions of their evidence
-IDs once the update has finished running. A failed attempt stays in the local history of
-the participant and is not shared.
+On recovery, an interrupted operation with a commit marker keeps the complete update. An
+operation without that marker restores the previous worktree, records and index rows. A
+completed update can include both successful runs and failed attempts. The accepted
+versions are available to other participants through the Ledger. Failed attempts stay in
+the participant's local history. Read-only commands report pending recovery. See
+[Atomicity](ledger.md#atomicity).
 
 ## Propagation
 
@@ -400,7 +395,7 @@ is its adopted version, so editing the file of a generated list adds or removes 
 
 ```toml
 # players.json.evid: every player in the list gets a score card.
-version = 1
+version = 2
 id = "players"
 
 [members]
@@ -471,9 +466,8 @@ not members that are no longer listed. Forcing is for methods whose result can c
 reasons the record cannot see, such as a source outside the project. It does not change what a
 run is given, only that it runs.
 
-A dry run fetches records from peers unless it is also offline, because what would run depends
-on what is known. That changes no knowledge, since a transfer only adds records. It restores
-nothing, creates no members, runs nothing, and writes nothing to the working files. It plans
+An online dry run previews peer records in memory. An offline dry run uses local records.
+Both leave the journal, receipts, keys, index, object store and working files untouched. A dry run plans
 every stage as if each planned run changed its result, so it reports an upper bound. A
 production that would run only because an upstream run changes its result may stay idle in
 the real update when that run turns out unchanged.

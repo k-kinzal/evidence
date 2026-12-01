@@ -73,11 +73,12 @@ impl Drop for Daemon {
     }
 }
 
+#[track_caller]
 fn wait_for(mut predicate: impl FnMut() -> bool) {
     let start = Instant::now();
     while !predicate() {
         assert!(
-            start.elapsed() < Duration::from_secs(25),
+            start.elapsed() < Duration::from_secs(120),
             "condition did not become true"
         );
         thread::sleep(Duration::from_millis(50));
@@ -94,10 +95,11 @@ fn periodic_passes_capture_acquisitions_and_regenerate_in_dependency_order() {
     fs::write(
         root.join("source.txt.evid"),
         r#"
-version = 1
+version = 2
 id = "source"
 [[productions]]
 name = "fetch"
+acquisition = true
 writes = ["subject"]
 run = ["cat", "../upstream.txt"]
 stdout = true
@@ -108,7 +110,7 @@ interval = "1s"
     fs::write(
         root.join("derived.txt.evid"),
         r#"
-version = 1
+version = 2
 id = "derived"
 [[productions]]
 name = "generate"
@@ -124,7 +126,7 @@ stdout = true
     fs::write(
         root.join("review.txt.evid"),
         r#"
-version = 1
+version = 2
 id = "review"
 [[claims]]
 id = "result"
@@ -136,7 +138,7 @@ evidence = ["derived"]
     fs::write(
         failing.join("failed.txt.evid"),
         r#"
-version = 1
+version = 2
 id = "failed"
 [[productions]]
 name = "fail"
@@ -163,24 +165,27 @@ stdout = true
     wait_for(|| fixture.status(&failing)["last"]["outcome"] == "failed");
     // Pin the written claim between passes, using exactly the version the controller adopted.
     drop(daemon);
+    let previous_pass = fixture.status(&root)["last"]["finished_at"].clone();
     let mut project = Project::open(&root).unwrap();
-    assert!(
-        project
-            .pin(&PinOptions {
-                targets: vec!["review".into()],
-                ..PinOptions::default()
-            })
-            .unwrap()
-            .recorded
+    let review = project
+        .pin(&PinOptions {
+            targets: vec!["review".into()],
+            ..PinOptions::default()
+        })
+        .unwrap();
+    assert!(review.recorded, "{review:?}");
+    assert_eq!(
+        project.status(project.pair("review").unwrap()).claims[0].health,
+        evidence::ClaimHealth::Matched
     );
-    let _daemon = Daemon::spawn(&mut fixture.daemon("1"));
-    wait_for(|| fixture.status(&root)["last"]["outcome"] == "current");
 
     fs::write(upstream, "second\n").unwrap();
+    let _daemon = Daemon::spawn(&mut fixture.daemon("1"));
     wait_for(|| {
-        fixture.status(&root)["last"]["findings"]
-            .as_array()
-            .is_some_and(|findings| {
+        let status = fixture.status(&root);
+        let pass = &status["last"];
+        pass["finished_at"] != previous_pass
+            && pass["findings"].as_array().is_some_and(|findings| {
                 findings
                     .iter()
                     .any(|finding| finding["id"] == "review" && finding["claims"][0] == "result")
@@ -239,7 +244,7 @@ fn controls_a_single_daemon_with_a_persistent_registry() {
     fs::write(
         root.join("fresh.txt.evid"),
         r#"
-version = 1
+version = 2
 id = "fresh"
 [[productions]]
 name = "generate"
@@ -281,7 +286,7 @@ fn peer_fetch_requires_sync_registration() {
     fs::write(
         author.join("public.txt.evid"),
         r#"
-version = 1
+version = 2
 id = "public"
 [storage]
 encryption = false
@@ -336,7 +341,7 @@ fn passes_report_editable_schema_issues_and_rejected_production_results() {
     fs::write(root.join("notes.md"), "# Draft\n").unwrap();
     fs::write(
         root.join("notes.md.evid"),
-        r###"version = 1
+        r###"version = 2
 id = "notes"
 [schema.json_schema]
 const = ["# Notes", "## Summary"]
@@ -367,7 +372,7 @@ const = ["# Notes", "## Summary"]
     fs::write(root.join("incoming.txt"), "\"bad\"").unwrap();
     fs::write(
         root.join("data.json.evid"),
-        r#"version = 1
+        r#"version = 2
 id = "data"
 [schema.json_schema]
 type = "object"

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-completions._evidence"
 title = "crates/evidence-completions/src/_evidence"
 tags = ["code"]
 subject = "../../../../crates/evidence-completions/src/_evidence"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "registration"

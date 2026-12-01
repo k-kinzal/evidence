@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "spec.extensions"
 title = "Extensions"
 tags = ["spec"]
 subject = "../../spec/extensions.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -18,7 +21,7 @@ evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
 [[claims]]
 id = "the-wiki"
 select = { heading = "## The Wiki" }
-broad = "The wiki is one Extension; every subsection refines the same AGENTS.md sections, so citing them one by one would name no narrower source."
+extensions.assess.broad = "The wiki is one Extension; every subsection refines the same AGENTS.md sections, so citing them one by one would name no narrower source."
 evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }, { ref = "agents", select = { heading = "#### Security" } }]
 
 [[claims]]

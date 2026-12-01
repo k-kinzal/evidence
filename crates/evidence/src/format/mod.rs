@@ -13,7 +13,6 @@ mod member;
 mod schema;
 mod state;
 pub(crate) mod template;
-mod v1;
 
 pub use config::{
     BranchConfig, Config, DiscoveryConfig, ExecutionConfig, GcConfig, RemoteConfig, StoreConfig,
@@ -22,7 +21,7 @@ pub use config::{
 pub use diagnostic::{Diagnostic, Severity};
 pub use document::{Parsed, evid_path, parse, render, subject_path};
 pub use evid::{
-    Action, Claim, ClaimSource, ColumnType, ContentMode, EvidenceFile, Format, Interval,
+    Action, Claim, ClaimSource, ColumnType, ContentMode, EvidenceFile, Format, Grant, Interval,
     LocatorValue, Output, Primary, Production, RefVersion, Reference, ReferenceDetail,
     SchemaSource, SchemaSpec, StoragePolicy,
 };
@@ -34,7 +33,7 @@ pub use span_select::{LineRange, Selector};
 pub use state::{
     ContentRecord, FailedAttempt, InputVersion, MemberState, PendingSnapshot, PinRecord,
     PinnedContent, PinnedReference, PlainSnapshot, ReplayState, RunRecord, RunStatus,
-    SnapshotStorage, State,
+    SnapshotStorage, State, SubjectObservation,
 };
 
 /// Namespaced values carried by Core and interpreted by their owning extensions.

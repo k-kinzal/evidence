@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.performance.2026-11-29"
 title = "Core and Ledger performance on 2026-11-29"
 tags = ["benchmark", "evaluation"]
 subject = "../../docs/performance-2026-11-29.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "procedure"
@@ -15,13 +18,13 @@ select = { heading = "## Bottlenecks" }
 evidence = [
   "bench.core-ledger",
   "data.performance.2026-11-29",
-  { ref = "code.evidence.snapshot", select = { lines = "126-230" } },
-  { ref = "code.evidence.status", select = { lines = "261-268" } },
-  { ref = "code.evidence.workspace", select = { lines = "546-574" } },
-  { ref = "code.evidence.update", select = { lines = "566-594" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "171-193" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "81-120" } },
-  { ref = "test.evidence.distributed.transport", select = { lines = "359-376" } },
+  { ref = "code.evidence.snapshot", select = { lines = "262-368" } },
+  { ref = "code.evidence.status", select = { lines = "277-289" } },
+  { ref = "code.evidence.workspace", select = { lines = "566-594" } },
+  { ref = "code.evidence.update", select = { lines = "578-606" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "532-554" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "125-169" } },
+  { ref = "code.evidence-transport.tests", select = { lines = "362-390" } },
 ]
 
 [[claims]]
@@ -29,7 +32,7 @@ id = "clone"
 select = { heading = "## Remaining cost of a local clone" }
 evidence = [
   "data.performance.2026-11-29",
-  { ref = "code.evidence.distributed.worktree", select = { lines = "645-719" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1048-1182" } },
 ]
 
 [[claims]]

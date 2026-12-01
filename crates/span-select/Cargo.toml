@@ -11,26 +11,29 @@ keywords = ["selector", "markdown", "json-pointer", "coverage", "anchor"]
 categories = ["text-processing", "parsing"]
 
 [dependencies]
-lol_html = "3.0.3"
+lol_html = { version = "3.0.3", optional = true }
 percent-encoding.workspace = true
 pulldown-cmark.workspace = true
-roxmltree = "0.21"
-saphyr = { version = "0.4.1", default-features = false }
-saphyr-parser = "0.4.1"
+roxmltree = { version = "0.21", optional = true }
+saphyr = { version = "0.4.1", default-features = false, optional = true }
+saphyr-parser = { version = "0.4.1", optional = true }
 schemars = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
 serde_json.workspace = true
 thiserror.workspace = true
 toml.workspace = true
 toml_edit.workspace = true
-xml-adapters = { version = "0.2", default-features = false, features = ["xpath"] }
-xpath-eval = "0.4"
+xml-adapters = { version = "0.2", default-features = false, features = ["xpath"], optional = true }
+xpath-eval = { version = "0.4", optional = true }
 
 [dev-dependencies]
 proptest.workspace = true
 
 [features]
 default = []
+xml = ["dep:roxmltree", "dep:xml-adapters", "dep:xpath-eval"]
+html = ["dep:lol_html"]
+yaml = ["dep:saphyr", "dep:saphyr-parser"]
 serde = ["dep:serde"]
 schemars = ["dep:schemars", "serde"]
 

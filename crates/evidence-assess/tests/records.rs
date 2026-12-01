@@ -10,10 +10,17 @@ mod support;
 use support::Fixture;
 
 fn plain_snapshot(root: &Path, body: &[u8]) -> PathBuf {
-    let hex = evidence_ledger::objects::ObjectId::of(body).to_hex();
+    let hex = evidence::format::ObjectId::of(body).to_hex();
     root.join(".evidence/objects/blob")
         .join(&hex[..2])
         .join(&hex[2..])
+}
+
+fn write_plain_snapshot(root: &Path, bytes: &[u8]) -> evidence::format::ObjectId {
+    let path = plain_snapshot(root, bytes);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, bytes).unwrap();
+    evidence::format::ObjectId::of(bytes)
 }
 
 #[test]
@@ -113,10 +120,10 @@ fn assessment_capture_uses_the_exact_directory_revision_named_by_a_citation() {
     fx.write("manual/notes.md", old);
     fx.write(
         "manual.evid",
-        "version = 1\nid = 'manual'\nformat = 'directory'\n",
+        "version = 2\nid = 'manual'\nformat = 'directory'\n",
     );
     fx.write("report.md", "The directions changed.\n");
-    let definition = r#"version = 1
+    let definition = r#"version = 2
 id = "report"
 
 [[claims]]
@@ -131,7 +138,7 @@ evidence = [{ ref = "manual", path = "notes.md" }]
     let historical = &first[0].target.citations[0];
     assert_eq!(
         historical.fragment,
-        evidence_ledger::objects::ObjectId::of(old.as_bytes())
+        evidence::format::ObjectId::of(old.as_bytes())
     );
 
     fx.write("manual/notes.md", new);
@@ -154,7 +161,7 @@ evidence = [{ ref = "manual", path = "notes.md" }]
     assert_ne!(revisions[1].snapshot, historical.snapshot);
     assert_eq!(
         revisions[1].fragment,
-        evidence_ledger::objects::ObjectId::of(new.as_bytes())
+        evidence::format::ObjectId::of(new.as_bytes())
     );
     assert_eq!(fx.read("manual/notes.md"), new);
 }
@@ -190,7 +197,7 @@ fn assessment_capture_rejects_occupied_or_incompatible_sidecars() {
 
     fx.write(
         "reports/history.evid",
-        "version = 1\nid = 'history'\nsubject = 'triage.md.asse'\n",
+        "version = 2\nid = 'history'\nsubject = 'triage.md.asse'\n",
     );
     let error = assess();
     assert!(
@@ -231,12 +238,12 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
     let fx = Fixture::new();
     fx.write(".evidence/config.toml", "[store]\nencryption = false\n");
     fx.write("source.txt", "approved\n");
-    fx.write("source.txt.evid", "version = 1\nid = 'source'\n");
+    fx.write("source.txt.evid", "version = 2\nid = 'source'\n");
     for (id, statement) in [("a", "approved\n"), ("b", "pending\n")] {
         fx.write(&format!("{id}.txt"), statement);
         fx.write(
             &format!("{id}.txt.evid"),
-            &format!("version = 1\nid = {id:?}\n[[claims]]\nid = 'status'\nselect = {{ whole = true }}\nevidence = ['source']\n"),
+            &format!("version = 2\nid = {id:?}\n[[claims]]\nid = 'status'\nselect = {{ whole = true }}\nevidence = ['source']\n"),
         );
     }
     let mut project = fx.project().at("2026-05-10T01:00:00Z".parse().unwrap());
@@ -270,10 +277,7 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
     let missing = results[1].target.statement.snapshot;
     let snapshot = plain_snapshot(&fx.root, b"pending\n");
     assert_eq!(std::fs::read(&snapshot).unwrap(), b"pending\n");
-    assert_eq!(
-        missing,
-        evidence_ledger::objects::ObjectId::of(b"pending\n")
-    );
+    assert_eq!(missing, evidence::format::ObjectId::of(b"pending\n"));
     results[1].target.statement.storage = None;
     std::fs::remove_file(&snapshot).unwrap();
     let attempt = Assessments::new(&project)
@@ -304,9 +308,17 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
     reader.write("b.txt.evid", &fx.read("b.txt.evid"));
     reader.write("a.txt.asse", &fx.read("a.txt.asse"));
     let archived = format!(".evidence/assessments/{}", recorded.to_hex());
-    reader.write(&archived, &fx.read(&archived));
+    assert!(!fx.root.join(&archived).exists());
+    let archive_bytes = project
+        .stored_blob(recorded, evidence::format::SnapshotStorage::Plain)
+        .unwrap();
     let copy = reader.project().at("2026-05-10T02:00:00Z".parse().unwrap());
-    assert_eq!(Assessments::new(&copy).migrate().unwrap(), 0);
+    assert!(
+        Assessments::new(&copy)
+            .archive(copy.pair("a").unwrap(), recorded)
+            .is_err()
+    );
+    assert_eq!(write_plain_snapshot(&reader.root, &archive_bytes), recorded);
     let replay = Assessments::new(&copy)
         .record_replay(
             "a",
@@ -419,8 +431,8 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
         }
     );
 
-    let store = evidence_ledger::objects::Store::at(fx.root.join(".evidence/objects"));
-    let unused = store.put_bytes(b"unreferenced draft\n").unwrap();
+    let unused = b"unreferenced draft\n";
+    write_plain_snapshot(&fx.root, unused);
     for (id, body) in [
         ("source", "new source\n"),
         ("a", "new first statement\n"),
@@ -430,7 +442,7 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
     }
     let prune = project.prune_store(true).unwrap();
     assert!(prune.removed >= 1, "{prune:?}");
-    assert!(!store.contains(&unused));
+    assert!(!plain_snapshot(&fx.root, unused).exists());
     for (index, id) in ["a", "b"].into_iter().enumerate() {
         let pair = project.pair(id).unwrap();
         for run in [recorded, later] {
@@ -494,10 +506,7 @@ fn assessment_replay_checks_the_archives_digest_and_schema_version() {
     assert_eq!(archive.results.len(), 1);
     assert_eq!(archive.exchange["citation"]["id"], "CVE-1");
     let original = serde_json::to_vec(&archive).unwrap();
-    assert_eq!(
-        evidence_ledger::objects::ObjectId::of(&original),
-        assessment
-    );
+    assert_eq!(evidence::format::ObjectId::of(&original), assessment);
     let path = plain_snapshot(&f.root, &original);
     std::fs::write(&path, b"damaged archive bytes").unwrap();
     let error = Assessments::new(&project)
@@ -513,7 +522,6 @@ fn assessment_replay_checks_the_archives_digest_and_schema_version() {
     let sidecar = "reports/triage.md.asse";
     let original_sidecar = f.read(sidecar);
     let mut replaced: serde_json::Value = serde_json::from_str(&original_sidecar).unwrap();
-    let store = evidence_ledger::objects::Store::at(f.root.join(".evidence/objects"));
     for (bytes, expected) in [
         (b"malformed record".to_vec(), "expected value"),
         (
@@ -521,7 +529,7 @@ fn assessment_replay_checks_the_archives_digest_and_schema_version() {
             "unsupported assessment archive version",
         ),
     ] {
-        let id = store.put_bytes(&bytes).unwrap();
+        let id = write_plain_snapshot(&f.root, &bytes);
         replaced["runs"][0]["id"] = json!(id.to_string());
         f.write(sidecar, &replaced.to_string());
         let error = Assessments::new(&project)

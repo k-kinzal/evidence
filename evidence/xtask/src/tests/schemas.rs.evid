@@ -1,23 +1,26 @@
-version = 1
+version = 2
 id = "test.xtask.unit.schemas"
 title = "xtask/src/tests/schemas.rs"
 tags = ["test"]
 subject = "../../../../xtask/src/tests/schemas.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "test-writes-current-schemas"
 select = { lines = "1-26" }
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "code.xtask.main", select = { lines = "36-42" } }, { ref = "code.xtask.main", select = { lines = "44-62" } }]
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "code.xtask.main", select = { lines = "35-41" } }, { ref = "code.xtask.main", select = { lines = "43-61" } }]
 note = "Checks that the written schemas equal the generated ones and that a check of current files changes nothing."
 
 [[claims]]
 id = "test-check-reports-stale"
 select = { lines = "28-55" }
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "code.xtask.main", select = { lines = "44-62" } }, { ref = "code.xtask.main", select = { lines = "63-101" } }]
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "code.xtask.main", select = { lines = "43-61" } }, { ref = "code.xtask.main", select = { lines = "62-100" } }]
 note = "Checks that `--check` names every stale, missing, and orphaned schema and writes nothing."
 
 [[claims]]
 id = "test-write-repairs"
 select = { lines = "57-63" }
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "code.xtask.main", select = { lines = "44-62" } }, { ref = "code.xtask.main", select = { lines = "63-101" } }]
+evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "code.xtask.main", select = { lines = "43-61" } }, { ref = "code.xtask.main", select = { lines = "62-100" } }]
 note = "Checks that writing repairs the published schemas, removes orphans, and leaves other files."

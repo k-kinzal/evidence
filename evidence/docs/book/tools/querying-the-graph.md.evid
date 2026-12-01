@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.tools.querying-the-graph"
 title = "Querying the Graph"
 tags = ["docs"]
 subject = "../../../../docs/book/tools/querying-the-graph.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -25,8 +28,8 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "15-47" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "846-892" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "842-919" } },
 ]
 
 [[claims]]
@@ -37,7 +40,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence-client.graph", select = { lines = "130-135" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
   { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
 ]
 
@@ -52,7 +55,7 @@ evidence = [
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "manifest.evidence-client", select = { lines = 14 } },
-  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } },
 ]
 
 [[claims]]
@@ -74,7 +77,7 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
 ]
 
 [[claims]]
@@ -84,8 +87,8 @@ note = "A reference to an ID no pair defines becomes one shared `Unresolved` nod
 evidence = [
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "code.evidence-client.graph", select = { lines = "49-80" } },
-  { ref = "code.evidence.workspace", select = { lines = "402-437" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
+  { ref = "code.evidence.workspace", select = { lines = "422-457" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
 ]
 
 [[claims]]
@@ -118,5 +121,5 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } },
 ]

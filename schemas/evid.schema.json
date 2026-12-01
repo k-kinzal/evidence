@@ -52,7 +52,6 @@
       "additionalProperties": false,
       "description": "A claim: a range of the subject and the references it relates to.",
       "properties": {
-        "broad": true,
         "evidence": {
           "description": "References the range relates to (at least one).",
           "items": {
@@ -158,12 +157,10 @@
           },
           "type": "array"
         },
-        "requirements": true,
         "schema": {
           "$ref": "#/$defs/SchemaSpec",
           "description": "Schema every new version of the subject must conform to."
         },
-        "scope": true,
         "storage": {
           "$ref": "#/$defs/StoragePolicy",
           "description": "Storage policy for new snapshots of this subject."
@@ -189,13 +186,12 @@
           "description": "Optional check run on every new version of the subject before it is adopted."
         },
         "version": {
-          "const": 1,
-          "description": "Format version. Must be `1`.",
+          "const": 2,
+          "description": "File format version. Version 2 uses explicit distribution contracts.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
-        },
-        "wiki": true
+        }
       },
       "required": [
         "version",
@@ -268,6 +264,26 @@
         }
       ]
     },
+    "Grant": {
+      "description": "Who may recover a confidential snapshot.",
+      "oneOf": [
+        {
+          "const": "project_key",
+          "description": "Participants holding the project key.",
+          "type": "string"
+        },
+        {
+          "const": "high_entropy_inputs",
+          "description": "Explicitly grants holders of high-entropy inputs access by possession.",
+          "type": "string"
+        },
+        {
+          "const": "local_only",
+          "description": "Keep accepted content on this worktree.",
+          "type": "string"
+        }
+      ]
+    },
     "Interval": {
       "description": "Duration such as `30m`, `6h`, `1d`, `2weeks`.",
       "pattern": "^\\s*[0-9]+\\s*[a-zA-Z]+(\\s*[0-9]+\\s*[a-zA-Z]+)*\\s*$",
@@ -320,8 +336,8 @@
         "state": false,
         "subject": false,
         "version": {
-          "const": 1,
-          "description": "Format version. Must be `1`."
+          "const": 2,
+          "description": "Format version. Must be `2`."
         }
       },
       "required": [
@@ -548,7 +564,6 @@
           "$ref": "#/$defs/SnapshotIdSchema",
           "description": "A fixed version (`sha256:…`). Without it, the reference follows the current version."
         },
-        "satisfies": true,
         "select": {
           "$ref": "#/$defs/Selector",
           "description": "Part of the referenced subject; only changes of this part count."
@@ -695,7 +710,7 @@
         },
         {
           "additionalProperties": false,
-          "description": "An XPath 1.0 expression selecting one XML node with a source range.",
+          "description": "An `XPath` 1.0 expression selecting one XML node with a source range.",
           "properties": {
             "xpath": {
               "type": "string"
@@ -798,6 +813,10 @@
         "encryption": {
           "description": "`true` encrypts the subject. `false` permits plaintext with plaintext dependencies.",
           "type": "boolean"
+        },
+        "grant": {
+          "$ref": "#/$defs/Grant",
+          "description": "Recovery permission, independent of the citations. Defaults to the project key in version 2."
         }
       },
       "type": "object"

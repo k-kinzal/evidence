@@ -13,10 +13,33 @@ use serde::{Deserialize, Serialize};
 
 use crate::format::evid::Claim;
 
+/// Local observation about how the adopted subject was obtained.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SubjectObservation {
+    /// Materialized and verified the public snapshot.
+    RestoredPlain,
+    /// Authenticated a subject with the project key.
+    RestoredProjectKey,
+    /// Authenticated a subject by possession of the granted inputs.
+    RestoredFromInputs,
+    /// Reacquired the recorded source and verified its content.
+    Reacquired,
+    /// Executed the production without a comparable earlier observation.
+    Executed,
+    /// Executed the same declared method and inputs and observed the same typed output.
+    RerunMatched,
+    /// Executed the same declared method and inputs and observed a different typed output.
+    RerunDiffered,
+}
+
 /// State recorded by the tool after runs and pins.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct State {
+    /// Last local observation of the adopted subject.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observation: Option<SubjectObservation>,
     /// Shared snapshot awaiting restoration in this worktree.
     #[serde(skip)]
     pub pending: Option<PendingSnapshot>,
@@ -80,7 +103,7 @@ pub struct PlainSnapshot {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReplayState {
-    /// Format version. Must be `1`.
+    /// Version 1 uses an input-possession grant. Version 2 uses the project key.
     pub version: u32,
     /// SHA-256 of the encrypted replay manifest.
     #[schemars(with = "SnapshotIdSchema")]
@@ -91,6 +114,19 @@ pub struct ReplayState {
 
 impl ReplayState {
     pub(crate) const VERSION: u32 = 1;
+    pub(crate) const PROJECT_KEY: u32 = 2;
+
+    pub(crate) fn valid(&self) -> bool {
+        match self.version {
+            Self::VERSION => {
+                !self.inputs.is_empty()
+                    && self.inputs.len() <= 256
+                    && self.inputs.windows(2).all(|p| p[0] < p[1])
+            }
+            Self::PROJECT_KEY => self.inputs.is_empty(),
+            _ => false,
+        }
+    }
 }
 
 impl State {
@@ -126,6 +162,9 @@ pub struct ContentRecord {
     /// Snapshot of the adopted content.
     #[schemars(with = "SnapshotIdSchema")]
     pub snapshot: ObjectId,
+    /// Root kind of the adopted snapshot. Older state has only the digest.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub directory: Option<bool>,
     /// The storage class of this snapshot, when recorded.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub storage: Option<SnapshotStorage>,
@@ -178,6 +217,9 @@ pub struct RunRecord {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct InputVersion {
+    /// Kind of the captured subject. Older records can omit it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub directory: Option<bool>,
     /// Evidence id.
     pub id: String,
     /// Snapshot used.
@@ -239,6 +281,9 @@ pub struct PinRecord {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PinnedContent {
+    /// Kind of the captured subject. Older records can omit it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub directory: Option<bool>,
     /// Snapshot of the subject.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<SnapshotIdSchema>")]
@@ -255,6 +300,9 @@ pub struct PinnedContent {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PinnedReference {
+    /// Kind of the captured subject. Older records can omit it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub directory: Option<bool>,
     /// Reference key (`id`, `id:path`, `id#selector`, `…@revision`).
     pub key: String,
     /// Snapshot of the referenced subject.

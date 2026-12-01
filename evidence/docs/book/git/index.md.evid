@@ -1,18 +1,21 @@
-version = 1
+version = 2
 id = "doc.book.git.index"
 title = "Evidence and Git"
 tags = ["docs"]
 subject = "../../../../docs/book/git/index.md"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "intro"
 select = { lines = "1-7" }
-note = "Committing the evidence files, the lockfile and the shared stores lets a checkout restore every shareable subject with an update that runs nothing, as Sharing Through Git defines and restoration implements."
+note = "A checkout can restore shareable versions using the committed heads, immutable records, definitions and shared objects."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1291-1315" } },
-  { ref = "code.evidence.lockfile", select = { lines = "1-22" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1685-1709" } },
+  { ref = "code.evidence.adoption", select = { lines = "1-20" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1169-1258" } },
 ]
 
 [[claims]]
@@ -30,10 +33,10 @@ select = { lines = "15-18" }
 note = "Peers exchange records under the Ledger's rules, acquired bytes never travel between them, and local private state is kept out of Git by the ignore rules Evidence writes, as the Ledger and the Git rules implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "code.evidence.layout", select = { lines = "14-19" } },
-  { ref = "code.evidence.layout", select = { lines = "301-317" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
+  { ref = "code.evidence.layout", select = { lines = "308-324" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1311-1341" } },
 ]
 
 [[claims]]
@@ -42,5 +45,5 @@ select = { lines = "20-22" }
 note = "Navigational: introduces the chapter's one section."
 evidence = [
   { ref = "doc.book.git.evidence-in-git", select = { lines = "1" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
 ]

@@ -26,6 +26,7 @@
 #![warn(missing_docs)]
 
 mod add;
+mod adoption;
 mod attachments;
 mod capture;
 /// File-level records and peer synchronization.
@@ -40,7 +41,6 @@ mod graph_props;
 mod history;
 mod inspection;
 mod layout;
-mod lockfile;
 mod membership;
 mod output;
 mod pin;
@@ -63,9 +63,9 @@ pub use add::{AddOptions, Template};
 pub use attachments::{RecordTransaction, SnapshotRef};
 pub use capture::{CapturedClaim, ClaimVersion, SelectedText};
 pub use error::{Error, Result};
-pub use extension::Extension;
+pub use extension::{Extension, ExtensionDirectory};
 pub use history::{Event, PinEvent};
-pub use inspection::{ClaimSelection, Inspection, Subject};
+pub use inspection::{CitationView, ClaimSelection, Inspection, Subject};
 pub use layout::{Layer, LoadedConfig};
 pub use membership::{MemberAction, MemberChange};
 pub use output::{JSON_VERSION, PairView};

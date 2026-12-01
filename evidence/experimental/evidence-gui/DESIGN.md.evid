@@ -1,0 +1,77 @@
+version = 2
+id = "design.evidence-gui"
+title = "Evidence Workbench design"
+tags = ["design", "gui", "experimental"]
+subject = "../../../experimental/evidence-gui/DESIGN.md"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "boundary"
+select = { heading = "## Purpose and boundaries" }
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
+]
+
+[[claims]]
+id = "desktop"
+select = { heading = "## Desktop workspace" }
+note = "Applies the Client boundary and stable Evidence identities to native navigation, contextual actions, and secondary views."
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+]
+
+[[claims]]
+id = "graph"
+select = { heading = "## Browsing the evidence graph" }
+evidence = [
+  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
+  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
+  { ref = "spec.interfaces", select = { heading = "### Members" } },
+]
+
+[[claims]]
+id = "review"
+select = { heading = "## Reviewing claims and coverage" }
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## Experimental Applications" } },
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
+  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
+]
+
+[[claims]]
+id = "update"
+select = { heading = "## Updating and reproducing" }
+evidence = [
+  { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
+  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
+]
+
+[[claims]]
+id = "history"
+select = { heading = "## History and synchronization" }
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## History" } },
+  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
+  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
+]
+
+[[claims]]
+id = "tools"
+select = { heading = "## Settings and tooling" }
+evidence = [
+  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
+  { ref = "spec.interfaces", select = { heading = "## Configuration" } },
+  { ref = "spec.ledger", select = { heading = "## History" } },
+]

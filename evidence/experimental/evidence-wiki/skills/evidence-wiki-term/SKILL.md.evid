@@ -1,0 +1,41 @@
+version = 2
+id = "code.evidence-wiki.skills.evidence-wiki-term"
+title = "experimental/evidence-wiki/skills/evidence-wiki-term/SKILL.md"
+tags = ["code"]
+subject = "../../../../../experimental/evidence-wiki/skills/evidence-wiki-term/SKILL.md"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "front-matter-and-purpose"
+select = { lines = "1-10" }
+note = "Declares the skill for `term_candidates`: term pages explaining words used across pages."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### Skills" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
+
+[[claims]]
+id = "candidates"
+select = { heading = "## 1. Candidates" }
+note = "Reads the term candidates with their signals (strong, acronym, katakana, capitalized phrase, kanji) and leaves the judgment of what is a term to the agent; an existing page under another name gets an alias instead."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }]
+
+[[claims]]
+id = "write-the-term-page"
+select = { heading = "## 2. Write the term page" }
+note = "Creates a page of kind term; its definition is a claim citing a source, or, without one, primary and marked as defined from usage."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+]
+
+[[claims]]
+id = "link-the-pages"
+select = { heading = "## 3. Link the pages that use it" }
+note = "Links the first mention on each page that uses the term."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }]
+
+[[claims]]
+id = "check"
+select = { heading = "## 4. Check" }
+note = "Reads the report again to see the term leave the candidates."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]

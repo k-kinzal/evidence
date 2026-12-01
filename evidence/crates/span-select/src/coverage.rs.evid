@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.span-select.coverage"
 title = "crates/span-select/src/coverage.rs"
 tags = ["code"]
 subject = "../../../../crates/span-select/src/coverage.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "coverage-types"

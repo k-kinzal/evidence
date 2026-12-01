@@ -1,17 +1,20 @@
-version = 1
+version = 2
 id = "code.evidence-ledger.record"
 title = "crates/evidence-ledger/src/record.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-ledger/src/record.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "encode-decode"
-select = { lines = "59-98" }
+select = { lines = "69-142" }
 note = "Encodes a record as compact JSON within 4 MiB, and decodes only bytes whose digest is the given identity and that are exactly the canonical encoding (`invalid record hash`, `noncanonical record`)."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
 
 [[claims]]
 id = "portable-path"
-select = { lines = "124-130" }
+select = { lines = "168-174" }
 note = "Checks that a relative record path uses portable components without traversal."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Records" } }]

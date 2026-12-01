@@ -14,16 +14,15 @@ use anyhow::{Context, Result, bail};
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    match args.first().map(String::as_str) {
-        Some("schemas") => schemas(
+    if args.first().is_some_and(|task| task == "schemas") {
+        schemas(
             &workspace_root().join("schemas"),
             args.iter().any(|a| a == "--check"),
-        ),
-        _ => {
-            let mut err = std::io::stderr().lock();
-            writeln!(err, "usage: cargo xtask schemas [--check]")?;
-            bail!("unknown or missing task")
-        }
+        )
+    } else {
+        let mut err = std::io::stderr().lock();
+        writeln!(err, "usage: cargo xtask schemas [--check]")?;
+        bail!("unknown or missing task")
     }
 }
 

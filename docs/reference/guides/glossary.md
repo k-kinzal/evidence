@@ -13,8 +13,7 @@ to the chapter that explains the concept and to related entries.
 
 A [production](#production) that writes the subject from external data, which each
 [peer](#peer) must obtain for itself using its own credentials. A subject-writing
-production without [inputs](#input) is an acquisition unless it sets
-`acquisition = false`; one with inputs is an acquisition only when `acquisition = true`.
+production declares this contract with `acquisition = true`, regardless of its [inputs](#input).
 Another peer receives an acquisition's [record](#record) but can rebuild the content only
 through [reconstruction](#reconstruction); otherwise, the version is
 [local-only](#local-only). See
@@ -42,7 +41,7 @@ nor a proof that knowledge is correct; it is only a record of the assessment. Se
 A [peer](#peer) without a [worktree](#worktree), created with `evidence init --bare`. It
 holds definitions, [records](#record), and transferable [snapshots](#snapshot), but no
 subject files, and it runs no productions. A team typically pushes to a bare peer and
-clones from it, over a filesystem path or through the [daemon](#daemon). See
+clones from it, over a filesystem path or through the [extensions.daemon](#daemon). See
 [Bare Peers](../../book/server/bare-peers.md).
 
 ## Branch
@@ -56,11 +55,11 @@ preserved without changing the worktree until you [switch](../evidence-switch.md
 ## Broad range
 
 A claim range or reference selection that covers more than
-[`coverage.broad_share`](config-file.md#coveragebroad_share) of a file's non-blank lines
-in a file with at least [`coverage.broad_min_lines`](config-file.md#coveragebroad_min_lines)
-non-blank lines. A broad range increases [coverage](#coverage) without showing which part
+[`extensions.assess.coverage.broad_share`](config-file.md#extensionsassesscoveragebroad_share) of a file's non-blank lines
+in a file with at least [`extensions.assess.coverage.broad_min_lines`](config-file.md#extensionsassesscoveragebroad_min_lines)
+non-blank lines. A broad range increases [extensions.assess.coverage](#coverage) without showing which part
 supports what, so it is reported separately and excluded from narrow coverage. A claim
-acknowledges a broad range with `broad = "…"`. See [Coverage](../../book/tools/coverage.md).
+acknowledges a broad range with `extensions.assess.broad = "…"`. See [Coverage](../../book/tools/coverage.md).
 
 ## Claim
 
@@ -93,7 +92,7 @@ recorded as well, so neither side is lost. See
 ## Coverage
 
 How much of a [subject](#subject) is backed, measured in non-blank lines within its
-[scope](#scope): lines covered by a matched claim and lines declared as
+[extensions.assess.scope](#scope): lines covered by a matched claim and lines declared as
 [primary information](#primary-information). `evidence assess coverage` also reports usage
 coverage (how much of a source is selected by claim references) and
 [requirement](#requirement) coverage. Coverage measures what is cited, not whether the
@@ -103,9 +102,9 @@ citation supports the text; that is the role of an [assessment](#assessment-reco
 ## Daemon
 
 `evidence daemon`, the extension that serves a worktree or [bare peer](#bare-peer) over
-TCP at `tcp://HOST[:PORT]` (default port `7467`). It is read-only unless the served
-project's configuration sets [`daemon.receive`](config-file.md#daemonreceive) and allows
-the client's address in `daemon.write`. See [The Daemon](../../book/server/daemon.md).
+TCP at `tls://HOST[:PORT]` (default port `7467`). It is read-only unless the served
+project's configuration sets [`extensions.daemon.receive`](config-file.md#extensionsdaemonreceive) and allows
+the client's address in `extensions.daemon.write`. See [The Daemon](../../book/server/daemon.md).
 
 ## Definition
 
@@ -208,7 +207,7 @@ consensus: each receiving peer decides what to adopt. See
 ## Local-only
 
 Describes a version whose content other peers cannot restore or rebuild: an acquisition
-without `reconstruct`, or an encrypted subject without inputs to replay it from. Its
+without `reconstruct`, or a subject with a `local_only` grant. Its
 record is still transferred with the reason; `evidence status` lists such pairs as
 `local-only`. See [Acquisitions and Reconstruction](../../book/distributed/acquisitions.md).
 
@@ -220,13 +219,9 @@ the production has a `reconstruct` command, the locator values are published in 
 records and referenced in `reconstruct` as `{locator.KEY}`. See
 [`locator`](evid-format.md#locator).
 
-## Lockfile
+## Accepted head
 
-`.evidence/evidence.lock`, the shared manifest specifying how each pair's accepted version
-can be restored: a plaintext object, a [replay](#replay) object, or published pins.
-Committed alongside the shared objects under `.evidence/objects/`, it lets a fresh
-checkout restore the accepted versions with `evidence update`. See
-[Evidence in a Git Repository](../../book/git/evidence-in-git.md).
+A branch's shared reference to the immutable record selected for one evidence ID. Git and peer operations use the same records and recovery manifests.
 
 ## Member
 
@@ -342,22 +337,18 @@ evidence ID, or a table with `ref` and optionally `select`, `path`, `revision`, 
 
 ## Remote
 
-A named [peer](#peer) configured as `remote.NAME.url` with a filesystem path or a `tcp://`
+A named [peer](#peer) configured as `remote.NAME.url` with a filesystem path, a `tls://` URL or a loopback `tcp://`
 URL. See [`remote.<name>.url`](config-file.md#remotenameurl).
 
 ## Replay
 
-Recovering an encrypted accepted file in another checkout from the exact bytes of its
-recorded inputs. The replay object is encrypted with a key derived from those inputs, so
-only a peer that holds them can open it. See [Replay](../../book/internals/replay.md).
-`evidence assess replay` is unrelated: it resends the requests of a recorded assessment
-run.
+Restoring an accepted confidential snapshot using its stored grant. The default grant uses the project key. The `high_entropy_inputs` grant uses the exact input bytes. See [Replay](../../book/internals/replay.md).
 
 ## Requirement
 
-A range of a subject declared in `[[requirements]]`. A claim elsewhere satisfies it with a
+A range of a subject declared in `[[extensions.assess.requirements]]`. A claim elsewhere satisfies it with a
 reference that names it in `satisfies`; requirement coverage reports which requirements
-are matched. See [`[[requirements]]`](evid-format.md#requirements) and
+are matched. See [`[[extensions.assess.requirements]]`](evid-format.md#requirements) and
 [Coverage](../../book/tools/coverage.md).
 
 ## Run
@@ -370,9 +361,9 @@ reported as `unchanged`. See [When a Production Runs](evid-format.md#when-a-prod
 
 ## Scope
 
-The parts of a subject that [coverage](#coverage) counts, declared in `[[scope]]`.
+The parts of a subject that [extensions.assess.coverage](#coverage) counts, declared in `[[extensions.assess.scope]]`.
 Without an including entry, the whole subject counts, and entries with `exclude = true`
-remove parts. See [`[[scope]]`](evid-format.md#scope).
+remove parts. See [`[[extensions.assess.scope]]`](evid-format.md#scope).
 
 ## Selector
 

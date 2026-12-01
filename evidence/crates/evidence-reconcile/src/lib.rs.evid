@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-reconcile.lib"
 title = "Reconciliation extension"
 tags = ["code"]
 subject = "../../../../crates/evidence-reconcile/src/lib.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "state-and-service"
@@ -20,8 +23,8 @@ note = "Expose typed registration, liveness, results, and scheduling operations 
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
   { ref = "code.evidence.extension", select = { lines = "9-19" } },
-  { ref = "code.evidence.project", select = { lines = "41-47" } },
-  { ref = "code.evidence.project", select = { lines = "628-631" } },
+  { ref = "code.evidence.project", select = { lines = "49-55" } },
+  { ref = "code.evidence.project", select = { lines = "672-675" } },
 ]
 
 [[claims]]
@@ -30,5 +33,5 @@ select = { lines = "188-203" }
 note = "Resolve controls to the canonical registered worktree, including exact entries whose project marker is gone."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
-  { ref = "code.evidence.project", select = { lines = "49-61" } },
+  { ref = "code.evidence.project", select = { lines = "57-69" } },
 ]

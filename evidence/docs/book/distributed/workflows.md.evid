@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.distributed.workflows"
 title = "Distributed Workflows"
 tags = ["docs"]
 subject = "../../../../docs/book/distributed/workflows.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "building-blocks"
@@ -11,9 +14,9 @@ note = "Remotes exchange records and objects. Bare peers have no worktree, and t
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "202-213" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1457-1514" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "555-566" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "501-516" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1894-1954" } },
 ]
 
 [[claims]]
@@ -23,9 +26,9 @@ note = "A push is never refused for being concurrent: the peer keeps both versio
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "165-191" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "303-350" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "761-863" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "518-544" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "706-754" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "781-892" } },
 ]
 
 [[claims]]
@@ -34,10 +37,10 @@ select = { heading = "## Integration-Manager Workflow" }
 note = "A daemon that refuses `main` but accepts other branches from the team's network lets contributors push topic branches while the maintainer merges and pushes `main` by path, where the daemon's rules do not apply, as the write policy and the local offer implement."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "526-595" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "706-775" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "125-195" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "213-271" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "215-273" } },
 ]
 
 [[claims]]
@@ -46,11 +49,11 @@ select = { heading = "## Peer-to-Peer Workflow" }
 note = "Any project directory can be a remote, every update fetches from all remotes, and `branch.main.remote` keeps records from other remotes stored but unable to advance `main` until they arrive through the named one, as the remotes, the branch-remote restriction and the upstream test show."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "229-258" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "155-163" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "610-661" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "501-516" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
 ]
 
 [[claims]]

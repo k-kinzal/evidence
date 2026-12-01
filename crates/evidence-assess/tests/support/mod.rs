@@ -68,7 +68,7 @@ impl Fixture {
         );
         self.write(
             "data/raw.json.evid",
-            r#"version = 1
+            r#"version = 2
 id = "raw"
 
 [[productions]]
@@ -87,7 +87,7 @@ run = ["jq", "-e", "length > 0", "{output}"]
         );
         self.write(
             "data/high.json.evid",
-            r#"version = 1
+            r#"version = 2
 id = "high"
 
 [[productions]]
@@ -104,7 +104,7 @@ stdout = true
         );
         self.write(
             "reports/triage.md.evid",
-            r###"version = 1
+            r###"version = 2
 id = "triage"
 
 [[claims]]

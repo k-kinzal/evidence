@@ -43,7 +43,7 @@ environment. Tables are merged key by key, so a local file that sets only
 `execution.timeout` keeps `execution.jobs` from the project file. Outside a project, only
 the defaults, the global file, and the environment apply. A bare peer reads the same
 layers from its own `.evidence/` directory; this is where the
-[`daemon.*`](#daemonreceive) keys of a served peer belong.
+[`extensions.daemon.*`](#extensionsdaemonreceive) keys of a served peer belong.
 
 `evidence clone` writes the peer it cloned from as `remote.origin.url` in the new
 worktree's local layer.
@@ -86,7 +86,7 @@ invalid type: string "four", expected usize
 
 `config get KEY` prints the value and exits with `0`; it prints nothing and exits with `1`
 when no layer sets the key. `config list` prints only keys that are explicitly set; a key
-using its built-in default, such as `coverage.broad_share`, is not listed until a layer
+using its built-in default, such as `extensions.assess.coverage.broad_share`, is not listed until a layer
 sets it. With `--json`, `config list` prints `{"config": [{"key": …, "value": …, "origin": …}, …]}`.
 
 `config path` prints each layer's file and whether it exists:
@@ -209,27 +209,26 @@ With this setting, `drafts/a.md.evid` is excluded from the project. See
 
 Read by every command that loads the project's evidence files, including `update`, `status`, `graph`, `evidence assess`, and `evidence wiki`.
 
-### coverage.broad_share
+### extensions.assess.coverage.broad_share
 
 Use `extensions.assess.coverage` for new configuration and `extensions.daemon` for
 listener settings. Core merges those namespaces as ordinary configuration values.
-The respective Extensions validate their keys and also read the version 1 shorthand
-sections documented below.
+Each Extension validates the settings in its own namespace.
 
 Number from `0.0` to `1.0`, defaults to `0.5`. A claim range or reference selection that
 covers more than this share of a file's non-blank lines is *broad*. A single claim backing
 a whole document, or a single reference citing a whole document, increases coverage
 without showing which part supports what; broad ranges are therefore reported separately
 and excluded from *narrow* coverage. A claim acknowledges its broad ranges with
-`broad = "…"`; see [`broad`](evid-format.md#broad).
+`extensions.assess.broad = "…"`; see [`broad`](evid-format.md#broad).
 
 Read by `evidence assess coverage`, which reports broad ranges and narrow coverage.
 
-### coverage.broad_min_lines
+### extensions.assess.coverage.broad_min_lines
 
 Integer, defaults to `40`. Files with fewer non-blank lines are never considered broad,
 because selecting all of a short file is still precise. With the default, a claim covering
-8 of 10 lines is not broad; with `coverage.broad_min_lines = 5`, it is:
+8 of 10 lines is not broad; with `extensions.assess.coverage.broad_min_lines = 5`, it is:
 
 ```console
 $ evidence assess coverage --broad
@@ -246,7 +245,7 @@ Read by `evidence assess coverage`.
 ### remote.\<name\>.url
 
 String, required for each remote. The location of the peer named `<name>`: a path relative
-to the project root, an absolute path, or `tcp://HOST[:PORT]` for a peer served by
+to the project root, an absolute path, or `tls://HOST[:PORT]` for a peer served by
 [`evidence daemon`](../evidence-daemon.md) (default port `7467`). `evidence push NAME`
 sends to it, `evidence update` fetches from all configured peers unless `--offline` is
 given, and `evidence push` without a name uses the sole remote when exactly one is
@@ -279,10 +278,10 @@ See [Branch Management](../../book/branching/branch-management.md).
 
 Read whenever Evidence resolves the current versions of a branch, including `evidence update`, `evidence status`, `evidence log`, `evidence branch`, `evidence switch`, `evidence merge`, `evidence resolve`, `evidence revert`, and `evidence push`.
 
-### daemon.receive
+### extensions.daemon.receive
 
 Boolean, defaults to `false`. Controls whether `evidence daemon` accepts pushes. The daemon
-reads `daemon.*` keys from the configuration of the directory it serves; without
+reads `extensions.daemon.*` keys from the configuration of the directory it serves; without
 `receive = true`, it is read-only and refuses every push:
 
 ```text
@@ -291,10 +290,10 @@ error: peer: this daemon is read-only
 
 Read by `evidence daemon` when it starts.
 
-### daemon.write.\<branch\>
+### extensions.daemon.write.\<branch\>
 
 Array of strings, no default. The IP addresses and CIDR ranges allowed to push to branch
-`<branch>` when `daemon.receive` is `true`. The `"*"` entry is the fallback for unlisted
+`<branch>` when `extensions.daemon.receive` is `true`. The `"*"` entry is the fallback for unlisted
 branches, and an empty array allows no one. A push to a branch not allowed by any rule is
 refused:
 
@@ -316,14 +315,14 @@ starts. See [The Daemon](../../book/server/daemon.md).
 
 Read by `evidence daemon` when it starts.
 
-### daemon.push_bytes
+### extensions.daemon.push_bytes
 
 Integer, defaults to `268435456` (256 MiB). The maximum number of bytes the daemon accepts
 in a single push.
 
 Read by `evidence daemon` when it starts.
 
-### daemon.peer_bytes
+### extensions.daemon.peer_bytes
 
 Integer, defaults to `4294967296` (4 GiB). The maximum cumulative number of bytes the
 daemon accepts from one IP address.

@@ -70,8 +70,6 @@ enum Command {
         /// A run ID. Omit it to list the pair's runs.
         run: Option<ObjectId>,
     },
-    /// Index legacy runs for retention and synchronization and seal confidential sidecars.
-    MigrateSidecars,
     /// Resend the original requests for an entire recorded run.
     Replay {
         /// Any Evidence ID or path linked to that run.
@@ -132,7 +130,6 @@ fn run(args: Args) -> Result<bool> {
             targets,
             questions_per_request,
         },
-        Command::MigrateSidecars => AssessRequest::MigrateSidecars,
         Command::Replay { target, run } => AssessRequest::Replay { target, run },
     };
     let assess = Assess {
@@ -145,15 +142,6 @@ fn run(args: Args) -> Result<bool> {
         allow_confidential: args.allow_confidential,
     };
     match assess.call(&args.directory, request)? {
-        AssessReport::Migrated { sealed } => {
-            let mut out = io::stdout().lock();
-            if args.json {
-                writeln!(out, "{}", json!({ "sealed": sealed }))?;
-            } else {
-                writeln!(out, "Sealed {sealed} legacy assessment runs")?;
-            }
-            Ok(true)
-        }
         AssessReport::Evaluation { id, results } => {
             print_run(id, &results, args.json)?;
             Ok(results

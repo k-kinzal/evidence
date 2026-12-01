@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence-completions.cli"
 title = "crates/evidence-completions/tests/cli.rs"
 tags = ["test"]
 subject = "../../../../crates/evidence-completions/tests/cli.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-module-header"

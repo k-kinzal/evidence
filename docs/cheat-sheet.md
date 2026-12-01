@@ -16,7 +16,7 @@ Clone an existing project from a peer:
 
 ```sh
 evidence clone /mnt/shared/evidence-peer work
-evidence clone tcp://192.168.10.4:7467 work
+evidence clone tls://192.168.10.4:7467 work
 ```
 
 Run any command as if started in another directory:
@@ -36,7 +36,7 @@ Each piece of knowledge is defined in an evidence file next to its subject—for
 Generate a subject with a command, refreshing it at most once every six hours:
 
 ```toml
-version = 1
+version = 2
 id = "raw"
 
 [[productions]]
@@ -59,7 +59,7 @@ run = ["summarize", "{input.raw}", "{output}"]
 Cite a source from a section of an editable document:
 
 ```toml
-version = 1
+version = 2
 id = "triage"
 
 [[claims]]
@@ -346,7 +346,7 @@ evidence update --branch draft
 
 ## Serve a Peer
 
-Serve a peer over TCP (read-only unless `daemon.receive` is enabled):
+Serve a peer over TCP (read-only unless `extensions.daemon.receive` is enabled):
 
 ```sh
 evidence -C /srv/evidence daemon --listen 192.168.10.4:7467
@@ -454,6 +454,6 @@ eval "$(evidence completions bash)"
 | `.evidence/config.toml` | Shared project configuration (safe to commit to Git) |
 | `.evidence/config.local.toml` | Local configuration for this worktree only |
 | `~/.config/evidence/config.toml` | Global user configuration |
-| `.evidence/evidence.lock` | Lockfile used to restore accepted versions in a fresh checkout |
+| `.evidence/distributed/heads/` | Selected revisions for each branch line and evidence ID |
 | `.evidenceignore` | Ignore patterns for skipping paths during evidence discovery |
 | `<subject>.asse` | Citation assessment records for a subject |

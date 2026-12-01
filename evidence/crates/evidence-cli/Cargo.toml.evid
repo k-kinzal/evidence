@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "manifest.evidence-cli"
 title = "crates/evidence-cli/Cargo.toml"
 tags = ["manifest"]
 subject = "../../../crates/evidence-cli/Cargo.toml"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "package"

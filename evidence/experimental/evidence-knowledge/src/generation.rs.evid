@@ -1,0 +1,18 @@
+version = 2
+id = "code.evidence-knowledge.generation"
+title = "evidence-knowledge/src/generation.rs"
+tags = ["knowledge", "experimental"]
+subject = "../../../../experimental/evidence-knowledge/src/generation.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "production"
+select = { whole = true }
+evidence = [
+  { ref = "design.evidence-knowledge", select = { heading = "## Execution and publication" } },
+  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
+  { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+]

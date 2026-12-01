@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.cheat-sheet"
 title = "Cheat Sheet"
 tags = ["docs"]
 subject = "../../docs/cheat-sheet.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -16,18 +19,18 @@ evidence = [
 [[claims]]
 id = "getting-started"
 select = { heading = "## Getting Started" }
-note = "`init` makes the current directory a project, `clone` takes a peer path or `tcp://HOST:PORT` and a destination, and `-C` runs a command as if started elsewhere."
+note = "`init` makes the current directory a project, `clone` takes a peer path or `tls://HOST:PORT` and a destination, and `-C` runs a command as if started elsewhere."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.cli", select = { lines = "41-50" } },
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "25-34" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "185-211" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "25-49" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "105-147" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "187-213" } }]
 
 [[claims]]
 id = "define-knowledge"
@@ -40,12 +43,12 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence.format.evid", select = { lines = "263-326" } },
-  { ref = "code.evidence.format.evid", select = { lines = "477-519" } },
-  { ref = "code.evidence.format.evid", select = { lines = "521-529" } },
-  { ref = "code.evidence.format.evid", select = { lines = "532-540" } },
-  { ref = "code.evidence.format.evid", select = { lines = "542-568" } },
-  { ref = "code.evidence.format.evid", select = { lines = "750-808" } },
+  { ref = "code.evidence.format.evid", select = { lines = "276-339" } },
+  { ref = "code.evidence.format.evid", select = { lines = "490-521" } },
+  { ref = "code.evidence.format.evid", select = { lines = "523-531" } },
+  { ref = "code.evidence.format.evid", select = { lines = "534-542" } },
+  { ref = "code.evidence.format.evid", select = { lines = "544-568" } },
+  { ref = "code.evidence.format.evid", select = { lines = "741-799" } },
   { ref = "code.evidence.format.template", select = { lines = "1-19" } },
   { ref = "test.evidence.format", select = { lines = "72-141" } }]
 
@@ -55,9 +58,9 @@ select = { heading = "## Ways to Select Part of a Document" }
 note = "The five selector forms and what each selects, including that a heading selects its section with subsections."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Selectors" } },
-  { ref = "code.span-select.lib", select = { lines = "118-159" } },
-  { ref = "code.span-select.lib", select = { lines = "161-184" } },
-  { ref = "code.span-select.lib", select = { lines = "203-248" } },
+  { ref = "code.span-select.lib", select = { lines = "123-164" } },
+  { ref = "code.span-select.lib", select = { lines = "166-189" } },
+  { ref = "code.span-select.lib", select = { lines = "208-253" } },
   { ref = "test.span-select.boundaries", select = { lines = "195-222" } },
   { ref = "test.span-select.boundaries", select = { lines = "174-193" } }]
 
@@ -67,11 +70,11 @@ select = { heading = "## Ways to Refer to Evidence" }
 note = "Targets are tried as IDs, then subject or evidence file paths or directories; `ID#CLAIM` selects one claim for pinning and assessment; Ledger commands take `ID@VERSION` with a prefix of the version's identity."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "code.evidence.workspace", select = { lines = "675-724" } },
-  { ref = "code.evidence.pin", select = { lines = "181-195" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "260-284" } },
+  { ref = "code.evidence.workspace", select = { lines = "695-744" } },
+  { ref = "code.evidence.pin", select = { lines = "185-199" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "251-275" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1669" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2108-2129" } }]
 
 [[claims]]
 id = "update-knowledge"
@@ -83,10 +86,10 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "182-228" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence.update", select = { lines = "314-318" } },
-  { ref = "code.evidence.update", select = { lines = "602-678" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "244-258" } },
+  { ref = "code.evidence.update", select = { lines = "315-319" } },
+  { ref = "code.evidence.update", select = { lines = "614-691" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } }]
 
 [[claims]]
@@ -99,8 +102,8 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
   { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } }]
 
 [[claims]]
 id = "look-at-history"
@@ -112,8 +115,8 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "470-518" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "485-533" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } }]
 
 [[claims]]
 id = "undo-things"
@@ -122,10 +125,10 @@ note = "`revert ID@VERSION` records a new version repeating an earlier one, and 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1587-1609" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1611-1646" } },
-  { ref = "code.evidence.status", select = { lines = "499-518" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2041-2063" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2065-2106" } },
+  { ref = "code.evidence.status", select = { lines = "521-540" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } }]
 
 [[claims]]
 id = "move-between-branches"
@@ -134,9 +137,9 @@ note = "`branch` lists, `branch NAME` creates, `branch -d NAME` deletes a branch
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "248-274" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1406-1413" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "287-306" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1838-1845" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1046-1095" } }]
 
 [[claims]]
 id = "combine-diverged-branches"
@@ -144,10 +147,10 @@ select = { heading = "## Combine Diverged Branches" }
 note = "`merge NAME` integrates another branch, `resolve ID` writes conflict markers, and `resolve ID --take ours|theirs` records one side."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "276-313" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1512-1609" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "303-340" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "894-951" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1550-1647" } }]
 
 [[claims]]
 id = "add-a-remote"
@@ -156,10 +159,10 @@ note = "A peer is configured as `remote.NAME.url` (here in the local layer), and
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
+  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "186-195" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "13-68" } }]
+  { ref = "test.evidence-cli.distributed", select = { lines = "13-80" } }]
 
 [[claims]]
 id = "push-your-changes"
@@ -167,8 +170,8 @@ select = { heading = "## Push Your Changes" }
 note = "`push NAME` sends the current branch's records to that remote, and `push` without a name uses the remote when exactly one is configured."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "323-384" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } }]
 
 [[claims]]
 id = "pull-changes"
@@ -178,21 +181,21 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "136-182" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "386-461" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "149-196" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "400-481" } }]
 
 [[claims]]
 id = "serve-a-peer"
 select = { heading = "## Serve a Peer" }
-note = "The daemon Extension serves the project of its directory on `--listen`, and accepts pushes only when `daemon.receive` allows them."
+note = "The daemon Extension serves the project of its directory on `--listen`, and accepts pushes only when `extensions.daemon.receive` allows them."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "526-576" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "706-756" } },
   { ref = "code.evidence-daemon.lib" },
-  { ref = "test.evidence-daemon.cli", select = { lines = "130-183" } }]
+  { ref = "test.evidence-daemon.cli", select = { lines = "132-185" } }]
 
 [[claims]]
 id = "measure-and-assess"
@@ -205,11 +208,11 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "code.evidence-assess.main", select = { lines = "16-51" } },
-  { ref = "code.evidence-assess.main", select = { lines = "53-82" } },
+  { ref = "code.evidence-assess.main", select = { lines = "53-80" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
   { ref = "test.evidence-assess.coverage", select = { lines = "141-168" } },
-  { ref = "test.evidence-assess.coverage", select = { lines = "170-202" } },
-  { ref = "test.evidence-assess.coverage", select = { lines = "327-391" } }]
+  { ref = "test.evidence-assess.coverage", select = { lines = "170-205" } },
+  { ref = "test.evidence-assess.coverage", select = { lines = "330-394" } }]
 
 [[claims]]
 id = "publish-a-wiki"
@@ -219,8 +222,8 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
   { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
   { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "50-84" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "242-286" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "52-86" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "246-290" } },
   { ref = "test.evidence-wiki.cli", select = { lines = "35-160" } }]
 
 [[claims]]
@@ -231,12 +234,12 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "code.evidence.layout", select = { lines = "200-249" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
-  { ref = "code.evidence.format.config", select = { lines = "57-67" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } }]
+  { ref = "code.evidence.layout", select = { lines = "200-250" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "code.evidence.format.config", select = { lines = "53-63" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } }]
 
 [[claims]]
 id = "maintenance"
@@ -245,25 +248,25 @@ note = "`gc` verifies and collects the object store, `--list-cmds` lists built-i
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "499-534" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "144-159" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
+  { ref = "code.evidence.distributed.inspect", select = { lines = "500-530" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "159-174" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
   { ref = "code.evidence-completions.main", select = { lines = "9-15" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1388-1444" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1426-1482" } },
   { ref = "test.evidence-completions.cli", select = { lines = "5-23" } }]
 
 [[claims]]
 id = "important-files"
 select = { heading = "## Important Files" }
-note = "Evidence files beside subjects, `.evidence/` with its configuration layers and the shared lockfile, the global layer, `.evidenceignore`, and `.asse` assessment records beside evidence files."
+note = "The project has evidence definitions, configuration, shared Ledger records and objects, and participant-local data. Assessment records can accompany evidence files."
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence.workspace", select = { lines = "187-242" } },
-  { ref = "code.evidence.layout", select = { lines = "84-100" } },
+  { ref = "code.evidence.workspace", select = { lines = "188-255" } },
+  { ref = "code.evidence.layout", select = { lines = "82-100" } },
   { ref = "code.evidence.layout", select = { lines = "187-198" } },
-  { ref = "code.evidence.lockfile", select = { lines = "1-22" } },
-  { ref = "code.evidence.assessment", select = { lines = "105-134" } }]
+  { ref = "code.evidence.adoption", select = { lines = "1-20" } },
+  { ref = "code.evidence.assessment", select = { lines = "104-133" } }]

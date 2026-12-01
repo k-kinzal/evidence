@@ -4,6 +4,9 @@ use std::path::PathBuf;
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum Error {
+    /// A local index operation failed.
+    #[error("local state database: {0}")]
+    Index(#[from] rusqlite::Error),
     /// I/O failed at a path.
     #[error("{path}: {source}")]
     Io {
@@ -28,7 +31,8 @@ pub enum Error {
 }
 
 impl Error {
-    pub(crate) fn io(path: impl Into<PathBuf>, source: std::io::Error) -> Self {
+    /// Attaches the failing path to an I/O error.
+    pub fn io(path: impl Into<PathBuf>, source: std::io::Error) -> Self {
         Self::Io {
             path: path.into(),
             source,

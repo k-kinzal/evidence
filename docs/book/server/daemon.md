@@ -1,7 +1,7 @@
 # The Daemon
 
 `evidence-daemon` makes a project reachable over TCP so clients can clone from it, fetch
-from it, and—if you allow it—push to it using a `tcp://` URL. It's a separate program, an
+from it, and—if you allow it—push to it using a `tls://` URL or a loopback `tcp://` URL. It's a separate program, an
 [extension](../customizing/extensions.md), installed alongside the CLI:
 
 ```sh
@@ -27,10 +27,10 @@ configure it otherwise.
 flowchart LR
   c1["client 127.0.0.1"] -- "fetch" --> d["evidence-daemon"]
   c2["client 192.168.10.7"] -- "push main" --> d
-  d -- "allowed by [daemon.write]?" --> s[("srv/scores (bare)")]
+  d -- "allowed by [extensions.daemon.write]?" --> s[("srv/scores (bare)")]
 ```
 
-*Figure: Every client can fetch. A push is stored only if `[daemon.write]` permits that
+*Figure: Every client can fetch. A push is stored only if `[extensions.daemon.write]` permits that
 branch from the client's address.*
 
 ## Starting the Daemon
@@ -90,23 +90,23 @@ once the daemon is configured to accept pushes.
 
 ## Allowing Pushes
 
-Push access is configured in the served project under `[daemon]`. Place these settings in
+Push access is configured in the served project under `[extensions.daemon]`. Place these settings in
 that project's local configuration file, `.evidence/config.local.toml`, since they belong
 to the server rather than the project's shared configuration:
 
 ```console
 $ cd srv/scores
-$ evidence config set --local daemon.receive true
-Set daemon.receive in /path/to/srv/scores/.evidence/config.local.toml
-$ evidence config set --local daemon.write.main '["127.0.0.1"]'
-Set daemon.write.main in /path/to/srv/scores/.evidence/config.local.toml
-$ evidence config set --local 'daemon.write.*' '[]'
-Set daemon.write.* in /path/to/srv/scores/.evidence/config.local.toml
+$ evidence config set --local extensions.daemon.receive true
+Set extensions.daemon.receive in /path/to/srv/scores/.evidence/config.local.toml
+$ evidence config set --local extensions.daemon.write.main '["127.0.0.1"]'
+Set extensions.daemon.write.main in /path/to/srv/scores/.evidence/config.local.toml
+$ evidence config set --local 'extensions.daemon.write.*' '[]'
+Set extensions.daemon.write.* in /path/to/srv/scores/.evidence/config.local.toml
 $ cat .evidence/config.local.toml
-[daemon]
+[extensions.daemon]
 receive = true
 
-[daemon.write]
+[extensions.daemon.write]
 main = ["127.0.0.1"]
 "*" = []
 ```
@@ -114,13 +114,13 @@ main = ["127.0.0.1"]
 These three settings control who can push and where:
 
 - `receive = true` enables pushes. Without it, the rules below are ignored.
-- `[daemon.write]` maps each branch name to the client addresses allowed to push records
+- `[extensions.daemon.write]` maps each branch name to the client addresses allowed to push records
   for that branch. Each entry is an IPv4 or IPv6 address or a CIDR network such as
   `192.168.10.0/24`.
 - `"*"` sets the fallback rule for any branch without its own entry. An empty list allows
   no one.
 
-On the command line, write the fallback key as `daemon.write.*`.
+On the command line, write the fallback key as `extensions.daemon.write.*`.
 
 After restarting the daemon, Carol's push succeeds:
 
@@ -155,8 +155,8 @@ sent by a client:
 
 | Key | Limit | Default |
 |-----|-------|---------|
-| `daemon.push_bytes` | per push | 256 MiB |
-| `daemon.peer_bytes` | in total, per client IP address | 4 GiB |
+| `extensions.daemon.push_bytes` | per push | 256 MiB |
+| `extensions.daemon.peer_bytes` | in total, per client IP address | 4 GiB |
 
 The running total per address is stored in the served project under
 `.evidence/distributed/local/daemon/`, with one file per address:
@@ -183,9 +183,8 @@ well-formed, and that every parent is either already stored or arrived earlier i
 push. It then requests any objects the record needs that it doesn't already have. An
 existing record is never overwritten.
 
-Remember that the daemon doesn't authenticate clients or encrypt connections (see
-[The Protocols](protocols.md)). Treat `[daemon.write]` as a safeguard against mistakes on
-a trusted network, not as a security boundary.
+On a network listener each participant authenticates its peer with TLS 1.3. The branch
+write rules apply after the handshake. See [The Protocols](protocols.md).
 
 ## Stopping the Daemon
 

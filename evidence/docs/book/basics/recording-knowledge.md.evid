@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.basics.recording-knowledge"
 title = "Recording Knowledge"
 tags = ["docs"]
 subject = "../../../../docs/book/basics/recording-knowledge.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -24,9 +27,9 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## What an Update Is" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence.format.evid", select = { lines = "101-128" } },
-  { ref = "code.evidence.format.evid", select = { lines = "139-189" } },
-  { ref = "code.evidence.update", select = { lines = "1522-1542" } },
+  { ref = "code.evidence.format.evid", select = { lines = "113-140" } },
+  { ref = "code.evidence.format.evid", select = { lines = "151-202" } },
+  { ref = "code.evidence.update", select = { lines = "1625-1677" } },
 ]
 
 [[claims]]
@@ -40,20 +43,20 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence.format.evid", select = { lines = "263-326" } },
+  { ref = "code.evidence.format.evid", select = { lines = "276-339" } },
   { ref = "code.evidence.format.template", select = { lines = "41-70" } },
   { ref = "code.evidence.format.template", select = { lines = "91-123" } },
   { ref = "code.evidence.exec", select = { lines = "155-178" } },
-  { ref = "code.evidence.status", select = { lines = "407-458" } },
-  { ref = "code.evidence.update", select = { lines = "397-422" } },
+  { ref = "code.evidence.status", select = { lines = "429-480" } },
+  { ref = "code.evidence.update", select = { lines = "408-433" } },
   { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "306-346" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "374-393" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "394-396" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "300-320" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "321-361" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "389-408" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "409-411" } },
   { ref = "code.evidence.format.template", select = { lines = "140-151" } },
   { ref = "code.evidence.exec", select = { lines = "420-433" } },
-  { ref = "test.evidence.format", select = { lines = "639-671" } },
+  { ref = "test.evidence.format", select = { lines = "635-667" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
 ]
 
@@ -64,11 +67,11 @@ note = "The first update records a `define` version for the new evidence file an
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "862-908" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1446-1510" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-219" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1338-1401" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1412-1456" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-483" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } },
 ]
 
 [[claims]]
@@ -80,10 +83,10 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
-  { ref = "code.evidence.status", select = { lines = "532-587" } },
-  { ref = "code.evidence.status", select = { lines = "270-309" } },
-  { ref = "code.evidence.update", select = { lines = "602-678" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "862-908" } },
+  { ref = "code.evidence.status", select = { lines = "554-609" } },
+  { ref = "code.evidence.status", select = { lines = "291-331" } },
+  { ref = "code.evidence.update", select = { lines = "614-691" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1338-1401" } },
   { ref = "test.evidence.acceptance", select = { lines = "728-755" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
 ]
@@ -98,14 +101,14 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
-  { ref = "code.evidence.format.evid", select = { lines = "542-568" } },
+  { ref = "code.evidence.format.evid", select = { lines = "544-568" } },
   { ref = "code.evidence.exec", select = { lines = "47-53" } },
-  { ref = "code.evidence.workspace", select = { lines = "579-631" } },
-  { ref = "code.evidence.workspace", select = { lines = "633-673" } },
-  { ref = "code.evidence.update", select = { lines = "423-462" } },
-  { ref = "code.evidence.update", select = { lines = "602-678" } },
+  { ref = "code.evidence.workspace", select = { lines = "599-651" } },
+  { ref = "code.evidence.workspace", select = { lines = "653-693" } },
+  { ref = "code.evidence.update", select = { lines = "434-473" } },
+  { ref = "code.evidence.update", select = { lines = "614-691" } },
   { ref = "code.evidence.graph_props", select = { lines = "65-90" } },
-  { ref = "test.evidence.project", select = { lines = "889-1041" } },
+  { ref = "test.evidence.project", select = { lines = "926-1078" } },
 ]
 
 [[claims]]
@@ -121,9 +124,9 @@ evidence = [
   { ref = "code.evidence.exec", select = { lines = "55-95" } },
   { ref = "code.evidence.exec", select = { lines = "97-115" } },
   { ref = "code.evidence.exec", select = { lines = "253-312" } },
-  { ref = "code.evidence.update", select = { lines = "790-874" } },
-  { ref = "code.evidence.update", select = { lines = "1543-1580" } },
-  { ref = "test.evidence.project", select = { lines = "2154-2225" } },
+  { ref = "code.evidence.update", select = { lines = "832-927" } },
+  { ref = "code.evidence.update", select = { lines = "1678-1715" } },
+  { ref = "test.evidence.project", select = { lines = "2198-2269" } },
   { ref = "test.evidence.acceptance", select = { lines = "728-755" } },
 ]
 
@@ -135,11 +138,11 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
-  { ref = "code.evidence.status", select = { lines = "499-518" } },
-  { ref = "code.evidence.update", select = { lines = "320-355" } },
-  { ref = "code.evidence.update", select = { lines = "356-396" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
-  { ref = "test.evidence.project", select = { lines = "1249-1265" } },
+  { ref = "code.evidence.status", select = { lines = "521-540" } },
+  { ref = "code.evidence.update", select = { lines = "321-356" } },
+  { ref = "code.evidence.update", select = { lines = "357-407" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "300-320" } },
+  { ref = "test.evidence.project", select = { lines = "1286-1302" } },
   { ref = "test.evidence.acceptance", select = { lines = "128-154" } },
 ]
 
@@ -152,17 +155,17 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence.format.evid", select = { lines = "398-430" } },
-  { ref = "code.evidence.format.evid", select = { lines = "442-475" } },
-  { ref = "code.evidence.update", select = { lines = "759-782" } },
-  { ref = "code.evidence.update", select = { lines = "1011-1039" } },
-  { ref = "code.evidence.update", select = { lines = "1582-1611" } },
+  { ref = "code.evidence.format.evid", select = { lines = "411-443" } },
+  { ref = "code.evidence.format.evid", select = { lines = "455-488" } },
+  { ref = "code.evidence.update", select = { lines = "801-824" } },
+  { ref = "code.evidence.update", select = { lines = "1064-1092" } },
+  { ref = "code.evidence.update", select = { lines = "1717-1752" } },
   { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "306-346" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "260-270" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "321-361" } },
   { ref = "test.evidence.acceptance", select = { lines = "708-726" } },
-  { ref = "test.evidence.project", select = { lines = "1152-1197" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
+  { ref = "test.evidence.project", select = { lines = "1189-1234" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "694-713" } },
 ]
 
 [[claims]]
@@ -176,14 +179,14 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Propagation" } },
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
   { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
-  { ref = "code.evidence.workspace", select = { lines = "675-724" } },
-  { ref = "code.evidence.update", select = { lines = "238-300" } },
-  { ref = "code.evidence.update", select = { lines = "314-318" } },
-  { ref = "code.evidence.update", select = { lines = "464-535" } },
-  { ref = "code.evidence.update", select = { lines = "602-678" } },
-  { ref = "code.evidence.update", select = { lines = "705-745" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "347-355" } },
-  { ref = "test.evidence.project", select = { lines = "1199-1247" } },
+  { ref = "code.evidence.workspace", select = { lines = "695-744" } },
+  { ref = "code.evidence.update", select = { lines = "238-301" } },
+  { ref = "code.evidence.update", select = { lines = "315-319" } },
+  { ref = "code.evidence.update", select = { lines = "475-546" } },
+  { ref = "code.evidence.update", select = { lines = "614-691" } },
+  { ref = "code.evidence.update", select = { lines = "746-786" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "362-370" } },
+  { ref = "test.evidence.project", select = { lines = "1236-1284" } },
   { ref = "test.evidence.acceptance", select = { lines = "1226-1322" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
 ]
@@ -191,19 +194,19 @@ evidence = [
 [[claims]]
 id = "other-production-settings"
 select = { heading = "## Other Production Settings" }
-note = "The remaining production keys `stdin`, `cwd`, `env`, `timeout` (default `execution.timeout`), `interval` (then `due`), and `acquisition` (default for a subject writer without inputs), and why acquisitions matter when sharing."
+note = "Execution settings control input, environment, directory, timeout and update interval. The acquisition field explicitly selects independent retrieval."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Productions" } },
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
-  { ref = "spec.reproduction", select = { heading = "## Three Kinds of Knowledge" } },
-  { ref = "code.evidence.format.evid", select = { lines = "263-326" } },
-  { ref = "code.evidence.format.evid", select = { lines = "328-347" } },
-  { ref = "code.evidence.format.evid", select = { lines = "750-808" } },
+  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
+  { ref = "code.evidence.format.evid", select = { lines = "276-339" } },
+  { ref = "code.evidence.format.evid", select = { lines = "341-360" } },
+  { ref = "code.evidence.format.evid", select = { lines = "741-799" } },
   { ref = "code.evidence.exec", select = { lines = "117-153" } },
   { ref = "code.evidence.exec", select = { lines = "314-343" } },
-  { ref = "code.evidence.status", select = { lines = "459-476" } },
+  { ref = "code.evidence.status", select = { lines = "481-498" } },
   { ref = "code.evidence.exec", select = { lines = "435-445" } },
-  { ref = "test.evidence.project", select = { lines = "2115-2152" } },
-  { ref = "test.evidence.project", select = { lines = "2154-2225" } },
-  { ref = "test.evidence.project", select = { lines = "1199-1247" } },
+  { ref = "test.evidence.project", select = { lines = "2159-2196" } },
+  { ref = "test.evidence.project", select = { lines = "2198-2269" } },
+  { ref = "test.evidence.project", select = { lines = "1236-1284" } },
 ]

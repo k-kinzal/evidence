@@ -1,13 +1,16 @@
-version = 1
+version = 2
 id = "doc.performance"
 title = "Benchmarking Core and Ledger"
 tags = ["docs", "benchmark"]
 subject = "../../docs/performance.md"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "commands"
 select = { lines = "1-11" }
-evidence = ["bench.core-ledger", { ref = "manifest.evidence", select = { lines = "44-46" } }]
+evidence = ["bench.core-ledger", { ref = "manifest.evidence", select = { lines = "50-52" } }]
 
 [[claims]]
 id = "workloads"

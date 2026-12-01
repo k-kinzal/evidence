@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.server.index"
 title = "Evidence on a Server"
 tags = ["docs"]
 subject = "../../../../docs/book/server/index.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "no-server-needed"
@@ -11,7 +14,7 @@ note = "Any participant can fetch from any other it can reach and keeps the reco
 evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
 ]
 
 [[claims]]
@@ -21,7 +24,7 @@ note = "The usual shared peer is a bare peer that holds only records and shared 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1540-1549" } },
 ]
 
 [[claims]]
@@ -33,8 +36,8 @@ evidence = [
   { ref = "agents", select = { heading = "#### Identity" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "215-222" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "69-142" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "585-608" } },
 ]
 
 [[claims]]

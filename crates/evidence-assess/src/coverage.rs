@@ -501,7 +501,7 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
             Ok(report) => found.extend(report.broad),
             Err(evidence::Error::NonTextSubject(_)) => {}
             Err(error) => {
-                errors.push(serde_json::json!({"id": pair.id, "reason": error.to_string()}))
+                errors.push(serde_json::json!({"id": pair.id, "reason": error.to_string()}));
             }
         }
     }

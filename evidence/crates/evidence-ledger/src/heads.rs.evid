@@ -1,0 +1,14 @@
+version = 2
+id = "code.evidence-ledger.heads"
+title = "crates/evidence-ledger/src/heads.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-ledger/src/heads.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "responsibility"
+select = { whole = true }
+note = "Each branch selects one immutable record per evidence identifier. An adoption publishes the pointer with the worktree transaction."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]

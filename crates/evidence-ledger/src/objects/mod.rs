@@ -30,8 +30,8 @@ pub use chunks::{CHUNK_SIZE, ChunkReader, ChunkStore, ChunkWriter};
 pub use cipher::EncryptionKey;
 pub use id::{ALGORITHM, Hasher, ObjectId, ParseObjectIdError};
 pub use store::{
-    Filter, ObjectKind, PruneReport, Storage, Store, VerifyReport, hash_path, hash_path_filtered,
-    include_all,
+    Filter, ObjectKind, ObjectRef, PruneReport, Storage, Store, VerifyReport, hash_path,
+    hash_path_filtered, include_all,
 };
 pub(crate) use store::{list_at, split_path};
 pub use tree::{EntryKind, Tree, TreeEntry};

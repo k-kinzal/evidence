@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.span-select.text_fragment"
 title = "crates/span-select/src/text_fragment.rs"
 tags = ["code"]
 subject = "../../../../crates/span-select/src/text_fragment.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "text-directive"

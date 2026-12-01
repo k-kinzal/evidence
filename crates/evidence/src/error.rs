@@ -54,6 +54,22 @@ pub enum Error {
 }
 
 impl Error {
+    /// Whether reading an identified object failed because its bytes are absent.
+    pub fn missing_object(&self) -> bool {
+        matches!(
+            self,
+            Self::Store(evidence_ledger::objects::Error::NotFound(_))
+        )
+    }
+
+    /// Whether stored bytes failed their content-address check.
+    pub fn digest_mismatch(&self) -> bool {
+        matches!(
+            self,
+            Self::Store(evidence_ledger::objects::Error::DigestMismatch(_))
+        )
+    }
+
     pub(crate) fn io(path: impl Into<PathBuf>, source: std::io::Error) -> Self {
         Self::Io {
             path: path.into(),

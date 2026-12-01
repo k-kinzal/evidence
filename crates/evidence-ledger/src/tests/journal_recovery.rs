@@ -15,6 +15,7 @@ fn replayed_deletions_tolerate_a_target_that_is_already_absent() {
     let journal_note = dir.path().join("journal/README.txt");
     std::fs::write(&journal_note, b"operator note").unwrap();
     let manifest = Manifest {
+        indexes: BTreeMap::new(),
         entries: transaction.entries.clone(),
         deletions: transaction.deletions.clone(),
         final_entries: transaction.final_entries.clone(),
@@ -77,4 +78,41 @@ fn dropping_the_writer_lock_releases_it_even_with_a_duplicated_descriptor() {
     let next = journal.lock().unwrap();
     drop(duplicate);
     drop(next);
+}
+
+#[test]
+fn dependent_adoptions_rollback_together_and_preserve_database_rows() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = crate::journal::Journal::at(dir.path());
+    let index = crate::index::Index::at(dir.path().join("local.sqlite"));
+    let subject = dir.path().join("subject");
+    let extra = dir.path().join("extra");
+    std::fs::write(&subject, b"old").unwrap();
+    let lock = journal.lock().unwrap();
+    let mut initial = journal.begin("initial").unwrap();
+    initial
+        .stage_index(&index, "test", "head", Some(b"old"))
+        .unwrap();
+    initial.commit().unwrap();
+
+    let outcome: crate::Result<()> = journal.operation(|| {
+        let mut first = journal.begin("first")?;
+        first.stage_bytes(&subject, b"one")?;
+        first.stage_index(&index, "test", "head", Some(b"one"))?;
+        first.commit()?;
+        assert!(journal.read_lock().is_err());
+        assert_eq!(std::fs::read(&subject).unwrap(), b"one");
+        let mut second = journal.begin("second")?;
+        second.stage_bytes(&subject, b"two")?;
+        second.stage_bytes(&extra, b"two")?;
+        second.stage_index(&index, "test", "head", Some(b"two"))?;
+        second.commit()?;
+        Err(crate::Error::Invalid("stop the operation".into()))
+    });
+    assert!(outcome.is_err());
+    assert_eq!(std::fs::read(subject).unwrap(), b"old");
+    assert!(!extra.exists());
+    assert_eq!(index.get("test", "head").unwrap().unwrap(), b"old");
+    drop(lock);
+    assert_eq!(journal.read_lock().unwrap().pending(), 0);
 }

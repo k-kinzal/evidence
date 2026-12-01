@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "manifest.evidence-daemon"
 title = "crates/evidence-daemon/Cargo.toml"
 tags = ["manifest"]
 subject = "../../../crates/evidence-daemon/Cargo.toml"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "package"
@@ -15,7 +18,7 @@ evidence = [
 
 [[claims]]
 id = "dependencies"
-select = { lines = "11-17" }
+select = { lines = "11-18" }
 note = "The Core as a library, whose Ledger the daemon serves, with argument parsing and logging."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.xtask.main"
 title = "xtask/src/main.rs"
 tags = ["code"]
 subject = "../../../xtask/src/main.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-docs"
@@ -24,30 +27,30 @@ note = "Dispatches `schemas` and `schemas --check` against `schemas/` of the wor
 
 [[claims]]
 id = "usage-error"
-select = { lines = "22-27" }
+select = { lines = "23-25" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 note = "Rejects an unknown or missing task with the usage."
 
 [[claims]]
 id = "workspace-root"
-select = { lines = "30-34" }
+select = { lines = "29-33" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 note = "Locates the workspace root independent of the working directory."
 
 [[claims]]
 id = "all-schemas"
-select = { lines = "36-42" }
+select = { lines = "35-41" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "code.evidence.format.schema", select = { lines = "12-68" } }, { ref = "code.evidence.format.schema", select = { lines = "70-76" } }]
 note = "The published schemas of evidence files and configuration, generated from the types the Core reads."
 
 [[claims]]
 id = "write-or-check-schemas"
-select = { lines = "44-62" }
+select = { lines = "43-61" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }, { ref = "spec.interfaces", select = { heading = "## Validation" } }]
 note = "Writes each generated schema whose saved file differs, or with `--check` lists it as out of date."
 
 [[claims]]
 id = "remove-orphans"
-select = { lines = "63-101" }
+select = { lines = "62-100" }
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 note = "Removes schemas that are no longer generated, or with `--check` lists them, and fails while anything is out of date."

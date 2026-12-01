@@ -113,7 +113,7 @@ and the record explains why its content can't be restored:
     "kind": "pin",
     "at": "2026-11-28T07:08:09.900849Z",
     "path": "notes/salaries.md.evid",
-    "definition": "version = 1\nid = \"salaries\"\n",
+    "definition": "version = 2\nid = \"salaries\"\n",
     "dependencies": [],
     "local_only": "the private editable subject has no replay inputs"
 }
@@ -125,7 +125,7 @@ Nothing a peer sends advances your history on its own. Evidence applies a fetche
 when it descends from your current one; concurrent versions are joined by a merge or
 conflict record that your own project writes. Two settings narrow this further:
 `branch.<name>.remote` restricts a branch so only one remote can advance it, and a
-daemon's `[daemon.write]` decides whose records a shared peer accepts. Both are covered
+daemon's `[extensions.daemon.write]` decides whose records a shared peer accepts. Both are covered
 in [Maintaining a Project](../distributed/maintaining.md).
 
 Because each receiver makes that decision locally, the ledger needs no consensus protocol.
@@ -135,7 +135,7 @@ correctness rests on the records themselves, not on the peer hosting them.
 ## Adoption Is Atomic
 
 Adopting a version usually means changing several files together: a subject, its evidence
-file, the lockfile, and private state. Evidence stages them and commits them as a single
+file, the selected Ledger head, and private state. Evidence stages them and commits them as a single
 unit, so a crash leaves either all of them updated or none.
 [The Journal](journal.md) explains how.
 

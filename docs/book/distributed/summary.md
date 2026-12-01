@@ -6,7 +6,7 @@ exchange—and which settings build each of them. As a contributor, you've seen 
 are never rejected for being concurrent, that the next update integrates them with a merge
 or a conflict record, and that a changed source flags the knowledge that cites it. As a
 maintainer, you can receive a branch, review and merge it, publish `main`, and use
-`[daemon.write]` and `branch.main.remote` so that the main line changes only through
+`[extensions.daemon.write]` and `branch.main.remote` so that the main line changes only through
 review. You also know why acquired data never travels between peers, and how `locator` and
 `reconstruct` let everyone retrieve the same version anyway.
 

@@ -1,86 +1,89 @@
-version = 1
+version = 2
 id = "code.evidence.plain"
 title = "crates/evidence/src/plain.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/plain.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
 select = { lines = "1-14" }
 note = "The Core publishes a shared plaintext snapshot alongside the evidence definition that accepted it."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
 ]
 
 [[claims]]
 id = "publish"
-select = { lines = "16-41" }
+select = { lines = "16-39" }
 note = "Publishes a plaintext snapshot from a shareable subject inside the project and records the identity of its accepted definition."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
 ]
 
 [[claims]]
 id = "invalid-snapshot"
-select = { lines = "43-45" }
+select = { lines = "41-43" }
 note = "The error for a shared plaintext snapshot that fails its checks."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "388-433" } }, { ref = "code.evidence.plain", select = { lines = 62 } }, { ref = "code.evidence-ledger.shared", select = { lines = "446-449" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "460-505" } }, { ref = "code.evidence.plain", select = { lines = "61-65" } }, { ref = "code.evidence-ledger.shared", select = { lines = "518-521" } },
 ]
 
 [[claims]]
 id = "definition-identity"
-select = { lines = "47-50" }
-note = "The identity of the definition a snapshot was accepted with, as named in the lockfile."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+select = { lines = "45-48" }
+note = "The identity of the definition a snapshot was accepted with, as named in the selected record."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
 
 [[claims]]
 id = "object-of"
-select = { lines = "55-61" }
+select = { lines = "53-59" }
 note = "The kind and manifest of a published snapshot."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "388-433" } }, { ref = "code.evidence.plain", select = { lines = 62 } }, { ref = "code.evidence-ledger.shared", select = { lines = "446-449" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "460-505" } }, { ref = "code.evidence.plain", select = { lines = "61-65" } }, { ref = "code.evidence-ledger.shared", select = { lines = "518-521" } },
 ]
 
 [[claims]]
 id = "snapshot-id"
-select = { lines = "63-67" }
+select = { lines = "61-65" }
 note = "The identity of a published snapshot, read from its manifest or tree without materializing its data."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
 
 [[claims]]
 id = "import-snapshot"
-select = { lines = "69-74" }
+select = { lines = "78-149" }
 note = "Imports a published snapshot into the local plaintext store."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "388-433" } }, { ref = "code.evidence.plain", select = { lines = 62 } }, { ref = "code.evidence-ledger.shared", select = { lines = "446-449" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "460-505" } }, { ref = "code.evidence.plain", select = { lines = "61-65" } }, { ref = "code.evidence-ledger.shared", select = { lines = "518-521" } },
 ]
 
 [[claims]]
 id = "verify"
-select = { lines = "76-85" }
+select = { lines = "67-76" }
 note = "Verifies the shared plaintext parts and every published root, and reports those that fail, as `evidence gc` does."
 evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
 
 [[claims]]
 id = "restore-available"
-select = { lines = "87-145" }
+select = { lines = "78-149" }
 note = "Restores every pair whose accepted version is a published plaintext snapshot and whose subject is absent or being replaced by an applied version, verifying its identity and committing it through the journal."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
 ]
 
 [[claims]]
 id = "recovered-state"
-select = { lines = "147-186" }
+select = { lines = "151-193" }
 note = "The private state after restoring a plaintext version: the pins and the adopted snapshot of generated knowledge; local state recording a different snapshot is rejected."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },

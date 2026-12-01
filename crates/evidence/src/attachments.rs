@@ -41,10 +41,14 @@ fn index_path(layout: &Layout) -> PathBuf {
 
 pub(crate) fn load(layout: &Layout) -> Result<Vec<Attachment>> {
     let path = index_path(layout);
-    let bytes = match std::fs::read(&path) {
-        Ok(bytes) => bytes,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(e) => return Err(Error::io(&path, e)),
+    let bytes = if let Some(bytes) = layout.index().get("attachments", "all")? {
+        bytes
+    } else {
+        match std::fs::read(&path) {
+            Ok(bytes) => bytes,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(e) => return Err(Error::io(&path, e)),
+        }
     };
     serde_json::from_slice(&bytes).map_err(|e| Error::Invalid(format!("{}: {e}", path.display())))
 }
@@ -66,7 +70,7 @@ pub(crate) fn publish(
     layout: &Layout,
     index: &[Attachment],
     pair: &Pair,
-    known: impl Fn(&str, ObjectId) -> bool,
+    mut known: impl FnMut(&str, ObjectId) -> Result<bool>,
     objects: &evidence_ledger::SharedObjects,
 ) -> Result<NamespacedLinks> {
     let mut links = NamespacedLinks::new();
@@ -75,7 +79,7 @@ pub(crate) fn publish(
         entry.object.storage == Some(SnapshotStorage::Plain) && entry.owners.contains(&pair.id)
     }) {
         let id = entry.object.snapshot;
-        if known(&entry.namespace, id) {
+        if known(&entry.namespace, id)? {
             continue;
         }
         if store.is_none() {
@@ -128,7 +132,7 @@ pub struct RecordTransaction<'a> {
     attachments: Vec<Attachment>,
 }
 
-impl<'a> RecordTransaction<'a> {
+impl RecordTransaction<'_> {
     /// Pairs in the locked worktree.
     pub fn pairs(&self) -> &[Pair] {
         self.ws.pairs()
@@ -283,33 +287,47 @@ pub(crate) fn transact<T>(
         attachments: Vec::new(),
     };
     let value = action(&mut record)?;
+    let mut tx = layout.journal().begin("attachments")?;
     if !record.attachments.is_empty() {
         let mut index = load(layout)?;
-        let initial = index.len();
+        let mut owners = BTreeSet::new();
         for attachment in record.attachments {
             if !index.contains(&attachment) {
+                owners.extend(attachment.owners.iter().cloned());
                 index.push(attachment);
             }
         }
-        if index.len() != initial {
-            let path = index_path(layout);
-            if let Some(parent) = path.parent() {
-                evidence_ledger::prepare_key_directory(parent, true)?;
-            }
+        if !owners.is_empty() {
             let bytes = serde_json::to_vec(&index).map_err(|e| Error::Invalid(e.to_string()))?;
-            record.files.insert(path, bytes);
-        }
-    }
-    if !record.files.is_empty() {
-        let mut tx = layout.journal().begin("attachments")?;
-        for (path, bytes) in record.files {
-            if let Err(error) = tx.stage_bytes(&path, &bytes) {
-                tx.abort();
-                return Err(error.into());
+            tx.stage_index(&layout.index(), "attachments", "all", Some(&bytes))?;
+            let old = index_path(layout);
+            if old.exists() {
+                tx.stage_delete(&old);
             }
+            let staged = layout.staging(&mut tx)?;
+            let mut work = crate::distributed::Worktree::open(&staged)?;
+            let mut locks = crate::adoption::AdoptedSubjects::load(layout)?;
+            let skip = ws
+                .pairs()
+                .iter()
+                .map(|p| p.id.clone())
+                .chain(work.current_heads().into_keys())
+                .filter(|id| !owners.contains(id))
+                .collect();
+            work.stage_edits(
+                &ws,
+                jiff::Timestamp::now(),
+                &skip,
+                &index,
+                &mut locks,
+                &mut tx,
+            )?;
         }
-        tx.commit()?;
     }
+    for (path, bytes) in record.files {
+        tx.stage_bytes(&path, &bytes)?;
+    }
+    tx.commit()?;
     Ok(value)
 }
 

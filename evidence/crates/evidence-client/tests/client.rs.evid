@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence-client.client"
 title = "crates/evidence-client/tests/client.rs"
 tags = ["test"]
 subject = "../../../../crates/evidence-client/tests/client.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-implementations"
@@ -10,15 +13,15 @@ select = { lines = "1-28" }
 note = "Typed test extensions implement the Core contract. Root resolves a project from the supplied directory."
 evidence = [
   { ref = "code.evidence.extension", select = { lines = "9-19" } },
-  { ref = "code.evidence.project", select = { lines = "41-47" } },
+  { ref = "code.evidence.project", select = { lines = "49-55" } },
 ]
 
 [[claims]]
 id = "registration-and-dispatch"
-select = { lines = "29-71" }
+select = { lines = "29-68" }
 note = "Exercise directory-relative invocation, client isolation, name validation, duplicate rejection, type checks, and propagation of extension errors."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "code.evidence-client.extensions", select = { lines = "37-82" } },
-  { ref = "code.evidence-client.lib", select = { lines = "36-59" } },
+  { ref = "code.evidence-client.extensions", select = { lines = "56-90" } },
+  { ref = "code.evidence-client.lib", select = { lines = "25-47" } },
 ]

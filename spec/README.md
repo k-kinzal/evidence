@@ -48,7 +48,7 @@ Markdown headings and source line ranges keep citations focused on the supportin
 When wording changes or lines move, use `evidence status` to find affected claims. Check that
 each selected passage still supports its claim, fix any outdated selectors, then run
 `evidence update --offline --pin 'ID#CLAIM'`. Commit the definition edits with
-`.evidence/evidence.lock` and the newly shared objects. A matched pin records which versions
+the updated per-ID adoption references, immutable records and newly shared chunks. A matched pin records which versions
 were reviewed. Citation evaluations have their own records and coverage can be inspected
 with `evidence assess coverage --used spec/ --from evidence/crates`.
 

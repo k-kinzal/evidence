@@ -82,7 +82,7 @@ Next season starts in May.
 
 ```toml
 # brief.md.evid: the two points of the brief are requirements.
-version = 1
+version = 2
 id = "brief"
 
 [[extensions.assess.requirements]]
@@ -96,7 +96,7 @@ select = { lines = 6 }
 
 ```toml
 # summary.md.evid
-version = 1
+version = 2
 id = "summary"
 
 [[claims]]
@@ -342,7 +342,7 @@ by giving the claim a reason:
 id = "all"
 select = { lines = 3 }
 evidence = ["log"]
-broad = "The finding summarizes the whole log."
+extensions.assess.broad = "The finding summarizes the whole log."
 ```
 
 The reason acknowledges every broad range of the claim, its own and those of its citations. An
@@ -428,10 +428,7 @@ Use `evidence assess show TARGET` to list runs and `evidence assess show TARGET 
 read an archive. Public archives travel through the generic `assess` links of the owning
 pairs' Ledger histories. The Extension checks the archive format, the public input classes,
 and the result's relationship to the selected pair after Core verifies the content identity.
-Git can carry public sidecars and archives independently. Use `evidence assess migrate-sidecars`
-on older worktrees to register existing archives and their snapshot roots before collection.
-The Extension also reads the original `requirements`, `scope`, `satisfies`, `broad`, and
-`[coverage]` fields in version 1 projects.
+Git can carry public sidecars and archives independently.
 
 ## Evaluating Citation Correctness
 

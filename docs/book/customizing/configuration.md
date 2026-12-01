@@ -140,13 +140,13 @@ Environment variables override all three files.
 | `execution.jobs` | How many productions `evidence update` runs in parallel (default: the number of CPUs) |
 | `execution.timeout` | The default `timeout` for a production, such as `"10m"` |
 | `discovery.ignore` | Extra gitignore-style patterns of paths that Evidence skips when searching for evidence files |
-| `coverage.broad_share`, `coverage.broad_min_lines` | Thresholds for when a claim range counts as broad (defaults: `0.5` and `40`). See [Coverage](../tools/coverage.md#broad-claims) |
+| `extensions.assess.coverage.broad_share`, `extensions.assess.coverage.broad_min_lines` | Thresholds for when a claim range counts as broad (defaults: `0.5` and `40`). See [Coverage](../tools/coverage.md#broad-claims) |
 | `remote.NAME.url` | A peer URL. See [Working with Peers](../basics/working-with-peers.md) |
 | `branch.NAME.remote` | The only peer whose records may advance branch `NAME`. See [Maintaining a Project](../distributed/maintaining.md) |
 | `store.encryption` | Whether new snapshots are encrypted (default: `true`). See [Storage Policy](storage-policy.md) for what is shared |
 | `store.path` | Where the object store lives, relative to the project root (default: `.evidence/objects`) |
 | `gc.auto` | Whether Evidence periodically verifies and collects eligible objects after updates (default: `false`) |
-| `daemon.*` | TCP listener settings for `evidence daemon`. See [The Daemon](../server/daemon.md) |
+| `extensions.daemon.*` | TCP listener settings for `evidence daemon`. See [The Daemon](../server/daemon.md) |
 
 The [Configuration File](../../reference/guides/config-file.md) reference describes every
 key. The JSON Schema `schemas/config.schema.json` in the Evidence repository gives your

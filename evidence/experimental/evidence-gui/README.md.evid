@@ -1,0 +1,53 @@
+version = 2
+id = "readme.evidence-gui"
+title = "Evidence Workbench"
+tags = ["docs", "gui", "experimental"]
+subject = "../../../experimental/evidence-gui/README.md"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "purpose"
+select = { lines = "1-5" }
+evidence = [{ ref = "design.evidence-gui", select = { heading = "## Purpose and boundaries" } }]
+
+[[claims]]
+id = "launch"
+select = { heading = "## Launch" }
+evidence = [
+  { ref = "manifest.evidence-gui" },
+  { ref = "code.evidence-gui.main" },
+  { ref = "code.evidence-gui.bundle" },
+  { ref = "code.evidence-gui.bundle-info" },
+]
+
+[[claims]]
+id = "desktop-controls"
+select = { heading = "## Desktop controls" }
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
+  { ref = "code.evidence-gui.menus" },
+  { ref = "code.evidence-gui.screens" },
+  { ref = "code.evidence-gui.workbench" },
+]
+
+[[claims]]
+id = "workflows"
+select = { heading = "## Workflows" }
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Browsing the evidence graph" } },
+  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
+  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
+  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
+  { ref = "design.evidence-gui", select = { heading = "## Settings and tooling" } },
+]
+
+[[claims]]
+id = "development"
+select = { heading = "## Development" }
+evidence = [
+  { ref = "manifest.evidence-gui" },
+  { ref = "test.evidence-gui.model" },
+  { ref = "code.evidence-gui.input", select = { lines = "1-3" } },
+]

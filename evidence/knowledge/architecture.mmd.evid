@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "knowledge.architecture"
 title = "Evidence component diagram"
 tags = ["knowledge", "architecture"]
 format = "text"
+
+[storage]
+encryption = false
 
 [[productions]]
 name = "extract-mermaid"

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.layout"
 title = "crates/evidence/src/layout.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/layout.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
@@ -17,7 +20,7 @@ evidence = [
 id = "git-rules"
 select = { lines = "14-19" }
 note = "The `.evidence` directory name and the Git ignore and attribute rules for local and shared parts of it."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
 
 [[claims]]
 id = "layers-and-loaded-config"
@@ -27,7 +30,7 @@ evidence = [{ ref = "spec.interfaces", select = { heading = "### Layers and Prec
 
 [[claims]]
 id = "load-config"
-select = { lines = "38-82" }
+select = { lines = "38-80" }
 note = "Merges built-in defaults, the global, project, and local files, and environment variables whose first segment names a section, then extracts strictly."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
@@ -36,7 +39,7 @@ evidence = [
 
 [[claims]]
 id = "layer-paths-and-defaults"
-select = { lines = "84-100" }
+select = { lines = "82-100" }
 note = "The files of the layers, and a configuration of built-in defaults for inspecting a project whose configuration is invalid."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
@@ -69,25 +72,25 @@ evidence = [{ ref = "spec.interfaces", select = { heading = "### Layers and Prec
 
 [[claims]]
 id = "set-config-value"
-select = { lines = "200-249" }
+select = { lines = "200-250" }
 note = "Sets a value, read as TOML when it parses and as a string otherwise, keeping the file's formatting, and validates the result before writing it."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Writing Configuration" } }]
 
 [[claims]]
 id = "layout-type"
-select = { lines = "251-257" }
+select = { lines = "252-258" }
 note = "A project: its root, configuration, and project key."
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 
 [[claims]]
 id = "discover"
-select = { lines = "259-267" }
+select = { lines = "260-269" }
 note = "The project is the nearest directory upward that contains `.evidence/`."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Global Options" } }]
 
 [[claims]]
 id = "open"
-select = { lines = "269-286" }
+select = { lines = "271-288" }
 note = "Opens a project with its configuration, or with built-in defaults, and loads the project key if one exists."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
@@ -97,28 +100,28 @@ evidence = [
 
 [[claims]]
 id = "create"
-select = { lines = "288-299" }
+select = { lines = "290-306" }
 note = "Creates `.evidence/`, refusing a directory that already is a project."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Commands" } }]
 
 [[claims]]
 id = "writable"
-select = { lines = "301-317" }
+select = { lines = "308-324" }
 note = "Before a changing operation: appends the Git rules to `.evidence/.gitignore` and `.gitattributes` and creates the project key when encryption is on."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
 ]
 
 [[claims]]
 id = "root-accessors"
-select = { lines = "319-332" }
+select = { lines = "326-339" }
 note = "The root, the `.evidence` directory, and the configuration."
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
 
 [[claims]]
 id = "object-store"
-select = { lines = "334-355" }
+select = { lines = "341-362" }
 note = "The object store in `.evidence/objects` or `store.path`, with encryption and its private index of encrypted objects."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
@@ -127,25 +130,25 @@ evidence = [
 
 [[claims]]
 id = "local-directories"
-select = { lines = "357-379" }
+select = { lines = "364-386" }
 note = "The local history, the per-pair `{cache}` directory, scratch space, and root-relative paths."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
 ]
 
 [[claims]]
 id = "project-lock"
-select = { lines = "435-443" }
+select = { lines = "460-468" }
 note = "Takes the exclusive write lock through the Ledger journal and releases it when the guard is dropped."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "172-187" } },
+  { ref = "code.evidence.journal", select = { lines = "308-363" } },
 ]
 
 [[claims]]
 id = "project-key"
-select = { lines = "445-469" }
+select = { lines = "470-494" }
 note = "Reuses the project key and refuses to replace a missing key when encrypted snapshots exist."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
@@ -154,25 +157,25 @@ evidence = [
 
 [[claims]]
 id = "install-git-rules"
-select = { lines = "471-503" }
+select = { lines = "496-537" }
 note = "Appends Git rules to existing files, recognizing existing rules with CRLF endings."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
 ]
 
 [[claims]]
 id = "test-encrypted-store-rejects-file-in-path"
-select = { lines = "405-431" }
+select = { lines = "415-445" }
 note = "Tests that a writable layout with encryption opens the store at `store.path`, and that opening it fails with an I/O error naming the store path, leaving the file in place, when a file occupies a parent of that path."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.layout", select = { lines = "301-317" } },
-  { ref = "code.evidence.layout", select = { lines = "334-355" } },
+  { ref = "code.evidence.layout", select = { lines = "308-324" } },
+  { ref = "code.evidence.layout", select = { lines = "341-362" } },
 ]
 
 [[claims]]
 id = "plain-store"
-select = { lines = "385-388" }
+select = { lines = "395-398" }
 note = "Plaintext snapshots are kept in the shared store `objects/plain/v1/`."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]

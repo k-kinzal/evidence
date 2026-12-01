@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-cli.main"
 title = "crates/evidence-cli/src/main.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-cli/src/main.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
@@ -19,8 +22,8 @@ select = { lines = "14-30" }
 note = "Answer introspection flags first and use the client-backed process adapter for an external command."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
 ]
 
 [[claims]]

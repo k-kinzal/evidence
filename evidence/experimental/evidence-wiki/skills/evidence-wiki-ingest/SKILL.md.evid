@@ -1,0 +1,55 @@
+version = 2
+id = "code.evidence-wiki.skills.evidence-wiki-ingest"
+title = "experimental/evidence-wiki/skills/evidence-wiki-ingest/SKILL.md"
+tags = ["code"]
+subject = "../../../../../experimental/evidence-wiki/skills/evidence-wiki-ingest/SKILL.md"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "front-matter-and-purpose"
+select = { lines = "1-11" }
+note = "Declares the skill for `unused_sources`: turning sources outside the pages directory that no page uses into pages that explain them, following the shared conventions."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "#### Skills" } },
+  { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+]
+
+[[claims]]
+id = "pick-sources"
+select = { heading = "## 1. Pick sources" }
+note = "Takes the unused sources from the maintenance report and skips sources whose own state is failed or missing."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+]
+
+[[claims]]
+id = "understand-the-source"
+select = { heading = "## 2. Understand the source" }
+note = "Reads a source through the agent tools: a table's columns and an SQL aggregate over its rows, a document's outline, and how the source is produced."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
+
+[[claims]]
+id = "decide-where-it-goes"
+select = { heading = "## 3. Decide where it goes" }
+note = "Adds a section to an existing page or creates a new page in the pages directory with `evidence-wiki new`."
+evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
+
+[[claims]]
+id = "write"
+select = { heading = "## 4. Write" }
+note = "Each section is backed by a claim selecting the exact part of the source; a table source is embedded or charted with a Vega-Lite spec that names the table page."
+evidence = [
+  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
+  { ref = "spec.extensions", select = { heading = "### Names and Links" } },
+  { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
+]
+
+[[claims]]
+id = "check"
+select = { heading = "## 5. Check" }
+note = "Reads the report again to see the source leave `unused_sources`."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]

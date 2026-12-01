@@ -1,7 +1,6 @@
 //! Versioned claim inputs and `.asse` records produced by external evaluators.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::PathBuf;
+use std::collections::BTreeMap;
 
 use evidence::format::{ObjectId, SnapshotStorage};
 use evidence::{
@@ -158,7 +157,10 @@ impl SidecarRun {
         open: impl FnOnce(ObjectId, &[u8], &[u8]) -> Result<Option<zeroize::Zeroizing<Vec<u8>>>>,
     ) -> Result<Option<AssessmentRun>> {
         match self {
-            Self::Plain(run) => Ok(Some(run.clone())),
+            Self::Plain(run) if run.storage == SnapshotStorage::Plain => Ok(Some(run.clone())),
+            Self::Plain(_) => Err(Error::Invalid(
+                "confidential assessment must be sealed".into(),
+            )),
             Self::Sealed { key, sealed } => {
                 let path = AssessmentFile::path(pair);
                 let sealed =
@@ -189,19 +191,6 @@ impl SidecarRun {
 }
 
 impl Sidecar {
-    fn migrate(&mut self, tx: &RecordTransaction<'_>, pair: &Pair) -> Result<usize> {
-        let mut count = 0;
-        for entry in &mut self.runs {
-            if let SidecarRun::Plain(run) = entry
-                && run.storage == SnapshotStorage::Encrypted
-            {
-                *entry = SidecarRun::seal(tx, pair, run.clone())?;
-                count += 1;
-            }
-        }
-        Ok(count)
-    }
-
     fn encode(&self) -> Result<Vec<u8>> {
         let mut bytes =
             serde_json::to_vec_pretty(self).map_err(|error| Error::Invalid(error.to_string()))?;
@@ -375,7 +364,6 @@ impl<'a> Assessments<'a> {
                     evidence,
                     runs: Vec::new(),
                 });
-                let migrated = sidecar.migrate(tx, pair)?;
                 let mut existing = false;
                 for entry in &sidecar.runs {
                     existing |= entry
@@ -384,81 +372,29 @@ impl<'a> Assessments<'a> {
                         })?
                         .is_some_and(|run| run.id == id);
                 }
-                if !existing {
-                    sidecar.runs.push(SidecarRun::seal(
-                        tx,
-                        pair,
-                        AssessmentRun {
-                            id,
-                            storage,
-                            at,
-                            method: archive.method.clone(),
-                            results,
-                        },
-                    )?);
-                } else if migrated == 0 {
+                if existing {
                     continue;
                 }
+                sidecar.runs.push(SidecarRun::seal(
+                    tx,
+                    pair,
+                    AssessmentRun {
+                        id,
+                        storage,
+                        at,
+                        method: archive.method.clone(),
+                        results,
+                    },
+                )?);
                 let path = AssessmentFile::path(pair);
                 tx.stage_file(&path, sidecar.encode()?)?;
-            }
-            if storage == SnapshotStorage::Plain {
-                evidence_ledger::fs::write_once(&public_archive(self.project, id), &archive_bytes)?;
             }
             Ok(id)
         })
     }
 
-    /// Seals legacy sidecars and registers their existing archives for retention and synchronization.
-    pub fn migrate(&self) -> Result<usize> {
-        self.project.record(|tx| {
-            let mut files = Vec::new();
-            let mut archives = BTreeMap::new();
-            let mut count = 0;
-            for pair in tx.pairs() {
-                let Some(mut sidecar) = Sidecar::read(pair)? else {
-                    continue;
-                };
-                check_path(tx, pair)?;
-                let migrated = sidecar.migrate(tx, pair)?;
-                for entry in &sidecar.runs {
-                    let Some(run) = entry.open(pair, |key, context, sealed| {
-                        tx.open_local(key, context, sealed)
-                    })?
-                    else {
-                        continue;
-                    };
-                    let (bytes, archive) = read_local_archive(self.project, pair, &run)?;
-                    let (_, _, _, owners) = archives
-                        .entry(run.id)
-                        .or_insert_with(|| (bytes, archive, run.storage, BTreeSet::new()));
-                    owners.insert(pair.id.clone());
-                }
-                if migrated != 0 {
-                    count += migrated;
-                    files.push((AssessmentFile::path(pair), sidecar.encode()?));
-                }
-            }
-            for (bytes, archive, storage, owners) in archives.into_values() {
-                tx.recover_attachment(
-                    NAMESPACE,
-                    owners,
-                    &bytes,
-                    inputs(&archive).map(SelectedText::version).collect(),
-                    storage,
-                )?;
-            }
-            for (path, bytes) in files {
-                tx.stage_file(&path, bytes)?;
-            }
-            Ok(count)
-        })
-    }
-
     fn manifests(&self, pair: &Pair) -> Result<BTreeMap<ObjectId, ObjectId>> {
-        let mut manifests = self.project.linked_objects(&pair.id, None)?;
-        manifests.extend(self.project.linked_objects(&pair.id, Some(NAMESPACE))?);
-        Ok(manifests)
+        self.project.linked_objects(&pair.id, Some(NAMESPACE))
     }
 
     /// Reads local and linked public assessment runs for a pair.
@@ -473,7 +409,7 @@ impl<'a> Assessments<'a> {
             }
             let (run, _, _) = match self.read_peer_archive(pair, id, manifest) {
                 Ok(record) => record,
-                Err(Error::Store(evidence_ledger::objects::Error::NotFound(_))) => continue,
+                Err(error) if error.missing_object() => continue,
                 Err(error) => return Err(error),
             };
             file.get_or_insert_with(|| AssessmentFile {
@@ -550,17 +486,9 @@ impl<'a> Assessments<'a> {
     }
 }
 
-fn public_archive(project: &Project, id: ObjectId) -> PathBuf {
-    project
-        .root()
-        .join(".evidence")
-        .join("assessments")
-        .join(id.to_hex())
-}
-
 fn digest_error(error: Error, id: ObjectId) -> Error {
     match error {
-        Error::Store(evidence_ledger::objects::Error::DigestMismatch(_)) => {
+        error if error.digest_mismatch() => {
             Error::Invalid(format!("assessment archive {id} does not match its digest"))
         }
         other => other,
@@ -575,11 +503,10 @@ fn read_local_archive(
     let id = run.id;
     let bytes = match project.stored_blob(id, run.storage) {
         Ok(bytes) => bytes,
-        Err(Error::Store(evidence_ledger::objects::Error::NotFound(_)))
-            if run.storage == SnapshotStorage::Plain =>
-        {
-            let path = public_archive(project, id);
-            let bytes = std::fs::read(&path).map_err(|source| Error::Io { path, source })?;
+        Err(error) if error.missing_object() && run.storage == SnapshotStorage::Plain => {
+            let manifests = project.linked_objects(&pair.id, Some(NAMESPACE))?;
+            let manifest = manifests.get(&id).ok_or(error)?;
+            let bytes = project.linked_blob(id, *manifest)?;
             if ObjectId::of(&bytes) != id {
                 return Err(Error::Invalid(format!(
                     "assessment archive {id} does not match its digest"

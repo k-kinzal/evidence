@@ -18,7 +18,6 @@ evidence assess [<options>] coverage --broad [<target>...]
 evidence assess [<options>] citation-correctness [--questions-per-request <N>] <target>...
 evidence assess [<options>] replay <target> <RUN>
 evidence assess [<options>] show TARGET [RUN]
-evidence assess [<options>] migrate-sidecars
 ```
 
 where `<options>` are `-C <DIRECTORY>`, `--provider <PROVIDER>`, `--endpoint <URL>`,
@@ -62,7 +61,7 @@ Each counted line of a text subject receives one status:
 : Outside all claims and primary ranges.
 
 `excluded`
-: Outside the scope declared with `[[scope]]`. Excluded lines are not counted.
+: Outside the scope declared with `[[extensions.assess.scope]]`. Excluded lines are not counted.
 
 Blank lines are not counted. The *backed* share is the ratio of matched plus primary lines
 to counted lines; the *by-claims* share counts matched lines only; and the *narrow* shares
@@ -85,15 +84,15 @@ the selecting claim, `unused` if no reference selects it, or `excluded`. A targe
 be a file or directory inside a directory subject. References fixed to another `revision`
 of the target are excluded from the count and reported on a `note` line.
 
-For a single target's `[[requirements]]`, `--requirements` reports whether each
-requirement is satisfied by a claim (`satisfies = "ID"` on a reference). Each requirement
+For a single target's `[[extensions.assess.requirements]]`, `--requirements` reports whether each
+requirement is satisfied by a claim (`extensions.assess.satisfies = "ID"` on a reference). Each requirement
 has one of five states: `matched`, `stale`, `broken`, `other-revision` (satisfied only by
 claims fixed to another revision), or `none`.
 
 `--broad` lists claim ranges and references that select too much of a file to serve as
-precise evidence: more than `coverage.broad_share` of the counted lines in a file with at
-least `coverage.broad_min_lines` counted lines. A broad range is accepted once its claim
-carries `broad = "REASON"`; until then, the command exits with status `1`.
+precise evidence: more than `extensions.assess.coverage.broad_share` of the counted lines in a file with at
+least `extensions.assess.coverage.broad_min_lines` counted lines. A broad range is accepted once its claim
+carries `extensions.assess.broad = "REASON"`; until then, the command exits with status `1`.
 
 ### citation-correctness
 
@@ -167,33 +166,6 @@ provider may return different probabilities for the same request; run
 `show TARGET` lists the assessment runs for an Evidence ID or path, including public runs
 from its applied Ledger history. Use `--json` to read their results. `show TARGET RUN`
 prints the complete archive as JSON after verifying its ID and link to the pair.
-
-### migrate-sidecars
-
-Run `migrate-sidecars` on older worktrees before garbage collection. It registers the
-archives and their input snapshots for retention, makes eligible public archives available
-for synchronization, and seals legacy confidential entries in one transaction. Run IDs are
-preserved. It performs no evaluation and
-requires the project key to read the sealed results later. With `--json`, the
-result is an object with the number of migrated entries in `sealed`.
-
-A version 1 sidecar stores plaintext runs as JSON objects and confidential runs
-as `{"key":"sha256:…","sealed":"…"}`. The second field is hexadecimal authenticated
-ciphertext, bound to the Evidence ID. A reader with a different key skips the entry.
-Re-recording an identical archive ID keeps the existing entry. The sidecar path
-must be a regular file or absent and cannot be another pair's subject.
-
-Git can carry public `.asse` files and their public archives under
-`.evidence/assessments/<hex-run-id>`. Core publishes registered public archives and links them to their pairs during record capture (for example,
-`evidence update --offline`). Subsequent peer synchronization transfers those
-archives. A peer can list and replay public runs from the applied Ledger history
-without a Git checkout. Confidential run bodies stay with the keyed worktree.
-
-For confidential material previously published in Git, migrating the current
-sidecars prevents further plaintext publication from the worktree. Treat existing
-copies as already disclosed, limit access to affected mirrors and archives, and
-request removal from recipients. Published Git history, clones, forks, backups,
-and evaluator records are separate copies.
 
 ### Decision API Providers
 
@@ -327,11 +299,11 @@ against the system's trusted root certificates.
 
 ## Configuration
 
-`coverage.broad_share`
+`extensions.assess.coverage.broad_share`
 : Share (`0.0` to `1.0`) of a file's counted lines above which a range is considered
   broad. Defaults to `0.5`.
 
-`coverage.broad_min_lines`
+`extensions.assess.coverage.broad_min_lines`
 : Minimum number of counted lines a file must have before a range can be considered broad.
   Defaults to `40`.
 
@@ -504,7 +476,7 @@ $ echo $?
 1
 ```
 
-After adding `broad = "the page summarizes the whole source"` to claim `all`:
+After adding `extensions.assess.broad = "the page summarizes the whole source"` to claim `all`:
 
 ```console
 $ evidence assess coverage --broad

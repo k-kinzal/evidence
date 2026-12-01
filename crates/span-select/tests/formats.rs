@@ -2,6 +2,7 @@
 
 use span_select::{SelectError, Selector};
 
+#[cfg(feature = "yaml")]
 #[test]
 fn yaml_keeps_source_ranges_and_compares_values() {
     let yaml =
@@ -53,6 +54,7 @@ fn yaml_keeps_source_ranges_and_compares_values() {
     );
 }
 
+#[cfg(feature = "yaml")]
 #[test]
 fn yaml_rejects_ambiguous_or_non_json_documents() {
     let root = Selector::YamlPointer(String::new());
@@ -143,6 +145,7 @@ fn json_lines_pointers_use_logical_records_and_original_line_numbers() {
     );
 }
 
+#[cfg(feature = "xml")]
 #[test]
 fn xml_xpath_selects_original_nodes_and_resolves_root_namespace_prefixes() {
     let xml = "<?xml version='1.0'?>\n<root xmlns:x='urn:test'><!--note--><x:item id='2'>青&amp;白</x:item><x:item id='3'/></root>";
@@ -190,6 +193,7 @@ fn xml_xpath_selects_original_nodes_and_resolves_root_namespace_prefixes() {
     );
 }
 
+#[cfg(feature = "html")]
 #[test]
 fn html_css_selects_unique_explicit_markup() {
     let html = "<!doctype html><main>\n<p class='summary'>青 &amp; 白 <em>7</em></p>\n<img id=photo src=example>\n<p class=other>ignored</p>\n</main>";

@@ -1,8 +1,11 @@
-version = 1
-id = "test.cas-fs.store"
+version = 2
+id = "test.evidence-ledger.objects.store"
 title = "crates/evidence-ledger/tests/store.rs"
 tags = ["test"]
 subject = "../../../../crates/evidence-ledger/tests/store.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "imports-and-write"
@@ -13,61 +16,61 @@ note = "Imports, and a helper that writes files of a directory under test."
 [[claims]]
 id = "test-directory-round-trip"
 select = { lines = "17-52" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.store", select = { lines = "291-300" } }, { ref = "code.cas-fs.store", select = { lines = "368-390" } }, { ref = "code.cas-fs.store", select = { lines = "392-424" } }, { ref = "code.cas-fs.store", select = { lines = "635-643" } }, { ref = "code.cas-fs.store", select = { lines = "687-727" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "334-365" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "476-516" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "518-559" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "807-815" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "859-899" } }]
 note = "Checks that a stored directory has the identity computed without storing, resolves paths inside it, and materializes to the same identity."
 
 [[claims]]
 id = "test-failures-preserve-content"
 select = { lines = "54-83" }
-evidence = [{ ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.cas-fs.store", select = { lines = "392-424" } }, { ref = "code.cas-fs.store", select = { lines = "133-149" } }, { ref = "code.cas-fs.store", select = { lines = "494-524" } }]
+evidence = [{ ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "518-559" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "161-177" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "653-691" } }]
 note = "Checks that materializing over existing content fails and leaves it, that an encrypted write without a key fails, and that collection keeps retained objects."
 
 [[claims]]
 id = "test-failed-import"
 select = { lines = "85-115" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.cas-fs.store", select = { lines = "194-244" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "237-287" } }]
 note = "Checks that a failed streaming write leaves no object and no staged bytes."
 
 [[claims]]
 id = "test-invalid-storage-paths"
 select = { lines = "117-152" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.cas-fs.store", select = { lines = "426-439" } }, { ref = "code.cas-fs.store", select = { lines = "564-599" } }, { ref = "code.cas-fs.store", select = { lines = "601-624" } }, { ref = "code.cas-fs.store", select = { lines = "494-524" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "561-574" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "731-766" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "768-796" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "653-691" } }]
 note = "Checks that a damaged layout is reported as an I/O error, that unrelated names are ignored, and that nothing local is removed."
 
 [[claims]]
 id = "test-executable-kind"
 select = { lines = "154-185" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.store", select = { lines = "687-727" } }, { ref = "code.cas-fs.store", select = { lines = "729-753" } }, { ref = "code.cas-fs.store", select = { lines = "392-424" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "859-899" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "901-925" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "518-559" } }]
 note = "Checks that identical bytes with and without the executable bit are distinct entries and that both are restored."
 
 [[claims]]
 id = "test-tree-parser"
 select = { lines = "187-238" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.tree", select = { lines = "8-50" } }, { ref = "code.cas-fs.tree", select = { lines = "52-95" } }, { ref = "code.cas-fs.tree", select = { lines = "116-143" } }, { ref = "code.cas-fs.tree", select = { lines = "145-150" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "8-50" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "52-95" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "116-143" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "145-150" } }]
 note = "Checks that every malformed tree encoding and invalid name is rejected with its reason, and the textual entry kinds."
 
 [[claims]]
 id = "test-tree-verification"
 select = { lines = "240-259" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.store", select = { lines = "441-472" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "576-607" } }]
 note = "Checks that verification reports trees that do not match their identity or are not well formed."
 
 [[claims]]
 id = "test-one-change"
 select = { lines = "261-275" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.store", select = { lines = "291-300" } }, { ref = "code.cas-fs.store", select = { lines = "368-390" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "334-365" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "476-516" } }]
 note = "Checks that changing one file changes the directory identity while the untouched subtree keeps its identity."
 
 [[claims]]
 id = "test-filter"
 select = { lines = "277-295" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.store", select = { lines = "29-38" } }, { ref = "code.cas-fs.store", select = { lines = "291-300" } }, { ref = "code.cas-fs.store", select = { lines = "635-643" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "50-59" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "334-365" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "807-815" } }]
 note = "Checks that a filtered `.git` directory is not part of the identity, whether hashed or stored."
 
 [[claims]]
 id = "test-verify-and-prune"
 select = { lines = "297-315" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.cas-fs.store", select = { lines = "441-472" } }, { ref = "code.cas-fs.store", select = { lines = "474-524" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "576-607" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "609-691" } }]
 note = "Checks that verification reports a tampered object and that collection removes only the unreachable one."
 
 [[claims]]
@@ -75,36 +78,36 @@ id = "test-incomplete-replica"
 select = { lines = "317-349" }
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Versioned object formats" } },
-  { ref = "code.cas-fs.chunks", select = { lines = "116-145" } },
+  { ref = "code.evidence-ledger.objects.chunks", select = { lines = "123-152" } },
 ]
 note = "The test shows that a missing chunk is allowed in partial verification, and that a present damaged chunk is still reported."
 
 [[claims]]
 id = "test-storage-classes"
 select = { lines = "351-404" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.cas-fs.store", select = { lines = "133-149" } }, { ref = "code.cas-fs.store", select = { lines = "441-472" } }, { ref = "code.cas-fs.store", select = { lines = "494-557" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "161-177" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "576-607" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "653-724" } }]
 note = "Checks that plaintext and encrypted copies of the same tree are verified and collected independently, by their own retained roots."
 
 [[claims]]
 id = "test-damaged-index"
 select = { lines = "406-450" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.store", select = { lines = "151-177" } }, { ref = "code.cas-fs.store", select = { lines = "302-346" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "179-205" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "367-454" } }]
 note = "Checks that a damaged private index fails the read instead of falling back to plaintext, and that an encrypted view never reads plaintext."
 
 [[claims]]
 id = "test-symlinks-and-exec"
 select = { lines = "452-475" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.store", select = { lines = "687-727" } }, { ref = "code.cas-fs.store", select = { lines = "729-764" } }, { ref = "code.cas-fs.store", select = { lines = "392-424" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "859-899" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "901-936" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "518-559" } }]
 note = "Checks that symbolic links and executable bits survive storing and materializing with the same identity."
 
 [[claims]]
 id = "property-tests"
 select = { lines = "477-497" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.store", select = { lines = "194-244" } }, { ref = "code.cas-fs.store", select = { lines = "635-643" } }, { ref = "code.cas-fs.id", select = { lines = "1-43" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "237-287" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "807-815" } }, { ref = "code.evidence-ledger.objects.id", select = { lines = "1-43" } }]
 note = "Checks that a blob is identified by the digest of its bytes and that a directory identity does not depend on the order its files were written."
 
 [[claims]]
 id = "test-encrypted-stream"
 select = { lines = "499-555" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "code.cas-fs.store", select = { lines = "246-289" } }, { ref = "code.cas-fs.store", select = { lines = "348-366" } }, { ref = "code.cas-fs.store", select = { lines = "441-472" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "289-332" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "456-474" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "576-607" } }]
 note = "Checks that encrypted objects keep their plaintext identity, are never stored as plaintext, and are rejected when their ciphertext digest or final frame is wrong."

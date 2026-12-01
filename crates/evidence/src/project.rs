@@ -38,6 +38,14 @@ pub struct Project {
 }
 
 impl Project {
+    /// Holds a consistent generation for a sequence of inspection calls.
+    /// When the journal requires recovery only its pending count is available.
+    pub fn read_scope(dir: &Path) -> Result<evidence_ledger::journal::ReadLock> {
+        let cwd = std::fs::canonicalize(dir).map_err(|e| Error::io(dir, e))?;
+        let root = Layout::discover(&cwd)?;
+        Ok(evidence_ledger::journal::Journal::at(root.join(".evidence")).read_lock()?)
+    }
+
     /// Opens the project containing `dir` (searching parent directories).
     pub fn open(dir: &Path) -> Result<Self> {
         let cwd = std::fs::canonicalize(dir).map_err(|e| Error::io(dir, e))?;
@@ -72,7 +80,12 @@ impl Project {
     }
 
     fn load(layout: Layout, cwd: PathBuf) -> Result<Self> {
-        let ws = Workspace::load(&layout)?;
+        let guard = layout.journal().read_lock()?;
+        let ws = if guard.pending() == 0 {
+            Workspace::load(&layout)?
+        } else {
+            Workspace::empty(&layout)?
+        };
         Ok(Self {
             layout,
             ws,
@@ -110,6 +123,35 @@ impl Project {
     /// `path` relative to the root, with `/` separators.
     pub fn relative(&self, path: &Path) -> String {
         self.layout.relative(path)
+    }
+
+    /// Registers extension runtime paths in the metadata directory's Git ignore rules.
+    pub fn ignore_runtime_paths(&self, paths: &[&str]) -> Result<bool> {
+        let mut patterns = Vec::new();
+        for &path in paths {
+            if !evidence_ledger::portable_path(path.trim_end_matches('/'))
+                || !path
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"/._-".contains(&b))
+            {
+                return Err(Error::Invalid(format!(
+                    "invalid extension runtime path {path}"
+                )));
+            }
+            patterns.extend_from_slice(path.as_bytes());
+            patterns.push(b'\n');
+        }
+        let _lock = self.layout.lock()?;
+        let journal = self.layout.journal();
+        journal.recover()?;
+        let ignore = self.layout.meta_dir().join(".gitignore");
+        let Some(next) = crate::layout::missing_rules(&ignore, &patterns)? else {
+            return Ok(false);
+        };
+        let mut tx = journal.begin("extension-rules")?;
+        tx.stage_bytes(&ignore, &next)?;
+        tx.commit()?;
+        Ok(true)
     }
 
     /// Effective configuration and where each value came from.
@@ -169,6 +211,15 @@ impl Project {
     /// Health of every pair.
     pub fn statuses(&self) -> Vec<PairStatus> {
         status::statuses(&self.ws, self.now())
+    }
+
+    /// Checks health and diagnostics against the same captured subject versions.
+    pub fn checked_statuses(&self) -> (Vec<PairStatus>, Vec<Diagnostic>) {
+        let resolver = crate::snapshot::Resolver::for_inspection(&self.ws);
+        (
+            status::statuses_with(&resolver, self.now()),
+            validate::validate_with(&self.layout, &resolver, None),
+        )
     }
 
     /// Definition, state, status, and direct neighbors of a pair.
@@ -356,6 +407,21 @@ impl Project {
 
     // ---- History and search ----
 
+    /// Reads the accepted versions and local observations of one identifier under one read lock.
+    pub fn pair_history(
+        &self,
+        id: &str,
+        all_branches: bool,
+    ) -> Result<(Vec<crate::distributed::LogEntry>, Vec<Event>)> {
+        let _guard = self.layout.journal().read_lock()?;
+        let versions = match crate::distributed::log(&self.layout, id, None, all_branches) {
+            Ok(versions) => versions,
+            Err(Error::NotFound(missing)) if missing == id => Vec::new(),
+            Err(e) => return Err(e),
+        };
+        Ok((versions, history::read(&self.layout, id)?))
+    }
+
     /// Past runs and pins of a pair, oldest first. A removed pair's history can still be
     /// read by its id.
     pub fn history(&self, target: &str) -> Result<Vec<Event>> {
@@ -475,8 +541,9 @@ impl Project {
     }
 
     /// Removes a pair. Refuses when others use its current version, unless `force`.
-    pub fn remove(&mut self, target: &str, _keep_subject: bool, force: bool) -> Result<Removed> {
-        let removed = remove::remove(&self.layout, &self.cwd, target, force)?;
+    /// Set `keep_subject` to retain the worktree subjects. External subjects are always kept.
+    pub fn remove(&mut self, target: &str, keep_subject: bool, force: bool) -> Result<Removed> {
+        let removed = remove::remove(&self.layout, &self.cwd, target, keep_subject, force)?;
         self.reload()?;
         Ok(removed)
     }
@@ -547,35 +614,7 @@ impl Project {
 
     /// Checks that every stored object still matches its id.
     pub fn verify_store(&self) -> Result<StoreCheck> {
-        let mut report = self.layout.store()?.verify()?;
-        let replay = self
-            .layout
-            .shared_objects()
-            .verify_domain(evidence_ledger::Domain::Replay)?;
-        report.checked += replay.checked;
-        report.corrupt.extend(replay.corrupt);
-        let lock = crate::lockfile::LockFile::load(&self.layout)?;
-        let pins = lock.verify(&self.layout)?;
-        report.checked += pins.checked;
-        report.corrupt.extend(pins.corrupt);
-        let mut roots = Vec::new();
-        for shared in lock.shared_entries() {
-            roots.extend(shared.plain);
-            if let Some(replay) = shared.replay
-                && !crate::replay::contains(&self.layout, &replay)
-            {
-                report.corrupt.push(replay.object);
-            }
-        }
-        let plain = crate::plain::verify(&self.layout, roots)?;
-        report.checked += plain.checked;
-        report.corrupt.extend(plain.corrupt);
-        report.corrupt.sort();
-        report.corrupt.dedup();
-        Ok(StoreCheck {
-            checked: report.checked,
-            corrupt: report.corrupt.iter().map(ToString::to_string).collect(),
-        })
+        crate::distributed::verify(&self.layout)
     }
 
     /// Removes objects no evidence file refers to. Snapshots referenced only by history are
@@ -592,7 +631,7 @@ impl Project {
     // ---- Watching for changes ----
 
     /// Cheap change detector: sizes and modification times of every evidence file, subject,
-    /// history file, and the directories holding them. When the value changes, call
+    /// accepted head, and the directories holding them. When the value changes, call
     /// [`Project::reload`].
     pub fn fingerprint(&self) -> u64 {
         use std::hash::{DefaultHasher, Hash, Hasher};
@@ -603,10 +642,10 @@ impl Project {
                 meta.modified().ok().hash(&mut hasher);
             }
         };
-        let history = self.layout.history_dir();
+        let ledger = self.layout.ledger();
+        let line = crate::distributed::current_line(&self.layout).ok();
         stamp(self.layout.root());
-        stamp(&history);
-        stamp(&self.layout.meta_dir().join("evidence.lock"));
+        stamp(self.layout.index().path());
         for (_, path) in self.layout.config().files() {
             stamp(path);
         }
@@ -614,7 +653,12 @@ impl Project {
         for pair in self.ws.pairs() {
             stamp(&pair.evid_path);
             stamp(&pair.subject_path);
-            stamp(&history.join(format!("{}.jsonl", pair.id)));
+            if let Some(path) = line
+                .as_ref()
+                .and_then(|line| ledger.head_path(line, &pair.id).ok())
+            {
+                stamp(&path);
+            }
             if let Some(dir) = pair.evid_path.parent() {
                 dirs.insert(dir.to_path_buf());
             }

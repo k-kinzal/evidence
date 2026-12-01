@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.server.bare-peers"
 title = "Bare Peers"
 tags = ["docs"]
 subject = "../../../../docs/book/server/bare-peers.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -11,9 +14,9 @@ note = "A bare peer holds records and shareable objects but no working files, so
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "13-40" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1540-1549" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "13-43" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "166-521" } }]
 
 [[claims]]
 id = "creating-a-bare-peer"
@@ -21,16 +24,16 @@ select = { heading = "## Creating a Bare Peer" }
 note = "`init --bare` creates `.evidence/bare` and `distributed/records/`, a push stores records under addresses split after two hex digits and the subjects' shared manifests and parts, as bare initialization, addressing and the object transfer implement and the chunk store defines."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "186-195" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
-  { ref = "code.cas-fs.store", select = { lines = "559-563" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "214-215" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "99-449" } },
-  { ref = "code.cas-fs.chunks", select = { lines = "1-14" } },
-  { ref = "code.cas-fs.chunks", select = { lines = "147-177" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "13-68" } }]
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1540-1549" } },
+  { ref = "code.evidence-ledger.objects.store", select = { lines = "726-730" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "91-94" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "166-521" } },
+  { ref = "code.evidence-ledger.objects.chunks", select = { lines = "1-14" } },
+  { ref = "code.evidence-ledger.objects.chunks", select = { lines = "154-191" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "125-195" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "13-80" } }]
 
 [[claims]]
 id = "does-and-refuses"
@@ -38,8 +41,8 @@ select = { heading = "## What a Bare Peer Does and Refuses" }
 note = "Reading commands work in a bare peer, pinning is refused with `a bare peer has no working subjects to pin`, and every other changing operation with `this operation requires a worktree`, as the pin and write guards implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "179-246" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "221-285" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "354-362" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } }]
 
 [[claims]]
@@ -48,8 +51,8 @@ select = { heading = "## Putting a Bare Peer on a Shared Filesystem" }
 note = "A bare peer is a directory reached by path, so access follows file system permissions, and it can also be served by the daemon, as the path transport and the daemon spec show."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "81-147" } }]
+  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "125-195" } }]
 
 [[claims]]
 id = "mirroring"
@@ -58,11 +61,11 @@ note = "A bare peer with remotes fetches records and their objects on `update` (
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "229-258" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1227-1284" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1317-1326" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "82-128" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "610-661" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1711-1720" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "84-130" } }]
 
 [[claims]]
 id = "reachable-over-network"

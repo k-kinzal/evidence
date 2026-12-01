@@ -102,11 +102,12 @@ fn concurrent_acquisitions_conflict_even_when_locators_are_ordered() {
         let root = tempfile::tempdir().unwrap();
         let store = evidence_ledger::Ledger::at(root.path());
         let definition = format!(
-            r#"version = 1
+            r#"version = 2
 id = "source"
 
 [[productions]]
 name = "fetch"
+acquisition = true
 writes = ["subject"]
 run = ["cp", "input.txt", "{{output}}"]
 reconstruct = ["cp", "{{locator.{key}}}", "{{output}}"]
@@ -119,13 +120,13 @@ locator = {{ {key} = "observed" }}
             locator: BTreeMap::from([(key.to_owned(), value.to_owned())]),
             proof: None,
         };
-        ancestor.lock.acquisition = Some(version(versions[0]));
+        ancestor.adoption.acquisition = Some(version(versions[0]));
         let ancestor_id = store.save(&ancestor).unwrap();
         let mut heads = Vec::new();
         for value in &versions[1..] {
             let mut record = ancestor.clone();
             record.parents = vec![ancestor_id];
-            record.lock.acquisition = Some(version(value));
+            record.adoption.acquisition = Some(version(value));
             heads.push(store.save(&record).unwrap());
         }
         let records = store.records().unwrap();
@@ -133,7 +134,7 @@ locator = {{ {key} = "observed" }}
         assert_eq!(merged.ancestor, Some(ancestor_id));
         assert_eq!(merged.kind, RecordKind::Conflict, "{versions:?}");
         assert_eq!(merged.conflicts, ["acquisition"]);
-        assert_eq!(merged.lock, ancestor.lock);
+        assert_eq!(merged.adoption, ancestor.adoption);
         assert_eq!(
             store.record(store.save(&merged).unwrap()).unwrap(),
             Some(merged)
@@ -149,7 +150,7 @@ fn merges_independent_definition_changes_by_claim_id() {
         "notes".into(),
         "notes.md.evid".into(),
         r#"# Documented notes
-version = 1
+version = 2
 id = "notes"
 title = "Original"
 tags = ["old"]
@@ -221,13 +222,54 @@ evidence = ["first"]
 }
 
 #[test]
+fn merging_a_new_method_discards_conflicting_observations_and_requests_a_run() {
+    let dir = tempfile::tempdir().unwrap();
+    let ledger = evidence_ledger::Ledger::at(dir.path());
+    let base = Record::new(
+        "value".into(), "value.evid".into(),
+        "version = 2\nid = 'value'\ntitle = 'original'\n[storage]\nencryption = false\n[[productions]]\nname = 'build'\nwrites = ['subject']\nrun = ['echo','old']\nstdout = true\n".into(),
+    );
+    let ancestor = ledger.save(&base).unwrap();
+    let parents = [("'old'", "'new'"), ("'original'", "'edited'")].map(|(from, to)| {
+        let mut side = base.clone();
+        side.parents = vec![ancestor];
+        side.definition = side.definition.replace(from, to);
+        side.adoption.plain = Some(PlainSnapshot {
+            definition: ObjectId::of(side.definition.as_bytes()),
+            object: ObjectId::of(to.as_bytes()),
+            directory: false,
+        });
+        ledger.save(&side).unwrap()
+    });
+    let history = ledger.records().unwrap();
+    let merged = combine(
+        &history,
+        parents.to_vec(),
+        "main",
+        "main",
+        &ledger.object_store(),
+        None,
+    )
+    .unwrap();
+    assert_eq!(merged.kind, RecordKind::Merge);
+    assert!(merged.needs_run);
+    assert!(merged.conflicts.is_empty());
+    assert_eq!(merged.adoption, AcceptedSubject::default());
+    assert!(
+        parents
+            .iter()
+            .all(|id| merged.parents.contains(id) && history[id].adoption.plain.is_some())
+    );
+}
+
+#[test]
 fn merging_overlapping_production_namespaces_keeps_a_valid_conflicted_definition() {
     let dir = tempfile::tempdir().unwrap();
     let store = evidence_ledger::Ledger::at(dir.path());
     let base = Record::new(
         "notes".into(),
         "notes.md.evid".into(),
-        "version = 1\nid = 'notes'\n".into(),
+        "version = 2\nid = 'notes'\n".into(),
     );
     let ancestor = store.save(&base).unwrap();
     let parents = [("first", "generated"), ("second", "generated.child")]

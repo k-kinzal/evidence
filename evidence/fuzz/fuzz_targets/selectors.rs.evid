@@ -1,11 +1,14 @@
-version = 1
+version = 2
 id = "code.fuzz.selectors"
 title = "fuzz/fuzz_targets/selectors.rs"
 tags = ["code", "test"]
 subject = "../../../fuzz/fuzz_targets/selectors.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "selectors-resolve-or-fail"
 select = { lines = "1-36" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.model", select = { heading = "## Parts of Knowledge" } }, { ref = "code.span-select.lib", select = { lines = "303-359" } }, { ref = "code.span-select.lib", select = { lines = "361-399" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.model", select = { heading = "## Parts of Knowledge" } }, { ref = "code.span-select.lib", select = { lines = "365-430" } }, { ref = "code.span-select.lib", select = { lines = "432-470" } }]
 note = "Resolves every kind of selector against arbitrary documents, which must yield a range inside the document on character boundaries or fail."

@@ -49,7 +49,10 @@ impl LineIndex {
 }
 
 pub(crate) fn resolve(text: &str, range: LineRange) -> Result<Span, SelectError> {
-    let index = LineIndex::new(text);
+    resolve_indexed(&LineIndex::new(text), range)
+}
+
+pub(crate) fn resolve_indexed(index: &LineIndex, range: LineRange) -> Result<Span, SelectError> {
     if range.end > index.line_count() {
         return Err(SelectError::LinesOutOfRange {
             start: range.start,

@@ -18,7 +18,7 @@ evidence daemon [(-C | --directory) <directory>] [--listen <address>]
 Serves a single project over TCP until interrupted so that other worktrees can use it as
 a peer. The served project is the one containing `directory`; it may be a bare peer
 (created with `evidence init --bare`) or a worktree. Other projects connect to it using
-the URL `tcp://HOST[:PORT]`—configured as `remote.NAME.url` or passed to
+the URL `tls://HOST[:PORT]`—configured as `remote.NAME.url` or passed to
 [evidence clone](evidence-clone.md)—with port `7467` as the default.
 
 The daemon serves only the ledger: the records in `.evidence/distributed/` and the
@@ -34,9 +34,11 @@ or resolve conflicts. Connected peers can:
   [evidence push](evidence-push.md). Pushes are refused unless allowed by configuration
   (see [Configuration](#configuration)).
 
-There is no authentication. Anyone who can connect can read every record and object the
-project holds—including encrypted snapshots in encrypted form—so listen only on addresses
-reachable by trusted peers. The default listen address is the loopback interface.
+Network listeners require mutual TLS 1.3. Configure each participant with the PEM paths
+in `EVIDENCE_TLS_CA`, `EVIDENCE_TLS_CERT` and `EVIDENCE_TLS_KEY`. Clients verify the
+server name. A loopback listener without an identity accepts local `tcp://` connections.
+Connected peers can fetch shared records and objects. Opening confidential content
+requires the grant recorded by its author.
 
 When a record is offered, the daemon checks that pushes are enabled and decodes and
 validates its canonical bytes. It then looks up the record before checking the
@@ -45,7 +47,8 @@ record, the daemon acknowledges it without changes. For a permitted push, the
 daemon validates the causal edges and requests the missing object parts, including
 parts still missing for an existing record.
 
-Each connection reads the project's records once upon receiving its first request.
+Connections share a verified record inventory. Incoming records extend the inventory,
+and changes made by other writers invalidate the cached inventory.
 Configuration is read once at startup; restart the daemon after modifying it. At most 32
 connections are served concurrently. Additional connections receive a busy error. A connection idle
 for 30 seconds is closed, and no single message may exceed 16 MiB.
@@ -74,12 +77,12 @@ These keys are read from the served project's configuration layers (see
 [evidence config](evidence-config.md)). Place them in the local layer
 (`.evidence/config.local.toml`), which is not shared through Git.
 
-`daemon.receive`
-: Set to `true` to accept pushes from the addresses listed in `daemon.write`. Defaults to
+`extensions.daemon.receive`
+: Set to `true` to accept pushes from the addresses listed in `extensions.daemon.write`. Defaults to
   `false`, in which case the daemon is read-only and refuses every push with
   `this daemon is read-only`.
 
-`daemon.write.BRANCH`
+`extensions.daemon.write.BRANCH`
 : A list of IP addresses and CIDR ranges permitted to push records for branch `BRANCH`,
   such as `["127.0.0.1", "192.168.10.0/24", "fd00::/8"]`. The key `"*"` applies to every
   branch without its own entry. A branch with an explicit entry—even an empty list—does
@@ -88,11 +91,11 @@ These keys are read from the served project's configuration layers (see
   every client of that address family. An invalid address or branch name prevents the
   daemon from starting.
 
-`daemon.push_bytes`
+`extensions.daemon.push_bytes`
 : Maximum number of bytes accepted in pushes over a single connection. Defaults to
   256 MiB.
 
-`daemon.peer_bytes`
+`extensions.daemon.peer_bytes`
 : Maximum total bytes accepted from a single IP address. Totals are stored in
   `.evidence/distributed/local/daemon/` and persist across restarts. Defaults to 4 GiB.
 

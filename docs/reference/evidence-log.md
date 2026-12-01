@@ -100,12 +100,16 @@ VERSION KIND  AT  AUTHOR  CHANGES  PARENTS
 With `--json`, the result key is `log`, containing an array in the same order. Each entry
 has `version` (the full address), `changes`, and `record`. The `record` object contains
 `id`, `kind`, `branch` (branch name), `line` (the branch's immutable identifier),
-`parents`, `path` (evidence file path), `definition` (full file text),
-`dependencies`, and `version` (record format version), plus `deleted`, `local_only` (why
-the subject cannot be shared), `lock` (shared snapshot and pins), `assessments` (new public
-run IDs mapped to their shared manifest IDs), `base` (common ancestor
-of a merge or conflict), and `conflicts` when present. The record includes `at` and
-`author` when available.
+`parents`, `path` (evidence file path), `definition`, `dependencies`, and `version`
+(record format version). A confidential definition has an `envelope`. Its text is
+available to a reader with the project key.
+
+When present, `adoption` describes the selected subject, including its snapshot and pins.
+`observation` points to the selected production observation by its `object` address and
+indicates whether it is `sealed`. `attachments` groups public object links by extension
+namespace. For example, `attachments.assess` maps assessment run IDs to shared manifest IDs.
+Other optional fields include `at`, `author`, `deleted`, `local_only` (why the subject
+cannot be shared), `needs_run`, `base` (common ancestor), and `conflicts`.
 
 ## Exit Status
 
@@ -172,7 +176,7 @@ $ evidence --json log notes
         "at": "2026-11-28T06:53:58.022307Z",
         "author": "Ada",
         "branch": "main",
-        "definition": "version = 1\nid = \"notes\"\n\n[storage]\nencryption = false\n",
+        "definition": "version = 2\nid = \"notes\"\n\n[storage]\nencryption = false\n",
         "dependencies": [],
         "id": "notes",
         "kind": "resolve",

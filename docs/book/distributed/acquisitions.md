@@ -37,30 +37,7 @@ acquisition against the source itself.*
 
 ## Which Productions Are Acquisitions
 
-A production that writes the subject and has no `inputs` is an acquisition by default.
-That covers most downloads and queries. Two settings override this default:
-
-- `acquisition = false` marks an inputless production that generates original content,
-  such as a script that writes a fixed table. Its result can be shared like any other.
-- `acquisition = true` marks a production that has inputs but also reads external data,
-  such as a command that enriches a local table with an API lookup.
-
-```toml
-[[productions]]
-name = "generate"
-writes = ["subject"]
-acquisition = false
-run = ["sh", "-c", "seq 3 > {output}"]
-```
-
-An inputless production has no dependencies, so its snapshots are encrypted by default,
-even with `acquisition = false`. Add `[storage] encryption = false` if its result should be
-shared as plaintext (see [Snapshot Encryption](../internals/encryption.md)). Without it,
-`evidence status` reports the subject as local:
-
-```text
-local-only  seed  the accepted subject has no portable snapshot
-```
+Set `acquisition = true` on a production that obtains an external source. A production with no inputs can also compute a value locally. Its declared contract determines how another participant recovers the result.
 
 ## Each Peer Runs Its Own Acquisitions
 
@@ -69,7 +46,7 @@ latest report to the path given as its last argument, with the report's version 
 first line:
 
 ```toml
-version = 1
+version = 2
 id = "rates"
 
 [[productions]]
@@ -93,7 +70,7 @@ To let peers retrieve the same version, give the acquisition a `locator` and a
 `reconstruct` command:
 
 ```toml
-version = 1
+version = 2
 id = "rates"
 
 [[productions]]
@@ -164,16 +141,8 @@ be their own retrieval.
 
 ## Acquired Data and Encryption
 
-Because an acquisition has no inputs Evidence can see, its result is encrypted by default,
-and anything derived from it is encrypted too. Peers can't restore that derived knowledge
-as plaintext. They can, however, open it through [replay](../internals/replay.md) once
-their own run of the acquisition produces the exact bytes the author's run produced. A
-`reconstruct` command is what makes that reliable for data that changes over time.
+Acquired inputs may contain confidential material. A project-key grant permits key holders to open a derived snapshot. With an explicit input-possession grant, a successful reconstruction of the exact source bytes can also unlock a derived result.
 
 ## Acquisitions and Git
 
-Git isn't a peer, and the rule above applies only to peers. If an acquisition is declared
-plaintext with `[storage] encryption = false`, its accepted snapshot is published in
-`.evidence/evidence.lock` like any other plaintext snapshot, and a fresh Git checkout
-restores it without running the acquisition. Use that only for data you're allowed to
-commit. See [Evidence in a Git Repository](../git/evidence-in-git.md).
+Git distributes the record containing the reconstruction contract. Evidence leaves the acquired subject out of the shared snapshot store. Each receiver reconstructs the named version using its own access to the source.

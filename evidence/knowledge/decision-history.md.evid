@@ -1,4 +1,4 @@
-version = 1
+version = 2
 id = "knowledge.evidence-decisions"
 title = "Evidence repository decision dates"
 tags = ["knowledge", "history", "experimental"]

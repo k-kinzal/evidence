@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.evidence-config"
 title = "evidence config"
 tags = ["docs"]
 subject = "../../../docs/reference/evidence-config.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "title"
@@ -36,12 +39,12 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
   { ref = "code.evidence.layout", select = { lines = "27-45" } },
-  { ref = "code.evidence.layout", select = { lines = "38-82" } },
-  { ref = "code.evidence.layout", select = { lines = "84-100" } },
+  { ref = "code.evidence.layout", select = { lines = "38-80" } },
+  { ref = "code.evidence.layout", select = { lines = "82-100" } },
   { ref = "code.evidence.layout", select = { lines = "187-198" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "520-532" } },
-  { ref = "code.evidence.project", select = { lines = "48-61" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "535-547" } },
+  { ref = "code.evidence.project", select = { lines = "56-69" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } }]
 
 [[claims]]
@@ -51,16 +54,16 @@ note = "`list` prints only explicitly set values, `get` prints one value or exit
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "610-634" } },
   { ref = "code.evidence.layout", select = { lines = "102-124" } },
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
-  { ref = "code.evidence.layout", select = { lines = "200-249" } },
-  { ref = "code.evidence.format.config", select = { lines = "10-45" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } }]
+  { ref = "code.evidence.layout", select = { lines = "200-250" } },
+  { ref = "code.evidence.format.config", select = { lines = "10-41" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "758-840" } }]
 
 [[claims]]
 id = "options"
@@ -69,8 +72,8 @@ note = "`--show-origin`, `--global` (exclusive with `--local`, required outside 
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "758-840" } }]
 
 [[claims]]
 id = "configuration"
@@ -78,14 +81,14 @@ select = { heading = "## Configuration" }
 note = "The keys and their defaults are those of the spec's configuration table and the configuration types, including the daemon's limits."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.format.config", select = { lines = "46" } },
-  { ref = "code.evidence.format.config", select = { lines = "48-55" } },
-  { ref = "code.evidence.format.config", select = { lines = "57-67" } },
-  { ref = "code.evidence.format.config", select = { lines = "69-87" } },
-  { ref = "code.evidence.format.config", select = { lines = "89-96" } },
-  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
+  { ref = "code.evidence.format.config", select = { lines = 32 } },
+  { ref = "code.evidence.format.config", select = { lines = "44-51" } },
+  { ref = "code.evidence.format.config", select = { lines = "53-63" } },
+  { ref = "code.evidence.format.config", select = { lines = "65-83" } },
+  { ref = "code.evidence.format.config", select = { lines = "85-92" } },
+  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
   { ref = "code.evidence-daemon.lib" },
-  { ref = "code.evidence.format.config", select = { lines = "114-126" } }]
+  { ref = "code.evidence.format.config", select = { lines = "110-122" } }]
 
 [[claims]]
 id = "output"
@@ -93,11 +96,11 @@ select = { heading = "## Output" }
 note = "`Set KEY in FILE`, the `path` lines with `(not present)`, and the JSON keys `config`, `value`, and `files` (nothing for `set`) are what the CLI prints, as the path test checks."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "610-634" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "758-840" } }]
 
 [[claims]]
 id = "exit-status"
@@ -105,10 +108,10 @@ select = { heading = "## Exit Status" }
 note = "Exit 1 for `get` of an unset key and 2 for an invalid value, failed validation, or `set` outside a project without `--global`, per the exit status table and the CLI tests."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "758-840" } }]
 
 [[claims]]
 id = "examples"
@@ -117,13 +120,13 @@ note = "The transcripts show `set` into each layer, TOML or string values, JSON-
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
-  { ref = "code.evidence.layout", select = { lines = "200-249" } },
-  { ref = "code.evidence.validate", select = { lines = "49-77" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
+  { ref = "code.evidence.layout", select = { lines = "200-250" } },
+  { ref = "code.evidence.validate", select = { lines = "57-85" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "758-840" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } }]
 
 [[claims]]
@@ -132,7 +135,7 @@ select = { heading = "## Files" }
 note = "The global, project, and local configuration files are the paths of the three layers."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "code.evidence.layout", select = { lines = "84-100" } },
+  { ref = "code.evidence.layout", select = { lines = "82-100" } },
   { ref = "code.evidence.layout", select = { lines = "187-198" } }]
 
 [[claims]]

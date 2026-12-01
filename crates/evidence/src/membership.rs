@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use jiff::Timestamp;
 use serde::Serialize;
 
+use crate::adoption::AdoptedSubjects;
 use crate::format::document::{self, evid_path};
 use crate::format::{ContentMode, Entry, List, MemberFile, OnRemoved, State, entries};
 use crate::layout::{DIR, Layout};
-use crate::lockfile::LockFile;
 use crate::remove;
 use crate::snapshot::Resolver;
 use crate::workspace::{MemberOnDisk, Pair, Workspace, inside, normalize};
@@ -68,6 +68,7 @@ pub(crate) fn listing(ws: &Workspace, pair: &Pair) -> Option<Result<List, String
 /// Creates, moves, and (with `on_removed = "delete"`) deletes the members of `parent_id` so
 /// that they match its list. Leaves everything alone when the list is unavailable.
 pub(crate) fn sync(
+    work: &mut crate::distributed::Worktree,
     layout: &Layout,
     ws: &Workspace,
     parent_id: &str,
@@ -98,14 +99,19 @@ pub(crate) fn sync(
     for (entry, target) in targets(layout, parent, &list) {
         // Entries that cannot become members are reported when the project is loaded.
         let Ok(evid) = target else { continue };
+        let Ok(id) = members.member_id(&entry.state.fields) else {
+            continue;
+        };
         let result = match on_disk.iter().find(|f| f.key == entry.key) {
             Some(f) if f.evid_path == evid => {
                 refresh(layout, ws, &evid, entry);
                 continue;
             }
-            Some(f) => move_member(layout, &f.evid_path, &evid, parent.evid_dir())
+            Some(f) => move_member(work, layout, &id, &f.evid_path, &evid, parent, now)
                 .map(|()| MemberAction::Moved),
-            None => create(layout, &evid, parent_id, entry).map(|()| MemberAction::Added),
+            None => {
+                create(work, layout, &id, &evid, parent, entry, now).map(|()| MemberAction::Added)
+            }
         };
         changes.push(match result {
             Ok(action) => change(&entry.key, action, &evid, None),
@@ -140,7 +146,7 @@ pub(crate) fn sync(
             continue;
         }
         let result = match pair {
-            Some(p) => remove::delete(layout, p, false, now).map(|_| ()),
+            Some(p) => remove::delete(work, layout, p, false, now).map(|_| ()),
             None => std::fs::remove_file(&f.evid_path)
                 .map_err(|e| crate::error::Error::io(&f.evid_path, e)),
         };
@@ -205,7 +211,15 @@ pub(crate) fn targets<'e>(
 }
 
 /// Writes the evidence file of a new member, with its entry recorded in `[state]`.
-fn create(layout: &Layout, evid: &Path, parent_id: &str, entry: &Entry) -> Result<(), String> {
+fn create(
+    work: &mut crate::distributed::Worktree,
+    layout: &Layout,
+    id: &str,
+    evid: &Path,
+    parent: &Pair,
+    entry: &Entry,
+    now: Timestamp,
+) -> Result<(), String> {
     if evid.exists() {
         return Err(format!("{} already exists", evid.display()));
     }
@@ -214,8 +228,8 @@ fn create(layout: &Layout, evid: &Path, parent_id: &str, entry: &Entry) -> Resul
         ..State::default()
     };
     let result = (|| -> crate::Result<()> {
-        let text = MemberFile::render(parent_id, &entry.key);
-        let mut lock = LockFile::load(layout)?;
+        let text = MemberFile::render(&parent.id, &entry.key, parent.file.version);
+        let mut lock = AdoptedSubjects::for_id(layout, id)?;
         let mut tx = layout.journal().begin("member")?;
         tx.stage_bytes(evid, text.as_bytes())?;
         lock.stage_state(
@@ -225,7 +239,16 @@ fn create(layout: &Layout, evid: &Path, parent_id: &str, entry: &Entry) -> Resul
             &state,
             crate::protection::SharedSnapshots::default(),
         )?;
-        lock.stage(layout, &mut tx)?;
+
+        work.stage_definition(
+            id,
+            evid,
+            &text,
+            [parent.id.clone()].into(),
+            false,
+            now,
+            &mut tx,
+        )?;
         Ok(tx.commit()?)
     })();
     result.map_err(|e| e.to_string())
@@ -242,7 +265,7 @@ fn refresh(layout: &Layout, ws: &Workspace, evid: &Path, entry: &Entry) {
     let Ok(text) = std::fs::read_to_string(evid) else {
         return;
     };
-    let Ok(mut lock) = LockFile::load(layout) else {
+    let Ok(mut lock) = AdoptedSubjects::for_id(layout, &pair.id) else {
         return;
     };
     let Ok(mut state) = lock
@@ -257,7 +280,7 @@ fn refresh(layout: &Layout, ws: &Workspace, evid: &Path, entry: &Entry) {
             let shared = lock.shared(&text)?;
             let mut tx = layout.journal().begin("member-state")?;
             lock.stage_state(layout, &mut tx, &text, &state, shared)?;
-            lock.stage(layout, &mut tx)?;
+
             Ok(tx.commit()?)
         })();
         if let Err(e) = written {
@@ -267,11 +290,20 @@ fn refresh(layout: &Layout, ws: &Workspace, evid: &Path, entry: &Entry) {
 }
 
 /// Moves a member's evidence file and subject to a new location.
-fn move_member(layout: &Layout, from: &Path, to: &Path, stop: &Path) -> Result<(), String> {
+fn move_member(
+    work: &mut crate::distributed::Worktree,
+    layout: &Layout,
+    id: &str,
+    from: &Path,
+    to: &Path,
+    parent: &Pair,
+    now: Timestamp,
+) -> Result<(), String> {
     let to_subject = document::subject_path(to).ok_or("invalid member path")?;
     if to.symlink_metadata().is_ok() || to_subject.symlink_metadata().is_ok() {
         return Err(format!("{} already exists", to_subject.display()));
     }
+    let text = std::fs::read_to_string(from).map_err(|e| e.to_string())?;
     let mut tx = layout
         .journal()
         .begin("member-move")
@@ -289,8 +321,18 @@ fn move_member(layout: &Layout, from: &Path, to: &Path, stop: &Path) -> Result<(
         tx.abort();
         return Err(error.to_string());
     }
+    work.stage_definition(
+        id,
+        to,
+        &text,
+        [parent.id.clone()].into(),
+        false,
+        now,
+        &mut tx,
+    )
+    .map_err(|e| e.to_string())?;
     tx.commit().map_err(|e| e.to_string())?;
-    prune_empty_dirs(from, stop);
+    prune_empty_dirs(from, parent.evid_dir());
     Ok(())
 }
 

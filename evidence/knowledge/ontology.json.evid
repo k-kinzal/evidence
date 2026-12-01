@@ -1,10 +1,13 @@
-version = 1
+version = 2
 id = "knowledge.evidence-ontology"
 title = "Ontology for the Evidence architecture reference graph"
 tags = ["knowledge", "experimental"]
 
+[storage]
+encryption = false
+
 [schema]
-json_schema = "../../crates/evidence-knownledge/schemas/ontology.schema.json"
+json_schema = "../../experimental/evidence-knowledge/schemas/ontology.schema.json"
 
 [[claims]]
 id = "vocabulary"

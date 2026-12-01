@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence-assess.unit.adapter"
 title = "crates/evidence-assess/src/tests/adapter.rs"
 tags = ["test"]
 subject = "../../../../../crates/evidence-assess/src/tests/adapter.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-header-and-adapter-fixture"

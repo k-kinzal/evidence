@@ -133,13 +133,13 @@ first needed.
 |------|----------------|----------|
 | `config.toml` | no | Project configuration |
 | `config.local.toml` | yes | Local configuration for this worktree |
-| `evidence.lock` | no | Shared pins and references to shared snapshots |
+| `distributed/heads/` | no | Selected revisions per evidence ID and branch line |
 | `objects/plain/`, `objects/replay/`, `objects/pins/` | no | Plaintext snapshots, replay manifests, and pins that a fresh checkout can restore |
 | `objects/blob/`, `objects/tree/`, `objects/sealed/`, `objects/tmp/` | yes | Local object store |
 | `distributed/records/` | no | Ledger records, one file per content address |
-| `distributed/objects/` | no | Objects exchanged with peers |
-| `distributed/local/` | yes | This worktree's view: current branch, applied versions, peer receipts, and last `gc` result |
-| `history/` | yes | Append-only history of runs, pins, and removals |
+| `distributed/branches/` | no | Immutable branch creation manifests |
+| `distributed/local/` | yes | Local ledger index, peer receipts and last verification result |
+| `private/worktree.sqlite` | yes | Applied versions, local history and worktree state |
 | `private/` | yes | Project key for encrypted snapshots |
 | `journal/`, `cache/`, `tmp/`, `lock` | yes | Working state |
 | `bare` | no | Marks a bare peer |

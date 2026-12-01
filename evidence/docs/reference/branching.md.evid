@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.branching"
 title = "Branching and Merging"
 tags = ["docs"]
 subject = "../../../docs/reference/branching.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "commands"
@@ -13,8 +16,8 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence-cli.cli", select = { lines = "58-95" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "248-251" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "287-290" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "354-362" } },
   { ref = "doc.reference.evidence-branch", select = { lines = "1" } },
   { ref = "doc.reference.evidence-switch", select = { lines = "1" } },
   { ref = "doc.reference.evidence-merge", select = { lines = "1" } },

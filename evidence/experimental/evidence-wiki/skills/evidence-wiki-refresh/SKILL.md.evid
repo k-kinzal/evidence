@@ -1,0 +1,42 @@
+version = 2
+id = "code.evidence-wiki.skills.evidence-wiki-refresh"
+title = "experimental/evidence-wiki/skills/evidence-wiki-refresh/SKILL.md"
+tags = ["code"]
+subject = "../../../../../experimental/evidence-wiki/skills/evidence-wiki-refresh/SKILL.md"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "front-matter-and-purpose"
+select = { lines = "1-9" }
+note = "Declares the skill for `stale` and `uncited` pages."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### Skills" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
+
+[[claims]]
+id = "pages-to-refresh"
+select = { heading = "## 1. Pages to refresh" }
+note = "Takes stale and uncited pages from the report, broken before stale before uncited, three by default."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.freshness", select = { heading = "## The State of a Pair" } }]
+
+[[claims]]
+id = "understand-why"
+select = { heading = "## 2. Stale or broken: understand why" }
+note = "Acts on the reasons the Core gives for a state: a changed source, a claim never pinned, a part that moved (with the suggested new place), a missing reference, or a failed production that belongs to the source. The agent edits but does not pin on its own."
+evidence = [
+  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
+  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
+  { ref = "spec.extensions", select = { heading = "### Maintenance by Agents" } },
+]
+
+[[claims]]
+id = "uncited-articles"
+select = { heading = "## 3. Uncited articles: add claims" }
+note = "Adds claims citing the sources of factual sections and declares navigation or synthesis as primary with a note."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.model", select = { heading = "## Claims and Citations" } }]
+
+[[claims]]
+id = "check"
+select = { heading = "## 4. Check" }
+note = "Reads the status and the report again and reports what is still stale or unpinned."
+evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]

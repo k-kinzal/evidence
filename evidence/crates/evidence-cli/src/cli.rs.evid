@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-cli.cli"
 title = "crates/evidence-cli/src/cli.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-cli/src/cli.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"

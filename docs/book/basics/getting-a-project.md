@@ -92,7 +92,7 @@ To track this table in Evidence, give it an evidence file:
 
 ```sh
 cat > data/scores.csv.evid <<'EOF'
-version = 1
+version = 2
 id = "scores"
 title = "Team scores"
 EOF
@@ -100,20 +100,20 @@ EOF
 
 Only two fields are required:
 
-- `version` specifies the evidence file format version and must be `1`.
+- `version` specifies the evidence file format version and must be `2`.
 - `id` is the name everything else in the project uses to refer to this knowledge. It must
   be unique within the project, start with a letter or digit, and use only lowercase
   letters, digits, `.`, `_`, and `-`.
 
 `title` is one of several optional descriptive fields, alongside `description`, `tags`, and
-`author`. Other tools, such as the [wiki](../tools/wikis.md), display them, but they never
+`author`. Other tools, such as the [extensions.wiki](../tools/wikis.md), display them, but they never
 affect how the knowledge is updated.
 
 An evidence file doesn't have to sit next to its subject. If you prefer to keep evidence
 files separate, set `subject` to a path relative to the evidence file:
 
 ```toml
-version = 1
+version = 2
 id = "guide"
 subject = "../docs/guide.md"
 ```
@@ -207,7 +207,6 @@ $ ls -A .evidence
 .gitattributes
 .gitignore
 distributed
-evidence.lock
 journal
 lock
 objects

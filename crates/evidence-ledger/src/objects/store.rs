@@ -9,12 +9,33 @@ use super::tree::{EntryKind, Tree, TreeEntry};
 use super::{EncryptionKey, Error, Hasher, ObjectId};
 
 /// Kind of a stored object.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ObjectKind {
     /// Raw file content.
     Blob,
     /// A directory listing ([`Tree`]).
     Tree,
+}
+
+/// A logical object address. Blobs and trees can have identical canonical bytes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub struct ObjectRef {
+    /// How to interpret the bytes.
+    pub kind: ObjectKind,
+    /// SHA-256 of the object's canonical bytes.
+    pub digest: ObjectId,
+}
+
+impl ObjectRef {
+    fn entry(kind: EntryKind, digest: ObjectId) -> Self {
+        let kind = if kind == EntryKind::Tree {
+            ObjectKind::Tree
+        } else {
+            ObjectKind::Blob
+        };
+        Self { kind, digest }
+    }
 }
 
 impl ObjectKind {
@@ -57,6 +78,9 @@ pub struct PruneReport {
     pub bytes_freed: u64,
 }
 
+#[cfg(unix)]
+type FileStamps = std::collections::HashMap<(ObjectId, u64, u64), (u64, i64, i64, i64, i64)>;
+
 /// A content-addressed object store rooted at a directory.
 ///
 /// Layout: `<root>/blob/<2 hex>/<62 hex>` and `<root>/tree/<2 hex>/<62 hex>`, plus a `tmp`
@@ -67,6 +91,8 @@ pub struct Store {
     root: PathBuf,
     encrypted: Option<Encrypted>,
     storage: Option<Storage>,
+    #[cfg(unix)]
+    verified: std::sync::Arc<std::sync::Mutex<FileStamps>>,
 }
 
 /// Physical storage of a snapshot and its objects.
@@ -101,6 +127,8 @@ impl Store {
             root: root.into(),
             encrypted: None,
             storage: None,
+            #[cfg(unix)]
+            verified: std::sync::Arc::default(),
         }
     }
 
@@ -178,17 +206,32 @@ impl Store {
 
     /// Returns the kind of a stored object, or `None` if it is not in the store.
     pub fn kind(&self, id: &ObjectId) -> Option<ObjectKind> {
-        [ObjectKind::Blob, ObjectKind::Tree].into_iter().find(|k| {
-            (self.storage != Some(Storage::Encrypted) && self.object_path(*k, id).is_file())
-                || self
-                    .read_encrypted()
-                    .is_some_and(|e| Self::index_path(e, *k, id).is_file())
-        })
+        let mut kinds = [ObjectKind::Blob, ObjectKind::Tree]
+            .into_iter()
+            .filter(|kind| {
+                self.contains_ref(ObjectRef {
+                    kind: *kind,
+                    digest: *id,
+                })
+            });
+        let kind = kinds.next()?;
+        kinds.next().is_none().then_some(kind)
+    }
+
+    /// Whether a particular typed object exists in the selected storage class.
+    pub fn contains_ref(&self, object: ObjectRef) -> bool {
+        (self.storage != Some(Storage::Encrypted)
+            && self.object_path(object.kind, &object.digest).is_file())
+            || self
+                .read_encrypted()
+                .is_some_and(|e| Self::index_path(e, object.kind, &object.digest).is_file())
     }
 
     /// Whether the object exists in the store.
     pub fn contains(&self, id: &ObjectId) -> bool {
-        self.kind(id).is_some()
+        [ObjectKind::Blob, ObjectKind::Tree]
+            .into_iter()
+            .any(|kind| self.contains_ref(ObjectRef { kind, digest: *id }))
     }
 
     /// Stores bytes as a blob.
@@ -295,8 +338,30 @@ impl Store {
 
     /// Like [`Store::put_path`], skipping entries for which `filter` returns `false`.
     pub fn put_path_filtered(&self, path: &Path, filter: Filter<'_>) -> Result<ObjectId, Error> {
-        let mut sink = StoreSink(self);
-        snapshot(path, Path::new(""), filter, &mut sink).map(|(_, id)| id)
+        Ok(self.capture(path, filter)?.digest)
+    }
+
+    /// Captures a path and its kind in the same traversal.
+    pub fn capture(&self, path: &Path, filter: Filter<'_>) -> Result<ObjectRef, Error> {
+        let (kind, digest) = snapshot(path, Path::new(""), filter, &mut StoreSink(self))?;
+        Ok(ObjectRef::entry(kind, digest))
+    }
+
+    /// Imports the typed closure from another store, verifying content as it is read.
+    pub fn import(&self, source: &Self, object: ObjectRef) -> Result<(), Error> {
+        match object.kind {
+            ObjectKind::Blob => {
+                self.put_reader(source.open_blob(&object.digest)?)?;
+            }
+            ObjectKind::Tree => {
+                let tree = source.read_tree(&object.digest)?;
+                for entry in tree.entries() {
+                    self.import(source, ObjectRef::entry(entry.kind, entry.id))?;
+                }
+                self.put_tree(&tree)?;
+            }
+        }
+        Ok(())
     }
 
     /// Opens a blob for reading.
@@ -330,7 +395,50 @@ impl Store {
             file.rewind().map_err(|e| Error::io(&dir, e))?;
             return Ok(file);
         }
-        checked_file(&self.plain_path(kind, id)?, *id)
+        let path = self.plain_path(kind, id)?;
+        let mut file = open_plain(&path, *id)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt as _;
+            let stamp = |file: &File| -> Result<_, Error> {
+                let m = file.metadata().map_err(|e| Error::io(&path, e))?;
+                Ok((
+                    (*id, m.dev(), m.ino()),
+                    (
+                        m.len(),
+                        m.mtime(),
+                        m.mtime_nsec(),
+                        m.ctime(),
+                        m.ctime_nsec(),
+                    ),
+                ))
+            };
+            let (key, before) = stamp(&file)?;
+            if self
+                .verified
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .get(&key)
+                == Some(&before)
+            {
+                return Ok(file);
+            }
+            verify_file(&mut file, &path, *id)?;
+            if stamp(&file)? != (key, before) {
+                return Err(Error::DigestMismatch(*id));
+            }
+            let mut verified = self
+                .verified
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if verified.len() >= 4096 {
+                verified.clear();
+            }
+            verified.insert(key, before);
+        }
+        #[cfg(not(unix))]
+        verify_file(&mut file, &path, *id)?;
+        Ok(file)
     }
 
     fn plain_path(&self, kind: ObjectKind, id: &ObjectId) -> Result<PathBuf, Error> {
@@ -382,8 +490,26 @@ impl Store {
     ///
     /// An empty path returns `id` itself.
     pub fn resolve(&self, id: &ObjectId, path: &str) -> Result<(ObjectKind, ObjectId), Error> {
-        let mut current = *id;
-        let mut kind = self.kind(&current).ok_or(Error::NotFound(current))?;
+        let object = self.resolve_ref(self.reference(*id)?, path)?;
+        Ok((object.kind, object.digest))
+    }
+
+    /// Resolves a digest supplied without a kind when exactly one kind is stored.
+    pub fn reference(&self, digest: ObjectId) -> Result<ObjectRef, Error> {
+        let kind = self.kind(&digest).ok_or_else(|| {
+            if self.contains(&digest) {
+                Error::Corrupt("ambiguous snapshot kind")
+            } else {
+                Error::NotFound(digest)
+            }
+        })?;
+        Ok(ObjectRef { kind, digest })
+    }
+
+    /// Resolves a path from a typed root.
+    pub fn resolve_ref(&self, root: ObjectRef, path: &str) -> Result<ObjectRef, Error> {
+        let mut current = root.digest;
+        let mut kind = root.kind;
         for component in path.split('/').filter(|c| !c.is_empty()) {
             if kind != ObjectKind::Tree {
                 return Err(Error::PathNotFound(path.to_owned()));
@@ -399,12 +525,21 @@ impl Store {
                 ObjectKind::Blob
             };
         }
-        Ok((kind, current))
+        Ok(ObjectRef {
+            kind,
+            digest: current,
+        })
     }
 
     /// Writes an object back to the filesystem at `dest` (which must not exist).
     pub fn materialize(&self, id: &ObjectId, dest: &Path) -> Result<(), Error> {
-        match self.kind(id).ok_or(Error::NotFound(*id))? {
+        self.materialize_ref(self.reference(*id)?, dest)
+    }
+
+    /// Materializes a typed reference even when another kind has the same digest.
+    pub fn materialize_ref(&self, object: ObjectRef, dest: &Path) -> Result<(), Error> {
+        let id = &object.digest;
+        match object.kind {
             ObjectKind::Blob => self.materialize_entry(EntryKind::File, id, dest),
             ObjectKind::Tree => self.materialize_entry(EntryKind::Tree, id, dest),
         }
@@ -485,15 +620,39 @@ impl Store {
         &self,
         roots: impl IntoIterator<Item = ObjectId>,
     ) -> Result<HashSet<ObjectId>, Error> {
+        Ok(self
+            .reachable_versions(roots)?
+            .into_iter()
+            .map(|object| object.digest)
+            .collect())
+    }
+
+    fn reachable_versions(
+        &self,
+        roots: impl IntoIterator<Item = ObjectId>,
+    ) -> Result<HashSet<ObjectRef>, Error> {
+        self.reachable_roots(roots.into_iter().map(|digest| (digest, None)))
+    }
+
+    fn reachable_roots(
+        &self,
+        roots: impl IntoIterator<Item = (ObjectId, Option<ObjectKind>)>,
+    ) -> Result<HashSet<ObjectRef>, Error> {
+        let mut stack: Vec<_> = roots
+            .into_iter()
+            .flat_map(|(digest, selected)| {
+                [ObjectKind::Blob, ObjectKind::Tree]
+                    .into_iter()
+                    .filter(move |kind| selected.is_none_or(|s| s == *kind))
+                    .map(move |kind| ObjectRef { kind, digest })
+            })
+            .filter(|object| self.contains_ref(*object))
+            .collect();
         let mut seen = HashSet::new();
-        let mut stack: Vec<ObjectId> = roots.into_iter().collect();
-        while let Some(id) = stack.pop() {
-            if !seen.insert(id) {
-                continue;
-            }
-            if self.kind(&id) == Some(ObjectKind::Tree) {
-                for entry in self.read_tree(&id)?.entries() {
-                    stack.push(entry.id);
+        while let Some(object) = stack.pop() {
+            if seen.insert(object) && object.kind == ObjectKind::Tree {
+                for entry in self.read_tree(&object.digest)?.entries() {
+                    stack.push(ObjectRef::entry(entry.kind, entry.id));
                 }
             }
         }
@@ -511,12 +670,20 @@ impl Store {
         &self,
         roots: impl IntoIterator<Item = (ObjectId, Option<Storage>)>,
     ) -> Result<PruneReport, Error> {
+        self.prune_roots(roots.into_iter().map(|(id, class)| (id, None, class)))
+    }
+
+    /// Prunes by root kind and storage class. A missing kind denotes historical data.
+    pub fn prune_roots(
+        &self,
+        roots: impl IntoIterator<Item = (ObjectId, Option<ObjectKind>, Option<Storage>)>,
+    ) -> Result<PruneReport, Error> {
         let roots: Vec<_> = roots.into_iter().collect();
         let mut report = PruneReport::default();
         let mut plans = Vec::new();
         for store in self.storage_views() {
-            let keep = store.reachable(roots.iter().filter_map(|(id, storage)| {
-                (storage.is_none() || *storage == store.storage).then_some(*id)
+            let keep = store.reachable_roots(roots.iter().filter_map(|(id, kind, storage)| {
+                (storage.is_none() || *storage == store.storage).then_some((*id, *kind))
             }))?;
             plans.push((store, keep));
         }
@@ -541,12 +708,12 @@ impl Store {
 
     fn remove_unreachable(
         &self,
-        keep: &HashSet<ObjectId>,
+        keep: &HashSet<ObjectRef>,
         report: &mut PruneReport,
     ) -> Result<(), Error> {
         for kind in [ObjectKind::Blob, ObjectKind::Tree] {
             for id in self.list(kind)? {
-                if keep.contains(&id) {
+                if keep.contains(&ObjectRef { kind, digest: id }) {
                     report.kept += 1;
                     continue;
                 }
@@ -607,14 +774,19 @@ fn open_plain(path: &Path, id: ObjectId) -> Result<File, Error> {
 
 fn checked_file(path: &Path, id: ObjectId) -> Result<File, Error> {
     let mut file = open_plain(path, id)?;
+    verify_file(&mut file, path, id)?;
+    Ok(file)
+}
+
+fn verify_file(file: &mut File, path: &Path, id: ObjectId) -> Result<(), Error> {
     let io_error = |error| Error::io(path, error);
     let mut hasher = Hasher::new();
-    io::copy(&mut file, &mut hasher).map_err(io_error)?;
+    io::copy(file, &mut hasher).map_err(io_error)?;
     if hasher.finish() != id {
         return Err(Error::DigestMismatch(id));
     }
     file.rewind().map_err(io_error)?;
-    Ok(file)
+    Ok(())
 }
 
 pub(crate) fn list_at(dir: &Path) -> Result<Vec<ObjectId>, Error> {

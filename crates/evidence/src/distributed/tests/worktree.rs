@@ -6,7 +6,7 @@ fn definition(title: &str) -> Record {
     Record::new(
         "notes".into(),
         "notes.md.evid".into(),
-        format!("version = 1\nid = 'notes'\ntitle = {title:?}\n"),
+        format!("version = 2\nid = 'notes'\ntitle = {title:?}\n"),
     )
 }
 
@@ -71,13 +71,13 @@ fn a_replay_ancestor_needs_exact_inputs_without_an_applied_record() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     crate::Project::init(root).unwrap();
-    fs::write(root.join("raw.txt.evid"), "version = 1\nid = 'raw'\n").unwrap();
+    fs::write(root.join("raw.txt.evid"), "version = 2\nid = 'raw'\n").unwrap();
     let input = root.join("raw.txt");
     let original = b"private source material\n";
     fs::write(&input, original).unwrap();
     fs::write(
         root.join("report.txt.evid"),
-        "version = 1\nid = 'report'\n\n[[productions]]\nname = 'copy'\nwrites = ['subject']\ninputs = ['raw']\nrun = ['cp', '{input.raw}', '{output}']\n",
+        "version = 2\nid = 'report'\n[storage]\ngrant = 'high_entropy_inputs'\n\n[[productions]]\nname = 'copy'\nwrites = ['subject']\ninputs = ['raw']\nrun = ['cp', '{input.raw}', '{output}']\n",
     )
     .unwrap();
     let mut project = crate::Project::open(root).unwrap();
@@ -88,7 +88,11 @@ fn a_replay_ancestor_needs_exact_inputs_without_an_applied_record() {
     let layout = Layout::open(root).unwrap();
     let mut worktree = Worktree::open(&layout).unwrap();
     let ancestor = worktree.default_version("report").unwrap();
-    let replay = worktree.records[&ancestor].lock.replay.as_ref().unwrap();
+    let replay = worktree.records[&ancestor]
+        .adoption
+        .replay
+        .as_ref()
+        .unwrap();
     assert_eq!(replay.inputs, ["raw"]);
     worktree.view.applied.remove("report").unwrap();
     fs::remove_file(root.join("report.txt")).unwrap();
@@ -97,7 +101,13 @@ fn a_replay_ancestor_needs_exact_inputs_without_an_applied_record() {
             .read_version(ancestor)
             .unwrap()
             .map(|version| (version.snapshot, version.storage)),
-        Some((expected, format::SnapshotStorage::Encrypted))
+        Some((
+            ObjectRef {
+                digest: expected,
+                kind: ObjectKind::Blob
+            },
+            format::SnapshotStorage::Encrypted
+        ))
     );
 
     fs::write(&input, b"different local bytes\n").unwrap();
@@ -190,13 +200,13 @@ fn pushing_to_the_same_store_preserves_records_and_local_view() {
             && issue.code == "local-only"
             && issue.message == "the private editable subject has no replay inputs"
     }));
-    let view = layout.worktree_view_path();
-    let view_bytes = fs::read(&view).unwrap();
+    let view = || serde_json::to_vec(&load_view(&layout).unwrap()).unwrap();
+    let view_bytes = view();
 
     let report = project.push(None).unwrap();
     assert_eq!((report.records, report.objects), (0, 0));
     assert!(report.unshared.is_empty());
-    assert_eq!(fs::read(&view).unwrap(), view_bytes);
+    assert_eq!(view(), view_bytes);
     assert_eq!(fs::read(root.join("notes.md")).unwrap(), b"local notes\n");
     let final_worktree = Worktree::open(&layout).unwrap();
     assert_eq!(final_worktree.default_version("notes").unwrap(), before);
@@ -210,7 +220,10 @@ fn garbage_collection_preserves_private_versions_that_can_still_be_restored() {
     let mut project = crate::Project::init(root).unwrap();
     fs::write(
         root.join("notes.md.evid"),
-        definition("Private notes").definition,
+        format!(
+            "{}\n[storage]\ngrant = 'local_only'\n",
+            definition("Private notes").definition
+        ),
     )
     .unwrap();
     let earlier = b"first private observation\n";
@@ -235,7 +248,12 @@ fn garbage_collection_preserves_private_versions_that_can_still_be_restored() {
     let worktree = Worktree::open(&layout).unwrap();
     let snapshots = [ObjectId::of(earlier), ObjectId::of(latest)];
     assert_eq!(
-        worktree.local_snapshots().collect::<BTreeSet<_>>(),
+        worktree
+            .local_snapshots(false)
+            .unwrap()
+            .into_iter()
+            .map(|(id, _)| id)
+            .collect::<BTreeSet<_>>(),
         BTreeSet::from(snapshots)
     );
     let store = layout
@@ -287,29 +305,28 @@ fn automatic_gc_collects_orphans_at_the_record_threshold_and_after_a_day() {
         .scoped(evidence_ledger::objects::Storage::Plain);
     let first = store.put_bytes(b"orphan before the threshold").unwrap();
     let last = layout.gc_report_path();
-    let collect =
-        |work: &Worktree<'_>| crate::distributed::inspect::auto_gc(&layout, work).unwrap();
-    collect(&worktree);
+    let collect = || crate::distributed::inspect::auto_gc(&layout, None).unwrap();
+    collect();
     assert!(store.contains(&first));
     assert!(!last.exists());
 
     worktree.author(definition("Observation 1023")).unwrap();
     assert_eq!(worktree.records.len(), 1024);
-    collect(&worktree);
+    collect();
     assert!(!store.contains(&first));
     assert_eq!(fs::read(&last).unwrap(), b"[]");
 
     let second = store
         .put_bytes(b"orphan since the last collection")
         .unwrap();
-    collect(&worktree);
+    collect();
     assert!(store.contains(&second));
     let old = SystemTime::now() - Duration::from_secs(2 * 86_400);
     fs::File::open(&last)
         .unwrap()
         .set_times(fs::FileTimes::new().set_modified(old))
         .unwrap();
-    collect(&worktree);
+    collect();
     assert!(!store.contains(&second));
     assert!(fs::metadata(&last).unwrap().modified().unwrap() > old);
 }
@@ -354,10 +371,10 @@ fn capture_keeps_the_accepted_subject_until_a_pin_and_records_deletion_once() {
     let empty = BTreeSet::new();
     let skipped = BTreeSet::from(["notes".to_owned()]);
     let at = Timestamp::now();
-    worktree.capture(at, &empty, &empty, &skipped).unwrap();
+    worktree.discover_edits(at, &skipped).unwrap();
     assert_eq!(worktree.view.applied["notes"].record, original_record);
 
-    worktree.capture(at, &empty, &empty, &empty).unwrap();
+    worktree.discover_edits(at, &empty).unwrap();
     let defined = worktree.view.applied["notes"].record;
     let record = &worktree.records[&defined];
     assert_eq!(record.kind, RecordKind::Define);
@@ -386,22 +403,22 @@ fn capture_keeps_the_accepted_subject_until_a_pin_and_records_deletion_once() {
     );
 
     fs::remove_file(&definition_path).unwrap();
-    worktree.capture(at, &empty, &empty, &skipped).unwrap();
+    worktree.discover_edits(at, &skipped).unwrap();
     assert_eq!(worktree.view.applied["notes"].record, pinned);
-    worktree.capture(at, &empty, &empty, &empty).unwrap();
+    worktree.discover_edits(at, &empty).unwrap();
     let mut reopened = Worktree::open(&layout).unwrap();
     let deleted = reopened.view.applied["notes"].record;
     let tombstone = &reopened.records[&deleted];
     assert!(tombstone.deleted);
     assert_eq!(tombstone.parents, [pinned]);
     assert_eq!(tombstone.kind, RecordKind::Define);
-    assert_eq!(tombstone.lock, Entry::default());
+    assert_eq!(tombstone.adoption, AcceptedSubject::default());
     assert_eq!(tombstone.author.as_deref(), Some("Record author"));
     assert_eq!(tombstone.at, Some(at));
     assert!(reopened.view.applied["notes"].disk.is_none());
     assert_eq!(fs::read(&subject_path).unwrap(), changed);
     let record_count = reopened.records.len();
-    reopened.capture(at, &empty, &empty, &empty).unwrap();
+    reopened.discover_edits(at, &empty).unwrap();
     assert_eq!(reopened.view.applied["notes"].record, deleted);
     assert_eq!(reopened.records.len(), record_count);
 }
@@ -471,8 +488,8 @@ fn an_ambiguous_or_unresolved_branch_preserves_the_current_worktree() {
     let layout = Layout::open(root).unwrap();
     let mut worktree = Worktree::open(&layout).unwrap();
     let before = worktree.default_version("notes").unwrap();
-    let view = layout.worktree_view_path();
-    let view_bytes = fs::read(&view).unwrap();
+    let view = || serde_json::to_vec(&load_view(&layout).unwrap()).unwrap();
+    let view_bytes = view();
     let first_line = ObjectId::of(b"first branch line").to_string();
     let second_line = ObjectId::of(b"second branch line").to_string();
     let draft_line = ObjectId::of(b"draft branch line").to_string();
@@ -501,7 +518,7 @@ fn an_ambiguous_or_unresolved_branch_preserves_the_current_worktree() {
         Err(Error::Conflict(message)) if message == "branch `draft` has unresolved concurrent versions"
     ));
     assert_eq!(project.branches().unwrap().0, MAIN);
-    assert_eq!(fs::read(&view).unwrap(), view_bytes);
+    assert_eq!(view(), view_bytes);
     assert_eq!(
         fs::read_to_string(root.join("notes.md.evid")).unwrap(),
         original

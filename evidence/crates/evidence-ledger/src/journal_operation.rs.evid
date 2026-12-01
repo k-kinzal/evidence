@@ -1,0 +1,14 @@
+version = 2
+id = "code.evidence-ledger.journal-operation"
+title = "crates/evidence-ledger/src/journal_operation.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-ledger/src/journal_operation.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "responsibility"
+select = { whole = true }
+note = "A durable operation decision covers dependent adoptions. Recovery restores the previous values in reverse order if the decision is absent."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]

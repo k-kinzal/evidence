@@ -1,0 +1,28 @@
+version = 2
+id = "code.evidence-gui.inspector"
+title = "evidence-gui/src/inspector.rs"
+tags = ["code", "gui"]
+subject = "../../../../experimental/evidence-gui/src/inspector.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "implementation"
+select = { whole = true }
+note = "Presents claim references, file content, coverage, immutable history, and assessment records."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
+  { ref = "code.evidence-gui.menus" },
+  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
+  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
+]
+
+[[claims]]
+id = "citation-requirement-label"
+select = { lines = "503-558" }
+note = "Displays assessment labels with citations, selectors, and pinned snapshots."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
+  { ref = "code.evidence-gui.model", select = { lines = "329-344" } },
+]

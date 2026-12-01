@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "manifest.evidence-reconcile"
 title = "evidence-reconcile package"
 tags = ["code", "manifest"]
 subject = "../../../crates/evidence-reconcile/Cargo.toml"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "package"

@@ -1,18 +1,21 @@
-version = 1
+version = 2
 id = "test.evidence-reconcile.service"
 title = "Reconciliation end-to-end tests"
 tags = ["code", "test"]
 subject = "../../../../crates/evidence-reconcile/tests/service.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "fixture"
-select = { lines = "1-86" }
+select = { lines = "1-87" }
 note = "Run the real control and service binaries in an isolated registry and working trees."
 evidence = [{ ref = "spec.extensions", select = { heading = "## Reconciliation" } }]
 
 [[claims]]
 id = "knowledge-provenance"
-select = { lines = "87-206" }
+select = { lines = "88-211" }
 note = "Check periodic acquisition, dependency-order regeneration and its recorded input snapshot, and stale citations that leave the author's subject intact."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
@@ -22,19 +25,19 @@ evidence = [
 
 [[claims]]
 id = "registry-and-scheduling"
-select = { lines = "208-273" }
+select = { lines = "213-278" }
 note = "Check project registration, exclusion of bare peers and unregistered trees, singleton and restart behavior, early updates, and removal."
 evidence = [{ ref = "spec.extensions", select = { heading = "## Reconciliation" } }]
 
 [[claims]]
 id = "peer-sync"
-select = { lines = "275-330" }
+select = { lines = "280-335" }
 note = "Verify that an explicitly enabled peer sync adopts published evidence, with local-only mode as the default."
 evidence = [{ ref = "spec.extensions", select = { heading = "### Local Control" } }]
 
 [[claims]]
 id = "subject-schema-findings"
-select = { lines = "332-394" }
+select = { lines = "337-399" }
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },

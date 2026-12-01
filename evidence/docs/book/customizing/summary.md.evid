@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.customizing.summary"
 title = "Summary"
 tags = ["docs"]
 subject = "../../../../docs/book/customizing/summary.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "configuration"
@@ -16,7 +19,7 @@ evidence = [
 [[claims]]
 id = "storage-policy"
 select = { lines = "10-13" }
-note = "Restates Storage Policy: knowledge without dependencies is encrypted, derived knowledge inherits, and `[storage] encryption` requests plaintext or forces encryption."
+note = "An encrypted project defaults to the project-key grant. Plaintext publication requires eligible public dependencies. A local-only grant keeps the content in the originating worktree."
 evidence = [
   { ref = "doc.book.customizing.storage-policy", select = { heading = "## The Rule: Content Must Not Leak" } },
   { ref = "doc.book.customizing.storage-policy", select = { heading = "## Keeping Derived Knowledge Private" } },

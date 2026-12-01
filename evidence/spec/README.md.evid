@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "spec.readme"
 title = "Specification"
 tags = ["spec"]
 subject = "../../spec/README.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -17,9 +20,9 @@ evidence = [
   { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
   { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.journal", select = { lines = "194-224" } },
-  { ref = "test.evidence.unit.journal_recovery", select = { lines = "5-32" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
+  { ref = "code.evidence.journal", select = { lines = "370-402" } },
+  { ref = "test.evidence.unit.journal_recovery", select = { lines = "5-33" } },
   { ref = "doc.reference.evidence-graph", select = { heading = "### Edges" } },
   { ref = "doc.book.git.evidence-in-git", select = { heading = "## Restoring a Fresh Checkout" } },
   { ref = "doc.reference.evidence-update", select = { heading = "### Recording Pins" } },

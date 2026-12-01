@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.span-select.yaml"
 title = "crates/span-select/src/yaml.rs"
 tags = ["code"]
 subject = "../../../../crates/span-select/src/yaml.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "yaml-projection"

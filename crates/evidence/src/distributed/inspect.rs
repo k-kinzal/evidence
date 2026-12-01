@@ -9,9 +9,9 @@ use serde::Serialize;
 use super::merge;
 use super::record::{self, Record, RecordKind};
 use super::worktree::{self, Worktree};
+use crate::adoption::Pins;
 use crate::format::{self, PlainSnapshot, document};
 use crate::layout::Layout;
-use crate::lockfile::Pins;
 use crate::{Error, Result};
 use evidence_ledger::{Domain, SharedObjects};
 
@@ -45,7 +45,7 @@ pub(crate) fn log(
     branch: Option<&str>,
     all: bool,
 ) -> Result<Vec<LogEntry>> {
-    let work = Worktree::open(layout)?;
+    let work = Worktree::open_history(layout, Some(id))?;
     let history = work.log(id, branch, all)?;
     Ok(history
         .into_iter()
@@ -70,8 +70,8 @@ pub(crate) fn log(
 }
 
 pub(crate) fn diff(layout: &Layout, left: &str, right: Option<&str>) -> Result<Difference> {
-    let wt = Worktree::open(layout)?;
     let (id, first, path) = spec(left);
+    let wt = Worktree::open_history(layout, Some(id))?;
     let ancestor = first.map_or_else(|| wt.default_version(id), |v| wt.version(id, v))?;
     let a = &wt.records[&ancestor];
     if let Some(right) = right {
@@ -142,16 +142,17 @@ fn parts(old: Option<&Record>, new: Option<&Record>) -> Difference {
             .map(toml::Value::Table)
     };
     fields("", toml(old).as_ref(), toml(new).as_ref(), &mut result);
-    if old.map(|r| (&r.lock.plain, &r.lock.replay)) != new.map(|r| (&r.lock.plain, &r.lock.replay))
+    if old.map(|r| (&r.adoption.plain, &r.adoption.replay))
+        != new.map(|r| (&r.adoption.plain, &r.adoption.replay))
         && old
             .into_iter()
             .chain(new)
-            .any(|r| r.lock.plain.is_some() || r.lock.replay.is_some())
+            .any(|r| r.adoption.plain.is_some() || r.adoption.replay.is_some())
     {
         result.changes.push("subject".into());
     }
     let pins = |record: Option<&Record>| {
-        if let Some(Pins::Plain { claims }) = record.and_then(|r| r.lock.pins.as_ref()) {
+        if let Some(Pins::Plain { claims }) = record.and_then(|r| r.adoption.pins.as_ref()) {
             Some(claims.clone())
         } else {
             None
@@ -163,16 +164,16 @@ fn parts(old: Option<&Record>, new: Option<&Record>) -> Difference {
             result.changes.push(format!("pin:{id}"));
         }
     }
-    if old.and_then(|r| r.lock.pins.as_ref()) != new.and_then(|r| r.lock.pins.as_ref())
+    if old.and_then(|r| r.adoption.pins.as_ref()) != new.and_then(|r| r.adoption.pins.as_ref())
         && !old
             .into_iter()
             .chain(new)
-            .all(|r| !matches!(r.lock.pins, Some(Pins::Encrypted { .. })))
+            .all(|r| !matches!(r.adoption.pins, Some(Pins::Encrypted { .. })))
     {
         result.changes.push("pins (encrypted)".into());
     }
-    if old.and_then(|r| r.lock.acquisition.as_ref())
-        != new.and_then(|r| r.lock.acquisition.as_ref())
+    if old.and_then(|r| r.adoption.acquisition.as_ref())
+        != new.and_then(|r| r.adoption.acquisition.as_ref())
     {
         result.changes.push("acquisition".into());
     }
@@ -357,9 +358,9 @@ fn compare(
         let Some(record) = record.filter(|record| !record.deleted) else {
             return Ok(Body::Absent);
         };
-        if let Some(plain) = record.lock.plain {
+        if let Some(plain) = record.adoption.plain {
             plain_body(&objects, plain, path)
-        } else if let Some(replay) = &record.lock.replay {
+        } else if let Some(replay) = &record.adoption.replay {
             let ws = crate::workspace::Workspace::load(wt.layout)?;
             // Use bytes the worktree already has permission to read.
             let Some(id) = crate::replay::open_snapshot(wt.layout, &ws, &record.id, replay)? else {
@@ -499,28 +500,23 @@ pub struct GcReport {
 pub(crate) fn gc(layout: &Layout) -> Result<GcReport> {
     let _lock = layout.lock()?;
     layout.journal().recover()?;
-    let work = Worktree::open(layout)?;
+    let work = Worktree::open_history(layout, None)?;
     check(layout, &work)
 }
 
 fn check(layout: &Layout, work: &Worktree<'_>) -> Result<GcReport> {
-    let local = layout.store()?.verify()?;
-    let report = work.store.object_store().verify()?;
-    let mut corrupt = local.corrupt;
-    corrupt.extend(report.corrupt);
-    corrupt.sort();
-    corrupt.dedup();
-    let removed = if corrupt.is_empty() && !worktree::bare(layout.root()) {
-        crate::store::prune_locked(layout, false, work.local_snapshots())?
+    let result = verify_with(layout, work)?;
+    let removed = if result.corrupt.is_empty() && !worktree::bare(layout.root()) {
+        crate::store::prune_locked(layout, false, work.local_snapshots(false)?)?
             .removed
             .len()
     } else {
         0
     };
     let result = GcReport {
-        checked: work.records.len() + local.checked + report.checked,
+        checked: result.checked,
+        corrupt: result.corrupt,
         removed,
-        corrupt: corrupt.iter().map(ToString::to_string).collect(),
     };
     let path = layout.gc_report_path();
     if let Some(parent) = path.parent() {
@@ -533,10 +529,56 @@ fn check(layout: &Layout, work: &Worktree<'_>) -> Result<GcReport> {
     Ok(result)
 }
 
-pub(super) fn auto_gc(layout: &Layout, work: &Worktree<'_>) -> Result<()> {
-    const THRESHOLD: usize = 1024;
+pub(crate) fn verify(layout: &Layout) -> Result<crate::StoreCheck> {
+    verify_with(layout, &Worktree::open(layout)?)
+}
+
+fn verify_with(layout: &Layout, work: &Worktree<'_>) -> Result<crate::StoreCheck> {
+    let mut report = layout.store()?.verify()?;
+    let ledger = work.store.verify_records()?;
+    let objects = work.store.object_store();
+    let shared = objects.verify()?;
+    report.checked += shared.checked + ledger.len();
+    report.corrupt.extend(shared.corrupt);
+    for manifest in ledger.branches().values() {
+        for (id, hash) in &manifest.seed {
+            if ledger.get(hash).is_none_or(|r| r.id != *id) {
+                report.corrupt.push(*hash);
+            }
+        }
+    }
+    let plain = crate::plain::verify(layout, ledger.values().filter_map(|r| r.adoption.plain))?;
+    report.checked += plain.checked;
+    report.corrupt.extend(plain.corrupt);
+    for record in ledger.values() {
+        for root in evidence_ledger::Record::objects(record) {
+            let (domain, id) = root.manifest();
+            if !objects.contains(domain, &id) {
+                report.corrupt.push(id);
+            }
+        }
+    }
+    for line in std::iter::once(super::record::MAIN.to_owned())
+        .chain(ledger.branches().keys().map(ToString::to_string))
+    {
+        for (id, hash) in work.store.accepted_heads(&line)? {
+            if ledger.get(&hash).is_none_or(|r| r.id != id) {
+                report.corrupt.push(hash);
+            }
+        }
+    }
+    report.corrupt.sort();
+    report.corrupt.dedup();
+    Ok(crate::StoreCheck {
+        checked: report.checked,
+        corrupt: report.corrupt.iter().map(ToString::to_string).collect(),
+    })
+}
+
+pub(super) fn auto_gc(layout: &Layout, branch: Option<&str>) -> Result<()> {
+    const THRESHOLD: i64 = 1024;
     let last = layout.gc_report_path();
-    if work.records.len() >= THRESHOLD
+    if layout.ledger().indexed_count()? >= THRESHOLD
         && last
             .metadata()
             .and_then(|m| m.modified())
@@ -544,7 +586,10 @@ pub(super) fn auto_gc(layout: &Layout, work: &Worktree<'_>) -> Result<()> {
             .and_then(|time| time.elapsed().ok())
             .is_none_or(|age| age.as_secs() > 86400)
     {
-        check(layout, work)?;
+        let work = Worktree::open_history(layout, None)?;
+        if branch.is_none_or(|b| b == work.branch()) {
+            check(layout, &work)?;
+        }
     }
     Ok(())
 }
@@ -598,7 +643,7 @@ mod tests {
         let objects = layout.shared_objects();
         let snapshot = |bytes: &[u8]| PlainSnapshot {
             object: objects.put(Domain::Plain, bytes).unwrap(),
-            definition: ObjectId::of(b"version = 1\nid = 'notes'\n"),
+            definition: ObjectId::of(b"version = 2\nid = 'notes'\n"),
             directory: false,
         };
         let mut bytes = vec![b'a'; 512 * 1024];

@@ -71,7 +71,7 @@ impl Project {
         let interval = interval.map_or_else(String::new, |value| format!("interval = {value:?}\n"));
         let command = serde_json::json!(["cp", origin, "{output}"]);
         self.write(&format!("{path}.evid"), &format!(
-            "version = 1\nid = {id:?}\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\n{interval}run = {command}\n"
+            "version = 2\nid = {id:?}\n[[productions]]\nname = \"fetch\"\nacquisition = true\nwrites = [\"subject\"]\n{interval}run = {command}\n"
         ));
     }
 
@@ -83,7 +83,7 @@ impl Project {
         self.source("raw.json", "raw", "upstream.json", Some("6h"));
         self.write(
             "high.json.evid",
-            r#"version = 1
+            r#"version = 2
 id = "high"
 [[productions]]
 name = "transform"
@@ -99,7 +99,7 @@ run = ["jq", '[.[] | select(.severity == "high")]', "{input.raw}"]
         );
         self.write(
             "report.md.evid",
-            "version = 1\nid = \"report\"\n\n[[claims]]\nid = \"findings\"\nselect = { heading = \"## Findings\" }\nevidence = [\"high\"]\n",
+            "version = 2\nid = \"report\"\n\n[[claims]]\nid = \"findings\"\nselect = { heading = \"## Findings\" }\nevidence = [\"high\"]\n",
         );
     }
 }
@@ -242,12 +242,12 @@ fn status_combines_unhealthy_pairs_and_definition_diagnostics() {
     let p = Project::new();
     p.write(
         "invalid-version.md.evid",
-        "version = 2\nid = \"invalid-version\"\n",
+        "version = 3\nid = \"invalid-version\"\n",
     );
-    p.write("broken.md.evid", "version = 1\nid = [\n");
+    p.write("broken.md.evid", "version = 2\nid = [\n");
     p.write("healthy.md", "content\n");
-    p.write("healthy.md.evid", "version = 1\nid = \"healthy\"\n");
-    p.write("missing.md.evid", "version = 1\nid = \"missing\"\n");
+    p.write("healthy.md.evid", "version = 2\nid = \"healthy\"\n");
+    p.write("missing.md.evid", "version = 2\nid = \"missing\"\n");
     p.write(".evidence/config.toml", "[store]\nencryption = \"wrong\"\n");
     let status = p.json(&["status"]);
     assert_eq!(status["version"], 1);
@@ -284,7 +284,7 @@ fn update_reports_invalid_definitions_without_stopping_valid_productions() {
     p.write("broken/subject.txt", "original\n");
     p.write(
         "broken/subject.txt.evid",
-        r#"version = 1
+        r#"version = 2
 id = "broken"
 [[productions]]
 name = "build"
@@ -313,7 +313,7 @@ writes = ["subject"]
 
     p.write(
         "valid.txt.evid",
-        r#"version = 1
+        r#"version = 2
 id = "valid"
 [[productions]]
 name = "build"
@@ -345,7 +345,7 @@ fn production_timeout_stops_descendants_and_keeps_the_adopted_subject() {
         p.write(
             &format!("{id}.txt.evid"),
             &format!(
-                "version = 1\nid = {id:?}\n[[productions]]\nname = \"build\"\nrun = [\"printf\", \"accepted\"]\nstdout = true\nwrites = [\"subject\"]\n"
+                "version = 2\nid = {id:?}\n[[productions]]\nname = \"build\"\nrun = [\"printf\", \"accepted\"]\nstdout = true\nwrites = [\"subject\"]\n"
             ),
         );
     }
@@ -354,7 +354,7 @@ fn production_timeout_stops_descendants_and_keeps_the_adopted_subject() {
         p.write(
             &format!("{id}.txt.evid"),
             &format!(
-                r#"version = 1
+                r#"version = 2
 id = {id:?}
 [[productions]]
 name = "build"
@@ -540,32 +540,28 @@ fn graph_projects_evidence_and_shared_unresolved_references() {
     p.write("spec.md", "Peer signoff is required.\n");
     p.write(
         "spec.md.evid",
-        r#"version = 1
+        r#"version = 2
 id = "spec"
 
-[[requirements]]
+[[extensions.assess.requirements]]
 id = "signoff"
 select = { lines = "1" }
 note = "Peer signoff"
 
 [extensions.wiki]
-kind = "term"
-
-[wiki]
 kind = "category"
 "#,
     );
     p.write("review.md", "Reviewer approved.\nFollow-up requested.\n");
     p.write(
         "review.md.evid",
-        r#"version = 1
+        r#"version = 2
 id = "review"
 
 [[claims]]
 id = "first"
 select = { lines = "1" }
-evidence = [{ ref = "spec", select = { lines = "1" }, satisfies = "signoff", extensions = { assess = { satisfies = "signoff" } } }, "pending"]
-broad = "A legacy explanation."
+evidence = [{ ref = "spec", select = { lines = "1" }, extensions = { assess = { satisfies = "signoff" } } }, "pending"]
 extensions = { assess = { broad = "A namespaced explanation." } }
 
 [[claims]]
@@ -641,10 +637,10 @@ fn graph_projects_typed_values_and_keeps_columns_with_no_matches() {
     p.write("note.md", "# Note\n");
     p.write(
         "note.md.evid",
-        "version = 1\nid = 'note'\n[[claims]]\nid = 'citation'\nselect = { whole = true }\nevidence = ['source']\n",
+        "version = 2\nid = 'note'\n[[claims]]\nid = 'citation'\nselect = { whole = true }\nevidence = ['source']\n",
     );
     p.write("source.txt", "A recorded source.\n");
-    p.write("source.txt.evid", "version = 1\nid = 'source'\n");
+    p.write("source.txt.evid", "version = 2\nid = 'source'\n");
     let query = concat!(
         "MATCH (n:Evidence {id: 'note'}) ",
         "RETURN {yes: true, count: 7, fraction: 0.25, missing: NULL, ",
@@ -850,7 +846,7 @@ fn members_of_a_list() {
     p.write("upstream/b.txt", "B\n");
     p.write(
         "pages.json.evid",
-        r#"version = 1
+        r#"version = 2
 id = "pages"
 [[productions]]
 name = "fetch"
@@ -887,6 +883,37 @@ run = ["cp", "{root}/upstream/{member.id}.txt", "{output}"]
         graph["graph"]["result"]["rows"],
         serde_json::json!([["page-c", "pages"]])
     );
+}
+
+fn copy_adopted_records(source: &std::path::Path, destination: &std::path::Path) {
+    let target = destination.join(".evidence/distributed");
+    std::fs::create_dir_all(&target).unwrap();
+    for name in ["records", "heads", "branches"] {
+        let dir = source.join(".evidence/distributed").join(name);
+        if dir.exists() {
+            let copied = std::process::Command::new("cp")
+                .arg("-R")
+                .arg(dir)
+                .arg(&target)
+                .status()
+                .unwrap();
+            assert!(copied.success());
+        }
+    }
+}
+
+fn adoption_document(root: &std::path::Path) -> String {
+    let ledger = evidence_ledger::Ledger::<evidence_client::core::distributed::Record>::at(
+        root.join(".evidence/distributed"),
+    );
+    let mut entries = serde_json::Map::new();
+    for (id, hash) in ledger.accepted_heads("main").unwrap() {
+        let record = serde_json::to_value(ledger.record(hash).unwrap().unwrap()).unwrap();
+        if let Some(value) = record.get("adoption") {
+            entries.insert(id, value.clone());
+        }
+    }
+    serde_json::json!({"evidence": entries}).to_string()
 }
 
 fn read(p: &Project, rel: &str) -> String {
@@ -967,8 +994,10 @@ fn normal_update_encrypts_objects_and_metadata_and_recovers_accepted_file() {
     );
     p.write(
         "article.md.evid",
-        r#"version = 1
+        r#"version = 2
 id = "article"
+[storage]
+grant = "high_entropy_inputs"
 [[productions]]
 name = "derive"
 writes = ["subject"]
@@ -981,7 +1010,7 @@ run = ["sh", "write.sh", "{output}"]
     let snapshot = ObjectId::of(&article);
     let plain_hash = ObjectId::of(source).to_hex();
     let evidence = std::fs::read_to_string(p.dir.path().join("article.md.evid")).unwrap();
-    let lock_text = std::fs::read_to_string(p.dir.path().join(".evidence/evidence.lock")).unwrap();
+    let lock_text = adoption_document(p.dir.path());
     let lock: Value = serde_json::from_str(&lock_text).unwrap();
     assert_eq!(lock["evidence"]["article"]["replay"]["version"], 1);
     assert!(!evidence.contains("[state"));
@@ -997,8 +1026,11 @@ run = ["sh", "write.sh", "{output}"]
             .join(&plain_hash[2..])
             .exists()
     );
-    let history =
-        std::fs::read_to_string(p.dir.path().join(".evidence/history/article.jsonl")).unwrap();
+    let rows =
+        evidence_ledger::index::Index::at(p.dir.path().join(".evidence/private/worktree.sqlite"))
+            .entries("history/article")
+            .unwrap();
+    let history = std::str::from_utf8(&rows[0].1).unwrap();
     assert!(history.starts_with("sealed-v1:"));
     assert!(!history.contains(&snapshot.to_hex()));
     assert!(
@@ -1008,7 +1040,7 @@ run = ["sh", "write.sh", "{output}"]
 
     // Simulate a fresh checkout with its normal definitions and the shared ciphertext only.
     let restored = Project::new();
-    restored.write(".evidence/evidence.lock", &lock_text);
+    copy_adopted_records(p.dir.path(), restored.dir.path());
     for file in ["raw.txt.evid", "article.md.evid", "write.sh"] {
         std::fs::copy(p.dir.path().join(file), restored.dir.path().join(file)).unwrap();
     }
@@ -1148,7 +1180,7 @@ fn git_clone_restores_a_large_public_directory_without_regenerating_it() {
     p.write("local-marker", "private-run-metadata");
     p.write(
         "archive.evid",
-        r#"version = 1
+        r#"version = 2
 id = "archive"
 
 [storage]
@@ -1165,10 +1197,7 @@ locator = { note = ["cat", "local-marker"] }
     let source = p.dir.path().join("archive/sub/data.bin");
     let expected = evidence_ledger::objects::hash_path(&source).unwrap();
     let original_evid = std::fs::read_to_string(p.dir.path().join("archive.evid")).unwrap();
-    let lock: Value = serde_json::from_str(
-        &std::fs::read_to_string(p.dir.path().join(".evidence/evidence.lock")).unwrap(),
-    )
-    .unwrap();
+    let lock: Value = serde_json::from_str(&adoption_document(p.dir.path())).unwrap();
     assert_eq!(lock["evidence"]["archive"]["plain"]["directory"], true);
     assert!(!original_evid.contains("[state"));
     assert!(!original_evid.contains("private-run-metadata"));
@@ -1251,8 +1280,10 @@ fn large_replay_stream_survives_a_git_clone_without_sharing_its_key() {
     p.source("raw.bin", "raw", source.to_str().unwrap(), None);
     p.write(
         "derived.bin.evid",
-        r#"version = 1
+        r#"version = 2
 id = "derived"
+[storage]
+grant = "high_entropy_inputs"
 
 [[productions]]
 name = "make"
@@ -1296,14 +1327,16 @@ run = ["cp", "{input.raw}", "{output}"]
 fn replay_restores_a_directory_from_directory_and_file_inputs() {
     let p = Project::new();
     p.write("raw/nested/data.txt", "private data\n");
-    p.write("raw.evid", "version = 1\nid = \"raw\"\n");
+    p.write("raw.evid", "version = 2\nid = \"raw\"\n");
     p.write("label.txt", "private label\n");
-    p.write("label.txt.evid", "version = 1\nid = \"label\"\n");
+    p.write("label.txt.evid", "version = 2\nid = \"label\"\n");
     p.write(
         "bundle.evid",
-        r#"version = 1
+        r#"version = 2
 id = "bundle"
 format = "directory"
+[storage]
+grant = "high_entropy_inputs"
 
 [[productions]]
 name = "bundle"
@@ -1317,7 +1350,7 @@ run = ["sh", "bundle.sh", "{input.raw}", "{input.label}", "{output}"]
         "mkdir -p \"$3\" && cp -R \"$1/nested\" \"$3/nested\" && cp \"$2\" \"$3/label.txt\"\n",
     );
     p.cmd(&["update"]).assert().success();
-    let lock: Value = serde_json::from_str(&read(&p, ".evidence/evidence.lock")).unwrap();
+    let lock: Value = serde_json::from_str(&adoption_document(p.dir.path())).unwrap();
     assert_eq!(lock["evidence"]["bundle"]["replay"]["version"], 1);
 
     let clone = commit_and_clone(&p, &["raw.evid", "label.txt.evid", "bundle.evid"]);
@@ -1334,7 +1367,7 @@ fn a_restored_list_synchronizes_and_updates_its_members_in_one_run() {
     author.write("upstream.json", r#"[{"id":"a"}]"#);
     author.write(
         "list.json.evid",
-        r#"version = 1
+        r#"version = 2
 id = "list"
 [storage]
 encryption = false
@@ -1346,6 +1379,8 @@ run = ["cp", "upstream.json", "{output}"]
 key = "/id"
 id = "page-{member.id}"
 subject = "pages/{member.id}.txt"
+[members.template.storage]
+encryption = false
 [[members.template.productions]]
 name = "write"
 writes = ["subject"]
@@ -1369,7 +1404,7 @@ fn git_does_not_convert_line_endings_in_published_chunks() {
     p.write("notes.txt", body);
     p.write(
         "notes.txt.evid",
-        "version = 1\nid = \"notes\"\n[storage]\nencryption = false\n",
+        "version = 2\nid = \"notes\"\n[storage]\nencryption = false\n",
     );
     p.pin(&["notes"]);
     run_git(p.dir.path(), &["init", "-q"]);
@@ -1392,7 +1427,7 @@ fn git_shares_pins_without_rewriting_definitions_or_exposing_private_fragments()
     let raw = upstream.path().join("private.txt");
     std::fs::write(&raw, "private prerequisite 3eadf11868\n").unwrap();
     p.source("raw.txt", "raw", raw.to_str().unwrap(), None);
-    let public_definition = r#"version = 1
+    let public_definition = r#"version = 2
 id = "public"
 [storage]
 encryption = false
@@ -1402,8 +1437,10 @@ id = "summary"
 select = {lines = "1"}
 evidence = ["public"]
 "#;
-    let private_definition = r#"version = 1
+    let private_definition = r#"version = 2
 id = "private"
+[storage]
+grant = "high_entropy_inputs"
 
 [[claims]]
 id = "summary"
@@ -1417,12 +1454,7 @@ evidence = ["raw"]
     p.write("public.txt", public_text);
     p.write("private.txt", &format!("{anchor}\n"));
     p.cmd(&["update", "raw"]).assert().success();
-    let lock_path = p.dir.path().join(".evidence/evidence.lock");
-    let read_lock = || {
-        lock_path
-            .is_file()
-            .then(|| std::fs::read(&lock_path).unwrap())
-    };
+    let read_lock = || adoption_document(p.dir.path());
     let before = read_lock();
     p.cmd(&["update", "--pin", "public", "--dry-run"])
         .assert()
@@ -1457,7 +1489,7 @@ evidence = ["raw"]
     );
     p.pin(&["public", "private"]);
 
-    let lock = std::fs::read_to_string(lock_path).unwrap();
+    let lock = read_lock();
     let document: Value = serde_json::from_str(&lock).unwrap();
     assert_eq!(document["evidence"]["public"]["pins"]["storage"], "plain");
     assert!(document["evidence"]["public"]["pins"]["claims"]["summary"]["anchor"].is_null());
@@ -1493,15 +1525,9 @@ evidence = ["raw"]
             "{status:?}"
         );
     }
-    assert_eq!(
-        std::fs::read_to_string(clone.dir.path().join(".evidence/evidence.lock")).unwrap(),
-        lock
-    );
+    assert_eq!(adoption_document(clone.dir.path()), lock);
     clone.open().remove("public", true, false).unwrap();
-    let updated: Value = serde_json::from_str(
-        &std::fs::read_to_string(clone.dir.path().join(".evidence/evidence.lock")).unwrap(),
-    )
-    .unwrap();
+    let updated: Value = serde_json::from_str(&adoption_document(clone.dir.path())).unwrap();
     assert!(updated["evidence"]["public"].is_null());
     assert_eq!(
         updated["evidence"]["private"],

@@ -46,9 +46,10 @@ impl Extension for PairCount {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut client = Client::new("my-project");
-    client.register_extension("pair-count", PairCount)?;
-    println!("{} pairs", client.call_extension::<PairCount>("pair-count", ())?);
+    let client = Client::new("my-project");
+    let mut extensions = client.extensions();
+    extensions.register("pair-count", PairCount)?;
+    println!("{} pairs", extensions.call("pair-count", ())?);
     Ok(())
 }
 ```

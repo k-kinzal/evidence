@@ -2,13 +2,14 @@ use pulldown_cmark::{Event, Parser, Tag, TagEnd};
 
 use crate::{LineIndex, SelectError, Span};
 
-struct Heading {
+#[derive(Debug)]
+pub(crate) struct Heading {
     level: usize,
     text: String,
     start: usize,
 }
 
-fn headings(text: &str) -> Vec<Heading> {
+pub(crate) fn headings(text: &str) -> Vec<Heading> {
     let mut out = Vec::new();
     let mut current: Option<Heading> = None;
     for (event, range) in Parser::new(text).into_offset_iter() {
@@ -59,8 +60,16 @@ fn parse_query(query: &str) -> (Option<usize>, &str) {
 }
 
 pub(crate) fn resolve(text: &str, query: &str) -> Result<Span, SelectError> {
+    resolve_indexed(text, query, &headings(text), &LineIndex::new(text))
+}
+
+pub(crate) fn resolve_indexed(
+    text: &str,
+    query: &str,
+    all: &[Heading],
+    index: &LineIndex,
+) -> Result<Span, SelectError> {
     let (level, wanted) = parse_query(query);
-    let all = headings(text);
     let matches: Vec<usize> = all
         .iter()
         .enumerate()
@@ -73,7 +82,6 @@ pub(crate) fn resolve(text: &str, query: &str) -> Result<Span, SelectError> {
         many => return Err(SelectError::HeadingAmbiguous(query.to_owned(), many.len())),
     };
     let heading = &all[i];
-    let index = LineIndex::new(text);
     let start = index.line_range(index.line_of(heading.start)).start;
     let end = all[i + 1..]
         .iter()
@@ -81,7 +89,7 @@ pub(crate) fn resolve(text: &str, query: &str) -> Result<Span, SelectError> {
         .map_or(text.len(), |h| {
             index.line_range(index.line_of(h.start)).start
         });
-    Ok(Span::from_bytes(text, start..end))
+    Ok(Span::from_index(index, start..end))
 }
 
 #[cfg(test)]

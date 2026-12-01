@@ -66,7 +66,7 @@ Then describe its claims in the evidence file:
 
 ```sh
 cat > reports/summary.md.evid <<'EOF'
-version = 1
+version = 2
 id = "summary"
 
 [[claims]]

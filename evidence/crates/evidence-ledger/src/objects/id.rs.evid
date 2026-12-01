@@ -1,8 +1,11 @@
-version = 1
-id = "code.cas-fs.id"
+version = 2
+id = "code.evidence-ledger.objects.id"
 title = "crates/evidence-ledger/src/objects/id.rs"
 tags = ["code"]
 subject = "../../../../../crates/evidence-ledger/src/objects/id.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "object-id"
@@ -37,11 +40,11 @@ note = "Computes an identity incrementally, so that streamed content is identifi
 [[claims]]
 id = "test-known-digest"
 select = { lines = "129-145" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.id", select = { lines = "1-43" } }, { ref = "code.cas-fs.id", select = { lines = "45-55" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.id", select = { lines = "1-43" } }, { ref = "code.evidence-ledger.objects.id", select = { lines = "45-55" } }]
 note = "Checks the identity of `hello\\n` against the digest given in the specification, and its short and debug forms."
 
 [[claims]]
 id = "test-parse"
 select = { lines = "147-160" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.cas-fs.id", select = { lines = "57-82" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.id", select = { lines = "57-82" } }]
 note = "Checks that the textual form round-trips and that other algorithms, bad digits, and empty digests are rejected."

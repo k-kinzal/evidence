@@ -1,0 +1,36 @@
+version = 2
+id = "code.evidence-wiki.lib"
+title = "experimental/evidence-wiki/src/lib.rs"
+tags = ["code"]
+subject = "../../../../experimental/evidence-wiki/src/lib.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "crate-doc"
+select = { lines = "1-15" }
+extensions.assess.broad = "This range describes the wiki Extension as a whole, so it rests on the whole of the wiki section."
+note = "The Wiki renders included pairs as pages and adds publication, maintenance tools and scheduled agents."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
+  { ref = "spec.extensions", select = { heading = "### Maintenance by Agents" } },
+]
+
+[[claims]]
+id = "modules"
+select = { lines = "18-35" }
+extensions.assess.broad = "This range describes the wiki Extension as a whole, so it rests on the whole of the wiki section."
+note = "The modules of the wiki library and its public types; the wiki is a library and program outside the Core."
+evidence = [{ ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } }, { ref = "spec.extensions", select = { heading = "## The Wiki" } }]
+
+[[claims]]
+id = "extension"
+select = { lines = "37-49" }
+note = "The wiki extension opens a Wiki in the caller directory."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
+  { ref = "code.evidence.extension", select = { lines = "9-19" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "206-214" } },
+]

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.getting-started.getting-help"
 title = "Getting Help"
 tags = ["docs"]
 subject = "../../../../docs/book/getting-started/getting-help.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "getting-help"
@@ -15,8 +18,8 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
   { ref = "code.evidence-cli.cli", select = { lines = "8-28" } },
   { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "159-182" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "160-183" } },
   { ref = "test.evidence-cli.cli", select = { lines = "198-221" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
 ]

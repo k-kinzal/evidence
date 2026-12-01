@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.validate"
 title = "crates/evidence/src/validate.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/validate.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
@@ -12,7 +15,7 @@ evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
 
 [[claims]]
 id = "validate"
-select = { lines = "12-47" }
+select = { lines = "12-55" }
 note = "Collects the configuration diagnostics, the diagnostics found while reading evidence files, and the project rules of each pair, optionally only for chosen pairs."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -21,28 +24,28 @@ evidence = [
 
 [[claims]]
 id = "validate-config"
-select = { lines = "49-77" }
+select = { lines = "57-85" }
 note = "Validates every configuration layer against the configuration schema and reports problems as diagnostics."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Strict Validation" } }]
 
 [[claims]]
 id = "validate-pair-programs"
-select = { lines = "79-91" }
+select = { lines = "87-99" }
 note = "Checks the programs of every production and of [verify], with the JSON Pointer of the offending table."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.validate", select = { lines = "166-189" } },
+  { ref = "code.evidence.validate", select = { lines = "174-197" } },
 ]
 
 [[claims]]
 id = "missing-subject"
-select = { lines = "93-102" }
+select = { lines = "101-110" }
 note = "A hand-written subject that does not exist yet is a warning."
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
 
 [[claims]]
 id = "subject-schema"
-select = { lines = "103-107" }
+select = { lines = "111-115" }
 note = "Checks the schema definition and any present subject through the same schema compiler used during update."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -51,7 +54,7 @@ evidence = [
 
 [[claims]]
 id = "snapshot-missing"
-select = { lines = "107-123" }
+select = { lines = "115-131" }
 note = "Warns when the adopted version of a pair is not in the object store. This diagnostic is not described in the specification."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
@@ -60,7 +63,7 @@ evidence = [
 
 [[claims]]
 id = "broken-claims-and-orphans"
-select = { lines = "124-146" }
+select = { lines = "132-154" }
 note = "Claims that cannot be resolved are reported as claim-broken, and generated claims without an owning production as errors."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
@@ -69,7 +72,7 @@ evidence = [
 
 [[claims]]
 id = "input-not-ready"
-select = { lines = "147-164" }
+select = { lines = "155-172" }
 note = "Warns when an input is generated knowledge that has not been produced yet. This diagnostic is not described in the specification."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
@@ -78,6 +81,6 @@ evidence = [
 
 [[claims]]
 id = "check-programs"
-select = { lines = "166-189" }
+select = { lines = "174-197" }
 note = "A program of a command or locator command that is not found on PATH is a warning, since it may exist only on the machine that runs updates."
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.getting-started.about-version-control"
 title = "About Knowledge Dependencies"
 tags = ["docs"]
 subject = "../../../../docs/book/getting-started/about-version-control.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -42,7 +45,7 @@ evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.overview", select = { heading = "## Three Purposes" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.update", select = { lines = "576-600" } },
-  { ref = "code.evidence.update", select = { lines = "602-678" } },
-  { ref = "code.evidence.status", select = { lines = "772-793" } },
+  { ref = "code.evidence.update", select = { lines = "588-612" } },
+  { ref = "code.evidence.update", select = { lines = "614-691" } },
+  { ref = "code.evidence.status", select = { lines = "801-822" } },
 ]

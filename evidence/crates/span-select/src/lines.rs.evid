@@ -1,35 +1,38 @@
-version = 1
+version = 2
 id = "code.span-select.lines"
 title = "crates/span-select/src/lines.rs"
 tags = ["code"]
 subject = "../../../../crates/span-select/src/lines.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "line-index"
 select = { lines = "1-28" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lines", select = { lines = "51-64" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lines", select = { lines = "51-67" } }]
 note = "Indexes the starts of lines; a trailing newline does not start a new line."
 
 [[claims]]
 id = "line-index-queries"
 select = { lines = "30-49" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lines", select = { lines = "51-64" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lines", select = { lines = "51-67" } }]
 note = "Counts lines and maps between byte offsets and 1-based lines."
 
 [[claims]]
 id = "resolve"
-select = { lines = "51-64" }
+select = { lines = "51-67" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
 note = "Resolves a line range to its bytes and fails when it reaches past the end."
 
 [[claims]]
 id = "test-line-index"
-select = { lines = "66-86" }
+select = { lines = "69-89" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lines", select = { lines = "1-28" } }, { ref = "code.span-select.lines", select = { lines = "30-49" } }]
 note = "Checks line counts with and without a trailing newline and the mapping of offsets."
 
 [[claims]]
 id = "test-resolve"
-select = { lines = "88-95" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lines", select = { lines = "51-64" } }]
+select = { lines = "91-98" }
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lines", select = { lines = "51-67" } }]
 note = "Checks that a range selects exactly its lines and that a range past the end fails."

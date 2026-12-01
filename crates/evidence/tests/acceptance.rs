@@ -93,7 +93,7 @@ impl Fx {
             "req.md",
             "# Requirements\n\n## Login MFA\n\nLogin needs MFA.\n\n## Audit logs\n\nAudit logs.\n",
         );
-        self.write("req.md.evid", "version = 1\nid = \"req\"\n");
+        self.write("req.md.evid", "version = 2\nid = \"req\"\n");
         self.write(
             "design.md",
             "# Design\n\nWe use TOTP for MFA.\n\nOther text.\n",
@@ -101,7 +101,7 @@ impl Fx {
         self.write(
             "design.md.evid",
             &format!(
-                "version = 1\nid = \"design\"\n\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\nevidence = [{reference}]\n"
+                "version = 2\nid = \"design\"\n\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\nevidence = [{reference}]\n"
             ),
         );
     }
@@ -116,12 +116,12 @@ fn produced_and_note(fx: &Fx) {
     fx.write("up.json", "{\"a\": 1, \"b\": 2}\n");
     fx.write(
         "raw.json.evid",
-        "version = 1\nid = \"raw\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"up.json\", \"{output}\"]\n",
+        "version = 2\nid = \"raw\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"up.json\", \"{output}\"]\n",
     );
     fx.write("note.md", "# Note\n\nA is one.\n\nB is two.\n");
     fx.write(
         "note.md.evid",
-        "version = 1\nid = \"note\"\n[[claims]]\nid = \"a\"\nselect = { lines = \"3\" }\nevidence = [{ ref = \"raw\", select = { json_pointer = \"/a\" } }]\n\n[[claims]]\nid = \"b\"\nselect = { lines = \"5\" }\nevidence = [{ ref = \"raw\", select = { json_pointer = \"/b\" } }]\n",
+        "version = 2\nid = \"note\"\n[[claims]]\nid = \"a\"\nselect = { lines = \"3\" }\nevidence = [{ ref = \"raw\", select = { json_pointer = \"/a\" } }]\n\n[[claims]]\nid = \"b\"\nselect = { lines = \"5\" }\nevidence = [{ ref = \"raw\", select = { json_pointer = \"/b\" } }]\n",
     );
 }
 
@@ -157,10 +157,10 @@ fn editing_a_produced_subject_keeps_its_adopted_version() {
 fn subject_run_keeps_hand_written_pins_but_marks_them_stale() {
     let fx = Fx::new();
     fx.write("src.md", "# Doc\n\nline one\n");
-    fx.write("src.md.evid", "version = 1\nid = \"src\"\n");
+    fx.write("src.md.evid", "version = 2\nid = \"src\"\n");
     fx.write(
         "doc.md.evid",
-        "version = 1\nid = \"doc\"\n[[productions]]\nname = \"render\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{input.src}\", \"{output}\"]\ninputs = [\"src\"]\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"3\" }\nevidence = [\"src\"]\n",
+        "version = 2\nid = \"doc\"\n[[productions]]\nname = \"render\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{input.src}\", \"{output}\"]\ninputs = [\"src\"]\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"3\" }\nevidence = [\"src\"]\n",
     );
     fx.update(|_| {});
     fx.pin(&["doc"]);
@@ -194,7 +194,7 @@ fn definition_pins_ignore_formatting_and_detect_value_changes() {
     let fx = Fx::new();
     fx.req_and_design("{ ref = \"req\", select = { heading = \"## Login MFA\" } }");
     fx.write("other.md", "other\n");
-    fx.write("other.md.evid", "version = 1\nid = \"other\"\n");
+    fx.write("other.md.evid", "version = 2\nid = \"other\"\n");
     fx.pin(&["design"]);
     let c = fx.claim("design", "totp");
     assert_eq!(c.health, ClaimHealth::Matched, "{c:?}");
@@ -202,7 +202,7 @@ fn definition_pins_ignore_formatting_and_detect_value_changes() {
     // Whitespace and comments leave the fingerprint intact.
     fx.redefine(
         "design.md.evid",
-        "version = 1\nid = \"design\"\n\n# a comment\n[[claims]]\nid   = \"totp\"\nselect = {lines=\"3\"}\nevidence = [ { ref = \"req\", select = { heading = \"## Login MFA\" } } ]\n",
+        "version = 2\nid = \"design\"\n\n# a comment\n[[claims]]\nid   = \"totp\"\nselect = {lines=\"3\"}\nevidence = [ { ref = \"req\", select = { heading = \"## Login MFA\" } } ]\n",
     );
     assert_eq!(fx.claim("design", "totp").health, ClaimHealth::Matched);
 
@@ -217,7 +217,7 @@ fn definition_pins_ignore_formatting_and_detect_value_changes() {
         fx.redefine(
             "design.md.evid",
             &format!(
-                "version = 1\nid = \"design\"\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\n{changed}"
+                "version = 2\nid = \"design\"\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\n{changed}"
             ),
         );
         assert!(
@@ -255,7 +255,7 @@ fn editing_a_claimed_fragment_stales_current_and_fixed_references() {
     fx.write(
         "design.md.evid",
         &format!(
-            "version = 1\nid = \"design\"\n[[claims]]\nid = \"cur\"\nselect = {{ lines = \"3\" }}\nevidence = [\"req\"]\n\n[[claims]]\nid = \"fix\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
+            "version = 2\nid = \"design\"\n[[claims]]\nid = \"cur\"\nselect = {{ lines = \"3\" }}\nevidence = [\"req\"]\n\n[[claims]]\nid = \"fix\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
         ),
     );
     fx.pin(&["design"]);
@@ -278,7 +278,7 @@ fn current_and_fixed_references_respond_differently_to_source_edits() {
     fx.write(
         "design.md.evid",
         &format!(
-            "version = 1\nid = \"design\"\n[[claims]]\nid = \"cur\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", select = {{ heading = \"## Login MFA\" }} }}]\n\n[[claims]]\nid = \"fix\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", select = {{ heading = \"## Login MFA\" }}, revision = \"{v}\" }}]\n"
+            "version = 2\nid = \"design\"\n[[claims]]\nid = \"cur\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", select = {{ heading = \"## Login MFA\" }} }}]\n\n[[claims]]\nid = \"fix\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", select = {{ heading = \"## Login MFA\" }}, revision = \"{v}\" }}]\n"
         ),
     );
     fx.pin(&["design"]);
@@ -319,7 +319,7 @@ fn pinning_a_directory_reference_tracks_only_the_named_file() {
     fx.write("manual/hours.md", "Open on weekdays.\n");
     fx.write(
         "manual.evid",
-        "version = 1\nid = 'manual'\nformat = 'directory'\n",
+        "version = 2\nid = 'manual'\nformat = 'directory'\n",
     );
     let revision = fx.snapshot("manual");
     assert!(fx.pin(&["manual"]).recorded);
@@ -327,7 +327,7 @@ fn pinning_a_directory_reference_tracks_only_the_named_file() {
     fx.write(
         "directions.md.evid",
         &format!(
-            r#"version = 1
+            r#"version = 2
 id = "directions"
 
 [[claims]]
@@ -392,7 +392,7 @@ fn unavailable_fixed_revision_is_broken() {
     fx.write(
         "design.md.evid",
         &format!(
-            "version = 1\nid = \"design\"\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
+            "version = 2\nid = \"design\"\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
         ),
     );
     // Never stored: the current file has exactly this content, but it is not used instead.
@@ -408,9 +408,9 @@ fn unavailable_fixed_revision_is_broken() {
 fn moved_sections_preserve_heading_selectors_and_suggest_line_ranges() {
     let fx = Fx::new();
     fx.write("src.md", "source\n");
-    fx.write("src.md.evid", "version = 1\nid = \"src\"\n");
+    fx.write("src.md.evid", "version = 2\nid = \"src\"\n");
     fx.write("doc.md", "# Doc\n\n## A\n\nalpha\n\n## B\n\nbeta\n");
-    let evid = "version = 1\nid = \"doc\"\n[[claims]]\nid = \"h\"\nselect = { heading = \"## B\" }\nevidence = [\"src\"]\n\n[[claims]]\nid = \"l\"\nselect = { lines = \"9\" }\nevidence = [\"src\"]\n";
+    let evid = "version = 2\nid = \"doc\"\n[[claims]]\nid = \"h\"\nselect = { heading = \"## B\" }\nevidence = [\"src\"]\n\n[[claims]]\nid = \"l\"\nselect = { lines = \"9\" }\nevidence = [\"src\"]\n";
     fx.write("doc.md.evid", evid);
     fx.pin(&["doc"]);
     fx.write("doc.md", "# Doc\n\n## B\n\nbeta\n\n## A\n\nalpha\n");
@@ -435,7 +435,7 @@ fn fixed_revisions_move_only_by_definition() {
     let v1 = fx.snapshot("req");
     let fixed = |v: &str| {
         format!(
-            "version = 1\nid = \"design\"\n[[productions]]\nname = \"lint\"\nwrites = [\"claims\"]\nnamespace = \"gen\"\nrun = [\"cp\", \"empty.json\", \"{{claims}}\"]\ninputs = [{{ ref = \"req\", revision = \"{v}\" }}]\n\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
+            "version = 2\nid = \"design\"\n[[productions]]\nname = \"lint\"\nwrites = [\"claims\"]\nnamespace = \"gen\"\nrun = [\"cp\", \"empty.json\", \"{{claims}}\"]\ninputs = [{{ ref = \"req\", revision = \"{v}\" }}]\n\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
         )
     };
     fx.write("empty.json", "{\"claims\": []}\n");
@@ -497,7 +497,7 @@ fn modified_produced_file_cannot_be_pinned() {
     fx.write("up.md", "# Up\n\nx\n");
     fx.write(
         "doc.md.evid",
-        "version = 1\nid = \"doc\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"up.md\", \"{output}\"]\n\n[[primary]]\nselect = { whole = true }\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"3\" }\nevidence = [\"doc\"]\n",
+        "version = 2\nid = \"doc\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"up.md\", \"{output}\"]\n\n[[primary]]\nselect = { whole = true }\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"3\" }\nevidence = [\"doc\"]\n",
     );
     fx.update(|_| {});
     fx.write("doc.md", "# Up\n\nedited\n");
@@ -512,11 +512,11 @@ fn modified_produced_file_cannot_be_pinned() {
 /// `claims.json`) in namespace `gen`, plus a hand-written claim `own`.
 fn generated(fx: &Fx, claims_json: &str) {
     fx.write("src.md", "# Src\n\nfirst\n\nsecond\n");
-    fx.write("src.md.evid", "version = 1\nid = \"src\"\n");
+    fx.write("src.md.evid", "version = 2\nid = \"src\"\n");
     fx.write("claims.json", claims_json);
     fx.write(
         "out.md.evid",
-        "version = 1\nid = \"out\"\n[[productions]]\nname = \"build\"\nwrites = [\"subject\", \"claims\"]\nnamespace = \"gen\"\nrun = [\"sh\", \"-c\", \"cp \\\"$1\\\" \\\"$2\\\" && cp claims.json \\\"$3\\\"\", \"sh\", \"{input.src}\", \"{output}\", \"{claims}\"]\ninputs = [\"src\"]\n\n[[claims]]\nid = \"own\"\nselect = { lines = \"1\" }\nevidence = [\"src\"]\n",
+        "version = 2\nid = \"out\"\n[[productions]]\nname = \"build\"\nwrites = [\"subject\", \"claims\"]\nnamespace = \"gen\"\nrun = [\"sh\", \"-c\", \"cp \\\"$1\\\" \\\"$2\\\" && cp claims.json \\\"$3\\\"\", \"sh\", \"{input.src}\", \"{output}\", \"{claims}\"]\ninputs = [\"src\"]\n\n[[claims]]\nid = \"own\"\nselect = { lines = \"1\" }\nevidence = [\"src\"]\n",
     );
 }
 
@@ -711,7 +711,7 @@ fn failed_verification_keeps_the_previous_result() {
     fx.write("up.json", "[1]\n");
     fx.write(
         "raw.json.evid",
-        "version = 1\nid = \"raw\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"up.json\", \"{output}\"]\n[verify]\nrun = [\"jq\", \"-e\", \"length > 0\", \"{output}\"]\n",
+        "version = 2\nid = \"raw\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"up.json\", \"{output}\"]\n[verify]\nrun = [\"jq\", \"-e\", \"length > 0\", \"{output}\"]\n",
     );
     fx.update(|_| {});
     let before = fx.state("raw");
@@ -729,11 +729,11 @@ fn failed_verification_keeps_the_previous_result() {
 fn recorded_inputs_are_the_versions_used() {
     let fx = Fx::new();
     fx.write("in.md", "v1\n");
-    fx.write("in.md.evid", "version = 1\nid = \"in\"\n");
+    fx.write("in.md.evid", "version = 2\nid = \"in\"\n");
     // The command copies its input, then changes the original before it ends.
     fx.write(
         "out.md.evid",
-        "version = 1\nid = \"out\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\nrun = [\"sh\", \"-c\", \"cp \\\"$1\\\" \\\"$2\\\" && echo v2 > in.md\", \"sh\", \"{input.in}\", \"{output}\"]\ninputs = [\"in\"]\n",
+        "version = 2\nid = \"out\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\nrun = [\"sh\", \"-c\", \"cp \\\"$1\\\" \\\"$2\\\" && echo v2 > in.md\", \"sh\", \"{input.in}\", \"{output}\"]\ninputs = [\"in\"]\n",
     );
     let report = fx.update(|_| {});
     assert_eq!(
@@ -821,7 +821,7 @@ fn generated_sets_replace_the_namespace() {
     );
     let original = fx.read("out.md.evid");
     let (_, authored) = original.split_once("[[claims]]").unwrap();
-    let subject_only = r#"version = 1
+    let subject_only = r#"version = 2
 id = "out"
 [[productions]]
 name = "build"
@@ -840,7 +840,7 @@ run = ["cp", "{input.src}", "{output}"]
             "no longer writes claims",
         ),
         (
-            format!("version = 1\nid = 'out'\n[[claims]]{authored}"),
+            format!("version = 2\nid = 'out'\n[[claims]]{authored}"),
             "was removed",
         ),
     ] {
@@ -874,7 +874,7 @@ fn claim_only_runs_on_an_editable_subject() {
     fx.write("empty.json", "{\"claims\": []}\n");
     fx.write(
         "doc.md.evid",
-        "version = 1\nid = \"doc\"\n[[productions]]\nname = \"scan\"\nwrites = [\"claims\"]\nnamespace = \"scan\"\nrun = [\"cp\", \"empty.json\", \"{claims}\"]\ninputs = [\"doc\"]\n",
+        "version = 2\nid = \"doc\"\n[[productions]]\nname = \"scan\"\nwrites = [\"claims\"]\nnamespace = \"scan\"\nrun = [\"cp\", \"empty.json\", \"{claims}\"]\ninputs = [\"doc\"]\n",
     );
     let project = fx.project();
     assert!(project.problems().is_empty(), "{:?}", project.problems());
@@ -906,15 +906,15 @@ fn req_design_pipeline(fx: &Fx) {
     );
     fx.write(
         "req.md.evid",
-        "version = 1\nid = \"req\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream/req.md\", \"{output}\"]\n\n[[requirements]]\nid = \"login-mfa\"\nselect = { heading = \"## Login MFA\" }\n\n[[requirements]]\nid = \"audit-logs\"\nselect = { heading = \"## Audit logs\" }\n",
+        "version = 2\nid = \"req\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream/req.md\", \"{output}\"]\n\n[[extensions.assess.requirements]]\nid = \"login-mfa\"\nselect = { heading = \"## Login MFA\" }\n\n[[extensions.assess.requirements]]\nid = \"audit-logs\"\nselect = { heading = \"## Audit logs\" }\n",
     );
     fx.write(
         "design-src.md.evid",
-        "version = 1\nid = \"design-src\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream/design.md\", \"{output}\"]\n",
+        "version = 2\nid = \"design-src\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream/design.md\", \"{output}\"]\n",
     );
     fx.write(
         "design.md.evid",
-        "version = 1\nid = \"design\"\n[[productions]]\nname = \"convert\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{input.design-src}\", \"{output}\"]\ninputs = [\"design-src\"]\n\n[[claims]]\nid = \"login\"\nselect = { heading = \"## Login\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Login MFA\" }, satisfies = \"login-mfa\" }]\n",
+        "version = 2\nid = \"design\"\n[[productions]]\nname = \"convert\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{input.design-src}\", \"{output}\"]\ninputs = [\"design-src\"]\n\n[[claims]]\nid = \"login\"\nselect = { heading = \"## Login\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Login MFA\" }, extensions.assess.satisfies = \"login-mfa\" }]\n",
     );
 }
 
@@ -925,7 +925,7 @@ fn claim_reference_changes_do_not_trigger_dependent_productions() {
     fx.write("review.md", "Design review\n");
     fx.write(
         "review.md.evid",
-        "version = 1\nid = 'review'\n[[claims]]\nid = 'decision'\nselect = { lines = '1' }\nevidence = ['design']\n",
+        "version = 2\nid = 'review'\n[[claims]]\nid = 'decision'\nselect = { lines = '1' }\nevidence = ['design']\n",
     );
     fx.update(|_| {});
     fx.pin(&["design"]);
@@ -999,11 +999,11 @@ fn pin_runs_nothing_and_dry_run_writes_nothing() {
 fn pinning_clears_only_claim_reasons() {
     let fx = Fx::new();
     fx.write("dep.md", "dep\n");
-    fx.write("dep.md.evid", "version = 1\nid = \"dep\"\n");
+    fx.write("dep.md.evid", "version = 2\nid = \"dep\"\n");
     fx.write("ok.json", "{}\n");
     fx.write(
         "doc.md.evid",
-        "version = 1\nid = \"doc\"\n[[productions]]\nname = \"make\"\nwrites = [\"subject\"]\ninterval = \"1s\"\nrun = [\"sh\", \"-c\", \"test -f fail || cp \\\"$1\\\" \\\"$2\\\"\", \"sh\", \"{input.dep}\", \"{output}\"]\ninputs = [\"dep\"]\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"1\" }\nevidence = [\"dep\"]\n",
+        "version = 2\nid = \"doc\"\n[[productions]]\nname = \"make\"\nwrites = [\"subject\"]\ninterval = \"1s\"\nrun = [\"sh\", \"-c\", \"test -f fail || cp \\\"$1\\\" \\\"$2\\\"\", \"sh\", \"{input.dep}\", \"{output}\"]\ninputs = [\"dep\"]\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"1\" }\nevidence = [\"dep\"]\n",
     );
     fx.update(|_| {});
     fx.write("fail", "");
@@ -1032,7 +1032,7 @@ fn differences_from_fixed_revisions_are_notices() {
     fx.write(
         "design.md.evid",
         &format!(
-            "version = 1\nid = \"design\"\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
+            "version = 2\nid = \"design\"\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
         ),
     );
     fx.pin(&["design"]);
@@ -1052,7 +1052,7 @@ fn produced_references_use_the_adopted_version() {
     produced_and_note(&fx);
     fx.write(
         "copy.json.evid",
-        "version = 1\nid = \"copy\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{input.raw}\", \"{output}\"]\ninputs = [\"raw\"]\n",
+        "version = 2\nid = \"copy\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{input.raw}\", \"{output}\"]\ninputs = [\"raw\"]\n",
     );
     fx.update(|_| {});
     fx.pin(&["note"]);
@@ -1106,7 +1106,7 @@ fn prune_keeps_what_current_definitions_need() {
     fx.write(
         "other.md.evid",
         &format!(
-            "version = 1\nid = \"other\"\n[[claims]]\nid = \"o\"\nselect = {{ lines = \"1\" }}\nevidence = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
+            "version = 2\nid = \"other\"\n[[claims]]\nid = \"o\"\nselect = {{ lines = \"1\" }}\nevidence = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
         ),
     );
     fx.write("design.md", "# Design\n\nchanged\n");
@@ -1128,7 +1128,7 @@ fn whole_references_keep_the_fixed_bytes_when_the_current_subject_is_missing() {
     fx.req_and_design(r#"{ ref = "req" }"#);
     fx.write(
         "req.md.evid",
-        "version = 1\nid = 'req'\n[[requirements]]\nid = 'all'\nselect = { whole = true }\n",
+        "version = 2\nid = 'req'\n[[extensions.assess.requirements]]\nid = 'all'\nselect = { whole = true }\n",
     );
     let pinned = fx.pin(&["design"]);
     assert!(pinned.recorded, "{pinned:?}");
@@ -1174,7 +1174,7 @@ fn removing_a_pair_referenced_only_by_revision() {
     fx.write(
         "design.md.evid",
         &format!(
-            "version = 1\nid = \"design\"\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
+            "version = 2\nid = \"design\"\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
         ),
     );
     fx.pin(&["design"]);
@@ -1196,7 +1196,7 @@ fn modified_produced_lists_do_not_change_members() {
     fx.write("upstream.json", "[{\"id\": \"a\"}]\n");
     fx.write(
         "list.json.evid",
-        "version = 1\nid = \"list\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream.json\", \"{output}\"]\n\n[members]\nkey = \"/id\"\nid = \"item-{member.id}\"\nsubject = \"items/{member.id}.md\"\n",
+        "version = 2\nid = \"list\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream.json\", \"{output}\"]\n\n[members]\nkey = \"/id\"\nid = \"item-{member.id}\"\nsubject = \"items/{member.id}.md\"\n",
     );
     fx.update(|_| {});
     assert!(fx.project().pair("item-a").is_some());
@@ -1218,7 +1218,7 @@ fn primary_does_not_hide_modification() {
     fx.write("up.md", "x\n");
     fx.write(
         "doc.md.evid",
-        "version = 1\nid = \"doc\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"up.md\", \"{output}\"]\n\n[[primary]]\nselect = { whole = true }\n",
+        "version = 2\nid = \"doc\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"up.md\", \"{output}\"]\n\n[[primary]]\nselect = { whole = true }\n",
     );
     fx.update(|_| {});
     fx.write("doc.md", "edited\n");
@@ -1243,7 +1243,7 @@ fn discovery_ignores_configured_paths_and_reports_duplicates_and_invalid_referen
         fx.write(rel, &format!("body for {id}\n"));
         fx.write(
             &format!("{rel}.evid"),
-            &format!("version = 1\nid = {id:?}\n"),
+            &format!("version = 2\nid = {id:?}\n"),
         );
     }
     fx.write(
@@ -1252,18 +1252,18 @@ fn discovery_ignores_configured_paths_and_reports_duplicates_and_invalid_referen
     );
     fx.write(
         "visible/claim.md.evid",
-        r#"version = 1
+        r#"version = 2
 id = "claim"
 
 [[claims]]
 id = "check"
 select = { lines = "1" }
-evidence = [{ ref = "normal", satisfies = "missing" }]
+evidence = [{ ref = "normal", extensions.assess.satisfies = "missing" }]
 "#,
     );
     fx.write(
         "visible/orphan.txt.evid",
-        "version = 1\nmember_of = \"normal\"\nmember = \"orphan\"\n",
+        "version = 2\nmember_of = \"normal\"\nmember = \"orphan\"\n",
     );
     let p = fx.project();
     assert_eq!(
@@ -1330,7 +1330,7 @@ fn generated_claims_reference_only_what_the_run_used() {
     let fx = Fx::new();
     generated(&fx, TWO);
     fx.write("other.md", "other\n");
-    fx.write("other.md.evid", "version = 1\nid = \"other\"\n");
+    fx.write("other.md.evid", "version = 2\nid = \"other\"\n");
     fx.update(|_| {});
     let before = fx.state("out");
     let subject = fx.read("out.md");
@@ -1374,7 +1374,7 @@ fn a_definition_edited_during_the_run_is_not_adopted() {
     );
     fx.write(
         "out.md.evid",
-        "version = 1\nid = \"out\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\nrun = [\"sh\", \"edit.sh\", \"{output}\"]\n",
+        "version = 2\nid = \"out\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\nrun = [\"sh\", \"edit.sh\", \"{output}\"]\n",
     );
     let report = fx.update(|_| {});
     let r = run(&report, "out").unwrap();
@@ -1412,7 +1412,7 @@ fn fixed_inputs_do_not_follow_the_current_version() {
     let v1 = fx.snapshot("req");
     let evid = |v: &str| {
         format!(
-            "version = 1\nid = \"copy\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{{input.req}}\", \"{{output}}\"]\ninputs = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
+            "version = 2\nid = \"copy\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{{input.req}}\", \"{{output}}\"]\ninputs = [{{ ref = \"req\", revision = \"{v}\" }}]\n"
         )
     };
     fx.write("copy.md.evid", &evid(&v1));

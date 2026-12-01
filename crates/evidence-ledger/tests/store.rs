@@ -568,3 +568,46 @@ fn plain_reads_and_duplicate_writes_verify_the_existing_bytes() {
     assert!(matches!(store.put_bytes(bytes), Err(Error::DigestMismatch(found)) if found == id));
     assert_eq!(fs::read(&path).unwrap(), b"other plaintext");
 }
+
+#[test]
+fn a_blob_with_tree_bytes_does_not_shadow_the_tree_or_its_children() {
+    use evidence_ledger::objects::{ObjectRef, include_all};
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(dir.path().join("cas")).unwrap();
+    let source = dir.path().join("source");
+    write(&source.join("child"), "retained");
+    let root = store.capture(&source, &include_all).unwrap();
+    let blob = store
+        .put_bytes(&store.read_tree(&root.digest).unwrap().encode())
+        .unwrap();
+    assert_eq!(root.digest, blob);
+    store.prune([root.digest]).unwrap();
+    let target = dir.path().join("restored");
+    store.materialize_ref(root, &target).unwrap();
+    assert_eq!(fs::read(target.join("child")).unwrap(), b"retained");
+    let file = dir.path().join("file");
+    store
+        .materialize_ref(
+            ObjectRef {
+                kind: ObjectKind::Blob,
+                digest: blob,
+            },
+            &file,
+        )
+        .unwrap();
+    assert_eq!(
+        fs::read(file).unwrap(),
+        store.read_tree(&root.digest).unwrap().encode()
+    );
+    store
+        .prune_roots([(root.digest, Some(ObjectKind::Tree), None)])
+        .unwrap();
+    assert!(!store.contains_ref(ObjectRef {
+        kind: ObjectKind::Blob,
+        digest: blob
+    }));
+    assert!(store.contains_ref(root));
+    let retained = dir.path().join("retained-tree");
+    store.materialize_ref(root, &retained).unwrap();
+    assert_eq!(fs::read(retained.join("child")).unwrap(), b"retained");
+}

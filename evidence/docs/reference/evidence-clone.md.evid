@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.evidence-clone"
 title = "evidence clone"
 tags = ["docs"]
 subject = "../../../docs/reference/evidence-clone.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "title"
@@ -19,7 +22,7 @@ note = "`clone` creates a working copy from a peer and updates it, as the comman
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } }]
 
 [[claims]]
 id = "synopsis"
@@ -38,23 +41,23 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "105-147" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } }]
 
 [[claims]]
 id = "options"
 select = { heading = "## Options" }
-note = "REMOTE is a project path or `tcp://HOST[:PORT]` with port 7467 by default, any other scheme is refused, and DESTINATION defaults to a name taken from REMOTE, as the peer transport and the Core's clone show."
+note = "REMOTE is a project path or `tls://HOST[:PORT]` with port 7467 by default, any other scheme is refused, and DESTINATION defaults to a name taken from REMOTE, as the peer transport and the Core's clone show."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "20-23" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "21-24" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
   { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
 ]
 
@@ -65,9 +68,9 @@ note = "`clone` writes `remote.origin.url` into the local layer, and the initial
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "code.evidence.format.config", select = { lines = "57-87" } },
-  { ref = "code.evidence.format.config", select = { lines = "98-112" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
+  { ref = "code.evidence.format.config", select = { lines = "53-83" } },
+  { ref = "code.evidence.format.config", select = { lines = "94-108" } }]
 
 [[claims]]
 id = "output"
@@ -75,10 +78,10 @@ select = { heading = "## Output" }
 note = "`Cloned evidence project in ROOT` is followed by the update's report, and with `--json` only the `update` envelope is written, as the CLI's clone dispatch shows."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "35-62" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "260-270" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "300-320" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "105-147" } }]
 
 [[claims]]
 id = "exit-status"
@@ -86,10 +89,10 @@ select = { heading = "## Exit Status"}
 note = "A failed update exits 1, and a non-empty destination or a missing peer exits 2, as the exit status table, the clone code, and the clone test show."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-255" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "260-270" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "105-147" } }]
 
 [[claims]]
 id = "examples"
@@ -98,13 +101,13 @@ note = "Clones of a bare peer, a worktree, and a daemon restore the shared subje
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-84" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1291-1315" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "92-134" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1063-1113" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "185-211" } }]
+  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1685-1709" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "300-320" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "105-147" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } },
+  { ref = "test.evidence-daemon.cli", select = { lines = "187-213" } }]
 
 [[claims]]
 id = "see-also"

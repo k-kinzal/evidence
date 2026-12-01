@@ -10,7 +10,7 @@ references, and the decisions about which versions to adopt.
 |---|---|
 | `Ledger<R>` and `Record` | Verify and append records of a client-defined type |
 | `History<R>` | Walk ancestry, find heads and common ancestors, and select related records |
-| `transport::Peer<R>` | Transfer records and object parts over the filesystem or TCP |
+| `Ledger::receive` and `Ledger::stage_import` | Accept verified records from the separate evidence-transport library |
 | `SharedObjects` | Read and publish streams, list and resolve shared trees, and transfer object parts |
 | `objects::Store` | Store and verify local plaintext or encrypted blobs and Merkle trees |
 | `journal::Journal` | Lock the worktree and commit or recover changes to files and directories |

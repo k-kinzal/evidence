@@ -4,12 +4,17 @@
 //! Recovery discards uncommitted stages and finishes committed transactions. Writers
 //! use the same [`Journal::lock`] while staging, committing, and recovering.
 
+use std::collections::BTreeMap;
+use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 use crate::fs::atomic_write;
+
+#[path = "journal_operation.rs"]
+mod operation;
 
 const MANIFEST: &str = "manifest.json";
 const COMMITTED: &str = "COMMITTED";
@@ -26,8 +31,10 @@ fn crash_point(point: &str) {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 struct Manifest {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    indexes: BTreeMap<PathBuf, Vec<crate::index::Change>>,
     /// `(staged name, target)` in the order they are applied.
     entries: Vec<(String, PathBuf)>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -39,6 +46,9 @@ struct Manifest {
 /// Files to adopt together.
 #[derive(Debug)]
 pub struct Transaction {
+    objects: Option<PathBuf>,
+    indexes: BTreeMap<PathBuf, Vec<crate::index::Change>>,
+    next_value: usize,
     dir: PathBuf,
     entries: Vec<(String, PathBuf)>,
     deletions: Vec<PathBuf>,
@@ -55,6 +65,9 @@ impl Transaction {
             .map_err(|e| Error::io(root, e))?
             .keep();
         Ok(Self {
+            objects: None,
+            indexes: BTreeMap::new(),
+            next_value: 0,
             dir,
             entries: Vec::new(),
             deletions: Vec::new(),
@@ -80,6 +93,52 @@ impl Transaction {
         Ok(())
     }
 
+    /// Writes new object parts into this journal. Existing parts stay available for reads.
+    pub fn objects(&mut self, store: &crate::SharedObjects) -> Result<crate::SharedObjects> {
+        if store.store_path() == self.dir.join("parts") {
+            return Ok(store.clone());
+        }
+        if self
+            .objects
+            .as_deref()
+            .is_some_and(|dir| dir != store.store_path())
+        {
+            return Err(Error::Invalid(
+                "multiple shared stores in one adoption".into(),
+            ));
+        }
+        self.objects = Some(store.store_path().to_owned());
+        Ok(store.overlay(self.dir.join("parts")))
+    }
+
+    /// Stages one local database row in the same adoption as file and record changes.
+    pub fn stage_index(
+        &mut self,
+        index: &crate::index::Index,
+        table: &str,
+        key: &str,
+        value: Option<&[u8]>,
+    ) -> Result<()> {
+        let staged = if let Some(bytes) = value {
+            let name = format!("index-{}", self.next_value);
+            self.next_value += 1;
+            let path = self.dir.join(&name);
+            fs::write(&path, bytes).map_err(|e| Error::io(path, e))?;
+            Some(name)
+        } else {
+            None
+        };
+        self.indexes
+            .entry(index.path().to_path_buf())
+            .or_default()
+            .push(crate::index::Change {
+                table: table.to_owned(),
+                key: key.to_owned(),
+                staged,
+            });
+        Ok(())
+    }
+
     /// Stages a move without changing the source before the transaction commits.
     pub fn stage_move(&mut self, target: &Path, source: &Path) -> Result<()> {
         let name = self.entries.len().to_string();
@@ -100,22 +159,52 @@ impl Transaction {
 
     /// Commits: writes the manifest and the commit marker, then moves every staged version
     /// into place and removes the journal entry.
-    pub fn commit(self) -> Result<()> {
+    pub fn commit(mut self) -> Result<()> {
+        if let Some(objects) = &self.objects {
+            let mut parts = Vec::new();
+            let staged = self.dir.join("parts");
+            if staged.exists() {
+                collect_parts(&staged, Path::new(""), objects, &mut parts)?;
+            }
+            parts.append(&mut self.entries);
+            self.entries = parts;
+        }
         let manifest = Manifest {
-            entries: self.entries,
-            deletions: self.deletions,
-            final_entries: self.final_entries,
+            indexes: std::mem::take(&mut self.indexes),
+            entries: std::mem::take(&mut self.entries),
+            deletions: std::mem::take(&mut self.deletions),
+            final_entries: std::mem::take(&mut self.final_entries),
         };
         let text = serde_json::to_vec(&manifest).map_err(|e| Error::Invalid(e.to_string()))?;
         let path = self.dir.join(MANIFEST);
         atomic_write(&path, &text).map_err(|error| Error::io(path, error))?;
+        sync_tree(&self.dir)?;
+        sync_parent(&self.dir)?;
+        sync_parent(
+            self.dir
+                .parent()
+                .ok_or_else(|| Error::Invalid("missing journal".into()))?,
+        )?;
+        if operation::provisional(&self.dir, &manifest)? {
+            return Ok(());
+        }
         crash_point("before-commit");
         let path = self.dir.join(COMMITTED);
         atomic_write(&path, b"").map_err(|error| Error::io(path, error))?;
-        apply(&self.dir, &manifest)?;
+        sync_directory(&self.dir)?;
+        apply(&self.dir, &manifest, true)?;
         crash_point("before-cleanup");
-        let _ = std::fs::remove_dir_all(&self.dir);
+        finish(&self.dir)?;
         Ok(())
+    }
+
+    /// Whether there are any staged changes to publish.
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+            && self.deletions.is_empty()
+            && self.final_entries.is_empty()
+            && self.indexes.is_empty()
+            && !self.dir.join("parts").is_dir()
     }
 
     /// Removes a path when this transaction is applied.
@@ -129,30 +218,77 @@ impl Transaction {
     }
 }
 
-fn apply(dir: &Path, manifest: &Manifest) -> Result<()> {
+impl Drop for Transaction {
+    fn drop(&mut self) {
+        if !self.dir.join(COMMITTED).exists() {
+            let _ = fs::remove_dir_all(&self.dir);
+        }
+    }
+}
+
+fn collect_parts(
+    dir: &Path,
+    relative: &Path,
+    target: &Path,
+    parts: &mut Vec<(String, PathBuf)>,
+) -> Result<()> {
+    for entry in fs::read_dir(dir.join(relative)).map_err(|e| Error::io(dir, e))? {
+        let entry = entry.map_err(|e| Error::io(dir, e))?;
+        let name = relative.join(entry.file_name());
+        let metadata = entry.file_type().map_err(|e| Error::io(entry.path(), e))?;
+        if metadata.is_dir() {
+            collect_parts(dir, &name, target, parts)?;
+        } else if metadata.is_file() {
+            parts.push((format!("parts/{}", name.display()), target.join(name)));
+        } else {
+            return Err(Error::Invalid("unexpected staged object type".into()));
+        }
+    }
+    Ok(())
+}
+
+fn finish(dir: &Path) -> Result<()> {
+    // The applied transaction can now be discarded even if cleanup itself is interrupted.
+    fs::remove_file(dir.join(COMMITTED)).map_err(|e| Error::io(dir, e))?;
+    sync_directory(dir)?;
+    fs::remove_dir_all(dir).map_err(|e| Error::io(dir, e))?;
+    sync_parent(dir)
+}
+
+fn apply(dir: &Path, manifest: &Manifest, faults: bool) -> Result<()> {
     for (i, (name, target)) in manifest.entries.iter().enumerate() {
         let staged = dir.join(name);
         // Already moved by an earlier, interrupted attempt.
-        if !staged.exists() && std::fs::symlink_metadata(&staged).is_err() {
+        if metadata(&staged)?.is_none() {
+            sync_parent(target)?;
             continue;
         }
         place(&staged, target, &dir.join(format!("{name}.previous")))?;
-        if i == 0 {
+        sync_parent(target)?;
+        if faults && i == 0 {
             crash_point("after-first");
         }
     }
     for target in &manifest.deletions {
         match std::fs::symlink_metadata(target) {
-            Ok(_) => remove_path(target)?,
+            Ok(_) => {
+                remove_path(target)?;
+                sync_parent(target)?;
+            }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => return Err(Error::io(target, e)),
         }
     }
+    for (path, changes) in &manifest.indexes {
+        crate::index::Index::at(path).apply(dir, changes)?;
+        sync_parent(path)?;
+    }
     for (name, target) in &manifest.final_entries {
         let staged = dir.join(name);
-        if staged.exists() {
+        if metadata(&staged)?.is_some() {
             place(&staged, target, &dir.join(format!("{name}.previous")))?;
         }
+        sync_parent(target)?;
     }
     Ok(())
 }
@@ -171,6 +307,15 @@ impl Journal {
 
     /// Takes the exclusive writer lock, released when its guard is dropped.
     pub fn lock(&self) -> Result<WriteLock> {
+        #[cfg(unix)]
+        let directory = {
+            let dir = fs::File::open(&self.root).map_err(|e| Error::io(&self.root, e))?;
+            dir.try_lock().map_err(|error| match error {
+                std::fs::TryLockError::WouldBlock => Error::Locked(self.root.join("lock")),
+                std::fs::TryLockError::Error(e) => Error::io(&self.root, e),
+            })?;
+            dir
+        };
         let path = self.root.join("lock");
         let file = std::fs::OpenOptions::new()
             .create(true)
@@ -179,10 +324,41 @@ impl Journal {
             .open(&path)
             .map_err(|error| Error::io(&path, error))?;
         match file.try_lock() {
-            Ok(()) => Ok(WriteLock { file }),
+            Ok(()) => Ok(WriteLock {
+                #[cfg(unix)]
+                directory,
+                file,
+            }),
             Err(std::fs::TryLockError::WouldBlock) => Err(Error::Locked(path)),
             Err(std::fs::TryLockError::Error(error)) => Err(Error::io(path, error)),
         }
+    }
+
+    /// Holds a consistent read interval without creating files or running recovery.
+    pub fn read_lock(&self) -> Result<ReadLock> {
+        #[cfg(unix)]
+        let file = Some(fs::File::open(&self.root).map_err(|e| Error::io(&self.root, e))?);
+        #[cfg(not(unix))]
+        let file = match fs::File::open(self.root.join("lock")) {
+            Ok(file) => Some(file),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(e) => return Err(Error::io(&self.root, e)),
+        };
+        if let Some(file) = &file {
+            file.try_lock_shared().map_err(|error| match error {
+                std::fs::TryLockError::WouldBlock => Error::Locked(self.root.join("lock")),
+                std::fs::TryLockError::Error(e) => Error::io(&self.root, e),
+            })?;
+        }
+        Ok(ReadLock {
+            file,
+            pending: self.pending(),
+        })
+    }
+
+    /// Whether new parts written through this handle already belong to a staged transaction.
+    pub fn stages_objects(&self, store: &crate::SharedObjects) -> bool {
+        store.store_path().starts_with(self.root.join("journal"))
     }
 
     /// Begins staging an adoption. Keep the writer lock held until it finishes.
@@ -194,12 +370,12 @@ impl Journal {
     /// project lock held. Returns how many entries were rolled forward.
     pub fn recover(&self) -> Result<usize> {
         let root = self.root.join("journal");
+        let mut rolled = operation::recover(&root)?;
         let entries = match std::fs::read_dir(&root) {
             Ok(entries) => entries,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(0),
             Err(error) => return Err(Error::io(root, error)),
         };
-        let mut rolled = 0;
         for entry in entries {
             let entry = entry.map_err(|error| Error::io(&root, error))?;
             let dir = entry.path();
@@ -214,9 +390,11 @@ impl Journal {
                 let text = std::fs::read(dir.join(MANIFEST)).map_err(|e| Error::io(&dir, e))?;
                 let manifest: Manifest = serde_json::from_slice(&text)
                     .map_err(|e| Error::Invalid(format!("{}: {e}", dir.display())))?;
-                apply(&dir, &manifest)?;
+                apply(&dir, &manifest, false)?;
+                finish(&dir)?;
                 rolled += 1;
                 tracing::info!(journal = %dir.display(), "rolled a committed adoption forward");
+                continue;
             }
             std::fs::remove_dir_all(&dir).map_err(|e| Error::io(&dir, e))?;
         }
@@ -230,16 +408,40 @@ impl Journal {
             .map(|entries| {
                 entries
                     .flatten()
-                    .filter(|e| e.path().join(COMMITTED).is_file())
+                    .filter(|e| e.path().join(COMMITTED).is_file() || e.file_name() == "operation")
                     .count()
             })
             .unwrap_or(0)
     }
 }
 
+/// A shared interval for reading a worktree generation.
+#[derive(Debug)]
+pub struct ReadLock {
+    file: Option<fs::File>,
+    pending: usize,
+}
+
+impl Drop for ReadLock {
+    fn drop(&mut self) {
+        if let Some(file) = &self.file {
+            let _ = file.unlock();
+        }
+    }
+}
+
+impl ReadLock {
+    /// Number of operations requiring recovery. A caller must defer its read if nonzero.
+    pub fn pending(&self) -> usize {
+        self.pending
+    }
+}
+
 /// Exclusive writer lock for a journal.
 #[derive(Debug)]
 pub struct WriteLock {
+    #[cfg(unix)]
+    directory: std::fs::File,
     file: std::fs::File,
 }
 
@@ -247,20 +449,75 @@ impl Drop for WriteLock {
     fn drop(&mut self) {
         // A child process may briefly hold a copy of the descriptor before exec.
         let _ = self.file.unlock();
+        #[cfg(unix)]
+        let _ = self.directory.unlock();
     }
+}
+
+fn metadata(path: &Path) -> Result<Option<fs::Metadata>> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) => Ok(Some(meta)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(Error::io(path, e)),
+    }
+}
+
+fn sync_directory(path: &Path) -> Result<()> {
+    #[cfg(unix)]
+    fs::File::open(path)
+        .and_then(|f| f.sync_all())
+        .map_err(|e| Error::io(path, e))?;
+    Ok(())
+}
+
+fn sync_parent(path: &Path) -> Result<()> {
+    if let Some(parent) = path.parent() {
+        sync_directory(parent)?;
+    }
+    Ok(())
+}
+
+fn sync_tree(path: &Path) -> Result<()> {
+    let meta = fs::symlink_metadata(path).map_err(|e| Error::io(path, e))?;
+    if meta.is_dir() {
+        for entry in fs::read_dir(path).map_err(|e| Error::io(path, e))? {
+            sync_tree(&entry.map_err(|e| Error::io(path, e))?.path())?;
+        }
+        sync_directory(path)
+    } else if meta.is_file() {
+        fs::File::open(path)
+            .and_then(|f| f.sync_all())
+            .map_err(|e| Error::io(path, e))
+    } else {
+        Ok(())
+    }
+}
+
+/// Create missing ancestors and persist each new directory entry.
+fn create_parents(dir: &Path) -> Result<()> {
+    if dir.is_dir() {
+        return Ok(());
+    }
+    if let Some(parent) = dir.parent().filter(|p| !p.as_os_str().is_empty()) {
+        create_parents(parent)?;
+    }
+    fs::create_dir(dir).map_err(|e| Error::io(dir, e))?;
+    sync_parent(dir)
 }
 
 /// Replaces `target` with `staged` (a file or directory). A replaced directory is moved to
 /// `backup` first and restored if the move fails.
 fn place(staged: &Path, target: &Path, backup: &Path) -> Result<()> {
     if let Some(parent) = target.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| Error::io(parent, e))?;
+        create_parents(parent)?;
     }
-    let target_is_dir = target.is_dir();
-    if staged.is_dir() || target_is_dir {
-        let had_old = target.exists();
+    let old = metadata(target)?;
+    if metadata(staged)?.is_some_and(|m| m.is_dir())
+        || old.as_ref().is_some_and(fs::Metadata::is_dir)
+    {
+        let had_old = old.is_some();
         if had_old {
-            if backup.exists() {
+            if metadata(backup)?.is_some() {
                 remove_path(backup)?;
             }
             move_path(target, backup)?;
@@ -281,7 +538,10 @@ fn place(staged: &Path, target: &Path, backup: &Path) -> Result<()> {
 }
 
 fn remove_path(path: &Path) -> Result<()> {
-    if path.is_dir() {
+    if fs::symlink_metadata(path)
+        .map_err(|e| Error::io(path, e))?
+        .is_dir()
+    {
         std::fs::remove_dir_all(path)
     } else {
         std::fs::remove_file(path)
@@ -302,6 +562,7 @@ fn move_path(from: &Path, to: &Path) -> Result<()> {
                 .map_err(|e| Error::io(parent, e))?;
             let staged = staging.path().join("subject");
             copy_tree(from, &staged)?;
+            sync_tree(&staged)?;
             std::fs::rename(&staged, to).map_err(|e| Error::io(to, e))?;
             remove_path(from)
         }
@@ -378,6 +639,7 @@ mod tests {
         t.stage_bytes(&a, b"new a").unwrap();
         t.stage_bytes(&b, b"new b").unwrap();
         let manifest = Manifest {
+            indexes: BTreeMap::new(),
             entries: t.entries.clone(),
             deletions: t.deletions.clone(),
             final_entries: t.final_entries.clone(),

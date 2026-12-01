@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.format.member"
 title = "crates/evidence/src/format/member.rs"
 tags = ["code"]
 subject = "../../../../../crates/evidence/src/format/member.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-docs-and-imports"
@@ -25,7 +28,7 @@ evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }]
 [[claims]]
 id = "member-file-parse"
 select = { lines = "73-143" }
-note = "Reads a member file, requiring `version = 1`, a parent ID, and a key, rejecting reserved fields and `state`, and keeping every other field as an override."
+note = "Reads a member file, requiring `version = 2`, a parent ID, and a key, rejecting reserved fields and `state`, and keeping every other field as an override."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "spec.interfaces", select = { heading = "## Validation" } }]
 
 [[claims]]

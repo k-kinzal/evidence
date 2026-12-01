@@ -12,7 +12,6 @@ authors.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 evidence.workspace = true
-evidence-ledger.workspace = true
 hex.workspace = true
 jiff.workspace = true
 zeroize.workspace = true

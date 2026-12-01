@@ -145,7 +145,7 @@ fn update(root: &Path, sync: bool) -> evidence::Result<Pass> {
             claims: Vec::new(),
             reasons: Vec::new(),
         });
-        finding.health = Health::Broken.as_str().to_owned();
+        Health::Broken.as_str().clone_into(&mut finding.health);
         finding
             .reasons
             .extend(issue.diagnostics.iter().map(ToString::to_string));

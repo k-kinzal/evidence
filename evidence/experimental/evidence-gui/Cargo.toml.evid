@@ -1,0 +1,16 @@
+version = 2
+id = "manifest.evidence-gui"
+title = "evidence-gui/Cargo.toml"
+tags = ["code", "manifest", "gui"]
+subject = "../../../experimental/evidence-gui/Cargo.toml"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "implementation"
+select = { whole = true }
+note = "Standalone GPUI manifest with a dependency on the Rust Client and the assessment extension."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Purpose and boundaries" } },
+]

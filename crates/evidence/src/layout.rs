@@ -15,8 +15,8 @@ use crate::error::{Error, Result};
 pub(crate) const DIR: &str = ".evidence";
 pub(crate) const RESERVED_PATH_NAMES: &[&str] = &[DIR, ".git"];
 
-const LOCAL_IGNORE: &[u8] = b"/tmp/\n/cache/\n/private/\n/journal/\n/objects/tmp/\n/objects/blob/\n/objects/tree/\n/objects/sealed/\n/history/\n/lock\n/config.local.toml\n/distributed/local/\n";
-const CHUNK_ATTRIBUTES: &[u8] = b"objects/plain/v1/** binary -filter -ident\nobjects/replay/v1/** binary -filter -ident -delta\nobjects/pins/v1/** binary -filter -ident -delta\ndistributed/records/** binary -filter -ident -delta\ndistributed/objects/** binary -filter -ident -delta\n";
+const LOCAL_IGNORE: &[u8] = b"/tmp/\n/cache/\n/private/\n/journal/\n/objects/tmp/\n/objects/blob/\n/objects/tree/\n/objects/sealed/\n/lock\n/config.local.toml\n/distributed/local/\n";
+const CHUNK_ATTRIBUTES: &[u8] = b"objects/plain/v1/** binary -filter -ident\nobjects/replay/v1/** binary -filter -ident -delta\nobjects/pins/v1/** binary -filter -ident -delta\ndistributed/records/** binary -filter -ident -delta\ndistributed/heads/** binary -filter -ident\ndistributed/branches/** binary -filter -ident -delta\n";
 
 pub(crate) fn reserved_path_name(name: &OsStr) -> bool {
     RESERVED_PATH_NAMES
@@ -65,10 +65,8 @@ impl LoadedConfig {
             "store",
             "discovery",
             "extensions",
-            "coverage", // Legacy configuration namespace.
             "remote",
             "branch",
-            "daemon", // Legacy configuration namespace.
             "gc",
         ];
         figment = figment.merge(Env::prefixed("EVIDENCE_").split("__").filter(move |k| {
@@ -80,9 +78,11 @@ impl LoadedConfig {
                 .to_ascii_lowercase();
             sections.contains(&first.as_str())
         }));
-        let config: Config = figment
-            .extract()
+        let value = figment
+            .extract::<serde_json::Value>()
             .map_err(|e| Error::Config(e.to_string()))?;
+        let config: Config =
+            serde_json::from_value(value).map_err(|e| Error::Config(e.to_string()))?;
         Ok(Self {
             config,
             figment,
@@ -237,7 +237,8 @@ fn set_config_value(path: &Path, key: &str, value: &str) -> Result<()> {
     table[*last] = toml_edit::value(parsed);
     // Validate the result before writing.
     let candidate = doc.to_string();
-    toml::from_str::<Config>(&candidate).map_err(|e| Error::Config(e.to_string()))?;
+    let value = toml::from_str(&candidate).map_err(|e| Error::Config(e.to_string()))?;
+    serde_json::from_value::<Config>(value).map_err(|e| Error::Config(e.to_string()))?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| Error::io(parent, e))?;
     }
@@ -263,6 +264,7 @@ fn parse_toml_value(value: &str) -> toml_edit::Value {
 /// An evidence project.
 #[derive(Debug, Clone)]
 pub(crate) struct Layout {
+    objects: Option<evidence_ledger::SharedObjects>,
     root: PathBuf,
     config: LoadedConfig,
     key: Option<EncryptionKey>,
@@ -294,7 +296,12 @@ impl Layout {
             return Err(Error::NoProject(root));
         }
         let key = project_key(&root.join(DIR), false)?;
-        Ok(Self { root, config, key })
+        Ok(Self {
+            root,
+            config,
+            key,
+            objects: None,
+        })
     }
 
     /// Creates `.evidence/` in `root`.
@@ -375,9 +382,12 @@ impl Layout {
         self.key.as_ref()
     }
 
-    /// History directory.
-    pub(crate) fn history_dir(&self) -> PathBuf {
-        self.meta_dir().join("history")
+    /// A private definition may need an envelope even in a plaintext subject store.
+    pub(crate) fn definition_key(&self, create: bool) -> Result<Option<EncryptionKey>> {
+        match &self.key {
+            Some(key) => Ok(Some(key.clone())),
+            None => project_key(&self.meta_dir(), create),
+        }
     }
 
     /// Persistent cache directory of one evidence (`{cache}`).
@@ -404,11 +414,19 @@ impl Layout {
     }
 
     pub(crate) fn ledger(&self) -> evidence_ledger::Ledger<crate::distributed::Record> {
-        Self::ledger_at(self.root())
+        let ledger = Self::ledger_at(self.root());
+        if let Some(objects) = &self.objects {
+            ledger.with_objects(objects.clone())
+        } else {
+            ledger
+        }
     }
 
     pub(crate) fn ledger_at(root: &Path) -> evidence_ledger::Ledger<crate::distributed::Record> {
-        evidence_ledger::Ledger::at(Self::distributed_dir(root))
+        evidence_ledger::Ledger::at(Self::distributed_dir(root)).with_objects(
+            evidence_ledger::SharedObjects::at(root.join(DIR).join("objects"))
+                .with_reserved_names(RESERVED_PATH_NAMES),
+        )
     }
 
     fn distributed_dir(root: &Path) -> PathBuf {
@@ -419,17 +437,24 @@ impl Layout {
         Self::distributed_dir(self.root()).join("local")
     }
 
-    pub(crate) fn worktree_view_path(&self) -> PathBuf {
-        self.worktree_state_dir().join("view.json")
-    }
-
     pub(crate) fn gc_report_path(&self) -> PathBuf {
         self.worktree_state_dir().join("gc.json")
     }
 
     pub(crate) fn shared_objects(&self) -> evidence_ledger::SharedObjects {
-        evidence_ledger::SharedObjects::at(self.meta_dir().join("objects"))
-            .with_reserved_names(RESERVED_PATH_NAMES)
+        self.ledger().object_store()
+    }
+
+    pub(crate) fn staging(&self, tx: &mut evidence_ledger::journal::Transaction) -> Result<Self> {
+        let objects = tx.objects(&self.shared_objects())?;
+        Ok(Self {
+            objects: Some(objects),
+            ..self.clone()
+        })
+    }
+
+    pub(crate) fn index(&self) -> evidence_ledger::index::Index {
+        evidence_ledger::index::Index::at(self.meta_dir().join("private/worktree.sqlite"))
     }
 
     pub(crate) fn journal(&self) -> evidence_ledger::journal::Journal {
@@ -474,6 +499,13 @@ fn ignore_local(dir: &Path, patterns: &[u8]) -> Result<()> {
 
 /// Installs Git rules without replacing project-specific ones already in the file.
 fn ensure_rules(path: &Path, patterns: &[u8]) -> Result<()> {
+    if let Some(rule) = missing_rules(path, patterns)? {
+        evidence_ledger::fs::atomic_write(path, &rule).map_err(|e| Error::io(path, e))?;
+    }
+    Ok(())
+}
+
+pub(crate) fn missing_rules(path: &Path, patterns: &[u8]) -> Result<Option<Vec<u8>>> {
     let current = match fs::symlink_metadata(path) {
         Ok(info) if info.is_file() => fs::read(path).map_err(|e| Error::io(path, e))?,
         Ok(_) => {
@@ -485,22 +517,26 @@ fn ensure_rules(path: &Path, patterns: &[u8]) -> Result<()> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
         Err(e) => return Err(Error::io(path, e)),
     };
-    let has_rules = current.ends_with(patterns)
-        || (current.contains(&b'\r')
-            && String::from_utf8_lossy(&current)
-                .replace("\r\n", "\n")
-                .as_bytes()
-                .ends_with(patterns));
-    if has_rules {
-        return Ok(());
+    let existing: std::collections::BTreeSet<_> = current
+        .split(|b| *b == b'\n')
+        .map(|line| line.strip_suffix(b"\r").unwrap_or(line))
+        .collect();
+    let missing: Vec<_> = patterns
+        .split(|b| *b == b'\n')
+        .filter(|line| !line.is_empty() && !existing.contains(line))
+        .collect();
+    if missing.is_empty() {
+        return Ok(None);
     }
     let mut rule = current;
     if !rule.is_empty() && !rule.ends_with(b"\n") {
         rule.push(b'\n');
     }
-    rule.extend_from_slice(patterns);
-    evidence_ledger::fs::atomic_write(path, &rule).map_err(|error| Error::io(path, error))?;
-    Ok(())
+    for line in missing {
+        rule.extend_from_slice(line);
+        rule.push(b'\n');
+    }
+    Ok(Some(rule))
 }
 
 #[cfg(test)]

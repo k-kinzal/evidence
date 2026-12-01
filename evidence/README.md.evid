@@ -1,9 +1,12 @@
-version = 1
+version = 2
 id = "readme"
 title = "README"
 description = "The project's front page."
 tags = ["docs"]
 subject = "../README.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -52,8 +55,8 @@ select = { heading = "## Experimental applications" }
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Experimental Applications" } },
   { ref = "manifest.workspace", select = { toml_pointer = "/workspace/members" } },
-  { ref = "manifest.workspace", select = { toml_pointer = "/workspace/default-members" } },
+  { ref = "manifest.workspace", select = { toml_pointer = "/workspace/exclude" } },
   { ref = "readme.evidence-gui", select = { heading = "# Evidence Workbench" } },
   { ref = "readme.evidence-wiki", select = { heading = "# evidence-wiki" } },
-  { ref = "readme.evidence-knownledge", select = { heading = "# evidence-knownledge" } },
+  { ref = "readme.evidence-knowledge", select = { heading = "# evidence-knowledge" } },
 ]

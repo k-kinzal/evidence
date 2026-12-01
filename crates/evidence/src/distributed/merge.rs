@@ -7,8 +7,8 @@ use toml::{Table, Value};
 use toml_edit::{ArrayOfTables, DocumentMut, Item, Table as EditTable};
 
 use super::record::{Record, RecordKind};
+use crate::adoption::{AcceptedSubject, Pins};
 use crate::format::{self, PlainSnapshot, document};
-use crate::lockfile::{Entry, Pins};
 use crate::{Error, Result};
 use evidence_ledger::{Domain, History, SharedObjects};
 
@@ -55,9 +55,9 @@ pub(super) fn combine(
     if sides.iter().any(|r| r.deleted)
         && sides.iter().any(|r| !r.deleted)
         && old.is_some_and(|old| {
-            sides
-                .iter()
-                .any(|r| !r.deleted && (r.definition != old.definition || r.lock != old.lock))
+            sides.iter().any(|r| {
+                !r.deleted && (r.definition != old.definition || r.adoption != old.adoption)
+            })
         })
     {
         c.push("deleted".into());
@@ -78,16 +78,47 @@ pub(super) fn combine(
         .iter()
         .flat_map(|r| r.dependencies.iter().cloned())
         .collect();
-    result.local_only = merge_value(
-        "availability",
-        old.map(|r| &r.local_only),
-        &sides.iter().map(|r| &r.local_only).collect::<Vec<_>>(),
-        c,
-    );
-    let preferred = preferred.and_then(|id| records.get(&id));
-    result.lock = merge_lock(old, &sides, &result.definition, objects, preferred, c)?;
+    // The parent observations remain available in history. A change in the
+    // identified method invalidates their use as the observation of a merge.
+    let method = |file: &format::EvidenceFile| {
+        file.subject_writer().map(|writer| {
+            let schema = serde_json::json!(&file.schema);
+            crate::fingerprint::production(file, writer, &schema)
+        })
+    };
+    let needs_run = parsed.file.as_ref().and_then(method).is_some_and(|merged| {
+        sides.iter().any(|side| {
+            format::parse(&side.definition, Path::new(&side.path))
+                .file
+                .as_ref()
+                .and_then(method)
+                != Some(merged)
+        })
+    });
+    result.needs_run = needs_run;
+    if needs_run {
+        result.adoption = AcceptedSubject::default();
+        result.local_only = None;
+    } else {
+        result.local_only = merge_value(
+            "availability",
+            old.map(|r| &r.local_only),
+            &sides.iter().map(|r| &r.local_only).collect::<Vec<_>>(),
+            c,
+        );
+        let preferred = preferred.and_then(|id| records.get(&id));
+        result.adoption = merge_lock(old, &sides, &result.definition, objects, preferred, c)?;
+    }
+    result.observation = if needs_run || result.deleted {
+        None
+    } else {
+        sides
+            .iter()
+            .filter(|r| r.definition == result.definition && r.adoption == result.adoption)
+            .find_map(|r| r.observation)
+    };
     if result.deleted {
-        result.lock = Entry::default();
+        result.adoption = AcceptedSubject::default();
     }
     c.sort_unstable();
     c.dedup();
@@ -95,9 +126,9 @@ pub(super) fn combine(
         result.kind = RecordKind::Conflict;
         // The candidate versions remain reachable through the parents. A conflict's
         // object references are only those of its accepted ancestor.
-        result.lock = old.map_or_else(Entry::default, |r| r.lock.clone());
+        result.adoption = old.map_or_else(AcceptedSubject::default, |r| r.adoption.clone());
         if old.is_some_and(|r| r.definition != result.definition) {
-            result.lock.acquisition = None;
+            result.adoption.acquisition = None;
         }
         if parsed
             .file
@@ -105,18 +136,18 @@ pub(super) fn combine(
             .and_then(format::EvidenceFile::subject_writer)
             .is_some_and(format::Production::is_acquisition)
         {
-            result.lock.plain = None;
-            result.lock.public_run = None;
-            result.lock.replay = None;
-            if matches!(result.lock.pins, Some(Pins::Plain { .. })) {
-                result.lock.pins = None;
+            result.adoption.plain = None;
+            result.adoption.public_run = None;
+            result.adoption.replay = None;
+            if matches!(result.adoption.pins, Some(Pins::Plain { .. })) {
+                result.adoption.pins = None;
             }
         }
     }
     if evidence_ledger::encode_record(&result).is_err() {
         result.definition.clone_from(&first.definition);
         result.path.clone_from(&first.path);
-        result.lock = Entry::default();
+        result.adoption = AcceptedSubject::default();
         result.conflicts.push("definition".into());
         result.kind = RecordKind::Conflict;
     }
@@ -333,28 +364,31 @@ fn merge_lock(
     objects: &SharedObjects,
     preferred: Option<&Record>,
     conflicts: &mut Vec<String>,
-) -> Result<Entry> {
-    let default = Entry::default();
-    let ancestor = old.map_or(&default, |r| &r.lock);
-    let subject = |lock: &Entry| (lock.plain, lock.replay.clone());
+) -> Result<AcceptedSubject> {
+    let default = AcceptedSubject::default();
+    let ancestor = old.map_or(&default, |r| &r.adoption);
+    let subject = |lock: &AcceptedSubject| (lock.plain, lock.replay.clone());
     let before = subject(ancestor);
-    let versions: Vec<_> = sides.iter().map(|r| Some(subject(&r.lock))).collect();
+    let versions: Vec<_> = sides.iter().map(|r| Some(subject(&r.adoption))).collect();
     let shared = if let Ok(Some(shared)) = choose(Some(&before), &versions) {
         shared
     } else if let Some(plain) = merge_plain(ancestor.plain, sides, definition, objects)? {
         (Some(plain), None)
     } else if let Some(record) = preferred {
-        subject(&record.lock)
+        subject(&record.adoption)
     } else {
         conflicts.push("subject".into());
         before
     };
-    let acquisitions: Vec<_> = sides.iter().map(|r| r.lock.acquisition.clone()).collect();
+    let acquisitions: Vec<_> = sides
+        .iter()
+        .map(|r| r.adoption.acquisition.clone())
+        .collect();
     let acquisition = choose(ancestor.acquisition.as_ref(), &acquisitions).unwrap_or_else(|()| {
         conflicts.push("acquisition".into());
         ancestor.acquisition.clone()
     });
-    let pins: Vec<_> = sides.iter().map(|r| r.lock.pins.clone()).collect();
+    let pins: Vec<_> = sides.iter().map(|r| r.adoption.pins.clone()).collect();
     let pins = choose(ancestor.pins.as_ref(), &pins).unwrap_or_else(|()| {
         if let (Some(Pins::Plain { .. }) | None, true) = (
             ancestor.pins.as_ref(),
@@ -385,15 +419,15 @@ fn merge_lock(
             return (!merged.is_empty()).then_some(Pins::Plain { claims: merged });
         }
         if let Some(record) = preferred {
-            return record.lock.pins.clone();
+            return record.adoption.pins.clone();
         }
         conflicts.push("pins".into());
         ancestor.pins.clone()
     });
     let runs: Vec<_> = sides
         .iter()
-        .filter(|record| record.lock.plain == shared.0)
-        .map(|record| record.lock.public_run.clone())
+        .filter(|record| record.adoption.plain == shared.0)
+        .map(|record| record.adoption.public_run.clone())
         .collect();
     let public_run = choose(
         ancestor
@@ -406,7 +440,7 @@ fn merge_lock(
         conflicts.push("production inputs".into());
         None
     });
-    Ok(Entry {
+    Ok(AcceptedSubject {
         plain: shared.0,
         public_run,
         replay: shared.1,
@@ -447,7 +481,7 @@ fn merge_plain(
     };
     let Some(values) = sides
         .iter()
-        .map(|r| read(r.lock.plain?))
+        .map(|r| read(r.adoption.plain?))
         .collect::<Option<Vec<_>>>()
     else {
         return Ok(None);

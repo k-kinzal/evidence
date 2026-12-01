@@ -1,8 +1,11 @@
-version = 1
-id = "code.cas-fs.cipher"
+version = 2
+id = "code.evidence-ledger.objects.cipher"
 title = "crates/evidence-ledger/src/objects/cipher.rs"
 tags = ["code"]
 subject = "../../../../../crates/evidence-ledger/src/objects/cipher.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "imports-and-frame-constants"
@@ -37,7 +40,7 @@ note = "Authenticates and decrypts a stream and returns both digests, so that de
 [[claims]]
 id = "stream-helpers"
 select = { lines = "156-180" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "code.cas-fs.cipher", select = { lines = "81-154" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "code.evidence-ledger.objects.cipher", select = { lines = "81-154" } }]
 note = "System randomness for nonces, a read loop that retries only interrupted reads, and the error for content that fails authentication."
 
 [[claims]]

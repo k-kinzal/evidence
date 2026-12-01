@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.customizing.configuration"
 title = "Evidence Configuration"
 tags = ["docs"]
 subject = "../../../../docs/book/customizing/configuration.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -20,13 +23,13 @@ select = { heading = "## Layers" }
 note = "The global path order, project and local files, environment on top, the local file being Git-ignored, and `config path` listing the three files match the layer spec, the layout code, and the config tests."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "code.evidence.layout", select = { lines = "14-19" } },
   { ref = "code.evidence.layout", select = { lines = "27-45" } },
-  { ref = "code.evidence.layout", select = { lines = "84-100" } },
+  { ref = "code.evidence.layout", select = { lines = "82-100" } },
   { ref = "code.evidence.layout", select = { lines = "187-198" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "595-619" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "610-634" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "758-840" } }]
 
 [[claims]]
 id = "setting-values"
@@ -35,11 +38,11 @@ note = "`config set` writes the project layer or `--global`/`--local`, reads the
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-  { ref = "code.evidence.layout", select = { lines = "200-249" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "570-594" } },
+  { ref = "code.evidence.layout", select = { lines = "200-250" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } }]
+  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "758-840" } }]
 
 [[claims]]
 id = "reading-values"
@@ -49,10 +52,10 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "534-555" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "762-844" } }]
+  { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "758-840" } }]
 
 [[claims]]
 id = "environment-variables"
@@ -60,8 +63,8 @@ select = { heading = "## Environment Variables" }
 note = "`EVIDENCE_SECTION__KEY` variables form the strongest layer, only when the first segment names a section, as the layer spec and the loader define and the config test checks."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "code.evidence.layout", select = { lines = "38-82" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } }]
+  { ref = "code.evidence.layout", select = { lines = "38-80" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } }]
 
 [[claims]]
 id = "settings-you-are-likely-to-use"
@@ -69,15 +72,15 @@ select = { heading = "## Settings You Are Likely to Use" }
 note = "Each key and default in the table is a field of the configuration types (`gc.auto` defaulting to false, jobs to the CPU count, encryption to true), as the spec's section table lists."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.format.config", select = { lines = "10-45" } },
-  { ref = "code.evidence.format.config", select = { lines = "46" } },
-  { ref = "code.evidence.format.config", select = { lines = "48-55" } },
-  { ref = "code.evidence.format.config", select = { lines = "57-67" } },
-  { ref = "code.evidence.format.config", select = { lines = "69-87" } },
-  { ref = "code.evidence.format.config", select = { lines = "89-96" } },
-  { ref = "code.evidence.format.config", select = { lines = "98-112" } },
+  { ref = "code.evidence.format.config", select = { lines = "10-41" } },
+  { ref = "code.evidence.format.config", select = { lines = 32 } },
+  { ref = "code.evidence.format.config", select = { lines = "44-51" } },
+  { ref = "code.evidence.format.config", select = { lines = "53-63" } },
+  { ref = "code.evidence.format.config", select = { lines = "65-83" } },
+  { ref = "code.evidence.format.config", select = { lines = "85-92" } },
+  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
   { ref = "code.evidence-daemon.lib" },
-  { ref = "code.evidence.format.config", select = { lines = "114-126" } }]
+  { ref = "code.evidence.format.config", select = { lines = "110-122" } }]
 
 [[claims]]
 id = "example-keeping-drafts-out"
@@ -86,6 +89,6 @@ note = "Discovery skips `discovery.ignore` and `.evidenceignore` patterns but no
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.workspace", select = { lines = "187-242" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
+  { ref = "code.evidence.workspace", select = { lines = "188-255" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
   { ref = "test.evidence.acceptance", select = { lines = "1226-1322" } }]

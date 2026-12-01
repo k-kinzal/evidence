@@ -1,0 +1,17 @@
+version = 2
+id = "code.evidence-gui.main"
+title = "evidence-gui/src/main.rs"
+tags = ["code", "gui"]
+subject = "../../../../experimental/evidence-gui/src/main.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "implementation"
+select = { whole = true }
+note = "Starts the native workbench and opens the selected project directory."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
+  { ref = "design.evidence-gui", select = { heading = "## Purpose and boundaries" } },
+]

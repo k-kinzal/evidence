@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence.unit.plain_integrity"
 title = "crates/evidence-ledger/src/tests/shared.rs"
 tags = ["test"]
 subject = "../../../../../crates/evidence-ledger/src/tests/shared.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-module-header-and-fixtures"
@@ -10,7 +13,7 @@ select = { lines = "1-31" }
 note = "Imports, a helper building a tree listing, and a helper framing a shared tree with its entry manifests."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "348-382" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "420-454" } },
 ]
 
 [[claims]]
@@ -20,8 +23,8 @@ note = "A directory with two identical files is exported and restored with both 
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "270-322" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "388-433" } }, { ref = "code.evidence.plain", select = { lines = 62 } }, { ref = "code.evidence-ledger.shared", select = { lines = "446-450" } }, { ref = "code.evidence.plain", select = { lines = "63-77" } }, { ref = "code.evidence-ledger.shared", select = { lines = "450" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "342-394" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "460-505" } }, { ref = "code.evidence.plain", select = { lines = "61-65" } }, { ref = "code.evidence-ledger.shared", select = { lines = "518-522" } }, { ref = "code.evidence.plain", select = { lines = "61-68" } }, { ref = "code.evidence-ledger.shared", select = { lines = 522 } },
 ]
 
 [[claims]]
@@ -31,5 +34,5 @@ note = "Shared tree frames with a wrong marker, oversized metadata, trailing byt
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "333-382" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "405-454" } },
 ]

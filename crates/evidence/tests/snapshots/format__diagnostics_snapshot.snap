@@ -1,6 +1,6 @@
 ---
 source: crates/evidence/tests/format.rs
-assertion_line: 241
+assertion_line: 704
 expression: out
 ---
 ## schema.json.evid
@@ -16,10 +16,10 @@ error[run] command.json.evid:8 (/productions/0/locator/commit): locator `commit`
 error[placeholder] command.json.evid:7 (/productions/0/run/3): `{input.sbom}` does not name an input of `t`
 error[placeholder] command.json.evid:7 (/productions/0/run/4): unknown placeholder `{outptu}` (known: output, claims, subject, root, dir, id, cache, context, input.NAME, input.NAME.snapshot, env.NAME)
 error[placeholder] command.json.evid:7 (/productions/0/run/5): `{claims}` is only available to productions that write claims
-error[placeholder] command.json.evid:8 (/productions/0/locator/token): `{env.NAME}` is not allowed in a locator value: the locator is published in the lockfile and version records, and environment variables may hold secrets
+error[placeholder] command.json.evid:8 (/productions/0/locator/token): `{env.NAME}` is not allowed in a locator value: locator values identify acquisition versions and environment variables may hold secrets
 error[action-field] command.json.evid:11 (/verify/stdout): `stdout` is not allowed in `[verify]`: a check reads `{output}`
 ## namespaces.json.evid
 error[namespace] namespaces.json.evid:11 (/productions/1/namespace): namespace `gen.sub` overlaps `gen` of production `a`
 error[namespace] namespaces.json.evid:14 (/claims/0/id): claim `gen.mine` lies in namespace `gen` of production `a`; hand-written claims must use other ids
 ## invalid-version.json.evid
-error[schema] invalid-version.json.evid:1 (/version): 1 was expected
+error[schema] invalid-version.json.evid:1 (/version): 2 was expected

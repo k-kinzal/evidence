@@ -12,6 +12,37 @@ use evidence::format::RunStatus;
 use evidence::{ClaimHealth, Health, Object, PinOptions, Project, UpdateOptions, UpdateReport};
 use serde_json::json;
 
+fn copy_adopted_records(source: &std::path::Path, destination: &std::path::Path) {
+    let target = destination.join(".evidence/distributed");
+    std::fs::create_dir_all(&target).unwrap();
+    for name in ["records", "heads", "branches"] {
+        let dir = source.join(".evidence/distributed").join(name);
+        if dir.exists() {
+            let copied = std::process::Command::new("cp")
+                .arg("-R")
+                .arg(dir)
+                .arg(&target)
+                .status()
+                .unwrap();
+            assert!(copied.success());
+        }
+    }
+}
+
+fn adoption_document(root: &std::path::Path) -> String {
+    let ledger = evidence_ledger::Ledger::<evidence::distributed::Record>::at(
+        root.join(".evidence/distributed"),
+    );
+    let mut entries = serde_json::Map::new();
+    for (id, hash) in ledger.accepted_heads("main").unwrap() {
+        let record = serde_json::to_value(ledger.record(hash).unwrap().unwrap()).unwrap();
+        if let Some(value) = record.get("adoption") {
+            entries.insert(id, value.clone());
+        }
+    }
+    serde_json::json!({"evidence": entries}).to_string()
+}
+
 struct Fixture {
     _dir: tempfile::TempDir,
     root: PathBuf,
@@ -77,7 +108,7 @@ impl Fixture {
         );
         self.write(
             "data/raw.json.evid",
-            r#"version = 1
+            r#"version = 2
 id = "raw"
 
 [[productions]]
@@ -96,7 +127,7 @@ run = ["jq", "-e", "length > 0", "{output}"]
         );
         self.write(
             "data/high.json.evid",
-            r#"version = 1
+            r#"version = 2
 id = "high"
 
 [[productions]]
@@ -113,7 +144,7 @@ stdout = true
         );
         self.write(
             "reports/triage.md.evid",
-            r###"version = 1
+            r###"version = 2
 id = "triage"
 
 [[claims]]
@@ -154,9 +185,9 @@ fn initializing_a_project_preserves_its_existing_marker_or_reports_an_occupied_p
 fn project_locates_files_inside_directory_subjects_and_reads_their_text() {
     let fx = Fixture::new();
     let nested = fx.write("assets/spec/proof.md", "A recorded proof.\n");
-    fx.write("assets.evid", "version = 1\nid = 'assets'\n");
+    fx.write("assets.evid", "version = 2\nid = 'assets'\n");
     fx.write("notes.txt", "A single file.\n");
-    fx.write("notes.txt.evid", "version = 1\nid = 'notes'\n");
+    fx.write("notes.txt.evid", "version = 2\nid = 'notes'\n");
     fx.pin(&["assets"]);
 
     let project = fx.project();
@@ -198,7 +229,7 @@ fn project_locates_files_inside_directory_subjects_and_reads_their_text() {
 fn project_fingerprint_changes_when_a_subject_is_edited() {
     let fx = Fixture::new();
     fx.write("notes.txt", "Original.\n");
-    fx.write("notes.txt.evid", "version = 1\nid = 'notes'\n");
+    fx.write("notes.txt.evid", "version = 2\nid = 'notes'\n");
     let project = fx.project();
     let original = project.fingerprint();
     assert_eq!(project.fingerprint(), original);
@@ -212,9 +243,9 @@ fn graph_keeps_input_and_claim_edges_to_the_same_evidence_separate() {
     let fx = Fixture::new();
     fx.write(".evidence/config.toml", "[store]\nencryption = false\n");
     fx.write("source.txt", "current source\n");
-    fx.write("source.txt.evid", "version = 1\nid = 'source'\n");
+    fx.write("source.txt.evid", "version = 2\nid = 'source'\n");
     fx.write("previous.txt", "another source\n");
-    fx.write("previous.txt.evid", "version = 1\nid = 'previous'\n");
+    fx.write("previous.txt.evid", "version = 2\nid = 'previous'\n");
     let store = evidence_ledger::objects::Store::at(fx.root.join(".evidence/objects"));
     let archived = store.put_bytes(b"previously recorded source\n").unwrap();
     let archived_other = store
@@ -222,7 +253,7 @@ fn graph_keeps_input_and_claim_edges_to_the_same_evidence_separate() {
         .unwrap();
     fx.write(
         "report.txt.evid",
-        &format!(r#"version = 1
+        &format!(r#"version = 2
 id = "report"
 
 [[productions]]
@@ -387,16 +418,24 @@ fn a_configured_store_can_read_adopted_bytes_and_reports_a_blocked_parent_path()
 fn circular_claim_references_propagate_an_explicit_encryption_requirement() {
     use evidence::format::SnapshotStorage::{Encrypted, Plain};
 
-    for (protection, storage) in [("", Plain), ("[storage]\nencryption = true\n\n", Encrypted)] {
+    for (protection, storage) in [
+        ("[storage]\nencryption = false\n\n", Plain),
+        ("[storage]\nencryption = true\n\n", Encrypted),
+    ] {
         let f = Fixture::new();
         for (id, other, text, explicit) in [
-            ("a", "b", "first note\n", ""),
+            (
+                "a",
+                "b",
+                "first note\n",
+                if storage == Plain { protection } else { "" },
+            ),
             ("b", "a", "second note\n", protection),
         ] {
             f.write(&format!("{id}.md"), text);
             f.write(
                 &format!("{id}.md.evid"),
-                &format!("version = 1\nid = {id:?}\n\n{explicit}[[claims]]\nid = 'paired'\nselect = {{ whole = true }}\nevidence = [{other:?}]\n"),
+                &format!("version = 2\nid = {id:?}\n\n{explicit}[[claims]]\nid = 'paired'\nselect = {{ whole = true }}\nevidence = [{other:?}]\n"),
             );
         }
         let project = f.project();
@@ -445,13 +484,15 @@ fn replay_archive_is_reused_for_the_same_inputs_and_replaced_for_new_bytes() {
     let fx = Fixture::new();
     fx.write(
         "input.txt.evid",
-        "version = 1\nid = 'input'\n[storage]\nencryption = true\n",
+        "version = 2\nid = 'input'\n[storage]\nencryption = true\n",
     );
     fx.write("input.txt", "first private input\n");
     fx.write(
         "output.txt.evid",
-        r"version = 1
+        r"version = 2
 id = 'output'
+[storage]
+grant = 'high_entropy_inputs'
 [[productions]]
 name = 'copy'
 writes = ['subject']
@@ -460,8 +501,7 @@ run = ['cp', '{input.input}', '{output}']
 ",
     );
     let replay = || {
-        let lock: serde_json::Value =
-            serde_json::from_str(&fx.read(".evidence/evidence.lock")).unwrap();
+        let lock: serde_json::Value = serde_json::from_str(&adoption_document(&fx.root)).unwrap();
         let replay = &lock["evidence"]["output"]["replay"];
         assert_eq!(replay["inputs"], json!(["input"]));
         replay["object"]
@@ -495,7 +535,7 @@ fn a_production_using_its_previous_subject_cannot_publish_it_as_plaintext() {
     use evidence::format::SnapshotStorage::Encrypted;
 
     let f = Fixture::new();
-    let recipe = r#"version = 1
+    let recipe = r#"version = 2
 id = "journal"
 
 [[productions]]
@@ -559,7 +599,7 @@ fn snapshot_encryption_follows_used_versions_and_keeps_metadata_private() {
         fx.write(
             &format!("{id}.txt.evid"),
             &format!(
-                r#"version = 1
+                r#"version = 2
 id = "{id}"
 {storage}
 [[productions]]
@@ -572,7 +612,11 @@ stdout = true
         );
     }
     for (id, inputs, storage) in [
-        ("public-result", "\"public\"", ""),
+        (
+            "public-result",
+            "\"public\"",
+            "[storage]\nencryption = false\n",
+        ),
         ("mixed-result", "\"public\", \"private\"", ""),
         (
             "forced-result",
@@ -588,7 +632,7 @@ stdout = true
         fx.write(
             &format!("{id}.txt.evid"),
             &format!(
-                r#"version = 1
+                r#"version = 2
 id = "{id}"
 {storage}
 [[productions]]
@@ -619,8 +663,7 @@ stdout = true
     assert!(!fx.root.join("denied-result.txt").exists());
     assert!(!plain_snapshot(&fx.root, b"denied-result body").exists());
     let project = fx.project();
-    let lock: serde_json::Value =
-        serde_json::from_str(&fx.read(".evidence/evidence.lock")).unwrap();
+    let lock: serde_json::Value = serde_json::from_str(&adoption_document(&fx.root)).unwrap();
     for (id, storage, name) in [
         ("public", Plain, "fetch"),
         ("private", Encrypted, "fetch"),
@@ -637,10 +680,11 @@ stdout = true
         assert_eq!(state.runs[name].subject_storage, Some(storage), "{id}");
         let evid = fx.read(&format!("{id}.txt.evid"));
         assert!(!evid.contains("[state"), "{id}");
-        assert!(
-            lock["evidence"][id]["replay"].is_null(),
-            "all input bytes are publicly available: {id}"
-        );
+        if storage == Plain {
+            assert!(lock["evidence"][id]["plain"].is_object(), "{id}");
+        } else {
+            assert_eq!(lock["evidence"][id]["replay"]["version"], 2, "{id}");
+        }
     }
     let mixed = project.pair("mixed-result").unwrap().file.state();
     let used = &mixed.runs["derive"].inputs;
@@ -658,10 +702,7 @@ stdout = true
     for file in ["public.txt.evid", "public-result.txt.evid"] {
         checkout.write(file, &fx.read(file));
     }
-    checkout.write(
-        ".evidence/evidence.lock",
-        &fx.read(".evidence/evidence.lock"),
-    );
+    copy_adopted_records(&fx.root, &checkout.root);
     // A checkout needs the published chunks as well as the definition of an accepted revision.
     let error = checkout
         .project()
@@ -706,8 +747,7 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
             ),
         ]
     );
-    let lock: serde_json::Value =
-        serde_json::from_str(&fx.read(".evidence/evidence.lock")).unwrap();
+    let lock: serde_json::Value = serde_json::from_str(&adoption_document(&fx.root)).unwrap();
     let pin = &lock["evidence"]["triage"]["pins"];
     assert_eq!(pin["storage"], "encrypted");
     let object: evidence_ledger::objects::ObjectId =
@@ -736,8 +776,8 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
     assert!(project.verify_store().unwrap().corrupt.is_empty());
 
     std::fs::rename(
-        fx.root.join(".evidence/private/state"),
-        fx.root.join(".evidence/private/saved-state"),
+        fx.root.join(".evidence/private/worktree.sqlite"),
+        fx.root.join(".evidence/private/saved-state.sqlite"),
     )
     .unwrap();
     let reopened = fx.project();
@@ -762,12 +802,12 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
 }
 
 #[test]
-fn loading_rejects_unsupported_versions_and_conflicting_references_in_a_written_lockfile() {
+fn loading_rejects_unsupported_versions_and_conflicting_references_in_a_written_adoption() {
     let fx = Fixture::new();
     fx.pipeline();
     fx.write(
         "public.txt.evid",
-        r#"version = 1
+        r#"version = 2
 id = "public"
 
 [[productions]]
@@ -782,32 +822,24 @@ encryption = false
     );
     let result = fx.update(|_| {});
     assert!(!result.has_failures(), "{result:?}");
-    let lock_path = ".evidence/evidence.lock";
-    let saved = fx.read(lock_path);
-    let lock: serde_json::Value = serde_json::from_str(&saved).unwrap();
-    assert!(lock["evidence"]["public"]["plain"].is_object());
-    assert!(lock["evidence"]["high"]["replay"].is_object());
-    let mut document_version = lock.clone();
-    document_version["version"] = json!(99);
-    let mut replay_version = lock.clone();
-    replay_version["evidence"]["high"]["replay"]["version"] = json!(99);
-    let mut both = lock.clone();
-    both["evidence"]["high"]["plain"] = lock["evidence"]["public"]["plain"].clone();
-    for modified in [document_version, replay_version, both] {
-        let bytes = modified.to_string();
-        fx.write(lock_path, &bytes);
-        let Err(error) = Project::open(&fx.root) else {
-            panic!("read an invalid lockfile: {bytes}");
-        };
-        assert!(
-            matches!(&error, evidence::Error::Invalid(message)
-            if message.contains(".evidence/evidence.lock contains an unsupported version or incompatible references")),
-            "{error:?}"
-        );
-        assert_eq!(fx.read(lock_path), bytes);
+    let lock: serde_json::Value = serde_json::from_str(&adoption_document(&fx.root)).unwrap();
+    let ledger = evidence_ledger::Ledger::<evidence::distributed::Record>::at(
+        fx.root.join(".evidence/distributed"),
+    );
+    let prior = ledger.accepted_head("main", "high").unwrap().unwrap();
+    let record = serde_json::to_value(ledger.record(prior).unwrap().unwrap()).unwrap();
+    let mut unsupported = record.clone();
+    unsupported["version"] = json!(99);
+    let mut replay_version = record.clone();
+    replay_version["adoption"]["replay"]["version"] = json!(99);
+    let mut both = record.clone();
+    both["adoption"]["plain"] = lock["evidence"]["public"]["plain"].clone();
+    for value in [unsupported, replay_version, both] {
+        let invalid: evidence::distributed::Record = serde_json::from_value(value).unwrap();
+        assert!(ledger.save(&invalid).is_err());
+        assert_eq!(ledger.accepted_head("main", "high").unwrap(), Some(prior));
         assert_eq!(fx.read("public.txt"), "published text");
     }
-    fx.write(lock_path, &saved);
     let reopened = fx.project();
     assert!(reopened.verify_store().unwrap().corrupt.is_empty());
     let published: evidence_ledger::objects::ObjectId =
@@ -847,7 +879,7 @@ fn policy_change_on_identical_bytes_cascades_and_preserves_the_previous_copy_in_
     use evidence::format::SnapshotStorage::Encrypted;
 
     let fx = Fixture::new();
-    let source = r#"version = 1
+    let source = r#"version = 2
 id = "raw"
 
 [[productions]]
@@ -862,7 +894,7 @@ stdout = true
     );
     fx.write(
         "derived.txt.evid",
-        r#"version = 1
+        r#"version = 2
 id = "derived"
 
 [[productions]]
@@ -884,7 +916,12 @@ run = ["cp", "{input.raw}", "{output}"]
     assert!(!report.has_failures(), "{report:?}");
     assert_eq!(report.runs.len(), 2, "{report:?}");
     for run in &report.runs {
-        assert_eq!(run.status, Some(RunStatus::Changed));
+        let expected = if run.id == "raw" {
+            RunStatus::Changed
+        } else {
+            RunStatus::Unchanged
+        };
+        assert_eq!(run.status, Some(expected), "{run:?}");
         assert!(!run.content.as_ref().unwrap().changed);
     }
     let project = fx.project();
@@ -910,7 +947,7 @@ fn written_and_generated_claims_inherit_protection_before_a_snapshot_is_written(
     for (id, storage) in [
         ("manual-private", ""),
         ("manual-public", "[storage]\nencryption = false\n"),
-        ("manual-derived", ""),
+        ("manual-derived", "[storage]\nencryption = false\n"),
     ] {
         let target = if id == "manual-derived" {
             "manual-public"
@@ -921,7 +958,7 @@ fn written_and_generated_claims_inherit_protection_before_a_snapshot_is_written(
         fx.write(
             &format!("{id}.txt.evid"),
             &format!(
-                r#"version = 1
+                r#"version = 2
 id = "{id}"
 {storage}
 [[claims]]
@@ -946,7 +983,7 @@ evidence = ["{target}"]
     fx.write("draft.txt", "new manual text\n");
     fx.write(
         "draft.txt.evid",
-        r#"version = 1
+        r#"version = 2
 id = "draft"
 [storage]
 encryption = false
@@ -976,7 +1013,7 @@ evidence = ["manual-private"]
     fx.write("emit.sh", &format!(r#"printf 'generated body\n' > "$1"
 printf '%s\n' '{{"claims":[{{"id":"out.check","select":{{"lines":"1"}},"evidence":[{{"ref":"manual-private","revision":"{revision}"}}]}}]}}' > "$2"
 "#));
-    let evid = r#"version = 1
+    let evid = r#"version = 2
 id = "generated"
 [storage]
 encryption = false
@@ -1013,28 +1050,28 @@ run = ["sh", "emit.sh", "{output}", "{claims}"]
 }
 
 #[test]
-fn an_unpinned_input_inherits_storage_from_its_current_citation() {
+fn an_unpinned_input_checks_the_current_citation_before_publication() {
     use evidence::format::SnapshotStorage::{Encrypted, Plain};
 
     let fx = Fixture::new();
     fx.write("source.txt", "cited source\n");
-    fx.write(
-        "reading.txt.evid",
-        "version = 1\nid = 'reading'\n[[claims]]\nid = 'review'\nselect = { lines = '1' }\nevidence = ['source']\n",
-    );
-    fx.write(
-        "report.txt.evid",
-        "version = 1\nid = 'report'\n[[productions]]\nname = 'copy'\nwrites = ['subject']\ninputs = ['reading']\nrun = ['cp', '{input.reading}', '{output}']\n",
-    );
-
     for (encrypted, body, storage) in [
         (false, "public reading\n", Plain),
         (true, "private reading\n", Encrypted),
     ] {
         fx.write(
             "source.txt.evid",
-            &format!("version = 1\nid = 'source'\n[storage]\nencryption = {encrypted}\n"),
+            &format!("version = 2\nid = 'source'\n[storage]\nencryption = {encrypted}\n"),
         );
+        fx.write(
+        "reading.txt.evid",
+        &format!("version = 2\nid = 'reading'\n[storage]\nencryption = {encrypted}\n[[claims]]\nid = 'review'\nselect = {{ lines = '1' }}\nevidence = ['source']\n"),
+    );
+        fx.write(
+        "report.txt.evid",
+        &format!("version = 2\nid = 'report'\n[storage]\nencryption = {encrypted}\n[[productions]]\nname = 'copy'\nwrites = ['subject']\ninputs = ['reading']\nrun = ['cp', '{{input.reading}}', '{{output}}']\n"),
+    );
+
         fx.write("reading.txt", body);
         let report = fx.update(|opts| opts.force = true);
         assert!(!report.has_failures(), "{report:?}");
@@ -1084,7 +1121,7 @@ fn full_pipeline_update_and_pin() {
     assert!(!fx.read("data/high.json").contains("CVE-2"));
     // Local state is separate from the untouched evidence definition.
     let evid = fx.read("data/raw.json.evid");
-    assert!(evid.starts_with("version = 1\nid = \"raw\""));
+    assert!(evid.starts_with("version = 2\nid = \"raw\""));
     assert!(!evid.contains("[state"));
     assert!(!evid.contains("snapshot = \"sha256:"));
     assert!(
@@ -1149,10 +1186,10 @@ fn merging_public_pins_records_concurrent_changes_to_the_same_claim() {
     fx.write("source.txt", source);
     fx.write(
         "source.txt.evid",
-        "version = 1\nid = 'source'\n[storage]\nencryption = false\n",
+        "version = 2\nid = 'source'\n[storage]\nencryption = false\n",
     );
     fx.write("notes.txt", body);
-    let definition = r"version = 1
+    let definition = r"version = 2
 id = 'notes'
 [storage]
 encryption = false
@@ -1192,7 +1229,7 @@ evidence = [{ ref = 'source', select = { lines = '1' } }]
         assert!(report.recorded && !report.has_failures(), "{report:?}");
         let history = project.version_log("notes", None, false).unwrap();
         let record = serde_json::to_value(&history[0].record).unwrap();
-        assert_eq!(record["lock"]["pins"]["storage"], "plain", "{record}");
+        assert_eq!(record["adoption"]["pins"]["storage"], "plain", "{record}");
         history[0].version
     };
     let mut project = fx.project().at(base_at);
@@ -1418,7 +1455,7 @@ fn directory_sources_and_store_prune() {
     let first = git(&upstream, &["rev-parse", "HEAD"]);
     fx.write(
         "mirror.evid",
-        r#"version = 1
+        r#"version = 2
 id = "mirror"
 
 [[productions]]
@@ -1474,11 +1511,11 @@ fn cycles_and_unknown_refs_are_reported() {
     let fx = Fixture::new();
     fx.write(
         "a.json.evid",
-        "version = 1\nid = \"a\"\n[[productions]]\nname = \"t\"\nwrites = [\"subject\"]\ninputs = [\"b\"]\nrun = [\"cp\", \"{input.b}\", \"{output}\"]\n",
+        "version = 2\nid = \"a\"\n[[productions]]\nname = \"t\"\nwrites = [\"subject\"]\ninputs = [\"b\"]\nrun = [\"cp\", \"{input.b}\", \"{output}\"]\n",
     );
     fx.write(
         "b.json.evid",
-        "version = 1\nid = \"b\"\n[[productions]]\nname = \"t\"\nwrites = [\"subject\"]\ninputs = [\"a\", \"ghost\"]\nrun = [\"cp\", \"{input.a}\", \"{output}\"]\n",
+        "version = 2\nid = \"b\"\n[[productions]]\nname = \"t\"\nwrites = [\"subject\"]\ninputs = [\"a\", \"ghost\"]\nrun = [\"cp\", \"{input.a}\", \"{output}\"]\n",
     );
     let p = fx.project();
     let diagnostics = p.problems();
@@ -1517,7 +1554,7 @@ fn directory_subjects_are_not_scanned_for_evidence_files() {
     fx.write("vendor/repo/inner.json.evid", "garbage");
     fx.write(
         "vendor/repo.evid",
-        "version = 1\nid = \"repo\"\n[[productions]]\nname = \"sync\"\nwrites = [\"subject\"]\nrun = [\"git\", \"clone\", \"x\", \"{output}\"]\n",
+        "version = 2\nid = \"repo\"\n[[productions]]\nname = \"sync\"\nwrites = [\"subject\"]\nrun = [\"git\", \"clone\", \"x\", \"{output}\"]\n",
     );
     let p = fx.project();
     assert_eq!(p.pairs().len(), 1);
@@ -1528,7 +1565,7 @@ fn directory_subjects_are_not_scanned_for_evidence_files() {
 fn version_diffs_report_changed_definitions_and_pins_for_identical_subject_bytes() {
     let fx = Fixture::new();
     fx.write("notes.txt", "first observation\nsecond observation\n");
-    let before = r#"version = 1
+    let before = r#"version = 2
 id = "notes"
 title = "First title"
 description = "Obsolete notes"
@@ -1604,7 +1641,7 @@ fn merges_disjoint_text_edits_at_the_size_limit_and_keeps_both_oversized_version
         fx.write("notes.txt", &body("first", "third"));
         fx.write(
             "notes.txt.evid",
-            "version = 1\nid = 'notes'\n[storage]\nencryption = false\n",
+            "version = 2\nid = 'notes'\n[storage]\nencryption = false\n",
         );
         fx.pin(&["notes"]);
         let mut project = fx.project();
@@ -1655,11 +1692,12 @@ fn version_history_reports_an_acquisition_locator_change_for_identical_content()
     fx.write("source/latest", "v1\n");
     fx.write(
         "raw.txt.evid",
-        r#"version = 1
+        r#"version = 2
 id = "raw"
 
 [[productions]]
 name = "fetch"
+acquisition = true
 writes = ["subject"]
 run = ["sh", "-c", 'cp "source/$(cat source/latest)" "$1"', "sh", "{output}"]
 reconstruct = ["cp", "source/{locator.version}", "{output}"]
@@ -1679,13 +1717,19 @@ locator.version = ["cat", "source/latest"]
     };
     let first = acquire();
     let previous = serde_json::to_value(&first.record).unwrap();
-    assert_eq!(previous["lock"]["acquisition"]["locator"]["version"], "v1");
+    assert_eq!(
+        previous["adoption"]["acquisition"]["locator"]["version"],
+        "v1"
+    );
     fx.write("source/latest", "v2\n");
     let latest = acquire();
     assert_eq!(latest.record.parents, [first.version]);
     assert_eq!(latest.changes, ["acquisition"]);
     let current = serde_json::to_value(&latest.record).unwrap();
-    assert_eq!(current["lock"]["acquisition"]["locator"]["version"], "v2");
+    assert_eq!(
+        current["adoption"]["acquisition"]["locator"]["version"],
+        "v2"
+    );
     let diff = fx
         .project()
         .version_diff(&format!("raw@{}", first.version), Some("raw"))
@@ -1701,11 +1745,11 @@ fn validate_reports_command_and_schema_problems() {
     fx.pipeline();
     fx.write(
         "bad.json.evid",
-        "version = 1\nid = \"bad\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{input.nope}\", \"{output}\"]\nnot_an_option = 1\n",
+        "version = 2\nid = \"bad\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{input.nope}\", \"{output}\"]\nnot_an_option = 1\n",
     );
     fx.write(
         "ghost.json.evid",
-        "version = 1\nid = \"ghost\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"no-such-program-xyz\", \"{output}\"]\n",
+        "version = 2\nid = \"ghost\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"no-such-program-xyz\", \"{output}\"]\n",
     );
     let p = fx.project();
     let diags = p.validate(&[]).unwrap();
@@ -1731,7 +1775,7 @@ fn validate_reports_command_and_schema_problems() {
 
     fx.write(
         "bad.json.evid",
-        "version = 1\nid = \"bad\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{input.nope}\", \"{output}\"]\n",
+        "version = 2\nid = \"bad\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{input.nope}\", \"{output}\"]\n",
     );
     let p = fx.project();
     let diags = p.validate(&[]).unwrap();
@@ -1748,7 +1792,7 @@ fn validation_reports_a_missing_adopted_snapshot_and_the_broken_claim() {
     let fx = Fixture::new();
     let subject = "a recorded observation\n";
     fx.write("seed.txt", subject);
-    let definition = r#"version = 1
+    let definition = r#"version = 2
 id = "notes"
 
 [storage]
@@ -1837,7 +1881,7 @@ fn validation_resolves_relative_programs_and_defers_template_paths() {
     fx.write("source.txt", "field note\n");
     let definition = |cwd, run| {
         format!(
-            r"version = 1
+            r"version = 2
 id = 'notes'
 
 [verify]
@@ -1883,7 +1927,7 @@ fn validation_filters_requested_pairs_and_reports_subject_schema_errors() {
     fx.write("wrong.json", r#"{"ready":"pending"}"#);
     fx.write(
         "wrong.json.evid",
-        r#"version = 1
+        r#"version = 2
 id = "wrong"
 
 [schema]
@@ -1897,7 +1941,7 @@ cwd = "./unavailable"
     fx.write("missing.json", "{}");
     fx.write(
         "missing.json.evid",
-        "version = 1\nid = \"missing\"\n[schema]\njson_schema = \"not-there.schema.json\"\n",
+        "version = 2\nid = \"missing\"\n[schema]\njson_schema = \"not-there.schema.json\"\n",
     );
     let p = fx.project();
     let scoped = p.validate(&["wrong".into()]).unwrap();
@@ -1944,7 +1988,7 @@ fn validation_checks_each_json_lines_record_and_limits_diagnostics() {
     fx.write("schemas/record.json", r#"{"$ref":"item.json"}"#);
     fx.write(
         "data/records.events.evid",
-        r#"version = 1
+        r#"version = 2
 id = "records"
 format = "jsonl"
 
@@ -2059,7 +2103,7 @@ fn validation_distinguishes_schema_loading_from_subject_parsing_errors() {
         fx.write("bad-schema.json", r#"{"type":42}"#);
         fx.write(
             &format!("{file}.evid"),
-            &format!("version = 1\nid = \"{id}\"\n[schema]\njson_schema = \"{schema}\"\n"),
+            &format!("version = 2\nid = \"{id}\"\n[schema]\njson_schema = \"{schema}\"\n"),
         );
         let diagnostics = fx.project().validate(&[id.into()]).unwrap();
         if expected.is_empty() {
@@ -2094,7 +2138,7 @@ fn production_without_schema_refuses_malformed_json_without_replacing_the_snapsh
     fx.write("source.txt", "{\"ready\":true}\n");
     fx.write(
         "output.json.evid",
-        r#"version = 1
+        r#"version = 2
 id = "output"
 
 [[productions]]
@@ -2177,7 +2221,7 @@ jq '{claims: [to_entries[] | {id: ("finding." + (.key|tostring)), select: {lines
     );
     fx.write(
         "reports/triage.md.evid",
-        r#"version = 1
+        r#"version = 2
 id = "triage"
 author = "ai:test"
 
@@ -2239,7 +2283,7 @@ fn production_timeout_keeps_the_previous_snapshot_and_stops_the_command() {
     let fx = Fixture::new();
     fx.write(".evidence/config.toml", "[execution]\ntimeout = '1h'\n");
     fx.write("upstream.txt", "approved output\n");
-    let definition = r#"version = 1
+    let definition = r#"version = 2
 id = "note"
 
 [[productions]]
@@ -2292,7 +2336,7 @@ jq -r --arg directory "$RUN_DIRECTORY" --arg line "$line" \
 "#,
     );
     std::fs::set_permissions(render, std::fs::Permissions::from_mode(0o755)).unwrap();
-    let definition = r#"version = 1
+    let definition = r#"version = 2
 id = "report"
 
 [[productions]]
@@ -2354,13 +2398,13 @@ fn declared_subjects_live_elsewhere() {
     fx.write("upstream.json", r#"[{"id":"CVE-1"}]"#);
     fx.write(
         "catalog/raw.evid",
-        "version = 1\nid = \"raw\"\nsubject = \"../data/raw.json\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"../upstream.json\", \"{output}\"]\n",
+        "version = 2\nid = \"raw\"\nsubject = \"../data/raw.json\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"../upstream.json\", \"{output}\"]\n",
     );
     // A directory subject declared elsewhere: evidence files inside it are content.
     fx.write("vendor/repo/inner.json.evid", "garbage");
     fx.write(
         "catalog/repo.evid",
-        "version = 1\nid = \"repo\"\nsubject = \"../vendor/repo\"\n[[primary]]\nselect = { whole = true }\n",
+        "version = 2\nid = \"repo\"\nsubject = \"../vendor/repo\"\n[[primary]]\nselect = { whole = true }\n",
     );
     let p = fx.project();
     assert!(p.problems().is_empty(), "{:?}", p.problems());
@@ -2410,7 +2454,7 @@ fn declared_subjects_live_elsewhere() {
     // Two evidence files cannot describe the same subject.
     fx.write(
         "other/raw-again.evid",
-        "version = 1\nid = \"again\"\nsubject = \"../data/raw.json\"\n",
+        "version = 2\nid = \"again\"\nsubject = \"../data/raw.json\"\n",
     );
     let codes: Vec<_> = fx.project().problems().iter().map(|d| d.code).collect();
     assert_eq!(codes, ["duplicate-subject"]);
@@ -2424,7 +2468,7 @@ fn declared_subjects_live_elsewhere() {
     fx.write(
         "catalog/shared.evid",
         &format!(
-            "version = 1\nid = \"shared\"\nsubject = \"{}\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\ninputs = [\"raw\"]\nrun = [\"cp\", \"{{input.raw}}\", \"{{output}}\"]\n",
+            "version = 2\nid = \"shared\"\nsubject = \"{}\"\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\ninputs = [\"raw\"]\nrun = [\"cp\", \"{{input.raw}}\", \"{{output}}\"]\n",
             outside.display()
         ),
     );
@@ -2448,6 +2492,9 @@ fn declared_subjects_live_elsewhere() {
         Some(outside.display().to_string().as_str())
     );
     assert!(outside.exists(), "never deleted outside the project");
+    let versions = fx.project().version_log("shared", None, false).unwrap();
+    assert!(versions[0].record.deleted);
+    assert_eq!(versions[0].record.parents, [versions[1].version]);
 }
 
 #[test]
@@ -2455,7 +2502,7 @@ fn editable_members_refresh_the_recorded_list_entry_without_running_a_production
     let f = Fixture::new();
     f.write(
         "catalog.json.evid",
-        r#"version = 1
+        r#"version = 2
 id = "catalog"
 
 [members]
@@ -2500,7 +2547,7 @@ fn a_member_move_retries_after_its_occupied_destination_is_cleared() {
     let f = Fixture::new();
     f.write(
         "catalog.json.evid",
-        r#"version = 1
+        r#"version = 2
 id = "catalog"
 
 [members]
@@ -2548,7 +2595,7 @@ fn duplicate_member_paths_report_the_conflict_and_keep_other_members() {
     let f = Fixture::new();
     f.write(
         "catalog.json.evid",
-        r#"version = 1
+        r#"version = 2
 id = "catalog"
 
 [members]
@@ -2610,7 +2657,7 @@ fn members_follow_their_list() {
     fx.write("upstream/3.md", "three\n");
     fx.write(
         "docs/pages.json.evid",
-        r#"version = 1
+        r#"version = 2
 id = "space"
 
 [[productions]]
@@ -2719,7 +2766,7 @@ run = ["cp", "{root}/upstream/{member.id}.md", "{output}"]
     fx.write("report.md", "# R\n\nPage two says two.\n");
     fx.write(
         "report.md.evid",
-        "version = 1\nid = \"report\"\n[[claims]]\nid = \"two\"\nselect = { lines = \"3\" }\nevidence = [\"page-2\"]\n",
+        "version = 2\nid = \"report\"\n[[claims]]\nid = \"two\"\nselect = { lines = \"3\" }\nevidence = [\"page-2\"]\n",
     );
 
     // Entries leave the list: kept and reported by default.
@@ -2779,12 +2826,12 @@ fn public_storage_follows_cycles_and_shared_dependencies() {
         fx.write(
             &format!("{id}.txt.evid"),
             &format!(
-                "version = 1\nid = {id:?}\n{protection}\n[[claims]]\nid = 'fact'\nselect = {{ whole = true }}\nevidence = {sources:?}\n"
+                "version = 2\nid = {id:?}\n{protection}\n[[claims]]\nid = 'fact'\nselect = {{ whole = true }}\nevidence = {sources:?}\n"
             ),
         );
     };
     document("a", "[storage]\nencryption = false", &["b"]);
-    document("b", "", &["a"]);
+    document("b", "[storage]\nencryption = false", &["a"]);
     let project = fx.project();
     assert_eq!(
         project.public_subjects(),
@@ -2801,7 +2848,11 @@ fn public_storage_follows_cycles_and_shared_dependencies() {
             ]
         };
         for side in ["left", "right"] {
-            document(&format!("{side}-{level}"), "", &[&parents[0], &parents[1]]);
+            document(
+                &format!("{side}-{level}"),
+                "[storage]\nencryption = false",
+                &[&parents[0], &parents[1]],
+            );
         }
     }
     assert_eq!(fx.project().public_subjects().len(), 34);
@@ -2821,12 +2872,12 @@ fn command_markers_follow_the_source_and_record_the_parser_input() {
     ' "$1"
 "#;
     fx.write("parser.rs", source);
-    fx.write("parser.rs.evid", "version = 1\nid = 'source'\n");
+    fx.write("parser.rs.evid", "version = 2\nid = 'source'\n");
     fx.write("ranges.sh", parser);
-    fx.write("ranges.sh.evid", "version = 1\nid = 'parser'\n");
+    fx.write("ranges.sh.evid", "version = 2\nid = 'parser'\n");
     fx.write(
         "parser.marked.evid",
-        r#"version = 1
+        r#"version = 2
 id = "marked"
 format = "text"
 
@@ -2842,7 +2893,7 @@ stdout = true
     fx.write("review.txt", "The parser exposes a parse method.");
     fx.write(
         "review.txt.evid",
-        r#"version = 1
+        r#"version = 2
 id = "review"
 
 [[claims]]
@@ -2874,7 +2925,7 @@ evidence = [{ ref = "marked", select = { command_marker = "Parser::parse" } }]
     fx.write(
         "fixed.txt.evid",
         &format!(
-            r#"version = 1
+            r#"version = 2
 id = "fixed"
 
 [[claims]]
@@ -2922,6 +2973,7 @@ evidence = [{{ ref = "marked", revision = "{revision}", select = {{ command_mark
     );
 }
 
+#[cfg(feature = "yaml")]
 #[test]
 fn structured_selectors_track_current_values_and_preserve_fixed_citations() {
     let fx = Fixture::new();
@@ -2929,7 +2981,7 @@ fn structured_selectors_track_current_values_and_preserve_fixed_citations() {
     fx.write("sources/policy.yaml", original);
     fx.write(
         "sources.evid",
-        "version = 1\nid = 'sources'\nsubject = 'sources'\n",
+        "version = 2\nid = 'sources'\nsubject = 'sources'\n",
     );
     fx.write("report.tsv", "id\tpoint\tother\n1\t7\tkeep\n");
     let claim = r#"
@@ -2940,11 +2992,11 @@ evidence = [{ ref = "sources", path = "policy.yaml", select = { yaml_pointer = "
 "#;
     fx.write(
         "report.tsv.evid",
-        &format!("version = 1\nid = 'report'\n{claim}"),
+        &format!("version = 2\nid = 'report'\n{claim}"),
     );
     fx.write(
         "copy.yaml.evid",
-        r#"version = 1
+        r#"version = 2
 id = "copy"
 
 [[productions]]
@@ -2962,7 +3014,7 @@ run = ["cp", "{input.sources}", "{output}"]
     fx.write(
         "fixed.tsv.evid",
         &format!(
-            "version = 1\nid = 'fixed'\n{}",
+            "version = 2\nid = 'fixed'\n{}",
             claim.replace(
                 "path = \"policy.yaml\"",
                 &format!("path = \"policy.yaml\", revision = \"{revision}\"")
@@ -2997,13 +3049,14 @@ run = ["cp", "{input.sources}", "{output}"]
     assert_eq!(claim_status("fixed").health, ClaimHealth::Matched);
 }
 
+#[cfg(feature = "yaml")]
 #[test]
 fn yaml_schema_checks_the_candidate_as_json_compatible_data() {
     let fx = Fixture::new();
     fx.write("input.template", "limits:\n  max: 7\n");
     fx.write(
         "input.template.evid",
-        "version = 1\nid = 'input'\nformat = 'text'\n",
+        "version = 2\nid = 'input'\nformat = 'text'\n",
     );
     fx.write(
         "schema.json",
@@ -3011,7 +3064,7 @@ fn yaml_schema_checks_the_candidate_as_json_compatible_data() {
     );
     fx.write(
         "policy.yml.evid",
-        r#"version = 1
+        r#"version = 2
 id = "policy"
 
 [[productions]]
@@ -3034,13 +3087,13 @@ json_schema = "schema.json"
 fn status_reads_fresh_citations_on_each_inspection() {
     let fx = Fixture::new();
     fx.write("source.txt", "old\n");
-    fx.write("source.txt.evid", "version = 1\nid = 'source'\n");
+    fx.write("source.txt.evid", "version = 2\nid = 'source'\n");
     for id in ["first", "second"] {
         fx.write(&format!("{id}.txt"), "report\n");
         fx.write(
             &format!("{id}.txt.evid"),
             &format!(
-                "version = 1\nid = '{id}'\n[[claims]]\nid = 'statement'\n\
+                "version = 2\nid = '{id}'\n[[claims]]\nid = 'statement'\n\
                  select = {{ whole = true }}\nevidence = ['source']\n"
             ),
         );
@@ -3073,7 +3126,7 @@ fn inline_schema_rejects_generated_output_and_rechecks_when_definition_changes()
     let fx = Fixture::new();
     let definition = |minimum| {
         format!(
-            r##"version = 1
+            r##"version = 2
 id = "data"
 
 [schema.json_schema]
@@ -3126,7 +3179,7 @@ fn changes_to_referenced_schema_files_make_productions_stale() {
     fx.write("schema details/limits.json", r#"{"minimum":1}"#);
     fx.write(
         "data.json.evid",
-        r#"version = 1
+        r#"version = 2
 id = "data"
 [schema]
 json_schema = "schema details/main.json"
@@ -3154,10 +3207,10 @@ stdout = true
 fn editable_markdown_schema_blocks_pins_and_use_as_a_current_input() {
     let fx = Fixture::new();
     fx.write("source.txt", "recorded fact");
-    fx.write("source.txt.evid", "version = 1\nid = 'source'\n");
+    fx.write("source.txt.evid", "version = 2\nid = 'source'\n");
     fx.write(
         "notes.md.evid",
-        r####"version = 1
+        r####"version = 2
 id = "notes"
 [schema.json_schema]
 const = ["# Notes", "## Summary", "### Details"]
@@ -3171,7 +3224,7 @@ evidence = ["source"]
     fx.write("notes.md", valid);
     fx.write(
         "copy.txt.evid",
-        r#"version = 1
+        r#"version = 2
 id = "copy"
 [[productions]]
 name = "copy"
@@ -3218,7 +3271,7 @@ fn delimited_schemas_check_headers_and_typed_cells_even_with_quoted_fields() {
         fx.write(
             &format!("{file}.evid"),
             &format!(
-                r#"version = 1
+                r#"version = 2
 id = "{extension}"
 [schema.column_types]
 count = "integer"
@@ -3264,4 +3317,70 @@ minimum = 1
         fx.write(&file, &format!("sku{separator}count{separator}sku\n"));
         assert!(validate()[0].message.contains("nonempty and unique"));
     }
+}
+
+#[test]
+fn inspection_retains_large_files_and_directory_entries_after_replacement() {
+    let fx = Fixture::new();
+    let large = "x".repeat(evidence_ledger::objects::CHUNK_SIZE + 1);
+    fx.write("large.evid", "version = 2\nid = \"large\"\n");
+    fx.write("large", &large);
+    fx.write("tree.evid", "version = 2\nid = \"tree\"\n");
+    fx.write("tree/sub/entry", "original");
+    let project = fx.project();
+    let inspection = project.inspect();
+    let large_subject = inspection
+        .subject("large", evidence::format::RefVersion::Current)
+        .unwrap();
+    let tree = inspection
+        .subject("tree", evidence::format::RefVersion::Current)
+        .unwrap();
+    fx.write("large", "replacement");
+    std::fs::remove_dir_all(fx.root.join("tree")).unwrap();
+    fx.write("tree", "now a file");
+    assert_eq!(large_subject.text(None).unwrap(), large);
+    assert_eq!(tree.files().unwrap(), [Some("sub/entry".into())]);
+    assert_eq!(tree.text(Some("sub/entry")).unwrap(), "original");
+}
+
+#[test]
+fn an_upstream_edit_invalidates_a_later_command_in_the_same_update() {
+    let fx = Fixture::new();
+    let downstream = "version = 2\nid = \"b\"\n[[productions]]\nname = \"build\"\nwrites = [\"subject\"]\ninputs = [\"a\"]\nrun = [\"printf\", \"OLD\"]\nstdout = true\n";
+    fx.write("b.evid", downstream);
+    fx.write("replacement", &downstream.replace("OLD", "NEW"));
+    fx.write("a.evid", "version = 2\nid = \"a\"\n[[productions]]\nname = \"build\"\nwrites = [\"subject\"]\nrun = [\"sh\", \"-c\", 'cp replacement b.evid && printf a']\nstdout = true\n");
+    let report = fx.update(|_| {});
+    assert!(
+        report
+            .runs
+            .iter()
+            .any(|r| r.id == "b" && r.status == Some(RunStatus::Failed)),
+        "{report:?}"
+    );
+    assert!(!fx.root.join("b").exists());
+}
+
+#[test]
+fn a_restored_result_and_a_comparison_of_two_executions_have_distinct_observations() {
+    use evidence::format::SubjectObservation::{
+        Executed, RerunDiffered, RerunMatched, RestoredPlain,
+    };
+    let fx = Fixture::new();
+    fx.write("value.txt.evid", "version = 2\nid = 'value'\n[storage]\nencryption = false\n[[productions]]\nname = 'read'\nwrites = ['subject']\nrun = ['cat','source.txt']\nstdout = true\n");
+    fx.write("source.txt", "one");
+    let observation = || {
+        let project = fx.project();
+        project.status(project.find("value").unwrap()).observation
+    };
+    assert!(!fx.update(|_| {}).has_failures());
+    assert_eq!(observation(), Some(Executed));
+    assert!(!fx.update(|opts| opts.force = true).has_failures());
+    assert_eq!(observation(), Some(RerunMatched));
+    fx.write("source.txt", "two");
+    assert!(!fx.update(|opts| opts.force = true).has_failures());
+    assert_eq!(observation(), Some(RerunDiffered));
+    std::fs::remove_file(fx.root.join("value.txt")).unwrap();
+    assert!(!fx.update(|_| {}).has_failures());
+    assert_eq!(observation(), Some(RestoredPlain));
 }

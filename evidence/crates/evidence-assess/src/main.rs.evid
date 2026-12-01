@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-assess.main"
 title = "crates/evidence-assess/src/main.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-assess/src/main.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "imports-and-options"
@@ -16,18 +19,18 @@ evidence = [
 
 [[claims]]
 id = "commands"
-select = { lines = "53-82" }
-note = "Expose coverage, citation correctness, legacy sidecar migration, and replay as subcommands."
+select = { lines = "53-80" }
+note = "Expose coverage, citation correctness and replay as subcommands."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
   { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "66-84" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "66-82" } },
 ]
 
 [[claims]]
 id = "exit-status"
-select = { lines = "84-93" }
+select = { lines = "82-91" }
 note = "Return 0 for success, 1 for an assessment or coverage failure, and 2 when a command cannot run."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
@@ -35,26 +38,26 @@ evidence = [
 
 [[claims]]
 id = "dispatch"
-select = { lines = "95-164" }
+select = { lines = "93-152" }
 note = "Run coverage on Core or map CLI settings and arguments to an assessment extension call. Render the result for the command line."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "169-258" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "162-249" } },
   { ref = "code.evidence-assess.coverage", select = { lines = "51-81" } },
 ]
 
 [[claims]]
 id = "print-run"
-select = { lines = "166-193" }
+select = { lines = "154-181" }
 note = "Print the run ID and individual outcomes, or return the same data as JSON."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "86-100" } },
+  { ref = "code.evidence-assess.lib", select = { lines = "84-93" } },
 ]
 
 [[claims]]
 id = "output-macros"
-select = { lines = "195-211" }
+select = { lines = "183-199" }
 note = "Write results to standard output and warnings to standard error."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },

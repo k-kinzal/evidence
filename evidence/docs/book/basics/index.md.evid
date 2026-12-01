@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.basics.index"
 title = "Evidence Basics"
 tags = ["docs"]
 subject = "../../../../docs/book/basics/index.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "chapter-overview"
@@ -37,8 +40,8 @@ note = "Identifiers in the output are computed from content, so equal content gi
 evidence = [
   { ref = "spec.model", select = { heading = "## Versions and Identity" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.cas-fs.id", select = { lines = "1-43" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
+  { ref = "code.evidence-ledger.objects.id", select = { lines = "1-43" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-138" } },
   { ref = "doc.book.getting-started.installing", select = { lines = 1 } },
   { ref = "doc.book.getting-started.what-is-evidence", select = { lines = 1 } },
 ]

@@ -28,6 +28,21 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
             .with_context(|| format!("cannot use directory {}", d.display()))?,
         None => std::env::current_dir()?,
     };
+    let _read_scope = if matches!(
+        &cli.command,
+        Command::Log { .. }
+            | Command::Diff { .. }
+            | Command::Branch {
+                name: None,
+                delete: false
+            }
+    ) {
+        let guard = evidence_client::core::Project::read_scope(&cwd)?;
+        anyhow::ensure!(guard.pending() == 0, "worktree recovery is pending");
+        Some(guard)
+    } else {
+        None
+    };
     let ctx = Ctx {
         client: Client::new(cwd),
         out: Out::new(cli.json, cli.color),

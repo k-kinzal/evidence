@@ -1,17 +1,20 @@
-version = 1
+version = 2
 id = "doc.book.internals.journal"
 title = "The Journal"
 tags = ["docs"]
 subject = "../../../../docs/book/internals/journal.md"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "intro"
-select = { lines = "1-13" }
+select = { lines = "1-4" }
 note = "An adoption changes several files together, so it is a journal transaction, as Atomicity motivates."
 evidence = [
   { ref = "agents", select = { heading = "#### Atomicity" } },
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "1-15" } },
+  { ref = "code.evidence.journal", select = { lines = "1-20" } },
 ]
 
 [[claims]]
@@ -20,11 +23,11 @@ select = { heading = "## The Model: Stage, Commit, Apply" }
 note = "Entries are staged in their own directory under `.evidence/journal/`, the manifest and then the commit marker are written, entries are moved into place, and changing commands recover while read-only ones only count."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "29-46" } },
-  { ref = "code.evidence.journal", select = { lines = "48-81" } },
-  { ref = "code.evidence.journal", select = { lines = "101-119" } },
-  { ref = "code.evidence.journal", select = { lines = "193-224" } },
-  { ref = "code.evidence.journal", select = { lines = "226-237" } },
+  { ref = "code.evidence.journal", select = { lines = "34-56" } },
+  { ref = "code.evidence.journal", select = { lines = "58-94" } },
+  { ref = "code.evidence.journal", select = { lines = "160-208" } },
+  { ref = "code.evidence.journal", select = { lines = "369-402" } },
+  { ref = "code.evidence.journal", select = { lines = "404-415" } },
 ]
 
 [[claims]]
@@ -34,12 +37,12 @@ note = "A transaction stopped after its marker is reported by status as an inter
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence.journal", select = { lines = "132-158" } },
-  { ref = "code.evidence.journal", select = { lines = "193-224" } },
-  { ref = "code.evidence.project", select = { lines = "269-273" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "397-427" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "898-945" } },
-  { ref = "code.evidence.journal", select = { lines = "357-399" } },
+  { ref = "code.evidence.journal", select = { lines = "258-294" } },
+  { ref = "code.evidence.journal", select = { lines = "369-402" } },
+  { ref = "code.evidence.project", select = { lines = "320-324" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "412-442" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "925-972" } },
+  { ref = "code.evidence.journal", select = { lines = "618-661" } },
 ]
 
 [[claims]]
@@ -48,19 +51,19 @@ select = { heading = "## Interrupted Before the Commit" }
 note = "Without the marker nothing is applied, status shows only the ordinary stale pair, and the next update discards the transaction and runs again."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "193-224" } },
-  { ref = "code.evidence.journal", select = { lines = "226-237" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "898-945" } },
+  { ref = "code.evidence.journal", select = { lines = "369-402" } },
+  { ref = "code.evidence.journal", select = { lines = "404-415" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "925-972" } },
 ]
 
 [[claims]]
 id = "what-this-guarantees"
-select = { heading = "## What This Guarantees, and What It Does Not" }
+select = { heading = "## Guarantees and limits" }
 note = "After recovery the files of one adoption are all old or all new, and `.evidence/journal/` is Git-ignored local work in progress."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence.journal", select = { lines = "253-281" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
+  { ref = "code.evidence.journal", select = { lines = "508-538" } },
   { ref = "code.evidence.layout", select = { lines = "14-19" } },
-  { ref = "test.evidence.unit.journal_recovery", select = { lines = "35-66" } },
+  { ref = "test.evidence.unit.journal_recovery", select = { lines = "36-67" } },
 ]

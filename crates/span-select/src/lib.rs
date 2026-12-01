@@ -36,9 +36,11 @@ mod json;
 mod lines;
 mod markdown;
 mod marker;
+#[cfg(any(feature = "xml", feature = "html"))]
 mod markup;
 mod structured;
 mod text_fragment;
+#[cfg(feature = "yaml")]
 mod yaml;
 
 use std::borrow::Cow;
@@ -56,6 +58,9 @@ pub use markdown::markdown_outline;
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[non_exhaustive]
 pub enum SelectError {
+    /// This build omits the parser needed by the selector.
+    #[error("selector requires the {0} feature")]
+    FeatureDisabled(&'static str),
     /// Line range outside the document.
     #[error("lines {start}-{end} are out of range (document has {len} lines)")]
     LinesOutOfRange {
@@ -225,7 +230,7 @@ pub enum Selector {
     YamlPointer(String),
     /// An RFC 6901 pointer into a TOML document.
     TomlPointer(String),
-    /// An XPath 1.0 expression selecting one XML node with a source range.
+    /// An `XPath` 1.0 expression selecting one XML node with a source range.
     #[cfg_attr(feature = "serde", serde(rename = "xpath"))]
     #[cfg_attr(feature = "schemars", schemars(rename = "xpath"))]
     XPath(String),
@@ -282,7 +287,10 @@ pub struct Span {
 impl Span {
     /// Builds a span from a byte range, computing its lines.
     pub fn from_bytes(text: &str, bytes: Range<usize>) -> Self {
-        let index = LineIndex::new(text);
+        Self::from_index(&LineIndex::new(text), bytes)
+    }
+
+    fn from_index(index: &LineIndex, bytes: Range<usize>) -> Self {
         let first = index.line_of(bytes.start);
         let last_byte = if bytes.end > bytes.start {
             bytes.end - 1
@@ -299,6 +307,60 @@ impl Span {
     /// The selected text.
     pub fn text<'a>(&self, doc: &'a str) -> &'a str {
         &doc[self.bytes.clone()]
+    }
+}
+
+/// Parsed heading and line indexes shared by selectors during one inspection.
+#[derive(Debug, Default)]
+pub struct SelectionCache {
+    documents: std::cell::RefCell<std::collections::VecDeque<IndexedText>>,
+}
+
+#[derive(Debug)]
+struct IndexedText {
+    text: Box<str>,
+    lines: LineIndex,
+    headings: std::cell::OnceCell<Vec<markdown::Heading>>,
+}
+
+impl SelectionCache {
+    /// Resolve against the exact text, reusing its syntax index across queries.
+    pub fn select<'a>(
+        &self,
+        selector: &Selector,
+        text: &'a str,
+    ) -> Result<(Span, std::borrow::Cow<'a, str>), SelectError> {
+        if !matches!(selector, Selector::Heading(_) | Selector::Lines(_))
+            || text.len() > 4 * 1024 * 1024
+        {
+            return selector.resolve_with_content(text);
+        }
+        let mut documents = self.documents.borrow_mut();
+        let pos = documents.iter().position(|doc| &*doc.text == text);
+        let doc = pos
+            .and_then(|i| documents.remove(i))
+            .unwrap_or_else(|| IndexedText {
+                text: text.into(),
+                lines: LineIndex::new(text),
+                headings: std::cell::OnceCell::default(),
+            });
+        let span = match selector {
+            Selector::Heading(heading) => markdown::resolve_indexed(
+                text,
+                heading,
+                doc.headings.get_or_init(|| markdown::headings(text)),
+                &doc.lines,
+            ),
+            Selector::Lines(range) => lines::resolve_indexed(&doc.lines, *range),
+            _ => unreachable!(),
+        };
+        if documents.len() >= 8 {
+            documents.pop_back();
+        }
+        documents.push_front(doc);
+        let span = span?;
+        let content = span.text(text).trim_end();
+        Ok((span, std::borrow::Cow::Borrowed(content)))
     }
 }
 
@@ -342,10 +404,19 @@ impl Selector {
             Self::Heading(heading) => markdown::resolve(text, heading).map(raw),
             Self::JsonPointer(pointer) => json::resolve(text, pointer).map(bytes),
             Self::JsonlPointer(pointer) => structured::jsonl(text, pointer).map(canonical),
+            #[cfg(feature = "yaml")]
             Self::YamlPointer(pointer) => yaml::resolve(text, pointer).map(canonical),
+            #[cfg(not(feature = "yaml"))]
+            Self::YamlPointer(_) => Err(SelectError::FeatureDisabled("yaml")),
             Self::TomlPointer(pointer) => structured::toml(text, pointer).map(canonical),
+            #[cfg(feature = "xml")]
             Self::XPath(query) => markup::xml(text, query).map(bytes),
+            #[cfg(not(feature = "xml"))]
+            Self::XPath(_) => Err(SelectError::FeatureDisabled("xml")),
+            #[cfg(feature = "html")]
             Self::Css(query) => markup::html(text, query).map(bytes),
+            #[cfg(not(feature = "html"))]
+            Self::Css(_) => Err(SelectError::FeatureDisabled("html")),
             Self::Csv(query) => delimited::resolve(text, query, b',', "CSV").map(canonical),
             Self::Tsv(query) => delimited::resolve(text, query, b'\t', "TSV").map(canonical),
             Self::TextFragment(query) => text_fragment::resolve(text, query).map(bytes),

@@ -8,13 +8,11 @@ use crate::workspace::Pair;
 
 #[derive(Default)]
 pub(crate) struct Dependencies {
-    any: bool,
     blocker: Option<String>,
 }
 
 impl Dependencies {
     pub(crate) fn add(&mut self, id: &str, storage: Option<SnapshotStorage>) {
-        self.any = true;
         if storage != Some(SnapshotStorage::Plain) && self.blocker.is_none() {
             let reason = if storage.is_some() {
                 "is encrypted"
@@ -52,7 +50,6 @@ impl Dependencies {
                     pair.id
                 ))),
             },
-            None if self.any && self.blocker.is_none() => Ok(SnapshotStorage::Plain),
             Some(true) | None => Ok(SnapshotStorage::Encrypted),
         }
     }

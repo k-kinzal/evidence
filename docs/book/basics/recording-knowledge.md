@@ -53,7 +53,7 @@ will generate the subject, `reports/total.txt`:
 ```sh
 mkdir reports
 cat > reports/total.txt.evid <<'EOF'
-version = 1
+version = 2
 id = "total"
 
 [[productions]]
@@ -195,7 +195,7 @@ the top scorer, and the other turns both results into a one-line score card:
 
 ```sh
 cat > reports/top.txt.evid <<'EOF'
-version = 1
+version = 2
 id = "top"
 
 [[productions]]
@@ -209,7 +209,7 @@ run = ["test", "-s", "{output}"]
 EOF
 
 cat > reports/card.txt.evid <<'EOF'
-version = 1
+version = 2
 id = "card"
 
 [[productions]]
@@ -481,7 +481,7 @@ for details:
 | `env` | Extra environment variables for the command |
 | `timeout` | How long the command may run, such as `"10m"`. A command that runs longer fails. The default comes from `execution.timeout`. |
 | `interval` | Run again when this much time has passed, such as `"6h"` or `"1d"`. Until then, the pair is `ok`; afterward, `evidence status` reports it as `due`. |
-| `acquisition` | Whether the production brings data in from outside the project. A production with no inputs is an acquisition unless you set this to `false`. |
+| `acquisition` | Whether the production brings data in from outside the project. Set this to `true` for external acquisition. It defaults to `false`. |
 
 Acquisitions, such as a command that downloads a dataset, matter when you share a project
 because a peer can't re-run a download and expect the same bytes.

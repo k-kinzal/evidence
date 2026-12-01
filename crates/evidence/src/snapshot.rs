@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use evidence_ledger::objects::{ObjectId, ObjectKind, Store};
+use evidence_ledger::objects::{ObjectId, ObjectKind, ObjectRef, Store};
 
 use crate::format::{ContentMode, RefVersion, Reference, Selector, SnapshotStorage};
 use crate::workspace::{Pair, Workspace};
@@ -32,11 +32,110 @@ pub(crate) fn disk_snapshot(path: &Path) -> Option<ObjectId> {
     evidence_ledger::objects::hash_path_filtered(path, &snapshot_filter).ok()
 }
 
+/// A cache hit is only a working-tree observation. Execution and inspection still
+/// capture the subject bytes and verify the typed digest independently.
+pub(crate) fn observed_disk(
+    layout: &crate::layout::Layout,
+    path: &Path,
+    tx: Option<&mut evidence_ledger::journal::Transaction>,
+) -> crate::Result<Option<ObjectId>> {
+    #[cfg(unix)]
+    {
+        let stamp = || directory_stamp(path).ok();
+        let Some(before) = stamp() else {
+            return Ok(disk_snapshot(path));
+        };
+        let index = layout.index();
+        let key = layout.relative(path);
+        let cipher = layout
+            .key()
+            .filter(|_| layout.config().config.store.encryption_enabled());
+        let context = [b"evidence-worktree-stat/v1\0".as_slice(), key.as_bytes()].concat();
+        let cached = index.get("stat", &key)?.and_then(|bytes| match cipher {
+            Some(key) => key.open(&context, &bytes).ok().map(|clear| clear.to_vec()),
+            None => Some(bytes),
+        });
+        if let Some(bytes) = cached
+            && let Ok((cached, digest)) = serde_json::from_slice(&bytes)
+            && before == cached
+        {
+            return Ok(Some(digest));
+        }
+        let digest = disk_snapshot(path);
+        if stamp() != Some(before) {
+            return Err(crate::Error::Conflict(format!(
+                "{} changed during capture",
+                path.display()
+            )));
+        }
+        if let (Some(digest), Some(tx)) = (digest, tx) {
+            let bytes = serde_json::to_vec(&(before, digest))
+                .map_err(|e| crate::Error::Invalid(e.to_string()))?;
+            let bytes = match cipher {
+                Some(key) => key
+                    .seal(&context, &bytes)
+                    .map_err(|e| crate::Error::io(path, e))?,
+                None => bytes,
+            };
+            tx.stage_index(&index, "stat", &key, Some(&bytes))?;
+        }
+        Ok(digest)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = (layout, tx);
+        Ok(disk_snapshot(path))
+    }
+}
+
+#[cfg(unix)]
+fn directory_stamp(root: &Path) -> std::io::Result<ObjectId> {
+    use std::os::unix::fs::MetadataExt as _;
+    let mut digest = evidence_ledger::objects::Hasher::new();
+    let mut pending = vec![root.to_owned()];
+    while let Some(path) = pending.pop() {
+        let metadata = std::fs::symlink_metadata(&path)?;
+        let name = path.as_os_str().as_encoded_bytes();
+        digest.update(&(name.len() as u64).to_be_bytes());
+        digest.update(name);
+        for value in [
+            metadata.dev(),
+            metadata.ino(),
+            metadata.size(),
+            u64::from(metadata.mode()),
+        ] {
+            digest.update(&value.to_be_bytes());
+        }
+        for value in [
+            metadata.mtime(),
+            metadata.mtime_nsec(),
+            metadata.ctime(),
+            metadata.ctime_nsec(),
+        ] {
+            digest.update(&value.to_be_bytes());
+        }
+        if metadata.is_dir() {
+            let mut children = std::fs::read_dir(path)?
+                .map(|e| e.map(|e| e.path()))
+                .collect::<std::io::Result<Vec<_>>>()?;
+            children.sort();
+            pending.extend(
+                children
+                    .into_iter()
+                    .filter(|p| p.strip_prefix(root).is_ok_and(snapshot_filter)),
+            );
+        }
+    }
+    Ok(digest.finish())
+}
+
 /// A resolved version of a subject: its snapshot id and where its bytes are.
 #[derive(Debug, Clone)]
 pub(crate) enum Version {
     /// A version in the object store (adopted content, a fixed revision).
-    Stored(ObjectId, Option<SnapshotStorage>),
+    Stored(ObjectRef, Option<SnapshotStorage>),
+    /// Immutable spill storage owned by this capture.
+    Frozen(Arc<FrozenSnapshot>, SnapshotStorage),
     /// An editable subject as captured from disk. A file's bytes are read once, so the
     /// snapshot id and every fragment come from the same bytes.
     Captured {
@@ -47,18 +146,55 @@ pub(crate) enum Version {
     },
 }
 
+#[derive(Debug)]
+pub(crate) struct FrozenSnapshot {
+    pub(crate) root: ObjectRef,
+    pub(crate) store: Store,
+    _directory: tempfile::TempDir,
+}
+
 impl Version {
     /// Snapshot id.
     pub(crate) fn snapshot(&self) -> ObjectId {
         match self {
-            Self::Stored(id, _) | Self::Captured { snapshot: id, .. } => *id,
+            Self::Stored(object, _) => object.digest,
+            Self::Frozen(snapshot, _) => snapshot.root.digest,
+            Self::Captured { snapshot, .. } => *snapshot,
+        }
+    }
+
+    pub(crate) fn object(&self) -> ObjectRef {
+        match self {
+            Self::Stored(object, _) => *object,
+            Self::Frozen(snapshot, _) => snapshot.root,
+            Self::Captured {
+                snapshot,
+                bytes,
+                path,
+                ..
+            } => ObjectRef {
+                digest: *snapshot,
+                kind: if bytes.is_none() && path.is_dir() {
+                    ObjectKind::Tree
+                } else {
+                    ObjectKind::Blob
+                },
+            },
         }
     }
 
     pub(crate) fn storage(&self) -> Option<SnapshotStorage> {
         match self {
             Self::Stored(_, storage) => *storage,
-            Self::Captured { storage, .. } => Some(*storage),
+            Self::Frozen(_, storage) | Self::Captured { storage, .. } => Some(*storage),
+        }
+    }
+
+    pub(crate) fn read_store<'a>(&'a self, store: &'a Store) -> Cow<'a, Store> {
+        if let Self::Frozen(snapshot, _) = self {
+            Cow::Borrowed(&snapshot.store)
+        } else {
+            self.store(store)
         }
     }
 
@@ -132,6 +268,7 @@ pub(crate) struct Resolver<'a> {
     /// workspace is borrowed for the resolver's whole life, so the definitions and states the
     /// class depends on cannot change underneath it.
     pub(crate) storage_classes: RefCell<HashMap<String, Option<SnapshotStorage>>>,
+    pub(crate) selections: span_select::SelectionCache,
     captures: Option<RefCell<Captures>>,
 }
 
@@ -165,6 +302,7 @@ impl<'a> Resolver<'a> {
             ws,
             store: ws.store(),
             storage_classes: RefCell::new(HashMap::new()),
+            selections: span_select::SelectionCache::default(),
             captures: None,
         }
     }
@@ -194,7 +332,7 @@ impl<'a> Resolver<'a> {
                 else {
                     return Err(ResolveError::NeverProduced(pair.id.clone()));
                 };
-                self.stored(content.snapshot, content.storage)
+                self.stored(content.snapshot, content.storage, content.directory)
             }
             ContentMode::Editable => {
                 let captures = self.capture_cache(pair);
@@ -234,10 +372,25 @@ impl<'a> Resolver<'a> {
         &self,
         id: ObjectId,
         storage: Option<SnapshotStorage>,
+        directory: Option<bool>,
     ) -> Result<Version, ResolveError> {
-        let version = Version::Stored(id, storage);
-        if version.store(self.store).contains(&id) {
-            Ok(version)
+        let store = storage.map_or_else(|| self.store.clone(), |c| self.store.scoped(c.into()));
+        let object = match directory {
+            Some(directory) => ObjectRef {
+                digest: id,
+                kind: if directory {
+                    ObjectKind::Tree
+                } else {
+                    ObjectKind::Blob
+                },
+            },
+            None => store.reference(id).map_err(|e| match e {
+                evidence_ledger::objects::Error::NotFound(_) => ResolveError::NotStored(id.short()),
+                other => ResolveError::Unreadable(other.to_string()),
+            })?,
+        };
+        if store.contains_ref(object) {
+            Ok(Version::Stored(object, storage))
         } else {
             Err(ResolveError::NotStored(id.short()))
         }
@@ -246,6 +399,7 @@ impl<'a> Resolver<'a> {
     /// Fixed references name a digest, which can identify more than one physical copy.
     /// Use a recorded class when possible. A digest with competing classes is conservative.
     pub(crate) fn fixed(&self, pair: Option<&Pair>, id: ObjectId) -> Result<Version, ResolveError> {
+        use evidence_ledger::objects::Storage;
         let storage = pair.and_then(|p| p.file.state.as_ref()).and_then(|state| {
             state
                 .content
@@ -262,7 +416,6 @@ impl<'a> Resolver<'a> {
                 .reduce(|a, b| if a == b { a } else { None })
                 .flatten()
         });
-        use evidence_ledger::objects::Storage;
         let encrypted = self.store.scoped(Storage::Encrypted).contains(&id);
         let storage = match storage {
             Some(SnapshotStorage::Plain) if encrypted => None,
@@ -271,7 +424,13 @@ impl<'a> Resolver<'a> {
             }
             storage => storage,
         };
-        self.stored(id, storage)
+        self.stored(
+            id,
+            storage,
+            pair.and_then(|p| p.file.state.as_ref()?.content.as_ref())
+                .filter(|c| c.snapshot == id)
+                .and_then(|c| c.directory),
+        )
     }
 
     /// The version a reference resolves to.
@@ -310,7 +469,9 @@ impl<'a> Resolver<'a> {
             return self.object_at(version, path.unwrap_or_default()).map(Some);
         };
         let text = self.text_for(version, path)?;
-        Ok(Some(selected_hash(&text, selector)?))
+        Ok(Some(ObjectId::of(
+            self.selections.select(selector, &text)?.1.as_bytes(),
+        )))
     }
 
     /// The text of a file of `version` (`path` inside a directory version).
@@ -352,22 +513,29 @@ impl<'a> Resolver<'a> {
     ) -> Result<Vec<u8>, ResolveError> {
         let path = path.filter(|p| !p.is_empty());
         match version {
-            Version::Stored(id, _) => {
-                let store = version.store(self.store);
-                let (kind, blob) = store
-                    .resolve(id, path.unwrap_or_default())
-                    .map_err(|_| ResolveError::Unreadable(describe(id, path)))?;
-                if kind != ObjectKind::Blob {
-                    return Err(ResolveError::Unreadable(describe(id, path)));
+            Version::Stored(_, _) | Version::Frozen(_, _) => {
+                let store = version.read_store(self.store);
+                let root = version.object();
+                let object = store
+                    .resolve_ref(root, path.unwrap_or_default())
+                    .map_err(|_| ResolveError::Unreadable(describe(&root.digest, path)))?;
+                if object.kind != ObjectKind::Blob {
+                    return Err(ResolveError::Unreadable(describe(&root.digest, path)));
                 }
                 store
-                    .read_blob(&blob)
-                    .map_err(|_| ResolveError::Unreadable(describe(id, path)))
+                    .read_blob(&object.digest)
+                    .map_err(|_| ResolveError::Unreadable(describe(&root.digest, path)))
             }
             Version::Captured {
                 path: root, bytes, ..
             } => match (path, bytes) {
                 (None, Some(bytes)) => Ok(bytes.as_ref().clone()),
+                (Some(_), Some(_)) => Err(ResolveError::Unreadable(
+                    "a file has no child entries".into(),
+                )),
+                (Some(inner), None) if !evidence_ledger::portable_path(inner) => {
+                    Err(ResolveError::Unreadable(inner.to_owned()))
+                }
                 (inner, _) => {
                     let file = inner.map_or_else(|| root.clone(), |p| root.join(p));
                     std::fs::read(&file)
@@ -380,12 +548,18 @@ impl<'a> Resolver<'a> {
     /// The id of the object at `path` inside `version`.
     fn object_at(&self, version: &Version, path: &str) -> Result<ObjectId, ResolveError> {
         match version {
-            Version::Stored(id, _) => version
-                .store(self.store)
-                .resolve(id, path)
-                .map(|(_, o)| o)
-                .map_err(|_| ResolveError::Unreadable(describe(id, Some(path)))),
+            Version::Stored(_, _) | Version::Frozen(_, _) => version
+                .read_store(self.store)
+                .resolve_ref(version.object(), path)
+                .map(|o| o.digest)
+                .map_err(|_| ResolveError::Unreadable(describe(&version.snapshot(), Some(path)))),
+            Version::Captured { bytes: Some(_), .. } => {
+                Err(ResolveError::Unreadable(path.to_owned()))
+            }
             Version::Captured { path: root, .. } => {
+                if !evidence_ledger::portable_path(path) {
+                    return Err(ResolveError::Unreadable(path.into()));
+                }
                 let file = root.join(path);
                 evidence_ledger::objects::hash_path(&file)
                     .map_err(|_| ResolveError::Unreadable(file.display().to_string()))
@@ -400,14 +574,21 @@ impl<'a> Resolver<'a> {
         version: &Version,
     ) -> Result<Version, evidence_ledger::objects::Error> {
         let store = version.store(self.store);
-        let id = match version {
+        let object = match version {
             Version::Stored(_, _) => return Ok(version.clone()),
+            Version::Frozen(snapshot, _) => {
+                store.import(&snapshot.store, snapshot.root)?;
+                snapshot.root
+            }
             Version::Captured {
                 bytes: Some(bytes), ..
-            } => store.put_bytes(bytes)?,
-            Version::Captured { path, .. } => store.put_path_filtered(path, &snapshot_filter)?,
+            } => ObjectRef {
+                kind: ObjectKind::Blob,
+                digest: store.put_bytes(bytes)?,
+            },
+            Version::Captured { path, .. } => store.capture(path, &snapshot_filter)?,
         };
-        Ok(Version::Stored(id, version.storage()))
+        Ok(Version::Stored(object, version.storage()))
     }
 }
 
@@ -424,8 +605,8 @@ pub(crate) fn capture(
     label: &str,
     storage: SnapshotStorage,
 ) -> Result<Version, ResolveError> {
-    let meta =
-        std::fs::metadata(path).map_err(|_| ResolveError::SubjectMissing(label.to_owned()))?;
+    let meta = std::fs::symlink_metadata(path)
+        .map_err(|_| ResolveError::SubjectMissing(label.to_owned()))?;
     if meta.is_file() && meta.len() <= evidence_ledger::objects::CHUNK_SIZE as u64 {
         let bytes = std::fs::read(path).map_err(|_| ResolveError::Unreadable(label.to_owned()))?;
         return Ok(Version::Captured {
@@ -435,21 +616,24 @@ pub(crate) fn capture(
             storage,
         });
     }
-    let snapshot = evidence_ledger::objects::hash_path_filtered(path, &snapshot_filter)
-        .map_err(|_| ResolveError::Unreadable(label.to_owned()))?;
-    Ok(Version::Captured {
-        snapshot,
-        path: path.to_path_buf(),
-        bytes: None,
+    let unreadable = || ResolveError::Unreadable(label.to_owned());
+    let mut builder = tempfile::Builder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt as _;
+        builder.permissions(std::fs::Permissions::from_mode(0o700));
+    }
+    let directory = builder.tempdir().map_err(|_| unreadable())?;
+    let store = Store::at(directory.path());
+    let root = store
+        .capture(path, &snapshot_filter)
+        .map_err(|_| unreadable())?;
+    Ok(Version::Frozen(
+        Arc::new(FrozenSnapshot {
+            root,
+            store,
+            _directory: directory,
+        }),
         storage,
-    })
-}
-
-/// Hashes a selected part using that selector's rules for comparing content.
-pub(crate) fn selected_hash(
-    text: &str,
-    selector: &Selector,
-) -> Result<ObjectId, span_select::SelectError> {
-    let (_, content) = selector.resolve_with_content(text)?;
-    Ok(ObjectId::of(content.as_bytes()))
+    ))
 }

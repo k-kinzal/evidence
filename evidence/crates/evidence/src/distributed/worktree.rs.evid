@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.distributed.worktree"
 title = "crates/evidence/src/distributed/worktree.rs"
 tags = ["code"]
 subject = "../../../../../crates/evidence/src/distributed/worktree.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
@@ -28,18 +31,18 @@ note = "The worktree's local, never transferred state: the current branch by nam
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
 ]
 
 [[claims]]
 id = "derived-comparison"
-select = { lines = "89-102" }
+select = { lines = "116-129" }
 note = "The outcome of comparing concurrent encrypted results of one method: not applicable, none openable, or the one to keep."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
 
 [[claims]]
 id = "worktree-open"
-select = { lines = "104-135" }
+select = { lines = "131-336" }
 note = "Opens the worktree with its record store, all records (verified on load), and its local view; exposes the current branch and the applied version of an ID."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -48,13 +51,13 @@ evidence = [
 
 [[claims]]
 id = "stage-and-save-view"
-select = { lines = "137-149" }
+select = { lines = "479-491" }
 note = "Writes the local view through a journal transaction, alone or together with the files of an adoption."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "author-record"
-select = { lines = "151-153" }
+select = { lines = "493-499" }
 note = "Stores a record written by this participant and marks it as its own."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
@@ -63,13 +66,13 @@ evidence = [
 
 [[claims]]
 id = "branch-remote-restriction"
-select = { lines = "155-163" }
+select = { lines = "501-516" }
 note = "With `branch.NAME.remote`, only the participant's own records and records received from that remote can advance the branch."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 
 [[claims]]
 id = "heads"
-select = { lines = "165-191" }
+select = { lines = "518-544" }
 note = "The heads of each evidence ID on a branch line: versions no other version of the ID on the branch descends from; a conflict whose parents are covered by another head is superseded by it."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -79,22 +82,22 @@ evidence = [
 
 [[claims]]
 id = "current-heads"
-select = { lines = "193-200" }
+select = { lines = "546-553" }
 note = "The heads of the current branch, falling back to the starting versions the branch was created from."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "165-191" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "518-544" } },
 ]
 
 [[claims]]
 id = "connect-remotes"
-select = { lines = "202-213" }
+select = { lines = "555-566" }
 note = "Opens a peer for every configured `remote.NAME.url`, refusing invalid remote names."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 
 [[claims]]
 id = "fetch-from-remotes"
-select = { lines = "229-258" }
+select = { lines = "610-661" }
 note = "Fetches a branch's records from every remote, telling each what it already received from it, stores only the records it lacks, parents first, and marks which remote they came from."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -103,7 +106,7 @@ evidence = [
 
 [[claims]]
 id = "prepared-dry-run"
-select = { lines = "260-302" }
+select = { lines = "663-705" }
 note = "Decides per evidence ID in the targets and their dependencies what an update does with received versions; a dry run only reports that it would integrate or adopt them."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -112,7 +115,7 @@ evidence = [
 
 [[claims]]
 id = "prepared-integrate-forks"
-select = { lines = "303-350" }
+select = { lines = "706-754" }
 note = "Joins several heads with a merge or conflict record of its own, once the objects needed for combining are present; concurrent encrypted results wait until they can be compared."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
@@ -122,7 +125,7 @@ evidence = [
 
 [[claims]]
 id = "prepared-conflict"
-select = { lines = "351-368" }
+select = { lines = "755-772" }
 note = "An ID in conflict keeps its working files and is held back from the update and reported; its base content is offered to the update in its place, and it waits when the base cannot be read. Deviates: dependents of a conflicted ID are not held back when the base is readable; they see the base version."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -131,7 +134,7 @@ evidence = [
 
 [[claims]]
 id = "prepared-adopt"
-select = { lines = "369-407" }
+select = { lines = "776-814" }
 note = "Adopts a version that descends from the applied one once its objects are installed; an unrecorded local edit makes it wait; a version whose objects no peer offers is reported missing."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -141,7 +144,7 @@ evidence = [
 
 [[claims]]
 id = "prepared-propagate-waiting"
-select = { lines = "408-434" }
+select = { lines = "815-841" }
 note = "Everything that depends on a waiting version waits as well, transitively, and is held back from the update."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
@@ -150,7 +153,7 @@ evidence = [
 
 [[claims]]
 id = "conflict-parents"
-select = { lines = "436-457" }
+select = { lines = "843-864" }
 note = "The versions to join: the heads, with an existing conflict replaced by its disagreeing parents, keeping only those no other descends from."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -159,7 +162,7 @@ evidence = [
 
 [[claims]]
 id = "compare-derived"
-select = { lines = "459-547" }
+select = { lines = "866-968" }
 note = "Concurrent encrypted results of the same definition and replay inputs are not a conflict: the receiver keeps one it can open, the smallest identity among several, and waits while it can open none."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -168,7 +171,7 @@ evidence = [
 
 [[claims]]
 id = "read-ancestor"
-select = { lines = "549-583" }
+select = { lines = "970-1004" }
 note = "Reads the content of a conflict's base: its plaintext snapshot, its replay object opened with exact inputs, or the private content this worktree applied for it."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -177,7 +180,7 @@ evidence = [
 
 [[claims]]
 id = "fetch-objects"
-select = { lines = "585-600" }
+select = { lines = "986-1001" }
 note = "Copies the objects a record names into the exchanged store, from the worktree's shared stores or from the first peer that has each part."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -186,17 +189,17 @@ evidence = [
 
 [[claims]]
 id = "install-objects"
-select = { lines = "602-634" }
+select = { lines = "1003-1046" }
 note = "Installs a record's objects into the worktree's shared stores; pins sealed with another participant's key are skipped, and a replay whose input is local-only and absent cannot be installed."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
 ]
 
 [[claims]]
 id = "apply-refuses-local-edits"
-select = { lines = "636-696" }
+select = { lines = "1039-1156" }
 note = "Applying a version is refused when its paths are unsafe, when an unrecorded edit of the evidence file is in the way, or when the subject or evidence path collides with another pair."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -205,7 +208,7 @@ evidence = [
 
 [[claims]]
 id = "apply-subject-decision"
-select = { lines = "698-721" }
+select = { lines = "1158-1183" }
 note = "Decides whether the subject is replaced, and refuses when the working subject is not the content last recorded there."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -214,16 +217,16 @@ evidence = [
 
 [[claims]]
 id = "apply-transaction"
-select = { lines = "722-767" }
-note = "Stages the private content, the evidence file (or its removal), the lockfile entry and the view in one journal transaction, so the files of one adoption are all old or all new."
+select = { lines = "1184-1232" }
+note = "The transaction stages a materialization or removal and updates the applied view and selected record together."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
 ]
 
 [[claims]]
 id = "capture-detect-changes"
-select = { lines = "769-834" }
+select = { lines = "1235-1310" }
 note = "Recording versions starts from every pair with a portable path and no conflict markers, and detects whether its definition or subject changed since the version its files hold."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -232,7 +235,7 @@ evidence = [
 
 [[claims]]
 id = "capture-acquisition-entry"
-select = { lines = "835-861" }
+select = { lines = "1311-1341" }
 note = "An acquisition's record never offers its content between peers; it carries the locator values of its last run when a reconstruction command is declared."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
@@ -242,7 +245,7 @@ evidence = [
 
 [[claims]]
 id = "capture-whether-to-record"
-select = { lines = "862-908" }
+select = { lines = "1338-1401" }
 note = "A new record is written only when the definition was edited, a pin was made, a run was adopted, or the content offered changed; a pin of a subject still holding conflict markers is not recorded."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
@@ -251,7 +254,7 @@ evidence = [
 
 [[claims]]
 id = "capture-build-record"
-select = { lines = "909-953" }
+select = { lines = "1412-1456" }
 note = "Builds the record: branch name and line, the previous version (or the conflict) as parent, the kind (resolve, pin, run, or define), self-reported time and author, dependencies from inputs, citations, membership and replay inputs, the content offer and local_only reason; the shared objects it names are copied for exchange."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -261,7 +264,7 @@ evidence = [
 
 [[claims]]
 id = "capture-author-and-apply"
-select = { lines = "954-983" }
+select = { lines = "279-316" }
 note = "Stores the record and notes it as the version the files hold, keeping the private content of a version that cannot be transferred."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -270,19 +273,19 @@ evidence = [
 
 [[claims]]
 id = "capture-deletions"
-select = { lines = "984-1027" }
+select = { lines = "1580-1607" }
 note = "Removing an applied evidence file records a `define` marked deleted whose parent is the last version; the subject file is left where it is."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Immutability" } }]
 
 [[claims]]
 id = "capture-commit"
-select = { lines = "1211-1219" }
-note = "Commits the lockfile and the view in one journal transaction."
+select = { lines = "1354-1371" }
+note = "The worktree discovers local changes against its selected records."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "local-only-reason"
-select = { lines = "1222-1252" }
+select = { lines = "1613-1646" }
 note = "Identifies acquisitions without reconstruction, private editable subjects with no replay inputs, and accepted subjects without portable snapshots."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
@@ -291,7 +294,7 @@ evidence = [
 
 [[claims]]
 id = "issues-local-only"
-select = { lines = "1254-1305" }
+select = { lines = "1648-1699" }
 note = "Propagates local-only reasons through the replay inputs so every affected pair names an unavailable prerequisite."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
@@ -300,7 +303,7 @@ evidence = [
 
 [[claims]]
 id = "issues-conflicts-and-corruption"
-select = { lines = "1109-1138" }
+select = { lines = "1701-1745" }
 note = "Status also reports forked or conflicted evidence IDs and the objects the last `evidence gc` found corrupt."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -309,16 +312,16 @@ evidence = [
 
 [[claims]]
 id = "worktree-missing"
-select = { lines = "1140-1142" }
+select = { lines = "1748-1750" }
 note = "Whether a version's subject is absent from the working files."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "602-634" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1003-1046" } },
 ]
 
 [[claims]]
 id = "load-view"
-select = { lines = "1144-1151" }
+select = { lines = "1780-1803" }
 note = "Loads the worktree's local view, defaulting to branch main with nothing applied."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -327,13 +330,13 @@ evidence = [
 
 [[claims]]
 id = "replacement"
-select = { lines = "1153-1160" }
+select = { lines = "338-344" }
 note = "The working content an applied version is replacing, so that a recovered version never replaces content the worktree did not apply."
 evidence = [{ ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } }]
 
 [[claims]]
 id = "issue-helper"
-select = { lines = "1162-1168" }
+select = { lines = "1805-1811" }
 note = "Adds a diagnostic for an evidence ID."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -342,7 +345,7 @@ evidence = [
 
 [[claims]]
 id = "subject-path"
-select = { lines = "1170-1180" }
+select = { lines = "1813-1826" }
 note = "The subject path of a version, from its definition's `subject` or the evidence file name."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -351,25 +354,25 @@ evidence = [
 
 [[claims]]
 id = "has-markers"
-select = { lines = "1182-1186" }
+select = { lines = "1828-1834" }
 note = "Detects conflict markers in a definition (as comments) or a subject (as text)."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
 
 [[claims]]
 id = "bare-peer"
-select = { lines = "1404-1413" }
+select = { lines = "1836-1845" }
 note = "A bare peer is marked in `.evidence/` and holds only records and shared content."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 
 [[claims]]
 id = "targets"
-select = { lines = "1199-1225" }
+select = { lines = "1563-1616" }
 note = "Named targets select those evidence IDs and what they depend on; targets unknown locally are kept as IDs so they can be fetched."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 
 [[claims]]
 id = "push"
-select = { lines = "1227-1284" }
+select = { lines = "1618-1678" }
 note = "`evidence push [REMOTE]` offers the current branch's records (all records from a bare peer) parents first with their shared objects, and reports what was sent and every evidence ID whose content it could not send, and why."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
@@ -379,13 +382,13 @@ evidence = [
 
 [[claims]]
 id = "local-snapshots"
-select = { lines = "1286-1289" }
+select = { lines = "1680-1683" }
 note = "The private content of versions that cannot be transferred, which collection retains."
 evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
 
 [[claims]]
 id = "restore"
-select = { lines = "1291-1315" }
+select = { lines = "1685-1709" }
 note = "Restores the pairs whose content can be recreated from shared plaintext snapshots or replay objects, and notes the restored content as applied."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
@@ -394,25 +397,25 @@ evidence = [
 
 [[claims]]
 id = "branch-list"
-select = { lines = "1317-1326" }
+select = { lines = "1711-1720" }
 note = "The participant's branches: its own, those named by records, and main, without deleted ones."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Branches" } }]
 
 [[claims]]
 id = "branch-spec"
-select = { lines = "1328-1369" }
+select = { lines = "1722-1791" }
 note = "Resolves a branch name to its line; a name that belongs to more than one line is refused rather than guessed."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Branches" } }]
 
 [[claims]]
 id = "create-branch"
-select = { lines = "1371-1404" }
+select = { lines = "1800-1836" }
 note = "`evidence branch NAME` starts from the current version of every evidence ID, only when nothing is forked or in conflict, with a line derived from the name, the starting versions, and random bytes."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Branches" } }]
 
 [[claims]]
 id = "delete-branch"
-select = { lines = "1406-1413" }
+select = { lines = "1838-1845" }
 note = "`evidence branch -d NAME` removes a branch from the participant's own list; its records remain."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
@@ -421,19 +424,19 @@ evidence = [
 
 [[claims]]
 id = "record-unresolved"
-select = { lines = "1415-1438" }
+select = { lines = "1847-1870" }
 note = "Before resolving, joins forked heads of the ID into a merge or conflict record."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
 
 [[claims]]
 id = "find-conflict"
-select = { lines = "1440-1451" }
+select = { lines = "1872-1886" }
 note = "The recorded conflict that is the single head of an ID."
 evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
 
 [[claims]]
 id = "check-clean"
-select = { lines = "1453-1475" }
+select = { lines = "1888-1912" }
 note = "Refuses when a working file holds an edit that has not been recorded."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
@@ -442,7 +445,7 @@ evidence = [
 
 [[claims]]
 id = "switch"
-select = { lines = "1477-1540" }
+select = { lines = "1914-1980" }
 note = "`evidence switch NAME` is refused with unrecorded edits or unresolved versions on the target; it applies the target's versions, removes the evidence files of pairs absent on the target (leaving their subjects), and restores available content."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
@@ -451,7 +454,7 @@ evidence = [
 
 [[claims]]
 id = "merge-branch"
-select = { lines = "1542-1585" }
+select = { lines = "1981-2047" }
 note = "`evidence merge NAME` integrates the other branch evidence ID by evidence ID, joining versions not already contained with a merge or conflict, then adopts and restores what is not held back."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
@@ -460,13 +463,13 @@ evidence = [
 
 [[claims]]
 id = "revert"
-select = { lines = "1587-1609" }
+select = { lines = "2041-2063" }
 note = "`evidence revert ID` takes back the version before the current one, or the base after a merge; `ID@VERSION` a named version."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Immutability" } }]
 
 [[claims]]
 id = "adopt-version"
-select = { lines = "1611-1646" }
+select = { lines = "2065-2106" }
 note = "Records a `revert` or `resolve` that repeats the content of the chosen version with the replaced version as its parent, then applies and restores it."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Immutability" } },
@@ -475,25 +478,25 @@ evidence = [
 
 [[claims]]
 id = "version-prefix"
-select = { lines = "1648-1669" }
+select = { lines = "2108-2129" }
 note = "A version is named by an unambiguous prefix of its identity among the versions of that ID."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Immutability" } }]
 
 [[claims]]
 id = "log-order"
-select = { lines = "1671-1702" }
+select = { lines = "2141-2171" }
 note = "The versions of an ID reachable on a branch (or all of them), from the newest, ordered by the chain of parents only."
 evidence = [{ ref = "spec.ledger", select = { heading = "## History" } }]
 
 [[claims]]
 id = "default-version"
-select = { lines = "1704-1710" }
+select = { lines = "2174-2180" }
 note = "The single head of an ID; refused when it has concurrent versions."
 evidence = [{ ref = "spec.ledger", select = { heading = "## History" } }]
 
 [[claims]]
 id = "resolve-markers"
-select = { lines = "1712-1795" }
+select = { lines = "2182-2317" }
 note = "`evidence resolve ID` writes both sides between conflict markers, definitions as comments and plaintext subjects as text, in one transaction; locked, binary or directory subjects require `--take`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
@@ -502,13 +505,13 @@ evidence = [
 
 [[claims]]
 id = "unit-tests-module"
-select = { lines = "1797-1799" }
+select = { lines = "2319-2321" }
 note = "Includes the unit tests kept in `tests/worktree.rs`."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } }]
 
 [[claims]]
 id = "linked-history"
-select = { lines = "232-244" }
+select = { lines = "613-625" }
 note = "Finds object links in the applied ancestry of one Evidence ID."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Derived Records" } },
@@ -517,7 +520,7 @@ evidence = [
 
 [[claims]]
 id = "adopt-links"
-select = { lines = "1032-1053" }
+select = { lines = "1489-1525" }
 note = "Adds registered public links only when their owning pair does not already have those links in its history."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Derived Records" } },

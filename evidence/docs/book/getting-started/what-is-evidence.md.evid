@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.getting-started.what-is-evidence"
 title = "What Is Evidence?"
 tags = ["docs"]
 subject = "../../../../docs/book/getting-started/what-is-evidence.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -23,9 +26,9 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
   { ref = "code.evidence.workspace", select = { lines = "18-38" } },
-  { ref = "code.evidence.workspace", select = { lines = "187-242" } },
-  { ref = "code.evidence.workspace", select = { lines = "760-767" } },
-  { ref = "code.evidence.format.evid", select = { lines = "20-90" } },
+  { ref = "code.evidence.workspace", select = { lines = "188-255" } },
+  { ref = "code.evidence.workspace", select = { lines = "780-787" } },
+  { ref = "code.evidence.format.evid", select = { lines = "19-87" } },
 ]
 
 [[claims]]
@@ -36,10 +39,10 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
   { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "101-128" } },
-  { ref = "code.evidence.format.evid", select = { lines = "263-326" } },
-  { ref = "code.evidence.format.evid", select = { lines = "477-519" } },
-  { ref = "code.evidence.format.evid", select = { lines = "542-568" } },
+  { ref = "code.evidence.format.evid", select = { lines = "113-140" } },
+  { ref = "code.evidence.format.evid", select = { lines = "276-339" } },
+  { ref = "code.evidence.format.evid", select = { lines = "490-521" } },
+  { ref = "code.evidence.format.evid", select = { lines = "544-568" } },
 ]
 
 [[claims]]
@@ -52,7 +55,7 @@ evidence = [
   { ref = "code.evidence.workspace", select = { lines = "40-72" } },
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
 ]
 
 [[claims]]
@@ -64,10 +67,10 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.update", select = { lines = "602-678" } },
-  { ref = "code.evidence.workspace", select = { lines = "633-673" } },
-  { ref = "code.evidence.status", select = { lines = "735-793" } },
-  { ref = "code.evidence.pin", select = { lines = "342-389" } },
+  { ref = "code.evidence.update", select = { lines = "614-691" } },
+  { ref = "code.evidence.workspace", select = { lines = "653-693" } },
+  { ref = "code.evidence.status", select = { lines = "764-822" } },
+  { ref = "code.evidence.pin", select = { lines = "350-397" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
 ]
 
@@ -80,7 +83,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
 ]
 
 [[claims]]
@@ -90,10 +93,10 @@ note = "Snapshots, trees, and records are identified by the SHA-256 of their con
 evidence = [
   { ref = "agents", select = { heading = "#### Identity" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.cas-fs.id", select = { lines = "1-43" } },
-  { ref = "code.cas-fs.tree", select = { lines = "97-114" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "23-74" } },
+  { ref = "code.evidence-ledger.objects.id", select = { lines = "1-43" } },
+  { ref = "code.evidence-ledger.objects.tree", select = { lines = "97-114" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "69-142" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "53-133" } },
 ]
 
 [[claims]]
@@ -108,9 +111,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
   { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
   { ref = "code.evidence-ledger.fs", select = { lines = "33-56" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "984-1027" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "184-246" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "865-921" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1580-1607" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "198-260" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "894-951" } },
 ]
 
 [[claims]]
@@ -122,10 +125,10 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence.status", select = { lines = "22-62" } },
-  { ref = "code.evidence.status", select = { lines = "407-458" } },
-  { ref = "code.evidence.status", select = { lines = "459-476" } },
-  { ref = "code.evidence.status", select = { lines = "499-518" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-373" } },
+  { ref = "code.evidence.status", select = { lines = "429-480" } },
+  { ref = "code.evidence.status", select = { lines = "481-498" } },
+  { ref = "code.evidence.status", select = { lines = "521-540" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "377-388" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
 ]
 
@@ -138,6 +141,6 @@ evidence = [
   { ref = "spec.overview", select = { heading = "## What Evidence Does Not Do" } },
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.main", select = { lines = "53-82" } },
-  { ref = "code.evidence.assessment", select = { lines = "49-103" } },
+  { ref = "code.evidence-assess.main", select = { lines = "53-80" } },
+  { ref = "code.evidence.assessment", select = { lines = "48-102" } },
 ]

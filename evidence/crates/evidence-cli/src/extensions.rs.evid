@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-cli.extensions"
 title = "crates/evidence-cli/src/extensions.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-cli/src/extensions.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
@@ -14,17 +17,17 @@ evidence = [
 
 [[claims]]
 id = "run-extension"
-select = { lines = "15-87" }
+select = { lines = "15-88" }
 note = "Register and call the process adapter, which invokes evidence-NAME with the same ordered arguments, selected directory, and explicitly supplied global settings."
 evidence = [
-  { ref = "code.evidence-client.extensions", select = { lines = "37-82" } },
+  { ref = "code.evidence-client.extensions", select = { lines = "56-90" } },
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
 ]
 
 [[claims]]
 id = "introspect"
-select = { lines = "89-157" }
+select = { lines = "90-158" }
 note = "`--list-cmds`, `--list-cmds=builtins`, and `COMMAND… --completion-helper` list commands, built-in commands only, or a command's options; `--list-cmds` at the top also lists Extensions on PATH."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
@@ -33,7 +36,7 @@ evidence = [
 
 [[claims]]
 id = "extensions-on-path"
-select = { lines = "159-182" }
+select = { lines = "160-183" }
 note = "Collects the names of executable `evidence-*` programs on PATH."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
@@ -41,9 +44,9 @@ evidence = [
 
 [[claims]]
 id = "executable-name"
-select = { lines = "184-200" }
+select = { lines = "185-201" }
 note = "Decides per platform whether a PATH entry is an executable Extension."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "159-182" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "160-183" } },
 ]

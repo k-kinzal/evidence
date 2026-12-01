@@ -53,8 +53,8 @@ pub(crate) fn production(file: &EvidenceFile, p: &Production, schema: &Value) ->
         "locator": serde_json::to_value(&p.locator).unwrap_or(Value::Null),
     });
     if let Value::Object(map) = &mut value {
-        if let Some(acquisition) = p.acquisition {
-            map.insert("acquisition".into(), Value::Bool(acquisition));
+        if p.acquisition {
+            map.insert("acquisition".into(), Value::Bool(true));
         }
         if let Some(input) = &p.marker_input {
             map.insert("marker_input".into(), json!(input));
@@ -95,14 +95,14 @@ mod tests {
     #[test]
     fn claim_fingerprints_ignore_formatting_but_not_values() {
         let a = parse(
-            "version = 1\nid = \"x\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"1\" }\nevidence = [\"a\"]\n",
+            "version = 2\nid = \"x\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"1\" }\nevidence = [\"a\"]\n",
         );
         let b = parse(
-            "version = 1\nid = \"x\"\n# a comment\n[[claims]]\nid   =   \"c\"\nselect = {lines=\"1\"}\nevidence = [{ ref = \"a\" }]\n",
+            "version = 2\nid = \"x\"\n# a comment\n[[claims]]\nid   =   \"c\"\nselect = {lines=\"1\"}\nevidence = [{ ref = \"a\" }]\n",
         );
         assert_eq!(claim(&a.claims[0]), claim(&b.claims[0]));
         let noted = parse(
-            "version = 1\nid = \"x\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"1\" }\nevidence = [\"a\"]\nnote = \"n\"\n",
+            "version = 2\nid = \"x\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"1\" }\nevidence = [\"a\"]\nnote = \"n\"\n",
         );
         assert_ne!(claim(&a.claims[0]), claim(&noted.claims[0]));
     }
@@ -110,17 +110,17 @@ mod tests {
     #[test]
     fn production_fingerprints_ignore_interval() {
         let a = parse(
-            "version = 1\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
+            "version = 2\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
         );
         let b = parse(
-            "version = 1\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\ninterval = \"1h\"\n",
+            "version = 2\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\ninterval = \"1h\"\n",
         );
         assert_eq!(
             production(&a, &a.productions[0], &Value::Null),
             production(&b, &b.productions[0], &Value::Null)
         );
         let c = parse(
-            "version = 1\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"false\"]\n",
+            "version = 2\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"false\"]\n",
         );
         assert_ne!(
             production(&a, &a.productions[0], &Value::Null),
@@ -131,7 +131,7 @@ mod tests {
     #[test]
     fn production_fingerprints_follow_the_schema_content() {
         let file = parse(
-            "version = 1\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
+            "version = 2\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
         );
         let p = &file.productions[0];
         assert_ne!(

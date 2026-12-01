@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.summary"
 title = "Summary"
 tags = ["docs"]
 subject = "../../docs/SUMMARY.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "front-matter"
@@ -115,7 +118,7 @@ evidence = [
   { ref = "doc.book.git.index", select = { lines = 1 } },
   { ref = "doc.book.git.summary", select = { lines = 1 } },
   { ref = "doc.book.git.evidence-in-git", select = { lines = 1 } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
 
 [[claims]]
 id = "internals"

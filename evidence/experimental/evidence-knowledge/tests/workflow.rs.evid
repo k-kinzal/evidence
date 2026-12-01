@@ -1,0 +1,18 @@
+version = 2
+id = "test.evidence-knowledge.workflow"
+title = "evidence-knowledge/tests/workflow.rs"
+tags = ["knowledge", "experimental"]
+subject = "../../../../experimental/evidence-knowledge/tests/workflow.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "workflow"
+select = { whole = true }
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
+  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "test.evidence-reconcile.service" },
+]

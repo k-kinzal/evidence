@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.evidence-reconcile"
 title = "evidence reconcile"
 tags = ["docs"]
 subject = "../../../docs/reference/evidence-reconcile.md"
+
+[storage]
+encryption = false
 
 [schema.json_schema]
 title = "Reconciliation reference outline"
@@ -35,7 +38,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "test.evidence-reconcile.service", select = { lines = "87-206" } },
+  { ref = "test.evidence-reconcile.service", select = { lines = "88-211" } },
 ]
 
 

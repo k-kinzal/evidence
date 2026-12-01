@@ -1,0 +1,18 @@
+version = 2
+id = "code.evidence-gui.dialogs"
+title = "evidence-gui/src/dialogs.rs"
+tags = ["code", "gui"]
+subject = "../../../../experimental/evidence-gui/src/dialogs.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "implementation"
+select = { whole = true }
+note = "Collects parameters and displays previews and explicit confirmations for Core operations."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
+  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
+  { ref = "design.evidence-gui", select = { heading = "## Settings and tooling" } },
+]

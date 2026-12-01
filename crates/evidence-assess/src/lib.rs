@@ -72,8 +72,6 @@ pub enum AssessRequest {
         /// Number of questions sharing the same citations per request, from 1 to 64.
         questions_per_request: u16,
     },
-    /// Seal legacy confidential runs referenced in assessment sidecars.
-    MigrateSidecars,
     /// Resend the original requests for a recorded run.
     Replay {
         /// Evidence ID or path linked to the run.
@@ -83,7 +81,7 @@ pub enum AssessRequest {
     },
 }
 
-/// A recorded assessment result or sidecar migration summary.
+/// A recorded assessment result.
 #[derive(Debug)]
 pub enum AssessReport {
     /// An evaluation or replay was recorded, including any refusals or failures.
@@ -92,11 +90,6 @@ pub enum AssessReport {
         id: ObjectId,
         /// Result for each captured claim.
         results: Vec<AssessmentResult>,
-    },
-    /// Legacy assessment sidecars were migrated.
-    Migrated {
-        /// Number of runs sealed.
-        sealed: usize,
     },
 }
 
@@ -192,10 +185,6 @@ impl Extension for Assess {
                 let plan = prepare(&adapter, captures, usize::from(*questions_per_request));
                 (adapter, plan)
             }
-            AssessRequest::MigrateSidecars => {
-                let sealed = Assessments::new(&project).migrate()?;
-                return Ok(AssessReport::Migrated { sealed });
-            }
             AssessRequest::Replay { target, run } => replay(self, &project, target, *run)?,
         };
 
@@ -251,7 +240,9 @@ impl Extension for Assess {
                 exchange,
                 results.clone(),
             )?,
-            _ => Assessments::new(&project).record(method, exchange, results.clone())?,
+            AssessRequest::CitationCorrectness { .. } => {
+                Assessments::new(&project).record(method, exchange, results.clone())?
+            }
         };
         Ok(AssessReport::Evaluation { id, results })
     }

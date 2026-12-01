@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.setup"
 title = "Setup and Config"
 tags = ["docs"]
 subject = "../../../docs/reference/setup.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -26,7 +29,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
   { ref = "code.evidence-cli.cli", select = { lines = "8-28" } },
   { ref = "code.evidence-cli.cli", select = { lines = "30-39" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "25-34" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "25-49" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
   { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
@@ -44,10 +47,10 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
-  { ref = "code.evidence.layout", select = { lines = "38-82" } },
+  { ref = "code.evidence.layout", select = { lines = "38-80" } },
   { ref = "code.evidence.layout", select = { lines = "187-198" } },
   { ref = "code.evidence-cli.output", select = { lines = "35-59" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "719-760" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
   { ref = "test.evidence-cli.cli", select = { lines = "480-535" } },
 ]
 
@@ -61,8 +64,8 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "17-23" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
-  { ref = "code.evidence.error", select = { lines = "56-79" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
+  { ref = "code.evidence.error", select = { lines = "56-95" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "694-713" } },
   { ref = "test.evidence-cli.cli", select = { lines = "399-409" } },
 ]
 
@@ -73,10 +76,10 @@ note = "The nearest ancestor holding `.evidence/` is the project, outside one th
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.layout", select = { lines = "259-267" } },
+  { ref = "code.evidence.layout", select = { lines = "260-269" } },
   { ref = "code.evidence.error", select = { lines = "1-14" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "520-532" } },
-  { ref = "code.evidence.workspace", select = { lines = "187-242" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "535-547" } },
+  { ref = "code.evidence.workspace", select = { lines = "188-255" } },
   { ref = "test.evidence-cli.cli", select = { lines = "399-409" } },
 ]
 
@@ -87,31 +90,31 @@ note = "Changing commands take `.evidence/lock` without waiting (an offline or p
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
-  { ref = "code.evidence.layout", select = { lines = "435-443" } }, { ref = "code.evidence.journal", select = { lines = "172-187" } },
+  { ref = "code.evidence.layout", select = { lines = "460-468" } }, { ref = "code.evidence.journal", select = { lines = "308-363" } },
   { ref = "code.evidence.error", select = { lines = "36-54" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "327-335" } },
-  { ref = "code.evidence.journal", select = { lines = "101-119" } },
-  { ref = "code.evidence.journal", select = { lines = "193-224" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "898-945" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "354-362" } },
+  { ref = "code.evidence.journal", select = { lines = "160-208" } },
+  { ref = "code.evidence.journal", select = { lines = "369-402" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "925-972" } },
 ]
 
 [[claims]]
 id = "project-files"
 select = { heading = "## Project Files" }
-note = "`init` creates only `.evidence/`; the first writing command adds the Git rules that ignore the local paths and keep shared objects byte-exact, and the table's paths are those of the layout, lockfile, history, key, and bare-peer code, as the Git-sharing and object-store sections describe and the Git clone test verifies."
+note = "`init` creates only `.evidence/`; the first writing command adds the Git rules that ignore the local paths and keep shared objects byte-exact, and the table's paths are those of the layout, adoption, history, key, and bare-peer code, as the Git-sharing and object-store sections describe and the Git clone test verifies."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.layout", select = { lines = "14-19" } },
-  { ref = "code.evidence.layout", select = { lines = "288-299" } },
-  { ref = "code.evidence.layout", select = { lines = "301-317" } },
-  { ref = "code.evidence.layout", select = { lines = "334-355" } },
-  { ref = "code.evidence.layout", select = { lines = "357-379" } },
-  { ref = "code.evidence.lockfile", select = { lines = "356-371" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1188-1197" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
+  { ref = "code.evidence.layout", select = { lines = "290-306" } },
+  { ref = "code.evidence.layout", select = { lines = "308-324" } },
+  { ref = "code.evidence.layout", select = { lines = "341-362" } },
+  { ref = "code.evidence.layout", select = { lines = "364-386" } },
+  { ref = "code.evidence.adoption", select = { lines = "356-371" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1540-1549" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1169-1258" } },
   { ref = "doc.book.git.evidence-in-git", select = { lines = "1" } },
   { ref = "doc.book.internals.objects", select = { lines = "1" } },
 ]
@@ -122,8 +125,8 @@ select = { heading = "## Introspection" }
 note = "`--list-cmds` (with the executables on PATH), `--list-cmds=builtins`, `COMMAND --list-cmds`, and `--completion-helper` print one name per line, as the introspection code implements and the Extension and completion tests use."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "159-182" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "160-183" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
   { ref = "test.evidence-completions.cli", select = { lines = "5-23" } },

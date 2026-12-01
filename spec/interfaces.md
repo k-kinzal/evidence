@@ -45,13 +45,19 @@ author declares. Adopted versions, pins, and runs are kept in `.evidence/`, and 
 contains a `state` table is rejected. The file therefore never has to be rewritten to record
 what happened, and every change to it is a change of the definition.
 
+New definitions use version 2. An omitted distribution policy keeps a subject confidential
+for the project key. An explicit plaintext request requires public dependencies. The optional
+`[storage] grant` selects `project_key`, `high_entropy_inputs` or `local_only`. A definition can live under a mirrored path such
+as `evidence/docs/page.md.evid` and name its subject as `../../docs/page.md`. Ledger records
+resolve this relative to the definition and verify that the result stays inside the project.
+
 The running example of [The Currency of Knowledge](freshness.md) is written in three such files.
 The report is shown in full because it uses most of what a hand-written definition can say. Its
 claim `total` also cites a requirement of a brief.
 
 ```toml
 # summary.md.evid
-version = 1                       # format version, always 1
+version = 2                       # explicit distribution policy
 id = "summary"                    # the evidence ID: other pairs cite this name
 title = "Score summary"           # for people and Extensions; never makes the pair stale
 description = "A short report on the scores."
@@ -85,7 +91,7 @@ note = "Front matter."
 
 ```toml
 # total.txt.evid
-version = 1
+version = 2
 id = "total"
 
 [[productions]]
@@ -102,7 +108,7 @@ run = ["grep", "-Eq", "^[0-9]+$", "{output}"]
 
 ```toml
 # brief.md.evid
-version = 1
+version = 2
 id = "brief"
 
 [[primary]]
@@ -138,7 +144,7 @@ so a misspelt key cannot silently stop meaning anything.
 
 | Concept | Key | Meaning |
 |---|---|---|
-| identity | `version` | format version; must be `1` |
+| identity | `version` | format version must be `2` |
 | | `id` | evidence ID: lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit |
 | | `subject` | the subject's path, when it is not the sidecar's |
 | | `format` | `json`, `jsonl`, `yaml`, `toml`, `xml`, `html`, `csv`, `tsv`, `markdown`, `text`, `directory`, or `binary`; inferred from the path when omitted |
@@ -149,11 +155,11 @@ so a misspelt key cannot silently stop meaning anything.
 | judgment | `[[claims]]` | claimed parts and their citations |
 | | `[[primary]]` | parts that rest on nothing else: `select`, `note` |
 | lists | `[members]` | the subject is a list whose entries are pairs of their own |
-| storage | `[storage]` | `encryption`: `true` or `false` for new snapshots of the subject; inherited along the graph when omitted ([The Ledger](ledger.md)) |
+| storage | `[storage]` | `encryption`: `true` or `false` for new snapshots of the subject; version 2 defaults to project-key confidentiality when omitted ([The Ledger](ledger.md)) |
 | extensions | `extensions.NAME` | Opaque metadata, including metadata on a claim or a detailed reference. The Extension named by `NAME` defines its shape. |
 
 The same envelope is used in configuration. See the [Core boundary](extensions.md#boundary-of-the-core)
-and [Verification](verification.md) for ownership of these values and compatibility with older definitions.
+and [Verification](verification.md) for the ownership and interpretation of these values.
 
 ### Productions
 
@@ -173,7 +179,7 @@ with when it runs.
 | `timeout` | the run is killed after this long; defaults to `execution.timeout` |
 | `interval` | the production is due again after this long, even if nothing changed |
 | `locator` | where acquired content came from: fixed text, or a command whose trimmed output is the value; recorded after each successful run |
-| `acquisition` | whether the production fetches external data; defaults to true for a subject writer without inputs |
+| `acquisition` | whether the production fetches external data; defaults to false |
 | `reconstruct` | a command that fetches a published version again from its recorded locator values |
 
 `interval` and `timeout` say when a method runs and for how long, not what it yields, so they
@@ -209,15 +215,19 @@ the checks.
 
 ### Acquisitions
 
+Version 2 uses the explicit `acquisition = true` production field. An inputless production
+without this field can generate and share a normal subject.
+
 An acquisition records where its content came from, so that anyone can fetch it again:
 
 ```toml
 # rates.json.evid
-version = 1
+version = 2
 id = "rates"
 
 [[productions]]
 name = "fetch"
+acquisition = true
 writes = ["subject"]
 run = ["curl", "-sSfo", "{output}", "-H", "Authorization: Bearer {env.RATES_TOKEN}", "https://example.org/rates.json"]
 interval = "6h"
@@ -322,7 +332,7 @@ A pair whose subject is a JSON array or JSON Lines can declare that each entry i
 
 ```toml
 # players.json.evid
-version = 1
+version = 2
 id = "players"
 
 [members]
@@ -559,7 +569,7 @@ method's identity and no run's result.
 | `[execution]` | `jobs`, `timeout` | parallel pairs (default: the number of CPUs; `--jobs` overrides) and the default time limit of a command (default: none) |
 | `[store]` | `path`, `encryption` | the object store directory (default `.evidence/objects`) and whether new snapshots are encrypted (default `true`) |
 | `[discovery]` | `ignore` | additional gitignore-style patterns of paths that are not part of the project |
-| `[remote.NAME]` | `url` | a peer: a path, or `tcp://HOST[:PORT]` |
+| `[remote.NAME]` | `url` | a peer: a path, a `tls://HOST[:PORT]` URL, or a loopback `tcp://` URL |
 | `[branch.NAME]` | `remote` | the only peer whose records a branch adopts |
 | `[extensions.NAME]` | supplied by the Extension | opaque values with standard layer precedence |
 | `[gc]` | `auto` | whether updates also periodically verify and collect objects |

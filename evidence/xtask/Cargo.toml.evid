@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "manifest.xtask"
 title = "xtask/Cargo.toml"
 tags = ["manifest"]
 subject = "../../xtask/Cargo.toml"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "package"

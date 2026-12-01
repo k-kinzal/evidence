@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence-assess.unit.coverage"
 title = "crates/evidence-assess/src/tests/coverage.rs"
 tags = ["test"]
 subject = "../../../../../crates/evidence-assess/src/tests/coverage.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-header"

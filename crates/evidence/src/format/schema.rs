@@ -30,7 +30,7 @@ pub fn evid_schema() -> serde_json::Value {
             the template for this member only.",
         "required": ["version", "member_of", "member"],
         "properties": {
-            "version": { "description": "Format version. Must be `1`.", "const": FORMAT_VERSION },
+            "version": { "description": "Format version. Must be `2`.", "const": FORMAT_VERSION },
             "member_of": {
                 "description": "Id of the parent evidence, whose subject is the list.",
                 "type": "string",
@@ -63,7 +63,7 @@ pub(crate) fn definition_schema() -> serde_json::Value {
         generator().into_root_schema_for::<EvidenceFile>(),
         EVID_SCHEMA_ID,
     );
-    schema["properties"]["version"]["const"] = FORMAT_VERSION.into();
+    schema["properties"]["version"]["const"] = serde_json::json!(FORMAT_VERSION);
     schema
 }
 

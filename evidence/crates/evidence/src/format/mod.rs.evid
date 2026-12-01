@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.format.mod"
 title = "crates/evidence/src/format/mod.rs"
 tags = ["code"]
 subject = "../../../../../crates/evidence/src/format/mod.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-docs"
@@ -16,16 +19,16 @@ evidence = [
 [[claims]]
 id = "submodules"
 select = { lines = "8-16" }
-note = "The format modules include the internal compatibility code for version 1 definitions."
+note = "The format modules expose the versioned definition, configuration and state types used by Core."
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "code.evidence.format.v1", select = { lines = "1-18" } },
+  { ref = "code.evidence.format.schema", select = { lines = "1-18" } },
 ]
 
 [[claims]]
 id = "public-formats"
-select = { lines = "18-38" }
+select = { lines = "17-37" }
 note = "The public interface of the formats, including the generated JSON Schemas and the selectors."
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },

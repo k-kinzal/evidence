@@ -21,6 +21,20 @@ fn options(subject: impl Into<PathBuf>, template: Template) -> AddOptions {
 }
 
 #[test]
+fn removing_a_definition_honors_the_subject_retention_option() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut project = Project::init(dir.path()).unwrap();
+    for (name, keep) in [("kept", true), ("removed", false)] {
+        let path = project.root().join(name);
+        fs::write(&path, name).unwrap();
+        let definition = project.add(&options(name, Template::Authored)).unwrap();
+        project.remove(name, keep, false).unwrap();
+        assert_eq!(path.exists(), keep);
+        assert!(!definition.exists());
+    }
+}
+
+#[test]
 fn adds_an_editable_definition_without_changing_its_subject() {
     let dir = tempfile::tempdir().unwrap();
     let mut project = Project::init(dir.path()).unwrap();

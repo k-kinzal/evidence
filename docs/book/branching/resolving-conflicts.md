@@ -229,7 +229,7 @@ separate copy of the project; in your own project, skip ahead to
 $ evidence resolve summary --take theirs
 Resolved summary at sha256:e480e738044d.
 $ head -3 reports/summary.md.evid
-version = 1
+version = 2
 id = "summary"
 title = "Spring summary"
 ```
@@ -253,18 +253,18 @@ TOML while you edit it:
 
 ```text
 # <<<<<<< evidence sha256:b2b5f52a59ba
-# version = 1
+# version = 2
 # id = "summary"
 # title = "Season summary"
 # …the rest of this side…
 # >>>>>>>
 # <<<<<<< evidence sha256:b9ba46506511
-# version = 1
+# version = 2
 # id = "summary"
 # title = "Spring summary"
 # …the rest of this side…
 # >>>>>>>
-version = 1
+version = 2
 id = "summary"
 title = "Season summary"
 
@@ -283,7 +283,7 @@ definition taken from one side. Replace the entire file with the definition you 
 using a title that combines both sides and removing all comment lines:
 
 ```toml
-version = 1
+version = 2
 id = "summary"
 title = "Spring season summary"
 

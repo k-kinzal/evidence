@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.git.summary"
 title = "Summary"
 tags = ["docs"]
 subject = "../../../../docs/book/git/summary.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "keeping-a-project-in-git"
@@ -12,7 +15,7 @@ evidence = [
   { ref = "doc.book.git.evidence-in-git", select = { heading = "## What Evidence Writes for Git" } },
   { ref = "doc.book.git.evidence-in-git", select = { heading = "## What to Commit" } },
   { ref = "doc.book.git.evidence-in-git", select = { heading = "## Restoring a Fresh Checkout" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } }]
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
 
 [[claims]]
 id = "next-chapter"

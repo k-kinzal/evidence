@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.git.evidence-in-git"
 title = "Evidence in a Git Repository"
 tags = ["docs"]
 subject = "../../../../docs/book/git/evidence-in-git.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -10,19 +13,19 @@ select = { lines = "1-21" }
 note = "Requesting plaintext for the table also makes the total computed only from it plaintext, while hand-written notes without `[storage]` are encrypted, as the storage decision implements."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "132-169" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "129-166" } },
 ]
 
 [[claims]]
 id = "three-kinds-of-files"
-select = { heading = "## The Model: Three Kinds of Files in .evidence/" }
-note = "`.evidence/` holds shared state (lockfile and shared stores), records with their exchanged objects, and local state that is never committed, as the table of Sharing Through Git and the Git rules list."
+select = { heading = "## Files in .evidence/" }
+note = "Git shares immutable records, branch heads and shared objects. Participant keys, receipts and indexes are local."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "code.evidence.layout", select = { lines = "14-19" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "43-77" } },
-  { ref = "code.evidence.lockfile", select = { lines = "1-22" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "46-144" } },
+  { ref = "code.evidence.adoption", select = { lines = "1-20" } },
 ]
 
 [[claims]]
@@ -30,65 +33,65 @@ id = "what-evidence-writes"
 select = { heading = "## What Evidence Writes for Git" }
 note = "`init` creates an empty `.evidence/`; the first changing operation appends the local-state ignore rules and the `binary -filter -ident` attributes and creates the owner-only `private/` with its own `*` ignore, as `writable`, the Git rules and the project key implement and the protection tests verify."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "code.evidence.layout", select = { lines = "14-19" } },
-  { ref = "code.evidence.layout", select = { lines = "288-299" } },
-  { ref = "code.evidence.layout", select = { lines = "301-317" } },
-  { ref = "code.evidence.layout", select = { lines = "445-467" } },
-  { ref = "code.evidence.layout", select = { lines = "314-328" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1355-1376" } },
+  { ref = "code.evidence.layout", select = { lines = "290-306" } },
+  { ref = "code.evidence.layout", select = { lines = "308-324" } },
+  { ref = "code.evidence.layout", select = { lines = "470-492" } },
+  { ref = "code.evidence.layout", select = { lines = "321-335" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1390-1411" } },
 ]
 
 [[claims]]
 id = "what-to-commit"
 select = { heading = "## What to Commit" }
-note = "The evidence files, configuration, Git rules, lockfile and the plain, replay and sealed-pin stores are committed, records optionally, and shared content is split into parts of at most 4 MiB, as Sharing Through Git, the pin store and the chunk store define and the Git tests verify."
+note = "A portable checkout includes definitions intended for publication, branch heads, the records they name, shared objects, configuration and Git rules."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "43-77" } },
-  { ref = "code.evidence.lockfile", select = { lines = "419-425" } },
-  { ref = "code.cas-fs.chunks", select = { lines = "1-14" } },
-  { ref = "code.cas-fs.chunks", select = { lines = "240-259" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1231-1283" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "46-144" } },
+  { ref = "code.evidence.adoption", select = { lines = "423-429" } },
+  { ref = "code.evidence-ledger.objects.chunks", select = { lines = "1-14" } },
+  { ref = "code.evidence-ledger.objects.chunks", select = { lines = "254-273" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1169-1258" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1260-1314" } },
 ]
 
 [[claims]]
 id = "subjects"
 select = { heading = "## Subjects: Commit, Restore, or Keep Out" }
-note = "A subject with a plaintext snapshot or replay object in the lockfile is restored by a checkout, while a private hand-written subject has no shared copy and Evidence never ignores subjects, as the lock entry, the local-only reasons and the Git rules show."
+note = "A public subject can be tracked alongside its accepted snapshot. A private subject's recovery grant determines which participants can restore it."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.lockfile", select = { lines = "24-78" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
+  { ref = "code.evidence.adoption", select = { lines = "22-70" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
   { ref = "code.evidence.layout", select = { lines = "14-19" } },
 ]
 
 [[claims]]
 id = "restoring-a-fresh-checkout"
 select = { heading = "## Restoring a Fresh Checkout" }
-note = "In a checkout without subjects, status reports them missing and the private one local-only, and an update restores the shareable subjects from the committed lockfile and objects without running, with or without the records, as status, restoration and the local-only reasons implement and the Git clone test verifies."
+note = "An offline update follows each selected record, verifies its objects and restores accessible versions. Confidential versions require the appropriate grant."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1291-1315" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1068-1108" } },
-  { ref = "code.evidence.lockfile", select = { lines = "176-193" } },
-  { ref = "code.evidence.status", select = { lines = "499-518" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1137-1229" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1102-1135" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "377-442" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1685-1709" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1699" } },
+  { ref = "code.evidence.adoption", select = { lines = "189-206" } },
+  { ref = "code.evidence.status", select = { lines = "521-540" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1169-1258" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "1134-1167" } },
 ]
 
 [[claims]]
 id = "git-and-peers"
 select = { heading = "## Git and Peers Together" }
-note = "Peers never transfer an acquisition's bytes, while the lockfile publishes a plaintext acquisition's snapshot to Git, as the capture of acquisition records and Sharing Through Git implement."
+note = "Git and peer transfer identify the same immutable record by its canonical bytes. An external acquisition carries a reconstruction contract."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "835-861" } },
-  { ref = "code.evidence.lockfile", select = { lines = "24-78" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1311-1341" } },
+  { ref = "code.evidence.adoption", select = { lines = "22-70" } },
 ]

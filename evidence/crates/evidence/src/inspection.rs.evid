@@ -1,12 +1,15 @@
-version = 1
+version = 2
 id = "code.evidence.inspection"
 title = "crates/evidence/src/inspection.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence/src/inspection.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "reader"
-select = { lines = "8-56" }
+select = { lines = "8-162" }
 note = "Resolves a subject or claim through one Core evidence reader."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
@@ -15,7 +18,7 @@ evidence = [
 
 [[claims]]
 id = "subject-files"
-select = { lines = "59-162" }
+select = { lines = "165-255" }
 note = "Exposes version identity, storage, text, and file paths using the same subject resolution."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },

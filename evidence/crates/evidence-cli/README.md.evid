@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "readme.evidence-cli"
 title = "evidence-cli"
 tags = ["docs"]
 subject = "../../../crates/evidence-cli/README.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "commands"
@@ -20,8 +23,8 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "96-97" } },
   { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "160-169" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "175-184" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
   { ref = "manifest.evidence-cli", select = { lines = "13-17" } },
   { ref = "test.evidence-cli.cli", select = { lines = "198-221" } },
 ]
@@ -36,8 +39,8 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
   { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence.update", select = { lines = "238-300" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "244-258" } },
+  { ref = "code.evidence.update", select = { lines = "238-301" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
 ]
 
@@ -53,7 +56,7 @@ evidence = [
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
   { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
   { ref = "code.evidence-cli.output", select = { lines = "35-59" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
   { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
   { ref = "test.evidence-cli.cli", select = { lines = "480-535" } },
 ]
@@ -66,12 +69,12 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-373" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "556-569" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "377-388" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
   { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } },
   { ref = "test.evidence-cli.cli", select = { lines = "399-409" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "698-717" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "694-713" } },
 ]
 
 [[claims]]
@@ -91,8 +94,8 @@ evidence = [
   { ref = "code.evidence-client.graph", select = { lines = "240-267" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
   { ref = "manifest.evidence-client", select = { lines = 14 } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-636" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "638-696" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
+  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } },
 ]
 
 [[claims]]
@@ -109,6 +112,6 @@ evidence = [
   { ref = "code.evidence-completions._evidence", select = { lines = "29-37" } },
   { ref = "code.evidence-completions.evidence-fish", select = { lines = "23-29" } },
   { ref = "code.evidence-completions.evidence-fish", select = { lines = "38-47" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
   { ref = "test.evidence-completions.cli", select = { lines = "5-23" } },
 ]

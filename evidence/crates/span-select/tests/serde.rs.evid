@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.span-select.serde"
 title = "crates/span-select/tests/serde.rs"
 tags = ["test"]
 subject = "../../../../crates/span-select/tests/serde.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "imports-and-wrapper"
@@ -13,17 +16,17 @@ note = "A table holding one `select` value, as in an evidence file."
 [[claims]]
 id = "test-selector-forms"
 select = { lines = "11-67" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "161-184" } }, { ref = "code.span-select.lib", select = { lines = "203-248" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "166-189" } }, { ref = "code.span-select.lib", select = { lines = "208-253" } }]
 note = "Lists every written form of a selector from the specification with the value it reads as."
 
 [[claims]]
 id = "test-round-trip-and-rejections"
 select = { lines = "68-83" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "118-184" } }, { ref = "code.span-select.lib", select = { lines = "203-248" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "123-189" } }, { ref = "code.span-select.lib", select = { lines = "208-253" } }]
 note = "Checks that each form round-trips and that zero line numbers and unknown keys are rejected."
 
 [[claims]]
 id = "test-line-range-schema"
 select = { lines = "85-101" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "code.span-select.lib", select = { lines = "186-201" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "code.span-select.lib", select = { lines = "191-206" } }]
 note = "Checks that the generated schema accepts exactly the text and integer forms of a line range."

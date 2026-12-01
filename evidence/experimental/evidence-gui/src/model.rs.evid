@@ -1,0 +1,37 @@
+version = 2
+id = "code.evidence-gui.model"
+title = "evidence-gui/src/model.rs"
+tags = ["code", "gui"]
+subject = "../../../../experimental/evidence-gui/src/model.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "implementation"
+select = { whole = true }
+note = "Maps typed Evidence APIs to workspace and inspector views and dispatches update, record, and assessment operations."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Purpose and boundaries" } },
+  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
+  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
+]
+
+[[claims]]
+id = "update-diagnostics"
+select = { lines = "591-626" }
+note = "Uses Core's attention result and presents discovery diagnostics in the Workbench plan or update result."
+evidence = [
+  { ref = "code.evidence.update", select = { lines = "158-224" } },
+  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
+]
+
+[[claims]]
+id = "citation-annotations"
+select = { lines = "329-344" }
+note = "Builds Workbench citation labels using the assessment extension alongside the Core pair view."
+evidence = [
+  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
+  { ref = "code.evidence.output", select = { lines = "58-66" } },
+  { ref = "code.evidence.coverage", select = { lines = "80-91" } },
+]

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "test.evidence-cli.cli"
 title = "crates/evidence-cli/tests/cli.rs"
 tags = ["test"]
 subject = "../../../../crates/evidence-cli/tests/cli.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "test-module-header"
@@ -30,7 +33,7 @@ select = { lines = "59-68" }
 note = "Pins targets through the Core and asserts the pin was recorded."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
-  { ref = "code.evidence.pin", select = { lines = "211-389" } },
+  { ref = "code.evidence.pin", select = { lines = "215-397" } },
 ]
 
 [[claims]]
@@ -49,9 +52,9 @@ note = "Executable `evidence-*` programs on PATH are listed and non-executable o
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Extensions" } },
   { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "89-157" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "159-182" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "160-183" } },
 ]
 
 [[claims]]
@@ -60,7 +63,7 @@ select = { lines = "183-196" }
 note = "Replaces snapshot IDs in human-readable update output so it can be compared with the snapshot file."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "260-370" } },
 ]
 
 [[claims]]
@@ -81,12 +84,12 @@ note = "After `init`, `status`, `graph`, and `update --dry-run` succeed and writ
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "171-180" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "186-195" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "377-442" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "code.evidence.project", select = { lines = "64-67" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-177" } },
-  { ref = "code.evidence.layout", select = { lines = "302-317" } },
+  { ref = "code.evidence.project", select = { lines = "72-75" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-219" } },
+  { ref = "code.evidence.layout", select = { lines = "309-324" } },
 ]
 
 [[claims]]
@@ -99,10 +102,10 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "377-442" } },
   { ref = "code.evidence-cli.output", select = { lines = "35-68" } },
-  { ref = "code.evidence.project", select = { lines = "50-61" } },
-  { ref = "code.evidence.validate", select = { lines = "14-77" } },
+  { ref = "code.evidence.project", select = { lines = "58-69" } },
+  { ref = "code.evidence.validate", select = { lines = "14-85" } },
 ]
 
 [[claims]]
@@ -111,10 +114,10 @@ select = { lines = "281-339" }
 note = "Checks that definition errors remain visible in live and dry-run updates, and that a valid production can still adopt its output."
 evidence = [
   { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
-  { ref = "code.evidence.update", select = { lines = "237-294" } },
-  { ref = "code.evidence.update", select = { lines = "498-529" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-263" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "285-305" } },
+  { ref = "code.evidence.update", select = { lines = "237-295" } },
+  { ref = "code.evidence.update", select = { lines = "509-540" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "260-278" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "300-320" } },
 ]
 
 [[claims]]
@@ -125,7 +128,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "code.evidence.exec", select = { lines = "296-359" } },
-  { ref = "code.evidence.update", select = { lines = "1633-1662" } },
+  { ref = "code.evidence.update", select = { lines = "1852-1894" } },
 ]
 
 [[claims]]
@@ -136,7 +139,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence.project", select = { lines = "42-46" } },
+  { ref = "code.evidence.project", select = { lines = "50-54" } },
   { ref = "code.evidence.error", select = { lines = "6-11" } },
 ]
 
@@ -151,16 +154,16 @@ evidence = [
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "244-258" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "260-370" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "377-442" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
   { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
   { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
-  { ref = "code.evidence.update", select = { lines = "239-535" } },
-  { ref = "code.evidence.update", select = { lines = "578-600" } },
-  { ref = "code.evidence.status", select = { lines = "271-395" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1032-1066" } },
+  { ref = "code.evidence.update", select = { lines = "239-546" } },
+  { ref = "code.evidence.update", select = { lines = "590-612" } },
+  { ref = "code.evidence.status", select = { lines = "292-417" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
 ]
 
 [[claims]]
@@ -171,13 +174,13 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
-  { ref = "code.evidence.update", select = { lines = "239-535" } },
-  { ref = "code.evidence.update", select = { lines = "759-782" } },
+  { ref = "code.evidence.update", select = { lines = "239-546" } },
+  { ref = "code.evidence.update", select = { lines = "801-824" } },
 ]
 
 [[claims]]
 id = "test-graph-projects-evidence-and-shares-unresolved-references"
-select = { lines = "537-636" }
+select = { lines = "537-632" }
 note = "Checks Core citation properties, annotation exclusion, one shared node for an unknown reference, and exact DOT output."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
@@ -191,7 +194,7 @@ evidence = [
 
 [[claims]]
 id = "test-graph-projects-typed-values"
-select = { lines = "638-696" }
+select = { lines = "634-692" }
 note = "GQL projections return typed JSON values and keep their columns when nothing matches."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
@@ -202,42 +205,42 @@ evidence = [
 
 [[claims]]
 id = "test-failed-runs-exit-1-and-keep-last-good-subject"
-select = { lines = "698-717" }
+select = { lines = "694-713" }
 note = "A failed run exits 1, keeps the adopted subject, and records the failed attempt; the dependent re-runs on the last good input unchanged."
 evidence = [
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
-  { ref = "code.evidence.update", select = { lines = "239-535" } },
-  { ref = "code.evidence.update", select = { lines = "1583-1611" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "260-370" } },
+  { ref = "code.evidence.update", select = { lines = "239-546" } },
+  { ref = "code.evidence.update", select = { lines = "1718-1752" } },
 ]
 
 [[claims]]
 id = "test-config-layers-show-their-origin"
-select = { lines = "719-760" }
+select = { lines = "715-756" }
 note = "Project overrides global, local values show their origin, the environment overrides files, and an invalid `config set` exits 2 and leaves the file unchanged."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "520-619" } },
-  { ref = "code.evidence.layout", select = { lines = "45-82" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "535-634" } },
+  { ref = "code.evidence.layout", select = { lines = "45-80" } },
   { ref = "code.evidence.layout", select = { lines = "105-111" } },
   { ref = "code.evidence.layout", select = { lines = "127-167" } },
-  { ref = "code.evidence.layout", select = { lines = "202-249" } },
+  { ref = "code.evidence.layout", select = { lines = "202-250" } },
 ]
 
 [[claims]]
 id = "test-config-paths-follow-directory-and-layer"
-select = { lines = "762-844" }
+select = { lines = "758-840" }
 note = "Outside a project only `--global` can be set; `config get` of an unset key exits 1; a missing `-C` directory exits 2; `-C` selects the project; `config list` and `config path` show values, origins, and layer files."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "spec.interfaces", select = { heading = "### Global Options" } },
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "25-34" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "520-619" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "25-49" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "535-634" } },
   { ref = "code.evidence.layout", select = { lines = "49-51" } },
   { ref = "code.evidence.layout", select = { lines = "122-124" } },
   { ref = "code.evidence.layout", select = { lines = "189-198" } },
@@ -245,140 +248,140 @@ evidence = [
 
 [[claims]]
 id = "test-members-of-a-list"
-select = { lines = "846-892" }
+select = { lines = "842-919" }
 note = "One update creates and fetches the members of a list; a new entry adds a member, and the graph has its membership edge."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "264-284" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "279-299" } },
   { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
-  { ref = "code.evidence.membership", select = { lines = "70-161" } },
-  { ref = "code.evidence.update", select = { lines = "547-574" } },
+  { ref = "code.evidence.membership", select = { lines = "70-167" } },
+  { ref = "code.evidence.update", select = { lines = "559-586" } },
 ]
 
 [[claims]]
 id = "test-interrupted-adoptions-recover"
-select = { lines = "898-945" }
+select = { lines = "925-972" }
 note = "An adoption stopped before the commit marker changes nothing and one stopped after it is reported by `status` and completed by the next update; the journal is cleaned up."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },
   { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-427" } },
-  { ref = "code.evidence.journal", select = { lines = "22-27" } },
-  { ref = "code.evidence.journal", select = { lines = "103-119" } },
-  { ref = "code.evidence.journal", select = { lines = "195-224" } },
-  { ref = "code.evidence.project", select = { lines = "271-273" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "377-442" } },
+  { ref = "code.evidence.journal", select = { lines = "27-32" } },
+  { ref = "code.evidence.journal", select = { lines = "171-208" } },
+  { ref = "code.evidence.journal", select = { lines = "371-402" } },
+  { ref = "code.evidence.project", select = { lines = "322-324" } },
 ]
 
 [[claims]]
 id = "test-encrypted-objects-and-replay-restore"
-select = { lines = "947-1076" }
-note = "By default content, the lockfile, and history reveal no plaintext or identity; a fresh checkout with only the shared ciphertext waits while the input differs and restores the exact bytes once it matches, without running the producer; `store.encryption = false` stores plaintext."
+select = { lines = "974-1108" }
+note = "Shared encrypted objects protect the accepted content. A checkout with an input-possession grant can restore matching bytes once the exact inputs are available."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "245-355" } },
-  { ref = "code.evidence.replay", select = { lines = "22-149" } },
-  { ref = "code.evidence.replay", select = { lines = "277-343" } },
-  { ref = "code.evidence.replay", select = { lines = "474-586" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-58" } },
-  { ref = "code.evidence.project", select = { lines = "404-414" } },
-  { ref = "code.evidence.project", select = { lines = "463-490" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "244-258" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "260-370" } },
+  { ref = "code.evidence.replay", select = { lines = "22-221" } },
+  { ref = "code.evidence.replay", select = { lines = "379-443" } },
+  { ref = "code.evidence.replay", select = { lines = "575-724" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "26-55" } },
+  { ref = "code.evidence.project", select = { lines = "470-480" } },
+  { ref = "code.evidence.project", select = { lines = "529-557" } },
 ]
 
 [[claims]]
 id = "harness-run-git"
-select = { lines = "1078-1100" }
+select = { lines = "1110-1132" }
 note = "Runs git without hooks, signing, or compression, as a transport for the project's shared files."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
 ]
 
 [[claims]]
 id = "harness-commit-and-clone"
-select = { lines = "1102-1135" }
+select = { lines = "1134-1167" }
 note = "Commits `.evidence/` and the evidence files and clones the repository into a fresh checkout."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
 ]
 
 [[claims]]
 id = "test-git-clone-restores-public-directory"
-select = { lines = "1137-1229" }
+select = { lines = "1169-1258" }
 note = "A plaintext directory is published in parts of at most the chunk size, private and local stores are not committed, a clone restores it without running the producer, a missing part is reported as corrupt, and a fresh checkout missing a part fails and writes nothing."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
   { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "229-243" } },
-  { ref = "code.evidence.plain", select = { lines = "16-41" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "270-322" } },
-  { ref = "code.evidence.plain", select = { lines = "87-145" } },
-  { ref = "code.evidence.project", select = { lines = "463-490" } },
-  { ref = "code.evidence.layout", select = { lines = "302-317" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "244-258" } },
+  { ref = "code.evidence.plain", select = { lines = "16-39" } },
+  { ref = "code.evidence-ledger.shared", select = { lines = "342-394" } },
+  { ref = "code.evidence.plain", select = { lines = "78-149" } },
+  { ref = "code.evidence.project", select = { lines = "529-557" } },
+  { ref = "code.evidence.layout", select = { lines = "309-324" } },
 ]
 
 [[claims]]
 id = "test-large-replay-stream-survives-git-clone"
-select = { lines = "1231-1283" }
+select = { lines = "1260-1314" }
 note = "A large encrypted result is published as a replay stream of bounded parts without the project key, and a clone that fetches the same input restores it."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay", select = { lines = "22-149" } },
-  { ref = "code.evidence.replay", select = { lines = "374-388" } },
-  { ref = "code.evidence.replay", select = { lines = "277-343" } },
+  { ref = "code.evidence.replay", select = { lines = "22-221" } },
+  { ref = "code.evidence.replay", select = { lines = "474-488" } },
+  { ref = "code.evidence.replay", select = { lines = "379-443" } },
 ]
 
 [[claims]]
 id = "test-replay-restores-directory-from-mixed-inputs"
-select = { lines = "1285-1319" }
+select = { lines = "1316-1352" }
 note = "A directory result whose inputs are a directory and a file is restored by replay once a clone holds both inputs."
 evidence = [
   { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay", select = { lines = "277-343" } },
-  { ref = "code.evidence.replay", select = { lines = "390-422" } },
+  { ref = "code.evidence.replay", select = { lines = "379-443" } },
+  { ref = "code.evidence.replay", select = { lines = "490-522" } },
 ]
 
 [[claims]]
 id = "test-restored-list-updates-members-in-one-run"
-select = { lines = "1321-1353" }
+select = { lines = "1354-1388" }
 note = "A list restored from the shared store creates its members and generates them in the same update."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Members" } },
   { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } },
-  { ref = "code.evidence.update", select = { lines = "239-535" } },
-  { ref = "code.evidence.membership", select = { lines = "70-161" } },
-  { ref = "code.evidence.plain", select = { lines = "87-145" } },
+  { ref = "code.evidence.update", select = { lines = "239-546" } },
+  { ref = "code.evidence.membership", select = { lines = "70-167" } },
+  { ref = "code.evidence.plain", select = { lines = "78-149" } },
 ]
 
 [[claims]]
 id = "test-git-keeps-line-endings-of-shared-chunks"
-select = { lines = "1365-1386" }
+select = { lines = "1400-1421" }
 note = "With `core.autocrlf` the shared parts are not converted, so a clone restores the exact bytes and the store verifies."
 evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "code.evidence.layout", select = { lines = 19 } },
-  { ref = "code.evidence.layout", select = { lines = "313-317" } },
+  { ref = "code.evidence.layout", select = { lines = "320-324" } },
 ]
 
 [[claims]]
 id = "test-git-shares-pins-without-exposing-private-fragments"
-select = { lines = "1378-1498" }
-note = "Pins of a public subject are published in plaintext and those resting on confidential content sealed, definitions are not rewritten, a clone matches both claims after restoring the input, and removing one pair leaves the other's lockfile entry."
+select = { lines = "1413-1530" }
+note = "Pins of a public subject are published in plaintext and those resting on confidential content sealed, definitions are not rewritten, a clone matches both claims after restoring the input, and removing one pair leaves the other pair's adopted record."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git" } },
+  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
   { ref = "spec.reproduction", select = { heading = "## Reproduction and Confidentiality" } },
-  { ref = "code.evidence.lockfile", select = { lines = "427-481" } },
-  { ref = "code.evidence.pin", select = { lines = "211-389" } },
-  { ref = "code.evidence.remove", select = { lines = "105-129" } },
+  { ref = "code.evidence.adoption", select = { lines = "431-485" } },
+  { ref = "code.evidence.pin", select = { lines = "215-397" } },
+  { ref = "code.evidence.remove", select = { lines = "150-213" } },
 ]

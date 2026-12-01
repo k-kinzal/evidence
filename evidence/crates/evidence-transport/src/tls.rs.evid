@@ -1,0 +1,14 @@
+version = 2
+id = "code.evidence-transport.tls"
+title = "crates/evidence-transport/src/tls.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-transport/src/tls.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "responsibility"
+select = { whole = true }
+note = "The client and listener authenticate peers with configured certificates and trusted roots."
+evidence = [{ ref = "spec.ledger", select = { heading = "## Peer transport" } }]

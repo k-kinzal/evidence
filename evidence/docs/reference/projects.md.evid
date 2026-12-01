@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.reference.projects"
 title = "Getting and Creating Projects"
 tags = ["docs"]
 subject = "../../../docs/reference/projects.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "commands"

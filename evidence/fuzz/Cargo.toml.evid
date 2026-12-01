@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "manifest.fuzz"
 title = "fuzz/Cargo.toml"
 tags = ["manifest"]
 subject = "../../fuzz/Cargo.toml"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "dependencies"

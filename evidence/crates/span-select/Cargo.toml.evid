@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "manifest.span-select"
 title = "crates/span-select/Cargo.toml"
 tags = ["manifest"]
 subject = "../../../crates/span-select/Cargo.toml"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "package"
@@ -24,6 +27,6 @@ note = "Property testing of selector behavior."
 
 [[claims]]
 id = "features"
-select = { lines = "32-35" }
+select = { lines = "32-38" }
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.overview", select = { heading = "## Components" } }]
 note = "Optional serialization of selectors as tables and JSON Schema generation from the same types."

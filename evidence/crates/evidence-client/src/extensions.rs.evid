@@ -1,12 +1,15 @@
-version = 1
+version = 2
 id = "code.evidence-client.extensions"
 title = "crates/evidence-client/src/extensions.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-client/src/extensions.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "registry-and-errors"
-select = { lines = "1-35" }
+select = { lines = "1-54" }
 note = "A client owns a map of extension instances and reports name, registration, and invocation failures."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
@@ -15,7 +18,7 @@ evidence = [
 
 [[claims]]
 id = "registration"
-select = { lines = "37-60" }
+select = { lines = "56-79" }
 note = "Reject an empty name, a path separator, or a duplicate registration. A duplicate keeps the earlier instance."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
@@ -24,7 +27,7 @@ evidence = [
 
 [[claims]]
 id = "invocation"
-select = { lines = "62-82" }
+select = { lines = "74-90" }
 note = "Look up the name and check the implementation type before calling it with the directory and typed request."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },

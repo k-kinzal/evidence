@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence.distributed.record"
 title = "crates/evidence/src/distributed/record.rs"
 tags = ["code"]
 subject = "../../../../../crates/evidence/src/distributed/record.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "module-header"
@@ -30,7 +33,7 @@ evidence = [
 
 [[claims]]
 id = "record-structure"
-select = { lines = "44-97" }
+select = { lines = "44-138" }
 note = "The fields of a record: ID, branch name and line, parents, kind, self-reported time and author, path, definition text, dependencies, deleted, local_only, the content it names, base, and conflicting parts."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -41,7 +44,7 @@ evidence = [
 
 [[claims]]
 id = "record-new"
-select = { lines = "99-133" }
+select = { lines = "140-272" }
 note = "A first define record of an ID on branch main, with no parents and no content."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -50,7 +53,7 @@ evidence = [
 
 [[claims]]
 id = "validate-structure"
-select = { lines = "158-171" }
+select = { lines = "315-329" }
 note = "The Core validates the version, Evidence ID syntax, evidence file suffix, content offer, and conflict shape."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -60,7 +63,7 @@ evidence = [
 
 [[claims]]
 id = "validate-definition"
-select = { lines = "177-206" }
+select = { lines = "335-398" }
 note = "Checks the definition text against the record: a member names its list as a dependency, the file ID matches, and an acquisition offers neither a snapshot, a replay object nor plaintext pins, only locator values whose keys and reconstruction command match the definition."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -70,7 +73,7 @@ evidence = [
 
 [[claims]]
 id = "validate-content-offers"
-select = { lines = "207-236" }
+select = { lines = "399-427" }
 note = "Plaintext pins are accepted only with a plaintext snapshot and plaintext citations; a replay object must name between 1 and 256 sorted, unique replay inputs that are dependencies of the record."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
@@ -80,16 +83,16 @@ evidence = [
 
 [[claims]]
 id = "invalid-json"
-select = { lines = "248-250" }
+select = { lines = "477-479" }
 note = "Maps errors from the Core’s local JSON files to an I/O diagnostic."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "69-142" } },
 ]
 
 [[claims]]
 id = "valid-names-and-ids"
-select = { lines = "238-246" }
+select = { lines = "429-437" }
 note = "Evidence IDs use a bounded base ID and may add a member name after a # separator."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Records" } },
@@ -98,13 +101,13 @@ evidence = [
 
 [[claims]]
 id = "unit-tests-module"
-select = { lines = "252-254" }
+select = { lines = 483 }
 note = "Includes the unit tests kept in `tests/record.rs`."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
 
 [[claims]]
 id = "attachment-links"
-select = { lines = "83-123" }
+select = { lines = "131-259" }
 note = "Stores opaque namespaced manifests and retains the canonical original wire key for older records."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Derived Records" } },

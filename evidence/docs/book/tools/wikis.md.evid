@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.tools.wikis"
 title = "Wikis"
 tags = ["docs"]
 subject = "../../../../docs/book/tools/wikis.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -24,10 +27,10 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
   { ref = "code.evidence-wiki.wiki", select = { lines = "1-18" } },
   { ref = "code.evidence-wiki.wiki", select = { lines = "228-265" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "623-673" } },
+  { ref = "code.evidence-wiki.wiki", select = { lines = "652-739" } },
   { ref = "code.evidence-wiki.html", select = { lines = "603-660" } },
   { ref = "code.evidence-wiki.html", select = { lines = "989-1032" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "1591-1610" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1587-1606" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "1181-1284" } },
 ]
 
@@ -38,7 +41,7 @@ note = "Wiki init creates its config, home pair, local ignore rule and optional 
 evidence = [
   { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence-wiki.scaffold", select = { lines = "95-168" } },
+  { ref = "code.evidence-wiki.scaffold", select = { lines = "95-158" } },
 ]
 
 [[claims]]
@@ -49,11 +52,11 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Pages" } },
   { ref = "spec.extensions", select = { heading = "### Names and Links" } },
   { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "123-165" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "371-420" } },
-  { ref = "code.evidence-wiki.scaffold", select = { lines = "206-232" } },
-  { ref = "code.evidence-wiki.scaffold", select = { lines = "234-288" } },
-  { ref = "code.evidence-wiki.scaffold", select = { lines = "290-362" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "125-167" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "375-424" } },
+  { ref = "code.evidence-wiki.scaffold", select = { lines = "196-222" } },
+  { ref = "code.evidence-wiki.scaffold", select = { lines = "224-278" } },
+  { ref = "code.evidence-wiki.scaffold", select = { lines = "280-352" } },
   { ref = "code.evidence-wiki.wiki", select = { lines = "302-352" } },
   { ref = "code.evidence-wiki.mcp", select = { lines = "499-563" } },
   { ref = "code.evidence-wiki.search", select = { lines = "137-216" } },
@@ -71,7 +74,7 @@ evidence = [
   { ref = "code.evidence-wiki.check", select = { lines = "15-48" } },
   { ref = "code.evidence-wiki.check", select = { lines = "249-282" } },
   { ref = "code.evidence-wiki.check", select = { lines = "384-475" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "287-311" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "291-315" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "169-351" } },
 ]
 
@@ -99,9 +102,9 @@ evidence = [
   { ref = "code.evidence-wiki.export", select = { lines = "72-86" } },
   { ref = "code.evidence-wiki.html", select = { lines = "35-49" } },
   { ref = "code.evidence-wiki.html", select = { lines = "78-101" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "96-169" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "242-286" } },
+  { ref = "code.evidence-wiki.server", select = { lines = "101-179" } },
+  { ref = "code.evidence-wiki.main", select = { lines = "246-290" } },
   { ref = "test.evidence-wiki.wiki", select = { lines = "842-876" } },
-  { ref = "test.evidence-wiki.cli", select = { lines = "199-303" } },
-  { ref = "test.evidence-wiki.unit.server", select = { lines = "157-269" } },
+  { ref = "test.evidence-wiki.cli", select = { lines = "199-304" } },
+  { ref = "test.evidence-wiki.unit.server", select = { lines = "158-270" } },
 ]

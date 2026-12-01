@@ -1,8 +1,11 @@
-version = 1
-id = "code.cas-fs.lib"
+version = 2
+id = "code.evidence-ledger.objects.lib"
 title = "crates/evidence-ledger/src/objects/mod.rs"
 tags = ["code"]
 subject = "../../../../../crates/evidence-ledger/src/objects/mod.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "crate-docs"

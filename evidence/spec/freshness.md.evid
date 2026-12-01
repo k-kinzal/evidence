@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "spec.freshness"
 title = "The Currency of Knowledge"
 tags = ["spec"]
 subject = "../../spec/freshness.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"

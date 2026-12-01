@@ -124,7 +124,7 @@ $ evidence log scores --json
       "record": {
         "at": "2026-11-28T07:20:42.57927Z",
         "branch": "main",
-        "definition": "version = 1\nid = \"scores\"\ntitle = \"Team scores\"\n\n[storage]\nencryption = false\n",
+        "definition": "version = 2\nid = \"scores\"\ntitle = \"Team scores\"\n\n[storage]\nencryption = false\n",
         "dependencies": [],
         "id": "scores",
         "kind": "pin",

@@ -101,8 +101,7 @@ two people, use a bare peer.
 
 ## TCP
 
-To reach a peer over the network, run `evidence-daemon` for it and connect with a `tcp://`
-URL:
+Run `evidence-daemon` for the peer. This example connects to a loopback listener:
 
 ```console
 $ evidence clone tcp://127.0.0.1:47581 carol
@@ -114,7 +113,7 @@ $ evidence -C carol config get remote.origin.url
 tcp://127.0.0.1:47581
 ```
 
-The URL format is `tcp://HOST[:PORT]`, with the port defaulting to `7467`. Fetches compare
+The URL format is `tls://HOST[:PORT]`, with the port defaulting to `7467`. Fetches compare
 fingerprints across ranges of record IDs, so a project that's already mostly up to date
 transfers little more than the records it lacks.
 
@@ -123,12 +122,11 @@ By default it's read-only; when you enable pushes, you choose per branch which c
 networks can write, and you can cap how many bytes a client may send. None of that is
 possible with a shared directory.
 
-**The cons.** You have to run and supervise a daemon process. More importantly, the
-protocol provides no authentication or transport encryption: the daemon identifies clients
-only by IP address, and records and plaintext snapshots cross the network unencrypted.
-Encrypted material such as replay objects stays encrypted, but the structure of your
-project is visible to anyone on the network path. Run the daemon on a trusted network, or
-reach it over a tunnel or VPN that provides authentication and encryption.
+A network listener requires mutual TLS 1.3. Set `EVIDENCE_TLS_CA`, `EVIDENCE_TLS_CERT`
+and `EVIDENCE_TLS_KEY` to the PEM files for each participant. Use the server's certificate
+name in the client URL, for example `tls://peer.example:7467`. A listener without a
+TLS identity accepts connections only on loopback. Branch rules govern pushes after
+connection. Content grants determine which received payloads a client can decrypt.
 
 ## Other URLs
 

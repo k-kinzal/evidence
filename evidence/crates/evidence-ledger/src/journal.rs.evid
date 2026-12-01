@@ -1,101 +1,104 @@
-version = 1
+version = 2
 id = "code.evidence.journal"
 title = "crates/evidence-ledger/src/journal.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-ledger/src/journal.rs"
 
+[storage]
+encryption = false
+
 [[claims]]
 id = "module-docs-and-imports"
-select = { lines = "1-15" }
+select = { lines = "1-20" }
 note = "Journal transactions: new versions staged in `.evidence/journal/`, a manifest, then a commit marker; recovery by changing commands and a pending count for read-only ones."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "spec.updating", select = { heading = "## Adopting Atomically" } }]
 
 [[claims]]
 id = "test-crash-points"
-select = { lines = "17-27" }
+select = { lines = "22-32" }
 note = "Lets tests stop the process at a named point of an adoption, to check the interruption cases the Atomicity table describes."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "manifest-and-transaction"
-select = { lines = "29-46" }
+select = { lines = "34-56" }
 note = "The manifest maps each staged file to its destination, with paths to delete; a transaction holds its journal directory and these entries."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "transaction-begin-and-stage"
-select = { lines = "48-81" }
+select = { lines = "58-94" }
 note = "Begins a transaction in its own directory under `.evidence/journal/` and stages new file or directory content there."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "transaction-commit"
-select = { lines = "101-119" }
+select = { lines = "160-208" }
 note = "Writes the manifest, then the commit marker as the moment of decision, then moves the staged files into place and removes the transaction."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "spec.updating", select = { heading = "## Adopting Atomically" } }]
 
 [[claims]]
 id = "transaction-delete-and-abort"
-select = { lines = "121-130" }
+select = { lines = "210-219" }
 note = "Stages a deletion to apply with the transaction, and abandons a transaction so that nothing staged is adopted."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "apply-manifest"
-select = { lines = "132-158" }
+select = { lines = "258-294" }
 note = "Moves every staged entry into place, skipping entries an interrupted attempt already moved, then applies deletions, so applying can resume after stopping midway."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "recover"
-select = { lines = "193-224" }
+select = { lines = "369-402" }
 note = "Rolls forward every transaction that carries the commit marker and discards every one that does not; run first by operations that hold the project lock."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "spec.updating", select = { heading = "## What an Update Is" } }]
 
 [[claims]]
 id = "pending"
-select = { lines = "226-237" }
+select = { lines = "404-415" }
 note = "Counts committed transactions waiting to be completed, which read-only operations report without touching them."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "spec.updating", select = { heading = "## Adopting Atomically" } }]
 
 [[claims]]
 id = "place"
-select = { lines = "253-281" }
+select = { lines = "508-538" }
 note = "Replaces a target with staged content; a replaced directory is moved aside first and put back if the replacement cannot be moved in."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "remove-path"
-select = { lines = "283-290" }
+select = { lines = "540-550" }
 note = "Removes a file or directory for deletions and replaced backups."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "code.evidence.journal", select = { lines = "132-158" } }, { ref = "code.evidence.journal", select = { lines = "253-281" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "code.evidence.journal", select = { lines = "258-294" } }, { ref = "code.evidence.journal", select = { lines = "508-538" } }]
 
 [[claims]]
 id = "move-path"
-select = { lines = "292-310" }
+select = { lines = "552-571" }
 note = "Moves content by rename; across file systems it copies next to the target first, so the final step is still an atomic rename."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]
 
 [[claims]]
 id = "copy-tree"
-select = { lines = "312-332" }
+select = { lines = "573-593" }
 note = "Copies a file or directory tree, keeping symbolic links as links, for moves across file systems."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "code.evidence.journal", select = { lines = "292-310" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "code.evidence.journal", select = { lines = "552-571" } }]
 
 [[claims]]
 id = "test-copy-tree"
-select = { lines = "334-355" }
+select = { lines = "595-616" }
 note = "Verifies that a tree with nested files and a symbolic link is copied faithfully."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "code.evidence.journal", select = { lines = "312-332" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "code.evidence.journal", select = { lines = "573-593" } }]
 
 [[claims]]
 id = "test-uncommitted-discarded-committed-rolled-forward"
-select = { lines = "357-399" }
+select = { lines = "618-661" }
 note = "Verifies that a transaction stopped before its marker is discarded with the old files kept, and one stopped after the first move is reported pending and completed by recovery."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "spec.updating", select = { heading = "## Adopting Atomically" } }, { ref = "code.evidence.journal", select = { lines = "48-81" } }, { ref = "code.evidence.journal", select = { lines = "193-224" } }, { ref = "code.evidence.journal", select = { lines = "226-237" } }, { ref = "code.evidence.journal", select = { lines = "253-281" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }, { ref = "spec.updating", select = { heading = "## Adopting Atomically" } }, { ref = "code.evidence.journal", select = { lines = "58-94" } }, { ref = "code.evidence.journal", select = { lines = "369-402" } }, { ref = "code.evidence.journal", select = { lines = "404-415" } }, { ref = "code.evidence.journal", select = { lines = "508-538" } }]
 
 [[claims]]
 id = "recovery-tests-module"
-select = { lines = "401-403" }
+select = { lines = "663-665" }
 note = "Includes the journal recovery tests kept in `tests/journal_recovery.rs`."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]

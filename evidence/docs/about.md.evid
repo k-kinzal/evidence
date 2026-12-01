@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.about"
 title = "About Evidence"
 tags = ["docs"]
 subject = "../../docs/about.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -23,9 +26,9 @@ evidence = [
   { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
   { ref = "spec.model", select = { heading = "## Claims and Citations" } },
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "code.evidence.format.evid", select = { lines = "101-128" } },
-  { ref = "code.evidence.format.evid", select = { lines = "263-326" } },
-  { ref = "code.evidence.format.evid", select = { lines = "477-519" } },
+  { ref = "code.evidence.format.evid", select = { lines = "113-140" } },
+  { ref = "code.evidence.format.evid", select = { lines = "276-339" } },
+  { ref = "code.evidence.format.evid", select = { lines = "490-521" } },
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
 ]
 
@@ -47,9 +50,9 @@ evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "agents", select = { heading = "## Architecture" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.transport", select = { lines = "26-39" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "94-146" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } },
+  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-219" } },
 ]
 
 [[claims]]
@@ -63,9 +66,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "59-98" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "215-222" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "92-124" } },
+  { ref = "code.evidence-ledger.record", select = { lines = "69-142" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "585-608" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "123-155" } },
 ]
 
 [[claims]]
@@ -78,9 +81,9 @@ evidence = [
   { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
   { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence.coverage", select = { lines = "482-501" } },
-  { ref = "code.evidence.coverage", select = { lines = "1129-1146" } },
-  { ref = "code.evidence.assessment", select = { lines = "49-103" } },
+  { ref = "code.evidence.coverage", select = { lines = "478-497" } },
+  { ref = "code.evidence.coverage", select = { lines = "1125-1142" } },
+  { ref = "code.evidence.assessment", select = { lines = "48-102" } },
 ]
 
 [[claims]]
@@ -92,9 +95,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "spec.reproduction", select = { heading = "## Reproduction and Confidentiality" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "9-26" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "28-59" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "132-169" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "9-24" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
+  { ref = "code.evidence.storage_policy", select = { lines = "129-166" } },
 ]
 
 [[claims]]
@@ -106,8 +109,8 @@ evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-87" } },
-  { ref = "code.evidence-assess.main", select = { lines = "53-82" } },
+  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
+  { ref = "code.evidence-assess.main", select = { lines = "53-80" } },
 ]
 
 [[claims]]
@@ -115,5 +118,5 @@ id = "free-and-open-source"
 select = { heading = "## Free and Open Source" }
 note = "The workspace declares the license `MIT OR Apache-2.0`."
 evidence = [
-  { ref = "manifest.workspace", select = { lines = "28-32" } },
+  { ref = "manifest.workspace", select = { lines = "14-18" } },
 ]

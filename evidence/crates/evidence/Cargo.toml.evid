@@ -1,9 +1,12 @@
-version = 1
+version = 2
 id = "manifest.evidence"
 title = "crates/evidence/Cargo.toml"
 description = "Manifest of the Core crate: its package metadata and the dependencies it is built on."
 tags = ["manifest"]
 subject = "../../../crates/evidence/Cargo.toml"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "package"
@@ -16,7 +19,7 @@ evidence = [
 
 [[claims]]
 id = "dependencies"
-select = { lines = "12-31" }
+select = { lines = "17-37" }
 note = "The Core depends on the generic crates `cas-fs` (content-addressed store under the Ledger) and `span-select` (locating parts of text), on schema crates from which the published JSON Schemas are generated and against which definitions and subjects are validated, and on key-derivation and key-handling crates for the project key and replay objects."
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
@@ -27,12 +30,12 @@ evidence = [
 
 [[claims]]
 id = "unix-process-group"
-select = { lines = "33-34" }
+select = { lines = "39-40" }
 note = "Enables the Unix process-group signal API used for command timeouts."
 evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }]
 
 [[claims]]
 id = "performance-benchmark"
-select = { lines = "44-46" }
+select = { lines = "50-52" }
 evidence = ["bench.core-ledger"]
 note = "Registers the public API benchmark as a standalone Cargo benchmark target."

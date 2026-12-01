@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "code.evidence-cli.graph"
 title = "crates/evidence-cli/src/graph.rs"
 tags = ["code"]
 subject = "../../../../crates/evidence-cli/src/graph.rs"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "render"

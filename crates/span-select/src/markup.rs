@@ -1,16 +1,23 @@
-//! Resolve a unique XPath node or CSS element to its markup in the source.
+//! Resolve a unique `XPath` node or CSS element to its markup in the source.
 
+#[cfg(feature = "html")]
 use std::borrow::Cow;
+#[cfg(feature = "html")]
 use std::cell::Cell;
 use std::ops::Range;
+#[cfg(feature = "html")]
 use std::rc::Rc;
 
+#[cfg(feature = "html")]
 use lol_html::{ElementContentHandlers, HtmlRewriter, Settings, html_content::Element};
+#[cfg(feature = "xml")]
 use xml_adapters::{XmlDoc, XmlNode};
+#[cfg(feature = "xml")]
 use xpath_eval::{Document, EvaluationContext, Node, NodeKind, Value};
 
 use crate::SelectError;
 
+#[cfg(feature = "xml")]
 pub(crate) fn xml(text: &str, query: &str) -> Result<Range<usize>, SelectError> {
     let document = roxmltree::Document::parse(text)
         .map_err(|e| SelectError::InvalidDocument("XML", e.to_string()))?;
@@ -55,6 +62,7 @@ pub(crate) fn xml(text: &str, query: &str) -> Result<Range<usize>, SelectError> 
     }
 }
 
+#[cfg(feature = "xml")]
 fn xml_range(document: &roxmltree::Document<'_>, node: XmlNode<'_>) -> Option<Range<usize>> {
     match node.kind() {
         NodeKind::Root => Some(0..document.input_text().len()),
@@ -96,6 +104,7 @@ fn xml_range(document: &roxmltree::Document<'_>, node: XmlNode<'_>) -> Option<Ra
     }
 }
 
+#[cfg(feature = "xml")]
 fn xml_element<'a, 'input>(
     document: &'a roxmltree::Document<'input>,
     node: XmlNode<'_>,
@@ -106,6 +115,7 @@ fn xml_element<'a, 'input>(
         .find(|n| n.is_element() && n.range().start == offset)
 }
 
+#[cfg(feature = "html")]
 pub(crate) fn html(text: &str, query: &str) -> Result<Range<usize>, SelectError> {
     let selector = query
         .parse::<lol_html::Selector>()

@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.branching.nutshell"
 title = "Branches in a Nutshell"
 tags = ["docs"]
 subject = "../../../../docs/book/branching/nutshell.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -12,9 +15,9 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## History" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence.distributed.record", select = { lines = "1-15" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-97" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
+  { ref = "code.evidence.distributed.record", select = { lines = "44-138" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1046-1095" } },
 ]
 
 [[claims]]
@@ -23,12 +26,12 @@ select = { heading = "## What a Branch Is" }
 note = "A branch tracks a latest version per ID; `evidence branch NAME` prints nothing, copies nothing, starts from the current version of every ID and does not switch, and `log --branch` shows the shared history, as branch creation and the log command implement."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1371-1404" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "193-200" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1671-1702" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "63-120" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "440-468" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1016-1061" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1800-1836" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "546-553" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2141-2171" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "455-483" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1046-1095" } },
 ]
 
 [[claims]]
@@ -38,9 +41,9 @@ note = "After `evidence switch`, every new record carries the current branch and
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "909-953" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "165-191" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "923-1014" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1412-1456" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "518-544" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
 ]
 
 [[claims]]
@@ -49,10 +52,10 @@ select = { heading = "## Switching Rewrites Your Files" }
 note = "Switching writes the recorded versions of the target branch without running anything and is refused while an edit is unrecorded, as the switch and the clean check implement and the switching tests verify."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1453-1475" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1477-1540" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1167-1214" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1115-1165" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1888-1912" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1914-1980" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } },
+  { ref = "test.evidence-cli.distributed", select = { lines = "1153-1203" } },
 ]
 
 [[claims]]
@@ -61,6 +64,6 @@ select = { heading = "## Merging Is per Knowledge and per Part" }
 note = "The receiving worktree merges per evidence ID and field. Record parents preserve the merged histories, and conflicts retain their conflicting parts."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1777-1822" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-124" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "2292-2394" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "19-155" } },
 ]

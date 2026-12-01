@@ -7,12 +7,12 @@ use std::path::Path;
 
 use argon2::{Algorithm, Argon2, Block, Params, Version};
 use evidence_ledger::Domain;
-use evidence_ledger::objects::{EncryptionKey, Hasher, ObjectId, ObjectKind, Store};
+use evidence_ledger::objects::{EncryptionKey, Hasher, ObjectId, ObjectKind, ObjectRef, Store};
 use zeroize::Zeroizing;
 
 use crate::format::{PendingSnapshot, Production, ReplayState, SnapshotStorage, State};
 use crate::layout::Layout;
-use crate::snapshot::{Resolver, Version as SnapshotVersion, disk_snapshot};
+use crate::snapshot::{Resolver, disk_snapshot};
 use crate::workspace::{Pair, Workspace};
 use crate::{Error, Result};
 
@@ -24,12 +24,46 @@ pub(crate) fn publish(
     resolver: &Resolver<'_>,
     pair: &Pair,
     state: &State,
-    subject: Option<(ObjectId, Option<SnapshotStorage>)>,
+    subject: Option<(ObjectRef, Option<SnapshotStorage>)>,
     previous: Option<(&ReplayState, &State)>,
 ) -> Result<Option<ReplayState>> {
+    let grant = pair.file.grant();
     if !layout.config().config.store.encryption_enabled()
         || pair.outside_project
-        || pair.membership.is_some()
+        || grant == crate::format::Grant::LocalOnly
+    {
+        return Ok(None);
+    }
+    let Some((object, Some(SnapshotStorage::Encrypted))) = subject else {
+        return Ok(None);
+    };
+    let store = resolver.store;
+    let encrypted = store.scoped(evidence_ledger::objects::Storage::Encrypted);
+    if grant == crate::format::Grant::ProjectKey {
+        if pair
+            .file
+            .subject_writer()
+            .is_some_and(Production::is_acquisition)
+        {
+            return Ok(None);
+        }
+        let key = layout
+            .key()
+            .ok_or_else(|| Error::Invalid("missing project key".into()))?;
+        let context = project_context(&pair.id);
+        return publish_body(
+            layout,
+            &encrypted,
+            object,
+            state,
+            key,
+            &context,
+            &[],
+            Vec::new(),
+            ReplayState::PROJECT_KEY,
+        );
+    }
+    if pair.membership.is_some()
         || pair.file.members.is_some()
         || pair
             .file
@@ -38,10 +72,6 @@ pub(crate) fn publish(
     {
         return Ok(None);
     }
-    let Some((snapshot, Some(SnapshotStorage::Encrypted))) = subject else {
-        return Ok(None);
-    };
-    let store = resolver.store;
     let Some(dependencies) = dependencies(&pair.id, state) else {
         return Ok(None);
     };
@@ -58,7 +88,7 @@ pub(crate) fn publish(
     let plain = store.scoped(evidence_ledger::objects::Storage::Plain);
     if !dependencies
         .values()
-        .any(|(id, class)| *class == Some(SnapshotStorage::Encrypted) && !plain.contains(id))
+        .any(|(id, class, _)| *class == Some(SnapshotStorage::Encrypted) && !plain.contains(id))
     {
         return Ok(None);
     }
@@ -69,22 +99,34 @@ pub(crate) fn publish(
         let Some(version) = resolver.version_of(reference).ok() else {
             return Ok(None);
         };
-        if dependencies.get(reference.id()) != Some(&(version.snapshot(), version.storage())) {
+        if !dependencies
+            .get(reference.id())
+            .is_some_and(|(id, storage, tree)| {
+                *id == version.snapshot()
+                    && *storage == version.storage()
+                    && tree.is_none_or(|tree| tree == (version.object().kind == ObjectKind::Tree))
+            })
+        {
             return Ok(None);
         }
     }
-    let encrypted = store.scoped(evidence_ledger::objects::Storage::Encrypted);
-    let Some(subject_kind) = encrypted.kind(&snapshot) else {
-        return Ok(None);
-    };
     if dependencies.len() > 256 {
         return Ok(None);
     }
     let mut inputs = Vec::new();
     let mut snapshots = Vec::new();
-    for (id, (snapshot, class)) in dependencies {
-        let source = SnapshotVersion::Stored(snapshot, class).store(store);
-        let Some(kind) = source.kind(&snapshot) else {
+    for (id, (snapshot, class, directory)) in dependencies {
+        let source = class.map_or_else(|| store.clone(), |class| store.scoped(class.into()));
+        let Some(kind) = directory
+            .map(|tree| {
+                if tree {
+                    ObjectKind::Tree
+                } else {
+                    ObjectKind::Blob
+                }
+            })
+            .or_else(|| source.kind(&snapshot))
+        else {
             return Ok(None);
         };
         inputs.push(id);
@@ -101,8 +143,44 @@ pub(crate) fn publish(
         let file = snapshot_stream(layout, &source, snapshot, kind)?;
         files.push(Input { file, kind });
     }
+    let mut salt = [0; SALT];
+    getrandom::fill(&mut salt)
+        .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
+    let context = context(&pair.id, &inputs)?;
+    let digest = prehash_stream(&salt, &context, &mut files)?;
+    let key = derive(&salt, &digest)?;
+    publish_body(
+        layout,
+        &encrypted,
+        object,
+        state,
+        &key,
+        &context,
+        &salt,
+        inputs,
+        ReplayState::VERSION,
+    )
+}
+
+fn project_context(id: &str) -> Vec<u8> {
+    [b"evidence-project-subject/v1\0".as_slice(), id.as_bytes()].concat()
+}
+
+#[allow(clippy::too_many_arguments)]
+fn publish_body(
+    layout: &Layout,
+    encrypted: &Store,
+    subject: ObjectRef,
+    state: &State,
+    key: &EncryptionKey,
+    context: &[u8],
+    prefix: &[u8],
+    inputs: Vec<String>,
+    version: u32,
+) -> Result<Option<ReplayState>> {
     let mut portable = state.clone();
     portable.failures.clear();
+    portable.observation = None;
     for run in portable.runs.values_mut() {
         run.run = None;
         run.locator.clear();
@@ -119,15 +197,9 @@ pub(crate) fn publish(
     if metadata.len() as u64 > STATE_LIMIT {
         return Ok(None);
     }
-    let mut salt = [0; SALT];
-    getrandom::fill(&mut salt)
-        .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
-    let context = context(&pair.id, &inputs)?;
-    let digest = prehash_stream(&salt, &context, &mut files)?;
-    let key = derive(&salt, &digest)?;
-    let body = snapshot_stream(layout, &encrypted, snapshot, subject_kind)?;
+    let body = snapshot_stream(layout, encrypted, subject.digest, subject.kind)?;
     let size = (metadata.len() as u64).to_be_bytes();
-    let tag = [u8::from(subject_kind == ObjectKind::Tree)];
+    let tag = [u8::from(subject.kind == ObjectKind::Tree)];
     let reader = tag
         .as_slice()
         .chain(size.as_slice())
@@ -136,19 +208,19 @@ pub(crate) fn publish(
     let object = layout
         .shared_objects()
         .write_stream(Domain::Replay, |writer| {
-            writer.write_all(&salt).map_err(|e| replay_io(&e))?;
-            key.encrypt_object(reader, writer, &context)
+            writer.write_all(prefix).map_err(|e| replay_io(&e))?;
+            key.encrypt_object(reader, writer, context)
                 .map_err(|e| replay_io(&e))?;
             Ok::<_, Error>(())
         })?;
     Ok(Some(ReplayState {
-        version: ReplayState::VERSION,
+        version,
         object,
         inputs,
     }))
 }
 
-type Dependencies = BTreeMap<String, (ObjectId, Option<SnapshotStorage>)>;
+type Dependencies = BTreeMap<String, (ObjectId, Option<SnapshotStorage>, Option<bool>)>;
 
 fn same_basis(id: &str, before: &State, after: &State) -> bool {
     before.content.as_ref().is_some_and(|content| {
@@ -180,13 +252,18 @@ fn dependencies(id: &str, state: &State) -> Option<Dependencies> {
         std::collections::btree_map::Entry::Occupied(entry) => *entry.get() == snapshot,
     };
     for input in state.runs.values().flat_map(|run| run.inputs.values()) {
-        if input.id == id || !add(&input.id, (input.snapshot, input.storage)) {
+        if input.id == id || !add(&input.id, (input.snapshot, input.storage, input.directory)) {
             return None;
         }
     }
     for reference in state.pins.values().flat_map(|pin| &pin.evidence) {
         let name = reference.key.split([':', '#', '@']).next()?;
-        if name != id && !add(name, (reference.snapshot, reference.storage)) {
+        if name != id
+            && !add(
+                name,
+                (reference.snapshot, reference.storage, reference.directory),
+            )
+        {
             return None;
         }
     }
@@ -228,30 +305,55 @@ fn prehash_stream(
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct AcquisitionProof {
-    salt: [u8; SALT],
-    verifier: ObjectId,
+#[serde(untagged, deny_unknown_fields)]
+pub(crate) enum AcquisitionProof {
+    Public { snapshot: ObjectRef },
+    Project { key: ObjectId, sealed: String },
 }
 
 impl AcquisitionProof {
-    pub(crate) fn new(snapshot: ObjectId) -> Result<Self> {
-        let mut salt = [0; SALT];
-        getrandom::fill(&mut salt)
-            .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
-        let verifier = Self::key_id(&salt, snapshot)?;
-        Ok(Self { salt, verifier })
+    pub(crate) fn new(
+        layout: &Layout,
+        pair: &Pair,
+        snapshot: ObjectRef,
+        storage: Option<SnapshotStorage>,
+    ) -> Result<Self> {
+        if storage == Some(SnapshotStorage::Plain) {
+            return Ok(Self::Public { snapshot });
+        }
+        let key = layout
+            .key()
+            .ok_or_else(|| Error::Invalid("missing key for confidential acquisition".into()))?;
+        let context = [b"evidence-acquisition/v2\0".as_slice(), pair.id.as_bytes()].concat();
+        let bytes = serde_json::to_vec(&snapshot).map_err(|e| Error::Invalid(e.to_string()))?;
+        let sealed = key.seal(&context, &bytes).map_err(|e| replay_io(&e))?;
+        Ok(Self::Project {
+            key: key.id(),
+            sealed: hex::encode(sealed),
+        })
     }
 
-    fn key_id(salt: &[u8; SALT], snapshot: ObjectId) -> Result<ObjectId> {
-        let mut hasher = Hasher::new();
-        hasher.update(b"evidence-acquisition-verification/v1\0");
-        hasher.update(snapshot.as_bytes());
-        Ok(derive(salt, hasher.finish().as_bytes())?.id())
-    }
-
-    pub(crate) fn verifies(&self, snapshot: ObjectId) -> Result<bool> {
-        Ok(Self::key_id(&self.salt, snapshot)? == self.verifier)
+    pub(crate) fn verifies(&self, layout: &Layout, id: &str, snapshot: ObjectRef) -> Result<bool> {
+        match self {
+            Self::Public { snapshot: expected } => Ok(*expected == snapshot),
+            Self::Project { key, sealed } => {
+                let owner = layout
+                    .key()
+                    .filter(|owner| owner.id() == *key)
+                    .ok_or_else(|| {
+                        Error::Invalid("project key required to verify acquisition".into())
+                    })?;
+                let context = [b"evidence-acquisition/v2\0".as_slice(), id.as_bytes()].concat();
+                let ciphertext = hex::decode(sealed)
+                    .map_err(|_| Error::Invalid("invalid acquisition ciphertext".into()))?;
+                let clear = owner
+                    .open(&context, &ciphertext)
+                    .map_err(|e| replay_io(&e))?;
+                let expected: ObjectRef =
+                    serde_json::from_slice(&clear).map_err(|e| Error::Invalid(e.to_string()))?;
+                Ok(expected == snapshot)
+            }
+        }
     }
 }
 
@@ -275,15 +377,15 @@ pub(crate) fn contains(layout: &Layout, replay: &ReplayState) -> bool {
 /// Attempts to materialize locked accepted revisions whose fixed inputs are already present.
 /// Returns their IDs so this update can leave the recovered versions in place.
 pub(crate) fn restore_available(
-    layout: &Layout,
+    work: &mut crate::distributed::Worktree<'_>,
     ws: &mut Workspace,
     only: Option<&HashSet<String>>,
     tried: &mut BTreeMap<String, ObjectId>,
 ) -> Result<HashSet<String>> {
+    let layout = work.layout;
     if layout.key().is_none() {
         return Ok(HashSet::new());
     }
-    let lock = crate::lockfile::LockFile::load(layout)?;
     let mut restored = HashSet::new();
     loop {
         let mut round = Vec::new();
@@ -300,10 +402,12 @@ pub(crate) fn restore_available(
             let pending =
                 if let Some(pending) = pair.file.state.as_ref().and_then(|s| s.pending.as_ref()) {
                     pending
-                } else if crate::distributed::replacement(layout, &pair.id)?.is_some() {
+                } else if work.replacement(&pair.id).is_some() {
                     let text = fs::read_to_string(&pair.evid_path)
                         .map_err(|e| Error::io(&pair.evid_path, e))?;
-                    let Some(value) = lock.pending(&text)? else {
+                    let Some(value) = crate::adoption::AdoptedSubjects::for_id(layout, &pair.id)?
+                        .pending(&text)?
+                    else {
                         continue;
                     };
                     replacement = value;
@@ -314,17 +418,13 @@ pub(crate) fn restore_available(
             let Some(replay) = &pending.replay else {
                 continue;
             };
-            if replay.inputs.is_empty()
-                || replay.inputs.len() > 256
-                || replay.inputs.windows(2).any(|p| p[0] >= p[1])
-                || replay.inputs.iter().any(|id| id == &pair.id)
-            {
+            if !replay.valid() || replay.inputs.iter().any(|id| id == &pair.id) {
                 return Err(Error::Invalid(format!(
                     "invalid replay input list for `{}`",
                     pair.id
                 )));
             }
-            let Some(state) = restore(layout, ws, pair, pending, replay, tried)? else {
+            let Some(state) = restore(work, ws, pair, pending, replay, tried)? else {
                 continue;
             };
             round.push((pair.id.clone(), state));
@@ -431,13 +531,14 @@ pub(crate) fn staging_dir(layout: &Layout) -> Result<tempfile::TempDir> {
 }
 
 fn restore(
-    layout: &Layout,
+    work: &mut crate::distributed::Worktree<'_>,
     ws: &Workspace,
     pair: &Pair,
     pending: &PendingSnapshot,
     replay: &ReplayState,
     tried: &mut BTreeMap<String, ObjectId>,
 ) -> Result<Option<State>> {
+    let layout = work.layout;
     let Some((state, actual)) = decode(layout, ws, &pair.id, replay, tried)? else {
         return Ok(None);
     };
@@ -445,8 +546,8 @@ fn restore(
     let body = tmp.path().join("subject");
     ws.store()
         .scoped(evidence_ledger::objects::Storage::Encrypted)
-        .materialize(&actual, &body)?;
-    commit_restored(layout, pair, pending, actual, &body, &state)?;
+        .materialize_ref(actual, &body)?;
+    commit_restored(work, pair, pending, actual.digest, &body, &state)?;
     Ok(Some(state))
 }
 
@@ -456,7 +557,7 @@ pub(crate) fn open_snapshot(
     id: &str,
     replay: &ReplayState,
 ) -> Result<Option<ObjectId>> {
-    Ok(open_version(layout, ws, id, replay)?.map(|(_, snapshot)| snapshot))
+    Ok(open_version(layout, ws, id, replay)?.map(|(_, snapshot)| snapshot.digest))
 }
 
 pub(crate) fn open_version(
@@ -464,7 +565,7 @@ pub(crate) fn open_version(
     ws: &Workspace,
     id: &str,
     replay: &ReplayState,
-) -> Result<Option<(State, ObjectId)>> {
+) -> Result<Option<(State, ObjectRef)>> {
     if layout.key().is_none() {
         return Ok(None);
     }
@@ -477,7 +578,7 @@ fn decode(
     id: &str,
     replay: &ReplayState,
     tried: &mut BTreeMap<String, ObjectId>,
-) -> Result<Option<(State, ObjectId)>> {
+) -> Result<Option<(State, ObjectRef)>> {
     let objects = layout.shared_objects();
     if !objects.contains(Domain::Replay, &replay.object) {
         return Ok(None);
@@ -487,20 +588,31 @@ fn decode(
             Ok(None)
         })
     };
-    let Some(mut inputs) = input_files(layout, ws, &replay.inputs)? else {
-        verify_parts()?;
-        return Ok(None);
-    };
     let mut stream = objects.open(Domain::Replay, &replay.object)?;
-    let mut salt = [0; SALT];
-    stream.read_exact(&mut salt).map_err(|e| replay_io(&e))?;
-    let context = context(id, &replay.inputs)?;
-    let digest = prehash_stream(&salt, &context, &mut inputs)?;
-    let marker = ObjectId::of(digest.as_slice());
+    let (key, context, inputs, marker) = if replay.version == ReplayState::PROJECT_KEY {
+        let Some(key) = layout.key() else {
+            return Ok(None);
+        };
+        (key.clone(), project_context(id), Vec::new(), replay.object)
+    } else {
+        let Some(mut inputs) = input_files(layout, ws, &replay.inputs)? else {
+            verify_parts()?;
+            return Ok(None);
+        };
+        let mut salt = [0; SALT];
+        stream.read_exact(&mut salt).map_err(|e| replay_io(&e))?;
+        let context = context(id, &replay.inputs)?;
+        let digest = prehash_stream(&salt, &context, &mut inputs)?;
+        (
+            derive(&salt, &digest)?,
+            context,
+            inputs,
+            ObjectId::of(digest.as_slice()),
+        )
+    };
     if tried.insert(id.to_owned(), marker) == Some(marker) {
         return Ok(None);
     }
-    let key = derive(&salt, &digest)?;
     let tmp = staging_dir(layout)?;
     let mut decoded = tempfile::tempfile_in(tmp.path()).map_err(|e| replay_io(&e))?;
     match key.decrypt_object(stream, &mut decoded, &context) {
@@ -542,11 +654,15 @@ fn decode(
     decoded
         .read_exact(&mut metadata)
         .map_err(|e| replay_io(&e))?;
-    let state: State = serde_json::from_slice(&metadata)
+    let mut state: State = serde_json::from_slice(&metadata)
         .map_err(|_| Error::Invalid("invalid restored state".into()))?;
-    let deps = dependencies(id, &state)
-        .filter(|deps| deps.keys().eq(replay.inputs.iter()))
-        .ok_or_else(|| Error::Invalid("invalid restored inputs".into()))?;
+    let deps = if replay.version == ReplayState::PROJECT_KEY {
+        BTreeMap::new()
+    } else {
+        dependencies(id, &state)
+            .filter(|deps| deps.keys().eq(replay.inputs.iter()))
+            .ok_or_else(|| Error::Invalid("invalid restored inputs".into()))?
+    };
     let store = ws.store();
     let encrypted = store.scoped(evidence_ledger::objects::Storage::Encrypted);
     let actual = if directory {
@@ -555,14 +671,18 @@ fn decode(
         encrypted.put_reader(decoded)?
     };
     if state.shared_baseline.is_some()
-        || state
-            .content
-            .as_ref()
-            .is_some_and(|s| s.snapshot != actual || s.storage == Some(SnapshotStorage::Plain))
+        || state.content.as_ref().is_some_and(|s| {
+            s.snapshot != actual
+                || s.directory.is_some_and(|tree| tree != directory)
+                || s.storage == Some(SnapshotStorage::Plain)
+        })
     {
         return Err(Error::Invalid("invalid restored snapshot".into()));
     }
-    for ((expected, class), mut input) in deps.values().zip(inputs) {
+    for ((expected, class, directory), mut input) in deps.values().zip(inputs) {
+        if directory.is_some_and(|tree| tree != (input.kind == ObjectKind::Tree)) {
+            return Err(Error::Invalid("invalid restored input kind".into()));
+        }
         let store = store.scoped(class.unwrap_or(SnapshotStorage::Encrypted).into());
         if input.kind == ObjectKind::Tree {
             if crate::replay_archive::read(&store, &mut input.file)? != *expected {
@@ -575,14 +695,32 @@ fn decode(
         if hash.finish() != *expected {
             return Err(Error::Invalid("invalid restored input version".into()));
         }
-        if !store.contains(expected) {
+        if !store.contains_ref(ObjectRef {
+            digest: *expected,
+            kind: ObjectKind::Blob,
+        }) {
             input.file.rewind().map_err(|e| replay_io(&e))?;
             if store.put_reader(input.file)? != *expected {
                 return Err(Error::Conflict("input changed during recovery".into()));
             }
         }
     }
-    Ok(Some((state, actual)))
+    state.observation = Some(if replay.version == ReplayState::PROJECT_KEY {
+        crate::format::SubjectObservation::RestoredProjectKey
+    } else {
+        crate::format::SubjectObservation::RestoredFromInputs
+    });
+    Ok(Some((
+        state,
+        ObjectRef {
+            digest: actual,
+            kind: if directory {
+                ObjectKind::Tree
+            } else {
+                ObjectKind::Blob
+            },
+        },
+    )))
 }
 
 fn replaceable(path: &Path) -> Result<bool> {
@@ -602,17 +740,18 @@ fn replaceable(path: &Path) -> Result<bool> {
 }
 
 pub(crate) fn commit_restored(
-    layout: &Layout,
+    work: &mut crate::distributed::Worktree<'_>,
     pair: &Pair,
     pending: &PendingSnapshot,
     snapshot: ObjectId,
     staged: &Path,
     state: &State,
 ) -> Result<()> {
+    let layout = work.layout;
     let disk = disk_snapshot(&pair.subject_path);
     let replace = disk.is_some()
         && disk != Some(snapshot)
-        && crate::distributed::replacement(layout, &pair.id)? == disk
+        && work.replacement(&pair.id) == disk
         && replaceable(&pair.subject_path)?;
     if fs::symlink_metadata(&pair.subject_path).is_ok_and(|m| m.is_symlink())
         || pair.subject_path.exists() && disk != Some(snapshot) && !replace
@@ -623,7 +762,7 @@ pub(crate) fn commit_restored(
         )));
     }
     let text = fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
-    let lock = crate::lockfile::LockFile::load(layout)?;
+    let lock = crate::adoption::AdoptedSubjects::for_id(layout, &pair.id)?;
     if lock.pending(&text)?.as_ref() != Some(pending) {
         return Err(Error::Conflict(format!(
             "{} changed while recovering its accepted version",
@@ -635,6 +774,7 @@ pub(crate) fn commit_restored(
         if !pair.subject_path.exists() || replace {
             transaction.stage_path(&pair.subject_path, staged)?;
         }
+        work.stage_materialized(&pair.id, snapshot, &mut transaction)?;
         lock.stage_restored_state(layout, &mut transaction, &text, state)
     })();
     if let Err(error) = result {

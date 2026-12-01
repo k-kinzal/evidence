@@ -1,7 +1,7 @@
-//! Append-only history of runs, pins, and removals (`.evidence/history/<id>.jsonl`).
+//! Local observations of runs, pins and removals.
 
+use evidence_ledger::journal::Transaction;
 use std::collections::BTreeMap;
-use std::io::Write;
 
 use serde::{Deserialize, Serialize};
 
@@ -112,11 +112,9 @@ impl Event {
     }
 }
 
-/// Appends an event to a pair's history.
-pub(crate) fn append(layout: &Layout, id: &str, event: &Event) -> Result<()> {
-    let dir = layout.history_dir();
-    std::fs::create_dir_all(&dir).map_err(|e| Error::io(&dir, e))?;
-    let path = dir.join(format!("{id}.jsonl"));
+pub(crate) fn stage(layout: &Layout, tx: &mut Transaction, id: &str, event: &Event) -> Result<()> {
+    let index = layout.index();
+    let path = index.path();
     let mut line = serde_json::to_string(event).map_err(|e| Error::Invalid(e.to_string()))?;
     if layout.config().config.store.encryption_enabled() {
         let key = layout
@@ -125,78 +123,78 @@ pub(crate) fn append(layout: &Layout, id: &str, event: &Event) -> Result<()> {
         let context = format!("evidence-history-v1\0{id}");
         let ciphertext = key
             .seal(context.as_bytes(), line.as_bytes())
-            .map_err(|e| Error::io(&path, e))?;
+            .map_err(|e| Error::io(path, e))?;
         line = format!(
             "sealed-v1:{}:{}",
             key.id().to_hex(),
             hex::encode(ciphertext)
         );
     }
-    line.push('\n');
-    let mut file = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(&path)
-        .map_err(|e| Error::io(&path, e))?;
-    file.write_all(line.as_bytes())
-        .map_err(|e| Error::io(&path, e))
+    let mut nonce = [0; 16];
+    getrandom::fill(&mut nonce)
+        .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
+    Ok(tx.stage_index(
+        &index,
+        &format!("history/{id}"),
+        &hex::encode(nonce),
+        Some(line.as_bytes()),
+    )?)
 }
 
-/// Reads a pair's history, oldest first. Malformed lines are skipped.
+/// Read old observations before the events appended to this worktree's index.
 pub(crate) fn read(layout: &Layout, id: &str) -> Result<Vec<Event>> {
-    let path = layout.history_dir().join(format!("{id}.jsonl"));
-    match std::fs::read_to_string(&path) {
-        Ok(text) => {
-            let mut events = Vec::new();
-            let context = format!("evidence-history-v1\0{id}");
-            let owner = layout.key().map(|key| (key, key.id().to_hex()));
-            for line in text.lines() {
-                if let Some(sealed) = line.strip_prefix("sealed-v1:") {
-                    let Some((key, owner)) = &owner else { continue };
-                    let Some((id, data)) = sealed.split_once(':') else {
-                        continue;
-                    };
-                    if id != owner {
-                        continue;
-                    }
-                    let data = hex::decode(data)
-                        .map_err(|_| Error::Invalid("invalid protected history".into()))?;
-                    let data = key
-                        .open(context.as_bytes(), &data)
-                        .map_err(|e| Error::io(&path, e))?;
-                    events.push(
-                        serde_json::from_slice(&data)
-                            .map_err(|_| Error::Invalid("invalid protected history".into()))?,
-                    );
-                } else if let Ok(event) = serde_json::from_str(line) {
-                    events.push(event);
-                }
-            }
-            Ok(events)
-        }
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
-        Err(e) => Err(Error::io(&path, e)),
+    if id.contains(['/', '\\']) {
+        return Err(Error::Invalid("invalid history id".into()));
     }
+    let path = layout.index().path().to_owned();
+    let mut text = String::new();
+    for (_, row) in layout.index().entries(&format!("history/{id}"))? {
+        text.push('\n');
+        text.push_str(std::str::from_utf8(&row).map_err(|e| Error::Invalid(e.to_string()))?);
+    }
+
+    let mut events = Vec::new();
+    let context = format!("evidence-history-v1\0{id}");
+    let owner = layout.key().map(|key| (key, key.id().to_hex()));
+    for line in text.lines() {
+        if let Some(sealed) = line.strip_prefix("sealed-v1:") {
+            let Some((key, owner)) = &owner else { continue };
+            let Some((id, data)) = sealed.split_once(':') else {
+                continue;
+            };
+            if id != owner {
+                continue;
+            }
+            let data = hex::decode(data)
+                .map_err(|_| Error::Invalid("invalid protected history".into()))?;
+            let data = key
+                .open(context.as_bytes(), &data)
+                .map_err(|e| Error::io(&path, e))?;
+            events.push(
+                serde_json::from_slice(&data)
+                    .map_err(|_| Error::Invalid("invalid protected history".into()))?,
+            );
+        } else if let Ok(event) = serde_json::from_str(line) {
+            events.push(event);
+        }
+    }
+    Ok(events)
 }
 
 /// Every snapshot id mentioned in any history file.
 pub(crate) fn referenced_snapshots(
     layout: &Layout,
 ) -> Result<Vec<(String, Option<SnapshotStorage>)>> {
-    let dir = layout.history_dir();
-    let Ok(entries) = std::fs::read_dir(&dir) else {
-        return Ok(Vec::new());
-    };
+    let mut ids = std::collections::BTreeSet::new();
+    ids.extend(
+        layout
+            .index()
+            .namespaces()?
+            .into_iter()
+            .filter_map(|name| name.strip_prefix("history/").map(str::to_owned)),
+    );
     let mut out = Vec::new();
-    for entry in entries.flatten() {
-        let Some(id) = entry
-            .path()
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .map(str::to_owned)
-        else {
-            continue;
-        };
+    for id in ids {
         out.extend(
             read(layout, &id)?
                 .into_iter()

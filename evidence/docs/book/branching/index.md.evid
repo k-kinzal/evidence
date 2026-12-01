@@ -1,8 +1,11 @@
-version = 1
+version = 2
 id = "doc.book.branching.index"
 title = "Branching"
 tags = ["docs"]
 subject = "../../../../docs/book/branching/index.md"
+
+[storage]
+encryption = false
 
 [[claims]]
 id = "intro"
@@ -11,7 +14,7 @@ note = "A branch is a separate line of work on which versions are recorded, swit
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "253-281" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "292-308" } },
 ]
 
 [[claims]]
@@ -20,10 +23,10 @@ select = { lines = "10-17" }
 note = "Merging works per evidence ID and per part of the record, so disjoint changes never conflict and a conflict names one ID and part, as the merging rules and the per-part combination show."
 evidence = [
   { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1542-1585" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "65-91" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "92-124" } },
-  { ref = "test.evidence.distributed.merge", select = { lines = "144-221" } },
+  { ref = "code.evidence.distributed.worktree", select = { lines = "1981-2047" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "65-122" } },
+  { ref = "code.evidence.distributed.merge", select = { lines = "123-155" } },
+  { ref = "test.evidence.distributed.merge", select = { lines = "145-222" } },
 ]
 
 [[claims]]
@@ -33,8 +36,8 @@ note = "Productions rebuild and claims go stale on a branch just as on main, bec
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "147-177" } },
-  { ref = "code.evidence.status", select = { lines = "772-793" } },
+  { ref = "code.evidence.distributed.mod", select = { lines = "188-219" } },
+  { ref = "code.evidence.status", select = { lines = "801-822" } },
 ]
 
 [[claims]]

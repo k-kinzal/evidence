@@ -125,7 +125,7 @@ $ evidence config get remote.origin.url
 
 This entry lives in `.evidence/config.local.toml`, which belongs only to this working copy
 and is never committed to Git. The URL can be a path relative to the project root, an
-absolute path, or `tcp://HOST[:PORT]` for a peer served by the daemon;
+absolute path, or `tls://HOST[:PORT]` for a peer served by the daemon;
 [The Protocols](../server/protocols.md) compares them.
 
 `evidence clone` configured the peer it cloned from as `origin` and stored the relative path

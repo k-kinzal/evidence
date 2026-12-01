@@ -1,0 +1,128 @@
+version = 2
+id = "design.evidence-wiki"
+title = "Design of evidence-wiki"
+tags = ["docs"]
+subject = "../../../experimental/evidence-wiki/DESIGN.md"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "intro"
+select = { lines = "1-11" }
+note = "The design's premise: information architecture first, no brand or decoration, readers never shown files, paths, evidence files, IDs or commands, and evidence as part of what a page says; the Wiki section of the specification states the same purpose and delegates the visual design to this document, and the HTML module and stylesheet header follow it."
+evidence = [
+  { ref = "spec.extensions", select = { lines = "49-58" } },
+  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1-28" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "1-5" } },
+]
+
+[[claims]]
+id = "who-reads"
+select = { heading = "## Who reads, and for what" }
+note = "Where each reader task is answered: the page, the marker and Evidence, the checked date or changed source with a notice above the text, Evidence for, links, See also, categories and tags, search and the lists of pages, and History; the wiki sections of the specification define these elements and the HTML and preview script implement them."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
+  { ref = "spec.extensions", select = { heading = "### Categories" } },
+  { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "103-109" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "603-660" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "828-894" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "896-987" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "989-1032" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1104-1156" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1158-1177" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1272-1281" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1623-1646" } },
+  { ref = "code.evidence-wiki.assets.wiki-js", select = { lines = "569-598" } },
+]
+
+[[claims]]
+id = "a-page"
+select = { heading = "## A page" }
+note = "The Read view at `p/<id>.html` (title, other names, text with markers, Evidence, Evidence for, categories and tags, last change, contents beside the text), the History view at `history/<id>.html`, and how evidence is shown per statement, with tables described by rows and columns; the Pages and Evidence on a Page sections define this, the page, footer, history and quote code implement it, and the rendering, quote and history tests check it."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "353-441" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "1181-1284" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "1419-1485" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "78-101" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "316-337" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "574-601" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "806-826" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "828-894" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "896-987" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "989-1032" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1034-1102" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1556-1585" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1587-1606" } },
+  { ref = "code.evidence-wiki.assets.wiki-js", select = { lines = "569-598" } },
+]
+
+[[claims]]
+id = "rules-content"
+select = { lines = "40-47" }
+note = "The Wiki design specifies titles in columns and page footer sections. The listing and footer implementations show those placements."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
+  { ref = "spec.extensions", select = { heading = "### Categories" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "305-314" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "829-894" } },
+]
+
+[[claims]]
+id = "rules-typesetting"
+select = { lines = "48-51" }
+note = "The stylesheet defines the type, measure and line-height values and the section-heading styles."
+evidence = [
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "45-68" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "352-356" } },
+]
+
+[[claims]]
+id = "rules-frame"
+select = { lines = "52-57" }
+note = "One centered frame shared by the header and every page, with the search starting at the contents and the links ending at the frame, running text at the measure, tables reaching into the right column, and the right column then the contents giving way on narrow screens; the layout HTML and the stylesheet's frame tokens, header, page grid and narrow-screen rules implement it."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "370-488" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "55-77" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "227-264" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "281-324" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "586-621" } },
+]
+
+[[claims]]
+id = "rules-one-title"
+select = { lines = "58" }
+note = "A page has one title and a differing first heading becomes its lead; the specification takes the title from the evidence file or the first heading, and the leading-heading code implements the lead."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Pages" } },
+  { ref = "test.evidence-wiki.wiki", select = { lines = "353-441" } },
+  { ref = "code.evidence-wiki.html", select = { lines = "1706-1744" } },
+]
+
+[[claims]]
+id = "rules-frame-fixed"
+select = { lines = "59-60" }
+note = "The frame does not move: the scrollbar space is kept, the contents scroll on their own only when longer than the screen, and only wide tables scroll sideways; the stylesheet's base, contents and table rules implement this, although preformatted code blocks also scroll sideways."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "112-130" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "281-324" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "392-407" } },
+]
+
+[[claims]]
+id = "rules-colors"
+select = { lines = "61" }
+note = "Data and diagrams use the page's colors in both themes; the specification draws diagrams in the browser, and the chart and dark-theme tokens and the diagram palette, redrawn when the scheme changes, implement it."
+evidence = [
+  { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "36-40" } },
+  { ref = "code.evidence-wiki.assets.wiki-css", select = { lines = "79-110" } },
+  { ref = "code.evidence-wiki.assets.wiki-js", select = { lines = "364-405" } },
+  { ref = "code.evidence-wiki.assets.wiki-js", select = { lines = "463-473" } },
+]
