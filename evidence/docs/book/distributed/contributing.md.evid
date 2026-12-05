@@ -50,7 +50,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "221-285" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "125-195" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "781-892" } },
 ]
@@ -66,7 +66,7 @@ evidence = [
   { ref = "code.evidence.distributed.merge", select = { lines = "452-503" } },
   { ref = "code.evidence.distributed.merge", select = { lines = "505-528" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "781-892" } },
-  { ref = "test.evidence.distributed.merge", select = { lines = "310-335" } },
+  { ref = "test.evidence.distributed.merge", select = { lines = "307-332" } },
 ]
 
 [[claims]]
@@ -121,7 +121,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.ledger", select = { heading = "### Branches" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-transport.lib", select = { lines = "172-195" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } },
 ]

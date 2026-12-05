@@ -124,24 +124,6 @@ evidence = [
 ]
 
 [[claims]]
-id = "status-member-removed"
-select = { lines = "403-417" }
-note = "A member that its list no longer lists is reported stale, as membership in a list that no longer lists it is a problem of the pair."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
-  { ref = "spec.updating", select = { heading = "## Members" } },
-]
-
-[[claims]]
-id = "member-changed"
-select = { lines = "419-427" }
-note = "Whether a member's entry in its list changed since its productions last ran."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Members" } },
-  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-]
-
-[[claims]]
 id = "production-reasons-failure-and-never-run"
 select = { lines = "428-493" }
 note = "The status code reports the latest failed attempt and distinguishes an absent first run from an accepted shared baseline."
@@ -178,15 +160,6 @@ note = "A subject whose content is gone is missing; content where it is kept tha
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
   { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-]
-
-[[claims]]
-id = "production-reasons-member"
-select = { lines = "541-552" }
-note = "A member whose entry in its list changed has a reason to run."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Members" } },
   { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
 ]
 

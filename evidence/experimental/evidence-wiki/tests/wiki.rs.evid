@@ -262,5 +262,5 @@ evidence = [
 
 [[claims]]
 id = "metadata-file-extensions"
-select = { lines = "1650-1663" }
+select = { lines = "1642-1651" }
 evidence = [{ ref = "code.evidence-wiki.wiki", select = { lines = "447-469" } }]

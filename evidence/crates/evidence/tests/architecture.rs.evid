@@ -1,0 +1,17 @@
+version = 2
+id = "test.evidence.architecture"
+title = "crates/evidence/tests/architecture.rs"
+tags = ["test"]
+subject = "../../../../crates/evidence/tests/architecture.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "crate-dependency-boundaries"
+select = { whole = true }
+note = "Enforces the crate dependency DAG defined in `AGENTS.md`, including forbidding `xtask`, legacy crate names, and `evidence-cli` depending on `evidence-ledger`."
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "spec.overview", select = { heading = "## Components" } },
+]

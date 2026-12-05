@@ -45,8 +45,7 @@ evidence = [
   { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
   { ref = "code.evidence.project", select = { lines = "371-378" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "125-195" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } }]
 
@@ -69,7 +68,7 @@ note = "`remote.NAME.url` names the push destination and the peers asked for mis
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.format.config", select = { lines = "94-108" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "986-1001" } }]
 
 [[claims]]
@@ -102,7 +101,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "132-185" } },

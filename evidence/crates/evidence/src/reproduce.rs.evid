@@ -1,0 +1,18 @@
+version = 2
+id = "code.evidence.reproduce"
+title = "crates/evidence/src/reproduce.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence/src/reproduce.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "reproduction"
+select = { whole = true }
+note = "Re-executes recorded productions in an isolated workspace against recorded input snapshots and verifies content identity."
+evidence = [
+  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
+  { ref = "spec.reproduction", select = { heading = "## What It Is to Reproduce a Version" } },
+  { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
+]

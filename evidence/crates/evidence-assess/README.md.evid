@@ -123,7 +123,7 @@ evidence = [
   { ref = "code.evidence.assessment", select = { lines = "48-102" } },
   { ref = "code.evidence.assessment", select = { lines = "104-133" } },
   { ref = "code.evidence.assessment", select = { lines = 230 } },
-  { ref = "code.evidence.assessment", select = { lines = "231-418" } },
+  { ref = "code.evidence.assessment", select = { lines = "128-324" } },
   { ref = "code.evidence-assess.lib", select = { lines = "95-115" } },
   { ref = "code.evidence-assess.lib", select = { lines = "311-369" } },
   { ref = "test.evidence-assess.cli", select = { lines = "320-479" } },

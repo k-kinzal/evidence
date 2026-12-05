@@ -14,7 +14,7 @@ note = "Each participant holds its records locally, records without asking anyon
 evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
 ]
 
 [[claims]]

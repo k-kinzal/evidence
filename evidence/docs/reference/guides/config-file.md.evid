@@ -72,8 +72,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
   { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "610-634" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "570-592" } },
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
   { ref = "code.evidence.layout", select = { lines = "200-250" } },
   { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
@@ -191,8 +191,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.format.config", select = { lines = "94-108" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "21-24" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "555-566" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } }]
@@ -214,9 +213,8 @@ note = "Without `extensions.daemon.receive = true` the daemon is read-only and r
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence-daemon.lib" },
-  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "706-756" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "176-211" } }]
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
+  { ref = "test.evidence-ledger.transport", select = { whole = true } }]
 
 [[claims]]
 id = "daemon-write"
@@ -225,9 +223,8 @@ note = "`extensions.daemon.write.BRANCH` lists addresses and networks per branch
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence-daemon.lib" },
-  { ref = "code.evidence-transport.lib", select = { lines = "706-756" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "758-775" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "213-256" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
+  { ref = "test.evidence-ledger.transport", select = { whole = true } },
   { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } }]
 
 [[claims]]
@@ -237,9 +234,8 @@ note = "`extensions.daemon.push_bytes` limits one push, 256 MiB by default, as R
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
   { ref = "code.evidence-daemon.lib" },
-  { ref = "code.evidence-transport.lib", select = { lines = "706-756" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "675-703" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "279-359" } }]
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
+  { ref = "test.evidence-ledger.transport", select = { whole = true } }]
 
 [[claims]]
 id = "daemon-peer-bytes"
@@ -248,9 +244,8 @@ note = "`extensions.daemon.peer_bytes` limits the bytes accepted from one addres
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
   { ref = "code.evidence-daemon.lib" },
-  { ref = "code.evidence-transport.lib", select = { lines = "706-756" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "675-703" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "279-359" } }]
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
+  { ref = "test.evidence-ledger.transport", select = { whole = true } }]
 
 [[claims]]
 id = "gc-auto"
@@ -270,7 +265,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
   { ref = "code.evidence.format.config", select = { lines = "10-41" } },
   { ref = "code.evidence-daemon.lib" },
-  { ref = "test.evidence.format", select = { lines = "639-672" } }]
+  { ref = "test.evidence.format", select = { lines = "580-613" } }]
 
 [[claims]]
 id = "files"

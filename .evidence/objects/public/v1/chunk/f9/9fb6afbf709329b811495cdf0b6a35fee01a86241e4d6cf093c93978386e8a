@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Graph",
+  "type": "object",
+  "properties": {
+    "entities": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Entity"
+      }
+    },
+    "ontology": {
+      "$ref": "#/$defs/Ontology"
+    },
+    "statements": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Statement"
+      }
+    },
+    "version": {
+      "type": "integer",
+      "format": "uint32",
+      "const": 1,
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "ontology",
+    "entities",
+    "statements"
+  ],
+  "$defs": {
+    "Class": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "description"
+      ]
+    },
+    "Decision": {
+      "type": "object",
+      "properties": {
+        "decided_on": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "rationale"
+      ]
+    },
+    "Entity": {
+      "type": "object",
+      "properties": {
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "class": {
+          "type": "string"
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Decision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "definition": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "label",
+        "definition"
+      ]
+    },
+    "Ontology": {
+      "type": "object",
+      "properties": {
+        "classes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Class"
+          }
+        },
+        "label": {
+          "type": "string"
+        },
+        "predicates": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Predicate"
+          }
+        },
+        "version": {
+          "type": "integer",
+          "format": "uint32",
+          "const": 1,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "label",
+        "classes",
+        "predicates"
+      ]
+    },
+    "Predicate": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "label": {
+          "type": "string"
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "description",
+        "domain",
+        "range"
+      ]
+    },
+    "Statement": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "object": {
+          "type": "string"
+        },
+        "predicate": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "valid_from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valid_until": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "predicate",
+        "object"
+      ]
+    }
+  }
+}

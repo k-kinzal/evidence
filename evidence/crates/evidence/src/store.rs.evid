@@ -36,7 +36,7 @@ evidence = [
 
 [[claims]]
 id = "prune-locked"
-select = { lines = "102-124" }
+select = { lines = "101-113" }
 note = "Removes local objects not reached from the roots, the versions retained by opaque derived records and, unless dropped, by the local history, and the local-only content `gc` passes in; called by `gc` once verification found nothing corrupt."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },

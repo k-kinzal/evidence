@@ -50,7 +50,7 @@ evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "agents", select = { heading = "## Architecture" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "188-219" } },
 ]

@@ -42,13 +42,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
   { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
   { ref = "spec.extensions", select = { heading = "### Transport Authentication" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "21-24" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "306-385" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "407-420" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "422-465" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "490-577" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "578-596" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-daemon.cli", select = { lines = "132-185" } }]
 
 [[claims]]
@@ -58,11 +52,7 @@ note = "The order of checks on an offered record, the acknowledgment of a held r
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "422-465" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "490-577" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "777-781" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "783-828" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "242-273" } }]
@@ -86,11 +76,8 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
   { ref = "spec.interfaces", select = { heading = "## Configuration" } },
   { ref = "code.evidence-daemon.lib" },
-  { ref = "code.evidence-transport.lib", select = { lines = "675-703" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "706-756" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "758-775" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "213-256" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "279-359" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
+  { ref = "test.evidence-ledger.transport", select = { whole = true } },
   { ref = "test.evidence-daemon.cli", select = { lines = "84-130" } }]
 
 [[claims]]
@@ -99,8 +86,7 @@ select = { heading = "## Output" }
 note = "The daemon prints nothing on success; a session error is sent to the client, which reports it prefixed with `peer:`."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "422-465" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "783-828" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence-cli.main", select = { lines = "45-61" } }]
 
 [[claims]]
@@ -110,7 +96,7 @@ note = "A missing directory, a directory outside a project, invalid configuratio
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
   { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "422-465" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-daemon.cli", select = { lines = "58-82" } }]
 
 [[claims]]
@@ -120,17 +106,15 @@ note = "Serving a bare peer or worktree, cloning from it as `origin`, and pushes
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "675-703" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "758-775" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "132-185" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "187-213" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "77-154" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "176-211" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "213-256" } }]
+  { ref = "test.evidence-ledger.transport", select = { whole = true } },
+]
+
 
 [[claims]]
 id = "see-also"

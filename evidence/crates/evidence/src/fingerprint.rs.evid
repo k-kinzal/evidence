@@ -75,7 +75,7 @@ evidence = [
 
 [[claims]]
 id = "test-production-fingerprint-follows-schema"
-select = { lines = "131-142" }
+select = { lines = "130-141" }
 note = "Verifies that a changed schema signature changes the production identity."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },

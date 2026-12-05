@@ -32,6 +32,6 @@ select = { lines = "329-344" }
 note = "Builds Workbench citation labels using the assessment extension alongside the Core pair view."
 evidence = [
   { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
-  { ref = "code.evidence.output", select = { lines = "58-66" } },
+  { ref = "code.evidence.update", select = { whole = true } },
   { ref = "code.evidence.coverage", select = { lines = "80-91" } },
 ]

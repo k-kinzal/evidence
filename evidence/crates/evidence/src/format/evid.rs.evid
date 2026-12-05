@@ -224,7 +224,7 @@ evidence = [{ ref = "spec.interfaces", select = { heading = "### Durations" } }]
 
 [[claims]]
 id = "test-durations-parse"
-select = { lines = "826-850" }
+select = { lines = "755-779" }
 note = "Tests that fixed units parse, including combined forms, and that calendar units and non-positive durations are rejected."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
@@ -233,7 +233,7 @@ evidence = [
 
 [[claims]]
 id = "test-durations-display"
-select = { lines = "852-856" }
+select = { lines = "781-785" }
 note = "Tests that durations are displayed in the written form."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Durations" } },
@@ -242,7 +242,7 @@ evidence = [
 
 [[claims]]
 id = "test-namespaces"
-select = { lines = "858-866" }
+select = { lines = "787-795" }
 note = "Tests that a namespace owns only IDs beginning with it and a dot, and when two namespaces overlap."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
@@ -251,18 +251,11 @@ evidence = [
 
 [[claims]]
 id = "test-reference-keys"
-select = { lines = "868-888" }
+select = { lines = "797-817" }
 note = "Tests that a citation with a revision is fixed and keyed by ID, selector, and revision, and that a bare ID follows the present version."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "code.evidence.format.evid", select = { lines = "580-677" } },
-]
-
-[[claims]]
-id = "subject-schema-types"
-select = { lines = "455-489" }
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Subject Schemas" } },
 ]
 
 [[claims]]

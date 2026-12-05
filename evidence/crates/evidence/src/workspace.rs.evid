@@ -41,15 +41,6 @@ note = "A node of the run graph: one production of one pair."
 evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
 
 [[claims]]
-id = "membership"
-select = { lines = "81-101" }
-note = "A member's parent, key, whether the list still lists it, and member evidence files found on disk."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Members" } },
-  { ref = "spec.updating", select = { heading = "## Members" } },
-]
-
-[[claims]]
 id = "evid-dir"
 select = { lines = "103-107" }
 note = "The evidence file's directory, against which relative paths in a definition are resolved."
@@ -116,24 +107,6 @@ evidence = [
 ]
 
 [[claims]]
-id = "member-listings"
-select = { lines = "314-346" }
-note = "Reads the present list of every parent and reports entries that cannot become members without affecting the others."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Members" } },
-  { ref = "spec.interfaces", select = { heading = "### Members" } },
-]
-
-[[claims]]
-id = "member-composition"
-select = { lines = "347-408" }
-note = "Composes each member's definition from its parent's template and its entry, as listed now or as last recorded, and reports a member file whose parent or entry is unknown."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Members" } },
-  { ref = "spec.updating", select = { heading = "## Members" } },
-]
-
-[[claims]]
 id = "load-checks"
 select = { lines = "409-417" }
 note = "Runs the project-level reference checks and reports a cycle among productions."
@@ -183,51 +156,51 @@ evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallel
 
 [[claims]]
 id = "run-levels"
-select = { lines = "650-690" }
+select = { lines = "503-543" }
 note = "Divides the run graph into stages by depth, each depending only on earlier stages, and fails on a cycle."
 evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
 
 [[claims]]
 id = "select"
-select = { lines = "692-732" }
+select = { lines = "545-585" }
 note = "Resolves targets: an evidence ID first, otherwise a path that names a subject or evidence file, or a directory selecting every pair beneath it; a target selecting nothing is an error."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Targets" } }]
 
 [[claims]]
 id = "find-cycle"
-select = { lines = "743-775" }
+select = { lines = "596-628" }
 note = "Names one cycle of the run graph for the error message."
 evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
-  { ref = "code.evidence.workspace", select = { lines = "650-690" } },
+  { ref = "code.evidence.workspace", select = { lines = "503-543" } },
 ]
 
 [[claims]]
 id = "subject-of"
-select = { lines = "777-784" }
+select = { lines = "630-637" }
 note = "The subject of an evidence file: its own path without `.evid`, or `subject` relative to the evidence file's directory."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
 
 [[claims]]
 id = "inside"
-select = { lines = "786-793" }
+select = { lines = "639-646" }
 note = "Whether a path lies inside the project root, also through a symlinked parent."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
 
 [[claims]]
 id = "normalize"
-select = { lines = "795-810" }
+select = { lines = "648-663" }
 note = "Resolves `.` and `..` without touching the file system, since a subject may not exist yet."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
 
 [[claims]]
 id = "absolutize"
-select = { lines = "812-818" }
+select = { lines = "665-671" }
 note = "Makes a target path relative to the working directory absolute."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Targets" } }]
 
 [[claims]]
 id = "direct-current-dependents"
-select = { lines = "734-740" }
+select = { lines = "587-593" }
 note = "Finds the pairs that follow a single present version when checking membership and removal."
 evidence = [{ ref = "spec.model", select = { heading = "## The Knowledge Graph" } }]

@@ -26,8 +26,7 @@ note = "The daemon serves one project's records and objects, decides only which 
 evidence = [
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "706-756" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence-ledger.record", select = { lines = "69-142" } },
 ]
 
@@ -41,7 +40,7 @@ evidence = [
   { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
   { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
   { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "422-465" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-daemon.cli", select = { lines = "242-273" } },
 ]
 
@@ -53,7 +52,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "242-304" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-daemon.cli", select = { lines = "187-213" } },
 ]
 
@@ -63,9 +62,8 @@ select = { heading = "## Read-Only by Default" }
 note = "Without `receive`, an offered record is refused with `this daemon is read-only`, reported by the client as `peer: …`, and nothing is stored, as the server's offer and the client's error replies implement and the refusal test verifies."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "783-828" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "176-211" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
+  { ref = "test.evidence-ledger.transport", select = { whole = true } },
 ]
 
 [[claims]]
@@ -75,11 +73,9 @@ note = "`[extensions.daemon] receive` enables pushes, `[extensions.daemon.write]
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence-daemon.lib" },
-  { ref = "code.evidence-transport.lib", select = { lines = "706-756" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "758-775" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "213-256" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
+  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
+  { ref = "test.evidence-ledger.transport", select = { whole = true } },
   { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "132-185" } },
 ]
@@ -90,7 +86,7 @@ select = { heading = "## Limiting What Clients Send" }
 note = "The daemon limits uploaded record and object data and persists per-address accounting."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "688-715" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "doc.reference.guides.config-file", select = { heading = "### extensions.daemon.push_bytes" } },
   { ref = "doc.reference.guides.config-file", select = { heading = "### extensions.daemon.peer_bytes" } },
 ]
@@ -102,10 +98,10 @@ note = "The daemon authenticates network peers, enforces branch write policy, ch
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "spec.extensions", select = { heading = "### Transport Authentication" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence.distributed.store", select = { lines = "585-608" } },
   { ref = "code.evidence-ledger.fs", select = { lines = "33-56" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "77-154" } },
+  { ref = "test.evidence-ledger.transport", select = { whole = true } },
 ]
 
 [[claims]]
@@ -114,8 +110,6 @@ select = { heading = "## Stopping the Daemon" }
 note = "The daemon serves until interrupted, and a repeated push does not resend records the daemon already holds, as `serve` and the offer of held records implement and the TCP push test verifies."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "422-465" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "387-405" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "597-681" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "77-154" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
+  { ref = "test.evidence-ledger.transport", select = { whole = true } },
 ]

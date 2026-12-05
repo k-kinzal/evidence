@@ -120,15 +120,6 @@ note = "One citation of a pin: its key, the version it resolved to, and the iden
 evidence = [{ ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } }]
 
 [[claims]]
-id = "member-state"
-select = { lines = "320-331" }
-note = "The entry a member was last produced from, kept so its definition can be composed after the entry left the list."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Members" } },
-  { ref = "spec.updating", select = { heading = "## Members" } },
-]
-
-[[claims]]
 id = "run-status"
 select = { lines = "333-360" }
 note = "The outcome of a run: changed, unchanged, or failed with the adopted version kept."
@@ -139,7 +130,7 @@ evidence = [
 
 [[claims]]
 id = "id-and-time-schemas"
-select = { lines = "362-378" }
+select = { lines = "344-360" }
 note = "Schemas for snapshot identities, `sha256:` and 64 lowercase hexadecimal digits, and for timestamps."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },

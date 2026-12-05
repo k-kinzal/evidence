@@ -204,5 +204,4 @@ id = "subject-schemas"
 select = { heading = "### Subject Schemas" }
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-  { ref = "doc.reference.guides.evid-format", select = { heading = "## [schema]" } },
 ]

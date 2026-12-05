@@ -38,7 +38,7 @@ note = "The order of the check (lock, journal recovery, verification of local an
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "500-530" } },
-  { ref = "code.evidence.store", select = { lines = "102-124" } },
+  { ref = "code.evidence.store", select = { lines = "101-113" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1701-1745" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "1426-1482" } }]
 

@@ -13,7 +13,7 @@ select = { lines = "1-11" }
 note = "Acceptance tests of project workflows (updates, pins, revisions, coverage), written against the public types the Core exports."
 evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "code.evidence.lib", select = { lines = "62-83" } },
+  { ref = "code.evidence.lib", select = { lines = "58-75" } },
 ]
 
 [[claims]]
@@ -55,7 +55,7 @@ note = "When a run adopts a new subject, the hand-written claim about it keeps i
 evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.update", select = { lines = "1500-1715" } },
+  { ref = "code.evidence.update", select = { lines = "1286-1490" } },
   { ref = "code.evidence.status", select = { lines = "674-822" } },
 ]
 
@@ -175,7 +175,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-  { ref = "code.evidence.update", select = { lines = "1500-1715" } },
+  { ref = "code.evidence.update", select = { lines = "1286-1490" } },
   { ref = "code.evidence.update", select = { lines = "1340-1495" } },
 ]
 
@@ -188,7 +188,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
   { ref = "code.evidence.update", select = { lines = "1230-1337" } },
-  { ref = "code.evidence.update", select = { lines = "1718-1752" } },
+  { ref = "code.evidence.update", select = { lines = "1493-1527" } },
 ]
 
 [[claims]]
@@ -200,7 +200,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "code.evidence.update", select = { lines = "836-1224" } },
   { ref = "code.evidence.update", select = { lines = "1230-1271" } },
-  { ref = "code.evidence.update", select = { lines = "1500-1715" } },
+  { ref = "code.evidence.update", select = { lines = "1286-1490" } },
 ]
 
 [[claims]]
@@ -211,7 +211,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "code.evidence.update", select = { lines = "836-1224" } },
-  { ref = "code.evidence.update", select = { lines = "1718-1752" } },
+  { ref = "code.evidence.update", select = { lines = "1493-1527" } },
 ]
 
 [[claims]]
@@ -243,7 +243,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
   { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
-  { ref = "code.evidence.update", select = { lines = "1500-1715" } },
+  { ref = "code.evidence.update", select = { lines = "1286-1490" } },
   { ref = "code.evidence.status", select = { lines = "614-650" } },
 ]
 
@@ -334,7 +334,7 @@ select = { lines = "1097-1123" }
 note = "Pruning the store with history dropped keeps pinned snapshots and revisions named by fixed citations, so an unpinned claim on such a revision is stale rather than broken."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.store", select = { lines = "92-124" } },
+  { ref = "code.evidence.store", select = { lines = "91-113" } },
   { ref = "code.evidence.project", select = { lines = "561-568" } },
 ]
 
@@ -355,17 +355,8 @@ note = "A pair cited at its present version cannot be removed; once the only cit
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
-  { ref = "code.evidence.remove", select = { lines = "63-88" } }, { ref = "code.evidence.remove", select = { lines = "89-144" } },
+  { ref = "code.evidence.remove", select = { lines = "63-88" } }, { ref = "code.evidence.remove", select = { lines = "66-85" } },
   { ref = "code.evidence.workspace", select = { lines = "424-457" } },
-]
-
-[[claims]]
-id = "test-modified-produced-list-does-not-change-members"
-select = { lines = "1191-1211" }
-note = "Members are read from a generated list's adopted version, so editing the list file adds no member and leaves the list modified."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Members" } },
-  { ref = "code.evidence.membership", select = { lines = "53-167" } },
 ]
 
 [[claims]]
@@ -388,7 +379,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
   { ref = "code.evidence.workspace", select = { lines = "277-417" } },
   { ref = "code.evidence.workspace", select = { lines = "424-528" } },
-  { ref = "code.evidence.workspace", select = { lines = "699-743" } },
+  { ref = "code.evidence.workspace", select = { lines = "552-596" } },
   { ref = "code.evidence.project", select = { lines = "179-202" } },
 ]
 
@@ -408,7 +399,7 @@ note = "When the evidence file changes while its production runs, the run fails,
 evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.updating", select = { heading = "## The Life of a Run" } },
-  { ref = "code.evidence.update", select = { lines = "1500-1715" } },
+  { ref = "code.evidence.update", select = { lines = "1286-1490" } },
 ]
 
 [[claims]]

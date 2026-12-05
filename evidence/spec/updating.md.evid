@@ -71,7 +71,6 @@ select = { heading = "## Conditions for Adoption" }
 evidence = [
   { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
   { ref = "agents", select = { heading = "#### Atomicity" } },
-  { ref = "spec.interfaces", select = { heading = "### Subject Schemas" } },
 ]
 
 [[claims]]
@@ -87,11 +86,6 @@ evidence = [{ ref = "agents", select = { heading = "#### Atomicity" } }]
 [[claims]]
 id = "propagation"
 select = { heading = "## Propagation" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
-
-[[claims]]
-id = "members"
-select = { heading = "## Members" }
 evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
 
 [[claims]]

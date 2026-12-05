@@ -27,7 +27,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
   { ref = "code.evidence.workspace", select = { lines = "18-38" } },
   { ref = "code.evidence.workspace", select = { lines = "188-255" } },
-  { ref = "code.evidence.workspace", select = { lines = "780-787" } },
+  { ref = "code.evidence.workspace", select = { lines = "633-640" } },
   { ref = "code.evidence.format.evid", select = { lines = "19-87" } },
 ]
 
@@ -54,7 +54,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "code.evidence.workspace", select = { lines = "40-72" } },
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
+  { ref = "code.evidence-graph.lib", select = { whole = true } },
   { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
 ]
 
@@ -68,7 +68,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
   { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
   { ref = "code.evidence.update", select = { lines = "614-691" } },
-  { ref = "code.evidence.workspace", select = { lines = "653-693" } },
+  { ref = "code.evidence.workspace", select = { lines = "506-546" } },
   { ref = "code.evidence.status", select = { lines = "764-822" } },
   { ref = "code.evidence.pin", select = { lines = "350-397" } },
   { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },

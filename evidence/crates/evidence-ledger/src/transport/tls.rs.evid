@@ -1,0 +1,17 @@
+version = 2
+id = "code.evidence-ledger.transport.tls"
+title = "crates/evidence-ledger/src/transport/tls.rs"
+tags = ["code"]
+subject = "../../../../../crates/evidence-ledger/src/transport/tls.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "tls-authentication"
+select = { whole = true }
+note = "Configures TLS 1.3 client and server identities, mutual certificate verification, and SHA-256 peer certificate fingerprint extraction."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Peer transport" } },
+  { ref = "spec.extensions", select = { heading = "### Transport Authentication" } },
+]

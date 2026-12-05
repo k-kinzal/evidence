@@ -1,0 +1,18 @@
+version = 2
+id = "code.evidence-schema.main"
+title = "crates/evidence-schema/src/main.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-schema/src/main.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "schema-generator"
+select = { whole = true }
+note = "Writes or checks the published JSON Schemas in `schemas/` from the Core schema generators without modifying files under `--check`."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+  { ref = "code.evidence.format.schema", select = { whole = true } },
+]

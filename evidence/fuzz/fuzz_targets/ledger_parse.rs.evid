@@ -1,0 +1,19 @@
+version = 2
+id = "fuzz.ledger_parse"
+title = "fuzz/fuzz_targets/ledger_parse.rs"
+tags = ["fuzz"]
+subject = "../../../fuzz/fuzz_targets/ledger_parse.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "fuzz-ledger-parsers"
+select = { whole = true }
+note = "Fuzzes `ObjectId`, `Record`, and `EncryptedObject` parsing against untrusted byte inputs."
+evidence = [
+  { ref = "spec.ledger", select = { heading = "## Records" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+  { ref = "code.evidence-ledger.record", select = { whole = true } },
+  { ref = "code.evidence-ledger.confidentiality", select = { whole = true } },
+]

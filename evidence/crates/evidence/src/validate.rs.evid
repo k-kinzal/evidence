@@ -34,7 +34,7 @@ select = { lines = "87-99" }
 note = "Checks the programs of every production and of [verify], with the JSON Pointer of the offending table."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.validate", select = { lines = "174-197" } },
+  { ref = "code.evidence.validate", select = { lines = "165-188" } },
 ]
 
 [[claims]]
@@ -81,6 +81,6 @@ evidence = [
 
 [[claims]]
 id = "check-programs"
-select = { lines = "174-197" }
+select = { lines = "165-188" }
 note = "A program of a command or locator command that is not found on PATH is a warning, since it may exist only on the machine that runs updates."
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]

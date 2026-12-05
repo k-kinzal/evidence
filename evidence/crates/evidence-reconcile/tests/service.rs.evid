@@ -37,7 +37,7 @@ evidence = [{ ref = "spec.extensions", select = { heading = "### Local Control" 
 
 [[claims]]
 id = "subject-schema-findings"
-select = { lines = "337-399" }
+select = { lines = "343-398" }
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },

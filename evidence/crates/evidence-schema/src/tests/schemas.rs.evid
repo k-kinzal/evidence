@@ -1,0 +1,17 @@
+version = 2
+id = "test.evidence-schema.unit.schemas"
+title = "crates/evidence-schema/src/tests/schemas.rs"
+tags = ["test"]
+subject = "../../../../../crates/evidence-schema/src/tests/schemas.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "unit-tests"
+select = { whole = true }
+note = "Verifies writing, checking, and removing orphaned schema files in temporary directories."
+evidence = [
+  { ref = "code.evidence-schema.main", select = { whole = true } },
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+]

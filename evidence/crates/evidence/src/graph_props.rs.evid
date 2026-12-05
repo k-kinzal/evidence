@@ -50,7 +50,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Propagation" } },
   { ref = "code.evidence.workspace", select = { lines = "582-597" } },
   { ref = "code.evidence.workspace", select = { lines = "612-651" } },
-  { ref = "code.evidence.workspace", select = { lines = "653-693" } },
+  { ref = "code.evidence.workspace", select = { lines = "506-546" } },
 ]
 
 [[claims]]
@@ -61,5 +61,5 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
   { ref = "code.evidence.workspace", select = { lines = "409-414" } },
-  { ref = "code.evidence.workspace", select = { lines = "653-693" } },
+  { ref = "code.evidence.workspace", select = { lines = "506-546" } },
 ]

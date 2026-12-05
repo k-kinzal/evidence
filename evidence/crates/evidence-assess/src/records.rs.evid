@@ -55,7 +55,7 @@ evidence = [
 
 [[claims]]
 id = "read-archive"
-select = { lines = "231-418" }
+select = { lines = "128-324" }
 note = "Reads an archive back only if it matches its identity and agrees with the record that names it."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
@@ -68,12 +68,12 @@ select = { lines = "254-269" }
 note = "Validates the companion files and sends claim targets to the Core reader."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence.capture" },
+  { ref = "code.evidence.snapshot", select = { whole = true } },
 ]
 
 [[claims]]
 id = "adopt-evaluation"
-select = { lines = "298-394" }
+select = { lines = "260-324" }
 note = "Validates replay bindings, encodes the assessment and submits it with inputs and companion files to Core."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
@@ -83,7 +83,7 @@ evidence = [
 
 [[claims]]
 id = "read-public"
-select = { lines = "396-487" }
+select = { lines = "325-366" }
 note = "Decodes local and linked assessment records and checks that an archive applies to its owner."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
@@ -93,7 +93,7 @@ evidence = [
 
 [[claims]]
 id = "recover"
-select = { lines = "298-394" }
+select = { lines = "260-324" }
 note = "Recording an assessment stages its local summary and stores the attachment under its owner and confidentiality policy."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },

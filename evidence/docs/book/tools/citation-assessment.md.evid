@@ -55,8 +55,8 @@ select = { heading = "## Assessment Records" }
 note = "The sidecar gives the pair-specific results. The shared run ID identifies the full exchange. Input confidentiality determines archive storage and whether it can be shared."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence.assessment", select = { lines = "241-487" } },
-  { ref = "code.evidence.assessment", select = { lines = "555-557" } },
+  { ref = "code.evidence.assessment", select = { lines = "128-366" } },
+  { ref = "code.evidence.assessment", select = { lines = "373-375" } },
 ]
 
 [[claims]]

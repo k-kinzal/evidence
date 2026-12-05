@@ -83,7 +83,7 @@ evidence = [{ ref = "spec.updating", select = { heading = "## The Boundary with 
 id = "lock-path-and-identity"
 select = { lines = "356-371" }
 note = "Shared heads live under the Ledger root. Member identity uses its parent ID and key."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.interfaces", select = { heading = "### Members" } }]
+evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
 
 [[claims]]
 id = "stage-private-state"
@@ -105,13 +105,13 @@ evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git 
 
 [[claims]]
 id = "publish-pins"
-select = { lines = "431-485" }
+select = { lines = "423-473" }
 note = "Publishes pins in plaintext only when the subject and every cited version are published in plaintext, dropping self-reported fields; otherwise seals them with the project key."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }, { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } }]
 
 [[claims]]
 id = "json-error"
-select = { lines = "487-492" }
+select = { lines = "475-480" }
 note = "Serialization errors identify the adopted subject as their source."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "code.evidence.adoption", select = { lines = "105-134" } }]
 

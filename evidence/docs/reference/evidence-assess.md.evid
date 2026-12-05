@@ -102,7 +102,7 @@ note = "Replays archived requests with the original provider, model, and endpoin
 evidence = [
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
   { ref = "code.evidence-assess.lib", select = { lines = "311-369" } },
-  { ref = "code.evidence.assessment", select = { lines = "231-418" } },
+  { ref = "code.evidence.assessment", select = { lines = "128-324" } },
   { ref = "test.evidence-assess.cli", select = { lines = "402-437" } },
   { ref = "test.evidence-assess.cli", select = { lines = "439-479" } },
   { ref = "test.evidence-assess.cli", select = { lines = "600-626" } }]

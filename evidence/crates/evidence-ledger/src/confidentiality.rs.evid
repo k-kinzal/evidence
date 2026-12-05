@@ -1,0 +1,17 @@
+version = 2
+id = "code.evidence-ledger.confidentiality"
+title = "crates/evidence-ledger/src/confidentiality.rs"
+tags = ["code"]
+subject = "../../../../crates/evidence-ledger/src/confidentiality.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "confidentiality-primitives"
+select = { whole = true }
+note = "Implements content-key wrapping, Argon2id possession-based derivation, encrypted object envelopes, and production KDF parameters."
+evidence = [
+  { ref = "agents", select = { heading = "#### Security" } },
+  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
+]

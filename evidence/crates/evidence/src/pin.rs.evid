@@ -166,7 +166,7 @@ evidence = [
 
 [[claims]]
 id = "test-changes-while-pinning-are-conflicts"
-select = { lines = "655-703" }
+select = { lines = "610-657" }
 note = "Verifies that a definition or subject changed between planning and commitment records nothing, and that without interference the pin is recorded outside the evidence file."
 evidence = [
   { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },

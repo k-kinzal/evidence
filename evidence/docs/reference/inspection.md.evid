@@ -17,7 +17,7 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence-client.graph", select = { lines = "1-14" } },
+  { ref = "code.evidence-graph.lib", select = { whole = true } },
   { ref = "doc.reference.evidence-log", select = { lines = "1" } },
   { ref = "doc.reference.evidence-diff", select = { lines = "1" } },
   { ref = "doc.reference.evidence-graph", select = { lines = "1" } },

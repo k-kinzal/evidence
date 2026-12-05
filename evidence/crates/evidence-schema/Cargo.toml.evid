@@ -1,0 +1,17 @@
+version = 2
+id = "manifest.evidence-schema"
+title = "crates/evidence-schema/Cargo.toml"
+tags = ["manifest"]
+subject = "../../../crates/evidence-schema/Cargo.toml"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "manifest"
+select = { whole = true }
+note = "Single-purpose workspace binary crate for writing and checking published JSON Schemas."
+evidence = [
+  { ref = "spec.overview", select = { heading = "## Components" } },
+  { ref = "spec.interfaces", select = { heading = "## Validation" } },
+]

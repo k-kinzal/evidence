@@ -36,6 +36,6 @@ evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" }
 
 [[claims]]
 id = "performance-benchmark"
-select = { lines = "50-52" }
+select = { lines = "43-45" }
 evidence = ["bench.core-ledger"]
 note = "Registers the public API benchmark as a standalone Cargo benchmark target."

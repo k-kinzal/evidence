@@ -28,7 +28,7 @@ evidence = [
   { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
   { ref = "code.evidence-cli.commands", select = { lines = "25-49" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-cli.distributed", select = { lines = "105-147" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "187-213" } }]
 
@@ -70,7 +70,7 @@ select = { heading = "## Ways to Refer to Evidence" }
 note = "Targets are tried as IDs, then subject or evidence file paths or directories; `ID#CLAIM` selects one claim for pinning and assessment; Ledger commands take `ID@VERSION` with a prefix of the version's identity."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "code.evidence.workspace", select = { lines = "695-744" } },
+  { ref = "code.evidence.workspace", select = { lines = "548-597" } },
   { ref = "code.evidence.pin", select = { lines = "185-199" } },
   { ref = "code.evidence-assess.lib", select = { lines = "251-275" } },
   { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
@@ -99,9 +99,8 @@ note = "`graph` prints DOT, or runs a read-only GQL query over `Evidence` and `C
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Commands" } },
   { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-128" } },
-  { ref = "code.evidence-client.graph", select = { lines = "137-199" } },
-  { ref = "code.evidence-cli.graph", select = { lines = "12-54" } },
+  { ref = "code.evidence-graph.lib", select = { whole = true } },
+  { ref = "code.evidence-graph.main", select = { whole = true } },
   { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
   { ref = "test.evidence-cli.cli", select = { lines = "634-692" } }]
 
@@ -193,7 +192,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "706-756" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence-daemon.lib" },
   { ref = "test.evidence-daemon.cli", select = { lines = "132-185" } }]
 
@@ -237,7 +236,7 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "200-250" } },
   { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
   { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
   { ref = "code.evidence.format.config", select = { lines = "53-63" } },
   { ref = "test.evidence-cli.cli", select = { lines = "715-756" } }]
 

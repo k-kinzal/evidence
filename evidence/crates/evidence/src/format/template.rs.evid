@@ -11,7 +11,7 @@ encryption = false
 id = "module-docs"
 select = { lines = "1-19" }
 note = "Documents the run-time placeholders and their values, and that `{member.FIELD}` is replaced only when a member's definition is composed."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" } }, { ref = "spec.interfaces", select = { heading = "### Members" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" } }]
 
 [[claims]]
 id = "placeholder-kinds"
@@ -23,7 +23,7 @@ evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" }
 id = "parse-placeholder"
 select = { lines = "41-70" }
 note = "Parses the text between braces into a placeholder and rejects unknown names, explaining that `{member.FIELD}` is valid only in a `[members]` template."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" } }, { ref = "spec.interfaces", select = { heading = "### Members" } }, { ref = "spec.reproduction", select = { heading = "## Reconstruction" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" } }, { ref = "spec.reproduction", select = { heading = "## Reconstruction" } }]
 
 [[claims]]
 id = "list-and-expand"
@@ -57,6 +57,6 @@ evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" }
 
 [[claims]]
 id = "test-lists-placeholders"
-select = { lines = "160-170" }
+select = { lines = "151-161" }
 note = "Verifies that the placeholders of a template are listed in order."
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" } }, { ref = "code.evidence.format.template", select = { lines = "72-89" } }]

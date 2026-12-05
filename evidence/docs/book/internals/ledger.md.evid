@@ -78,11 +78,11 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
   { ref = "code.evidence-ledger.shared", select = { lines = "166-521" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-transport.lib", select = { lines = "172-195" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "610-661" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "149-196" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "77-154" } },
+  { ref = "test.evidence-ledger.transport", select = { whole = true } },
 ]
 
 [[claims]]
@@ -94,7 +94,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "501-516" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "776-814" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "758-775" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
 ]
 

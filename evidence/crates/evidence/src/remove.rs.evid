@@ -11,20 +11,20 @@ encryption = false
 id = "imports"
 select = { lines = "3-13" }
 note = "Imports, shared with the deletion of members."
-evidence = [{ ref = "spec.updating", select = { heading = "## Members" } }]
+evidence = [{ ref = "spec.interfaces", select = { heading = "## The Evidence File" } }]
 
 [[claims]]
 id = "delete"
-select = { lines = "147-213" }
+select = { lines = "88-127" }
 note = "Deletes a member's evidence file and subject, never a subject outside the project, and records the removal in the local history."
 evidence = [
-  { ref = "spec.updating", select = { heading = "## Members" } },
+  { ref = "spec.interfaces", select = { heading = "## The Evidence File" } },
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
 ]
 
 [[claims]]
 id = "remove-files"
-select = { lines = "165-213" }
+select = { lines = "88-127" }
 note = "Removes the working files and stages the deletion record through one journal transaction."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Atomicity" } },

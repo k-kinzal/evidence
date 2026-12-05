@@ -51,7 +51,7 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
   { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
   { ref = "code.evidence.update", select = { lines = "1339-1424" } },
-  { ref = "code.evidence.update", select = { lines = "1678-1715" } },
+  { ref = "code.evidence.update", select = { lines = "1456-1490" } },
   { ref = "code.evidence.update", select = { lines = "1064-1092" } },
   { ref = "doc.reference.guides.glossary", select = { heading = "## Journal" } },
 ]
@@ -168,8 +168,7 @@ evidence = [
   { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
   { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "21-24" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "706-756" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "doc.reference.guides.config-file", select = { lines = "1" } },
   { ref = "doc.book.server.daemon", select = { lines = "1" } },
 ]
@@ -198,9 +197,9 @@ evidence = [
   { ref = "spec.updating", select = { heading = "## Propagation" } },
   { ref = "code.evidence.workspace", select = { lines = "40-72" } },
   { ref = "code.evidence.workspace", select = { lines = "109-143" } },
-  { ref = "code.evidence.workspace", select = { lines = "653-693" } },
+  { ref = "code.evidence.workspace", select = { lines = "506-546" } },
   { ref = "code.evidence.storage_policy", select = { lines = "58-117" } },
-  { ref = "code.evidence-client.graph", select = { lines = "82-128" } }]
+  { ref = "code.evidence-graph.lib", select = { whole = true } }]
 
 [[claims]]
 id = "diagnostic"
@@ -374,18 +373,6 @@ evidence = [
 ]
 
 [[claims]]
-id = "member"
-select = { heading = "## Member" }
-note = "A member is a pair per list entry of a parent with `[members]`, whose member file names `member_of` and `member` and whose definition is the template with the entry's fields and the file's overrides, as Members defines and the member format implements."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Members" } },
-  { ref = "spec.updating", select = { heading = "## Members" } },
-  { ref = "code.evidence.format.member", select = { lines = "53-71" } },
-  { ref = "code.evidence.format.member", select = { lines = "361-380" } },
-  { ref = "doc.reference.guides.evid-format", select = { heading = "## Members" } },
-]
-
-[[claims]]
 id = "merge"
 select = { heading = "## Merge" }
 note = "`evidence merge BRANCH` records a `merge` with both sides as parents and turns what cannot be combined into a conflict, as Merging and Conflicts defines and the merge record and branch merge implement."
@@ -447,7 +434,7 @@ note = "A peer is a worktree or bare peer holding records, exchanged by push, cl
 evidence = [
   { ref = "agents", select = { heading = "#### Decentralization" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
   { ref = "doc.book.basics.working-with-peers", select = { lines = "1" } },
 ]
@@ -564,7 +551,7 @@ note = "A remote is `remote.NAME.url`, a path or a daemon address, as the partic
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.format.config", select = { lines = "94-108" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "doc.reference.guides.config-file", select = { heading = "### remote.<name>.url" } },
 ]
 
@@ -604,7 +591,7 @@ evidence = [
   { ref = "code.evidence.format.state", select = { lines = "182-214" } },
   { ref = "code.evidence.format.state", select = { lines = "240-252" } },
   { ref = "code.evidence.format.state", select = { lines = "333-360" } },
-  { ref = "code.evidence.update", select = { lines = "1717-1752" } },
+  { ref = "code.evidence.update", select = { lines = "1492-1527" } },
   { ref = "doc.reference.guides.evid-format", select = { heading = "### When a Production Runs" } },
 ]
 
@@ -680,7 +667,7 @@ note = "The subject is the file or directory an evidence file describes, at the 
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
   { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "code.evidence.workspace", select = { lines = "780-787" } }]
+  { ref = "code.evidence.workspace", select = { lines = "633-640" } }]
 
 [[claims]]
 id = "upstream"

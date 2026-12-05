@@ -34,9 +34,8 @@ select = { heading = "## Setting Up the Shared Peer" }
 note = "The daemon policy limits TCP pushes by branch and client CIDR. A filesystem offer follows the local Ledger path instead."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "771-787" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "172-195" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "215-257" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
+  { ref = "test.evidence-ledger.transport", select = { whole = true } },
 ]
 
 [[claims]]

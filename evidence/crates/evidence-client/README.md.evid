@@ -39,22 +39,11 @@ evidence = [
 
 [[claims]]
 id = "shipped-extensions"
-select = { lines = "57-63" }
+select = { lines = "53-60" }
 note = "The shipped extensions expose assessment, wiki, daemon, and shell completion through the same Core interface."
 evidence = [
   { ref = "code.evidence-assess.lib", select = { lines = "66-94" } },
   { ref = "code.evidence-wiki.lib", select = { lines = "37-49" } },
   { ref = "code.evidence-daemon.lib", select = { lines = "9-39" } },
   { ref = "code.evidence-completions.lib", select = { lines = "9-36" } },
-]
-
-[[claims]]
-id = "coverage-and-path"
-select = { lines = "64-66" }
-note = "Core provides coverage reports. Rust registrations are local and the CLI uses a process adapter for PATH dispatch."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "code.evidence.project", select = { lines = "314-316" } },
-  { ref = "code.evidence.project", select = { lines = "371-373" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
 ]

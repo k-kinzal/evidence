@@ -44,6 +44,4 @@ select = { heading = "## Resolve Schema Findings" }
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-  { ref = "code.evidence-reconcile.controller", select = { text_fragment = "text=for issue in %26report.schema_issues {" } },
-  { ref = "test.evidence-reconcile.service", select = { text_fragment = "text=fn passes_report_editable_schema_issues_and_rejected_production_results() {" } },
 ]

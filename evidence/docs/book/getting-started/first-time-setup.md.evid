@@ -28,8 +28,8 @@ evidence = [
   { ref = "code.evidence.layout", select = { lines = "82-100" } },
   { ref = "code.evidence.layout", select = { lines = "187-198" } },
   { ref = "code.evidence.layout", select = { lines = "308-324" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "610-634" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "570-592" } },
   { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
   { ref = "test.evidence-cli.cli", select = { lines = "758-840" } },
 ]

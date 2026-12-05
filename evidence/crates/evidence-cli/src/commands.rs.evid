@@ -127,15 +127,6 @@ evidence = [
 ]
 
 [[claims]]
-id = "show-update-members"
-select = { lines = "279-299" }
-note = "Prints each member added, moved, removed, kept, or skipped while bringing members in step with their list."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Members" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-]
-
-[[claims]]
 id = "show-update-notes-and-restored"
 select = { lines = "300-320" }
 note = "Prints skipped and restored pairs. The up-to-date message requires an empty report, including diagnostics."
@@ -269,7 +260,7 @@ evidence = [
 
 [[claims]]
 id = "config-set"
-select = { lines = "585-609" }
+select = { lines = "548-569" }
 note = "`config set` writes to the project layer, or the local or global one; outside a project only `--global` is allowed."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
@@ -277,7 +268,7 @@ evidence = [
 
 [[claims]]
 id = "config-path"
-select = { lines = "610-634" }
+select = { lines = "570-592" }
 note = "`config path` lists the files of the layers and whether each exists."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },

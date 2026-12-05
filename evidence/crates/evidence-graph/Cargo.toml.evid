@@ -1,0 +1,17 @@
+version = 2
+id = "manifest.evidence-graph"
+title = "crates/evidence-graph/Cargo.toml"
+tags = ["manifest"]
+subject = "../../../crates/evidence-graph/Cargo.toml"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "manifest"
+select = { whole = true }
+note = "Standalone Extension crate implementing property-graph inspection and GQL queries over Evidence Core."
+evidence = [
+  { ref = "agents", select = { heading = "## Architecture" } },
+  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
+]

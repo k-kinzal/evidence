@@ -23,8 +23,8 @@ evidence = [
   { ref = "code.evidence.workspace", select = { lines = "566-594" } },
   { ref = "code.evidence.update", select = { lines = "578-606" } },
   { ref = "code.evidence.distributed.store", select = { lines = "532-554" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "125-169" } },
-  { ref = "code.evidence-transport.tests", select = { lines = "362-390" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
+  { ref = "test.evidence-ledger.transport", select = { whole = true } },
 ]
 
 [[claims]]

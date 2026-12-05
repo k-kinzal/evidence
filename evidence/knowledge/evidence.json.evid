@@ -65,7 +65,6 @@ evidence = [
 id = "entities.schema"
 select = { json_pointer = "/entities/schema" }
 evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Subject Schemas" } },
   { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
 ]
 

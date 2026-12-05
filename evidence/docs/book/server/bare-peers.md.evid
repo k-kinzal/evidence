@@ -32,7 +32,7 @@ evidence = [
   { ref = "code.evidence-ledger.shared", select = { lines = "166-521" } },
   { ref = "code.evidence-ledger.objects.chunks", select = { lines = "1-14" } },
   { ref = "code.evidence-ledger.objects.chunks", select = { lines = "154-191" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "125-195" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-cli.distributed", select = { lines = "13-80" } }]
 
 [[claims]]
@@ -51,8 +51,9 @@ select = { heading = "## Putting a Bare Peer on a Shared Filesystem" }
 note = "A bare peer is a directory reached by path, so access follows file system permissions, and it can also be served by the daemon, as the path transport and the daemon spec show."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "125-195" } }]
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
+]
+
 
 [[claims]]
 id = "mirroring"

@@ -33,7 +33,6 @@ select = { heading = "## Browsing the evidence graph" }
 evidence = [
   { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
   { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "spec.interfaces", select = { heading = "### Members" } },
 ]
 
 [[claims]]

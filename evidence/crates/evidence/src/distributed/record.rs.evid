@@ -83,7 +83,7 @@ evidence = [
 
 [[claims]]
 id = "invalid-json"
-select = { lines = "477-479" }
+select = { lines = "465-467" }
 note = "Maps errors from the Core’s local JSON files to an I/O diagnostic."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Identity" } },
@@ -101,7 +101,7 @@ evidence = [
 
 [[claims]]
 id = "unit-tests-module"
-select = { lines = 483 }
+select = { lines = 471 }
 note = "Includes the unit tests kept in `tests/record.rs`."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
 

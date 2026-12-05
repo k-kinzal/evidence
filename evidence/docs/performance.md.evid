@@ -10,7 +10,7 @@ encryption = false
 [[claims]]
 id = "commands"
 select = { lines = "1-11" }
-evidence = ["bench.core-ledger", { ref = "manifest.evidence", select = { lines = "50-52" } }]
+evidence = ["bench.core-ledger", { ref = "manifest.evidence", select = { lines = "43-45" } }]
 
 [[claims]]
 id = "workloads"

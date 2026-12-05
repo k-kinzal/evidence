@@ -26,7 +26,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
   { ref = "code.evidence-cli.commands", select = { lines = "186-195" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "535-634" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "510-592" } },
 ]
 
 [[claims]]
@@ -57,7 +57,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "96-219" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1563-1616" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "610-661" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-transport.lib", select = { lines = "172-195" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
 ]
 
 [[claims]]

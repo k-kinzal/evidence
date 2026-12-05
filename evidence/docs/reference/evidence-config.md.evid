@@ -56,8 +56,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
   { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
   { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "610-634" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "570-592" } },
   { ref = "code.evidence.layout", select = { lines = "102-124" } },
   { ref = "code.evidence.layout", select = { lines = "126-185" } },
   { ref = "code.evidence.layout", select = { lines = "200-250" } },
@@ -72,7 +72,7 @@ note = "`--show-origin`, `--global` (exclusive with `--local`, required outside 
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
   { ref = "test.evidence-cli.cli", select = { lines = "758-840" } }]
 
 [[claims]]
@@ -98,8 +98,8 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Output" } },
   { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
   { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "610-634" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "570-592" } },
   { ref = "test.evidence-cli.cli", select = { lines = "758-840" } }]
 
 [[claims]]
@@ -109,7 +109,7 @@ note = "Exit 1 for `get` of an unset key and 2 for an invalid value, failed vali
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
   { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
   { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
   { ref = "test.evidence-cli.cli", select = { lines = "758-840" } }]
 
@@ -124,7 +124,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
   { ref = "code.evidence.layout", select = { lines = "200-250" } },
   { ref = "code.evidence.validate", select = { lines = "57-85" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
   { ref = "test.evidence-cli.cli", select = { lines = "758-840" } },
   { ref = "test.evidence-cli.cli", select = { lines = "240-397" } }]

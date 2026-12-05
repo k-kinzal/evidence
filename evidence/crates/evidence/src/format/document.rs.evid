@@ -28,7 +28,6 @@ select = { lines = "38-63" }
 note = "The result of parsing: a definition, a member file, and the diagnostics."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.interfaces", select = { heading = "### Members" } },
 ]
 
 [[claims]]
@@ -57,7 +56,6 @@ id = "from-json"
 select = { lines = "182-202" }
 note = "Validates a composed member definition by the same schema and file rules."
 evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Members" } },
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
 ]
 
@@ -140,12 +138,6 @@ note = "Checks `[verify]` as a command, and warns that it is unused where no pro
 evidence = [{ ref = "spec.interfaces", select = { heading = "### Productions" } }]
 
 [[claims]]
-id = "check-members"
-select = { lines = "441-442" }
-note = "Checks the `[members]` declaration."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Members" } }]
-
-[[claims]]
 id = "check-claims"
 select = { lines = "442-487" }
 note = "File rules for claims: unique IDs, at least one citation, no hand-written ID inside a namespace, and `as` only in inputs."
@@ -219,6 +211,6 @@ evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
 
 [[claims]]
 id = "span-of-pointer"
-select = { lines = "672-720" }
+select = { lines = "623-671" }
 note = "Finds the position of the value a JSON Pointer names in a TOML document, for the line of a diagnostic."
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]

@@ -62,7 +62,7 @@ evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
   { ref = "code.evidence-cli.commands", select = { lines = "186-195" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
   { ref = "code.evidence-cli.commands", select = { lines = "260-320" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
@@ -75,7 +75,7 @@ note = "`evidence push` from a worktree sends only the records of the current br
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-transport.lib", select = { lines = "172-195" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } }]
 
 [[claims]]

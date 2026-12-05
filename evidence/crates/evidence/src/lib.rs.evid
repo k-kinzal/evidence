@@ -24,6 +24,6 @@ evidence = [
 
 [[claims]]
 id = "public-interface"
-select = { lines = "62-83" }
+select = { lines = "58-75" }
 note = "Re-exports Project, its result types, and the Extension trait alongside the file-format API."
 evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]

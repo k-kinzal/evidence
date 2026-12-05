@@ -1,0 +1,18 @@
+version = 2
+id = "test.evidence-graph.cli"
+title = "crates/evidence-graph/tests/cli.rs"
+tags = ["test"]
+subject = "../../../../crates/evidence-graph/tests/cli.rs"
+
+[storage]
+encryption = false
+
+[[claims]]
+id = "cli-spec-tests"
+select = { whole = true }
+note = "Verifies full graph dump, GQL queries, JSON output and error envelopes, `EVIDENCE_JSON` forwarding, and read-only execution."
+evidence = [
+  { ref = "code.evidence-graph.lib", select = { whole = true } },
+  { ref = "code.evidence-graph.main", select = { whole = true } },
+  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
+]

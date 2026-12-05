@@ -19,7 +19,7 @@ select = { lines = "14-16" }
 note = "Imports for reading the private state of pairs from the selected Ledger record and local index."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.protection", select = { lines = "17-93" } },
+  { ref = "code.evidence.protection", select = { lines = "18-87" } },
 ]
 
 [[claims]]
@@ -57,7 +57,7 @@ evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }
 
 [[claims]]
 id = "read-definition-with-state"
-select = { lines = "58-93" }
+select = { lines = "60-87" }
 note = "Parses a public definition and attaches the private state this participant can unlock, reporting a diagnostic when it cannot."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Confidentiality" } },

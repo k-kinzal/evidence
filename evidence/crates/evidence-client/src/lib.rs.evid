@@ -46,7 +46,7 @@ select = { lines = "95-101" }
 note = "Open the project and return a typed report from the read-only property graph."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "code.evidence-client.graph", select = { lines = "255-293" } },
+  { ref = "code.evidence-graph.lib", select = { whole = true } },
 ]
 
 [[claims]]

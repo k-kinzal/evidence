@@ -22,8 +22,6 @@ select = { lines = "12-58" }
 note = "The evidence file schema: a full definition, or a member file holding `version`, `member_of`, and `member`, which may not set `state`, `id`, `subject`, or `members`."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.interfaces", select = { heading = "### Members" } },
-  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } }, { ref = "spec.interfaces", select = { heading = "### Members" } },
 ]
 
 [[claims]]
@@ -38,15 +36,15 @@ evidence = [
 
 [[claims]]
 id = "strip-null"
-select = { lines = "82-127" }
+select = { lines = "34-79" }
 note = "Removes `null` alternatives, which TOML cannot express, so validators report errors at the offending field."
 evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
 
 [[claims]]
 id = "test-strip-null"
-select = { lines = "129-173" }
+select = { lines = "81-115" }
 note = "Tests that optional alternatives are normalized and that the result still accepts and rejects the right values."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.format.schema", select = { lines = "82-127" } },
+  { ref = "code.evidence.format.schema", select = { lines = "34-79" } },
 ]

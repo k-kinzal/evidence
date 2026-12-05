@@ -39,7 +39,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
   { ref = "code.evidence-cli.commands", select = { lines = "186-195" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
@@ -59,7 +59,7 @@ evidence = [
   { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
   { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
 ]
 
@@ -104,7 +104,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "663-705" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "1563-1616" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-transport.lib", select = { lines = "172-195" } },
+  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence.update", select = { lines = "321-356" } },
   { ref = "code.evidence-cli.commands", select = { lines = "260-270" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "149-196" } },
@@ -124,7 +124,7 @@ evidence = [
   { ref = "code.evidence.distributed.mod", select = { lines = "310-340" } },
   { ref = "code.evidence.distributed.mod", select = { lines = "342-352" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "555-566" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "test.evidence.distributed.worktree", select = { lines = "216-470" } },
 ]
 
@@ -153,7 +153,7 @@ evidence = [
   { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
   { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "610-634" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "570-592" } },
   { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
   { ref = "test.evidence-cli.cli", select = { lines = "758-840" } },
 ]

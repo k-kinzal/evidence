@@ -9,7 +9,7 @@ encryption = false
 
 [[claims]]
 id = "wiki-policy"
-select = { lines = "9-71" }
+select = { lines = "9-66" }
 note = "Wiki reads its page settings from its extension namespace in the portable definition."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },

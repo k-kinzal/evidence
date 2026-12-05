@@ -99,7 +99,7 @@ evidence = [
   { ref = "code.evidence-ledger.objects.cipher", select = { lines = "81-115" } },
   { ref = "code.evidence.layout", select = { lines = "341-362" } },
   { ref = "code.evidence.replay", select = { lines = "141-221" } },
-  { ref = "code.evidence.adoption", select = { lines = "431-485" } },
+  { ref = "code.evidence.adoption", select = { lines = "423-473" } },
   { ref = "test.evidence.project", select = { lines = "488-611" } },
   { ref = "test.evidence-ledger.objects.store", select = { lines = "499-555" } },
 ]

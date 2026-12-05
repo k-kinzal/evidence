@@ -36,7 +36,7 @@ evidence = [
 
 [[claims]]
 id = "empty-history"
-select = { lines = "309-317" }
+select = { lines = "306-313" }
 note = "Checks that a working definition is inspectable before any immutable versions have been recorded."
 evidence = [
   { ref = "code.evidence-gui.model", select = { lines = "295-301" } },

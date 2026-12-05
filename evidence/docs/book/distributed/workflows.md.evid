@@ -37,8 +37,7 @@ select = { heading = "## Integration-Manager Workflow" }
 note = "A daemon that refuses `main` but accepts other branches from the team's network lets contributors push topic branches while the maintainer merges and pushes `main` by path, where the daemon's rules do not apply, as the write policy and the local offer implement."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "706-775" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "125-195" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
   { ref = "test.evidence-daemon.cli", select = { lines = "215-273" } },
 ]
@@ -49,10 +48,10 @@ select = { heading = "## Peer-to-Peer Workflow" }
 note = "Any project directory can be a remote, every update fetches from all remotes, and `branch.main.remote` keeps records from other remotes stored but unable to advance `main` until they arrive through the named one, as the remotes, the branch-remote restriction and the upstream test show."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-transport.lib", select = { lines = "27-40" } },
+  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "610-661" } },
   { ref = "code.evidence.distributed.worktree", select = { lines = "501-516" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "585-609" } },
+  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
   { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
 ]
 

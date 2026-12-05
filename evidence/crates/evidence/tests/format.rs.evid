@@ -52,17 +52,6 @@ evidence = [
 ]
 
 [[claims]]
-id = "test-definitions-and-members-require-version-1"
-select = { lines = "143-160" }
-note = "A complete definition and a member file with `version = 2` are both rejected with a diagnostic at `/version`, and neither is read."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "spec.interfaces", select = { heading = "### Members" } },
-  { ref = "code.evidence.format.member", select = { lines = "76-143" } },
-  { ref = "code.evidence.format.schema", select = { lines = "61-68" } },
-]
-
-[[claims]]
 id = "test-schema-errors-have-lines-and-pointers"
 select = { lines = "162-223" }
 note = "A schema violation is reported with code `schema`, its JSON Pointer, and its line; an invalid evidence ID gets an error explaining the allowed characters, both from the file rules and, when the schema already rejects the file, as the schema diagnostic at `/id` with the rule that IDs start with a letter or digit, alongside a schema error at the wrongly typed `subject` and a schema error at a malformed claims namespace explaining the dot-separated form."
@@ -129,7 +118,6 @@ note = "A definition or member file carrying a `[state]` table is rejected with 
 evidence = [
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
   { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-  { ref = "code.evidence.format.member", select = { lines = "76-143" } },
   { ref = "code.evidence.format.schema", select = { lines = "14-58" } },
 ]
 
@@ -171,12 +159,12 @@ evidence = [
   { ref = "spec.overview", select = { heading = "## Components" } },
   { ref = "code.evidence.format.schema", select = { lines = "14-58" } },
   { ref = "code.evidence.format.schema", select = { lines = "61-76" } },
-  { ref = "code.evidence.format.schema", select = { lines = "85-127" } },
+  { ref = "code.evidence.format.schema", select = { lines = "37-79" } },
 ]
 
 [[claims]]
 id = "test-configuration-default-policies-omitted"
-select = { lines = "639-672" }
+select = { lines = "580-613" }
 note = "Default `[daemon]` and `[gc]` sections are left out when configuration is serialized, and explicit values for them round-trip."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
@@ -186,22 +174,11 @@ evidence = [
 
 [[claims]]
 id = "test-diagnostics-snapshot"
-select = { lines = "674-706" }
+select = { lines = "615-647" }
 note = "The codes, locations, and wording of diagnostics for syntax, schema, file-rule, placeholder, namespace, and version errors are pinned by a snapshot, because diagnostics are part of the interface."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## Validation" } },
   { ref = "code.evidence.format.diagnostic", select = { lines = "96-110" } },
   { ref = "code.evidence.format.document", select = { lines = "86-138" } },
   { ref = "code.evidence.format.document", select = { lines = "229-490" } },
-]
-
-[[claims]]
-id = "test-published-schema-covers-member-files"
-select = { lines = "708-728" }
-note = "The published schema accepts both member files and complete definitions with `[members]`, rejects a definition without an ID, and a member file may not set `id`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Members" } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.format.schema", select = { lines = "14-58" } },
-  { ref = "code.evidence.format.member", select = { lines = "76-143" } },
 ]

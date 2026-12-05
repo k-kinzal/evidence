@@ -53,5 +53,5 @@ note = "Checks that a heading occurring twice is rejected as ambiguous."
 id = "heading-outline"
 select = { lines = "43-50" }
 evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Subject Schemas" } },
+  { ref = "spec.interfaces", select = { heading = "## Selectors" } },
 ]

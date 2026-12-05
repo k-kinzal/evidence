@@ -29,5 +29,4 @@ id = "decoded-records"
 select = { lines = "57-73" }
 evidence = [
   { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
-  { ref = "spec.interfaces", select = { heading = "### Subject Schemas" } },
 ]

@@ -18,7 +18,7 @@ evidence = [
 
 [[claims]]
 id = "dependencies"
-select = { lines = "11-23" }
+select = { lines = "11-21" }
 note = "Core supplies the Project and extension contract, froGQL runs the read-only queries, and serialization exposes structured results."
 evidence = [
   { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
