@@ -56,7 +56,7 @@ pub fn create_key(path: &Path) -> Result<EncryptionKey> {
     temporary
         .as_file_mut()
         .write_all(bytes.as_ref())
-        .and_then(|()| temporary.as_file().sync_all())
+        .and_then(|()| crate::fs::sync_file(temporary.as_file()))
         .map_err(|e| Error::io(path, e))?;
     match temporary.persist_noclobber(path) {
         Ok(_) => Ok(EncryptionKey::new(bytes)),

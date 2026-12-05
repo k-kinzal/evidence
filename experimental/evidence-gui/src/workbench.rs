@@ -3,7 +3,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use anyhow::Result;
-use evidence_client::{GraphReport, core};
+use evidence_client::{Error, Project, Relation};
+use evidence_graph::GraphReport;
 use gpui::{
     App, ClipboardItem, Context, Entity, FocusHandle, Focusable, KeyBinding, PathPromptOptions,
     Pixels, Render, ScrollHandle, Window, actions, div, point, prelude::*, px, rgb,
@@ -149,13 +150,13 @@ pub(crate) enum Modal {
 pub(crate) struct Workbench {
     focus: FocusHandle,
     pub workspace: Option<Workspace>,
-    project: Option<Arc<core::Project>>,
+    project: Option<Arc<Project>>,
     review_epoch: u64,
     pub reviewing: bool,
     pub page: Page,
     pub selected: Option<String>,
     pub selection_history: Vec<String>,
-    pub relation_filter: Option<core::Relation>,
+    pub relation_filter: Option<Relation>,
     pub library_filter: LibraryFilter,
     pub library_page: usize,
     pub tab: Tab,
@@ -309,8 +310,8 @@ impl Workbench {
                     Err(error)
                         if quiet
                             && matches!(
-                                error.downcast_ref::<core::Error>(),
-                                Some(core::Error::NoProject(_))
+                                error.downcast_ref::<Error>(),
+                                Some(Error::NoProject(_))
                             ) => {}
                     Err(error) => view.notice = Some((format!("{error:#}"), true)),
                 }
@@ -320,7 +321,7 @@ impl Workbench {
         .detach();
     }
 
-    fn load_review(&mut self, project: Arc<core::Project>, cx: &mut Context<Self>) {
+    fn load_review(&mut self, project: Arc<Project>, cx: &mut Context<Self>) {
         self.review_epoch += 1;
         let epoch = self.review_epoch;
         self.reviewing = true;

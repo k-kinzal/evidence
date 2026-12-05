@@ -50,7 +50,7 @@ impl Record for TestRecord {
 
     fn objects(&self) -> Vec<ObjectRoot> {
         self.object
-            .map(|id| ObjectRoot::plain(id, ObjectKind::Blob))
+            .map(|id| ObjectRoot::public(id, ObjectKind::Blob))
             .into_iter()
             .collect()
     }

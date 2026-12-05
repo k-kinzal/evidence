@@ -38,9 +38,6 @@ reconstruct = ["<program>", "<arg>", …]
 [verify]
 run = ["<program>", "<arg>", …]  # also stdin, env, cwd, timeout
 
-[schema]
-json_schema = "<path>"
-
 [[claims]]                       # zero or more
 id = "<claim id>"
 select = <selector>
@@ -63,26 +60,11 @@ select = <selector>
 exclude = true | false
 note = "…"
 
-[members]
-key = "<JSON Pointer>"
-id = "<template using {member.FIELD}>"
-subject = "<template using {member.FIELD}>"
-on_removed = "keep" | "delete"
-[members.template]               # any definition key except version, id, subject, members
-
 [extensions.wiki]
 kind = "article" | "category" | "term"
 aliases = ["…"]
 categories = ["…"]
 hidden = true | false
-```
-
-```toml
-# A member file, written by `evidence update` for one entry of a parent's list
-version = 2
-member_of = "<parent id>"
-member = "<entry key>"
-# any other definition key overrides the parent's template
 ```
 
 ## Description
@@ -130,13 +112,6 @@ containing `.evidence/`). Every file whose name ends in `.evid` (and is longer t
 - Paths matching a gitignore-style pattern in a `.evidenceignore` file, or in
   [`discovery.ignore`](config-file.md#discoveryignore), are skipped. `.gitignore` files are
   not consulted.
-
-### Definitions and Member Files
-
-A file that contains `member_of` is a *member file*: its definition is composed from the
-`[members]` template of a parent definition and the parent's list entry (see
-[Members](#members)). Every other file is a *definition* and must contain `version` and
-`id`.
 
 ### Editable and Produced Subjects
 
@@ -206,7 +181,7 @@ subject. When omitted, the format is inferred from the subject path:
 | Value | Meaning | Inferred from |
 |---|---|---|
 | `json` | JSON document | `.json` |
-| `jsonl` | JSON Lines, one JSON value per line; a `[schema]` applies to each line | `.jsonl`, `.ndjson` |
+| `jsonl` | JSON Lines, one JSON value per line | `.jsonl`, `.ndjson` |
 | `toml` | TOML document | `.toml` |
 | `yaml` | YAML document | `.yaml`, `.yml` |
 | `xml` | XML document | `.xml`, `.svg`, `.xhtml`, `.rss`, `.atom` |
@@ -225,12 +200,11 @@ subject through the `path` of a [reference](#references) or a [scope entry](#sco
 ### Tables
 
 The remaining top-level keys are tables and arrays of tables, each described in its own
-section: [`[storage]`](#storage) for snapshot encryption; [`[[productions]]`](#productions),
-[`[verify]`](#verify), and [`[schema]`](#schema) for producing and validating the subject;
+section: [`[storage]`](#storage) for snapshot encryption; [`[[productions]]`](#productions)
+and [`[verify]`](#verify) for producing and validating the subject;
 [`[[claims]]`](#claims), [`[[primary]]`](#primary), [`[[extensions.assess.requirements]]`](#requirements),
 and [`[[extensions.assess.scope]]`](#scope) for linking ranges to evidence and counting coverage;
-[`[members]`](#members) for generating pairs from a list; and [`[extensions.wiki]`](#wiki) for wiki
-presentation.
+and [`[extensions.wiki]`](#wiki) for wiki presentation.
 
 Unknown keys are errors:
 
@@ -288,7 +262,6 @@ reporting the reason next to the result:
 - Its `interval` elapsed (`interval 2s elapsed since …`).
 - The produced subject on disk differs from the adopted version (`subject differs from the
   adopted version …`).
-- For a member, its entry in the parent list changed (``its entry in `cves` changed``).
 
 Naming the pair as a target (`evidence update raw`) runs it even when it is current
 (`requested`), and `--force` runs every selected production (`forced`). Productions run in
@@ -296,8 +269,8 @@ dependency order, so each production runs after the productions that write its i
 run whose output matches the adopted version byte for byte is reported as `unchanged` and
 adopts nothing new.
 
-A run writes to a temporary path. Its result is checked by [`[verify]`](#verify) and
-[`[schema]`](#schema) and adopted only if both pass and the command exits with status `0`;
+A run writes to a temporary path. Its result is checked by [`[verify]`](#verify)
+and adopted only if verification passes and the command exits with status `0`;
 adoption of the subject, run record, generated claims, and their pins happens atomically.
 A failed attempt is recorded separately and leaves the adopted version, run record, claims,
 and pins unchanged; `evidence status` reports the pair as `failed` until a run succeeds.
@@ -572,95 +545,6 @@ failed    b/w    never run; run `evidence update`
           verification failed: `grep` exited with code 1
 ```
 
-## `[schema]`
-
-A subject schema describes the shape and constraints of acquired, derived, or hand-written
-knowledge. Its JSON Schema can name and describe the dataset or document, as well as set
-validation rules.
-
-| Key | Type | Meaning |
-|---|---|---|
-| `json_schema` | string, table, or boolean | Required. A path to a JSON Schema file, relative to the evidence file, or an inline JSON Schema in TOML. |
-| `column_types` | table | Optional for CSV and TSV. Maps column names to `integer`, `number`, or `boolean`. |
-
-```toml
-[schema.json_schema]
-title = "Inventory item"
-type = "object"
-required = ["sku", "count"]
-additionalProperties = false
-
-[schema.json_schema.properties.sku]
-type = "string"
-minLength = 1
-
-[schema.json_schema.properties.count]
-type = "integer"
-minimum = 0
-```
-
-For a separate file, use `[schema]` with `json_schema = "inventory.schema.json"`. JSON
-Schema references can use fragments within the schema or local files. Relative references
-resolve against the schema file, or against the evidence file for an inline schema. A
-production fingerprint includes the schema, referenced file contents, subject format, and
-column decoding rules. An inline schema is available in the evidence definition's history.
-
-| Subject format | Instance checked |
-|---|---|
-| JSON, TOML, [JSON-compatible YAML](#structured-data-pointers) | The document value. |
-| JSON Lines | Each nonblank record, with its source line in the diagnostic. |
-| CSV, TSV | An object with `columns` (header names in order) and `rows` (an array of objects keyed by header name). |
-| Markdown | An array of rendered headings in document order, each prefixed with one to six `#` characters and a space. |
-
-### CSV and TSV schema
-
-The first record supplies nonempty, unique column names. Each data row must have the same
-number of fields. Quoted separators and multiline cells follow the rules used by the CSV
-and TSV selectors. Cells are strings by default, preserving values such as `001`. A
-column listed in `column_types` must exist in the header and its cells must parse as the
-specified JSON scalar. An empty typed cell is a validation error.
-
-```toml
-[schema.column_types]
-count = "integer"
-
-[schema.json_schema.properties.columns]
-const = ["sku", "count"]
-
-[schema.json_schema.properties.rows]
-minItems = 1
-
-[schema.json_schema.properties.rows.items.properties.count]
-minimum = 0
-```
-
-Here a negative count in the first data row is reported at `/rows/0/count`. The
-`columns` rule also applies to a file containing only its header.
-
-### Markdown document structure
-
-Use a heading outline to require sections at specific levels and in a specific order.
-Headings in fenced code blocks are ignored. Inline formatting in a heading is interpreted
-the same way as for the `heading` selector.
-
-```toml
-[schema.json_schema]
-const = ["# Incident report", "## Summary", "## Timeline", "### Follow-up"]
-```
-
-### When the schema is checked
-
-`evidence status` checks the working subject and its schema. `evidence update` checks
-candidate results before adoption and reports schema errors still present in the working
-tree. A failed candidate leaves the last adopted version and its pins in place. A
-hand-written subject must match its schema to be pinned or used as a current production
-input. An ordinary update reports any mismatch and leaves the hand-written file available
-for editing. `evidence reconcile status` shows these findings by evidence ID.
-
-Correct the evidence definition if it declares the wrong contract. Correct the hand-written
-subject or the production when the contract is right and the content violates it. Subject
-schema checks apply when the evidence file declares `[schema]`.
-
 ## Claims
 
 A claim, declared in `[[claims]]`, states that a range of the subject relates to the
@@ -835,141 +719,6 @@ exclude = true
 ```
 
 See [Coverage](../../book/tools/coverage.md).
-
-## Members
-
-`[members]` turns a subject that is a list (a JSON array or JSON Lines) into a set of
-member pairs, one per entry. Each member has its own evidence file, history, and
-productions, and is updated independently. Use it when every entry in a list warrants its
-own page or report, such as one page per CVE in a feed.
-
-| Key | Type | Default | Meaning |
-|---|---|---|---|
-| `key` | string | required | JSON Pointer to the stable key of each entry, e.g. `/id`. |
-| `id` | string | required | Template for each member's ID, e.g. `cve-{member.id}`. |
-| `subject` | string | required | Template for each member's subject, relative to this evidence file's directory. |
-| `template` | table | `{}` | Definition shared by every member. |
-| `on_removed` | `"keep"` or `"delete"` | `"keep"` | What happens to a member that is no longer listed. |
-
-### `key`
-
-A JSON Pointer to a field of each entry whose value is a non-empty string or a number.
-Members are matched to entries by this key, so a member keeps its ID and history when
-other fields of its entry change. An entry without a usable key is skipped, and when a key
-is listed twice, the first entry wins; both conditions produce `member-list` warnings:
-
-```text
-warning[member-list] cves.jsonl.evid /members/key: key `101` is listed twice; the first entry wins
-```
-
-### `id` and `subject`
-
-Templates that must contain at least one `{member.FIELD}` placeholder; without one, every
-member would get the same ID or subject. The resulting ID must be a valid evidence ID. The
-member's evidence file is the sidecar of its subject. A value inserted into `subject` must
-not contain an empty, `.`, or `..` path segment or a backslash, so an entry cannot place a
-member outside the intended directory.
-
-### `template`
-
-The definition every member starts from: any definition key except `version`, `id`,
-`subject`, `members`, `member_of`, and `member`. `{member.FIELD}` is replaced in every
-string of the template with a top-level string, number, or boolean field of the entry.
-Inside the template's `productions` and `verify` tables, braces in the inserted value are
-doubled, so text from the list that looks like a placeholder stays literal in commands.
-`{member.FIELD}` is not a run-time placeholder: it is replaced when the member's definition
-is composed, before anything runs, and using it anywhere else is an error.
-
-### `on_removed`
-
-`keep` (the default) retains a member whose entry disappeared and reports it as stale
-(``no longer listed by `services` ``) until you delete its member file; deleting the file
-removes the pair, records the removal in its history, and leaves the subject file in place.
-`delete` removes the pair automatically unless other pairs depend on it, in which case it
-is kept and reported.
-
-### Example
-
-```toml
-# cves.jsonl.evid
-version = 2
-id = "cves"
-
-[members]
-key = "/id"
-id = "cve-{member.id}"
-subject = "cves/{member.id}.md"
-on_removed = "delete"
-
-[members.template]
-title = "{member.title}"
-description = "CVSS {member.score}"
-
-[[members.template.productions]]
-name = "page"
-writes = ["subject"]
-acquisition = false
-run = ["sh", "-c", "printf '# %s\\n' \"$1\" > \"$2\"", "sh", "{member.title}", "{output}"]
-```
-
-With `cves.jsonl` holding
-
-```json
-{"id": 101, "title": "Parser overflow", "score": 9.8}
-{"id": 102, "title": "Weak default", "score": 5.0}
-```
-
-`evidence update` creates one member per entry and runs each member's production:
-
-```text
-added   member 101 of cves  cves/101.md.evid
-added   member 102 of cves  cves/102.md.evid
-changed   cve-101/page  subject changed sha256:7f4f0ede07e9  never run; run `evidence update`
-changed   cve-102/page  subject changed sha256:c4ada56562b1  never run; run `evidence update`
-```
-
-The composed definition of `cve-102` has the description `CVSS 5.0`. Changing the title of
-entry 101 makes only `cve-101` stale, for two reasons: its composed production changed and
-its entry changed.
-
-```text
-stale    cve-101  cves/101.md
-  page: the production definition changed since the last run
-  page: its entry in `cves` changed
-```
-
-Removing entry 102 with `on_removed = "delete"` removes its pair:
-
-```text
-removed member 102 of cves  cves/102.md.evid
-```
-
-### Member Files
-
-`evidence update` writes a member file for every new entry:
-
-```toml
-# Member of `cves`: generated by `evidence update` from its `[members]` template.
-# Fields added here override the template for this member only.
-version = 2
-member_of = "cves"
-member = "101"
-```
-
-| Key | Type | Meaning |
-|---|---|---|
-| `version` | integer | Must be `1`. |
-| `member_of` | string | ID of the parent whose subject is the list. |
-| `member` | string | Key of this member's entry in the parent's list. |
-
-Any other definition key added to a member file overrides the template for this member
-only: tables are merged key by key, and every other value replaces the template's. Adding
-`title = "Authentication"` to one member file changes that member's title while keeping the
-template's `tags`. The ID, subject, and members of a member come from the parent:
-
-```text
-error[member] cves/101.md.evid:6 /id: `id` of a member comes from its parent's `[members]`
-```
 
 ## `[extensions.wiki]`
 
@@ -1396,9 +1145,6 @@ is still used.
 | `placeholder` | error | An unknown, misplaced, or malformed placeholder. |
 | `reconstruct-acquisition` | error | `reconstruct` without an acquisition that has locator values. |
 | `reconstruct-placeholder` | error | `reconstruct` uses a locator key that does not exist. |
-| `members` | error | An invalid `[members]` table or a member definition that cannot be composed. |
-| `member` | error | An invalid member file, or one that sets a key reserved for the parent. |
-| `member-list` | warning | An entry of the parent's list was skipped. |
 | `unknown-ref` | error | A reference names no pair. |
 | `duplicate-id` | error | Another evidence file already uses the ID. |
 | `duplicate-subject` | error | Another evidence file already describes the subject. |
@@ -1407,9 +1153,6 @@ is still used.
 | `program-not-found` | warning | A program of `run`, a locator, or `[verify]` is not on `PATH`. |
 | `input-not-ready` | warning | A produced input has not been produced yet. |
 | `verify-unused` | warning | `[verify]` without a production that writes the subject. |
-| `schema-file` | error | The declared JSON Schema file could not be read. |
-| `schema-definition` | error | The declared subject schema could not be compiled or its settings conflict with the subject format. |
-| `subject-schema` | error | The current subject does not match its `[schema]`. |
 | `snapshot-missing` | warning | The adopted version is not in the object store. |
 | `claim-broken` | error | A claim cannot be resolved. |
 | `generated-orphaned` | error | Generated claims remain from a production that was removed, stopped writing claims, or changed its namespace. |

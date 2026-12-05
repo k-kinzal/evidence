@@ -199,7 +199,7 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
     let replay = ReplayState {
         version: ReplayState::VERSION,
         object: ObjectId::of(b"replay"),
-        inputs: vec!["log".into(), "source#β".into()],
+        inputs: vec!["log".into(), "source".into()],
     };
     let mut record = Record {
         dependencies: replay.inputs.iter().cloned().collect(),
@@ -228,7 +228,7 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
             ..replay.clone()
         },
         ReplayState {
-            inputs: vec!["source#β".into(), "log".into()],
+            inputs: vec!["source".into(), "log".into()],
             ..replay.clone()
         },
         ReplayState {

@@ -93,7 +93,7 @@ pub struct InitOptions {
 
 /// Sets up a wiki in the project containing `dir` (creating the project if there is none).
 pub fn init(dir: &Path, opts: &InitOptions) -> Result<Written> {
-    let project = match Project::open(dir) {
+    let mut project = match Project::open(dir) {
         Ok(p) => p,
         Err(_) => Project::init(dir).context("creating an Evidence project")?,
     };
@@ -288,9 +288,41 @@ pub fn new_page(cwd: &Path, opts: &NewPage) -> Result<Created> {
         cwd.join(&opts.path)
     };
     let parent = abs.parent().context("the page needs a file name")?;
-    std::fs::create_dir_all(parent)?;
-    let abs =
-        std::fs::canonicalize(parent)?.join(abs.file_name().context("the page needs a file name")?);
+    let file_name = abs.file_name().context("the page needs a file name")?;
+    // Verify containment before creating any directories on disk.
+    let mut existing = parent;
+    let mut pending = Vec::new();
+    while !existing.exists() {
+        let Some(name) = existing.file_name() else {
+            bail!(
+                "{} is outside the project {}",
+                abs.display(),
+                root.display()
+            );
+        };
+        pending.push(name.to_os_string());
+        existing = existing.parent().unwrap_or_else(|| Path::new("/"));
+    }
+    let mut resolved_parent = std::fs::canonicalize(existing)?;
+    for segment in pending.into_iter().rev() {
+        if segment == ".." || segment == "." {
+            bail!(
+                "{} is outside the project {}",
+                abs.display(),
+                root.display()
+            );
+        }
+        resolved_parent.push(segment);
+    }
+    if !resolved_parent.starts_with(&root) {
+        bail!(
+            "{} is outside the project {}",
+            resolved_parent.join(file_name).display(),
+            root.display()
+        );
+    }
+    std::fs::create_dir_all(&resolved_parent)?;
+    let abs = std::fs::canonicalize(&resolved_parent)?.join(file_name);
     let rel_path = rel(&root, &abs);
     if !abs.starts_with(&root) {
         bail!(

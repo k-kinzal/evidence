@@ -5,10 +5,9 @@ use std::fs::{self, File};
 use std::io::{self, Read, Seek};
 use std::path::Path;
 
-use argon2::{Algorithm, Argon2, Block, Params, Version};
-use evidence_ledger::Domain;
+use evidence_ledger::Visibility;
+use evidence_ledger::confidentiality::{Envelope, SALT_LEN, ScopedKey, dependency_key, fresh_salt};
 use evidence_ledger::objects::{EncryptionKey, Hasher, ObjectId, ObjectKind, ObjectRef, Store};
-use zeroize::Zeroizing;
 
 use crate::format::{PendingSnapshot, Production, ReplayState, SnapshotStorage, State};
 use crate::layout::Layout;
@@ -16,7 +15,6 @@ use crate::snapshot::{Resolver, disk_snapshot};
 use crate::workspace::{Pair, Workspace};
 use crate::{Error, Result};
 
-const SALT: usize = 16;
 const STATE_LIMIT: u64 = 4 * 1024 * 1024;
 
 pub(crate) fn publish(
@@ -47,28 +45,27 @@ pub(crate) fn publish(
         {
             return Ok(None);
         }
-        let key = layout
+        let master = layout
             .key()
             .ok_or_else(|| Error::Invalid("missing project key".into()))?;
+        let scoped = ScopedKey::grant_body(master)?;
         let context = project_context(&pair.id);
         return publish_body(
             layout,
             &encrypted,
             object,
             state,
-            key,
+            scoped.as_encryption_key(),
             &context,
             &[],
             Vec::new(),
             ReplayState::PROJECT_KEY,
         );
     }
-    if pair.membership.is_some()
-        || pair.file.members.is_some()
-        || pair
-            .file
-            .subject_writer()
-            .is_some_and(Production::uses_previous_subject)
+    if pair
+        .file
+        .subject_writer()
+        .is_some_and(Production::uses_previous_subject)
     {
         return Ok(None);
     }
@@ -96,7 +93,7 @@ pub(crate) fn publish(
         if reference.id() == pair.id && !reference.is_fixed() {
             continue;
         }
-        let Some(version) = resolver.version_of(reference).ok() else {
+        let Ok(version) = resolver.version_of(reference) else {
             return Ok(None);
         };
         if !dependencies
@@ -104,7 +101,7 @@ pub(crate) fn publish(
             .is_some_and(|(id, storage, tree)| {
                 *id == version.snapshot()
                     && *storage == version.storage()
-                    && tree.is_none_or(|tree| tree == (version.object().kind == ObjectKind::Tree))
+                    && *tree == (version.object().kind == ObjectKind::Tree)
             })
         {
             return Ok(None);
@@ -117,17 +114,10 @@ pub(crate) fn publish(
     let mut snapshots = Vec::new();
     for (id, (snapshot, class, directory)) in dependencies {
         let source = class.map_or_else(|| store.clone(), |class| store.scoped(class.into()));
-        let Some(kind) = directory
-            .map(|tree| {
-                if tree {
-                    ObjectKind::Tree
-                } else {
-                    ObjectKind::Blob
-                }
-            })
-            .or_else(|| source.kind(&snapshot))
-        else {
-            return Ok(None);
+        let kind = if directory {
+            ObjectKind::Tree
+        } else {
+            ObjectKind::Blob
         };
         inputs.push(id);
         snapshots.push((source, snapshot, kind));
@@ -143,12 +133,10 @@ pub(crate) fn publish(
         let file = snapshot_stream(layout, &source, snapshot, kind)?;
         files.push(Input { file, kind });
     }
-    let mut salt = [0; SALT];
-    getrandom::fill(&mut salt)
-        .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
+    let salt = fresh_salt()?;
     let context = context(&pair.id, &inputs)?;
     let digest = prehash_stream(&salt, &context, &mut files)?;
-    let key = derive(&salt, &digest)?;
+    let key = dependency_key(&salt, &digest)?;
     publish_body(
         layout,
         &encrypted,
@@ -192,8 +180,7 @@ fn publish_body(
         pin.run = None;
         pin.recorded_by = None;
     }
-    let metadata =
-        Zeroizing::new(serde_json::to_vec(&portable).map_err(|e| Error::Invalid(e.to_string()))?);
+    let metadata = serde_json::to_vec(&portable).map_err(|e| Error::Invalid(e.to_string()))?;
     if metadata.len() as u64 > STATE_LIMIT {
         return Ok(None);
     }
@@ -207,7 +194,7 @@ fn publish_body(
         .chain(body);
     let object = layout
         .shared_objects()
-        .write_stream(Domain::Replay, |writer| {
+        .write_stream(Visibility::Confidential, |writer| {
             writer.write_all(prefix).map_err(|e| replay_io(&e))?;
             key.encrypt_object(reader, writer, context)
                 .map_err(|e| replay_io(&e))?;
@@ -220,7 +207,7 @@ fn publish_body(
     }))
 }
 
-type Dependencies = BTreeMap<String, (ObjectId, Option<SnapshotStorage>, Option<bool>)>;
+type Dependencies = BTreeMap<String, (ObjectId, Option<SnapshotStorage>, bool)>;
 
 fn same_basis(id: &str, before: &State, after: &State) -> bool {
     before.content.as_ref().is_some_and(|content| {
@@ -279,11 +266,7 @@ fn replay_io(error: &io::Error) -> Error {
     Error::Invalid(format!("replay stream: {error}"))
 }
 
-fn prehash_stream(
-    salt: &[u8; SALT],
-    context: &[u8],
-    inputs: &mut [Input],
-) -> Result<Zeroizing<[u8; 32]>> {
+fn prehash_stream(salt: &[u8; SALT_LEN], context: &[u8], inputs: &mut [Input]) -> Result<[u8; 32]> {
     let mut hasher = Hasher::new();
     hasher.update(b"evidence-replay-kdf/v1\0");
     hasher.update(salt);
@@ -301,14 +284,14 @@ fn prehash_stream(
         }
         input.rewind().map_err(|e| replay_io(&e))?;
     }
-    Ok(Zeroizing::new(*hasher.finish().as_bytes()))
+    Ok(*hasher.finish().as_bytes())
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(untagged, deny_unknown_fields)]
 pub(crate) enum AcquisitionProof {
     Public { snapshot: ObjectRef },
-    Project { key: ObjectId, sealed: String },
+    Project(Envelope),
 }
 
 impl AcquisitionProof {
@@ -324,54 +307,32 @@ impl AcquisitionProof {
         let key = layout
             .key()
             .ok_or_else(|| Error::Invalid("missing key for confidential acquisition".into()))?;
-        let context = [b"evidence-acquisition/v2\0".as_slice(), pair.id.as_bytes()].concat();
-        let bytes = serde_json::to_vec(&snapshot).map_err(|e| Error::Invalid(e.to_string()))?;
-        let sealed = key.seal(&context, &bytes).map_err(|e| replay_io(&e))?;
-        Ok(Self::Project {
-            key: key.id(),
-            sealed: hex::encode(sealed),
-        })
+        let envelope = Envelope::seal(key, &("evidence-acquisition/v2", &pair.id), &snapshot)?;
+        Ok(Self::Project(envelope))
     }
 
     pub(crate) fn verifies(&self, layout: &Layout, id: &str, snapshot: ObjectRef) -> Result<bool> {
         match self {
             Self::Public { snapshot: expected } => Ok(*expected == snapshot),
-            Self::Project { key, sealed } => {
-                let owner = layout
-                    .key()
-                    .filter(|owner| owner.id() == *key)
+            Self::Project(envelope) => {
+                let owner = layout.key().ok_or_else(|| {
+                    Error::Invalid("project key required to verify acquisition".into())
+                })?;
+                let expected: ObjectRef = envelope
+                    .open(owner, &("evidence-acquisition/v2", id))?
                     .ok_or_else(|| {
-                        Error::Invalid("project key required to verify acquisition".into())
-                    })?;
-                let context = [b"evidence-acquisition/v2\0".as_slice(), id.as_bytes()].concat();
-                let ciphertext = hex::decode(sealed)
-                    .map_err(|_| Error::Invalid("invalid acquisition ciphertext".into()))?;
-                let clear = owner
-                    .open(&context, &ciphertext)
-                    .map_err(|e| replay_io(&e))?;
-                let expected: ObjectRef =
-                    serde_json::from_slice(&clear).map_err(|e| Error::Invalid(e.to_string()))?;
+                    Error::Invalid("project key required to verify acquisition".into())
+                })?;
                 Ok(expected == snapshot)
             }
         }
     }
 }
 
-fn derive(salt: &[u8; SALT], digest: &[u8; 32]) -> Result<EncryptionKey> {
-    let params = Params::new(65_536, 3, 4, Some(32))
-        .map_err(|_| Error::Invalid("invalid replay key parameters".into()))?;
-    let mut blocks = Zeroizing::new(vec![Block::default(); params.block_count()]);
-    let mut key = Zeroizing::new([0; 32]);
-    Argon2::new(Algorithm::Argon2id, Version::V0x13, params)
-        .hash_password_into_with_memory(digest, salt, key.as_mut(), blocks.as_mut_slice())
-        .map_err(|_| Error::Invalid("cannot derive replay key".into()))?;
-    Ok(EncryptionKey::new(key))
-}
-
 pub(crate) fn contains(layout: &Layout, replay: &ReplayState) -> bool {
     layout
         .shared_objects()
-        .contains(Domain::Replay, &replay.object)
+        .contains(Visibility::Confidential, &replay.object)
 }
 
 /// Attempts to materialize locked accepted revisions whose fixed inputs are already present.
@@ -560,6 +521,30 @@ pub(crate) fn open_snapshot(
     Ok(open_version(layout, ws, id, replay)?.map(|(_, snapshot)| snapshot.digest))
 }
 
+/// Decodes a confidential snapshot into an isolated scratch store without touching `.evidence/`.
+pub(crate) fn open_snapshot_readonly(
+    layout: &Layout,
+    ws: &Workspace,
+    scratch_store: &Store,
+    scratch_dir: &Path,
+    id: &str,
+    replay: &ReplayState,
+) -> Result<Option<ObjectId>> {
+    if layout.key().is_none() {
+        return Ok(None);
+    }
+    Ok(decode_into(
+        layout,
+        ws,
+        scratch_store,
+        scratch_dir,
+        id,
+        replay,
+        &mut BTreeMap::new(),
+    )?
+    .map(|(_, snapshot)| snapshot.digest))
+}
+
 pub(crate) fn open_version(
     layout: &Layout,
     ws: &Workspace,
@@ -579,42 +564,61 @@ fn decode(
     replay: &ReplayState,
     tried: &mut BTreeMap<String, ObjectId>,
 ) -> Result<Option<(State, ObjectRef)>> {
+    let tmp = staging_dir(layout)?;
+    decode_into(layout, ws, ws.store(), tmp.path(), id, replay, tried)
+}
+
+fn decode_into(
+    layout: &Layout,
+    ws: &Workspace,
+    target_store: &Store,
+    scratch_dir: &Path,
+    id: &str,
+    replay: &ReplayState,
+    tried: &mut BTreeMap<String, ObjectId>,
+) -> Result<Option<(State, ObjectRef)>> {
     let objects = layout.shared_objects();
-    if !objects.contains(Domain::Replay, &replay.object) {
+    if !objects.contains(Visibility::Confidential, &replay.object) {
         return Ok(None);
     }
     let verify_parts = || {
-        objects.copy_from([evidence_ledger::ObjectRoot::replay(replay.object)], |_| {
-            Ok(None)
-        })
+        objects.copy_from(
+            [evidence_ledger::ObjectRoot::confidential(replay.object)],
+            |_| Ok(None),
+        )
     };
-    let mut stream = objects.open(Domain::Replay, &replay.object)?;
+    let mut stream = objects.open(Visibility::Confidential, &replay.object)?;
     let (key, context, inputs, marker) = if replay.version == ReplayState::PROJECT_KEY {
-        let Some(key) = layout.key() else {
+        let Some(master) = layout.key() else {
             return Ok(None);
         };
-        (key.clone(), project_context(id), Vec::new(), replay.object)
+        let scoped = ScopedKey::grant_body(master)?;
+        (
+            scoped.as_encryption_key().clone(),
+            project_context(id),
+            Vec::new(),
+            replay.object,
+        )
     } else {
         let Some(mut inputs) = input_files(layout, ws, &replay.inputs)? else {
             verify_parts()?;
             return Ok(None);
         };
-        let mut salt = [0; SALT];
+        let mut salt = [0; SALT_LEN];
         stream.read_exact(&mut salt).map_err(|e| replay_io(&e))?;
         let context = context(id, &replay.inputs)?;
         let digest = prehash_stream(&salt, &context, &mut inputs)?;
         (
-            derive(&salt, &digest)?,
+            dependency_key(&salt, &digest)?,
             context,
             inputs,
-            ObjectId::of(digest.as_slice()),
+            ObjectId::of(&digest),
         )
     };
     if tried.insert(id.to_owned(), marker) == Some(marker) {
         return Ok(None);
     }
-    let tmp = staging_dir(layout)?;
-    let mut decoded = tempfile::tempfile_in(tmp.path()).map_err(|e| replay_io(&e))?;
+    let mut decoded = tempfile::tempfile_in(scratch_dir).map_err(|e| replay_io(&e))?;
     match key.decrypt_object(stream, &mut decoded, &context) {
         Ok(_) => {}
         Err(e)
@@ -646,11 +650,7 @@ fn decode(
     if len > STATE_LIMIT {
         return Err(Error::Invalid("invalid replay metadata length".into()));
     }
-    let mut metadata = Zeroizing::new(vec![
-        0;
-        usize::try_from(len)
-            .map_err(|e| Error::Invalid(e.to_string()))?
-    ]);
+    let mut metadata = vec![0; usize::try_from(len).map_err(|e| Error::Invalid(e.to_string()))?];
     decoded
         .read_exact(&mut metadata)
         .map_err(|e| replay_io(&e))?;
@@ -663,8 +663,12 @@ fn decode(
             .filter(|deps| deps.keys().eq(replay.inputs.iter()))
             .ok_or_else(|| Error::Invalid("invalid restored inputs".into()))?
     };
-    let store = ws.store();
-    let encrypted = store.scoped(evidence_ledger::objects::Storage::Encrypted);
+    let store = target_store;
+    let encrypted = if target_store.root() == ws.store().root() {
+        store.scoped(evidence_ledger::objects::Storage::Encrypted)
+    } else {
+        store.scoped(evidence_ledger::objects::Storage::Plain)
+    };
     let actual = if directory {
         crate::replay_archive::read(&encrypted, &mut decoded)?
     } else {
@@ -672,18 +676,20 @@ fn decode(
     };
     if state.shared_baseline.is_some()
         || state.content.as_ref().is_some_and(|s| {
-            s.snapshot != actual
-                || s.directory.is_some_and(|tree| tree != directory)
-                || s.storage == Some(SnapshotStorage::Plain)
+            s.snapshot != actual || s.directory != directory || s.storage == SnapshotStorage::Plain
         })
     {
         return Err(Error::Invalid("invalid restored snapshot".into()));
     }
     for ((expected, class, directory), mut input) in deps.values().zip(inputs) {
-        if directory.is_some_and(|tree| tree != (input.kind == ObjectKind::Tree)) {
+        if *directory != (input.kind == ObjectKind::Tree) {
             return Err(Error::Invalid("invalid restored input kind".into()));
         }
-        let store = store.scoped(class.unwrap_or(SnapshotStorage::Encrypted).into());
+        let store = if target_store.root() == ws.store().root() {
+            store.scoped(class.unwrap_or(SnapshotStorage::Encrypted).into())
+        } else {
+            store.scoped(evidence_ledger::objects::Storage::Plain)
+        };
         if input.kind == ObjectKind::Tree {
             if crate::replay_archive::read(&store, &mut input.file)? != *expected {
                 return Err(Error::Invalid("invalid restored directory input".into()));

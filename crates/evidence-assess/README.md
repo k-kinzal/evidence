@@ -6,7 +6,7 @@ text. Install it from the workspace with `cargo install --path crates/evidence-a
 ```sh
 evidence assess citation-correctness --provider ollama --model nimble report 'notes#release-date'
 evidence assess citation-correctness --provider jev --jobs 8 --json reports/
-cat report.md.asse
+evidence assess show report
 ```
 
 Targets can be Evidence IDs, paths, or directories. Append `#claim` to select one
@@ -83,24 +83,22 @@ are passed in HTTP headers and are kept out of the run archive.
 
 List recorded runs with `evidence assess show TARGET`. Add a run ID to read the complete archive.
 
-The assessment sidecar replaces the final `.evid` suffix with `.asse`. For example,
-`report.md.evid` has `report.md.asse`. A sidecar contains the Evidence ID, each run
-ID, claim IDs, selected versions and ranges, and results. A run spanning several Evidence
-IDs uses the same run ID in every sidecar.
+Assessment runs are stored as Core-managed evaluation records (in the `assess` namespace)
+linked to each evaluated Evidence ID. Each archived run contains the Evidence IDs, run ID,
+claim IDs, selected versions and ranges, original request and response bodies, endpoint,
+specified and returned model identifiers, provider request IDs, and results. A run spanning
+several Evidence IDs shares the same run ID across all owning pairs.
 
-The object store holds the complete run, including the original request and
-response bodies, endpoint, specified and returned model identifiers, and any
-request IDs returned by the provider. The archive uses the project's encryption
-setting. Keep the local object store and its key with the `.asse` files to replay
-those runs. The `.asse` files themselves contain the result values and their
-references.
+Public runs (whose captured inputs are all public) are stored in plaintext and can be shared
+with peers; confidential runs are encrypted using the project key and stay local unless
+participants share the key.
 
 ```sh
 evidence assess replay report sha256:RUN_DIGEST
 ```
 
 Replay resends every original request in the run with its original grouping and
-model parameter, then appends the new results to the sidecars. For a custom
+model parameter, then records the new evaluation run. For a custom
 endpoint, pass the original URL again with `--endpoint`. Replaying a hosted model
 requires that the provider still accepts the recorded model and request. Providers
 can return different probabilities for the same request. Run

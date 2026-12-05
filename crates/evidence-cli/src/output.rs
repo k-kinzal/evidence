@@ -2,12 +2,12 @@
 
 use std::io::{IsTerminal, Write};
 
-use evidence_client::core::Health;
+use evidence_client::Health;
 use serde::Serialize;
 
 use crate::cli::ColorChoice;
 
-pub(crate) use evidence_client::core::JSON_VERSION;
+pub(crate) const JSON_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Style {

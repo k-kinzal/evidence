@@ -4,10 +4,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
-use evidence_ledger::Domain;
+use evidence_ledger::Visibility;
+use evidence_ledger::confidentiality::ScopedKey;
+use evidence_ledger::journal::Transaction;
 use evidence_ledger::objects::ObjectId;
 use serde::{Deserialize, Serialize};
-use zeroize::Zeroizing;
 
 use crate::format::{
     self, PendingSnapshot, PinRecord, PlainSnapshot, ReplayState, SnapshotStorage, State, document,
@@ -15,14 +16,12 @@ use crate::format::{
 use crate::layout::Layout;
 use crate::protection::{self, SharedSnapshots};
 use crate::{Error, Result};
-use evidence_ledger::journal::Transaction;
 
-const PIN_CONTEXT: &[u8] = b"evidence-pin-lock/v1\0";
+const STATE_ENC_PREFIX: &[u8] = b"EVENC1";
 
 #[derive(Default, Debug)]
 pub(crate) struct AdoptedSubjects {
     entries: BTreeMap<String, AcceptedSubject>,
-    aliases: BTreeMap<String, String>,
     pub(crate) staged_public: BTreeMap<String, ObjectId>,
 }
 
@@ -54,16 +53,16 @@ impl AcceptedSubject {
 
         let mut objects = Vec::new();
         if let Some(plain) = self.plain {
-            objects.push(ObjectRoot::plain(
+            objects.push(ObjectRoot::public(
                 plain.object,
                 crate::plain::snapshot_kind(plain),
             ));
         }
         if let Some(replay) = &self.replay {
-            objects.push(ObjectRoot::replay(replay.object));
+            objects.push(ObjectRoot::confidential(replay.object));
         }
         if let Some(Pins::Encrypted { object, .. }) = self.pins {
-            objects.push(ObjectRoot::pins(object));
+            objects.push(ObjectRoot::confidential(object));
         }
         objects
     }
@@ -71,10 +70,7 @@ impl AcceptedSubject {
 
 impl AdoptedSubjects {
     pub(crate) fn entry(&self, id: &str) -> AcceptedSubject {
-        self.entries
-            .get(self.aliases.get(id).map_or(id, String::as_str))
-            .cloned()
-            .unwrap_or_default()
+        self.entries.get(id).cloned().unwrap_or_default()
     }
 
     pub(crate) fn replace(&mut self, id: &str, entry: AcceptedSubject) {
@@ -118,15 +114,7 @@ impl AdoptedSubjects {
             if !record.deleted {
                 let record = record.opened(layout)?.unwrap_or(record);
                 if record.adoption != AcceptedSubject::default() {
-                    let key = if record.definition.contains("member_of") {
-                        identity(&record.definition)?
-                    } else {
-                        id.clone()
-                    };
-                    if key != id {
-                        subjects.aliases.insert(id, key.clone());
-                    }
-                    subjects.entries.insert(key, record.adoption);
+                    subjects.entries.insert(id, record.adoption);
                 }
             }
         }
@@ -159,11 +147,15 @@ impl AdoptedSubjects {
         match &entry.pins {
             Some(Pins::Plain { claims }) => state.pins.clone_from(claims),
             Some(Pins::Encrypted { key, object }) => {
-                if let Some(owner) = layout.key().filter(|owner| owner.id() == *key) {
+                let scoped = layout
+                    .key()
+                    .and_then(|master| ScopedKey::record_field(master, "pins").ok())
+                    .filter(|scoped| scoped.id() == *key);
+                if let Some(scoped) = scoped {
                     let mut bytes = Vec::new();
                     layout
                         .shared_objects()
-                        .open(Domain::Pins, object)
+                        .open(Visibility::Confidential, object)
                         .and_then(|mut reader| {
                             reader.read_to_end(&mut bytes).map_err(|e| {
                                 evidence_ledger::objects::Error::Io {
@@ -173,8 +165,8 @@ impl AdoptedSubjects {
                             })
                         })
                         .map_err(|e| e.to_string())?;
-                    let clear = owner
-                        .open(&pin_context(&id), &bytes)
+                    let clear = scoped
+                        .open(id.as_bytes(), &bytes)
                         .map_err(|e| e.to_string())?;
                     state.pins = serde_json::from_slice(&clear).map_err(|e| e.to_string())?;
                 } else {
@@ -270,7 +262,9 @@ impl AdoptedSubjects {
             pins,
             acquisition: shared.acquisition,
         };
-        if entry.acquisition.is_some()
+        // Enforce mutual exclusion: confidential replay or acquisition clears public snapshot.
+        if entry.replay.is_some()
+            || entry.acquisition.is_some()
             || format::document::definition_in(text)
                 .and_then(|doc| doc.get("productions")?.as_array().cloned())
                 .is_some_and(|productions| {
@@ -281,7 +275,9 @@ impl AdoptedSubjects {
         {
             entry.plain = None;
             entry.public_run = None;
-            entry.replay = None;
+            if entry.acquisition.is_some() {
+                entry.replay = None;
+            }
             if matches!(entry.pins, Some(Pins::Plain { .. })) {
                 entry.pins = None;
             }
@@ -348,7 +344,11 @@ impl AcceptedSubject {
         if state.pins.is_empty()
             && let Some(Pins::Encrypted { key, .. }) = self.pins
         {
-            state.pins_locked = layout.key().is_none_or(|owner| owner.id() != key);
+            let matches_key = layout
+                .key()
+                .and_then(|master| ScopedKey::record_field(master, "pins").ok())
+                .is_some_and(|scoped| scoped.id() == key);
+            state.pins_locked = !matches_key;
         }
     }
 }
@@ -360,14 +360,11 @@ fn path(layout: &Layout) -> PathBuf {
 pub(crate) fn identity(text: &str) -> Result<String> {
     let definition = document::definition_in(text)
         .ok_or_else(|| Error::Invalid("invalid evidence identity".into()))?;
-    let get = |key: &str| definition.get(key).and_then(toml::Value::as_str);
-    if let Some(id) = get("id") {
-        return Ok(id.to_owned());
-    }
-    if let (Some(parent), Some(member)) = (get("member_of"), get("member")) {
-        return Ok(format!("{parent}#{member}"));
-    }
-    Err(Error::Invalid("missing evidence identity".into()))
+    definition
+        .get("id")
+        .and_then(toml::Value::as_str)
+        .map(str::to_owned)
+        .ok_or_else(|| Error::Invalid("missing evidence identity".into()))
 }
 
 fn context(id: &str, entry: Option<&AcceptedSubject>) -> Result<Vec<u8>> {
@@ -384,15 +381,16 @@ fn stage_private_state(
     auth: &[u8],
     state: &State,
 ) -> Result<()> {
-    let path = layout.index().path().to_owned();
-    let payload = Zeroizing::new(serde_json::to_vec(state).map_err(json_error)?);
-    let mut value = Zeroizing::new(ObjectId::of(auth).as_bytes().to_vec());
+    let payload = serde_json::to_vec(state).map_err(json_error)?;
+    let mut value = ObjectId::of(auth).as_bytes().to_vec();
     if layout.config().config.store.encryption_enabled() {
         let key = layout
             .key()
             .ok_or_else(|| Error::Invalid("project key unavailable".into()))?;
-        let cipher = key.seal(auth, &payload).map_err(|e| Error::io(&path, e))?;
-        value.extend(hex::encode(cipher).bytes());
+        let scoped = ScopedKey::local_state(key)?;
+        let cipher = scoped.seal(auth, &payload)?;
+        value.extend_from_slice(STATE_ENC_PREFIX);
+        value.extend_from_slice(&cipher);
     } else {
         value.extend_from_slice(&payload);
     }
@@ -402,30 +400,24 @@ fn stage_private_state(
 
 fn read_local(layout: &Layout, id: &str, auth: &[u8]) -> Result<Option<State>, String> {
     let cached = layout.index().get("state", id).map_err(|e| e.to_string())?;
-    let bytes = match cached
+    let Some(payload) = cached
         .as_deref()
         .and_then(|v| v.strip_prefix(&ObjectId::of(auth).as_bytes()[..]))
-    {
-        Some(payload) => Zeroizing::new(payload.to_vec()),
-        None => return Ok(None),
+    else {
+        return Ok(None);
     };
-    if bytes.starts_with(b"{") {
-        serde_json::from_slice(&bytes)
-            .map(Some)
-            .map_err(|e| e.to_string())
-    } else {
-        let cipher = std::str::from_utf8(&bytes).map_err(|e| e.to_string())?;
+    if let Some(cipher) = payload.strip_prefix(STATE_ENC_PREFIX) {
         layout
             .key()
             .map(|key| protection::open_state(key, auth, cipher))
             .transpose()
+    } else if payload.starts_with(b"{") {
+        serde_json::from_slice(payload)
+            .map(Some)
+            .map_err(|e| e.to_string())
+    } else {
+        Err("invalid local worktree state encoding".into())
     }
-}
-
-fn pin_context(id: &str) -> Vec<u8> {
-    let mut auth = PIN_CONTEXT.to_vec();
-    auth.extend(id.as_bytes());
-    auth
 }
 
 fn publish_pins(
@@ -446,10 +438,7 @@ fn publish_pins(
     let public = pins.iter().all(|(id, pin)| {
         written.contains(id.as_str())
             && pin.content.storage == Some(SnapshotStorage::Plain)
-            && pin
-                .content
-                .snapshot
-                .is_some_and(|snapshot| published(subject, snapshot))
+            && published(subject, pin.content.snapshot)
             && pin.evidence.iter().all(|reference| {
                 reference.storage == Some(SnapshotStorage::Plain)
                     && reference
@@ -471,15 +460,14 @@ fn publish_pins(
     let Some(key) = layout.key() else {
         return Ok(None);
     };
-    let payload = Zeroizing::new(serde_json::to_vec(&pins).map_err(json_error)?);
-    let encrypted = key
-        .seal(&pin_context(subject), &payload)
-        .map_err(|e| Error::io(path(layout), e))?;
+    let scoped = ScopedKey::record_field(key, "pins")?;
+    let payload = serde_json::to_vec(&pins).map_err(json_error)?;
+    let encrypted = scoped.seal(subject.as_bytes(), &payload)?;
     let object = layout
         .shared_objects()
-        .put(Domain::Pins, encrypted.as_slice())?;
+        .put(Visibility::Confidential, encrypted.as_slice())?;
     Ok(Some(Pins::Encrypted {
-        key: key.id(),
+        key: scoped.id(),
         object,
     }))
 }

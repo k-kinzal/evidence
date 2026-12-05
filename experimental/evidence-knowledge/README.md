@@ -57,15 +57,15 @@ Use Evidence's version history to inspect what earlier graph versions recorded.
 
 ## Author a graph
 
-Generate the two subject schemas for the corresponding `.evid` files.
+Generate the two subject schemas for external validation or tooling:
 
 ```sh
 evidence knowledge schema ontology > ontology.schema.json
 evidence knowledge schema graph > graph.schema.json
 ```
 
-Declare `[schema]` with `json_schema = "ontology.schema.json"` for an ontology input and
-`json_schema = "graph.schema.json"` for a graph. For a hand-written graph, add a Core
+Validate subjects via `[verify]` (for example `run = ["evidence-knowledge", "verify", "{output}"]`).
+For a hand-written graph, add a Core
 claim for `/ontology` and for each `/entities/ID` and `/statements/ID`. Cite an external
 Evidence pair at the most specific range that supports the text. The reference graph
 uses the following pattern to ground its Ledger definition.
@@ -92,9 +92,6 @@ id = "my.graph"
 
 [storage]
 encryption = false
-
-[schema]
-json_schema = "graph.schema.json"
 
 [verify]
 run = ["evidence-knowledge", "verify", "{output}"]

@@ -57,12 +57,7 @@ impl fmt::Display for PageKind {
 
 impl WikiPage {
     pub(crate) fn read(file: &evidence::format::EvidenceFile) -> serde_json::Result<Self> {
-        if let Some(value) = file.extensions.get("wiki") {
-            return Self::deserialize(value);
-        }
-        // The v1 shorthand is part of the portable definition's original syntax.
-        let definition = serde_json::to_value(file)?;
-        definition
+        file.extensions
             .get("wiki")
             .map(Self::deserialize)
             .transpose()

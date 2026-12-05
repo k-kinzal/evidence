@@ -172,9 +172,9 @@ fn recovered_state(
             shared_baseline: Some(plain.definition),
             runs,
             content: (pair.file.content_mode() == ContentMode::Produced).then(|| ContentRecord {
-                directory: Some(plain.directory),
+                directory: plain.directory,
                 snapshot,
-                storage: Some(SnapshotStorage::Plain),
+                storage: SnapshotStorage::Plain,
                 updated_at: jiff::Timestamp::UNIX_EPOCH,
                 production: pair.file.subject_writer().map(|p| p.name.clone()),
                 run: None,
@@ -185,7 +185,7 @@ fn recovered_state(
     if local
         .content
         .as_ref()
-        .is_some_and(|c| c.snapshot != snapshot || c.storage != Some(SnapshotStorage::Plain))
+        .is_some_and(|c| c.snapshot != snapshot || c.storage != SnapshotStorage::Plain)
     {
         return Err(invalid());
     }

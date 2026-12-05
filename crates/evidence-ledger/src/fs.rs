@@ -54,6 +54,19 @@ pub fn write_once(path: &Path, bytes: &[u8]) -> Result<bool> {
     }
 }
 
+/// Synchronizes a file or directory descriptor to durable storage.
+///
+/// In debug/test builds, setting `EVIDENCE_TEST_FAST_IO=1` skips hardware flush barriers
+/// (`F_FULLFSYNC` on macOS) so broad in-process verification loops run in seconds without
+/// drive-cache contention. Release builds always perform a full sync.
+pub(crate) fn sync_file(file: &fs::File) -> io::Result<()> {
+    #[cfg(debug_assertions)]
+    if std::env::var_os("EVIDENCE_TEST_FAST_IO").is_some() {
+        return Ok(());
+    }
+    file.sync_all()
+}
+
 /// Writes `bytes` to `path` atomically.
 pub fn atomic_write(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let dir = path
@@ -62,7 +75,7 @@ pub fn atomic_write(path: &Path, bytes: &[u8]) -> io::Result<()> {
         .unwrap_or(Path::new("."));
     let mut tmp = tempfile::NamedTempFile::new_in(dir)?;
     tmp.write_all(bytes)?;
-    tmp.as_file().sync_all()?;
+    sync_file(tmp.as_file())?;
     tmp.persist(path).map_err(|e| e.error)?;
     Ok(())
 }

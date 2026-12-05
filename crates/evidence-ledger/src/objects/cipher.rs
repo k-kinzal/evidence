@@ -48,13 +48,51 @@ impl EncryptionKey {
         XChaCha20Poly1305::new(GenericArray::from_slice(self.0.as_slice()))
     }
 
+    /// Derives a cryptographically isolated subkey for a distinct purpose via HKDF-SHA256.
+    pub fn scoped(&self, purpose: &[u8]) -> io::Result<Self> {
+        let hk = hkdf::Hkdf::<sha2::Sha256>::new(
+            Some(b"evidence-ledger-hkdf/v1"),
+            self.0.as_ref().as_slice(),
+        );
+        let mut okm = Zeroizing::new([0u8; 32]);
+        hk.expand(purpose, okm.as_mut())
+            .map_err(|_| io::Error::other("HKDF key derivation failed"))?;
+        Ok(Self::new(okm))
+    }
+
     /// Seals small metadata with a fresh nonce and authenticated context.
     pub fn seal(&self, context: &[u8], bytes: &[u8]) -> io::Result<Vec<u8>> {
         let nonce = random::<NONCE>()?;
+        self.seal_with_nonce(&nonce, context, bytes)
+    }
+
+    /// Seals small metadata deterministically so independent peers producing identical
+    /// merge records converge to the exact same content-addressed record ID.
+    pub fn seal_deterministic(&self, context: &[u8], bytes: &[u8]) -> io::Result<Vec<u8>> {
+        let mut info = Vec::with_capacity(32 + 32 + 16);
+        info.extend_from_slice(b"merge-nonce/v1\0");
+        info.extend_from_slice(ObjectId::of(context).as_bytes());
+        info.extend_from_slice(ObjectId::of(bytes).as_bytes());
+        let hk = hkdf::Hkdf::<sha2::Sha256>::new(
+            Some(b"evidence-ledger-nonce/v1"),
+            self.0.as_ref().as_slice(),
+        );
+        let mut nonce = [0u8; NONCE];
+        hk.expand(&info, &mut nonce)
+            .map_err(|_| io::Error::other("deterministic nonce derivation failed"))?;
+        self.seal_with_nonce(&nonce, context, bytes)
+    }
+
+    fn seal_with_nonce(
+        &self,
+        nonce: &[u8; NONCE],
+        context: &[u8],
+        bytes: &[u8],
+    ) -> io::Result<Vec<u8>> {
         let cipher = self
             .cipher()
             .encrypt(
-                GenericArray::from_slice(&nonce),
+                GenericArray::from_slice(nonce),
                 Payload {
                     msg: bytes,
                     aad: context,

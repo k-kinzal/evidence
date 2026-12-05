@@ -85,9 +85,7 @@ pub(super) fn provisional(dir: &Path, manifest: &Manifest) -> Result<bool> {
     let bytes = serde_json::to_vec(&restore).map_err(|e| Error::Invalid(e.to_string()))?;
     atomic_write(&undo.path().join(MANIFEST), &bytes).map_err(|e| Error::io(undo.path(), e))?;
     sync_tree(undo.path())?;
-    let number = fs::read_dir(&root)
-        .map_err(|e| Error::io(&root, e))?
-        .count();
+    let number = next_sequence_number(&root)?;
     let ready = root.join(format!("{number:020}"));
     fs::rename(undo.path(), &ready).map_err(|e| Error::io(&ready, e))?;
     sync_directory(&root)?;
@@ -118,6 +116,11 @@ pub(super) fn recover(root: &Path) -> Result<usize> {
     let dir = root.join(OPERATION);
     if !dir.is_dir() {
         return Ok(0);
+    }
+    if dir.join("FAILED").is_file() {
+        return Err(Error::Invalid(
+            "previous operation rollback failed; manual inspection required".into(),
+        ));
     }
     if dir.join(COMMITTED).is_file() {
         retire(&dir)?;
@@ -175,6 +178,23 @@ fn rollback(entry: &Path) -> Result<()> {
     Ok(())
 }
 
+fn next_sequence_number(root: &Path) -> Result<u64> {
+    let mut max = None::<u64>;
+    for entry in fs::read_dir(root).map_err(|e| Error::io(root, e))? {
+        let entry = entry.map_err(|e| Error::io(root, e))?;
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        let stem = name.strip_suffix(".done").unwrap_or(&name);
+        if !stem.is_empty()
+            && stem.bytes().all(|b| b.is_ascii_digit())
+            && let Ok(n) = stem.parse::<u64>()
+        {
+            max = Some(max.map_or(n, |cur| cur.max(n)));
+        }
+    }
+    Ok(max.map_or(0, |n| n.saturating_add(1)))
+}
+
 fn retire(dir: &Path) -> Result<()> {
     let retired = dir.with_file_name("completed-operation");
     fs::rename(dir, &retired).map_err(|e| Error::io(dir, e))?;
@@ -214,5 +234,23 @@ impl Journal {
                 Err(error)
             }
         }
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sequence_numbers_advance_monotonically_across_existing_and_done_entries() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(next_sequence_number(dir.path()).unwrap(), 0);
+        fs::write(dir.path().join("00000000000000000000.done"), b"").unwrap();
+        assert_eq!(next_sequence_number(dir.path()).unwrap(), 1);
+        fs::write(dir.path().join("00000000000000000004"), b"").unwrap();
+        assert_eq!(next_sequence_number(dir.path()).unwrap(), 5);
+        fs::write(dir.path().join("notes.txt"), b"").unwrap();
+        assert_eq!(next_sequence_number(dir.path()).unwrap(), 5);
     }
 }

@@ -15,6 +15,7 @@ unsafe_code = "forbid"
 anyhow = "1"
 evidence-client = { path = "../../crates/evidence-client" }
 evidence-assess = { path = "../../crates/evidence-assess" }
+evidence-graph = { path = "../../crates/evidence-graph" }
 gpui = { version = "0.2.2", default-features = false, features = ["font-kit", "wayland", "x11"] }
 serde = "1"
 serde_json = "1"

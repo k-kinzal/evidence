@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::{Component, Path};
 
+use evidence_ledger::confidentiality::Envelope;
 use evidence_ledger::{ObjectId, ObjectRoot, RecordLinks};
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
@@ -54,33 +55,24 @@ impl Acquisition {
     }
 }
 
-/// Project-key encryption of private fields. Public routing links stay in the record header.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(super) struct DefinitionEnvelope {
-    key: ObjectId,
-    ciphertext: String,
-}
-
-/// Address of a production observation. A confidential observation is authenticated
-/// with the project key before its contents or digests can be inspected.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ObservationRef {
-    /// Shared manifest address of the observation body.
-    pub object: ObjectId,
-    /// Whether the observation body needs the project key.
-    pub sealed: bool,
-}
-
-impl ObservationRef {
-    pub(super) fn root(self) -> ObjectRoot {
-        if self.sealed {
-            ObjectRoot::replay(self.object)
-        } else {
-            ObjectRoot::plain(self.object, evidence_ledger::objects::ObjectKind::Blob)
-        }
-    }
+/// Public header fields authenticated by the record's confidentiality envelope.
+#[derive(Serialize)]
+struct PublicHeader<'a> {
+    version: u32,
+    id: &'a str,
+    line: &'a str,
+    branch: &'a str,
+    parents: &'a [ObjectId],
+    kind: RecordKind,
+    at: Option<Timestamp>,
+    author: Option<&'a str>,
+    path: &'a str,
+    dependencies: &'a BTreeSet<String>,
+    deleted: bool,
+    local_only: Option<&'a str>,
+    ancestor: Option<ObjectId>,
+    conflicts: &'a [String],
+    needs_run: bool,
 }
 
 /// One immutable version of an evidence ID.
@@ -88,9 +80,6 @@ impl ObservationRef {
 #[serde(deny_unknown_fields)]
 pub struct Record {
     pub(super) version: u32,
-    /// Observation selected by this adoption, independently of the chosen definition.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub observation: Option<ObservationRef>,
     /// The merged definition needs a new execution observation.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub needs_run: bool,
@@ -115,7 +104,7 @@ pub struct Record {
     /// Public evidence definition.
     pub definition: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(super) envelope: Option<DefinitionEnvelope>,
+    pub(super) envelope: Option<Envelope>,
     /// Public evidence IDs required by the definition or snapshot.
     pub dependencies: BTreeSet<String>,
     /// Whether this version removes the definition.
@@ -150,37 +139,43 @@ impl Record {
     pub fn definition_revision(&self) -> Option<ObjectId> {
         (!self.locked()).then(|| ObjectId::of(self.definition.as_bytes()))
     }
+
     pub(super) fn locked(&self) -> bool {
         self.envelope.is_some() && self.definition.is_empty()
     }
 
-    fn envelope_context(&self) -> Vec<u8> {
-        [
-            b"evidence-definition/v1\0".as_slice(),
-            self.id.as_bytes(),
-            b"\0",
-            self.path.as_bytes(),
-        ]
-        .concat()
+    fn public_header(&self) -> PublicHeader<'_> {
+        PublicHeader {
+            version: self.version,
+            id: &self.id,
+            line: &self.line,
+            branch: &self.branch,
+            parents: &self.parents,
+            kind: self.kind,
+            at: self.at,
+            author: self.author.as_deref(),
+            path: &self.path,
+            dependencies: &self.dependencies,
+            deleted: self.deleted,
+            local_only: self.local_only.as_deref(),
+            ancestor: self.ancestor,
+            conflicts: &self.conflicts,
+            needs_run: self.needs_run,
+        }
     }
 
     pub(crate) fn opened(&self, layout: &crate::layout::Layout) -> crate::Result<Option<Self>> {
         let Some(envelope) = self.envelope.as_ref().filter(|_| self.locked()) else {
             return Ok(None);
         };
-        let Some(key) = layout
-            .definition_key(false)?
-            .filter(|key| key.id() == envelope.key)
+        let Some(key) = layout.definition_key(false)? else {
+            return Ok(None);
+        };
+        let Some((definition, adoption)): Option<(String, AcceptedSubject)> =
+            envelope.open(&key, &self.public_header())?
         else {
             return Ok(None);
         };
-        let bytes = hex::decode(&envelope.ciphertext)
-            .map_err(|_| Error::Invalid("invalid definition ciphertext".into()))?;
-        let clear = key
-            .open(&self.envelope_context(), &bytes)
-            .map_err(|error| Error::io(&self.path, error))?;
-        let (definition, adoption): (String, AcceptedSubject) =
-            serde_json::from_slice(&clear).map_err(invalid_json)?;
         let mut result = self.clone();
         result.definition = definition;
         result.adoption = adoption;
@@ -196,46 +191,43 @@ impl Record {
             )));
         }
         evidence_ledger::Record::validate(&self)?;
-        let record = &mut self;
-        record.version = 2;
-        record.envelope = None;
-        let doc = document::definition_in(&record.definition)
+        self.version = 2;
+        self.envelope = None;
+        let doc = document::definition_in(&self.definition)
             .ok_or_else(|| Error::Invalid("invalid definition".into()))?;
         let encryption = doc
             .get("storage")
             .and_then(|s| s.get("encryption"))
             .and_then(toml::Value::as_bool);
-        let public_root = record.dependencies.is_empty()
+        let public_root = self.dependencies.is_empty()
             && !encryption.unwrap_or_else(|| layout.config().config.store.encryption_enabled());
-        let published_plain = record.adoption.plain.is_some_and(|plain| {
+        let published_plain = self.adoption.plain.is_some_and(|plain| {
             serde_json::to_vec(&doc).is_ok_and(|bytes| plain.definition == ObjectId::of(&bytes))
         });
-        let private = doc.get("version").and_then(toml::Value::as_integer) == Some(2)
-            && !public_root
+        let private = !public_root
             && !published_plain
             && !matches!(
-                record
-                    .adoption
+                self.adoption
                     .acquisition
                     .as_ref()
                     .and_then(|a| a.proof.as_ref()),
                 Some(crate::replay::AcquisitionProof::Public { .. })
             );
         if private {
+            // Clear any stale public snapshot references when upgrading to confidential.
+            self.adoption.plain = None;
+            self.adoption.public_run = None;
             let key = layout.definition_key(true)?.ok_or_else(|| {
                 Error::Invalid("missing project key for private definition".into())
             })?;
-            let clear = zeroize::Zeroizing::new(
-                serde_json::to_vec(&(&record.definition, &record.adoption))
-                    .map_err(invalid_json)?,
-            );
-            let sealed = key
-                .seal(&record.envelope_context(), &clear)
-                .map_err(|e| Error::io(&record.path, e))?;
-            record.envelope = Some(DefinitionEnvelope {
-                key: key.id(),
-                ciphertext: hex::encode(sealed),
-            });
+            let header = self.public_header();
+            let payload = (&self.definition, &self.adoption);
+            let envelope = if self.kind == RecordKind::Merge && self.at.is_none() {
+                Envelope::seal_merge(&key, &header, &payload)?
+            } else {
+                Envelope::seal(&key, &header, &payload)?
+            };
+            self.envelope = Some(envelope);
         }
         Ok(self)
     }
@@ -251,7 +243,7 @@ impl Record {
         self.attachments
             .values()
             .flat_map(BTreeMap::values)
-            .map(|&id| ObjectRoot::plain(id, evidence_ledger::objects::ObjectKind::Blob))
+            .map(|&id| ObjectRoot::public(id, evidence_ledger::objects::ObjectKind::Blob))
     }
 
     pub(super) fn clear_attachments(&mut self) {
@@ -262,7 +254,6 @@ impl Record {
         Self {
             version: 2,
             needs_run: false,
-            observation: None,
             id,
             line: MAIN.into(),
             branch: MAIN.into(),
@@ -320,7 +311,6 @@ impl evidence_ledger::Record for Record {
 
     fn objects(&self) -> Vec<ObjectRoot> {
         let mut roots = self.adoption.objects();
-        roots.extend(self.observation.map(ObservationRef::root));
         roots.extend(self.attachment_objects());
         roots
     }
@@ -334,9 +324,9 @@ impl evidence_ledger::Record for Record {
             || evidence_ledger::Error::Invalid(format!("invalid version record for `{}`", self.id));
         let path = Path::new(&self.path);
         if self.version != 2
-            || !valid_evidence_id(&self.id)
+            || !document::valid_id(&self.id)
             || self.attachments.keys().any(|key| !document::valid_id(key))
-            || self.dependencies.iter().any(|id| !valid_evidence_id(id))
+            || self.dependencies.iter().any(|id| !document::valid_id(id))
             || !portable_path(&self.path)
             || document::subject_path(path).is_none()
             || self.adoption.plain.is_some() && self.adoption.replay.is_some()
@@ -392,36 +382,44 @@ impl evidence_ledger::Record for Record {
             || evidence_ledger::Error::Invalid(format!("invalid version record for `{}`", self.id));
         let path = Path::new(&self.path);
         let parsed = format::parse(&self.definition, path);
-        if let Some(member) = parsed.member {
-            if !self.dependencies.contains(&member.member_of) {
+        let Some(file) = parsed.file else {
+            return Err(invalid());
+        };
+        if file.id != self.id
+            || file.subject.as_ref().is_some_and(|subject| {
+                subject_relative(path, subject).is_none()
+                    && self.local_only.as_deref() != Some(EXTERNAL_SUBJECT)
+            })
+        {
+            return Err(invalid());
+        }
+        // Verify public dependency header covers every dependency declared in the definition.
+        for dep in file
+            .productions
+            .iter()
+            .flat_map(|p| p.inputs.iter())
+            .chain(file.claims.iter().flat_map(|c| c.evidence.iter()))
+            .map(format::Reference::id)
+            .filter(|&id| id != self.id)
+        {
+            if !self.dependencies.contains(dep) {
                 return Err(invalid());
             }
-        } else if let Some(file) = parsed.file {
-            if file.id != self.id
-                || file.subject.as_ref().is_some_and(|subject| {
-                    subject_relative(path, subject).is_none()
-                        && self.local_only.as_deref() != Some(EXTERNAL_SUBJECT)
-                })
-            {
-                return Err(invalid());
-            }
-            let source = file.subject_writer().filter(|p| p.is_acquisition());
-            if source.is_some()
-                && (self.adoption.plain.is_some()
-                    || self.adoption.replay.is_some()
-                    || matches!(
-                        self.adoption.pins,
-                        Some(crate::adoption::Pins::Plain { .. })
-                    ))
-            {
-                return Err(invalid());
-            }
-            if let Some(acquisition) = &self.adoption.acquisition
-                && !acquisition.matches(source)
-            {
-                return Err(invalid());
-            }
-        } else {
+        }
+        let source = file.subject_writer().filter(|p| p.is_acquisition());
+        if source.is_some()
+            && (self.adoption.plain.is_some()
+                || self.adoption.replay.is_some()
+                || matches!(
+                    self.adoption.pins,
+                    Some(crate::adoption::Pins::Plain { .. })
+                ))
+        {
+            return Err(invalid());
+        }
+        if let Some(acquisition) = &self.adoption.acquisition
+            && !acquisition.matches(source)
+        {
             return Err(invalid());
         }
         if let Some(crate::adoption::Pins::Plain { claims }) = &self.adoption.pins
@@ -441,16 +439,6 @@ impl evidence_ledger::Record for Record {
         }
         Ok(())
     }
-}
-
-fn valid_evidence_id(id: &str) -> bool {
-    document::valid_id(id)
-        || id.split_once('#').is_some_and(|(parent, member)| {
-            document::valid_id(parent)
-                && !member.is_empty()
-                && member.len() <= 256
-                && !member.chars().any(char::is_control)
-        })
 }
 
 /// Resolve a declaration relative to its sidecar, keeping every component inside the project.

@@ -15,6 +15,3 @@ locator = { project = "sec-prod", query = "queries/vulns.sql" }
 
 [verify]
 run = ["jq", "-e", "length > 0", "{output}"]
-
-[schema]
-json_schema = "schemas/vulns.schema.json"

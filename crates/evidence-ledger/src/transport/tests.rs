@@ -1,27 +1,37 @@
-#![allow(clippy::unwrap_used)]
+#![allow(clippy::unwrap_used, clippy::panic)]
 
-use std::collections::BTreeMap;
-use std::time::Instant;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::io;
+use std::net::TcpListener;
+use std::path::Path;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use super::*;
+use crate::Visibility;
 use crate::test_record::TestRecord;
-use evidence_ledger::Domain;
 
 #[derive(Default)]
 struct DaemonConfig {
     receive: bool,
+    read: Vec<String>,
     write: BTreeMap<String, Vec<String>>,
     push_bytes: Option<u64>,
     peer_bytes: Option<u64>,
 }
 
 fn policy_for(config: DaemonConfig) -> Result<Policy> {
-    Policy::new(
+    let policy = Policy::new(
         config.receive,
         config.write,
         config.push_bytes,
         config.peer_bytes,
-    )
+    )?;
+    if config.read.is_empty() {
+        Ok(policy)
+    } else {
+        policy.with_read_allow(&config.read)
+    }
 }
 
 fn policy() -> Policy {
@@ -60,7 +70,11 @@ fn exchange<T>(server: &Server<TestRecord>, client: impl FnOnce(&str) -> T) -> T
                 }
             };
             stream.set_nonblocking(false).unwrap();
-            if let Err(error) = server.handle(&mut stream, origin) {
+            let peer = PeerIdentity {
+                ip: origin.ip(),
+                cert: None,
+            };
+            if let Err(error) = server.handle(&mut stream, &peer) {
                 send(&mut stream, &Reply::Error(error.to_string())).unwrap();
             }
         });
@@ -75,6 +89,22 @@ fn notes() -> TestRecord {
 }
 
 #[test]
+fn in_memory_peer_synchronizes_records_and_objects_without_disk_io() {
+    let origin = Ledger::<TestRecord>::in_memory();
+    let remote = Ledger::<TestRecord>::in_memory();
+    let record = notes();
+    let id = origin.save(&record).unwrap();
+
+    let mut peer = Peer::memory(remote.clone());
+    let report = peer.offer(id, &origin).unwrap();
+    assert!(report.added);
+    assert!(report.complete);
+    let fetched = peer.fetch("main", None, &History::new()).unwrap();
+    assert_eq!(*fetched, BTreeMap::from([(id, record.clone())]));
+    assert_eq!(remote.record(id).unwrap(), Some(record));
+}
+
+#[test]
 fn tcp_push_transfers_records_and_objects_once_and_fetch_recovers_them() {
     let source = tempfile::tempdir().unwrap();
     let destination = tempfile::tempdir().unwrap();
@@ -82,12 +112,14 @@ fn tcp_push_transfers_records_and_objects_once_and_fetch_recovers_them() {
     let server = server(destination.path(), policy());
     let contents = b"Evidence sent over the wire.\n";
     let origin_objects = origin.object_store();
-    let object = origin_objects.put(Domain::Plain, &contents[..]).unwrap();
+    let object = origin_objects
+        .put(Visibility::Public, &contents[..])
+        .unwrap();
     let mut record = notes();
     record.object = Some(object);
     let id = origin.save(&record).unwrap();
     let chunk = Part {
-        domain: Domain::Plain,
+        visibility: Visibility::Public,
         manifest: false,
         id: ObjectId::of(contents),
     };
@@ -146,7 +178,7 @@ fn tcp_push_transfers_records_and_objects_once_and_fetch_recovers_them() {
         .unwrap();
     assert_eq!(
         charged,
-        evidence_ledger::encode_record(&origin.record(id).unwrap().unwrap())
+        crate::encode_record(&origin.record(id).unwrap().unwrap())
             .unwrap()
             .len()
             + manifest.len()
@@ -212,18 +244,45 @@ fn tcp_policy_refusals_leave_no_new_record() {
 }
 
 #[test]
-fn branch_rules_match_cidr_and_take_precedence_over_wildcards() {
+fn principal_rules_match_cert_fingerprints_loopback_and_cidr_with_branch_precedence() {
+    let cert_a = ObjectId::of(b"peer-cert-a");
+    let cert_b = ObjectId::of(b"peer-cert-b");
     let policy = policy_for(DaemonConfig {
+        receive: true,
+        read: vec!["loopback".into(), cert_a.to_string()],
         write: BTreeMap::from([
             (
                 "main".into(),
-                vec!["192.0.2.128/25".into(), "2001:db8::/32".into()],
+                vec![
+                    cert_a.to_string(),
+                    "192.0.2.128/25".into(),
+                    "2001:db8::/32".into(),
+                ],
             ),
             ("*".into(), vec!["0.0.0.0/0".into()]),
         ]),
         ..DaemonConfig::default()
     })
     .unwrap();
+
+    let cert_peer = PeerIdentity {
+        ip: "198.51.100.1".parse().unwrap(),
+        cert: Some(cert_a),
+    };
+    let other_cert_peer = PeerIdentity {
+        ip: "198.51.100.1".parse().unwrap(),
+        cert: Some(cert_b),
+    };
+    let loopback_peer = PeerIdentity {
+        ip: "127.0.0.1".parse().unwrap(),
+        cert: None,
+    };
+    assert!(policy.allows_read(&cert_peer));
+    assert!(policy.allows_read(&loopback_peer));
+    assert!(!policy.allows_read(&other_cert_peer));
+    assert!(policy.allows_write("main", &cert_peer));
+    assert!(!policy.allows_write("main", &other_cert_peer));
+
     for (branch, ip, allowed) in [
         ("main", "192.0.2.128", true),
         ("main", "192.0.2.255", true),
@@ -234,8 +293,12 @@ fn branch_rules_match_cidr_and_take_precedence_over_wildcards() {
         ("other", "192.0.2.127", true),
         ("other", "::1", false),
     ] {
+        let peer = PeerIdentity {
+            ip: ip.parse().unwrap(),
+            cert: None,
+        };
         assert_eq!(
-            policy.allows(branch, ip.parse().unwrap()),
+            policy.allows_write(branch, &peer),
             allowed,
             "{branch}: {ip}"
         );
@@ -246,6 +309,7 @@ fn branch_rules_match_cidr_and_take_precedence_over_wildcards() {
         ("main", "127.0.0.1/33"),
         ("main", "2001:db8::/129"),
         ("main", "127.0.0.1/no-prefix"),
+        ("main", "sha256:not-hex"),
     ] {
         let err = policy_for(DaemonConfig {
             write: BTreeMap::from([(branch.into(), vec![ip.into()])]),
@@ -306,7 +370,7 @@ fn peer_frames_accept_sixteen_mebibytes_and_reject_an_extra_byte() {
 }
 
 #[test]
-fn daemon_usage_enforces_connection_and_persisted_per_address_limits() {
+fn daemon_usage_enforces_connection_and_persisted_per_principal_limits() {
     let dir = tempfile::tempdir().unwrap();
     let open = || {
         server(
@@ -319,17 +383,23 @@ fn daemon_usage_enforces_connection_and_persisted_per_address_limits() {
             .unwrap(),
         )
     };
-    let ip = "127.0.0.1".parse().unwrap();
-    let other = "127.0.0.2".parse().unwrap();
+    let peer_a = PeerIdentity {
+        ip: "127.0.0.1".parse().unwrap(),
+        cert: None,
+    };
+    let peer_b = PeerIdentity {
+        ip: "127.0.0.2".parse().unwrap(),
+        cert: None,
+    };
     let live = open();
     let usage = live.store.root().join("local").join("daemon/127.0.0.1");
     let other_usage = live.store.root().join("local").join("daemon/127.0.0.2");
     let mut remaining = live.policy.push_bytes;
-    live.charge(ip, &mut remaining, 4).unwrap();
+    live.charge(&peer_a, &mut remaining, 4).unwrap();
     assert_eq!(remaining, 6);
     assert_eq!(std::fs::read_to_string(&usage).unwrap(), "4");
-    for (address, size) in [(other, 7), (ip, 4)] {
-        let error = live.charge(address, &mut remaining, size).unwrap_err();
+    for (peer, size) in [(&peer_b, 7), (&peer_a, 4)] {
+        let error = live.charge(peer, &mut remaining, size).unwrap_err();
         assert!(
             error
                 .to_string()
@@ -343,17 +413,17 @@ fn daemon_usage_enforces_connection_and_persisted_per_address_limits() {
 
     let restarted = open();
     let mut remaining = restarted.policy.push_bytes;
-    restarted.charge(ip, &mut remaining, 3).unwrap();
+    restarted.charge(&peer_a, &mut remaining, 3).unwrap();
     assert_eq!(remaining, 7);
     assert_eq!(std::fs::read_to_string(&usage).unwrap(), "7");
-    assert!(restarted.charge(ip, &mut remaining, 1).is_err());
-    restarted.charge(other, &mut remaining, 7).unwrap();
+    assert!(restarted.charge(&peer_a, &mut remaining, 1).is_err());
+    restarted.charge(&peer_b, &mut remaining, 7).unwrap();
     assert_eq!(remaining, 0);
     assert_eq!(std::fs::read_to_string(&other_usage).unwrap(), "7");
 
     std::fs::write(&usage, b"invalid total").unwrap();
     let mut new_budget = 10;
-    let error = open().charge(ip, &mut new_budget, 1).unwrap_err();
+    let error = open().charge(&peer_a, &mut new_budget, 1).unwrap_err();
     assert!(error.to_string().contains("peer protocol"), "{error}");
     assert_eq!(new_budget, 10);
     assert_eq!(std::fs::read_to_string(&usage).unwrap(), "invalid total");
@@ -371,7 +441,7 @@ fn repeated_file_fetch_checks_existing_receipts() {
     let fetch = |peer: &mut Peer<TestRecord>, history: &mut History<TestRecord>| {
         peer.fetch_into(
             &local,
-            &evidence_ledger::journal::Journal::at(local.root()),
+            &crate::journal::Journal::at(local.root()),
             history,
             "origin",
             "main",

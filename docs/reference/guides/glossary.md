@@ -24,15 +24,15 @@ through [reconstruction](#reconstruction); otherwise, the version is
 Making the result of a run, or a recorded version, the current version of a pair. Adoption
 writes the subject, run record, generated claims, and their pins together through the
 [journal](#journal), so the update happens either completely or not at all. A run that
-fails, or fails [`[verify]`](#verify) or its `[schema]`, adopts nothing.
+fails, or fails [`[verify]`](#verify), adopts nothing.
 
 ## Assessment record
 
 The record that `evidence assess citation-correctness` produces of how an assessment was
 performed: the claims and the versions and ranges of their citations, the provider and
-model, the requests, and the results. It is stored in a `.asse` sidecar next to the
-evidence file and in an archive of the original requests, so anyone can repeat the
-assessment with `evidence assess replay`. An assessment record is neither a certificate
+model, the requests, and the results. It is stored as a Core-managed evaluation record (in
+the `assess` namespace) alongside an archive of the original requests, so anyone can repeat
+the assessment with `evidence assess replay`. An assessment record is neither a certificate
 nor a proof that knowledge is correct; it is only a record of the assessment. See
 [Citation Assessment](../../book/tools/citation-assessment.md).
 
@@ -222,14 +222,6 @@ records and referenced in `reconstruct` as `{locator.KEY}`. See
 ## Accepted head
 
 A branch's shared reference to the immutable record selected for one evidence ID. Git and peer operations use the same records and recovery manifests.
-
-## Member
-
-A [pair](#pair) generated for one entry of a list subject (a JSON array or JSON Lines)
-whose parent declares `[members]`. Its member file names the parent (`member_of`) and the
-entry's key (`member`); its definition is composed from the parent's template and the
-entry's fields, and any key in the member file overrides the template. See
-[Members](evid-format.md#members).
 
 ## Merge
 

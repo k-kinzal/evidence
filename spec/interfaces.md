@@ -151,10 +151,8 @@ so a misspelt key cannot silently stop meaning anything.
 | description | `title`, `description`, `tags`, `author` | text for people and Extensions; part of the definition, so a change is recorded, but never a reason for staleness |
 | generation | `[[productions]]` | methods that write the subject, claims, or both |
 | | `[verify]` | a command every candidate version of the subject must pass |
-| | `[schema]` | `json_schema` names a JSON Schema file or contains an inline schema. `column_types` optionally decodes CSV and TSV columns. |
 | judgment | `[[claims]]` | claimed parts and their citations |
 | | `[[primary]]` | parts that rest on nothing else: `select`, `note` |
-| lists | `[members]` | the subject is a list whose entries are pairs of their own |
 | storage | `[storage]` | `encryption`: `true` or `false` for new snapshots of the subject; version 2 defaults to project-key confidentiality when omitted ([The Ledger](ledger.md)) |
 | extensions | `extensions.NAME` | Opaque metadata, including metadata on a claim or a detailed reference. The Extension named by `NAME` defines its shape. |
 
@@ -187,31 +185,6 @@ are not part of the method, and changing them makes nothing stale. `[verify]` ta
 command keys `run`, `stdin`, `env`, `cwd`, and `timeout`. `stdout` and `locator` are not allowed
 in it, because a check reads the candidate and produces nothing. `[verify]` is
 meaningless where no production writes the subject and is reported as unused there.
-
-### Subject Schemas
-
-A pair can declare `[schema]` whether its subject is produced or editable. The value of
-`json_schema` is a relative file path, an inline JSON Schema object, or a Boolean schema.
-An inline object uses TOML tables and values. A schema can use local file references and
-fragment references. Relative references start at the schema file or, for an inline schema,
-at the evidence file.
-
-Core applies the schema to the whole value for JSON, TOML and JSON-compatible YAML, and to
-each nonblank record for JSON Lines. CSV and TSV are represented as an object with
-`columns` (ordered header names) and `rows` (an ordered array of objects keyed by
-column name). Header names must be unique and nonempty, and each row must match the
-header's width. Cells are strings unless `[schema.column_types]` declares a column as
-`integer`, `number`, or `boolean`. The typed value must be a JSON scalar of the
-declared type. Markdown is represented as an array of rendered headings in document
-order, with a heading's level expressed as its ATX prefix.
-
-The schema is a condition on the subject declared in its evidence definition. Inline
-schemas travel with that definition. Checked productions fingerprint the schema, any
-referenced local schema bytes, and the projection used. Claims and their citations still
-identify the evidence for what the subject states.
-
-See [Conditions for Adoption](updating.md#conditions-for-adoption) for when Core applies
-the checks.
 
 ### Acquisitions
 
@@ -325,47 +298,6 @@ version, or as a table:
 
 A citation of an unknown evidence ID is an error, unless it is fixed to a revision. A fixed
 revision names content, not a pair, and stays meaningful after the pair is gone.
-
-### Members
-
-A pair whose subject is a JSON array or JSON Lines can declare that each entry is a member pair:
-
-```toml
-# players.json.evid
-version = 2
-id = "players"
-
-[members]
-key = "/id"                         # JSON Pointer to each entry's stable key
-id = "player-{member.id}"
-subject = "players/{member.id}.md"  # relative to this file's directory
-on_removed = "keep"                 # or "delete"
-
-[members.template]                  # the definition every member starts from
-title = "{member.name}"
-
-[[members.template.productions]]
-name = "page"
-writes = ["subject"]
-inputs = ["players"]
-stdout = true
-run = ["printf", "# %s\n", "{member.name}"]
-```
-
-Members are matched to entries by their key, so a member keeps its history when the entry's
-other fields change. `id` and `subject` must each use a `{member.FIELD}` placeholder, which takes
-a top-level text, number, or boolean field of the entry, or every member would be the same pair.
-`{member.FIELD}` is replaced when a member's definition is composed and is valid nowhere else.
-List entries are data, possibly fetched from outside, so what they contribute is never
-interpreted as structure. Inserted into a command, a value's braces stay literal and cannot form
-placeholders. Inserted into a subject path, a value may not contain an empty, `.`, or `..`
-segment or a backslash, so it cannot place a member outside its directory. A member's own
-evidence file holds `version`, `member_of`, and `member`. It may override any part of the
-template except `id`, `subject`, and `members`. `on_removed` decides whether a member whose entry
-disappears is kept and reported, or deleted. A member that other knowledge depends on is kept
-and reported even when deletion is requested. A member key can be a nonempty string
-or a number. A repeated key keeps the first entry and produces a warning. The template
-reserves `member_of` and `member`, and a member subject must be outside `.evidence/`.
 
 ### Durations
 
@@ -500,8 +432,8 @@ flowchart LR
 | Layer | Checks | Examples of codes |
 |---|---|---|
 | schema | TOML syntax; the published JSON Schema: required and unknown keys, types, the form of IDs, line ranges, durations, snapshot IDs | `toml`, `schema` |
-| file rules | rules within one file that a schema cannot express: unique names, one subject writer, namespaces, placeholders, where `as` may appear, `[members]` templates | `duplicate`, `subject-writers`, `namespace`, `placeholder`, `reference`, `members` |
-| project rules | rules involving other files and present content: unique IDs and subjects, known citations, inputs without cycles, resolvable claims, programs and schema files that exist | `duplicate-id`, `unknown-ref`, `cycle`, `claim-broken`, `program-not-found` |
+| file rules | rules within one file that a schema cannot express: unique names, one subject writer, namespaces, placeholders, where `as` may appear | `duplicate`, `subject-writers`, `namespace`, `placeholder`, `reference` |
+| project rules | rules involving other files and present content: unique IDs and subjects, known citations, inputs without cycles, resolvable claims, programs that exist | `duplicate-id`, `unknown-ref`, `cycle`, `claim-broken`, `program-not-found` |
 
 The JSON Schemas in `schemas/` are generated from the types the Core reads, so an editor that
 validates against them and evidence agree on what is well formed.

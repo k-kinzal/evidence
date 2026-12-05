@@ -1,6 +1,10 @@
-//! Snapshot encryption follows the versions used to produce or substantiate a subject.
+//! Snapshot encryption follows the versions used to produce or substantiate a subject,
+//! enforcing the Ledger's confidentiality propagation invariants.
 
 use std::collections::{HashMap, HashSet};
+
+use evidence_ledger::Visibility;
+use evidence_ledger::confidentiality::{DependencyVisibility, propagate};
 
 use crate::format::{ClaimSource, ContentMode, Reference, SnapshotStorage};
 use crate::snapshot::{ResolveError, Resolver};
@@ -8,19 +12,17 @@ use crate::workspace::Pair;
 
 #[derive(Default)]
 pub(crate) struct Dependencies {
-    blocker: Option<String>,
+    entries: Vec<(String, DependencyVisibility)>,
 }
 
 impl Dependencies {
     pub(crate) fn add(&mut self, id: &str, storage: Option<SnapshotStorage>) {
-        if storage != Some(SnapshotStorage::Plain) && self.blocker.is_none() {
-            let reason = if storage.is_some() {
-                "is encrypted"
-            } else {
-                "has unknown storage"
-            };
-            self.blocker = Some(format!("`{id}` {reason}"));
-        }
+        let vis = match storage {
+            Some(SnapshotStorage::Plain) => DependencyVisibility::Public,
+            Some(SnapshotStorage::Encrypted) => DependencyVisibility::Confidential,
+            None => DependencyVisibility::Unknown,
+        };
+        self.entries.push((id.to_owned(), vis));
     }
 
     pub(crate) fn decide(
@@ -28,29 +30,42 @@ impl Dependencies {
         resolver: &Resolver<'_>,
         pair: &Pair,
     ) -> Result<SnapshotStorage, ResolveError> {
-        let request = pair.file.storage.as_ref().and_then(|s| s.encryption);
-        if !resolver.ws.encryption_enabled() {
-            let blocker = if request == Some(true) {
-                Some("the definition requires encryption")
-            } else {
-                self.blocker.as_deref()
-            };
-            return blocker.map_or(Ok(SnapshotStorage::Plain), |reason| {
-                Err(ResolveError::StorageConflict(format!(
-                    "`{}` cannot be stored with project encryption disabled: {reason}",
-                    pair.id
-                )))
+        let requested = pair
+            .file
+            .storage
+            .as_ref()
+            .and_then(|s| s.encryption)
+            .map(|encrypt| {
+                if encrypt {
+                    Visibility::Confidential
+                } else {
+                    Visibility::Public
+                }
             });
-        }
-        match request {
-            Some(false) => match &self.blocker {
-                None => Ok(SnapshotStorage::Plain),
-                Some(reason) => Err(ResolveError::StorageConflict(format!(
-                    "`{}` requests plaintext snapshots ([storage] encryption = false), but {reason}",
-                    pair.id
-                ))),
-            },
-            Some(true) | None => Ok(SnapshotStorage::Encrypted),
+        let default_encrypted = resolver.ws.encryption_enabled();
+        let deps = self.entries.iter().map(|(id, vis)| (id.as_str(), *vis));
+        match propagate(requested, default_encrypted, deps) {
+            Ok(Visibility::Public) => Ok(SnapshotStorage::Plain),
+            Ok(Visibility::Confidential) => Ok(SnapshotStorage::Encrypted),
+            Err(conflict) => {
+                if default_encrypted {
+                    Err(ResolveError::StorageConflict(format!(
+                        "`{}` requests plaintext snapshots ([storage] encryption = false), but {}",
+                        pair.id,
+                        conflict.reason()
+                    )))
+                } else {
+                    let reason = if conflict.blocker == "the definition requires encryption" {
+                        conflict.blocker
+                    } else {
+                        conflict.reason()
+                    };
+                    Err(ResolveError::StorageConflict(format!(
+                        "`{}` cannot be stored with project encryption disabled: {reason}",
+                        pair.id
+                    )))
+                }
+            }
         }
     }
 }
@@ -61,13 +76,6 @@ pub(crate) fn subject_dependencies(
     reference_storage: &mut impl FnMut(&Reference) -> Option<SnapshotStorage>,
 ) -> Dependencies {
     let mut deps = Dependencies::default();
-    if let Some(membership) = &pair.membership {
-        let storage = membership
-            .current
-            .as_ref()
-            .and_then(|_| reference_storage(&Reference::Id(membership.parent.clone())));
-        deps.add(&membership.parent, storage);
-    }
     if pair
         .file
         .state
@@ -179,11 +187,7 @@ fn class_of(resolver: &Resolver<'_>, pair: &Pair) -> Option<SnapshotStorage> {
 /// yet. Citations may form cycles, so the subjects are taken one strongly connected component
 /// at a time, dependencies first (Tarjan). Within a component every member starts as
 /// plaintext and becomes encrypted once something it rests on is not plaintext; a member only
-/// ever moves away from plaintext, so this ends after at most one round per member. The result
-/// is the largest set of plaintext subjects whose dependencies are all plaintext: a cycle of
-/// public knowledge stays public, and one confidential member makes the whole cycle
-/// confidential. Every subject is examined a bounded number of times, however many paths lead
-/// to it.
+/// ever moves away from plaintext, so this ends after at most one round per member.
 fn settle_from<'a: 'p, 'p>(resolver: &Resolver<'a>, pair: &'p Pair) {
     if resolver.storage_classes.borrow().contains_key(&pair.id) {
         return;

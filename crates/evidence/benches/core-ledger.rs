@@ -16,8 +16,8 @@ use evidence::format::RunStatus;
 use evidence::{PinOptions, Project, UpdateOptions};
 use evidence_ledger::journal::Journal;
 use evidence_ledger::objects::{ObjectKind, Store};
-use evidence_ledger::{Domain, Ledger, MAIN, ObjectId, ObjectRoot, Record, RecordLinks};
-use evidence_transport::Peer;
+use evidence_ledger::transport::Peer;
+use evidence_ledger::{Ledger, MAIN, ObjectId, ObjectRoot, Record, RecordLinks, Visibility};
 use serde::{Deserialize, Serialize};
 
 type Result<T = ()> = std::result::Result<T, Box<dyn Error>>;
@@ -438,7 +438,7 @@ fn objects(bench: &mut Bench, root: &Path) -> Result {
         Ok(store.put_bytes(&bytes)?)
     })?;
     let shared = evidence_ledger::SharedObjects::at(root.join("shared"));
-    let manifest = shared.put(Domain::Plain, bytes.as_slice())?;
+    let manifest = shared.put(Visibility::Public, bytes.as_slice())?;
     bench.measure_with(
         "ledger.objects.copy.chunks",
         size,
@@ -446,7 +446,7 @@ fn objects(bench: &mut Bench, root: &Path) -> Result {
         |_, dest| {
             let target = evidence_ledger::SharedObjects::at(dest.path());
             assert!(
-                target.copy_from([ObjectRoot::plain(manifest, ObjectKind::Blob)], |part| {
+                target.copy_from([ObjectRoot::public(manifest, ObjectKind::Blob)], |part| {
                     shared.read(part)
                 })?
             );

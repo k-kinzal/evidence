@@ -14,9 +14,6 @@
 //! | `{input.NAME.snapshot}` | snapshot id of input `NAME` |
 //! | `{env.NAME}` | environment variable `NAME` (error if unset) |
 //! | `{{` / `}}` | literal `{` / `}` |
-//!
-//! `{member.FIELD}` is not a run-time placeholder: it is replaced when a member's definition
-//! is composed from its parent's `[members]` template (see `format::member`).
 
 /// Names of the placeholders without a dot.
 pub(crate) const SIMPLE: &[&str] = &[
@@ -55,12 +52,6 @@ impl<'a> Placeholder<'a> {
         }
         if let Some(key) = name.strip_prefix("locator.").filter(|key| !key.is_empty()) {
             return Ok(Self::Locator(key));
-        }
-        if name.starts_with("member.") {
-            return Err(format!(
-                "`{{{name}}}` only works in a `[members]` template (`members.id`, \
-                 `members.subject`, `members.template`)"
-            ));
         }
         Err(format!(
             "unknown placeholder `{{{name}}}` (known: {}, input.NAME, input.NAME.snapshot, env.NAME)",

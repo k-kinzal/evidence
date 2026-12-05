@@ -11,13 +11,14 @@ use jiff::Timestamp;
 use serde::Serialize;
 
 use crate::add::{self, AddOptions};
+use crate::attachments::EvaluationRecord;
 use crate::error::{Error, Result};
 use crate::format::{Diagnostic, ObjectId};
-use crate::history::{self, Event};
+use crate::inspection::PairView;
 use crate::layout::{Layout, LoadedConfig};
-use crate::output::PairView;
 use crate::pin::{PinOptions, PinReport};
 use crate::remove::{self, Removed};
+use crate::reproduce::{self, ReproductionReport};
 use crate::status::{self, PairStatus};
 use crate::store;
 use crate::update::{UpdateOptions, UpdateReport};
@@ -47,21 +48,34 @@ impl Project {
     }
 
     /// Opens the project containing `dir` (searching parent directories).
+    ///
+    /// Fails explicitly if interrupted adoptions are pending recovery rather than silently
+    /// exposing an empty workspace.
     pub fn open(dir: &Path) -> Result<Self> {
         let cwd = std::fs::canonicalize(dir).map_err(|e| Error::io(dir, e))?;
         let layout = Layout::open(&Layout::discover(&cwd)?)?;
-        Self::load(layout, cwd)
+        Self::load(layout, cwd, false)
     }
 
-    /// Opens a project for diagnostics. If configuration cannot be applied, use defaults
-    /// to inspect definitions and return the configuration error alongside the project.
+    /// Opens the project for a mutating operation that will immediately recover any pending
+    /// interrupted adoptions under lock before proceeding.
+    pub fn open_for_recovery(dir: &Path) -> Result<Self> {
+        let cwd = std::fs::canonicalize(dir).map_err(|e| Error::io(dir, e))?;
+        let layout = Layout::open(&Layout::discover(&cwd)?)?;
+        Self::load(layout, cwd, true)
+    }
+
+    /// Opens a project for diagnostics. If configuration cannot be applied, uses defaults
+    /// to inspect definitions and returns the configuration error alongside the project.
+    /// When adoptions are pending recovery, opens with an empty workspace so `pending_adoptions()`
+    /// can be reported.
     pub fn open_for_status(dir: &Path) -> Result<(Self, Option<Diagnostic>)> {
         let cwd = std::fs::canonicalize(dir).map_err(|e| Error::io(dir, e))?;
         let root = Layout::discover(&cwd)?;
-        match Layout::open(&root).and_then(|layout| Self::load(layout, cwd.clone())) {
+        match Layout::open(&root).and_then(|layout| Self::load(layout, cwd.clone(), true)) {
             Ok(project) => Ok((project, None)),
             Err(Error::Config(message)) => {
-                let project = Self::load(Layout::with_defaults(&root)?, cwd)?;
+                let project = Self::load(Layout::with_defaults(&root)?, cwd, true)?;
                 Ok((project, Some(Diagnostic::error("config", message))))
             }
             Err(error) => Err(error),
@@ -79,9 +93,15 @@ impl Project {
         Self::open(&Self::initialize(dir)?)
     }
 
-    fn load(layout: Layout, cwd: PathBuf) -> Result<Self> {
+    fn load(layout: Layout, cwd: PathBuf, allow_pending: bool) -> Result<Self> {
         let guard = layout.journal().read_lock()?;
-        let ws = if guard.pending() == 0 {
+        let pending = guard.pending();
+        if pending != 0 && !allow_pending {
+            return Err(Error::Conflict(format!(
+                "{pending} interrupted adoption(s) pending recovery; run a mutating command (such as `evidence update`) to recover"
+            )));
+        }
+        let ws = if pending == 0 {
             Workspace::load(&layout)?
         } else {
             Workspace::empty(&layout)?
@@ -126,7 +146,7 @@ impl Project {
     }
 
     /// Registers extension runtime paths in the metadata directory's Git ignore rules.
-    pub fn ignore_runtime_paths(&self, paths: &[&str]) -> Result<bool> {
+    pub fn ignore_runtime_paths(&mut self, paths: &[&str]) -> Result<bool> {
         let mut patterns = Vec::new();
         for &path in paths {
             if !evidence_ledger::portable_path(path.trim_end_matches('/'))
@@ -201,7 +221,7 @@ impl Project {
         }
     }
 
-    // ---- Freshness ----
+    // ---- Freshness & Reproduction ----
 
     /// Health of one pair, with reasons and per-claim status.
     pub fn status(&self, pair: &Pair) -> PairStatus {
@@ -216,10 +236,18 @@ impl Project {
     /// Checks health and diagnostics against the same captured subject versions.
     pub fn checked_statuses(&self) -> (Vec<PairStatus>, Vec<Diagnostic>) {
         let resolver = crate::snapshot::Resolver::for_inspection(&self.ws);
+        let now = self.now();
         (
-            status::statuses_with(&resolver, self.now()),
-            validate::validate_with(&self.layout, &resolver, None),
+            status::statuses_with(&resolver, now),
+            validate::validate_with(&self.layout, &resolver, None, now),
         )
+    }
+
+    /// Re-executes recorded productions for `targets` (or all pairs when empty) in an isolated
+    /// directory and verifies whether the produced content matches the recorded content ID.
+    pub fn reproduce(&self, targets: &[String]) -> Result<ReproductionReport> {
+        let pairs = self.select(targets)?;
+        reproduce::reproduce(&self.layout, &self.ws, &pairs)
     }
 
     /// Definition, state, status, and direct neighbors of a pair.
@@ -229,10 +257,17 @@ impl Project {
 
     /// Opens an exclusive, recoverable transaction for records derived from this graph.
     pub fn record<T>(
-        &self,
+        &mut self,
         action: impl FnOnce(&mut crate::RecordTransaction<'_>) -> Result<T>,
     ) -> Result<T> {
-        crate::attachments::transact(&self.layout, action)
+        let value = crate::attachments::transact(&self.layout, self.now(), action)?;
+        self.reload()?;
+        Ok(value)
+    }
+
+    /// Lists stored evaluation or derived records for `owner` in `namespace`.
+    pub fn evaluations(&self, owner: &str, namespace: &str) -> Result<Vec<EvaluationRecord>> {
+        crate::attachments::evaluations(&self.layout, owner, namespace)
     }
 
     /// Timestamp used by operations on this project.
@@ -258,13 +293,11 @@ impl Project {
         key: ObjectId,
         context: &[u8],
         ciphertext: &[u8],
-    ) -> Result<Option<zeroize::Zeroizing<Vec<u8>>>> {
+    ) -> Result<Option<Vec<u8>>> {
         crate::attachments::open_local(&Layout::open(self.root())?, key, context, ciphertext)
     }
 
     /// Public objects linked in the applied history of an evidence ID.
-    ///
-    /// Passing no namespace lists links from the original unnamespaced wire format.
     pub fn linked_objects(
         &self,
         id: &str,
@@ -334,7 +367,7 @@ impl Project {
                             let state = pair.file.state();
                             state.pending.is_none()
                                 && state.content.as_ref().is_some_and(|content| {
-                                    content.storage == Some(SnapshotStorage::Plain)
+                                    content.storage == SnapshotStorage::Plain
                                         && crate::snapshot::disk_snapshot(&pair.subject_path)
                                             == Some(content.snapshot)
                                         && pair.file.subject_writer().is_some_and(|writer| {
@@ -377,15 +410,19 @@ impl Project {
         self.layout.journal().pending()
     }
 
-    /// Checks evidence files, programs, subject schemas, and claims of the targets (all pairs
-    /// when empty).
+    /// Checks evidence files, programs, and claims of the targets (all pairs when empty).
     pub fn validate(&self, targets: &[String]) -> Result<Vec<Diagnostic>> {
         let only: Option<Vec<String>> = if targets.is_empty() {
             None
         } else {
             Some(self.select(targets)?.iter().map(|p| p.id.clone()).collect())
         };
-        Ok(validate::validate(&self.layout, &self.ws, only.as_deref()))
+        Ok(validate::validate(
+            &self.layout,
+            &self.ws,
+            only.as_deref(),
+            self.now(),
+        ))
     }
 
     // ---- Graph ----
@@ -403,33 +440,6 @@ impl Project {
     /// Everything transitively affected by a change of a pair.
     pub fn downstream(&self, id: &str) -> Vec<&Pair> {
         self.ws.downstream(id)
-    }
-
-    // ---- History and search ----
-
-    /// Reads the accepted versions and local observations of one identifier under one read lock.
-    pub fn pair_history(
-        &self,
-        id: &str,
-        all_branches: bool,
-    ) -> Result<(Vec<crate::distributed::LogEntry>, Vec<Event>)> {
-        let _guard = self.layout.journal().read_lock()?;
-        let versions = match crate::distributed::log(&self.layout, id, None, all_branches) {
-            Ok(versions) => versions,
-            Err(Error::NotFound(missing)) if missing == id => Vec::new(),
-            Err(e) => return Err(e),
-        };
-        Ok((versions, history::read(&self.layout, id)?))
-    }
-
-    /// Past runs and pins of a pair, oldest first. A removed pair's history can still be
-    /// read by its id.
-    pub fn history(&self, target: &str) -> Result<Vec<Event>> {
-        let id = match self.find(target) {
-            Ok(pair) => pair.id.clone(),
-            Err(_) => target.to_owned(),
-        };
-        history::read(&self.layout, &id)
     }
 
     // ---- Changes ----
@@ -482,8 +492,9 @@ impl Project {
     }
 
     /// Creates or removes a local branch.
-    pub fn change_branch(&self, name: &str, delete: bool) -> Result<()> {
-        crate::distributed::change_branch(&self.layout, name, delete, self.now())
+    pub fn change_branch(&mut self, name: &str, delete: bool) -> Result<()> {
+        crate::distributed::change_branch(&self.layout, name, delete, self.now())?;
+        self.reload()
     }
 
     /// Switches the working tree to the named branch.
@@ -528,9 +539,11 @@ impl Project {
         crate::distributed::diff(&self.layout, a, b)
     }
 
-    /// Verifies the local object and record stores.
-    pub fn gc(&self) -> Result<crate::distributed::GcReport> {
-        crate::distributed::gc(&self.layout)
+    /// Verifies and collects unreferenced objects in the local object and record stores.
+    pub fn gc(&mut self) -> Result<crate::distributed::GcReport> {
+        let report = crate::distributed::gc(&self.layout)?;
+        self.reload()?;
+        Ok(report)
     }
 
     /// Creates an evidence file and returns its path.
@@ -543,7 +556,14 @@ impl Project {
     /// Removes a pair. Refuses when others use its current version, unless `force`.
     /// Set `keep_subject` to retain the worktree subjects. External subjects are always kept.
     pub fn remove(&mut self, target: &str, keep_subject: bool, force: bool) -> Result<Removed> {
-        let removed = remove::remove(&self.layout, &self.cwd, target, keep_subject, force)?;
+        let removed = remove::remove(
+            &self.layout,
+            &self.cwd,
+            target,
+            keep_subject,
+            force,
+            self.now(),
+        )?;
         self.reload()?;
         Ok(removed)
     }
@@ -619,8 +639,9 @@ impl Project {
 
     /// Removes objects no evidence file refers to. Snapshots referenced only by history are
     /// kept unless `drop_history`.
-    pub fn prune_store(&self, drop_history: bool) -> Result<Pruned> {
+    pub fn prune_store(&mut self, drop_history: bool) -> Result<Pruned> {
         let report = store::prune(&self.layout, drop_history)?;
+        self.reload()?;
         Ok(Pruned {
             kept: report.kept,
             removed: report.removed.len(),

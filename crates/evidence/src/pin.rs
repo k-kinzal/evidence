@@ -17,7 +17,6 @@ use crate::fingerprint;
 use crate::format::{
     Claim, ContentMode, PinRecord, PinnedContent, PinnedReference, Reference, SnapshotStorage,
 };
-use crate::history::{self, Event, PinEvent};
 use crate::layout::Layout;
 use crate::snapshot::{ResolveError, Resolver, Version, capture, disk_snapshot};
 use crate::status::ANCHOR_LIMIT;
@@ -57,9 +56,7 @@ pub(crate) fn build(
         });
         match resolved {
             Ok((version, fragment)) => evidence.push(PinnedReference {
-                directory: Some(
-                    version.object().kind == evidence_ledger::objects::ObjectKind::Tree,
-                ),
+                directory: version.object().kind == evidence_ledger::objects::ObjectKind::Tree,
                 key: reference.key(),
                 snapshot: version.snapshot(),
                 storage: version.storage(),
@@ -82,28 +79,14 @@ pub(crate) fn build(
         run: source.run.map(str::to_owned),
         definition: fingerprint::claim(claim),
         content: PinnedContent {
-            directory: Some(subject.object().kind == evidence_ledger::objects::ObjectKind::Tree),
-            snapshot: Some(subject.snapshot()),
+            directory: subject.object().kind == evidence_ledger::objects::ObjectKind::Tree,
+            snapshot: subject.snapshot(),
             storage: subject.storage(),
             fragment,
         },
         anchor: (claimed.len() <= ANCHOR_LIMIT).then(|| claimed.to_owned()),
         evidence,
     })
-}
-
-pub(crate) fn recorded_versions(
-    pin: &PinRecord,
-) -> impl Iterator<Item = (String, Option<crate::format::SnapshotStorage>)> + '_ {
-    pin.content
-        .snapshot
-        .into_iter()
-        .map(|id| (id.to_string(), pin.content.storage))
-        .chain(
-            pin.evidence
-                .iter()
-                .map(|r| (r.snapshot.to_string(), r.storage)),
-        )
 }
 
 /// Options for explicit claim pinning.
@@ -203,8 +186,9 @@ struct Planned<'a> {
     text: String,
     /// The captured subject of an editable pair.
     captured: Option<evidence_ledger::objects::ObjectId>,
+    /// Referenced editable subjects verified at commit time against disk changes.
+    referenced_editables: Vec<(std::path::PathBuf, String, ObjectId)>,
     subject: Version,
-    schema_signature: Option<serde_json::Value>,
     publish_plain: bool,
     pins: BTreeMap<String, PinRecord>,
 }
@@ -282,13 +266,25 @@ pub(crate) fn pin(
                 continue;
             }
         };
-        let (mut version, body, schema_signature) = subject;
+        let (mut version, body) = subject;
         let mut references = BTreeMap::new();
+        let mut referenced_editables = Vec::new();
         for reference in claims.iter().flat_map(|claim| &claim.evidence) {
             if reference.id() != pair.id || reference.is_fixed() {
-                references
+                let resolved = references
                     .entry((reference.id(), reference.version()))
                     .or_insert_with(|| resolver.version_of(reference));
+                if !reference.is_fixed()
+                    && let Ok(ver) = resolved
+                    && let Some(ref_pair) = ws.get(reference.id())
+                    && ref_pair.file.content_mode() == ContentMode::Editable
+                {
+                    referenced_editables.push((
+                        ref_pair.subject_path.clone(),
+                        ref_pair.subject_rel.clone(),
+                        ver.snapshot(),
+                    ));
+                }
             }
         }
         let mut deps = storage_policy::subject_dependencies(pair, None, &mut |r| match references
@@ -352,11 +348,7 @@ pub(crate) fn pin(
                 Ok(record) => {
                     out.pinned.push(PinnedClaim {
                         claim: claim.id.clone(),
-                        subject: record
-                            .content
-                            .snapshot
-                            .map(|s| s.to_string())
-                            .unwrap_or_default(),
+                        subject: record.content.snapshot.to_string(),
                         fragment: record.content.fragment.to_string(),
                         evidence: record
                             .evidence
@@ -381,8 +373,8 @@ pub(crate) fn pin(
             pair,
             text,
             captured,
+            referenced_editables,
             subject: version,
-            schema_signature,
             publish_plain,
             pins,
         });
@@ -390,7 +382,7 @@ pub(crate) fn pin(
     if opts.dry_run || report.has_failures() {
         return Ok(report);
     }
-    commit(work, layout, &resolver, &planned, by.as_deref(), now)?;
+    commit(work, layout, &resolver, &planned, now)?;
     report.recorded = true;
     Ok(report)
 }
@@ -401,7 +393,7 @@ fn subject_for_pin(
     resolver: &Resolver<'_>,
     pair: &Pair,
     read_text: bool,
-) -> std::result::Result<(Version, String, Option<serde_json::Value>), String> {
+) -> std::result::Result<(Version, String), String> {
     if pair
         .file
         .state
@@ -448,31 +440,12 @@ fn subject_for_pin(
         ),
     }
     .map_err(|e| e.to_string())?;
-    let schema = crate::subject_schema::prepare(pair).map_err(|problem| problem.message)?;
-    let text = if read_text || schema.is_some() {
+    let text = if read_text {
         resolver.text(&version, None).map_err(|e| e.to_string())?
     } else {
         String::new()
     };
-    let signature = if let Some(schema) = schema {
-        if ObjectId::of(text.as_bytes()) != version.snapshot() {
-            return Err(format!(
-                "{} changed while preparing to pin",
-                pair.subject_rel
-            ));
-        }
-        let problems = schema.check_text(&text);
-        if !problems.is_empty() {
-            return Err(format!(
-                "subject does not match its schema: {}",
-                problems.join("; ")
-            ));
-        }
-        Some(schema.signature)
-    } else {
-        None
-    };
-    Ok((version, text, signature))
+    Ok((version, text))
 }
 
 /// Records the planned pins of every pair together, refusing on any conflict.
@@ -481,7 +454,6 @@ fn commit(
     layout: &Layout,
     resolver: &Resolver<'_>,
     planned: &[Planned<'_>],
-    by: Option<&str>,
     now: Timestamp,
 ) -> Result<()> {
     let mut tx = layout.journal().begin("pin")?;
@@ -506,7 +478,6 @@ fn commit(
                 .insert(pin.pair.id.clone(), pin.subject.snapshot());
         }
     }
-    let mut events = Vec::new();
     let mut transitions = Vec::new();
     for p in planned {
         let current = std::fs::read_to_string(&p.pair.evid_path)
@@ -525,15 +496,13 @@ fn commit(
                 }
             )));
         }
-        if let Some(signature) = &p.schema_signature
-            && !crate::subject_schema::prepare(p.pair)
-                .is_ok_and(|schema| schema.is_some_and(|schema| schema.signature == *signature))
-        {
-            tx.abort();
-            return Err(Error::Conflict(format!(
-                "{}: subject schema changed while pinning; nothing was recorded",
-                p.pair.evid_rel
-            )));
+        for (ref_path, ref_rel, expected) in &p.referenced_editables {
+            if disk_snapshot(ref_path) != Some(*expected) {
+                tx.abort();
+                return Err(Error::Conflict(format!(
+                    "referenced editable subject {ref_rel} changed while pinning; nothing was recorded"
+                )));
+            }
         }
         if !p.publish_plain && resolver.keep(&p.subject)?.object() != p.subject.object() {
             tx.abort();
@@ -580,22 +549,9 @@ fn commit(
             Some(p.subject.object()),
             lock.entry(&crate::adoption::identity(&p.text)?),
             crate::distributed::RecordKind::Pin,
-            None,
             now,
             &mut tx,
         )?);
-        if p.pins.is_empty() {
-            continue;
-        }
-        let mut event = Event::new(now, "pin", "pinned");
-        event.by = by.map(str::to_owned);
-        event.claims = p.pins.keys().cloned().collect();
-        event.pins = p.pins.iter().map(|(id, r)| PinEvent::of(id, r)).collect();
-        event.versions = p.pins.values().flat_map(recorded_versions).collect();
-        events.push((p.pair.id.clone(), event));
-    }
-    for (id, event) in events {
-        history::stage(layout, &mut tx, &id, &event)?;
     }
     tx.commit()?;
     for transition in transitions {
@@ -614,8 +570,7 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
         .ok_or_else(|| Error::NotFound(target.into()))?;
     let text =
         std::fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
-    let (version, body, schema_signature) =
-        subject_for_pin(&resolver, pair, true).map_err(Error::Invalid)?;
+    let (version, body) = subject_for_pin(&resolver, pair, true).map_err(Error::Invalid)?;
     let captured = match &version {
         Version::Captured { snapshot, .. } => Some(*snapshot),
         Version::Frozen(snapshot, _) => Some(snapshot.root.digest),
@@ -649,12 +604,11 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
             pair,
             text,
             captured,
+            referenced_editables: Vec::new(),
             subject: stored,
-            schema_signature,
             publish_plain: false,
             pins,
         }],
-        None,
         Timestamp::now(),
     )
 }

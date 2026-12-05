@@ -151,7 +151,7 @@ pub struct ReferenceStatus {
     #[serde(skip)]
     pub(crate) pinned_storage: Option<SnapshotStorage>,
     #[serde(skip)]
-    pub(crate) pinned_directory: Option<bool>,
+    pub(crate) pinned_directory: bool,
     /// Reference key.
     pub key: String,
     /// Evidence id.
@@ -399,30 +399,7 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
         }
     }
     out.snapshot = resolver.current_snapshot(pair).map(|s| s.to_string());
-
-    if let Some(m) = &pair.membership
-        && m.listed == Some(false)
-    {
-        out.push(Reason::new(
-            Health::Stale,
-            "member-removed",
-            format!(
-                "no longer listed by `{}`; remove its evidence file or set `on_removed = \"delete\"`",
-                m.parent
-            ),
-        ));
-    }
     out
-}
-
-/// Whether a member's list entry changed since its productions last ran.
-pub(crate) fn member_changed(pair: &Pair) -> bool {
-    let state = pair.file.state();
-    pair.membership.as_ref().is_some_and(|m| {
-        m.current.as_ref().is_some_and(|current| {
-            !state.runs.is_empty() && state.member.as_ref().map(|s| s.entry) != Some(current.entry)
-        })
-    })
 }
 
 /// Reasons to run `production` (empty when nothing changed). Shared by status and the
@@ -477,6 +454,27 @@ fn production_reasons_with(
                     "the restored snapshot has no record of its production inputs",
                 ));
             }
+            if production.writes_subject() {
+                let adopted = state.content.as_ref().map(|c| c.snapshot);
+                if !pair.subject_path.exists() {
+                    out.push(Reason::new(
+                        Health::Missing,
+                        "output-missing",
+                        "subject was deleted; `evidence update` restores it",
+                    ));
+                } else if let Some(adopted) = adopted
+                    && disk_snapshot(&pair.subject_path) != Some(adopted)
+                {
+                    out.push(Reason::new(
+                        Health::Modified,
+                        "modified",
+                        format!(
+                            "subject differs from the adopted version {}; `evidence update` replaces it",
+                            adopted.short()
+                        ),
+                    ));
+                }
+            }
             return out;
         }
         let missing = production.writes_subject() && !pair.subject_path.exists();
@@ -491,8 +489,7 @@ fn production_reasons_with(
         ));
         return out;
     };
-    let schema = crate::subject_schema::production_signature(pair, production);
-    if record.fingerprint != fingerprint::production(&pair.file, production, &schema) {
+    if record.fingerprint != fingerprint::production(&pair.file, production) {
         out.push(Reason::new(
             Health::Stale,
             "production-changed",
@@ -514,7 +511,7 @@ fn production_reasons_with(
         if state
             .content
             .as_ref()
-            .is_some_and(|c| c.storage == Some(SnapshotStorage::Plain))
+            .is_some_and(|c| c.storage == SnapshotStorage::Plain)
         {
             let mut deps = storage_policy::subject_dependencies(pair, None, &mut |r| {
                 storage_policy::reference_storage(resolver, r)
@@ -549,16 +546,6 @@ fn production_reasons_with(
                 ),
             ));
         }
-    }
-    if member_changed(pair) {
-        out.push(Reason::new(
-            Health::Stale,
-            "member-changed",
-            format!(
-                "its entry in `{}` changed",
-                pair.membership.as_ref().map_or("", |m| m.parent.as_str())
-            ),
-        ));
     }
     out
 }
@@ -699,7 +686,7 @@ fn evaluate_claim(
     let state = pair.file.state();
     let pin = state.pins.get(&claim.id);
     let mut status = ClaimStatus {
-        pinned_subject: pin.and_then(|p| p.content.snapshot),
+        pinned_subject: pin.map(|p| p.content.snapshot),
         id: claim.id.clone(),
         generated_by: match source {
             ClaimSource::Written => None,
@@ -751,7 +738,7 @@ fn evaluate_claim(
             reference: reference.clone(),
             pinned_snapshot: pinned.map(|v| v.snapshot),
             pinned_storage: pinned.and_then(|v| v.storage),
-            pinned_directory: pinned.and_then(|v| v.directory),
+            pinned_directory: pinned.is_some_and(|v| v.directory),
             key,
             id: reference.id().to_owned(),
             revision: reference.revision().map(|r| r.to_string()),

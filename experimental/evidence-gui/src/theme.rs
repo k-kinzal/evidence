@@ -1,4 +1,4 @@
-use evidence_client::core::{ClaimHealth, Health, Relation};
+use evidence_client::{ClaimHealth, Health, Relation};
 use gpui::{
     AnyElement, Div, ElementId, FontWeight, PathBuilder, SharedString, Stateful, canvas, div,
     point, prelude::*, px, rgb,
@@ -163,7 +163,6 @@ pub(crate) fn relation(relation: Relation) -> (&'static str, u32) {
     match relation {
         Relation::Claim => ("Citation", 0xbdb0fa),
         Relation::Input => ("Input", MINT),
-        Relation::Member => ("Membership", BLUE),
     }
 }
 

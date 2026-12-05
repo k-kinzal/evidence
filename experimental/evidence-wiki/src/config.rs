@@ -9,7 +9,24 @@ use serde::{Deserialize, Serialize};
 
 /// File name of the wiki configuration inside `.evidence/`.
 pub const CONFIG_FILE: &str = "wiki.toml";
-pub(crate) const STORAGE: evidence::ExtensionDirectory = evidence::ExtensionDirectory::new("wiki");
+
+/// Project-local paths used by the wiki extension under `.evidence/`.
+pub(crate) struct WikiStorage;
+
+impl WikiStorage {
+    #[cfg(feature = "agent-execution")]
+    #[allow(clippy::unused_self)]
+    pub(crate) fn data(self, root: &Path) -> PathBuf {
+        root.join(".evidence").join("wiki")
+    }
+
+    #[allow(clippy::unused_self)]
+    pub(crate) fn configuration(self, root: &Path) -> PathBuf {
+        root.join(".evidence").join(CONFIG_FILE)
+    }
+}
+
+pub(crate) const STORAGE: WikiStorage = WikiStorage;
 
 /// The wiki configuration.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

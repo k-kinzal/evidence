@@ -7,10 +7,6 @@ subject = "../../../docs/reference/evidence-reconcile.md"
 [storage]
 encryption = false
 
-[schema.json_schema]
-title = "Reconciliation reference outline"
-const = ["# evidence reconcile", "## Start and Operate the Controller", "## Define What Should Stay Current", "## Resolve Schema Findings"]
-
 [[claims]]
 id = "intro"
 select = { lines = "1-5" }

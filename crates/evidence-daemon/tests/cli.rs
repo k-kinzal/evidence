@@ -22,7 +22,7 @@ fn start_daemon(directory: &Path) -> (Daemon, SocketAddr, TcpStream) {
             .arg(directory)
             .args(["--listen", "127.0.0.1:0"])
             .env("EVIDENCE_CONFIG_DIR", directory.join(".test-config"))
-            .env("EVIDENCE_LOG", "evidence_transport=info")
+            .env("EVIDENCE_LOG", "evidence_ledger=info")
             .stdout(Stdio::piped())
             .spawn()
             .unwrap(),

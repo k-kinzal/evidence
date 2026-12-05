@@ -1,14 +1,19 @@
-//! Opaque records derived from evidence, with local roots and public history links.
+//! Opaque evaluation & derived records tied to evidence inputs, with confidentiality propagation
+//! and public history links.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
+use evidence_ledger::Visibility;
+use evidence_ledger::confidentiality::ScopedKey;
 use evidence_ledger::objects::Storage;
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::format::{ObjectId, SnapshotStorage};
+use crate::format::{ObjectId, RefVersion, Selector, SnapshotStorage};
 use crate::layout::Layout;
+use crate::snapshot::Resolver;
 use crate::workspace::Workspace;
 use crate::{Error, Pair, Result};
 
@@ -27,12 +32,57 @@ impl SnapshotRef {
     }
 }
 
+/// The identity and location of an exact text span resolved from a subject version.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SelectedSpan {
+    /// Evidence ID of the selected subject.
+    pub evidence: String,
+    /// Snapshot of the subject containing the selection.
+    pub snapshot: ObjectId,
+    /// Storage class of the snapshot, if known.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub storage: Option<SnapshotStorage>,
+    /// File selected inside a directory subject.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    /// Range of the file selected.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub select: Option<Selector>,
+    /// Hash of the exact selected text, including whitespace.
+    pub fragment: ObjectId,
+}
+
+impl SelectedSpan {
+    /// The exact input version required by a derived record.
+    pub fn version(&self) -> SnapshotRef {
+        SnapshotRef {
+            snapshot: self.snapshot,
+            storage: self.storage,
+        }
+    }
+}
+
+/// One stored evaluation or derived record returned by [`crate::Project::evaluations`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EvaluationRecord {
+    /// Owning namespace (e.g. an extension name).
+    pub namespace: String,
+    /// Evidence IDs owning this record.
+    pub owners: BTreeSet<String>,
+    /// Content identity and storage class of the stored record.
+    pub object: SnapshotRef,
+    /// Input snapshots this record depends on.
+    pub inputs: Vec<SnapshotRef>,
+    /// Verified bytes of the record.
+    pub bytes: Vec<u8>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Attachment {
-    namespace: String,
-    owners: BTreeSet<String>,
-    object: SnapshotRef,
-    inputs: Vec<SnapshotRef>,
+    pub(crate) namespace: String,
+    pub(crate) owners: BTreeSet<String>,
+    pub(crate) object: SnapshotRef,
+    pub(crate) inputs: Vec<SnapshotRef>,
 }
 
 fn index_path(layout: &Layout) -> PathBuf {
@@ -61,6 +111,70 @@ pub(crate) fn roots(
             .chain(entry.inputs.iter().copied())
             .map(SnapshotRef::root)
     })
+}
+
+pub(crate) fn evaluations(
+    layout: &Layout,
+    owner: &str,
+    namespace: &str,
+) -> Result<Vec<EvaluationRecord>> {
+    let mut results = Vec::new();
+    let mut seen = BTreeSet::new();
+    let store = layout.store()?;
+    for entry in load(layout)? {
+        if entry.namespace != namespace || !entry.owners.contains(owner) {
+            continue;
+        }
+        let Some(storage) = entry.object.storage else {
+            continue;
+        };
+        match store
+            .scoped(storage.into())
+            .read_blob(&entry.object.snapshot)
+        {
+            Ok(bytes) => {
+                seen.insert(entry.object.snapshot);
+                results.push(EvaluationRecord {
+                    namespace: entry.namespace,
+                    owners: entry.owners,
+                    object: entry.object,
+                    inputs: entry.inputs,
+                    bytes,
+                });
+            }
+            Err(error) => {
+                let error = Error::from(error);
+                if !error.missing_object() {
+                    return Err(error);
+                }
+            }
+        }
+    }
+    // Also surface public linked evaluations synced via the ledger history.
+    if let Ok(links) = crate::distributed::linked_objects(layout, owner, Some(namespace)) {
+        for (id, manifest) in links {
+            if !seen.insert(id) {
+                continue;
+            }
+            match read_link(layout, id, manifest) {
+                Ok(bytes) => {
+                    results.push(EvaluationRecord {
+                        namespace: namespace.to_owned(),
+                        owners: BTreeSet::from([owner.to_owned()]),
+                        object: SnapshotRef {
+                            snapshot: id,
+                            storage: Some(SnapshotStorage::Plain),
+                        },
+                        inputs: Vec::new(),
+                        bytes,
+                    });
+                }
+                Err(error) if error.missing_object() => {}
+                Err(error) => return Err(error),
+            }
+        }
+    }
+    Ok(results)
 }
 
 pub(crate) type ObjectLinks = BTreeMap<ObjectId, ObjectId>;
@@ -93,7 +207,7 @@ pub(crate) fn publish(
                 continue;
             }
         };
-        let manifest = objects.put(evidence_ledger::Domain::Plain, &*bytes)?;
+        let manifest = objects.put(Visibility::Public, &*bytes)?;
         links
             .entry(entry.namespace.clone())
             .or_default()
@@ -104,7 +218,7 @@ pub(crate) fn publish(
 
 pub(crate) fn read_link(layout: &Layout, id: ObjectId, manifest: ObjectId) -> Result<Vec<u8>> {
     let objects = layout.ledger().object_store();
-    let mut reader = objects.open(evidence_ledger::Domain::Plain, &manifest)?;
+    let mut reader = objects.open(Visibility::Public, &manifest)?;
     if reader.digest() != id {
         return Err(Error::Store(
             evidence_ledger::objects::Error::DigestMismatch(id),
@@ -141,6 +255,52 @@ impl RecordTransaction<'_> {
     /// The pair with this ID in the locked worktree.
     pub fn pair(&self, id: &str) -> Option<&Pair> {
         self.ws.get(id)
+    }
+
+    /// Computes the canonical fingerprint of a claim definition using Core's rules.
+    pub fn claim_fingerprint(&self, claim: &crate::format::Claim) -> ObjectId {
+        crate::fingerprint::claim(claim)
+    }
+
+    /// Resolves and freezes an exact text span from a subject at `revision` using Core's resolver.
+    pub fn select_span(
+        &self,
+        evidence: &str,
+        revision: RefVersion,
+        path: Option<&str>,
+        select: Option<&Selector>,
+    ) -> Result<(SelectedSpan, String)> {
+        let resolver = Resolver::new(self.ws);
+        let pair = self.ws.get(evidence);
+        let resolved = match revision {
+            RefVersion::Current => {
+                resolver.current(pair.ok_or_else(|| Error::NotFound(evidence.to_owned()))?)
+            }
+            RefVersion::Revision(id) => resolver.fixed(pair, id),
+        }
+        .map_err(|e| Error::Invalid(format!("{evidence}: {e}")))?;
+        let frozen = resolver.keep(&resolved)?;
+        let text = resolver
+            .text(&frozen, path)
+            .map_err(|e| Error::Invalid(format!("{evidence}: {e}")))?;
+        let text = match select {
+            Some(selector) => selector
+                .extract(&text)
+                .map_err(|e| Error::Invalid(format!("{evidence}: {e}")))?
+                .to_owned(),
+            None => text,
+        };
+        Ok((
+            SelectedSpan {
+                evidence: evidence.to_owned(),
+                snapshot: frozen.snapshot(),
+                storage: frozen.storage(),
+                path: path.map(str::to_owned),
+                select: select.cloned(),
+                fragment: ObjectId::of(text.as_bytes()),
+            },
+            text,
+        ))
     }
 
     /// Stages a companion file inside the project for this transaction.
@@ -180,10 +340,23 @@ impl RecordTransaction<'_> {
         Ok(())
     }
 
+    /// Records an immutable evaluation report linked to `owners` and exact `inputs`.
+    ///
+    /// Confidentiality propagates automatically from `inputs`: public only when every input
+    /// is verified public; confidential otherwise.
+    pub fn record_evaluation(
+        &mut self,
+        namespace: &str,
+        owners: BTreeSet<String>,
+        bytes: &[u8],
+        inputs: Vec<SnapshotRef>,
+    ) -> Result<SnapshotRef> {
+        self.record_attachment(namespace, owners, bytes, inputs)
+    }
+
     /// Adopts opaque bytes with their owners and exact input versions.
     ///
     /// Missing inputs stop adoption. Unknown storage classes force local encryption.
-    /// A replay can cite the original artifact as its input.
     pub fn record_attachment(
         &mut self,
         namespace: &str,
@@ -270,10 +443,32 @@ impl RecordTransaction<'_> {
             storage: Some(storage),
         })
     }
+
+    /// Seals a small value with the scoped local project key and caller-provided context.
+    pub fn seal_local(&self, context: &[u8], bytes: &[u8]) -> Result<(ObjectId, Vec<u8>)> {
+        let master = self
+            .layout
+            .key()
+            .ok_or_else(|| Error::Invalid("project key unavailable".into()))?;
+        let scoped = ScopedKey::local_state(master)?;
+        let sealed = scoped.seal(context, bytes)?;
+        Ok((scoped.id(), sealed))
+    }
+
+    /// Opens a locally sealed value if this worktree holds its key.
+    pub fn open_local(
+        &self,
+        key: ObjectId,
+        context: &[u8],
+        ciphertext: &[u8],
+    ) -> Result<Option<Vec<u8>>> {
+        open_local(self.layout, key, context, ciphertext)
+    }
 }
 
 pub(crate) fn transact<T>(
     layout: &Layout,
+    now: Timestamp,
     action: impl FnOnce(&mut RecordTransaction<'_>) -> Result<T>,
 ) -> Result<T> {
     let _lock = layout.lock()?;
@@ -314,14 +509,7 @@ pub(crate) fn transact<T>(
                 .chain(work.current_heads().into_keys())
                 .filter(|id| !owners.contains(id))
                 .collect();
-            work.stage_edits(
-                &ws,
-                jiff::Timestamp::now(),
-                &skip,
-                &index,
-                &mut locks,
-                &mut tx,
-            )?;
+            work.stage_edits(&ws, now, &skip, &index, &mut locks, &mut tx)?;
         }
     }
     for (path, bytes) in record.files {
@@ -336,38 +524,13 @@ pub(crate) fn open_local(
     key: ObjectId,
     context: &[u8],
     ciphertext: &[u8],
-) -> Result<Option<zeroize::Zeroizing<Vec<u8>>>> {
-    layout
-        .key()
-        .filter(|owner| owner.id() == key)
-        .map(|owner| {
-            owner
-                .open(context, ciphertext)
-                .map_err(|error| Error::io("sealed local data", error))
-        })
-        .transpose()
-}
-
-impl RecordTransaction<'_> {
-    /// Seals a small value with the local project key and caller-provided context.
-    pub fn seal_local(&self, context: &[u8], bytes: &[u8]) -> Result<(ObjectId, Vec<u8>)> {
-        let key = self
-            .layout
-            .key()
-            .ok_or_else(|| Error::Invalid("project key unavailable".into()))?;
-        let sealed = key
-            .seal(context, bytes)
-            .map_err(|error| Error::io("sealed local data", error))?;
-        Ok((key.id(), sealed))
+) -> Result<Option<Vec<u8>>> {
+    let Some(master) = layout.key() else {
+        return Ok(None);
+    };
+    let scoped = ScopedKey::local_state(master)?;
+    if scoped.id() != key {
+        return Ok(None);
     }
-
-    /// Opens a locally sealed value if this worktree holds its key.
-    pub fn open_local(
-        &self,
-        key: ObjectId,
-        context: &[u8],
-        ciphertext: &[u8],
-    ) -> Result<Option<zeroize::Zeroizing<Vec<u8>>>> {
-        open_local(self.layout, key, context, ciphertext)
-    }
+    Ok(Some(scoped.open(context, ciphertext)?.to_vec()))
 }

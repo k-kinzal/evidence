@@ -86,119 +86,6 @@
       ],
       "type": "object"
     },
-    "ColumnType": {
-      "description": "Decoding of a named CSV or TSV column before applying the JSON Schema.",
-      "oneOf": [
-        {
-          "const": "integer",
-          "description": "A signed or unsigned integer representable in JSON.",
-          "type": "string"
-        },
-        {
-          "const": "number",
-          "description": "A finite JSON number.",
-          "type": "string"
-        },
-        {
-          "const": "boolean",
-          "description": "`true` or `false`.",
-          "type": "string"
-        }
-      ]
-    },
-    "Definition": {
-      "additionalProperties": false,
-      "properties": {
-        "author": {
-          "description": "Who writes the subject, e.g. `human` or `ai:claude`. Descriptive only: it changes\nnothing about how the subject is updated or pinned.",
-          "type": "string"
-        },
-        "claims": {
-          "description": "Hand-written claims: ranges of the subject and the references they relate to.",
-          "items": {
-            "$ref": "#/$defs/Claim"
-          },
-          "type": "array"
-        },
-        "description": {
-          "description": "Longer description (Markdown).",
-          "type": "string"
-        },
-        "extensions": {
-          "additionalProperties": true,
-          "description": "Opaque metadata keyed by its owning extension.",
-          "type": "object"
-        },
-        "format": {
-          "$ref": "#/$defs/Format",
-          "description": "Subject format. Inferred from the subject's extension when omitted."
-        },
-        "id": {
-          "description": "Stable identifier, unique within the project.",
-          "maxLength": 128,
-          "pattern": "^[a-z0-9][a-z0-9._-]*$",
-          "type": "string"
-        },
-        "members": {
-          "$ref": "#/$defs/Members",
-          "description": "Makes the subject a list (a JSON array or JSONL) whose entries are kept as member\npairs, each generated from a template and updated on its own."
-        },
-        "primary": {
-          "description": "Ranges of the subject declared as primary information (no evidence required).",
-          "items": {
-            "$ref": "#/$defs/Primary"
-          },
-          "type": "array"
-        },
-        "productions": {
-          "description": "Commands that produce the subject and/or claims. Without a production that writes\nthe subject, the subject is edited directly (editable).",
-          "items": {
-            "$ref": "#/$defs/Production"
-          },
-          "type": "array"
-        },
-        "schema": {
-          "$ref": "#/$defs/SchemaSpec",
-          "description": "Schema every new version of the subject must conform to."
-        },
-        "storage": {
-          "$ref": "#/$defs/StoragePolicy",
-          "description": "Storage policy for new snapshots of this subject."
-        },
-        "subject": {
-          "description": "Where the subject lives: a path relative to this evidence file's directory, or\nabsolute. Defaults to this file's own path without `.evid` (the sidecar layout). A\nsubject outside the project works, but draws a `subject-outside-project` warning.",
-          "minLength": 1,
-          "type": "string"
-        },
-        "tags": {
-          "description": "Free-form tags for search and grouping.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "title": {
-          "description": "Short human-readable title.",
-          "type": "string"
-        },
-        "verify": {
-          "$ref": "#/$defs/Action",
-          "description": "Optional check run on every new version of the subject before it is adopted."
-        },
-        "version": {
-          "const": 2,
-          "description": "File format version. Version 2 uses explicit distribution contracts.",
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "version",
-        "id"
-      ],
-      "type": "object"
-    },
     "Format": {
       "description": "Subject format.",
       "oneOf": [
@@ -317,85 +204,6 @@
         }
       ],
       "description": "A locator entry: a value or a command printing the value."
-    },
-    "Member": {
-      "description": "A member of a list. Its definition is composed from the parent's `[members]` template and the list entry; any other evidence file field overrides the template for this member only.",
-      "properties": {
-        "id": false,
-        "member": {
-          "description": "Key of this member's entry in the parent's list.",
-          "minLength": 1,
-          "type": "string"
-        },
-        "member_of": {
-          "description": "Id of the parent evidence, whose subject is the list.",
-          "pattern": "^[a-z0-9][a-z0-9._-]*$",
-          "type": "string"
-        },
-        "members": false,
-        "state": false,
-        "subject": false,
-        "version": {
-          "const": 2,
-          "description": "Format version. Must be `2`."
-        }
-      },
-      "required": [
-        "version",
-        "member_of",
-        "member"
-      ],
-      "type": "object"
-    },
-    "Members": {
-      "additionalProperties": false,
-      "description": "`[members]` of a parent evidence file.",
-      "properties": {
-        "id": {
-          "description": "Id of each member, e.g. `space-{member.id}`. Use the key field so ids stay stable.",
-          "type": "string"
-        },
-        "key": {
-          "description": "JSON Pointer to the stable key of each list entry, e.g. `/id`. Members are matched to\nentries by this key, so a member keeps its history when other fields change.",
-          "pattern": "^(/.*)?$",
-          "type": "string"
-        },
-        "on_removed": {
-          "$ref": "#/$defs/OnRemoved",
-          "description": "What `evidence update` does with a member that is no longer listed. Default `keep`."
-        },
-        "subject": {
-          "description": "Subject of each member, relative to this evidence file's directory, e.g.\n`pages/{member.path}.md`. The member's evidence file is the sidecar of its subject.",
-          "type": "string"
-        },
-        "template": {
-          "additionalProperties": true,
-          "default": {},
-          "description": "Definition shared by every member: any evidence file field except `version`, `id`,\n`subject`, `members`, and `state`. Strings may use `{member.FIELD}` (a top-level text,\nnumber, or boolean field of the entry).",
-          "type": "object"
-        }
-      },
-      "required": [
-        "key",
-        "id",
-        "subject"
-      ],
-      "type": "object"
-    },
-    "OnRemoved": {
-      "description": "What happens to a member that is no longer listed.",
-      "oneOf": [
-        {
-          "const": "keep",
-          "description": "Keep it and report `member-removed` until its definition is removed.",
-          "type": "string"
-        },
-        {
-          "const": "delete",
-          "description": "Delete it, unless other evidence depends on it (then keep it and report it).",
-          "type": "string"
-        }
-      ]
     },
     "Output": {
       "description": "What a production writes.",
@@ -571,46 +379,6 @@
       },
       "required": [
         "ref"
-      ],
-      "type": "object"
-    },
-    "SchemaSource": {
-      "anyOf": [
-        {
-          "description": "Path to a JSON Schema, relative to the evidence file.",
-          "minLength": 1,
-          "type": "string"
-        },
-        {
-          "additionalProperties": true,
-          "description": "A JSON Schema written as TOML in the evidence file.",
-          "type": "object"
-        },
-        {
-          "description": "An inline JSON Schema that accepts or rejects every instance.",
-          "type": "boolean"
-        }
-      ],
-      "description": "Source of a subject's JSON Schema."
-    },
-    "SchemaSpec": {
-      "additionalProperties": false,
-      "description": "Subject schema (`[schema]`).",
-      "properties": {
-        "column_types": {
-          "additionalProperties": {
-            "$ref": "#/$defs/ColumnType"
-          },
-          "description": "CSV and TSV columns to decode as typed values. Other columns stay strings.",
-          "type": "object"
-        },
-        "json_schema": {
-          "$ref": "#/$defs/SchemaSource",
-          "description": "A JSON Schema file or an inline schema."
-        }
-      },
-      "required": [
-        "json_schema"
       ],
       "type": "object"
     },
@@ -829,17 +597,89 @@
   },
   "$id": "https://evidence-cli.github.io/schemas/evid.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
   "description": "Evidence file defining a subject, how it is produced, and its claims. Usually a sidecar `<subject>.evid` next to the subject; `subject` places the subject elsewhere.",
-  "else": {
-    "$ref": "#/$defs/Definition"
+  "properties": {
+    "author": {
+      "description": "Who writes the subject, e.g. `human` or `ai:claude`. Descriptive only: it changes\nnothing about how the subject is updated or pinned.",
+      "type": "string"
+    },
+    "claims": {
+      "description": "Hand-written claims: ranges of the subject and the references they relate to.",
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "type": "array"
+    },
+    "description": {
+      "description": "Longer description (Markdown).",
+      "type": "string"
+    },
+    "extensions": {
+      "additionalProperties": true,
+      "description": "Opaque metadata keyed by its owning extension.",
+      "type": "object"
+    },
+    "format": {
+      "$ref": "#/$defs/Format",
+      "description": "Subject format. Inferred from the subject's extension when omitted."
+    },
+    "id": {
+      "description": "Stable identifier, unique within the project.",
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "type": "string"
+    },
+    "primary": {
+      "description": "Ranges of the subject declared as primary information (no evidence required).",
+      "items": {
+        "$ref": "#/$defs/Primary"
+      },
+      "type": "array"
+    },
+    "productions": {
+      "description": "Commands that produce the subject and/or claims. Without a production that writes\nthe subject, the subject is edited directly (editable).",
+      "items": {
+        "$ref": "#/$defs/Production"
+      },
+      "type": "array"
+    },
+    "storage": {
+      "$ref": "#/$defs/StoragePolicy",
+      "description": "Storage policy for new snapshots of this subject."
+    },
+    "subject": {
+      "description": "Where the subject lives: a path relative to this evidence file's directory, or\nabsolute. Defaults to this file's own path without `.evid` (the sidecar layout). A\nsubject outside the project works, but draws a `subject-outside-project` warning.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags for search and grouping.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "title": {
+      "description": "Short human-readable title.",
+      "type": "string"
+    },
+    "verify": {
+      "$ref": "#/$defs/Action",
+      "description": "Optional check run on every new version of the subject before it is adopted."
+    },
+    "version": {
+      "const": 2,
+      "description": "File format version. Version 2 uses explicit distribution contracts.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    }
   },
-  "if": {
-    "required": [
-      "member_of"
-    ]
-  },
-  "then": {
-    "$ref": "#/$defs/Member"
-  },
-  "title": "Evidence file"
+  "required": [
+    "version",
+    "id"
+  ],
+  "title": "Evidence file",
+  "type": "object"
 }

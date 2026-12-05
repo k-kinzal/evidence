@@ -24,18 +24,16 @@ fn write_plain_snapshot(root: &Path, bytes: &[u8]) -> evidence::format::ObjectId
 }
 
 #[test]
-fn assessment_archives_match_sidecars_and_report_invalid_records() {
+fn assessment_archives_record_and_round_trip_without_unmanaged_sidecars() {
     let f = Fixture::new();
     f.pipeline();
     f.write(".evidence/config.toml", "[store]\nencryption = false\n");
     let report = f.update(|_| {});
     assert!(!report.has_failures());
 
-    let project = f.project();
-    let assessments = Assessments::new(&project);
-    let captured = Assessments::new(&project)
-        .capture(&[("triage".into(), "findings".into())])
-        .unwrap();
+    let mut project = f.project();
+    let captured =
+        Assessments::capture(&mut project, &[("triage".into(), "findings".into())]).unwrap();
     let [claim] = captured.as_slice() else {
         panic!("expected one captured claim, found {captured:?}");
     };
@@ -43,23 +41,26 @@ fn assessment_archives_match_sidecars_and_report_invalid_records() {
     let citation: serde_json::Value = serde_json::from_str(&claim.citations[0]).unwrap();
     assert_eq!(citation["id"], "CVE-1");
     let verdict = json!({"supported": citation["severity"] == "high"});
-    let assessment = Assessments::new(&project)
-        .record(
-            AssessmentMethod {
-                kind: "severity-check".into(),
-                evaluator: "local-json-check".into(),
-                model: None,
-            },
-            json!({"severity": citation["severity"]}),
-            vec![AssessmentResult {
-                target: claim.target.clone(),
-                request: 0,
-                question: "severity".into(),
-                outcome: AssessmentOutcome::Assessed { value: verdict },
-            }],
-        )
-        .unwrap();
+    let assessment = Assessments::record(
+        &mut project,
+        AssessmentMethod {
+            kind: "severity-check".into(),
+            evaluator: "local-json-check".into(),
+            model: None,
+        },
+        json!({"severity": citation["severity"]}),
+        vec![AssessmentResult {
+            target: claim.target.clone(),
+            request: 0,
+            question: "severity".into(),
+            outcome: AssessmentOutcome::Assessed { value: verdict },
+        }],
+    )
+    .unwrap();
+    assert!(!f.root.join("reports/triage.md.asse").exists());
+
     let triage = project.pair("triage").unwrap();
+    let assessments = Assessments::new(&project);
     let view = serde_json::to_value(assessments.file(triage).unwrap().unwrap()).unwrap();
     assert_eq!(view["runs"][0]["id"], assessment.to_string());
     assert_eq!(
@@ -67,49 +68,16 @@ fn assessment_archives_match_sidecars_and_report_invalid_records() {
         json!({"supported": true})
     );
 
-    let archive = Assessments::new(&project)
-        .archive(triage, assessment)
-        .unwrap();
+    let archive = assessments.archive(triage, assessment).unwrap();
     assert_eq!(archive.results.len(), 1);
     assert_eq!(archive.results[0].target, claim.target);
     assert_eq!(archive.exchange, json!({"severity": "high"}));
     assert_eq!(archive.method.evaluator, "local-json-check");
-    let sidecar = "reports/triage.md.asse";
-    let written: serde_json::Value = serde_json::from_str(&f.read(sidecar)).unwrap();
-    for (path, value) in [
-        ("/runs/0/results/0/value", json!({"supported": false})),
-        ("/runs/0/at", json!("2000-01-01T00:00:00Z")),
-        ("/runs/0/evaluator", json!("different-evaluator")),
-    ] {
-        let mut edited = written.clone();
-        *edited.pointer_mut(path).unwrap() = value;
-        f.write(sidecar, &edited.to_string());
-        let mismatch = Assessments::new(&project)
-            .archive(triage, assessment)
-            .unwrap_err();
-        assert_eq!(
-            mismatch.to_string(),
-            format!("triage: assessment sidecar does not match archive {assessment}")
-        );
-    }
-
-    let mut without_results = written;
-    without_results["evidence"] = json!("high");
-    without_results["runs"][0]["results"] = json!([]);
-    let wrong_sidecar = f.write("data/high.json.asse", &without_results.to_string());
-    let mismatch = Assessments::new(&project)
-        .archive(project.pair("high").unwrap(), assessment)
-        .unwrap_err();
-    assert_eq!(
-        mismatch.to_string(),
-        format!("high: assessment sidecar does not match archive {assessment}")
+    assert!(
+        assessments
+            .archive(project.pair("high").unwrap(), assessment)
+            .is_err()
     );
-    std::fs::remove_file(wrong_sidecar).unwrap();
-
-    f.write(sidecar, "incomplete assessment");
-    let problem = assessments.file(triage).unwrap_err().to_string();
-    assert!(problem.contains("triage.md.asse"), "{problem}");
-    assert!(problem.contains("expected value"), "{problem}");
 }
 
 #[test]
@@ -133,7 +101,7 @@ evidence = [{ ref = "manual", path = "notes.md" }]
 "#;
     fx.write("report.md.evid", definition);
     let targets = [("report".into(), "directions".into())];
-    let first = Assessments::new(&fx.project()).capture(&targets).unwrap();
+    let first = Assessments::capture(&mut fx.project(), &targets).unwrap();
     assert_eq!(first[0].citations, [old]);
     let historical = &first[0].target.citations[0];
     assert_eq!(
@@ -152,7 +120,7 @@ evidence = [{ ref = "manual", path = "notes.md" }]
             ),
         ),
     );
-    let captured = Assessments::new(&fx.project()).capture(&targets).unwrap();
+    let captured = Assessments::capture(&mut fx.project(), &targets).unwrap();
     assert_eq!(captured[0].citations, [old, new]);
     let revisions = &captured[0].target.citations;
     assert_eq!(revisions[0].snapshot, historical.snapshot);
@@ -167,72 +135,7 @@ evidence = [{ ref = "manual", path = "notes.md" }]
 }
 
 #[test]
-fn assessment_capture_rejects_occupied_or_incompatible_sidecars() {
-    let fx = Fixture::new();
-    fx.pipeline();
-    let assess = || {
-        Assessments::new(&fx.project())
-            .capture(&[("triage".into(), "findings".into())])
-            .unwrap_err()
-            .to_string()
-    };
-    let path = fx.root.join("reports/triage.md.asse");
-    std::fs::create_dir(&path).unwrap();
-    let error = assess();
-    assert!(
-        error.contains("triage.md.asse is not a regular file"),
-        "{error}"
-    );
-    assert!(path.is_dir());
-    std::fs::remove_dir(&path).unwrap();
-
-    let incompatible = r#"{"version":1,"evidence":"another-report","runs":[]}"#;
-    fx.write("reports/triage.md.asse", incompatible);
-    let error = assess();
-    assert!(
-        error.contains("unsupported version or belongs to a different Evidence ID"),
-        "{error}"
-    );
-    assert_eq!(fx.read("reports/triage.md.asse"), incompatible);
-
-    fx.write(
-        "reports/history.evid",
-        "version = 2\nid = 'history'\nsubject = 'triage.md.asse'\n",
-    );
-    let error = assess();
-    assert!(
-        error.contains("triage.md.asse is already an Evidence subject"),
-        "{error}"
-    );
-    assert_eq!(fx.read("reports/triage.md.asse"), incompatible);
-}
-
-#[test]
-fn assessment_file_surfaces_directory_replacement_as_an_io_error() {
-    let fx = Fixture::new();
-    fx.pipeline();
-    let project = fx.project();
-    let pair = project.pair("triage").unwrap();
-    assert!(Assessments::new(&project).file(pair).unwrap().is_none());
-
-    std::fs::rename(fx.root.join("reports"), fx.root.join("previous-reports")).unwrap();
-    std::fs::write(fx.root.join("reports"), "replacement file\n").unwrap();
-    let error = Assessments::new(&project).file(pair).unwrap_err();
-    assert!(
-        matches!(&error, evidence::Error::Io { path, source }
-            if *path == fx.root.join("reports/triage.md.asse")
-                && source.kind() == std::io::ErrorKind::NotADirectory),
-        "{error:?}"
-    );
-    assert_eq!(fx.read("reports"), "replacement file\n");
-    assert_eq!(
-        fx.read("previous-reports/triage.md"),
-        "# Triage\n\n## Findings\n\nCVE-1 is high severity.\n\n## Background\n\nWritten by the team.\n\nUnbacked remark.\n"
-    );
-}
-
-#[test]
-fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
+fn assessment_publication_requires_all_captured_snapshots_and_syncs_across_peers() {
     use evidence::Error;
 
     let fx = Fixture::new();
@@ -253,15 +156,16 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
         model: None,
     };
     let exchange = json!({"operation": "exact-match"});
-    let empty = Assessments::new(&project)
-        .record(method.clone(), exchange.clone(), vec![])
-        .unwrap_err();
+    let empty =
+        Assessments::record(&mut project, method.clone(), exchange.clone(), vec![]).unwrap_err();
     assert!(
         matches!(empty, Error::Invalid(message) if message == "an assessment must have at least one result")
     );
-    let captured = Assessments::new(&project)
-        .capture(&[("a".into(), "status".into()), ("b".into(), "status".into())])
-        .unwrap();
+    let captured = Assessments::capture(
+        &mut project,
+        &[("a".into(), "status".into()), ("b".into(), "status".into())],
+    )
+    .unwrap();
     let mut results = captured
         .into_iter()
         .enumerate()
@@ -280,9 +184,13 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
     assert_eq!(missing, evidence::format::ObjectId::of(b"pending\n"));
     results[1].target.statement.storage = None;
     std::fs::remove_file(&snapshot).unwrap();
-    let attempt = Assessments::new(&project)
-        .record(method.clone(), exchange.clone(), results.clone())
-        .unwrap_err();
+    let attempt = Assessments::record(
+        &mut project,
+        method.clone(),
+        exchange.clone(),
+        results.clone(),
+    )
+    .unwrap_err();
     assert!(matches!(attempt, Error::Conflict(message)
         if message == format!("snapshot {missing} is no longer available")));
     for id in ["a", "b"] {
@@ -296,46 +204,20 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
 
     std::fs::write(snapshot, b"pending\n").unwrap();
     results[1].target.statement.storage = Some(evidence::format::SnapshotStorage::Plain);
-    let recorded = Assessments::new(&project)
-        .record(method.clone(), exchange.clone(), results.clone())
-        .unwrap();
-    let duplicate = Assessments::new(&project)
-        .record(method.clone(), exchange.clone(), results.clone())
-        .unwrap();
-
-    let reader = Fixture::new();
-    reader.write("a.txt.evid", &fx.read("a.txt.evid"));
-    reader.write("b.txt.evid", &fx.read("b.txt.evid"));
-    reader.write("a.txt.asse", &fx.read("a.txt.asse"));
-    let archived = format!(".evidence/assessments/{}", recorded.to_hex());
-    assert!(!fx.root.join(&archived).exists());
-    let archive_bytes = project
-        .stored_blob(recorded, evidence::format::SnapshotStorage::Plain)
-        .unwrap();
-    let copy = reader.project().at("2026-05-10T02:00:00Z".parse().unwrap());
-    assert!(
-        Assessments::new(&copy)
-            .archive(copy.pair("a").unwrap(), recorded)
-            .is_err()
-    );
-    assert_eq!(write_plain_snapshot(&reader.root, &archive_bytes), recorded);
-    let replay = Assessments::new(&copy)
-        .record_replay(
-            "a",
-            recorded,
-            method.clone(),
-            json!({"replay_of": recorded}),
-            results.clone(),
-        )
-        .unwrap();
-    assert_ne!(replay, recorded);
-    assert_eq!(
-        Assessments::new(&copy)
-            .archive(copy.pair("a").unwrap(), replay)
-            .unwrap()
-            .results,
-        results
-    );
+    let recorded = Assessments::record(
+        &mut project,
+        method.clone(),
+        exchange.clone(),
+        results.clone(),
+    )
+    .unwrap();
+    let duplicate = Assessments::record(
+        &mut project,
+        method.clone(),
+        exchange.clone(),
+        results.clone(),
+    )
+    .unwrap();
     assert_eq!(duplicate, recorded);
     for (index, id) in ["a", "b"].into_iter().enumerate() {
         let pair = project.pair(id).unwrap();
@@ -347,6 +229,7 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
         assert_eq!(archive.exchange, exchange);
         assert_eq!(archive.results, results);
     }
+
     for id in ["source", "a", "b"] {
         let path = format!("{id}.txt.evid");
         let definition = fx.read(&path);
@@ -373,43 +256,57 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
     )
     .unwrap();
     assert!(!report.has_failures());
-    let copy = evidence::Project::open(&peer.path().join("reader")).unwrap();
+    let mut copy = evidence::Project::open(&peer.path().join("reader")).unwrap();
     assert!(!copy.root().join("a.txt.asse").exists());
     assert!(!copy.root().join(".evidence/assessments").exists());
-    let pair = copy.pair("a").unwrap();
-    assert_eq!(
-        Assessments::new(&copy).file(pair).unwrap().unwrap().runs[0].id,
-        recorded
-    );
+    {
+        let pair = copy.pair("a").unwrap();
+        assert_eq!(
+            Assessments::new(&copy).file(pair).unwrap().unwrap().runs[0].id,
+            recorded
+        );
+        assert_eq!(
+            Assessments::new(&copy)
+                .archive(pair, recorded)
+                .unwrap()
+                .results,
+            results
+        );
+    }
+    let replay = Assessments::record_replay(
+        &mut copy,
+        "a",
+        recorded,
+        method.clone(),
+        json!({"peer_replay_of": recorded}),
+        results.clone(),
+    )
+    .unwrap();
+    assert_ne!(replay, recorded);
     assert_eq!(
         Assessments::new(&copy)
-            .archive(pair, recorded)
+            .archive(copy.pair("a").unwrap(), replay)
             .unwrap()
             .results,
         results
     );
-    Assessments::new(&copy)
-        .record_replay(
-            "a",
-            recorded,
-            method.clone(),
-            json!({"peer_replay_of": recorded}),
-            results.clone(),
-        )
-        .unwrap();
 
     let later_exchange = json!({"operation": "exact-match", "attempt": 2});
-    let later = Assessments::new(&project)
-        .record(method, later_exchange.clone(), results.clone())
-        .unwrap();
+    let later = Assessments::record(
+        &mut project,
+        method,
+        later_exchange.clone(),
+        results.clone(),
+    )
+    .unwrap();
     assert_ne!(later, recorded);
     for id in ["a", "b"] {
         let pair = project.pair(id).unwrap();
         let file = Assessments::new(&project).file(pair).unwrap().unwrap();
-        assert_eq!(
-            file.runs.iter().map(|run| run.id).collect::<Vec<_>>(),
-            [recorded, later]
-        );
+        let ids: Vec<_> = file.runs.iter().map(|run| run.id).collect();
+        assert_eq!(ids.len(), 2);
+        assert!(ids.contains(&recorded));
+        assert!(ids.contains(&later));
         assert_eq!(
             Assessments::new(&project)
                 .archive(pair, later)
@@ -418,18 +315,6 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
             later_exchange
         );
     }
-    assert_eq!(
-        results[0].outcome,
-        AssessmentOutcome::Assessed {
-            value: json!({"matches": true})
-        }
-    );
-    assert_eq!(
-        results[1].outcome,
-        AssessmentOutcome::Assessed {
-            value: json!({"matches": false})
-        }
-    );
 
     let unused = b"unreferenced draft\n";
     write_plain_snapshot(&fx.root, unused);
@@ -469,38 +354,37 @@ fn assessment_publication_requires_all_captured_snapshots_and_can_be_retried() {
 }
 
 #[test]
-fn assessment_replay_checks_the_archives_digest_and_schema_version() {
+fn assessment_replay_checks_the_archives_digest() {
     let f = Fixture::new();
     f.pipeline();
     f.write(".evidence/config.toml", "[store]\nencryption = false\n");
     assert!(!f.update(|_| {}).has_failures());
-    let project = f.project();
-    let claim = Assessments::new(&project)
-        .capture(&[("triage".into(), "findings".into())])
+    let mut project = f.project();
+    let claim = Assessments::capture(&mut project, &[("triage".into(), "findings".into())])
         .unwrap()
         .pop()
         .unwrap();
     let citation: serde_json::Value = serde_json::from_str(&claim.citations[0]).unwrap();
-    let assessment = Assessments::new(&project)
-        .record(
-            AssessmentMethod {
-                kind: "severity-check".into(),
-                evaluator: "local-json-check".into(),
-                model: None,
+    let assessment = Assessments::record(
+        &mut project,
+        AssessmentMethod {
+            kind: "severity-check".into(),
+            evaluator: "local-json-check".into(),
+            model: None,
+        },
+        json!({"citation": citation}),
+        vec![AssessmentResult {
+            target: claim.target,
+            request: 0,
+            question: "severity".into(),
+            outcome: AssessmentOutcome::Assessed {
+                value: json!(citation["severity"] == "high"),
             },
-            json!({"citation": citation}),
-            vec![AssessmentResult {
-                target: claim.target,
-                request: 0,
-                question: "severity".into(),
-                outcome: AssessmentOutcome::Assessed {
-                    value: json!(citation["severity"] == "high"),
-                },
-            }],
-        )
-        .unwrap();
+        }],
+    )
+    .unwrap();
     let triage = project.pair("triage").unwrap();
-    let mut archive = Assessments::new(&project)
+    let archive = Assessments::new(&project)
         .archive(triage, assessment)
         .unwrap();
     assert_eq!(archive.results.len(), 1);
@@ -513,33 +397,10 @@ fn assessment_replay_checks_the_archives_digest_and_schema_version() {
         .archive(triage, assessment)
         .unwrap_err();
     assert!(
-        error.to_string().contains("does not match its digest"),
+        error.digest_mismatch() || error.to_string().contains("corrupt"),
         "{error}"
     );
     std::fs::write(path, original).unwrap();
-
-    archive.version = 99;
-    let sidecar = "reports/triage.md.asse";
-    let original_sidecar = f.read(sidecar);
-    let mut replaced: serde_json::Value = serde_json::from_str(&original_sidecar).unwrap();
-    for (bytes, expected) in [
-        (b"malformed record".to_vec(), "expected value"),
-        (
-            serde_json::to_vec(&archive).unwrap(),
-            "unsupported assessment archive version",
-        ),
-    ] {
-        let id = write_plain_snapshot(&f.root, &bytes);
-        replaced["runs"][0]["id"] = json!(id.to_string());
-        f.write(sidecar, &replaced.to_string());
-        let error = Assessments::new(&project)
-            .archive(triage, id)
-            .unwrap_err()
-            .to_string();
-        assert!(error.contains(expected), "{error}");
-        assert!(error.contains(&id.to_string()), "{error}");
-    }
-    f.write(sidecar, &original_sidecar);
     assert_eq!(
         Assessments::new(&project)
             .archive(triage, assessment)

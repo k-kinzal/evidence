@@ -1,28 +1,31 @@
 //! Project-wide diagnostics.
 
-use crate::format::{Action, ContentMode, Diagnostic, LocatorValue};
+use jiff::Timestamp;
+
+use crate::format::{Action, Config, ContentMode, Diagnostic, LocatorValue};
 
 use crate::exec::find_program;
 use crate::layout::{Layer, Layout};
 use crate::snapshot::Resolver;
 use crate::status::{ClaimHealth, evaluate_claims_at};
-use crate::subject_schema;
 use crate::workspace::{Pair, Workspace};
 
-/// Validates configuration files, every evidence file, the programs it runs, subject
-/// schemas, and claims. `only` limits pair checks to the given ids.
+/// Validates configuration files, every evidence file, the programs it runs, and claims.
+/// `only` limits pair checks to the given ids.
 pub(crate) fn validate(
     layout: &Layout,
     ws: &Workspace,
     only: Option<&[String]>,
+    now: Timestamp,
 ) -> Vec<Diagnostic> {
-    validate_with(layout, &Resolver::for_inspection(ws), only)
+    validate_with(layout, &Resolver::for_inspection(ws), only, now)
 }
 
 pub(crate) fn validate_with(
     layout: &Layout,
     resolver: &Resolver<'_>,
     only: Option<&[String]>,
+    now: Timestamp,
 ) -> Vec<Diagnostic> {
     let ws = resolver.ws;
     let mut out = Vec::new();
@@ -44,21 +47,16 @@ pub(crate) fn validate_with(
                 .cloned(),
         );
     }
-    let store = layout.store().ok();
     for pair in ws.pairs() {
         if only.is_some_and(|o| !o.contains(&pair.id)) {
             continue;
         }
-        out.extend(validate_pair(resolver, pair, store.as_ref()));
+        out.extend(validate_pair(resolver, pair, now));
     }
     out
 }
 
 fn validate_config(layout: &Layout) -> Vec<Diagnostic> {
-    let schema = crate::format::config_schema();
-    let Ok(validator) = jsonschema::validator_for(&schema) else {
-        return Vec::new();
-    };
     let mut out = Vec::new();
     for (layer, path) in layout.config().files() {
         let Ok(text) = std::fs::read_to_string(path) else {
@@ -68,14 +66,13 @@ fn validate_config(layout: &Layout) -> Vec<Diagnostic> {
             Layer::Global => path.display().to_string(),
             _ => layout.relative(path),
         };
-        match toml::from_str::<serde_json::Value>(&text) {
-            Ok(value) => {
-                for error in validator.iter_errors(&value) {
-                    out.push(
-                        Diagnostic::error("config", error.to_string())
-                            .in_file(&label)
-                            .at_pointer(error.instance_path().to_string()),
-                    );
+        match toml::from_str::<toml::Value>(&text) {
+            Ok(toml_val) => {
+                match serde_json::to_value(toml_val).and_then(serde_json::from_value::<Config>) {
+                    Ok(_) => {}
+                    Err(error) => {
+                        out.push(Diagnostic::error("config", error.to_string()).in_file(&label));
+                    }
                 }
             }
             Err(e) => out.push(Diagnostic::error("toml", e.to_string()).in_file(&label)),
@@ -84,11 +81,7 @@ fn validate_config(layout: &Layout) -> Vec<Diagnostic> {
     out
 }
 
-fn validate_pair(
-    resolver: &Resolver<'_>,
-    pair: &Pair,
-    store: Option<&evidence_ledger::objects::Store>,
-) -> Vec<Diagnostic> {
+fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Diagnostic> {
     let mut out = Vec::new();
     let file = &pair.evid_rel;
     for (i, production) in pair.file.productions.iter().enumerate() {
@@ -112,15 +105,13 @@ fn validate_pair(
             .in_file(file),
         );
     }
-    out.extend(subject_schema::check_pair(pair));
-    if let (Some(store), Some(snapshot)) = (
-        store,
-        pair.file
-            .state
-            .as_ref()
-            .and_then(|s| s.content.as_ref())
-            .map(|c| c.snapshot),
-    ) && !store.contains(&snapshot)
+    if let Some(snapshot) = pair
+        .file
+        .state
+        .as_ref()
+        .and_then(|s| s.content.as_ref())
+        .map(|c| c.snapshot)
+        && !resolver.ws.store().contains(&snapshot)
     {
         out.push(
             Diagnostic::warning(
@@ -133,7 +124,7 @@ fn validate_pair(
             .in_file(file),
         );
     }
-    for eval in evaluate_claims_at(resolver, pair, jiff::Timestamp::now()) {
+    for eval in evaluate_claims_at(resolver, pair, now) {
         if eval.status.health == ClaimHealth::Broken {
             out.push(
                 Diagnostic::error(

@@ -1,11 +1,14 @@
 //! Transport identities are provisioned locally, independently of the project content key.
-use evidence_ledger::{Error, Result};
+
+use std::sync::Arc;
+
 use rustls::{
     ClientConfig, RootCertStore, ServerConfig,
     pki_types::{CertificateDer, PrivateKeyDer, pem::PemObject},
     server::WebPkiClientVerifier,
 };
-use std::sync::Arc;
+
+use crate::{Error, ObjectId, Result};
 
 pub(super) struct Identity {
     roots: RootCertStore,
@@ -15,6 +18,13 @@ pub(super) struct Identity {
 
 pub(super) fn invalid(error: impl std::fmt::Display) -> Error {
     Error::Config(format!("peer TLS: {error}"))
+}
+
+/// Computes the SHA-256 fingerprint of a verified peer leaf certificate.
+pub(super) fn peer_fingerprint(conn: &rustls::ServerConnection) -> Option<ObjectId> {
+    conn.peer_certificates()
+        .and_then(|certs| certs.first())
+        .map(|cert| ObjectId::of(cert.as_ref()))
 }
 
 impl Identity {

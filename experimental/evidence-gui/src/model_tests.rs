@@ -1,10 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-use evidence_client::{
-    Client,
-    core::{ClaimHealth, Health, Relation, format::Selector},
-};
+use evidence_client::{ClaimHealth, Client, Health, Relation, Selector};
 
 use super::{Detail, Excerpt, Operation, Preview, Tab, Workspace, detail, excerpt, preview};
 
@@ -313,5 +310,4 @@ fn a_working_definition_without_records_has_empty_history() {
         panic!("expected history");
     };
     assert!(history.versions.is_empty());
-    assert!(history.events.unwrap().is_empty());
 }

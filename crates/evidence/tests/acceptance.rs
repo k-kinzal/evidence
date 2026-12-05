@@ -969,12 +969,15 @@ fn pin_runs_nothing_and_dry_run_writes_nothing() {
         &fx.read("raw.json.evid")
             .replace("writes", "interval = \"1s\"\nwrites"),
     );
-    std::thread::sleep(std::time::Duration::from_millis(1100));
+    let later = jiff::Timestamp::now()
+        .checked_add(jiff::Span::new().seconds(2))
+        .unwrap();
     fx.write("up.json", "{\"a\": 5, \"b\": 6}\n");
     let raw_before = fx.read("raw.json.evid");
     let note_before = fx.read("note.md.evid");
     let dry = fx
         .project()
+        .at(later)
         .pin(&PinOptions {
             targets: vec!["note".into()],
             by: None,
@@ -984,7 +987,14 @@ fn pin_runs_nothing_and_dry_run_writes_nothing() {
     assert!(dry.dry_run && !dry.recorded);
     assert_eq!(dry.pairs[0].pinned.len(), 2);
     assert_eq!(fx.read("note.md.evid"), note_before);
-    fx.pin(&["note"]);
+    fx.project()
+        .at(later)
+        .pin(&PinOptions {
+            targets: vec!["note".into()],
+            by: Some("tester".into()),
+            dry_run: false,
+        })
+        .unwrap();
     assert_eq!(
         fx.read("raw.json.evid"),
         raw_before,
@@ -1008,15 +1018,34 @@ fn pinning_clears_only_claim_reasons() {
     fx.update(|_| {});
     fx.write("fail", "");
     fx.write("dep.md", "dep2\n");
-    std::thread::sleep(std::time::Duration::from_millis(1100));
-    fx.update(|o| o.targets = vec!["doc".into()]);
+    let later = jiff::Timestamp::now()
+        .checked_add(jiff::Span::new().seconds(2))
+        .unwrap();
+    let opts = UpdateOptions {
+        targets: vec!["doc".into()],
+        ..UpdateOptions::default()
+    };
+    fx.project().at(later).update(&opts).unwrap();
     let codes = |st: &PairStatus| st.reasons.iter().map(|r| r.code).collect::<Vec<_>>();
-    let before = codes(&fx.status("doc"));
+    let before = {
+        let p = fx.project().at(later);
+        codes(&p.status(p.pair("doc").unwrap()))
+    };
     for c in ["run-failed", "due", "input-changed", "claim-stale"] {
         assert!(before.contains(&c), "{c} in {before:?}");
     }
-    fx.pin(&["doc"]);
-    let after = codes(&fx.status("doc"));
+    fx.project()
+        .at(later)
+        .pin(&PinOptions {
+            targets: vec!["doc".into()],
+            by: Some("tester".into()),
+            dry_run: false,
+        })
+        .unwrap();
+    let after = {
+        let p = fx.project().at(later);
+        codes(&p.status(p.pair("doc").unwrap()))
+    };
     assert!(!after.contains(&"claim-stale"), "{after:?}");
     for c in ["run-failed", "due", "input-changed"] {
         assert!(after.contains(&c), "{c} in {after:?}");
@@ -1099,7 +1128,7 @@ fn prune_keeps_what_current_definitions_need() {
     let fx = Fx::new();
     fx.req_and_design("\"req\"");
     fx.pin(&["design"]);
-    let pinned_design = fx.state("design").pins["totp"].content.snapshot.unwrap();
+    let pinned_design = fx.state("design").pins["totp"].content.snapshot;
     let v = fx.snapshot("req");
     // A fixed reference without any state.
     fx.write("other.md", "x\n");
@@ -1191,28 +1220,6 @@ fn removing_a_pair_referenced_only_by_revision() {
 }
 
 #[test]
-fn modified_produced_lists_do_not_change_members() {
-    let fx = Fx::new();
-    fx.write("upstream.json", "[{\"id\": \"a\"}]\n");
-    fx.write(
-        "list.json.evid",
-        "version = 2\nid = \"list\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream.json\", \"{output}\"]\n\n[members]\nkey = \"/id\"\nid = \"item-{member.id}\"\nsubject = \"items/{member.id}.md\"\n",
-    );
-    fx.update(|_| {});
-    assert!(fx.project().pair("item-a").is_some());
-    fx.write("list.json", "[{\"id\": \"a\"}, {\"id\": \"b\"}]\n");
-    // An update that does not run the list still synchronizes members from it.
-    let report = fx.update(|o| o.targets = vec!["item-a".into()]);
-    assert!(report.members.is_empty(), "{report:?}");
-    let p = fx.project();
-    assert!(
-        p.pair("item-b").is_none(),
-        "an unadopted list adds no members"
-    );
-    assert_eq!(fx.status("list").health, Health::Modified);
-}
-
-#[test]
 fn primary_does_not_hide_modification() {
     let fx = Fx::new();
     fx.write("up.md", "x\n");
@@ -1263,7 +1270,7 @@ evidence = [{ ref = "normal", extensions.assess.satisfies = "missing" }]
     );
     fx.write(
         "visible/orphan.txt.evid",
-        "version = 2\nmember_of = \"normal\"\nmember = \"orphan\"\n",
+        "version = 2\nid = \"orphan\"\n[[claims]]\nid = \"c\"\nselect = { whole = true }\nevidence = [\"missing\"]\n",
     );
     let p = fx.project();
     assert_eq!(
@@ -1271,7 +1278,7 @@ evidence = [{ ref = "normal", extensions.assess.satisfies = "missing" }]
             .iter()
             .map(|pair| pair.id.as_str())
             .collect::<Vec<_>>(),
-        ["same", "claim", "normal"]
+        ["same", "claim", "normal", "orphan"]
     );
     assert_eq!(p.pair("same").unwrap().subject_rel, "a.txt");
     let found = p.select(&["visible".into()]).unwrap();
@@ -1280,13 +1287,13 @@ evidence = [{ ref = "normal", extensions.assess.satisfies = "missing" }]
             .iter()
             .map(|pair| pair.id.as_str())
             .collect::<Vec<_>>(),
-        ["claim", "normal"]
+        ["claim", "normal", "orphan"]
     );
     assert!(
         p.find("visible")
             .unwrap_err()
             .to_string()
-            .contains("matches 2 pairs (claim, normal)")
+            .contains("matches 3 pairs (claim, normal, orphan)")
     );
     assert_eq!(
         p.dependencies("claim")
@@ -1307,7 +1314,7 @@ evidence = [{ ref = "normal", extensions.assess.satisfies = "missing" }]
         (
             "unknown-ref",
             "visible/orphan.txt.evid",
-            "no evidence `normal` with `[members]`",
+            "unknown evidence `missing`",
         ),
     ] {
         assert!(

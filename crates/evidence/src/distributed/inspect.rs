@@ -13,7 +13,7 @@ use crate::adoption::Pins;
 use crate::format::{self, PlainSnapshot, document};
 use crate::layout::Layout;
 use crate::{Error, Result};
-use evidence_ledger::{Domain, SharedObjects};
+use evidence_ledger::{SharedObjects, Visibility};
 
 /// An entry in a single file's causal history.
 #[derive(Debug, Clone, Serialize)]
@@ -249,7 +249,7 @@ pub(super) fn plain_text(objects: &SharedObjects, plain: PlainSnapshot) -> Resul
     if plain.directory {
         return Ok(None);
     }
-    let reader = objects.open(Domain::Plain, &plain.object)?;
+    let reader = objects.open(Visibility::Public, &plain.object)?;
     let size = reader.size();
     read_text(reader, size)
 }
@@ -275,7 +275,7 @@ enum Body {
 }
 
 fn plain_body(objects: &SharedObjects, plain: PlainSnapshot, path: Option<&str>) -> Result<Body> {
-    if !objects.contains(Domain::Plain, &plain.object) {
+    if !objects.contains(Visibility::Public, &plain.object) {
         return Ok(Body::Locked);
     }
     let object = match (plain.directory, path) {
@@ -284,7 +284,7 @@ fn plain_body(objects: &SharedObjects, plain: PlainSnapshot, path: Option<&str>)
             let Some(object) = objects.resolve_file(plain.object, path)? else {
                 return Ok(Body::Absent);
             };
-            if !objects.contains(Domain::Plain, &object) {
+            if !objects.contains(Visibility::Public, &object) {
                 return Ok(Body::Locked);
             }
             object
@@ -292,7 +292,7 @@ fn plain_body(objects: &SharedObjects, plain: PlainSnapshot, path: Option<&str>)
         (false, None) => plain.object,
         (false, Some(_)) => return Ok(Body::Absent),
     };
-    let reader = objects.open(Domain::Plain, &object)?;
+    let reader = objects.open(Visibility::Public, &object)?;
     let (digest, size) = (reader.digest(), reader.size());
     Ok(read_text(reader, size)?.map_or(Body::Binary(digest, size), Body::Text))
 }
@@ -362,15 +362,22 @@ fn compare(
             plain_body(&objects, plain, path)
         } else if let Some(replay) = &record.adoption.replay {
             let ws = crate::workspace::Workspace::load(wt.layout)?;
-            // Use bytes the worktree already has permission to read.
-            let Some(id) = crate::replay::open_snapshot(wt.layout, &ws, &record.id, replay)? else {
+            // Decode into an isolated system tempdir so diff never writes to `.evidence/`.
+            let scratch = tempfile::tempdir().map_err(|e| Error::io("diff scratch", e))?;
+            let scratch_store = evidence_ledger::objects::Store::at(scratch.path().join("store"));
+            let Some(id) = crate::replay::open_snapshot_readonly(
+                wt.layout,
+                &ws,
+                &scratch_store,
+                scratch.path(),
+                &record.id,
+                replay,
+            )?
+            else {
                 return Ok(Body::Locked);
             };
-            let tmp = crate::replay::staging_dir(wt.layout)?;
-            let subject = tmp.path().join("subject");
-            ws.store()
-                .scoped(evidence_ledger::objects::Storage::Encrypted)
-                .materialize(&id, &subject)?;
+            let subject = scratch.path().join("subject");
+            scratch_store.materialize(&id, &subject)?;
             working_body(&path.map_or(subject.clone(), |p| subject.join(p)))
         } else if record.local_only.is_some() {
             Ok(Body::Locked)
@@ -642,7 +649,7 @@ mod tests {
         let layout = Layout::open(dir.path()).unwrap();
         let objects = layout.shared_objects();
         let snapshot = |bytes: &[u8]| PlainSnapshot {
-            object: objects.put(Domain::Plain, bytes).unwrap(),
+            object: objects.put(Visibility::Public, bytes).unwrap(),
             definition: ObjectId::of(b"version = 2\nid = 'notes'\n"),
             directory: false,
         };

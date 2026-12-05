@@ -103,10 +103,6 @@ impl Fixture {
             r#"[{"id":"CVE-1","severity":"high"},{"id":"CVE-2","severity":"low"}]"#,
         );
         self.write(
-            "schemas/vulns.schema.json",
-            r#"{"type":"array","items":{"type":"object","required":["id","severity"]}}"#,
-        );
-        self.write(
             "data/raw.json.evid",
             r#"version = 2
 id = "raw"
@@ -117,9 +113,6 @@ writes = ["subject"]
 run = ["cp", "../upstream/vulns.json", "{output}"]
 interval = "1h"
 locator = { path = "upstream/vulns.json" }
-
-[schema]
-json_schema = "../schemas/vulns.schema.json"
 
 [verify]
 run = ["jq", "-e", "length > 0", "{output}"]
@@ -383,7 +376,7 @@ fn a_configured_store_can_read_adopted_bytes_and_reports_a_blocked_parent_path()
     let content = project.pair("high").unwrap().file.state().content.unwrap();
     assert_eq!(
         content.storage,
-        Some(evidence::format::SnapshotStorage::Encrypted)
+        evidence::format::SnapshotStorage::Encrypted
     );
     assert_eq!(
         fx.read("separate/store/.gitignore"),
@@ -438,23 +431,29 @@ fn circular_claim_references_propagate_an_explicit_encryption_requirement() {
                 &format!("version = 2\nid = {id:?}\n\n{explicit}[[claims]]\nid = 'paired'\nselect = {{ whole = true }}\nevidence = [{other:?}]\n"),
             );
         }
-        let project = f.project();
+        let mut project = f.project();
         let captured = project
             .record(|tx| {
-                tx.capture_claims(&[("a".into(), "paired".into()), ("b".into(), "paired".into())])
+                let a = tx.select_span(
+                    "a",
+                    evidence::format::RefVersion::Current,
+                    None,
+                    Some(&evidence::format::Selector::Whole(true)),
+                )?;
+                let b = tx.select_span(
+                    "b",
+                    evidence::format::RefVersion::Current,
+                    None,
+                    Some(&evidence::format::Selector::Whole(true)),
+                )?;
+                Ok([a, b])
             })
             .unwrap();
         assert_eq!(captured.len(), 2);
-        for (claim, other) in [(&captured[0], &captured[1]), (&captured[1], &captured[0])] {
-            assert_eq!(claim.citations, [other.statement.as_str()]);
-            assert_eq!(claim.target.statement.storage, Some(storage));
-            assert_eq!(claim.target.citations[0].storage, Some(storage));
+        for (span, text) in &captured {
+            assert_eq!(span.storage, Some(storage));
             assert_eq!(
-                claim.target.citations[0].snapshot,
-                other.target.statement.snapshot
-            );
-            assert_eq!(
-                plain_snapshot(&f.root, claim.statement.as_bytes()).exists(),
+                plain_snapshot(&f.root, text.as_bytes()).exists(),
                 storage == Plain
             );
         }
@@ -466,7 +465,14 @@ fn circular_claim_references_propagate_an_explicit_encryption_requirement() {
             f.write("a.md.evid", &public);
             let diagnostic = f
                 .project()
-                .record(|tx| tx.capture_claims(&[("a".into(), "paired".into())]))
+                .record(|tx| {
+                    tx.select_span(
+                        "a",
+                        evidence::format::RefVersion::Current,
+                        None,
+                        Some(&evidence::format::Selector::Whole(true)),
+                    )
+                })
                 .unwrap_err()
                 .to_string();
             assert!(
@@ -553,7 +559,7 @@ stdout = true
     let project = f.project();
     let state = project.pair("journal").unwrap().file.state();
     let recorded = state.content.unwrap();
-    assert_eq!(recorded.storage, Some(Encrypted));
+    assert_eq!(recorded.storage, Encrypted);
     assert_eq!(
         recorded.snapshot,
         evidence_ledger::objects::ObjectId::of(accepted.as_bytes())
@@ -672,11 +678,7 @@ stdout = true
         ("forced-result", Encrypted, "derive"),
     ] {
         let state = project.pair(id).unwrap().file.state();
-        assert_eq!(
-            state.content.as_ref().unwrap().storage,
-            Some(storage),
-            "{id}"
-        );
+        assert_eq!(state.content.as_ref().unwrap().storage, storage, "{id}");
         assert_eq!(state.runs[name].subject_storage, Some(storage), "{id}");
         let evid = fx.read(&format!("{id}.txt.evid"));
         assert!(!evid.contains("[state"), "{id}");
@@ -726,41 +728,20 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
     assert_eq!(expected.len(), 1);
     let findings = &expected["findings"];
     assert_eq!(findings.recorded_by.as_deref(), Some("tester"));
-    let event = project
-        .history("triage")
-        .unwrap()
-        .into_iter()
-        .find(|event| event.operation == "pin")
-        .unwrap();
-    assert_eq!(event.claims, ["findings"]);
     assert_eq!(findings.evidence.len(), 1);
-    assert_eq!(
-        event.versions,
-        [
-            (
-                findings.content.snapshot.unwrap().to_string(),
-                findings.content.storage
-            ),
-            (
-                findings.evidence[0].snapshot.to_string(),
-                findings.evidence[0].storage
-            ),
-        ]
-    );
+    assert!(findings.content.snapshot.to_string().starts_with("sha256:"));
     let lock: serde_json::Value = serde_json::from_str(&adoption_document(&fx.root)).unwrap();
     let pin = &lock["evidence"]["triage"]["pins"];
     assert_eq!(pin["storage"], "encrypted");
     let object: evidence_ledger::objects::ObjectId =
         pin["object"].as_str().unwrap().parse().unwrap();
-    let mut secret = zeroize::Zeroizing::new([0; 32]);
-    std::fs::File::open(fx.root.join(".evidence/private/key"))
+    let key = evidence_ledger::read_key(&fx.root.join(".evidence/private/key"))
         .unwrap()
-        .read_exact(secret.as_mut())
         .unwrap();
-    let key = evidence_ledger::objects::EncryptionKey::new(secret);
-    assert_eq!(pin["key"], key.id().to_string());
+    let scoped = evidence_ledger::confidentiality::ScopedKey::record_field(&key, "pins").unwrap();
+    assert_eq!(pin["key"], scoped.id().to_string());
     let chunks = evidence_ledger::objects::ChunkStore::new(
-        fx.root.join(".evidence/objects/pins/v1"),
+        fx.root.join(".evidence/objects/confidential/v1"),
         fx.root.join(".evidence/objects/tmp"),
     );
     let mut sealed = Vec::new();
@@ -769,10 +750,10 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
         .unwrap()
         .read_to_end(&mut sealed)
         .unwrap();
-    let payload = key.open(b"evidence-pin-lock/v1\0triage", &sealed).unwrap();
+    let payload = scoped.open(b"triage", &sealed).unwrap();
     let archived = serde_json::from_slice::<std::collections::BTreeMap<_, _>>(&payload).unwrap();
     assert_eq!(archived, expected);
-    assert!(key.open(b"evidence-pin-lock/v1\0another", &sealed).is_err());
+    assert!(scoped.open(b"another", &sealed).is_err());
     assert!(project.verify_store().unwrap().corrupt.is_empty());
 
     std::fs::rename(
@@ -788,7 +769,7 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
     let hex = object.to_hex();
     let manifest = fx
         .root
-        .join(".evidence/objects/pins/v1/manifest")
+        .join(".evidence/objects/confidential/v1/manifest")
         .join(&hex[..2])
         .join(&hex[2..]);
     let original = std::fs::read(&manifest).unwrap();
@@ -851,7 +832,7 @@ encryption = false
     let hex = published.to_hex();
     let manifest = fx
         .root
-        .join(".evidence/objects/plain/v1/manifest")
+        .join(".evidence/objects/public/v1/manifest")
         .join(&hex[..2])
         .join(&hex[2..]);
     let original = std::fs::read(&manifest).unwrap();
@@ -924,9 +905,9 @@ run = ["cp", "{input.raw}", "{output}"]
         assert_eq!(run.status, Some(expected), "{run:?}");
         assert!(!run.content.as_ref().unwrap().changed);
     }
-    let project = fx.project();
+    let mut project = fx.project();
     let state = project.pair("derived").unwrap().file.state();
-    assert_eq!(state.content.as_ref().unwrap().storage, Some(Encrypted));
+    assert_eq!(state.content.as_ref().unwrap().storage, Encrypted);
     assert_eq!(state.runs["copy"].inputs["raw"].storage, Some(Encrypted));
     project.prune_store(false).unwrap();
     assert!(plain.exists());
@@ -1004,7 +985,7 @@ evidence = ["manual-private"]
     assert!(pin.has_failures());
     assert!(!plain_snapshot(&fx.root, b"new manual text\n").exists());
 
-    let revision = private.pins["boundary"].content.snapshot.unwrap();
+    let revision = private.pins["boundary"].content.snapshot;
     fx.write(
         "manual-private.txt.evid",
         &fx.read("manual-private.txt.evid")
@@ -1044,7 +1025,7 @@ run = ["sh", "emit.sh", "{output}", "{claims}"]
     assert!(!report.has_failures(), "{report:?}");
     let p = fx.project();
     let state = p.pair("generated").unwrap().file.state();
-    assert_eq!(state.content.as_ref().unwrap().storage, Some(Encrypted));
+    assert_eq!(state.content.as_ref().unwrap().storage, Encrypted);
     assert_eq!(state.pins["out.check"].evidence[0].storage, Some(Encrypted));
     assert!(!plain_snapshot(&fx.root, b"generated body\n").exists());
 }
@@ -1088,7 +1069,7 @@ fn an_unpinned_input_checks_the_current_citation_before_publication() {
         );
         let state = project.pair("report").unwrap().file.state();
         assert_eq!(state.runs["copy"].inputs["reading"].storage, Some(storage));
-        assert_eq!(state.content.unwrap().storage, Some(storage));
+        assert_eq!(state.content.unwrap().storage, storage);
         let public_object = plain_snapshot(&fx.root, body.as_bytes());
         if storage == Plain {
             assert_eq!(std::fs::read(public_object).unwrap(), body.as_bytes());
@@ -1132,7 +1113,7 @@ fn full_pipeline_update_and_pin() {
     let raw = project.pair("raw").unwrap().file.state();
     assert!(raw.content.is_some());
     assert_eq!(raw.runs["fetch"].locator["path"], "upstream/vulns.json");
-    assert_eq!(project.history("raw").unwrap().len(), 1);
+    assert!(!project.version_log("raw", None, false).unwrap().is_empty());
 
     // Nothing is due or stale now.
     assert!(fx.update(|_| {}).runs.is_empty());
@@ -1315,8 +1296,8 @@ fn invalid_output_keeps_previous_snapshot() {
     fx.update(|_| {});
     let before = fx.read("data/raw.json");
 
-    // Violates the schema.
-    fx.write("upstream/vulns.json", r#"[{"id":"CVE-1"}]"#);
+    // Malformed JSON is rejected before adoption.
+    fx.write("upstream/vulns.json", "{not json");
     let report = fx.update(|o| o.targets = vec!["raw".into()]);
     assert_eq!(report.runs[0].status, Some(RunStatus::Failed));
     assert!(
@@ -1324,7 +1305,7 @@ fn invalid_output_keeps_previous_snapshot() {
             .message
             .as_deref()
             .unwrap()
-            .contains("schema")
+            .contains("invalid JSON")
     );
     assert_eq!(
         fx.read("data/raw.json"),
@@ -1918,42 +1899,26 @@ run = ['cp', 'source.txt', '{{output}}']
 }
 
 #[test]
-fn validation_filters_requested_pairs_and_reports_subject_schema_errors() {
+fn validation_filters_requested_pairs() {
     let fx = Fixture::new();
-    fx.write(
-        "ready.schema.json",
-        r#"{"type":"object","properties":{"ready":{"type":"boolean"}},"required":["ready"]}"#,
-    );
     fx.write("wrong.json", r#"{"ready":"pending"}"#);
     fx.write(
         "wrong.json.evid",
         r#"version = 2
 id = "wrong"
 
-[schema]
-json_schema = "ready.schema.json"
-
 [verify]
 run = ["./nonexistent-validator", "{output}"]
 cwd = "./unavailable"
 "#,
     );
-    fx.write("missing.json", "{}");
+    fx.write("other.json", "{}");
     fx.write(
-        "missing.json.evid",
-        "version = 2\nid = \"missing\"\n[schema]\njson_schema = \"not-there.schema.json\"\n",
+        "other.json.evid",
+        "version = 2\nid = \"other\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"no-such-program-xyz\", \"{output}\"]\n",
     );
     let p = fx.project();
     let scoped = p.validate(&["wrong".into()]).unwrap();
-    assert!(
-        scoped.iter().any(|d| {
-            d.code == "subject-schema"
-                && d.file.as_deref() == Some(std::path::Path::new("wrong.json"))
-                && d.message.contains("boolean")
-                && d.is_error()
-        }),
-        "{scoped:?}"
-    );
     assert!(
         scoped.iter().any(|d| {
             d.code == "program-not-found"
@@ -1963,173 +1928,19 @@ cwd = "./unavailable"
         }),
         "{scoped:?}"
     );
-    assert!(!scoped.iter().any(|d| d.code == "schema-file"));
+    assert!(
+        !scoped
+            .iter()
+            .any(|d| d.message.contains("no-such-program-xyz")),
+        "{scoped:?}"
+    );
 
     let all = p.validate(&[]).unwrap();
     assert!(
-        all.iter().any(|d| {
-            d.code == "schema-file"
-                && d.file.as_deref() == Some(std::path::Path::new("missing.json.evid"))
-                && d.pointer.as_deref() == Some("/schema/json_schema")
-                && d.message.contains("not-there.schema.json")
-                && d.is_error()
-        }),
+        all.iter()
+            .any(|d| d.message.contains("no-such-program-xyz")),
         "{all:?}"
     );
-}
-
-#[test]
-fn validation_checks_each_json_lines_record_and_limits_diagnostics() {
-    let fx = Fixture::new();
-    fx.write(
-        "schemas/item.json",
-        r#"{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}"#,
-    );
-    fx.write("schemas/record.json", r#"{"$ref":"item.json"}"#);
-    fx.write(
-        "data/records.events.evid",
-        r#"version = 2
-id = "records"
-format = "jsonl"
-
-[schema]
-json_schema = "../schemas/record.json"
-"#,
-    );
-    fx.write(
-        "data/records.events",
-        "{\"name\":\"first\"}\n\n{\"name\":3}\n[]\n",
-    );
-    let p = fx.project();
-    let validate = || {
-        let diagnostics = p.validate(&["records".into()]).unwrap();
-        assert!(
-            diagnostics.iter().all(|d| {
-                d.code == "subject-schema"
-                    && d.is_error()
-                    && d.file.as_deref() == Some(Path::new("data/records.events"))
-            }),
-            "{diagnostics:?}"
-        );
-        diagnostics
-            .iter()
-            .map(|d| d.message.clone())
-            .collect::<Vec<_>>()
-    };
-    let diagnostics = validate();
-    assert_eq!(diagnostics.len(), 2, "{diagnostics:?}");
-    assert!(
-        diagnostics[0].starts_with("line 3: /name: "),
-        "{diagnostics:?}"
-    );
-    assert!(diagnostics[0].contains("string"), "{diagnostics:?}");
-    assert!(diagnostics[1].starts_with("line 4: /: "), "{diagnostics:?}");
-    assert!(diagnostics[1].contains("object"), "{diagnostics:?}");
-
-    fx.write("data/records.events", &"{}\n".repeat(22));
-    let diagnostics = validate();
-    assert_eq!(diagnostics.len(), 21, "{diagnostics:?}");
-    for (line, message) in diagnostics[..20].iter().enumerate() {
-        assert!(
-            message.starts_with(&format!("line {}: /: ", line + 1)),
-            "{message}"
-        );
-        assert!(message.contains("name"), "{message}");
-    }
-    assert_eq!(diagnostics[20], "… (more errors omitted)");
-
-    fx.write(
-        "data/records.events",
-        "{\"name\":\"first\"}\n\n{not json}\n",
-    );
-    let diagnostics = validate();
-    assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
-    assert!(
-        diagnostics[0].starts_with("line 3: invalid JSON: "),
-        "{diagnostics:?}"
-    );
-
-    fx.write(
-        "data/records.events",
-        "{\"name\":\"first\"}\n  \n{\"name\":\"last\"}\n",
-    );
-    assert!(validate().is_empty());
-}
-
-#[test]
-fn validation_distinguishes_schema_loading_from_subject_parsing_errors() {
-    let fx = Fixture::new();
-    fx.write("schema.json", r#"{"type":"object","required":["name"]}"#);
-    fx.write("bad-syntax.json", "{");
-    fx.write("bad-schema.json", r#"{"type":42}"#);
-    for (id, file, schema, expected) in [
-        ("valid", "valid.toml", "schema.json", ""),
-        ("broken", "broken.toml", "schema.json", "invalid TOML:"),
-        (
-            "text",
-            "text.txt",
-            "schema.json",
-            "a JSON Schema needs a json, jsonl, toml, yaml, csv, tsv, or markdown subject (this one is Text)",
-        ),
-        (
-            "unreadable",
-            "unreadable.toml",
-            "schema.json",
-            "cannot read ",
-        ),
-        (
-            "bad-syntax",
-            "bad-syntax.toml",
-            "bad-syntax.json",
-            "cannot load schema ",
-        ),
-        (
-            "bad-schema",
-            "bad-schema.toml",
-            "bad-schema.json",
-            "invalid schema ",
-        ),
-    ] {
-        let contents = match file {
-            "broken.toml" => "name = [\n",
-            "text.txt" => "name = working\n",
-            _ => "name = 'working'\n",
-        };
-        fx.write(file, contents);
-        if id == "unreadable" {
-            std::fs::write(fx.root.join(file), [0xff]).unwrap();
-        }
-        fx.write("bad-syntax.json", "{");
-        fx.write("bad-schema.json", r#"{"type":42}"#);
-        fx.write(
-            &format!("{file}.evid"),
-            &format!("version = 2\nid = \"{id}\"\n[schema]\njson_schema = \"{schema}\"\n"),
-        );
-        let diagnostics = fx.project().validate(&[id.into()]).unwrap();
-        if expected.is_empty() {
-            assert!(diagnostics.is_empty(), "{diagnostics:?}");
-        } else {
-            let [diagnostic] = diagnostics.as_slice() else {
-                panic!("{id}: {diagnostics:?}");
-            };
-            if schema == "schema.json" {
-                assert_eq!(diagnostic.code, "subject-schema", "{diagnostic:?}");
-                assert_eq!(diagnostic.file.as_deref(), Some(Path::new(file)));
-            } else {
-                assert_eq!(diagnostic.code, "schema-definition", "{diagnostic:?}");
-                assert_eq!(
-                    diagnostic.file.as_deref(),
-                    Some(Path::new(&format!("{file}.evid")))
-                );
-                assert_eq!(diagnostic.pointer.as_deref(), Some("/schema/json_schema"));
-            }
-            assert!(diagnostic.is_error(), "{diagnostic:?}");
-            assert!(diagnostic.message.starts_with(expected), "{diagnostic:?}");
-            if schema != "schema.json" {
-                assert!(diagnostic.message.contains(schema), "{diagnostic:?}");
-            }
-        }
-    }
 }
 
 #[test]
@@ -2267,15 +2078,15 @@ run = ["sh", "write.sh", "{input.high}", "{output}", "{claims}"]
         "regenerated from the new evidence"
     );
     assert_eq!(fx.health("triage"), Health::Ok);
-    let history = fx.project().history("triage").unwrap();
-    assert_eq!(history.len(), 2);
-    assert!(
-        history
-            .iter()
-            .all(|e| e.operation == "run" && e.production.as_deref() == Some("write")),
-        "{history:?}"
-    );
-    assert_eq!(history[1].pins.len(), 2);
+    let log = fx.project().version_log("triage", None, false).unwrap();
+    let run_records = log
+        .iter()
+        .filter(|entry| entry.record.kind == evidence::distributed::RecordKind::Run)
+        .count();
+    assert_eq!(run_records, 2);
+    let state = fx.project().pair("triage").unwrap().file.state();
+    assert!(state.runs.contains_key("write"));
+    assert_eq!(state.pins.len(), 2);
 }
 
 #[test]
@@ -2498,327 +2309,6 @@ fn declared_subjects_live_elsewhere() {
 }
 
 #[test]
-fn editable_members_refresh_the_recorded_list_entry_without_running_a_production() {
-    let f = Fixture::new();
-    f.write(
-        "catalog.json.evid",
-        r#"version = 2
-id = "catalog"
-
-[members]
-key = "/id"
-id = "page-{member.id}"
-subject = "pages/{member.id}.md"
-
-[members.template]
-title = "{member.title}"
-"#,
-    );
-    f.write("catalog.json", r#"[{"id":"notes","title":"First title"}]"#);
-    f.write("pages/notes.md", "manually maintained text\n");
-    let added = f.update(|_| {});
-    assert!(!added.has_failures());
-    assert!(added.runs.is_empty());
-    assert_eq!(added.members.len(), 1);
-    assert_eq!(added.members[0].action, evidence::MemberAction::Added);
-    assert_eq!(added.members[0].evid, "pages/notes.md.evid");
-    let project = f.project();
-    let first = project.pair("page-notes").unwrap();
-    assert_eq!(first.file.title.as_deref(), Some("First title"));
-    let first_entry = first.file.state().member.unwrap();
-    assert_eq!(first_entry.fields["title"], "First title");
-
-    f.write("catalog.json", r#"[{"id":"notes","title":"New title"}]"#);
-    let refreshed = f.update(|_| {});
-    assert!(!refreshed.has_failures());
-    assert!(refreshed.runs.is_empty());
-    assert!(refreshed.members.is_empty());
-    let project = f.project();
-    let member = project.pair("page-notes").unwrap();
-    assert_eq!(member.file.title.as_deref(), Some("New title"));
-    let updated = member.file.state().member.unwrap();
-    assert_ne!(updated.entry, first_entry.entry);
-    assert_eq!(updated.fields["title"], "New title");
-    assert_eq!(f.read("pages/notes.md"), "manually maintained text\n");
-}
-
-#[test]
-fn a_member_move_retries_after_its_occupied_destination_is_cleared() {
-    let f = Fixture::new();
-    f.write(
-        "catalog.json.evid",
-        r#"version = 2
-id = "catalog"
-
-[members]
-key = "/id"
-id = "page-{member.id}"
-subject = "pages/{member.path}.md"
-"#,
-    );
-    f.write("catalog.json", r#"[{"id":"notes","path":"old/notes"}]"#);
-    f.write("pages/old/notes.md", "member text\n");
-    let added = f.update(|_| {});
-    assert_eq!(added.members.len(), 1);
-    assert_eq!(added.members[0].action, evidence::MemberAction::Added);
-    let original = f.read("pages/old/notes.md.evid");
-
-    f.write("catalog.json", r#"[{"id":"notes","path":"new/notes"}]"#);
-    f.write("pages/new/notes.md", "unrelated local text\n");
-    let blocked = f.update(|_| {});
-    assert_eq!(blocked.members.len(), 1);
-    assert_eq!(blocked.members[0].action, evidence::MemberAction::Skipped);
-    assert_eq!(blocked.members[0].evid, "pages/new/notes.md.evid");
-    let message = blocked.members[0].message.as_deref().unwrap();
-    assert!(message.contains("already exists"), "{message}");
-    assert_eq!(f.read("pages/new/notes.md"), "unrelated local text\n");
-    assert_eq!(f.read("pages/old/notes.md"), "member text\n");
-    assert_eq!(f.read("pages/old/notes.md.evid"), original);
-
-    std::fs::remove_file(f.root.join("pages/new/notes.md")).unwrap();
-    let moved = f.update(|_| {});
-    assert_eq!(moved.members.len(), 1);
-    assert_eq!(moved.members[0].action, evidence::MemberAction::Moved);
-    assert_eq!(moved.members[0].evid, "pages/new/notes.md.evid");
-    assert_eq!(f.read("pages/new/notes.md"), "member text\n");
-    assert_eq!(f.read("pages/new/notes.md.evid"), original);
-    assert!(!f.root.join("pages/old").exists());
-    let project = f.project();
-    assert_eq!(
-        project.pair("page-notes").unwrap().subject_rel,
-        "pages/new/notes.md"
-    );
-}
-
-#[test]
-fn duplicate_member_paths_report_the_conflict_and_keep_other_members() {
-    let f = Fixture::new();
-    f.write(
-        "catalog.json.evid",
-        r#"version = 2
-id = "catalog"
-
-[members]
-key = "/id"
-id = "page-{member.id}"
-subject = "pages/{member.path}.md"
-"#,
-    );
-    f.write(
-        "catalog.json",
-        r#"[{"id":"a","path":"notes"},{"id":"b","path":"notes"},{"id":"c","path":"other"}]"#,
-    );
-    let report = f.update(|_| {});
-    let added: Vec<_> = report
-        .members
-        .iter()
-        .map(|member| member.key.as_str())
-        .collect();
-    assert_eq!(added, ["a", "c"]);
-    assert!(
-        report
-            .members
-            .iter()
-            .all(|member| member.action == evidence::MemberAction::Added)
-    );
-    let project = f.project();
-    assert_eq!(
-        project.pair("page-a").unwrap().subject_rel,
-        "pages/notes.md"
-    );
-    assert_eq!(
-        project.pair("page-c").unwrap().subject_rel,
-        "pages/other.md"
-    );
-    assert!(project.pair("page-b").is_none());
-    assert!(
-        project.problems().iter().any(|diagnostic| {
-            diagnostic
-                .message
-                .contains("pages/notes.md.evid is already used by another entry")
-        }),
-        "{:?}",
-        project.problems()
-    );
-}
-
-/// A list source whose entries become member pairs: created, re-run when their entry changes,
-/// moved when their path changes, reported (or deleted) when they leave the list.
-#[test]
-fn members_follow_their_list() {
-    use evidence::MemberAction;
-    let fx = Fixture::new();
-    let list = |entries: &str| fx.write("upstream/list.json", entries);
-    list(
-        r#"[{"id":1,"path":"a","title":"A","v":1},{"id":2,"path":"x/b","title":"B","v":1},{"id":9,"path":"../../escape","title":"E"}]"#,
-    );
-    fx.write("upstream/1.md", "one\n");
-    fx.write("upstream/2.md", "two\n");
-    fx.write("upstream/3.md", "three\n");
-    fx.write(
-        "docs/pages.json.evid",
-        r#"version = 2
-id = "space"
-
-[[productions]]
-name = "fetch"
-writes = ["subject"]
-run = ["cp", "../upstream/list.json", "{output}"]
-
-[members]
-key = "/id"
-id = "page-{member.id}"
-subject = "pages/{member.path}.md"
-
-[members.template]
-title = "{member.title}"
-tags = ["page"]
-
-[[members.template.productions]]
-name = "fetch"
-writes = ["subject"]
-run = ["cp", "{root}/upstream/{member.id}.md", "{output}"]
-"#,
-    );
-
-    // First update: the list is fetched, members are created and fetched in the same run.
-    let report = fx.update(|_| {});
-    let actions: Vec<_> = report
-        .members
-        .iter()
-        .map(|m| (m.key.as_str(), m.action))
-        .collect();
-    assert_eq!(
-        actions,
-        [("1", MemberAction::Added), ("2", MemberAction::Added)],
-        "{report:#?}"
-    );
-    let ran: Vec<_> = report.runs.iter().map(|r| r.id.as_str()).collect();
-    assert_eq!(ran, ["space", "page-1", "page-2"]);
-    assert_eq!(fx.read("docs/pages/x/b.md"), "two\n");
-    assert!(
-        fx.read("docs/pages/a.md.evid")
-            .contains("member_of = \"space\"")
-    );
-    let p = fx.project();
-    // An entry whose path would leave the list's directory tree is not used.
-    let problems: Vec<_> = p
-        .problems()
-        .iter()
-        .map(|d| (d.code, d.message.as_str()))
-        .collect();
-    assert_eq!(problems.len(), 1, "{problems:?}");
-    assert_eq!(problems[0].0, "member-list");
-    assert!(problems[0].1.contains("entry `9`"), "{problems:?}");
-    let page = p.pair("page-1").unwrap();
-    assert_eq!(page.file.title.as_deref(), Some("A"));
-    assert_eq!(page.membership.as_ref().unwrap().parent, "space");
-    assert!(p.statuses().iter().all(|s| s.health == Health::Ok));
-    assert!(p.dependents("space").iter().any(|d| d.id == "page-2"));
-    assert!(fx.update(|_| {}).runs.is_empty(), "nothing is due");
-
-    // Overrides in a member file win over the template.
-    let evid = fx.read("docs/pages/a.md.evid");
-    fx.write(
-        "docs/pages/a.md.evid",
-        &evid.replace("member = \"1\"\n", "member = \"1\"\ntitle = \"Custom\"\n"),
-    );
-    let p = fx.project();
-    assert_eq!(
-        p.pair("page-1").unwrap().file.title.as_deref(),
-        Some("Custom")
-    );
-
-    // Entry 1 changes, entry 2 moves, entry 3 is new; updating the list alone carries the
-    // change to exactly those members.
-    list(
-        r#"[{"id":1,"path":"a","title":"A","v":2},{"id":2,"path":"y/b","title":"B","v":1},{"id":3,"path":"c","title":"C"}]"#,
-    );
-    fx.write("upstream/1.md", "one, revised\n");
-    let report = fx.update(|o| o.targets = vec!["space".into()]);
-    let actions: Vec<_> = report
-        .members
-        .iter()
-        .map(|m| (m.key.as_str(), m.action))
-        .collect();
-    assert_eq!(
-        actions,
-        [("2", MemberAction::Moved), ("3", MemberAction::Added)]
-    );
-    let mut ran: Vec<_> = report.runs.iter().map(|r| r.id.as_str()).collect();
-    ran.sort_unstable();
-    assert_eq!(ran, ["page-1", "page-2", "page-3", "space"]);
-    assert_eq!(fx.read("docs/pages/a.md"), "one, revised\n");
-    assert_eq!(fx.read("docs/pages/y/b.md"), "two\n");
-    assert!(
-        !fx.root.join("docs/pages/x").exists(),
-        "emptied directory removed"
-    );
-    let p = fx.project();
-    assert_eq!(
-        p.history("page-2").unwrap().len(),
-        2,
-        "history follows the move"
-    );
-    assert!(p.statuses().iter().all(|s| s.health == Health::Ok));
-
-    // A report backed by page 2.
-    fx.write("report.md", "# R\n\nPage two says two.\n");
-    fx.write(
-        "report.md.evid",
-        "version = 2\nid = \"report\"\n[[claims]]\nid = \"two\"\nselect = { lines = \"3\" }\nevidence = [\"page-2\"]\n",
-    );
-
-    // Entries leave the list: kept and reported by default.
-    list(r#"[{"id":1,"path":"a","title":"A","v":2}]"#);
-    let report = fx.update(|o| o.targets = vec!["space".into()]);
-    assert!(report.members.is_empty());
-    assert_eq!(fx.health("page-3"), Health::Stale);
-    let p = fx.project();
-    let reasons = &p.status(p.pair("page-3").unwrap()).reasons;
-    assert_eq!(reasons[0].code, "member-removed");
-    assert!(fx.root.join("docs/pages/c.md").exists());
-    assert!(
-        fx.update(|o| o.force = true)
-            .runs
-            .iter()
-            .all(|r| r.id != "page-3")
-    );
-    // Removing a listed member is refused: the next update would bring it back.
-    assert!(fx.project().remove("page-1", false, false).is_err());
-
-    // With on_removed = "delete", unlisted members go, unless something depends on them.
-    let parent = fx.read("docs/pages.json.evid");
-    fx.write(
-        "docs/pages.json.evid",
-        &parent.replace(
-            "[members.template]",
-            "on_removed = \"delete\"\n\n[members.template]",
-        ),
-    );
-    let report = fx.update(|_| {});
-    let actions: Vec<_> = report
-        .members
-        .iter()
-        .map(|m| (m.key.as_str(), m.action))
-        .collect();
-    assert_eq!(
-        actions,
-        [("3", MemberAction::Removed), ("2", MemberAction::Kept)]
-    );
-    assert!(!fx.root.join("docs/pages/c.md.evid").exists());
-    assert!(!fx.root.join("docs/pages/c.md").exists());
-
-    // Removing the parent removes its members; refused while the report depends on one.
-    assert!(fx.project().remove("space", false, false).is_err());
-    let removed = fx.project().remove("space", false, true).unwrap();
-    assert_eq!(removed.orphaned, ["report"]);
-    assert!(removed.files.contains(&"docs/pages/a.md.evid".to_owned()));
-    assert!(!fx.root.join("docs/pages/y/b.md.evid").exists());
-    assert_eq!(fx.project().pairs().len(), 1);
-}
-
-#[test]
 fn public_storage_follows_cycles_and_shared_dependencies() {
     let fx = Fixture::new();
     let document = |id: &str, protection: &str, sources: &[&str]| {
@@ -2916,11 +2406,11 @@ evidence = [{ ref = "marked", select = { command_marker = "Parser::parse" } }]
     assert_eq!(fx.read("parser.rs"), source);
 
     let project = fx.project();
-    let history = project.history("marked").unwrap();
-    assert_eq!(history[0].production.as_deref(), Some("mark"));
-    assert!(history[0].inputs.contains_key("parser"));
-    assert!(history[0].inputs.contains_key("source"));
-    let revision = history[0].snapshot.as_ref().unwrap();
+    let state = project.pair("marked").unwrap().file.state();
+    let run = &state.runs["mark"];
+    assert!(run.inputs.contains_key("parser"));
+    assert!(run.inputs.contains_key("source"));
+    let revision = state.content.as_ref().unwrap().snapshot;
     fx.write("fixed.txt", "The first version exposes a parse method.");
     fx.write(
         "fixed.txt.evid",
@@ -3009,7 +2499,8 @@ run = ["cp", "{input.sources}", "{output}"]
 
     assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Changed));
     assert_eq!(fx.read("copy.yaml"), original);
-    let revision = fx.project().history("copy").unwrap()[0].inputs["sources"].clone();
+    let revision =
+        fx.project().pair("copy").unwrap().file.state().runs["copy"].inputs["sources"].snapshot;
     fx.write("fixed.tsv", "id\tpoint\n1\t7\n");
     fx.write(
         "fixed.tsv.evid",
@@ -3049,40 +2540,6 @@ run = ["cp", "{input.sources}", "{output}"]
     assert_eq!(claim_status("fixed").health, ClaimHealth::Matched);
 }
 
-#[cfg(feature = "yaml")]
-#[test]
-fn yaml_schema_checks_the_candidate_as_json_compatible_data() {
-    let fx = Fixture::new();
-    fx.write("input.template", "limits:\n  max: 7\n");
-    fx.write(
-        "input.template.evid",
-        "version = 2\nid = 'input'\nformat = 'text'\n",
-    );
-    fx.write(
-        "schema.json",
-        r#"{"type":"object","required":["limits"],"properties":{"limits":{"type":"object","required":["max"],"properties":{"max":{"type":"integer"}}}}}"#,
-    );
-    fx.write(
-        "policy.yml.evid",
-        r#"version = 2
-id = "policy"
-
-[[productions]]
-name = "write"
-writes = ["subject"]
-inputs = ["input"]
-run = ["cp", "{input.input}", "{output}"]
-
-[schema]
-json_schema = "schema.json"
-"#,
-    );
-    assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Changed));
-    fx.write("input.template", "limits:\n  max: 'wrong'\n");
-    assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Failed));
-    assert_eq!(fx.read("policy.yml"), "limits:\n  max: 7\n");
-}
-
 #[test]
 fn status_reads_fresh_citations_on_each_inspection() {
     let fx = Fixture::new();
@@ -3118,204 +2575,6 @@ fn status_reads_fresh_citations_on_each_inspection() {
     for report in &after[..2] {
         assert_eq!(report.claims[0].health, ClaimHealth::Stale);
         assert_eq!(report.claims[0].references[0].snapshot, after[2].snapshot);
-    }
-}
-
-#[test]
-fn inline_schema_rejects_generated_output_and_rechecks_when_definition_changes() {
-    let fx = Fixture::new();
-    let definition = |minimum| {
-        format!(
-            r##"version = 2
-id = "data"
-
-[schema.json_schema]
-type = "object"
-required = ["count"]
-
-[schema.json_schema.properties.count]
-"$ref" = "#/$defs/count"
-
-[schema.json_schema."$defs".count]
-type = "integer"
-minimum = {minimum}
-
-[[productions]]
-name = "fetch"
-writes = ["subject"]
-run = ["cp", "source.txt", "{{output}}"]
-"##,
-        )
-    };
-    fx.write("data.json.evid", &definition(0));
-    fx.write("source.txt", r#"{"count":1}"#);
-    assert!(!fx.update(|_| {}).has_failures());
-
-    fx.write("source.txt", r#"{"count":"pending"}"#);
-    let failed = fx.update(|opts| opts.targets.push("data".into()));
-    assert!(failed.has_failures(), "{failed:?}");
-    assert!(
-        failed.runs[0]
-            .message
-            .as_deref()
-            .unwrap()
-            .contains("/count")
-    );
-    assert_eq!(fx.read("data.json"), r#"{"count":1}"#);
-
-    fx.write("data.json.evid", &definition(2));
-    fx.write("source.txt", r#"{"count":2}"#);
-    let fixed = fx.update(|_| {});
-    assert!(!fixed.has_failures(), "{fixed:?}");
-    assert_eq!(fixed.runs[0].reasons[0].code, "production-changed");
-    assert!(fixed.schema_issues.is_empty());
-    assert_eq!(fx.read("data.json"), r#"{"count":2}"#);
-}
-
-#[test]
-fn changes_to_referenced_schema_files_make_productions_stale() {
-    let fx = Fixture::new();
-    fx.write("schema details/main.json", r#"{"$ref":"limits.json"}"#);
-    fx.write("schema details/limits.json", r#"{"minimum":1}"#);
-    fx.write(
-        "data.json.evid",
-        r#"version = 2
-id = "data"
-[schema]
-json_schema = "schema details/main.json"
-
-[[productions]]
-name = "fetch"
-writes = ["subject"]
-run = ["cat", "source.txt"]
-stdout = true
-"#,
-    );
-    fx.write("source.txt", "1");
-    let first = fx.update(|_| {});
-    assert!(!first.has_failures(), "{first:?}");
-    assert!(fx.update(|_| {}).runs.is_empty());
-    fx.write("schema details/limits.json", r#"{"minimum":2}"#);
-    let failed = fx.update(|_| {});
-    assert!(failed.has_failures(), "{failed:?}");
-    assert_eq!(failed.runs[0].reasons[0].code, "production-changed");
-    assert_eq!(failed.schema_issues[0].id, "data");
-    assert_eq!(fx.read("data.json"), "1");
-}
-
-#[test]
-fn editable_markdown_schema_blocks_pins_and_use_as_a_current_input() {
-    let fx = Fixture::new();
-    fx.write("source.txt", "recorded fact");
-    fx.write("source.txt.evid", "version = 2\nid = 'source'\n");
-    fx.write(
-        "notes.md.evid",
-        r####"version = 2
-id = "notes"
-[schema.json_schema]
-const = ["# Notes", "## Summary", "### Details"]
-[[claims]]
-id = "summary"
-select = { heading = "## Summary" }
-evidence = ["source"]
-"####,
-    );
-    let valid = "# Notes\n\n## Summary\n\n```\n## Ignored\n```\n\n### *Details*\n";
-    fx.write("notes.md", valid);
-    fx.write(
-        "copy.txt.evid",
-        r#"version = 2
-id = "copy"
-[[productions]]
-name = "copy"
-writes = ["subject"]
-inputs = ["notes"]
-run = ["cp", "{input.notes}", "{output}"]
-"#,
-    );
-    fx.pin(&["notes"]);
-    assert!(!fx.update(|_| {}).has_failures());
-
-    let invalid = "# Notes\n\n## Summary\n\n## Details\n";
-    fx.write("notes.md", invalid);
-    let report = fx.update(|_| {});
-    assert_eq!(report.schema_issues[0].id, "notes");
-    assert_eq!(
-        report.schema_issues[0].diagnostics[0].code,
-        "subject-schema"
-    );
-    assert!(
-        report.runs[0]
-            .message
-            .as_deref()
-            .unwrap()
-            .contains("input `notes`")
-    );
-    let pin = fx
-        .project()
-        .pin(&PinOptions {
-            targets: vec!["notes".into()],
-            ..PinOptions::default()
-        })
-        .unwrap();
-    assert!(pin.has_failures() && !pin.recorded, "{pin:?}");
-    assert_eq!(fx.read("notes.md"), invalid);
-    assert_eq!(fx.read("copy.txt"), valid);
-}
-
-#[test]
-fn delimited_schemas_check_headers_and_typed_cells_even_with_quoted_fields() {
-    let fx = Fixture::new();
-    for (extension, separator) in [("csv", ','), ("tsv", '\t')] {
-        let file = format!("data.{extension}");
-        fx.write(
-            &format!("{file}.evid"),
-            &format!(
-                r#"version = 2
-id = "{extension}"
-[schema.column_types]
-count = "integer"
-
-[schema.json_schema.properties.columns]
-const = ["sku", "count", "note"]
-
-[schema.json_schema.properties.rows]
-minItems = 1
-
-[schema.json_schema.properties.rows.items.properties.sku]
-const = "001"
-
-[schema.json_schema.properties.rows.items.properties.count]
-minimum = 1
-"#,
-            ),
-        );
-        let header = format!("sku{separator}count{separator}note\r\n");
-        let validate = || fx.project().validate(&[extension.into()]).unwrap();
-        fx.write(
-            &file,
-            &format!("{header}001{separator}1{separator}\"a{separator}b\nc\"\r\n"),
-        );
-        assert!(validate().is_empty());
-        fx.write(&file, &format!("{header}001{separator}0{separator}ok\n"));
-        let diagnostics = validate();
-        assert!(
-            diagnostics[0].message.starts_with("/rows/0/count:"),
-            "{diagnostics:?}"
-        );
-        fx.write(&file, &format!("{header}001{separator}none{separator}ok\n"));
-        assert!(
-            validate()[0]
-                .message
-                .contains("data row 1, column \"count\"")
-        );
-        fx.write(
-            &file,
-            &format!("{header}001{separator}1{separator}\"unterminated\n"),
-        );
-        assert!(validate()[0].message.contains("unterminated quoted field"));
-        fx.write(&file, &format!("sku{separator}count{separator}sku\n"));
-        assert!(validate()[0].message.contains("nonempty and unique"));
     }
 }
 

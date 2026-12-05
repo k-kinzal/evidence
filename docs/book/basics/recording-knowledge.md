@@ -379,8 +379,7 @@ alice
 The update exits with status 1, and the previous subject stays in place so anything reading
 `top` continues to see the last good result. `[verify]` runs its command with `{output}`
 pointing to the candidate result. Any command-line check works—a `test`, a `grep`, or a
-validator. For JSON subjects, `[schema] json_schema = "file.schema.json"` validates the
-result against a JSON Schema.
+JSON Schema validator.
 
 Restore the original `run` line and run `top` again:
 

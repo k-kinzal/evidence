@@ -6,18 +6,15 @@ dependencies and add the crates for any extensions it uses.
 
 ## Work with a project
 
-Pass a project directory or a directory inside it. `Client::project()` opens a Core `Project`
-with typed methods for status, validation, updates, pinning, history, and peer synchronization.
-The client also provides `initialize`, `clone_peer`, `status`, and `graph` for the corresponding
-operations used by the CLI.
+Pass a project directory or a directory inside it. `Client` exposes typed methods for status,
+updates, pinning, reproduction, branching, history, diffs, configuration, and peer synchronization.
 
 ```rust,no_run
-use evidence_client::{Client, core::UpdateOptions};
+use evidence_client::{Client, SyncOptions, UpdateOptions};
 
-fn main() -> evidence_client::core::Result<()> {
+fn main() -> evidence_client::Result<()> {
     let client = Client::new("my-project");
-    let mut project = client.project()?;
-    let report = project.update(&UpdateOptions::default())?;
+    let report = client.update(&UpdateOptions::default(), &SyncOptions::default())?;
     println!("{} production runs", report.runs.len());
     Ok(())
 }
@@ -26,12 +23,12 @@ fn main() -> evidence_client::core::Result<()> {
 ## Register and call an extension
 
 Implement Core's `Extension` trait with the request, response, and error types for the operation.
-Register the implementation under a name on a client. The name identifies the registration and
-the type parameter selects the matching Rust interface. Each call receives the client's directory.
+Register implementations directly on a `Client` (returning a typed `ExtensionHandle`) or in a
+named `ExtensionRegistry`. Each call receives the client's directory.
 
 ```rust,no_run
 use std::path::Path;
-use evidence_client::{Client, Extension, core::{Error, Project}};
+use evidence_client::{Client, Error, Extension, Project};
 
 struct PairCount;
 
@@ -46,21 +43,20 @@ impl Extension for PairCount {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Client::new("my-project");
-    let mut extensions = client.extensions();
-    extensions.register("pair-count", PairCount)?;
-    println!("{} pairs", extensions.call("pair-count", ())?);
+    let mut client = Client::new("my-project");
+    let count = client.register(PairCount);
+    println!("{} pairs", client.call(count, ())?);
     Ok(())
 }
 ```
 
 | Extension implementation | Request | Response |
 |---|---|---|
-| `evidence_assess::Assess` | `AssessRequest` for evaluation, replay, or sidecar migration | `AssessReport` with the recorded run or migration count |
+| `evidence_assess::Assess` | `AssessRequest` for evaluation or replay | `AssessReport` with the recorded run |
+| `evidence_graph::GraphExtension` | `GraphRequest` with optional GQL query | `GraphReport` with graph nodes, edges, and table |
 | `evidence_wiki::WikiExtension` | `()` | `Wiki` for searching, browsing, exporting, and serving the selected project |
 | `evidence_daemon::Daemon` | Listen address as `String` | `()` when the foreground server returns |
 | `evidence_completions::Completions` | `Shell` | Completion script as `&'static str` |
 
-Coverage, usage, and requirement reports are available on the Core `Project`. Rust registrations
-are local to each client. At the command line, `evidence NAME` registers a process adapter for
-the `evidence-NAME` executable on `PATH` for that invocation.
+Rust registrations are local to each client. At the command line, `evidence NAME` registers a
+process adapter for the `evidence-NAME` executable on `PATH` for that invocation.

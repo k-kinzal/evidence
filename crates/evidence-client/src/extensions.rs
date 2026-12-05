@@ -1,12 +1,69 @@
+use std::any::Any;
 use std::collections::{BTreeMap, btree_map::Entry};
 use std::ffi::{OsStr, OsString};
 use std::fmt::Display;
+use std::marker::PhantomData;
 
 use thiserror::Error;
 
 use crate::{Client, Extension};
 
 type Handler<Q, R, E> = Box<dyn Extension<Request = Q, Response = R, Error = E>>;
+
+/// Typed handle to an extension instance registered on a [`Client`].
+pub struct ExtensionHandle<E: Extension> {
+    index: usize,
+    _marker: PhantomData<fn() -> E>,
+}
+
+impl<E: Extension> std::fmt::Debug for ExtensionHandle<E> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExtensionHandle")
+            .field("index", &self.index)
+            .finish()
+    }
+}
+
+impl<E: Extension> Clone for ExtensionHandle<E> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<E: Extension> Copy for ExtensionHandle<E> {}
+
+#[derive(Default)]
+pub(crate) struct RegisteredExtensions {
+    entries: Vec<Box<dyn Any + Send + Sync>>,
+}
+
+impl std::fmt::Debug for RegisteredExtensions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RegisteredExtensions")
+            .field("count", &self.entries.len())
+            .finish()
+    }
+}
+
+impl RegisteredExtensions {
+    pub(crate) fn push<E: Extension + Send + Sync + 'static>(
+        &mut self,
+        ext: E,
+    ) -> ExtensionHandle<E> {
+        let index = self.entries.len();
+        self.entries.push(Box::new(ext));
+        ExtensionHandle {
+            index,
+            _marker: PhantomData,
+        }
+    }
+
+    pub(crate) fn get<E: Extension + 'static>(&self, handle: ExtensionHandle<E>) -> Option<&E> {
+        self.entries
+            .get(handle.index)
+            .and_then(|entry| entry.downcast_ref::<E>())
+    }
+}
 
 /// Named operations with one request/response interface in a client's directory.
 /// Different implementations can be selected by name without a concrete type or a downcast.
@@ -22,12 +79,33 @@ impl<Q, R, E> std::fmt::Debug for ExtensionRegistry<'_, Q, R, E> {
 }
 
 impl Client {
-    /// Creates a registry for callers sharing one extension interface.
+    /// Creates a named registry for callers sharing one extension interface.
     pub fn extensions<Q, R, E: Display>(&self) -> ExtensionRegistry<'_, Q, R, E> {
         ExtensionRegistry {
             client: self,
             handlers: BTreeMap::new(),
         }
+    }
+
+    /// Registers a typed extension implementation on this client and returns a handle to invoke it.
+    pub fn register<E: Extension + Send + Sync + 'static>(
+        &mut self,
+        extension: E,
+    ) -> ExtensionHandle<E> {
+        self.registered.push(extension)
+    }
+
+    /// Invokes a previously registered extension, supplying this client's selected directory.
+    pub fn call<E: Extension + 'static>(
+        &self,
+        handle: ExtensionHandle<E>,
+        request: E::Request,
+    ) -> Result<E::Response, E::Error> {
+        let extension = self
+            .registered
+            .get(handle)
+            .unwrap_or_else(|| unreachable!("ExtensionHandle belongs to another Client"));
+        extension.call(&self.directory, request)
     }
 }
 

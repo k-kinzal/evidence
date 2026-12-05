@@ -1,16 +1,18 @@
 use std::path::{Path, PathBuf};
 
-use evidence_client::{Client, Extension, ExtensionCallError, RegistrationError, core};
+use evidence_client::{
+    Client, Error, Extension, ExtensionCallError, Project, RegistrationError, Result as EvResult,
+};
 
 struct Root;
 
 impl Extension for Root {
     type Request = PathBuf;
     type Response = PathBuf;
-    type Error = core::Error;
+    type Error = Error;
 
-    fn call(&self, directory: &Path, path: PathBuf) -> core::Result<PathBuf> {
-        core::Project::open(&directory.join(path)).map(|project| project.root().to_owned())
+    fn call(&self, directory: &Path, path: PathBuf) -> EvResult<PathBuf> {
+        Project::open(&directory.join(path)).map(|project| project.root().to_owned())
     }
 }
 
@@ -19,10 +21,22 @@ struct Other;
 impl Extension for Other {
     type Request = PathBuf;
     type Response = PathBuf;
-    type Error = core::Error;
+    type Error = Error;
 
-    fn call(&self, directory: &Path, path: PathBuf) -> core::Result<PathBuf> {
+    fn call(&self, directory: &Path, path: PathBuf) -> EvResult<PathBuf> {
         Ok(directory.join(path))
+    }
+}
+
+struct PairCount;
+
+impl Extension for PairCount {
+    type Request = ();
+    type Response = usize;
+    type Error = Error;
+
+    fn call(&self, directory: &Path, (): ()) -> EvResult<usize> {
+        Ok(Project::open(directory)?.pairs().len())
     }
 }
 
@@ -34,7 +48,15 @@ fn dispatches_a_typed_extension_in_the_clients_directory() -> Result<(), Box<dyn
     let root = client.initialize(Some(Path::new("project")), false)?;
     let nested = root.join("nested");
     std::fs::create_dir(&nested)?;
-    let nested_client = Client::new(nested);
+    let mut nested_client = Client::new(nested);
+
+    // Heterogeneous typed registration directly on Client
+    let root_handle = nested_client.register(Root);
+    let count_handle = nested_client.register(PairCount);
+    assert_eq!(nested_client.call(root_handle, PathBuf::new())?, root);
+    assert_eq!(nested_client.call(count_handle, ())?, 0);
+
+    // Homogeneous named registry on Client
     let mut extensions = client.extensions();
     let mut nested_extensions = nested_client.extensions();
     extensions.register("root", Root)?;
@@ -59,7 +81,7 @@ fn dispatches_a_typed_extension_in_the_clients_directory() -> Result<(), Box<dyn
     );
     assert!(matches!(
         nested_extensions.call("root", "missing".into()),
-        Err(ExtensionCallError::Failed(core::Error::Io { .. }))
+        Err(ExtensionCallError::Failed(Error::Io { .. }))
     ));
     assert_eq!(extensions.call("root", "project".into())?, root);
     assert_eq!(nested_extensions.call("root", PathBuf::new())?, root);

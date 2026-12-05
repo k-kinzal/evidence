@@ -313,21 +313,14 @@ what a run may yield is part of what defines generated knowledge.
 | the command succeeded | it started, exited with status 0, and finished within its time limit |
 | the subject was written | a production that writes the subject has written `{output}` |
 | the subject is well-formed | a generated JSON, JSON Lines, or TOML subject parses as its format |
-| the subject conforms | if declared, its [subject schema](interfaces.md#subject-schemas) accepts the candidate |
 | the subject is accepted | the `[verify]` command, given the candidate as `{output}`, exits with status 0 |
 | the locator is known | every locator command succeeded |
 | the claims keep to their contract | the claims document is valid and every returned claim meets the conditions above |
-| the definition is the one that ran | the evidence definition and referenced schemas are the ones the run used |
+| the definition is the one that ran | the evidence definition is the one the run used |
 
 The last condition guards against a definition being edited while its method runs. A result
 produced under one definition is not evidence for another, so nothing is adopted, and the
-edit is kept. If `[schema]` is present, the candidate bytes checked against it must be the
-bytes adopted.
-
-For an editable subject, Core checks the working file during status and update. A schema
-violation blocks a pin of that subject, a production that generates claims for it, or a
-production using it as a current input. The author can revise the file or its schema before
-retrying. Core resolves fixed citations against their recorded historical versions.
+edit is kept.
 
 A result that passes is adopted even if it is identical to the adopted version. The run is
 then **unchanged**: its record replaces the previous one, so that it names the inputs this run
@@ -376,65 +369,13 @@ update. A claim that cites the new version becomes stale, as
 again. An update does not decide anything about written knowledge, so it only reports it.
 
 At its end, the update reports as **affected** every pair that lies downstream of a subject
-adopted anew, along inputs, citations, or membership, and that did not run. For written
+adopted anew, along inputs or citations, and that did not run. For written
 knowledge this is the list of what needs review. After an isolated update it also contains the
 generated knowledge that was not run. A citation or input fixed to a revision is not followed,
 because it does not refer to the present version. An unchanged run affects nothing, which is
 what stops a change from travelling further than it matters. In the example, correcting Bob's
 score changes the total but not the number of players, so the mean is computed again because
 of the total alone.
-
-## Members
-
-A pair whose subject is a list can declare `[members]`, and then every entry of the list is a
-member pair of its own ([The Model](model.md)). Keeping knowledge current includes keeping the
-set of members equal to the set of entries, so an update brings the members in step with
-their list before it plans anything, and again whenever a list is adopted anew during the
-update. The members are read from the present version of the list. For a generated list this
-is its adopted version, so editing the file of a generated list adds or removes no members.
-
-```toml
-# players.json.evid: every player in the list gets a score card.
-version = 2
-id = "players"
-
-[members]
-key = "/id"
-id = "card-{member.id}"
-subject = "cards/{member.id}.txt"
-on_removed = "delete"
-
-[members.template]
-title = "Score card of {member.name}"
-
-[[members.template.productions]]
-name = "card"
-writes = ["subject"]
-inputs = ["scores"]
-stdout = true
-run = ["awk", "-F,", "$1 == \"{member.id}\" {{ print $2 }}", "{input.scores}"]
-```
-
-Entries are matched to members by the key the definition names, so a member keeps its evidence
-ID and history while other fields of its entry change. A member's evidence file names only its
-parent and its key, together with any overrides its author adds. Its definition is the
-template with the entry's fields filled in, overridden by those additions. A value taken from
-an entry is inserted literally, so it cannot add a placeholder to a command, and it cannot
-place a member outside its parent's directory.
-
-| The list | The update |
-|---|---|
-| gains an entry | creates the member's evidence file; its productions run in the same update |
-| changes an entry | runs the member's productions in the same update; a member without productions has its recorded entry refreshed |
-| changes the path an entry yields | moves the member's evidence file and subject; the member keeps its ID and history |
-| loses an entry, `on_removed = "keep"` (the default) | keeps the member and reports it stale as no longer listed; it runs only when named, even in a forced update |
-| loses an entry, `on_removed = "delete"` | removes the member's evidence file and subject and records the removal, unless other pairs depend on the member, in which case it is kept and reported |
-| has an entry that cannot become a member | reports the problem and leaves the other members alone; an entry blocked by an occupied path is retried by the next update |
-
-Since the members of a list run in the same update as the list, updating the list alone
-carries a change to exactly the members whose entries changed. A member is not removed while
-other knowledge depends on it, because removing it would silently break claims that a person
-has judged.
 
 ## Updating and Pinning
 
@@ -461,8 +402,7 @@ definition whatever its method yields, so the run is the judgment.
 | `--dry-run` | reports what would run and why, and changes nothing |
 | `--jobs N` | at most `N` runs at a time |
 
-A forced update without targets runs every production of the project, including members, but
-not members that are no longer listed. Forcing is for methods whose result can change for
+A forced update without targets runs every production of the project. Forcing is for methods whose result can change for
 reasons the record cannot see, such as a source outside the project. It does not change what a
 run is given, only that it runs.
 

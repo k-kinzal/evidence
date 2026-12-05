@@ -44,19 +44,17 @@ An update proceeds in this order:
    unrecorded local edit (`local-edit`), and a pair whose snapshot cannot be obtained from
    any peer is reported as `missing-object`. Pairs that depend on a blocked ID are held
    back as `waiting`. Blocked pairs do not run in this update.
-5. **Synchronize members.** Lists declaring `[members]` create, move, or remove their
-   members' evidence files to match the list.
-6. **Restore.** Restores subjects that are missing from the worktree but have an accepted
+5. **Restore.** Restores subjects that are missing from the worktree but have an accepted
    snapshot, either from a shared plaintext snapshot or by replaying from the exact
    versions of their inputs. A restored subject is not run again unless `--force` is
    specified.
-7. **Run.** Schedules productions level by level in dependency order so each production
+6. **Run.** Schedules productions level by level in dependency order so each production
    runs after the productions that write its inputs. Up to `--jobs` productions within a
    level run in parallel. Each run reads its inputs from the object store, executes its
    `run` command, and—if it succeeds—adopts the new subject, its generated claims, and
    their pins in a single journal transaction. A failed run records only the failed
    attempt and leaves the previous subject intact.
-8. **Record results.** Records each accepted run as a `run` version. If `gc.auto` is
+7. **Record results.** Records each accepted run as a `run` version. If `gc.auto` is
    enabled, verifies the object store (see [evidence gc](evidence-gc.md)).
 
 Discovery diagnostics are included in the update report, including for a dry run. Valid

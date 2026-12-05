@@ -10,7 +10,7 @@ use super::record::{Record, RecordKind};
 use crate::adoption::{AcceptedSubject, Pins};
 use crate::format::{self, PlainSnapshot, document};
 use crate::{Error, Result};
-use evidence_ledger::{Domain, History, SharedObjects};
+use evidence_ledger::{History, SharedObjects, Visibility};
 
 #[cfg(test)]
 #[path = "tests/merge.rs"]
@@ -78,13 +78,10 @@ pub(super) fn combine(
         .iter()
         .flat_map(|r| r.dependencies.iter().cloned())
         .collect();
-    // The parent observations remain available in history. A change in the
-    // identified method invalidates their use as the observation of a merge.
+    // A change in the identified production method invalidates prior adopted results.
     let method = |file: &format::EvidenceFile| {
-        file.subject_writer().map(|writer| {
-            let schema = serde_json::json!(&file.schema);
-            crate::fingerprint::production(file, writer, &schema)
-        })
+        file.subject_writer()
+            .map(|writer| crate::fingerprint::production(file, writer))
     };
     let needs_run = parsed.file.as_ref().and_then(method).is_some_and(|merged| {
         sides.iter().any(|side| {
@@ -109,14 +106,6 @@ pub(super) fn combine(
         let preferred = preferred.and_then(|id| records.get(&id));
         result.adoption = merge_lock(old, &sides, &result.definition, objects, preferred, c)?;
     }
-    result.observation = if needs_run || result.deleted {
-        None
-    } else {
-        sides
-            .iter()
-            .filter(|r| r.definition == result.definition && r.adoption == result.adoption)
-            .find_map(|r| r.observation)
-    };
     if result.deleted {
         result.adoption = AcceptedSubject::default();
     }
@@ -293,7 +282,7 @@ pub(super) fn name(path: &str, item: &Value) -> Option<String> {
     match path.rsplit('.').next()? {
         "claims" => get("id"),
         "productions" => get("name"),
-        "inputs" => get("name")
+        "inputs" => get("as")
             .or_else(|| get("ref"))
             .or_else(|| item.as_str().map(str::to_owned)),
         _ => None,
@@ -460,7 +449,7 @@ fn merge_plain(
         if plain.directory {
             return None;
         }
-        let reader = objects.open(Domain::Plain, &plain.object).ok()?;
+        let reader = objects.open(Visibility::Public, &plain.object).ok()?;
         if reader.size() > LIMIT {
             return None;
         }
@@ -493,7 +482,7 @@ fn merge_plain(
         .ok_or_else(|| Error::Invalid("invalid definition".into()))?;
     let definition =
         ObjectId::of(&serde_json::to_vec(&value).map_err(super::record::invalid_json)?);
-    let object = objects.put(Domain::Plain, body.as_bytes())?;
+    let object = objects.put(Visibility::Public, body.as_bytes())?;
     Ok(Some(PlainSnapshot {
         object,
         definition,

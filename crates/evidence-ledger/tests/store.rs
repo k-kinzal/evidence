@@ -611,3 +611,25 @@ fn a_blob_with_tree_bytes_does_not_shadow_the_tree_or_its_children() {
     store.materialize_ref(root, &retained).unwrap();
     assert_eq!(fs::read(retained.join("child")).unwrap(), b"retained");
 }
+
+#[cfg(unix)]
+#[test]
+fn materialize_rejects_symlinks_escaping_the_tree_root() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(dir.path().join("cas")).unwrap();
+    for bad_target in ["/etc/passwd", "../outside"] {
+        let link_blob = store.put_bytes(bad_target.as_bytes()).unwrap();
+        let tree = Tree::new(vec![TreeEntry {
+            name: "escape".into(),
+            kind: EntryKind::Symlink,
+            id: link_blob,
+        }])
+        .unwrap();
+        store.put_tree(&tree).unwrap();
+        let out = dir.path().join(format!("out-{}", link_blob.to_hex()));
+        assert!(
+            store.materialize(&tree.id(), &out).is_err(),
+            "materialize must reject `{bad_target}`"
+        );
+    }
+}

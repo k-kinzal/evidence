@@ -448,9 +448,9 @@ impl Wiki {
         if rel.starts_with('/')
             || rel.split('/').any(|part| {
                 part.starts_with('.')
-                    || Path::new(part).extension().is_some_and(|ext| {
-                        ext.eq_ignore_ascii_case("evid") || ext.eq_ignore_ascii_case("asse")
-                    })
+                    || Path::new(part)
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("evid"))
             })
         {
             return None;

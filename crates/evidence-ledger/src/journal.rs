@@ -307,6 +307,7 @@ impl Journal {
 
     /// Takes the exclusive writer lock, released when its guard is dropped.
     pub fn lock(&self) -> Result<WriteLock> {
+        fs::create_dir_all(&self.root).map_err(|e| Error::io(&self.root, e))?;
         #[cfg(unix)]
         let directory = {
             let dir = fs::File::open(&self.root).map_err(|e| Error::io(&self.root, e))?;
@@ -465,7 +466,7 @@ fn metadata(path: &Path) -> Result<Option<fs::Metadata>> {
 fn sync_directory(path: &Path) -> Result<()> {
     #[cfg(unix)]
     fs::File::open(path)
-        .and_then(|f| f.sync_all())
+        .and_then(|f| crate::fs::sync_file(&f))
         .map_err(|e| Error::io(path, e))?;
     Ok(())
 }
@@ -486,7 +487,7 @@ fn sync_tree(path: &Path) -> Result<()> {
         sync_directory(path)
     } else if meta.is_file() {
         fs::File::open(path)
-            .and_then(|f| f.sync_all())
+            .and_then(|f| crate::fs::sync_file(&f))
             .map_err(|e| Error::io(path, e))
     } else {
         Ok(())

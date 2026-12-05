@@ -401,6 +401,7 @@ fn a_real_connection_failure_preserves_each_request_for_replay() {
 
     std::fs::write(dir.path().join("log.md"), "Different source\n").unwrap();
     project.prune_store(true).unwrap();
+    let pair = project.find("foo").unwrap();
     for (options, message) in [
         (
             ["--endpoint", &endpoint, "--model", "different"].as_slice(),
@@ -581,13 +582,8 @@ fn batches_across_evidence_and_replays_the_original_inputs_after_pruning() {
     assert_eq!(bar_record.runs[0].id.to_string(), id);
     assert_eq!(foo_record.runs[0].results.len(), 2);
     assert_eq!(bar_record.runs[0].results.len(), 2);
-    assert!(dir.path().join("foo.asse").is_file());
-    assert!(dir.path().join("bar.md.asse").is_file());
-    assert!(
-        !std::fs::read_to_string(dir.path().join("foo.asse"))
-            .unwrap()
-            .contains("復旧作業")
-    );
+    assert!(!dir.path().join("foo.asse").exists());
+    assert!(!dir.path().join("bar.md.asse").exists());
     let old = Assessments::new(&project)
         .archive(foo, id.parse().unwrap())
         .unwrap();
@@ -606,6 +602,9 @@ fn batches_across_evidence_and_replays_the_original_inputs_after_pruning() {
         .unwrap();
     let next = output_value(&replay, 0);
     assert_ne!(next["id"], id);
+    project.reload().unwrap();
+    let foo = project.find("foo").unwrap();
+    let bar = project.find("bar").unwrap();
     assert_eq!(
         Assessments::new(&project)
             .file(foo)

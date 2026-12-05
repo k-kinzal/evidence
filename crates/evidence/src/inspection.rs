@@ -56,8 +56,7 @@ impl<'a> Inspection<'a> {
             .state
             .as_ref()
             .and_then(|s| s.content.as_ref())
-            .and_then(|c| c.storage)
-            .unwrap_or(crate::format::SnapshotStorage::Encrypted);
+            .map_or(crate::format::SnapshotStorage::Encrypted, |c| c.storage);
         let version = crate::snapshot::capture(&pair.subject_path, id, class)
             .map_err(|e| Error::Invalid(e.to_string()))?;
         Ok(Subject {
@@ -252,4 +251,85 @@ fn files_of(resolver: &Resolver<'_>, version: &Version) -> Result<Vec<Option<Str
     }
     out.sort();
     Ok(out.into_iter().map(Some).collect())
+}
+
+/// Core's read-only view of a pair's definition, state, status, and direct relationships.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct PairView {
+    /// Evidence id.
+    pub id: String,
+    /// Evidence file path relative to the project root.
+    pub evid: String,
+    /// Subject path relative to the project root.
+    pub subject: String,
+    /// Subject format.
+    pub format: crate::format::Format,
+    /// Parsed definition and loaded worktree state as understood by Core.
+    #[serde(serialize_with = "definition_with_state")]
+    pub definition: crate::format::EvidenceFile,
+    /// Current freshness status.
+    pub status: crate::PairStatus,
+    /// Direct dependencies of this pair.
+    pub dependencies: Vec<crate::Edge>,
+    /// Pairs that depend on this one, with the relation they use.
+    pub dependents: Vec<crate::Edge>,
+    /// Whether a produced subject on disk differs from its adopted snapshot.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub working_differs: bool,
+}
+
+fn definition_with_state<S: serde::Serializer>(
+    file: &crate::format::EvidenceFile,
+    serializer: S,
+) -> std::result::Result<S::Ok, S::Error> {
+    use serde::Serialize as _;
+    #[derive(serde::Serialize)]
+    struct Definition<'a> {
+        #[serde(flatten)]
+        file: &'a crate::format::EvidenceFile,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        state: Option<&'a crate::format::State>,
+    }
+    Definition {
+        file,
+        state: file.state.as_ref(),
+    }
+    .serialize(serializer)
+}
+
+impl PairView {
+    pub(crate) fn new(ws: &crate::workspace::Workspace, pair: &Pair, now: jiff::Timestamp) -> Self {
+        let status = status::status(ws, pair, now);
+        let working_differs = pair.file.content_mode() == crate::format::ContentMode::Produced
+            && pair
+                .file
+                .state
+                .as_ref()
+                .and_then(|s| s.content.as_ref())
+                .is_some_and(|c| disk_snapshot(&pair.subject_path) != Some(c.snapshot));
+        let dependents = ws
+            .dependents(&pair.id)
+            .iter()
+            .flat_map(|d| {
+                d.edges()
+                    .into_iter()
+                    .filter(|e| e.id == pair.id)
+                    .map(|e| crate::Edge {
+                        id: d.id.clone(),
+                        ..e
+                    })
+            })
+            .collect();
+        Self {
+            id: pair.id.clone(),
+            evid: pair.evid_rel.clone(),
+            subject: pair.subject_rel.clone(),
+            format: pair.format(),
+            definition: pair.file.evidence_definition(),
+            status,
+            dependencies: pair.edges(),
+            dependents,
+            working_differs,
+        }
+    }
 }

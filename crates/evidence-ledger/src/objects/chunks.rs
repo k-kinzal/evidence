@@ -151,6 +151,28 @@ impl ChunkStore {
         Ok(report)
     }
 
+    /// Removes unreferenced manifests and chunks in this store's root directory.
+    pub(crate) fn gc(
+        &self,
+        keep_manifests: &std::collections::HashSet<ObjectId>,
+        keep_chunks: &std::collections::HashSet<ObjectId>,
+    ) -> Result<usize, Error> {
+        let mut removed = 0;
+        for (kind, keep) in [("manifest", keep_manifests), ("chunk", keep_chunks)] {
+            for id in list_at(&self.root.join(kind))? {
+                if !keep.contains(&id) {
+                    let path = split_path(&self.root.join(kind), &id);
+                    match fs::remove_file(&path) {
+                        Ok(()) => removed += 1,
+                        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+                        Err(e) => return Err(Error::io(path, e)),
+                    }
+                }
+            }
+        }
+        Ok(removed)
+    }
+
     fn path(&self, kind: &str, id: &ObjectId) -> PathBuf {
         let path = split_path(&self.root.join(kind), id);
         if path.exists() {

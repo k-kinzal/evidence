@@ -386,10 +386,10 @@ their output.
 ## Assessment Records
 
 An evaluation of evidence is made outside the system, and what evidence keeps of it is a record.
-An **assessment record** sits beside the evidence file of a pair, named after it with `.asse` in
-place of `.evid`: `summary.md.evid` has `summary.md.asse`. It accumulates the **runs** of
+An **assessment record** is stored through Core's managed evaluation record store (under the
+`assess` namespace) linked to each evaluated pair. It accumulates the **runs** of
 evaluations of that pair's claims, in the order they were recorded, and it changes only by
-appending a run. A run that evaluated claims of several pairs appears in the record of
+recording a new run. A run that evaluated claims of several pairs is linked to
 each of those pairs, with the results for that pair's claims and the same ID everywhere. A
 cited pair whose own claims were not evaluated gets no record.
 

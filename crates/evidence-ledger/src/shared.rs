@@ -9,23 +9,21 @@ use crate::objects::{
 };
 use crate::{Error, Result};
 
-/// Namespace for shared objects with a common format and confidentiality policy.
+/// Confidentiality class of a shared object space, independent of client record semantics.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum Domain {
-    /// Plaintext files and Merkle directories.
-    Plain,
-    /// Sealed replay content.
-    Replay,
-    /// Sealed pin content.
-    Pins,
+pub enum Visibility {
+    /// Publicly readable content and Merkle directory trees.
+    Public,
+    /// Confidential content protected by encryption or dependency-possession grants.
+    Confidential,
 }
 
 /// Address of a manifest or chunk in a shared object store.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct Part {
-    /// Storage namespace.
-    pub domain: Domain,
+    /// Confidentiality class of the object space.
+    pub visibility: Visibility,
     /// True for a manifest, false for a data chunk.
     pub manifest: bool,
     /// Digest of this part.
@@ -33,13 +31,24 @@ pub struct Part {
 }
 
 impl Part {
-    fn manifest(domain: Domain, id: ObjectId) -> Self {
+    fn manifest(visibility: Visibility, id: ObjectId) -> Self {
         Self {
-            domain,
+            visibility,
             manifest: true,
             id,
         }
     }
+}
+
+/// Integrity and availability summary of shared objects in a (possibly partial) replica.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SharedVerifyReport {
+    /// Objects and parts checked.
+    pub checked: usize,
+    /// Referenced objects absent from this replica (normal in a partial replica).
+    pub missing: Vec<ObjectId>,
+    /// Objects whose stored bytes failed digest or structural verification.
+    pub corrupt: Vec<ObjectId>,
 }
 
 /// Chunked objects shared through Git or a peer.
@@ -84,13 +93,15 @@ impl SharedObjects {
         let mut trees = HashSet::new();
         let mut pending: Vec<_> = roots.into_iter().collect();
         while let Some(root) = pending.pop() {
-            let key = Part::manifest(root.domain, root.id);
+            let key = Part::manifest(root.visibility, root.id);
             let first = parts.insert(key);
-            let tree = root.kind == ObjectKind::Tree && trees.insert(key);
+            let tree = root.visibility == Visibility::Public
+                && root.kind == ObjectKind::Tree
+                && trees.insert(key);
             if !first && !tree {
                 continue;
             }
-            let chunks = self.chunks(root.domain);
+            let chunks = self.chunks(root.visibility);
             if !chunks.contains(&root.id) {
                 continue;
             }
@@ -106,7 +117,7 @@ impl SharedObjects {
                 let size = reader.size();
                 if let Ok((tree, ids)) = read_tree(reader, size, self.reserved_names) {
                     pending.extend(tree.entries().iter().zip(ids).map(|(entry, id)| {
-                        ObjectRoot::plain(
+                        ObjectRoot::public(
                             id,
                             if entry.kind == EntryKind::Tree {
                                 ObjectKind::Tree
@@ -128,62 +139,61 @@ impl SharedObjects {
         self
     }
 
-    fn chunks(&self, domain: Domain) -> ChunkStore {
-        let dir = match domain {
-            Domain::Plain => "plain/v1",
-            Domain::Replay => "replay/v1",
-            Domain::Pins => "pins/v1",
+    fn chunks(&self, visibility: Visibility) -> ChunkStore {
+        let dir = match visibility {
+            Visibility::Public => "public/v1",
+            Visibility::Confidential => "confidential/v1",
         };
         ChunkStore::new(self.root.join(dir), self.root.join("tmp"))
             .with_fallbacks(self.fallbacks.iter().map(|root| root.join(dir)).collect())
     }
 
     /// Reports whether the address of a shared object is available locally.
-    pub fn contains(&self, domain: Domain, id: &ObjectId) -> bool {
-        self.chunks(domain).contains(id)
+    pub fn contains(&self, visibility: Visibility, id: &ObjectId) -> bool {
+        self.chunks(visibility).contains(id)
     }
 
     /// Opens a shared byte stream, with its length and content digest.
     pub fn open(
         &self,
-        domain: Domain,
+        visibility: Visibility,
         id: &ObjectId,
     ) -> std::result::Result<ChunkReader, objects::Error> {
-        self.chunks(domain).open(id)
+        self.chunks(visibility).open(id)
     }
 
     /// Stores a byte stream and returns its shared address.
     pub fn put(
         &self,
-        domain: Domain,
+        visibility: Visibility,
         input: impl Read,
     ) -> std::result::Result<ObjectId, objects::Error> {
-        self.chunks(domain).put(input)
+        self.chunks(visibility).put(input)
     }
 
     /// Publishes the address only after the producer has written the complete stream.
     pub fn write_stream<E: From<objects::Error>>(
         &self,
-        domain: Domain,
+        visibility: Visibility,
         produce: impl FnOnce(&mut dyn Write) -> std::result::Result<(), E>,
     ) -> std::result::Result<ObjectId, E> {
-        let chunks = self.chunks(domain);
+        let chunks = self.chunks(visibility);
         let mut writer = chunks.writer();
         produce(&mut writer)?;
         Ok(writer.finish()?)
     }
 
-    /// Verifies the complete streams in one namespace.
-    pub fn verify_domain(
+    /// Verifies the complete streams in one visibility space.
+    pub fn verify_visibility(
         &self,
-        domain: Domain,
+        visibility: Visibility,
     ) -> std::result::Result<VerifyReport, objects::Error> {
-        self.chunks(domain).verify()
+        self.chunks(visibility).verify()
     }
 
     /// Reads and verifies a protocol part, returning absence for missing content.
     pub fn read(&self, key: Part) -> Result<Option<Vec<u8>>> {
-        match self.chunks(key.domain).read_part(key.manifest, &key.id) {
+        match self.chunks(key.visibility).read_part(key.manifest, &key.id) {
             Ok(bytes) => Ok(Some(bytes)),
             Err(objects::Error::NotFound(_)) => Ok(None),
             Err(error) => Err(error.into()),
@@ -191,7 +201,7 @@ impl SharedObjects {
     }
 
     pub(crate) fn write(&self, key: Part, bytes: &[u8]) -> Result<()> {
-        self.chunks(key.domain)
+        self.chunks(key.visibility)
             .import_part(key.manifest, &key.id, bytes)?;
         Ok(())
     }
@@ -199,51 +209,129 @@ impl SharedObjects {
     /// Checks all available shared manifests and chunk parts.
     pub fn verify(&self) -> Result<VerifyReport> {
         let mut all = VerifyReport::default();
-        for domain in [Domain::Plain, Domain::Replay, Domain::Pins] {
-            let report = self.chunks(domain).verify_available()?;
+        for visibility in [Visibility::Public, Visibility::Confidential] {
+            let report = self.chunks(visibility).verify_available()?;
             all.checked += report.checked;
             all.corrupt.extend(report.corrupt);
         }
         Ok(all)
     }
+
+    /// Verifies referenced roots, distinguishing partial-replica absence (`missing`) from
+    /// integrity failures (`corrupt`).
+    pub fn verify_roots(
+        &self,
+        roots: impl IntoIterator<Item = ObjectRoot>,
+    ) -> Result<SharedVerifyReport> {
+        let available = self.verify()?;
+        let mut report = SharedVerifyReport {
+            checked: available.checked,
+            missing: Vec::new(),
+            corrupt: available.corrupt,
+        };
+        let mut seen = HashMap::new();
+        let public_chunks = self.chunks(Visibility::Public);
+        let confidential_chunks = self.chunks(Visibility::Confidential);
+        for root in roots {
+            report.checked += 1;
+            match root.visibility {
+                Visibility::Public => {
+                    match import(
+                        None,
+                        &public_chunks,
+                        (root.kind, root.id),
+                        None,
+                        &mut seen,
+                        0,
+                        self.reserved_names,
+                    ) {
+                        Ok(_) => {}
+                        Err(Error::Object(objects::Error::NotFound(_))) => {
+                            report.missing.push(root.id);
+                        }
+                        Err(_) => {
+                            report.corrupt.push(root.id);
+                        }
+                    }
+                }
+                Visibility::Confidential => match confidential_chunks.open(&root.id) {
+                    Ok(mut reader) => {
+                        if let Err(err) = copy(&mut reader, &mut sink()) {
+                            let is_missing = err.kind() == std::io::ErrorKind::NotFound
+                                || err
+                                    .get_ref()
+                                    .and_then(|e| e.downcast_ref::<objects::Error>())
+                                    .is_some_and(objects::Error::is_missing);
+                            if is_missing {
+                                report.missing.push(root.id);
+                            } else {
+                                report.corrupt.push(root.id);
+                            }
+                        }
+                    }
+                    Err(objects::Error::NotFound(_)) => report.missing.push(root.id),
+                    Err(_) => report.corrupt.push(root.id),
+                },
+            }
+        }
+        report.missing.sort_unstable();
+        report.missing.dedup();
+        report.corrupt.sort_unstable();
+        report.corrupt.dedup();
+        Ok(report)
+    }
+
+    /// Removes shared manifests and chunks unreachable from `live_roots`.
+    pub fn gc(&self, live_roots: impl IntoIterator<Item = ObjectRoot>) -> Result<usize> {
+        let live = self.published_parts(live_roots)?;
+        let mut removed = 0;
+        for visibility in [Visibility::Public, Visibility::Confidential] {
+            let keep_manifests: HashSet<ObjectId> = live
+                .iter()
+                .filter(|p| p.visibility == visibility && p.manifest)
+                .map(|p| p.id)
+                .collect();
+            let keep_chunks: HashSet<ObjectId> = live
+                .iter()
+                .filter(|p| p.visibility == visibility && !p.manifest)
+                .map(|p| p.id)
+                .collect();
+            removed += self.chunks(visibility).gc(&keep_manifests, &keep_chunks)?;
+        }
+        Ok(removed)
+    }
 }
 
-/// Reference to a shared snapshot or a sealed stream.
-#[derive(Debug, Clone, Copy)]
+/// Reference to a shared public object or confidential stream.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct ObjectRoot {
-    domain: Domain,
-    id: ObjectId,
-    kind: ObjectKind,
+    /// Confidentiality class of the referenced object space.
+    pub visibility: Visibility,
+    /// Shared manifest digest.
+    pub id: ObjectId,
+    /// Content kind (blobs or Merkle trees for public objects; opaque blob stream when confidential).
+    pub kind: ObjectKind,
 }
 
 impl ObjectRoot {
-    /// Manifest namespace and address.
-    pub fn manifest(self) -> (Domain, ObjectId) {
-        (self.domain, self.id)
+    /// Manifest visibility and address.
+    pub fn manifest(self) -> (Visibility, ObjectId) {
+        (self.visibility, self.id)
     }
 
-    /// Names the shared manifest of a plaintext file or directory.
-    pub fn plain(id: ObjectId, kind: ObjectKind) -> Self {
+    /// Names the shared manifest of a public file or directory.
+    pub fn public(id: ObjectId, kind: ObjectKind) -> Self {
         Self {
-            domain: Domain::Plain,
+            visibility: Visibility::Public,
             id,
             kind,
         }
     }
 
-    /// Names a sealed replay stream by its manifest.
-    pub fn replay(id: ObjectId) -> Self {
+    /// Names a confidential shared stream by its manifest.
+    pub fn confidential(id: ObjectId) -> Self {
         Self {
-            domain: Domain::Replay,
-            id,
-            kind: ObjectKind::Blob,
-        }
-    }
-
-    /// Names a sealed pin stream by its manifest.
-    pub fn pins(id: ObjectId) -> Self {
-        Self {
-            domain: Domain::Pins,
+            visibility: Visibility::Confidential,
             id,
             kind: ObjectKind::Blob,
         }
@@ -262,8 +350,8 @@ impl SharedObjects {
             .into_iter()
             .map(|root| {
                 (
-                    Part::manifest(root.domain, root.id),
-                    root.kind == ObjectKind::Tree,
+                    Part::manifest(root.visibility, root.id),
+                    root.visibility == Visibility::Public && root.kind == ObjectKind::Tree,
                 )
             })
             .collect();
@@ -284,7 +372,7 @@ impl SharedObjects {
             if !key.manifest {
                 continue;
             }
-            let chunks = self.chunks(key.domain);
+            let chunks = self.chunks(key.visibility);
             let mut directory_ready = true;
             if first || directory {
                 for id in chunks.manifest_chunks(&key.id)? {
@@ -320,7 +408,7 @@ impl SharedObjects {
         Ok(complete)
     }
 
-    /// Publishes a plaintext object closure, returning the root manifest ID.
+    /// Publishes a public object closure, returning the root manifest ID.
     pub fn publish_snapshot(
         &self,
         store: &Store,
@@ -329,7 +417,7 @@ impl SharedObjects {
     ) -> Result<ObjectId> {
         export(
             store,
-            &self.chunks(Domain::Plain),
+            &self.chunks(Visibility::Public),
             (kind, id),
             &mut HashMap::new(),
             0,
@@ -337,9 +425,9 @@ impl SharedObjects {
         )
     }
 
-    /// Reads the logical identity advertised by a shared plaintext manifest.
+    /// Reads the logical identity advertised by a shared public manifest.
     pub fn snapshot_id(&self, manifest: ObjectId, kind: ObjectKind) -> Result<ObjectId> {
-        let chunks = self.chunks(Domain::Plain);
+        let chunks = self.chunks(Visibility::Public);
         let reader = chunks.open(&manifest)?;
         if kind == ObjectKind::Tree {
             let size = reader.size();
@@ -399,12 +487,12 @@ impl SharedObjects {
                 "snapshot exceeds the directory depth limit".into(),
             ));
         }
-        let reader = self.open(Domain::Plain, &address)?;
+        let reader = self.open(Visibility::Public, &address)?;
         let size = reader.size();
         read_tree(reader, size, self.reserved_names)
     }
 
-    /// Restores a verified shared plaintext object closure into the local store.
+    /// Restores a verified shared public object closure into the local store.
     pub fn restore_snapshot(
         &self,
         store: &Store,
@@ -413,7 +501,7 @@ impl SharedObjects {
     ) -> Result<ObjectId> {
         import(
             Some(store),
-            &self.chunks(Domain::Plain),
+            &self.chunks(Visibility::Public),
             (kind, manifest),
             None,
             &mut HashMap::new(),
@@ -422,12 +510,12 @@ impl SharedObjects {
         )
     }
 
-    /// Checks available plaintext chunks and verifies the supplied complete snapshot roots.
+    /// Checks available public chunks and verifies the supplied complete snapshot roots.
     pub fn verify_snapshots(
         &self,
         roots: impl IntoIterator<Item = (ObjectKind, ObjectId)>,
     ) -> Result<VerifyReport> {
-        let chunks = self.chunks(Domain::Plain);
+        let chunks = self.chunks(Visibility::Public);
         let mut report = chunks.verify()?;
         let mut seen = HashMap::new();
         for root in roots {
@@ -445,7 +533,7 @@ const TREE_MAGIC: &[u8; 8] = b"EVPTREE1";
 const MAX_DEPTH: usize = 256;
 
 fn invalid() -> Error {
-    Error::Invalid("invalid shared plaintext snapshot".into())
+    Error::Invalid("invalid shared public snapshot".into())
 }
 
 fn export(
@@ -480,6 +568,13 @@ fn export(
             validate_tree(&tree, reserved_names)?;
             let mut children = Vec::with_capacity(32 * tree.entries().len());
             for entry in tree.entries() {
+                if entry.kind == EntryKind::Symlink {
+                    let target = store.read_blob(&entry.id)?;
+                    let target = std::str::from_utf8(&target).map_err(|_| invalid())?;
+                    if !crate::objects::is_safe_symlink_target(target, depth + 1, reserved_names) {
+                        return Err(invalid());
+                    }
+                }
                 let manifest = export(
                     store,
                     chunks,
@@ -529,7 +624,7 @@ pub fn validate_tree(tree: &Tree, reserved_names: &[&str]) -> Result<()> {
     Ok(())
 }
 
-/// Reads and checks a shared plaintext directory and its child manifest IDs.
+/// Reads and checks a shared public directory and its child manifest IDs.
 fn read_tree(
     mut reader: impl Read,
     size: u64,
@@ -613,6 +708,22 @@ fn import(
                     return Err(invalid());
                 }
                 for (entry, manifest) in tree.entries().iter().zip(children) {
+                    if entry.kind == EntryKind::Symlink {
+                        let link_reader = chunks.open(&manifest)?;
+                        let mut target_bytes = Vec::new();
+                        link_reader
+                            .take(4096)
+                            .read_to_end(&mut target_bytes)
+                            .map_err(|e| stream_error(&e))?;
+                        let target = std::str::from_utf8(&target_bytes).map_err(|_| invalid())?;
+                        if !crate::objects::is_safe_symlink_target(
+                            target,
+                            depth + 1,
+                            reserved_names,
+                        ) {
+                            return Err(invalid());
+                        }
+                    }
                     import(
                         store,
                         chunks,

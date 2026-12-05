@@ -10,8 +10,8 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use span_select::Selector;
 
+use crate::format::ExtensionData;
 use crate::format::state::{SnapshotIdSchema, State};
-use crate::format::{ExtensionData, member::Members};
 
 /// Format version written by this version of Evidence.
 pub(crate) const FORMAT_VERSION: u32 = 2;
@@ -62,9 +62,6 @@ pub struct EvidenceFile {
     /// Optional check run on every new version of the subject before it is adopted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub verify: Option<Action>,
-    /// Schema every new version of the subject must conform to.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub schema: Option<SchemaSpec>,
 
     /// Hand-written claims: ranges of the subject and the references they relate to.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -75,11 +72,6 @@ pub struct EvidenceFile {
     /// Opaque metadata keyed by its owning extension.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub extensions: ExtensionData,
-
-    /// Makes the subject a list (a JSON array or JSONL) whose entries are kept as member
-    /// pairs, each generated from a template and updated on its own.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub members: Option<Members>,
 
     /// Tool-managed state loaded separately from the definition.
     #[serde(skip)]
@@ -163,9 +155,6 @@ impl EvidenceFile {
     pub fn evidence_definition(&self) -> Self {
         let mut file = self.clone();
         file.extensions.clear();
-        if let Some(members) = &mut file.members {
-            clear_template_annotations(&mut members.template);
-        }
         for input in file.productions.iter_mut().flat_map(|p| &mut p.inputs) {
             input.clear_annotations();
         }
@@ -450,41 +439,6 @@ pub enum LocatorValue {
     Text(String),
     /// A command (no shell) whose trimmed standard output is the value.
     Command(Vec<String>),
-}
-
-/// Subject schema (`[schema]`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct SchemaSpec {
-    /// A JSON Schema file or an inline schema.
-    pub json_schema: SchemaSource,
-    /// CSV and TSV columns to decode as typed values. Other columns stay strings.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub column_types: BTreeMap<String, ColumnType>,
-}
-
-/// Source of a subject's JSON Schema.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(untagged)]
-pub enum SchemaSource {
-    /// Path to a JSON Schema, relative to the evidence file.
-    File(#[schemars(length(min = 1))] String),
-    /// A JSON Schema written as TOML in the evidence file.
-    Inline(BTreeMap<String, serde_json::Value>),
-    /// An inline JSON Schema that accepts or rejects every instance.
-    Boolean(bool),
-}
-
-/// Decoding of a named CSV or TSV column before applying the JSON Schema.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum ColumnType {
-    /// A signed or unsigned integer representable in JSON.
-    Integer,
-    /// A finite JSON number.
-    Number,
-    /// `true` or `false`.
-    Boolean,
 }
 
 /// A claim: a range of the subject and the references it relates to.
@@ -795,31 +749,6 @@ impl JsonSchema for Interval {
             "description": "Duration such as `30m`, `6h`, `1d`, `2weeks`.",
             "pattern": "^\\s*[0-9]+\\s*[a-zA-Z]+(\\s*[0-9]+\\s*[a-zA-Z]+)*\\s*$"
         })
-    }
-}
-
-fn objects(
-    value: Option<&mut serde_json::Value>,
-) -> impl Iterator<Item = &mut serde_json::Map<String, serde_json::Value>> {
-    value
-        .and_then(serde_json::Value::as_array_mut)
-        .into_iter()
-        .flatten()
-        .filter_map(serde_json::Value::as_object_mut)
-}
-
-fn clear_template_annotations(template: &mut serde_json::Map<String, serde_json::Value>) {
-    template.remove("extensions");
-    for claim in objects(template.get_mut("claims")) {
-        claim.remove("extensions");
-        for reference in objects(claim.get_mut("evidence")) {
-            reference.remove("extensions");
-        }
-    }
-    for production in objects(template.get_mut("productions")) {
-        for input in objects(production.get_mut("inputs")) {
-            input.remove("extensions");
-        }
     }
 }
 

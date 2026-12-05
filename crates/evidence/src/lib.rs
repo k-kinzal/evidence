@@ -2,7 +2,7 @@
 //!
 //! The Core exposes evidence operations through [`Project`] and defines how
 //! [`Extension`] implementations are called. Open a project once; then ask it ([`Project::statuses`],
-//! [`Project::inspect`], …) or change it
+//! [`Project::inspect`], [`Project::reproduce`], …) or change it
 //! ([`Project::update`], [`Project::pin`], [`Project::add`],
 //! [`Project::remove`]).
 //!
@@ -19,7 +19,7 @@
 //! ```
 //!
 //! Evidence runs the commands declared in evidence files (`[[productions]]`, `[verify]`)
-//! and uses the object store and history files to track versions and changes.
+//! and uses the object store and immutable ledger records to track versions and changes.
 //!
 //! The file formats themselves are in [`format`].
 #![forbid(unsafe_code)]
@@ -28,7 +28,6 @@
 mod add;
 mod adoption;
 mod attachments;
-mod capture;
 /// File-level records and peer synchronization.
 pub mod distributed;
 mod error;
@@ -38,11 +37,8 @@ mod fingerprint;
 pub mod format;
 #[cfg(test)]
 mod graph_props;
-mod history;
 mod inspection;
 mod layout;
-mod membership;
-mod output;
 mod pin;
 mod plain;
 mod project;
@@ -50,37 +46,34 @@ mod protection;
 mod remove;
 mod replay;
 mod replay_archive;
+mod reproduce;
 mod snapshot;
 mod status;
 mod storage_policy;
 mod store;
-mod subject_schema;
 mod update;
 mod validate;
 mod workspace;
 
 pub use add::{AddOptions, Template};
-pub use attachments::{RecordTransaction, SnapshotRef};
-pub use capture::{CapturedClaim, ClaimVersion, SelectedText};
+pub use attachments::{EvaluationRecord, RecordTransaction, SelectedSpan, SnapshotRef};
 pub use error::{Error, Result};
-pub use extension::{Extension, ExtensionDirectory};
-pub use history::{Event, PinEvent};
-pub use inspection::{CitationView, ClaimSelection, Inspection, Subject};
+pub use extension::Extension;
+pub use inspection::{CitationView, ClaimSelection, Inspection, PairView, Subject};
 pub use layout::{Layer, LoadedConfig};
-pub use membership::{MemberAction, MemberChange};
-pub use output::{JSON_VERSION, PairView};
 pub use pin::{PairPins, PinFailure, PinOptions, PinReport, PinnedClaim, PinnedVersion};
 pub use project::{DirEntry, Object, Project, Pruned, StoreCheck};
 pub use remove::Removed;
+pub use reproduce::{PairReproduction, ReproductionOutcome, ReproductionReport};
 pub use status::{
     ClaimHealth, ClaimReason, ClaimStatus, Health, Notice, PairStatus, ProductionStatus, Reason,
     ReferenceStatus,
 };
 pub use update::{
-    ClaimChanges, ContentChange, InputUsed, RunReason, RunReport, SchemaIssue, Skipped,
-    UpdateOptions, UpdateReport,
+    ClaimChanges, ContentChange, InputUsed, RunReason, RunReport, Skipped, UpdateOptions,
+    UpdateReport,
 };
-pub use workspace::{Edge, Membership, Pair, Relation};
+pub use workspace::{Edge, Pair, Relation};
 
 /// The examples in README.md are compiled and run as doctests.
 #[cfg(doctest)]

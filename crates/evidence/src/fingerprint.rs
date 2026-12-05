@@ -38,8 +38,8 @@ pub(crate) fn claim(c: &Claim) -> ObjectId {
     digest(CLAIM_TAG, &value)
 }
 
-/// Fingerprint of a production definition, including the schema used to check its subject.
-pub(crate) fn production(file: &EvidenceFile, p: &Production, schema: &Value) -> ObjectId {
+/// Fingerprint of a production definition, excluding schedule/timeout knobs.
+pub(crate) fn production(file: &EvidenceFile, p: &Production) -> ObjectId {
     let mut value = json!({
         "name": p.name,
         "writes": p.writes,
@@ -62,24 +62,28 @@ pub(crate) fn production(file: &EvidenceFile, p: &Production, schema: &Value) ->
         if !p.reconstruct.is_empty() {
             map.insert("reconstruct".into(), json!(p.reconstruct));
         }
-    }
-    if let Some(encryption) = file.storage.as_ref().and_then(|s| s.encryption)
-        && let Value::Object(map) = &mut value
-    {
-        map.insert("storage_encryption".into(), Value::Bool(encryption));
-    }
-    if p.writes_subject()
-        && let Value::Object(map) = &mut value
-    {
-        map.insert(
-            "verify".into(),
-            serde_json::to_value(&file.verify).unwrap_or(Value::Null),
-        );
-    }
-    if (p.writes_subject() || !schema.is_null())
-        && let Value::Object(map) = &mut value
-    {
-        map.insert("schema".into(), schema.clone());
+        if let Some(format) = file.format {
+            map.insert("format".into(), json!(format));
+        }
+        if let Some(storage) = &file.storage {
+            if let Some(encryption) = storage.encryption {
+                map.insert("storage_encryption".into(), Value::Bool(encryption));
+            }
+            if let Some(grant) = storage.grant {
+                map.insert("storage_grant".into(), json!(grant));
+            }
+        }
+        if p.writes_subject() {
+            let verify = file.verify.as_ref().map(|v| {
+                let mut normalized = v.clone();
+                normalized.timeout = None;
+                normalized
+            });
+            map.insert(
+                "verify".into(),
+                serde_json::to_value(&verify).unwrap_or(Value::Null),
+            );
+        }
     }
     digest(PRODUCTION_TAG, &value)
 }
@@ -108,35 +112,30 @@ mod tests {
     }
 
     #[test]
-    fn production_fingerprints_ignore_interval() {
+    fn production_fingerprints_ignore_interval_and_verify_timeout_but_track_grant_and_format() {
         let a = parse(
-            "version = 2\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
+            "version = 2\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n[verify]\nrun = [\"true\"]\ntimeout = \"10s\"\n",
         );
         let b = parse(
-            "version = 2\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\ninterval = \"1h\"\n",
+            "version = 2\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\ninterval = \"1h\"\n[verify]\nrun = [\"true\"]\ntimeout = \"60s\"\n",
         );
         assert_eq!(
-            production(&a, &a.productions[0], &Value::Null),
-            production(&b, &b.productions[0], &Value::Null)
+            production(&a, &a.productions[0]),
+            production(&b, &b.productions[0])
         );
         let c = parse(
-            "version = 2\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"false\"]\n",
+            "version = 2\nid = \"x\"\nformat = \"json\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
         );
         assert_ne!(
-            production(&a, &a.productions[0], &Value::Null),
-            production(&c, &c.productions[0], &Value::Null)
+            production(&a, &a.productions[0]),
+            production(&c, &c.productions[0])
         );
-    }
-
-    #[test]
-    fn production_fingerprints_follow_the_schema_content() {
-        let file = parse(
-            "version = 2\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
+        let d = parse(
+            "version = 2\nid = \"x\"\n[storage]\ngrant = \"local_only\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
         );
-        let p = &file.productions[0];
         assert_ne!(
-            production(&file, p, &json!({"type": "object"})),
-            production(&file, p, &json!({"type": "array"})),
+            production(&a, &a.productions[0]),
+            production(&d, &d.productions[0])
         );
     }
 }

@@ -58,8 +58,6 @@ impl Fixture {
         fs::write(root.join("graph.json.evid"), format!(r#"
 version = 2
 id = "{GRAPH}"
-[schema]
-json_schema = "graph.schema.json"
 [verify]
 run = [{executable}, "verify", "{{output}}"]
 [[productions]]

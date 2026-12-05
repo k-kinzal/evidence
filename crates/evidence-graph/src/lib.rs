@@ -1,41 +1,92 @@
-//! A read-only property graph over the loaded evidence definitions.
+#![warn(missing_docs)]
+//! A read-only property graph and GQL query extension over loaded Evidence definitions.
 
 use std::collections::{BTreeSet, HashMap};
+use std::io::Write;
+use std::path::Path;
 
 use anyhow::{Context, Result};
-use evidence::{Project, format::Reference};
+use evidence::{Extension, Project, format::Reference};
 use frogql::Value as Gql;
 use frogql::model::graph::MemoryGraphStore;
 use frogql::model::value::{PathValue, format_date, format_datetime};
 use frogql::runtime::{engine::Runtime, result::QueryResult};
 use frogql::syntax::{expr::Expr, query::ReturnItem};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-#[derive(Debug, Serialize)]
+/// Version of the `--json` output envelope produced by `evidence-graph`.
+pub const JSON_VERSION: u32 = 1;
+
+/// Request passed to [`GraphExtension`].
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GraphRequest {
+    /// Optional GQL query string; when `None`, the full graph is returned.
+    pub query: Option<String>,
+}
+
+/// Extension implementation exposing read-only property graph inspection and GQL queries.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct GraphExtension;
+
+impl Extension for GraphExtension {
+    type Request = GraphRequest;
+    type Response = GraphReport;
+    type Error = anyhow::Error;
+
+    fn call(&self, directory: &Path, request: Self::Request) -> Result<Self::Response> {
+        let project = Project::open(directory)?;
+        read(&project, request.query.as_deref())
+    }
+}
+
 /// A node in the graph of loaded evidence definitions.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GraphNode {
     /// Unique graph node identifier.
     pub id: String,
     /// Kind of evidence definition.
-    pub labels: [&'static str; 1],
+    pub labels: [String; 1],
     /// Properties of the definition and its location.
     pub props: Value,
 }
 
-#[derive(Debug, Serialize)]
 /// A directed relationship between graph nodes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GraphEdge {
     /// Unique graph edge identifier.
     pub id: String,
     /// Kind of relationship.
-    pub labels: [&'static str; 1],
+    pub labels: [String; 1],
     /// Source and destination node IDs, in that order.
     pub endpoints: [String; 2],
     /// Direction marker in the graph's serialized representation.
-    pub directionality: &'static str,
+    pub directionality: String,
     /// Properties of the relationship.
     pub props: Value,
+}
+
+/// Rows projected by a GQL `RETURN` clause.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GraphTable {
+    /// Projection column names, in order.
+    pub columns: Vec<String>,
+    /// Each result's values in column order.
+    pub rows: Vec<Vec<Value>>,
+}
+
+/// The selected graph and any projected GQL results.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GraphReport {
+    /// Nodes in the selected graph.
+    pub nodes: Vec<GraphNode>,
+    /// Edges in the selected graph.
+    pub edges: Vec<GraphEdge>,
+    /// Result table, if the query has a `RETURN` clause.
+    pub result: Option<GraphTable>,
+    /// Query compiler warnings, kept outside the serialized graph payload.
+    #[serde(skip)]
+    pub warnings: Vec<String>,
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -47,26 +98,26 @@ struct Graph {
 }
 
 impl Graph {
-    fn node(&mut self, id: &str, label: &'static str, props: Value) {
+    fn node(&mut self, id: &str, label: &str, props: Value) {
         self.by_id.insert(id.to_owned(), self.nodes.len());
         self.nodes.push(GraphNode {
             id: id.to_owned(),
-            labels: [label],
+            labels: [label.to_owned()],
             props,
         });
     }
 
-    fn edge(&mut self, from: &str, to: &str, label: &'static str, props: Value) {
+    fn edge(&mut self, from: &str, to: &str, label: &str, props: Value) {
         self.edges.push(GraphEdge {
             id: format!("e{}", self.edges.len()),
-            labels: [label],
+            labels: [label.to_owned()],
             endpoints: [from.to_owned(), to.to_owned()],
-            directionality: "->",
+            directionality: "->".to_owned(),
             props,
         });
     }
 
-    fn reference(&mut self, from: &str, reference: &Reference, label: &'static str) -> Result<()> {
+    fn reference(&mut self, from: &str, reference: &Reference, label: &str) -> Result<()> {
         let target = reference.id();
         if !self.by_id.contains_key(target) {
             self.node(target, "Unresolved", json!({ "id": target }));
@@ -115,14 +166,6 @@ impl Graph {
                     graph.reference(&id, reference, "CITES")?;
                 }
             }
-            if let Some(member) = &pair.membership {
-                graph.edge(
-                    &pair.id,
-                    &member.parent,
-                    "MEMBER_OF",
-                    json!({ "key": member.key }),
-                );
-            }
         }
         Ok(graph)
     }
@@ -170,11 +213,15 @@ impl Graph {
                         for element in path.0 {
                             match element {
                                 PathValue::Node(id) => {
-                                    selected.nodes.insert(id as usize);
+                                    if let Ok(index) = usize::try_from(id) {
+                                        selected.nodes.insert(index);
+                                    }
                                 }
                                 PathValue::EdgeDirectional(id)
                                 | PathValue::EdgeUndirectional(id) => {
-                                    self.select_edge(&mut selected, id as usize);
+                                    if let Ok(index) = usize::try_from(id) {
+                                        self.select_edge(&mut selected, index);
+                                    }
                                 }
                                 _ => {}
                             }
@@ -201,22 +248,30 @@ impl Graph {
     fn select_edge(&self, selected: &mut Selection, index: usize) {
         if let Some(edge) = self.edges.get(index) {
             selected.edges.insert(index);
-            selected
-                .nodes
-                .extend(edge.endpoints.iter().map(|id| self.by_id[id]));
+            selected.nodes.extend(
+                edge.endpoints
+                    .iter()
+                    .filter_map(|id| self.by_id.get(id).copied()),
+            );
         }
     }
 
     fn value(&self, value: &Gql, selected: &mut Selection) -> Value {
         match value {
-            Gql::Node(id) => self.nodes.get(*id as usize).map_or(Value::Null, |node| {
-                selected.nodes.insert(*id as usize);
-                json!({ "node": node.id })
-            }),
-            Gql::Edge(id) => self.edges.get(*id as usize).map_or(Value::Null, |edge| {
-                self.select_edge(selected, *id as usize);
-                json!({ "edge": edge.id })
-            }),
+            Gql::Node(id) => usize::try_from(*id)
+                .ok()
+                .and_then(|index| self.nodes.get(index).map(|node| (index, node)))
+                .map_or(Value::Null, |(index, node)| {
+                    selected.nodes.insert(index);
+                    json!({ "node": node.id })
+                }),
+            Gql::Edge(id) => usize::try_from(*id)
+                .ok()
+                .and_then(|index| self.edges.get(index).map(|edge| (index, edge)))
+                .map_or(Value::Null, |(index, edge)| {
+                    self.select_edge(selected, index);
+                    json!({ "edge": edge.id })
+                }),
             Gql::List(values) | Gql::Path(values) => {
                 Value::Array(values.iter().map(|v| self.value(v, selected)).collect())
             }
@@ -243,30 +298,8 @@ struct Selection {
     edges: BTreeSet<usize>,
 }
 
-#[derive(Debug, Serialize)]
-/// Rows projected by a GQL `RETURN` clause.
-pub struct GraphTable {
-    /// Projection column names, in order.
-    pub columns: Vec<String>,
-    /// Each result's values in column order.
-    pub rows: Vec<Vec<Value>>,
-}
-
-/// The selected graph and any projected GQL results.
-#[derive(Debug, Serialize)]
-pub struct GraphReport {
-    /// Nodes in the selected graph.
-    pub nodes: Vec<GraphNode>,
-    /// Edges in the selected graph.
-    pub edges: Vec<GraphEdge>,
-    /// Result table, if the query has a `RETURN` clause.
-    pub result: Option<GraphTable>,
-    /// Query compiler warnings, kept outside the serialized graph payload.
-    #[serde(skip)]
-    pub warnings: Vec<String>,
-}
-
-pub(super) fn read(project: &Project, query: Option<&str>) -> Result<GraphReport> {
+/// Builds the read-only evidence graph for `project` and optionally executes a GQL query.
+pub fn read(project: &Project, query: Option<&str>) -> Result<GraphReport> {
     let graph = Graph::load(project)?;
     let (selected, result, warnings) = match query {
         Some(query) => graph.query(query)?,
@@ -290,4 +323,97 @@ pub(super) fn read(project: &Project, query: Option<&str>) -> Result<GraphReport
         result,
         warnings,
     })
+}
+
+/// Formats `report` as Graphviz DOT or a tab-separated projection table.
+pub fn render_text(report: &GraphReport, out: &mut impl Write) -> Result<()> {
+    let GraphReport {
+        nodes,
+        edges,
+        result: table,
+        ..
+    } = report;
+    if table.is_none() || !nodes.is_empty() {
+        writeln!(out, "digraph evidence {{")?;
+        for node in nodes {
+            writeln!(
+                out,
+                "  {} [label={}];",
+                json!(node.id),
+                json!(format!("{}: {}", node.labels[0], node.id))
+            )?;
+        }
+        for edge in edges {
+            writeln!(
+                out,
+                "  {} -> {} [label={}];",
+                json!(edge.endpoints[0]),
+                json!(edge.endpoints[1]),
+                json!(edge.labels[0])
+            )?;
+        }
+        writeln!(out, "}}")?;
+    } else if let Some(table) = table {
+        writeln!(out, "{}", table.columns.join("\t"))?;
+        for row in &table.rows {
+            let cells: Vec<_> = row.iter().map(Value::to_string).collect();
+            writeln!(out, "{}", cells.join("\t"))?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn loads_full_graph_and_runs_gql_queries() {
+        let dir = tempfile::tempdir().unwrap();
+        Project::initialize(dir.path()).unwrap();
+        std::fs::write(dir.path().join("raw.txt"), "hello\n").unwrap();
+        std::fs::write(
+            dir.path().join("raw.txt.evid"),
+            "version = 2\nid = \"raw\"\n",
+        )
+        .unwrap();
+        std::fs::write(dir.path().join("note.md"), "based on raw\n").unwrap();
+        std::fs::write(
+            dir.path().join("note.md.evid"),
+            "version = 2\nid = \"note\"\n[[claims]]\nid = \"c\"\nselect = { whole = true }\nevidence = [\"raw\"]\n",
+        )
+        .unwrap();
+
+        let full = GraphExtension
+            .call(dir.path(), GraphRequest { query: None })
+            .unwrap();
+        assert!(full.nodes.iter().any(|n| n.id == "raw"));
+        assert!(full.nodes.iter().any(|n| n.id == "note"));
+        assert!(full.edges.iter().any(|e| e.labels[0] == "CITES"));
+
+        let projected = GraphExtension
+            .call(
+                dir.path(),
+                GraphRequest {
+                    query: Some("MATCH (n:Evidence) RETURN n.id AS id ORDER BY id".into()),
+                },
+            )
+            .unwrap();
+        let table = projected.result.unwrap();
+        assert_eq!(table.columns, ["id"]);
+        assert_eq!(table.rows, vec![vec![json!("note")], vec![json!("raw")]]);
+    }
+
+    #[test]
+    fn select_edge_ignores_missing_endpoint_without_panicking() {
+        let mut graph = Graph::default();
+        graph.node("a", "Evidence", Value::Null);
+        graph.edge("a", "missing-node", "CITES", Value::Null);
+        let mut selected = Selection::default();
+        graph.select_edge(&mut selected, 0);
+        assert!(selected.edges.contains(&0));
+        assert!(selected.nodes.contains(&0));
+        assert_eq!(selected.nodes.len(), 1);
+    }
 }

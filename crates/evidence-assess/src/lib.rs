@@ -9,7 +9,7 @@ pub mod report;
 
 pub use records::{
     AssessmentArchive, AssessmentFile, AssessmentMethod, AssessmentOutcome, AssessmentResult,
-    AssessmentRun, Assessments,
+    AssessmentRun, Assessments, CapturedClaim, ClaimVersion,
 };
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -20,7 +20,7 @@ use std::time::Duration;
 use anyhow::{Context, Result, ensure};
 use clap::ValueEnum as _;
 use evidence::format::ObjectId;
-use evidence::{CapturedClaim, ClaimVersion, Extension, Project};
+use evidence::{Extension, Project};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -165,7 +165,7 @@ impl Extension for Assess {
     type Error = anyhow::Error;
 
     fn call(&self, directory: &Path, request: AssessRequest) -> Result<AssessReport> {
-        let project = Project::open(directory)?;
+        let mut project = Project::open(directory)?;
         let (adapter, plan) = match &request {
             AssessRequest::CitationCorrectness {
                 targets,
@@ -181,7 +181,7 @@ impl Extension for Assess {
                 );
                 let adapter = self.adapter(self.connection()?)?;
                 let targets = select(&project, targets)?;
-                let captures = Assessments::new(&project).capture(&targets)?;
+                let captures = Assessments::capture(&mut project, &targets)?;
                 let plan = prepare(&adapter, captures, usize::from(*questions_per_request));
                 (adapter, plan)
             }
@@ -233,7 +233,8 @@ impl Extension for Assess {
         };
         let exchange = serde_json::to_value(exchange)?;
         let id = match &request {
-            AssessRequest::Replay { target, run } => Assessments::new(&project).record_replay(
+            AssessRequest::Replay { target, run } => Assessments::record_replay(
+                &mut project,
                 target,
                 *run,
                 method,
@@ -241,7 +242,7 @@ impl Extension for Assess {
                 results.clone(),
             )?,
             AssessRequest::CitationCorrectness { .. } => {
-                Assessments::new(&project).record(method, exchange, results.clone())?
+                Assessments::record(&mut project, method, exchange, results.clone())?
             }
         };
         Ok(AssessReport::Evaluation { id, results })

@@ -2,9 +2,11 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::marker::PhantomData;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use crate::fs::{read_bounded, write_once};
-use crate::objects::{list_at, split_path};
+use crate::objects::split_path;
+use crate::storage::{FactStorage, FsFactStorage, MemoryFactStorage};
 use crate::{
     Error, MAX_RECORD, ObjectId, Record, Result, SharedObjects, decode_record, encode_record,
     valid_name,
@@ -25,6 +27,18 @@ pub struct BranchManifest {
 }
 
 impl BranchManifest {
+    /// Creates a new branch manifest with a cryptographically random creation nonce.
+    pub fn new(name: impl Into<String>, seed: BTreeMap<String, ObjectId>) -> Result<Self> {
+        let mut nonce = [0u8; 32];
+        getrandom::fill(&mut nonce)
+            .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
+        Ok(Self {
+            name: name.into(),
+            nonce: ObjectId::of(&nonce),
+            seed,
+        })
+    }
+
     fn bytes(&self) -> Result<Vec<u8>> {
         let bytes = serde_json::to_vec(&(1, &self.name, self.nonce, &self.seed))
             .map_err(crate::record::invalid_json)?;
@@ -40,24 +54,49 @@ impl BranchManifest {
     }
 }
 
-/// The filesystem store for immutable records and the objects served by a peer.
+/// The store for immutable records and shared objects, backed by a replaceable [`FactStorage`].
 #[derive(Debug, Clone)]
 pub struct Ledger<R> {
     root: PathBuf,
+    facts: Arc<dyn FactStorage>,
+    in_memory: bool,
     record: PhantomData<fn() -> R>,
     objects: Option<SharedObjects>,
-    read_journal: Option<crate::journal::Journal>,
+    journal: Option<crate::journal::Journal>,
 }
 
 impl<R: Record> Ledger<R> {
-    /// Uses a ledger directory directly. Opening the handle performs no I/O.
+    /// Uses a filesystem ledger directory directly. Opening the handle performs no I/O.
     pub fn at(root: impl Into<PathBuf>) -> Self {
+        let root = root.into();
+        let facts: Arc<dyn FactStorage> = Arc::new(FsFactStorage::at(&root));
         Self {
-            root: root.into(),
+            root,
+            facts,
+            in_memory: false,
             record: PhantomData,
             objects: None,
-            read_journal: None,
+            journal: None,
         }
+    }
+
+    /// Creates a pure in-memory ledger backed by [`MemoryFactStorage`] for zero-I/O tests.
+    pub fn in_memory() -> Self {
+        Self {
+            root: PathBuf::from(":memory:"),
+            facts: Arc::new(MemoryFactStorage::new()),
+            in_memory: true,
+            record: PhantomData,
+            objects: None,
+            journal: None,
+        }
+    }
+
+    /// Replaces the immutable fact storage backend.
+    #[must_use]
+    pub fn with_storage(mut self, facts: Arc<dyn FactStorage>) -> Self {
+        self.facts = facts;
+        self
     }
 
     /// Chooses the physical object store used by this participant.
@@ -67,17 +106,27 @@ impl<R: Record> Ledger<R> {
         self
     }
 
-    /// Associates an exported ledger with the consistency boundary of its owner.
+    /// Associates this ledger with the repository's single consistency boundary (lock & journal).
     #[must_use]
-    pub fn with_read_journal(mut self, journal: crate::journal::Journal) -> Self {
-        self.read_journal = Some(journal);
+    pub fn with_journal(mut self, journal: crate::journal::Journal) -> Self {
+        self.journal = Some(journal);
         self
+    }
+
+    /// The single lock/journal coordinating this ledger.
+    pub fn coordination_journal(&self) -> crate::journal::Journal {
+        self.journal
+            .clone()
+            .unwrap_or_else(|| crate::journal::Journal::at(self.local_dir()))
     }
 
     /// Guards a protocol request against reading an in-progress or interrupted adoption.
     pub fn read_scope(&self) -> Result<Option<crate::journal::ReadLock>> {
+        if self.in_memory {
+            return Ok(None);
+        }
         let guard = self
-            .read_journal
+            .journal
             .as_ref()
             .map(crate::journal::Journal::read_lock)
             .transpose()?;
@@ -87,10 +136,9 @@ impl<R: Record> Ledger<R> {
         Ok(guard)
     }
 
-    /// Prepares the record directory for an empty participant.
+    /// Prepares the record store for an empty participant.
     pub fn initialize(&self) -> Result<()> {
-        let path = self.root.join("records");
-        std::fs::create_dir_all(&path).map_err(|error| Error::io(path, error))
+        self.facts.initialize()
     }
 
     /// Path of the ledger directory.
@@ -109,7 +157,8 @@ impl<R: Record> Ledger<R> {
 
     /// Reads a record by address and verifies its encoding.
     pub fn record(&self, id: ObjectId) -> Result<Option<R>> {
-        read_bounded(&self.record_path(id), MAX_RECORD)?
+        self.facts
+            .read_record(id)?
             .map(|bytes| decode_record(id, &bytes))
             .transpose()
     }
@@ -179,17 +228,55 @@ impl<R: Record> Ledger<R> {
     }
 
     /// Receives the verified object closure and immutable record. A partial replica may lack parts.
+    ///
+    /// Runs full admission validation (`Record::validate`) before persisting so malformed public
+    /// records can never poison the ledger.
     pub fn receive(
         &self,
         record: &R,
         get: impl FnMut(crate::Part) -> Result<Option<Vec<u8>>>,
     ) -> Result<(bool, bool)> {
-        let bytes = crate::transfer_bytes(record)?;
+        let bytes = encode_record(record)?;
         let id = ObjectId::of(&bytes);
         let history = self.parents_of(record)?;
         history.validate_edges(id, record)?;
         let complete = self.object_store().copy_from(record.objects(), get)?;
         Ok((self.persist(id, &bytes, record, &history)?, complete))
+    }
+
+    /// Commits a pre-validated record and pre-staged object parts under the single repository lock.
+    /// Used by network transports so slow socket I/O happens entirely outside the repository lock.
+    pub fn commit_received_parts(
+        &self,
+        record: &R,
+        parts: &[(crate::Part, Vec<u8>)],
+    ) -> Result<(bool, bool)> {
+        let bytes = encode_record(record)?;
+        let id = ObjectId::of(&bytes);
+        if self.in_memory {
+            let history = self.parents_of(record)?;
+            history.validate_edges(id, record)?;
+            let added = self.facts.write_record(id, &bytes)?;
+            return Ok((added, record.objects().is_empty()));
+        }
+        let journal = self.coordination_journal();
+        let _guard = journal.lock()?;
+        journal.recover()?;
+        let history = self.parents_of(record)?;
+        history.validate_edges(id, record)?;
+        let mut tx = journal.begin("receive")?;
+        let objects = tx.objects(&self.object_store())?;
+        for (part, data) in parts {
+            objects.write(*part, data)?;
+        }
+        let complete = objects.copy_from(record.objects(), |_| Ok(None))?;
+        let added = self.facts.read_record(id)?.is_none();
+        if added {
+            tx.stage_final_bytes(&self.record_path(id), &bytes)?;
+        }
+        self.stage_catalog(&history, record, id, &mut tx)?;
+        tx.commit()?;
+        Ok((added, complete))
     }
 
     /// Records a peer's validated inventory and its source receipts.
@@ -210,7 +297,7 @@ impl<R: Record> Ledger<R> {
             if !history.contains_key(&id)
                 && let Some(record) = incoming.records.remove(&id)
             {
-                let bytes = crate::transfer_bytes(&record)?;
+                let bytes = encode_record(&record)?;
                 if ObjectId::of(&bytes) != id {
                     return Err(Error::Invalid("invalid received record identity".into()));
                 }
@@ -287,13 +374,14 @@ impl<R: Record> Ledger<R> {
         history: &History<R>,
     ) -> Result<bool> {
         history.validate_edges(id, record)?;
-        let directory = self.local_dir().join("publication");
-        std::fs::create_dir_all(&directory).map_err(|e| Error::io(&directory, e))?;
-        let journal = crate::journal::Journal::at(directory);
+        if self.in_memory {
+            return self.facts.write_record(id, bytes);
+        }
+        let journal = self.coordination_journal();
         let _guard = journal.lock()?;
         journal.recover()?;
         let mut tx = journal.begin("receive")?;
-        let added = read_bounded(&self.record_path(id), MAX_RECORD)?.is_none();
+        let added = self.facts.read_record(id)?.is_none();
         if added {
             tx.stage_final_bytes(&self.record_path(id), bytes)?;
         }
@@ -377,44 +465,83 @@ impl<R: Record> Ledger<R> {
         self.indexed_history(Some(subject))
     }
 
-    /// Loads indexed branch tips and follows only their reachable predecessors.
+    /// Loads indexed branch tips and reconciles any immutable facts present in the fact store
+    /// (for example after a Git clone or when the local SQLite projection index was deleted).
     pub fn records(&self) -> Result<History<R>> {
-        self.indexed_history(None)
+        let mut history = self.indexed_history(None)?;
+        let physical = self.facts.list_records()?;
+        if physical.len() > history.len() || physical.iter().any(|id| !history.contains_key(id)) {
+            self.load_with_parents(physical, &mut history)?;
+        }
+        Ok(history)
     }
 
     fn lines(&self, history: &History<R>) -> Result<BTreeSet<String>> {
         let mut lines: BTreeSet<_> = history.manifests.keys().map(ToString::to_string).collect();
-        lines.extend(
-            self.catalog()
-                .namespaces()?
-                .into_iter()
-                .filter_map(|s| s.strip_prefix("tips/").map(str::to_owned)),
-        );
+        if !self.in_memory {
+            lines.extend(
+                self.catalog()
+                    .namespaces()?
+                    .into_iter()
+                    .filter_map(|s| s.strip_prefix("tips/").map(str::to_owned)),
+            );
+        }
         lines.insert(crate::MAIN.into());
         Ok(lines)
     }
 
-    /// Identifies the immutable graph reachable from this participant's current revision tips.
+    /// Identifies the immutable graph reachable from this participant's facts.
     pub fn inventory_id(&self) -> Result<ObjectId> {
         let history = self.history()?;
         let mut digest = crate::objects::Hasher::new();
         for manifest in history.manifests.keys() {
             digest.update(manifest.as_bytes());
         }
-        for line in self.lines(&history)? {
-            digest.update(ObjectId::of(line.as_bytes()).as_bytes());
-            for hash in self.inventory_roots(&line, None)? {
-                digest.update(hash.as_bytes());
+        let mut ids: BTreeSet<ObjectId> = self.facts.list_records()?.into_iter().collect();
+        if !self.in_memory {
+            for line in self.lines(&history)? {
+                digest.update(ObjectId::of(line.as_bytes()).as_bytes());
+                for hash in self.inventory_roots(&line, None)? {
+                    ids.insert(hash);
+                }
             }
+        }
+        for hash in ids {
+            digest.update(hash.as_bytes());
         }
         Ok(digest.finish())
     }
 
     fn indexed_history(&self, subject: Option<&str>) -> Result<History<R>> {
         let mut history = self.history()?;
+        if self.in_memory {
+            let ids = self.facts.list_records()?;
+            self.load_with_parents(ids, &mut history)?;
+            if let Some(id) = subject {
+                history.records.retain(|_, r| r.links().id == id);
+            }
+            return Ok(history);
+        }
         let lines = self.lines(&history)?;
         for line in lines {
             self.load_with_parents(self.inventory_roots(&line, subject)?, &mut history)?;
+        }
+        if let Some(id) = subject {
+            let index = self.catalog();
+            let physical = self.facts.list_records()?;
+            let mut missing = Vec::new();
+            for hash in physical {
+                if !history.contains_key(&hash)
+                    && index.get("indexed", &hash.to_hex())?.is_none()
+                    && let Some(rec) = self.record(hash)?
+                    && rec.links().id == id
+                {
+                    missing.push(hash);
+                }
+            }
+            if !missing.is_empty() {
+                self.load_with_parents(missing, &mut history)?;
+            }
         }
         Ok(history)
     }
@@ -462,7 +589,7 @@ impl<R: Record> Ledger<R> {
     /// Audits every physical record, including objects outside the indexed heads.
     pub fn verify_records(&self) -> Result<History<R>> {
         let mut history = self.history()?;
-        self.load_with_parents(list_at(&self.root.join("records"))?, &mut history)?;
+        self.load_with_parents(self.facts.list_records()?, &mut history)?;
         Ok(history)
     }
 
@@ -482,18 +609,16 @@ impl<R: Record> Ledger<R> {
     /// Persists a branch creation manifest by its canonical address.
     pub fn save_manifest(&self, manifest: &BranchManifest) -> Result<()> {
         let bytes = manifest.bytes()?;
-        write_once(
-            &split_path(&self.root.join("branches"), &ObjectId::of(&bytes)),
-            &bytes,
-        )?;
+        self.facts.write_branch(ObjectId::of(&bytes), &bytes)?;
         Ok(())
     }
 
     fn manifests(&self) -> Result<BTreeMap<ObjectId, BranchManifest>> {
-        let root = self.root.join("branches");
         let mut result = BTreeMap::new();
-        for id in list_at(&root)? {
-            let bytes = read_bounded(&split_path(&root, &id), MAX_RECORD)?
+        for id in self.facts.list_branches()? {
+            let bytes = self
+                .facts
+                .read_branch(id)?
                 .ok_or_else(|| Error::Invalid("missing branch manifest".into()))?;
             let (version, name, nonce, seed): (u8, _, _, _) =
                 serde_json::from_slice(&bytes).map_err(crate::record::invalid_json)?;

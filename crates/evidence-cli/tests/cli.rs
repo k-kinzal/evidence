@@ -27,7 +27,19 @@ impl Project {
     /// `evidence` in the project, isolated from the user's global configuration.
     fn cmd(&self, args: &[&str]) -> Command {
         let mut c = Command::cargo_bin("evidence").unwrap();
+        let bin_dir = std::path::Path::new(env!("CARGO_BIN_EXE_evidence"))
+            .parent()
+            .unwrap();
+        let path = match std::env::var_os("PATH") {
+            Some(existing) => {
+                let mut paths = vec![bin_dir.to_path_buf()];
+                paths.extend(std::env::split_paths(&existing));
+                std::env::join_paths(paths).unwrap()
+            }
+            None => bin_dir.as_os_str().to_os_string(),
+        };
         c.current_dir(self.dir.path())
+            .env("PATH", path)
             .env("EVIDENCE_CONFIG_DIR", self.config.path())
             .env_remove("XDG_CONFIG_HOME")
             .env("NO_COLOR", "1")
@@ -52,16 +64,16 @@ impl Project {
         self.dir.child(rel).write_str(text).unwrap();
     }
 
-    fn open(&self) -> evidence_client::core::Project {
-        evidence_client::core::Project::open(self.dir.path()).unwrap()
+    fn open(&self) -> evidence_client::Project {
+        evidence_client::Project::open(self.dir.path()).unwrap()
     }
 
     fn pin(&self, targets: &[&str]) {
         let report = self
             .open()
-            .pin(&evidence_client::core::PinOptions {
+            .pin(&evidence_client::PinOptions {
                 targets: targets.iter().map(|target| (*target).to_owned()).collect(),
-                ..evidence_client::core::PinOptions::default()
+                ..evidence_client::PinOptions::default()
             })
             .unwrap();
         assert!(report.recorded, "{report:?}");
@@ -210,8 +222,21 @@ fn help_lists_builtin_commands() {
     assert_eq!(
         commands,
         [
-            "init", "clone", "push", "branch", "switch", "merge", "resolve", "revert", "log",
-            "diff", "gc", "update", "status", "graph", "config"
+            "init",
+            "clone",
+            "push",
+            "branch",
+            "switch",
+            "merge",
+            "resolve",
+            "revert",
+            "log",
+            "diff",
+            "gc",
+            "update",
+            "reproduce",
+            "status",
+            "config"
         ]
     );
     p.cmd(&["update", "--help"])
@@ -708,8 +733,14 @@ fn failed_runs_exit_non_zero_and_keep_the_last_good_subject() {
     );
     // --force selects `high` too; it re-runs on the last good input and is unchanged.
     let project = p.open();
-    assert_eq!(project.history("high").unwrap()[1].status, "unchanged");
-    assert_eq!(project.history("raw").unwrap()[1].status, "failed");
+    assert_eq!(
+        project.status(project.pair("high").unwrap()).health,
+        evidence_client::Health::Ok
+    );
+    assert_eq!(
+        project.status(project.pair("raw").unwrap()).health,
+        evidence_client::Health::Failed
+    );
 }
 
 #[test]
@@ -837,54 +868,6 @@ fn configuration_paths_and_values_reflect_the_selected_directory_and_layer() {
         .stdout(predicate::str::contains("(not present)"));
 }
 
-/// A list source with `[members]`: one update creates and fetches the members.
-#[test]
-fn members_of_a_list() {
-    let p = Project::new();
-    p.write("upstream/list.json", r#"[{"id":"a"},{"id":"b"}]"#);
-    p.write("upstream/a.txt", "A\n");
-    p.write("upstream/b.txt", "B\n");
-    p.write(
-        "pages.json.evid",
-        r#"version = 2
-id = "pages"
-[[productions]]
-name = "fetch"
-writes = ["subject"]
-run = ["cp", "upstream/list.json", "{output}"]
-[members]
-key = "/id"
-id = "page-{member.id}"
-subject = "pages/{member.id}.txt"
-[[members.template.productions]]
-name = "fetch"
-writes = ["subject"]
-run = ["cp", "{root}/upstream/{member.id}.txt", "{output}"]
-"#,
-    );
-    p.cmd(&["update"])
-        .assert()
-        .success()
-        .stdout(predicates::str::contains(
-            "added   member a of pages  pages/a.txt.evid",
-        ));
-    p.write(
-        "upstream/list.json",
-        r#"[{"id":"a"},{"id":"b"},{"id":"c"}]"#,
-    );
-    p.write("upstream/c.txt", "C\n");
-    let report = p.json(&["update", "pages"]);
-    assert_eq!(report["update"]["members"][0]["action"], "added");
-    let graph = p.json(&[
-        "graph",
-        "MATCH (m:Evidence)-[r:MEMBER_OF]->(p:Evidence) WHERE r.key = 'c' RETURN m.id, p.id",
-    ]);
-    assert_eq!(
-        graph["graph"]["result"]["rows"],
-        serde_json::json!([["page-c", "pages"]])
-    );
-}
-
 fn copy_adopted_records(source: &std::path::Path, destination: &std::path::Path) {
     let target = destination.join(".evidence/distributed");
     std::fs::create_dir_all(&target).unwrap();
@@ -903,9 +886,8 @@ fn copy_adopted_records(source: &std::path::Path, destination: &std::path::Path)
 }
 
 fn adoption_document(root: &std::path::Path) -> String {
-    let ledger = evidence_ledger::Ledger::<evidence_client::core::distributed::Record>::at(
-        root.join(".evidence/distributed"),
-    );
+    let ledger =
+        evidence_ledger::Ledger::<evidence_client::Record>::at(root.join(".evidence/distributed"));
     let mut entries = serde_json::Map::new();
     for (id, hash) in ledger.accepted_heads("main").unwrap() {
         let record = serde_json::to_value(ledger.record(hash).unwrap().unwrap()).unwrap();
@@ -964,7 +946,7 @@ fn interrupted_adoptions_recover() {
         }
         assert_ne!(
             raw.health,
-            evidence_client::core::Health::Modified,
+            evidence_client::Health::Modified,
             "{point}: subject and state agree"
         );
         assert!(
@@ -980,7 +962,7 @@ fn interrupted_adoptions_recover() {
 
 #[test]
 fn normal_update_encrypts_objects_and_metadata_and_recovers_accepted_file() {
-    use evidence_client::core::format::ObjectId;
+    use evidence_client::ObjectId;
 
     let p = Project::new();
     let independent = TempDir::new().unwrap();
@@ -1028,13 +1010,18 @@ run = ["sh", "write.sh", "{output}"]
     );
     let rows =
         evidence_ledger::index::Index::at(p.dir.path().join(".evidence/private/worktree.sqlite"))
-            .entries("history/article")
+            .entries("state")
             .unwrap();
-    let history = std::str::from_utf8(&rows[0].1).unwrap();
-    assert!(history.starts_with("sealed-v1:"));
-    assert!(!history.contains(&snapshot.to_hex()));
+    assert!(!rows.is_empty());
+    assert!(rows.iter().all(|(_, bytes)| {
+        bytes.len() > 38
+            && bytes[32..].starts_with(b"EVENC1")
+            && !bytes
+                .windows(snapshot.to_hex().len())
+                .any(|w| w == snapshot.to_hex().as_bytes())
+    }));
     assert!(
-        matches!(p.open().object(&snapshot.to_string()).unwrap(), evidence_client::core::Object::File(bytes) if bytes == article)
+        matches!(p.open().object(&snapshot.to_string()).unwrap(), evidence_client::Object::File(bytes) if bytes == article)
     );
     assert!(p.open().verify_store().unwrap().corrupt.is_empty());
 
@@ -1045,7 +1032,7 @@ run = ["sh", "write.sh", "{output}"]
         std::fs::copy(p.dir.path().join(file), restored.dir.path().join(file)).unwrap();
     }
     for kind in ["manifest", "chunk"] {
-        let location = format!(".evidence/objects/replay/v1/{kind}");
+        let location = format!(".evidence/objects/confidential/v1/{kind}");
         let objects = p.dir.path().join(&location);
         for prefix in std::fs::read_dir(objects).unwrap() {
             let prefix = prefix.unwrap();
@@ -1087,7 +1074,7 @@ run = ["sh", "write.sh", "{output}"]
         evidence
     );
     assert!(
-        matches!(restored.open().object(&snapshot.to_string()).unwrap(), evidence_client::core::Object::File(bytes) if bytes == article)
+        matches!(restored.open().object(&snapshot.to_string()).unwrap(), evidence_client::Object::File(bytes) if bytes == article)
     );
 
     p.write(
@@ -1095,7 +1082,7 @@ run = ["sh", "write.sh", "{output}"]
         "[store]\nencryption = false\n",
     );
     assert!(
-        matches!(p.open().object(&snapshot.to_string()).unwrap(), evidence_client::core::Object::File(bytes) if bytes == article)
+        matches!(p.open().object(&snapshot.to_string()).unwrap(), evidence_client::Object::File(bytes) if bytes == article)
     );
     let new = b"plain opt-out fixture\n";
     std::fs::write(&origin, new).unwrap();
@@ -1204,7 +1191,7 @@ locator = { note = ["cat", "local-marker"] }
 
     let clone = commit_and_clone(&p, &["archive.evid", "produce.sh"]);
     let tracked = run_git(clone.dir.path(), &["ls-tree", "-rl", "HEAD"]);
-    assert!(tracked.contains(".evidence/objects/plain/v1/chunk/"));
+    assert!(tracked.contains(".evidence/objects/public/v1/chunk/"));
     for forbidden in [
         ".evidence/private/",
         ".evidence/objects/blob/",
@@ -1241,7 +1228,7 @@ locator = { note = ["cat", "local-marker"] }
         .lines()
         .find_map(|line| {
             let (_, path) = line.split_once('\t')?;
-            path.starts_with(".evidence/objects/plain/v1/chunk/")
+            path.starts_with(".evidence/objects/public/v1/chunk/")
                 .then_some(path)
         })
         .unwrap();
@@ -1297,7 +1284,7 @@ run = ["cp", "{input.raw}", "{output}"]
     let tracked = run_git(clone.dir.path(), &["ls-tree", "-rl", "HEAD"]);
     let chunks: Vec<_> = tracked
         .lines()
-        .filter(|line| line.contains(".evidence/objects/replay/v1/chunk/"))
+        .filter(|line| line.contains(".evidence/objects/confidential/v1/chunk/"))
         .collect();
     assert!(chunks.len() > 32, "{tracked}");
     assert!(chunks.iter().all(|line| {
@@ -1311,7 +1298,7 @@ run = ["cp", "{input.raw}", "{output}"]
     for forbidden in [
         ".evidence/private/",
         ".evidence/objects/sealed/",
-        ".evidence/objects/plain/",
+        ".evidence/objects/public/",
         ".evidence/history/",
     ] {
         assert!(!tracked.contains(forbidden), "{tracked}");
@@ -1362,39 +1349,32 @@ run = ["sh", "bundle.sh", "{input.raw}", "{input.label}", "{output}"]
 }
 
 #[test]
-fn a_restored_list_synchronizes_and_updates_its_members_in_one_run() {
-    let author = Project::new();
-    author.write("upstream.json", r#"[{"id":"a"}]"#);
-    author.write(
-        "list.json.evid",
-        r#"version = 2
-id = "list"
-[storage]
-encryption = false
-[[productions]]
-name = "copy"
-writes = ["subject"]
-run = ["cp", "upstream.json", "{output}"]
-[members]
-key = "/id"
-id = "page-{member.id}"
-subject = "pages/{member.id}.txt"
-[members.template.storage]
-encryption = false
-[[members.template.productions]]
-name = "write"
-writes = ["subject"]
-run = ["printf", "%s", "{member.id}"]
-stdout = true
-"#,
+fn reproduce_verifies_production_identity_and_detects_mismatch() {
+    let p = Project::new();
+    p.write("upstream.txt", "stable-input\n");
+    p.write(
+        "fetched.txt.evid",
+        "version = 2\nid = \"fetched\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream.txt\", \"{output}\"]\n",
     );
-    author.cmd(&["update"]).assert().success();
-    let cloned = commit_and_clone(&author, &["list.json.evid"]);
-    assert!(!cloned.dir.path().join("pages/a.txt.evid").exists());
-    let report = cloned.json(&["update"]);
-    let restored = report["update"]["restored"].as_array().unwrap();
-    assert!(restored.contains(&serde_json::json!("list")), "{report}");
-    assert_eq!(read(&cloned, "pages/a.txt"), "a");
+    p.source("opaque.txt", "opaque", "upstream.txt", None);
+    p.cmd(&["update"]).assert().success();
+    p.cmd(&["reproduce", "opaque"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("non-repro"));
+    p.cmd(&["reproduce", "fetched"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("reproduced"));
+    p.write("upstream.txt", "drifted-input\n");
+    p.cmd(&["reproduce", "fetched"])
+        .assert()
+        .code(1)
+        .stdout(predicate::str::contains("mismatch"));
+    assert_eq!(
+        std::fs::read_to_string(p.dir.child("fetched.txt").path()).unwrap(),
+        "stable-input\n"
+    );
 }
 
 #[test]
@@ -1512,16 +1492,16 @@ evidence = ["raw"]
 
     let clone = commit_and_clone(&p, &["raw.txt.evid", "public.txt.evid", "private.txt.evid"]);
     assert!(clone.open().verify_store().unwrap().corrupt.is_empty());
-    let loaded = evidence_client::core::Project::open(clone.dir.path()).unwrap();
+    let loaded = evidence_client::Project::open(clone.dir.path()).unwrap();
     assert!(loaded.pair("private").unwrap().file.state().pins_locked);
 
     clone.cmd(&["update", "raw"]).assert().success();
-    let loaded = evidence_client::core::Project::open(clone.dir.path()).unwrap();
+    let loaded = evidence_client::Project::open(clone.dir.path()).unwrap();
     for id in ["public", "private"] {
         let status = loaded.status(loaded.pair(id).unwrap());
         assert_eq!(
             status.claims[0].health,
-            evidence_client::core::ClaimHealth::Matched,
+            evidence_client::ClaimHealth::Matched,
             "{status:?}"
         );
     }

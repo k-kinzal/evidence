@@ -66,9 +66,6 @@ pub struct State {
     #[serde(skip)]
     #[schemars(skip)]
     pub pins_locked: bool,
-    /// Members: the parent's list entry this member was last produced from.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub member: Option<MemberState>,
 }
 
 /// A lock entry whose snapshot has yet to be restored locally.
@@ -162,12 +159,11 @@ pub struct ContentRecord {
     /// Snapshot of the adopted content.
     #[schemars(with = "SnapshotIdSchema")]
     pub snapshot: ObjectId,
-    /// Root kind of the adopted snapshot. Older state has only the digest.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub directory: Option<bool>,
-    /// The storage class of this snapshot, when recorded.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub storage: Option<SnapshotStorage>,
+    /// Whether the adopted snapshot is a Merkle directory tree.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub directory: bool,
+    /// Storage class of this snapshot.
+    pub storage: SnapshotStorage,
     /// When the adopted content last changed.
     #[schemars(with = "TimestampSchema")]
     pub updated_at: Timestamp,
@@ -217,15 +213,15 @@ pub struct RunRecord {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct InputVersion {
-    /// Kind of the captured subject. Older records can omit it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub directory: Option<bool>,
+    /// Whether the captured subject is a Merkle directory tree.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub directory: bool,
     /// Evidence id.
     pub id: String,
     /// Snapshot used.
     #[schemars(with = "SnapshotIdSchema")]
     pub snapshot: ObjectId,
-    /// The storage class of this input snapshot, when recorded.
+    /// Storage class of this input snapshot (`None` means conservative/unknown).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub storage: Option<SnapshotStorage>,
     /// Hash of the selected part, when the input selects one.
@@ -281,14 +277,13 @@ pub struct PinRecord {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PinnedContent {
-    /// Kind of the captured subject. Older records can omit it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub directory: Option<bool>,
+    /// Whether the captured subject is a Merkle directory tree.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub directory: bool,
     /// Snapshot of the subject.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[schemars(with = "Option<SnapshotIdSchema>")]
-    pub snapshot: Option<ObjectId>,
-    /// The storage class of the subject snapshot, when recorded.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub snapshot: ObjectId,
+    /// Storage class of the subject snapshot (`None` means conservative/unknown).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub storage: Option<SnapshotStorage>,
     /// Hash of the claimed range.
@@ -300,34 +295,21 @@ pub struct PinnedContent {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PinnedReference {
-    /// Kind of the captured subject. Older records can omit it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub directory: Option<bool>,
+    /// Whether the captured subject is a Merkle directory tree.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub directory: bool,
     /// Reference key (`id`, `id:path`, `id#selector`, `…@revision`).
     pub key: String,
     /// Snapshot of the referenced subject.
     #[schemars(with = "SnapshotIdSchema")]
     pub snapshot: ObjectId,
-    /// The storage class of this referenced snapshot, when recorded.
+    /// Storage class of this referenced snapshot (`None` means conservative/unknown).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub storage: Option<SnapshotStorage>,
     /// Hash of the selected part (when the reference has a selector or path).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<SnapshotIdSchema>")]
     pub fragment: Option<ObjectId>,
-}
-
-/// The list entry a member was produced from.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct MemberState {
-    /// Hash of the entry.
-    #[schemars(with = "SnapshotIdSchema")]
-    pub entry: ObjectId,
-    /// Its top-level text, number, and boolean fields, so the member's definition can still be
-    /// composed after the entry left the list.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub fields: BTreeMap<String, String>,
 }
 
 /// Result of a run.

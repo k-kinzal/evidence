@@ -112,18 +112,18 @@ For every selected claim, `citation-correctness`:
    returned model identifiers, and provider request IDs) is stored as a single archive in
    the local object store, and its digest becomes the *run ID*. The archive is plaintext only when
    every captured statement and citation in the run has plaintext storage. A
-   confidential input or an unknown storage class makes the entire archive confidential. The run is then appended through the
-   journal to the assessment record of every evidence ID involved.
+   confidential input or an unknown storage class makes the entire archive confidential. The
+   evaluation record is then linked to every evidence ID involved through a single journal
+   transaction.
 5. Prints the run ID and one line per claim.
 
-The assessment record for an evidence file sits beside it, replacing the final `.evid`
-suffix with `.asse` (for example, `design.md.evid` pairs with `design.md.asse`). It is a
-JSON file storing the evidence ID and a list of runs. Each run records its run ID, storage
+Assessment records are stored as Core-managed evaluation records (in the `assess` namespace)
+and inspected with `evidence assess show TARGET`. Each run records its run ID, storage
 class, timestamp, kind (`citation-correctness`), evaluator (the provider), model, and one
 result per claim—including the claim ID, the hashes of the definition, snapshots, and
 selected fragments, the request and question it belonged to, and the outcome. A run
-spanning multiple evidence IDs appears with the same run ID in each of their assessment
-records. Credentials are sent only in HTTP headers and are never stored.
+spanning multiple evidence IDs appears with the same run ID under each owning pair.
+Credentials are sent only in HTTP headers and are never stored.
 
 Each claim is judged on its citations as a whole, matching the subject, behavior, and
 conditions described by the claim. The outcome is one of four labels:
@@ -504,7 +504,7 @@ Assessment sha256:83d442696ce2dd64de1051bb57d70372e5a228b020d68bdff730fa271e3731
 design#totp  failed (io: Connection refused (os error 61))
 ```
 
-The failure is recorded as a run in `design.md.asse`, and the command exits with status
+The failure is recorded as an evaluation run for `design`, and the command exits with status
 `1`.
 
 Without a credential, no request is sent:

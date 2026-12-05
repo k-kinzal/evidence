@@ -6,9 +6,6 @@ tags = ["knowledge", "experimental"]
 [storage]
 encryption = false
 
-[schema]
-json_schema = "../../experimental/evidence-knowledge/schemas/graph.schema.json"
-
 [[claims]]
 id = "ontology"
 select = { json_pointer = "/ontology" }

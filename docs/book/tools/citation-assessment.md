@@ -34,13 +34,12 @@ flowchart LR
     cites["cited text<br/>(top, scores line 5)"] --> req
     req --> api["decision API"]
     api --> res["label + probabilities"]
-    res --> asse["assessment record<br/>reports/summary.md.asse"]
-    req --> archive["complete run<br/>(object store)"]
-    res --> archive
+    res --> archive["evaluation record & archive<br/>(Core evaluation store)"]
+    req --> archive
 ```
 
-*Figure: An assessment sends the claim and its cited text to a decision API, writes the
-result to an assessment record next to the evidence file, and archives the complete run.*
+*Figure: An assessment sends the claim and its cited text to a decision API and archives the
+complete evaluation record in Core's evaluation store.*
 
 Keep two things in mind before running an assessment:
 
@@ -92,9 +91,8 @@ assess them separately.
 
 ## Assessment Records
 
-Results are written to an *assessment record* next to the evidence file. It has the same
-name with `.evid` replaced by `.asse`, so the summary's record is
-`reports/summary.md.asse`. For each run, this JSON file records:
+Results are stored as *evaluation records* managed by Core (under the `assess` namespace)
+and inspected with `evidence assess show TARGET`. For each run, the archive records:
 
 - The run ID
 - The claims assessed
@@ -102,7 +100,7 @@ name with `.evid` replaced by `.asse`, so the summary's record is
 - The results, including all four probabilities and the provider's confidence where
   available
 
-A run covering several evidence IDs uses the same run ID in every record it writes.
+A run covering several evidence IDs shares the same run ID across every pair involved.
 
 An assessment record isn't a certificate. It doesn't prove that a claim is correct, and
 nobody should treat it as a seal of approval. Instead, it records how one assessment was
@@ -112,7 +110,7 @@ Anyone with a public record and archive can inspect and repeat its requests.
 The complete run is archived in the project's object store, including the original request
 and response bodies, the endpoint, the requested and returned model identifiers, and any
 request IDs the provider returned. A run is public when all its captured inputs are public. Git or Ledger synchronization can
-share a public run. Confidential results in the sidecar are sealed, and replay requires
+share a public run. Confidential runs remain encrypted and replay requires
 the local archive and its project key.
 
 ## Replaying a Run

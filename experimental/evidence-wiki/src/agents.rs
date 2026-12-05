@@ -197,7 +197,12 @@ fn prune_logs(dir: &Path) {
 /// The end of an agent's last log.
 pub fn last_log(root: &Path, name: &str, max_bytes: usize) -> Option<String> {
     let rec = records(root).remove(name)?;
-    let text = std::fs::read(root.join(&rec.log)).ok()?;
+    let logs_root = std::fs::canonicalize(crate::config::STORAGE.data(root).join("logs")).ok()?;
+    let path = std::fs::canonicalize(root.join(&rec.log)).ok()?;
+    if !path.starts_with(&logs_root) {
+        return None;
+    }
+    let text = std::fs::read(&path).ok()?;
     let start = text.len().saturating_sub(max_bytes);
     Some(String::from_utf8_lossy(&text[start..]).into_owned())
 }

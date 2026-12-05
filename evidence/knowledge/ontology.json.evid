@@ -6,9 +6,6 @@ tags = ["knowledge", "experimental"]
 [storage]
 encryption = false
 
-[schema]
-json_schema = "../../experimental/evidence-knowledge/schemas/ontology.schema.json"
-
 [[claims]]
 id = "vocabulary"
 select = { whole = true }

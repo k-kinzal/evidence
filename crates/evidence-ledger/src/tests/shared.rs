@@ -35,7 +35,7 @@ fn shared_directories_restore_identical_children_and_reject_inconsistent_address
     let dir = tempfile::tempdir().unwrap();
     let store = Store::at(dir.path().join("local")).scoped(Storage::Plain);
     let shared = SharedObjects::at(dir.path().join("shared"));
-    let chunks = shared.chunks(Domain::Plain);
+    let chunks = shared.chunks(Visibility::Public);
     let content = b"both directory entries have the same bytes\n";
     let blob = store.put_bytes(content).unwrap();
     let tree = listing(&[("first.txt", blob), ("second.txt", blob)]);
@@ -51,7 +51,7 @@ fn shared_directories_restore_identical_children_and_reject_inconsistent_address
     let partial = SharedObjects::at(dir.path().join("partial"));
     assert!(
         !partial
-            .copy_from([ObjectRoot::plain(root, ObjectKind::Tree)], |part| {
+            .copy_from([ObjectRoot::public(root, ObjectKind::Tree)], |part| {
                 if part.manifest && part.id == manifests[0] {
                     Ok(None)
                 } else {
@@ -69,7 +69,7 @@ fn shared_directories_restore_identical_children_and_reject_inconsistent_address
         Some(manifests[0])
     );
     assert_eq!(partial.resolve_file(root, "absent.txt").unwrap(), None);
-    assert!(!partial.contains(Domain::Plain, &manifests[0]));
+    assert!(!partial.contains(Visibility::Public, &manifests[0]));
     assert_eq!(
         shared.snapshot_id(root, ObjectKind::Tree).unwrap(),
         tree.id()
@@ -93,7 +93,7 @@ fn shared_directories_restore_identical_children_and_reject_inconsistent_address
         );
         assert!(matches!(
             shared.restore_snapshot(&store, bad, ObjectKind::Tree),
-            Err(Error::Invalid(message)) if message == "invalid shared plaintext snapshot"
+            Err(Error::Invalid(message)) if message == "invalid shared public snapshot"
         ));
         assert!(!store.contains(&inconsistent.id()));
         assert_eq!(
@@ -141,7 +141,7 @@ fn shared_tree_headers_entry_names_and_exact_lengths_are_checked() {
     ] {
         assert!(matches!(
             read_tree(invalid, displayed_size, &[]),
-            Err(Error::Invalid(message)) if message == "invalid shared plaintext snapshot"
+            Err(Error::Invalid(message)) if message == "invalid shared public snapshot"
         ));
     }
     for names in [
@@ -158,7 +158,7 @@ fn shared_tree_headers_entry_names_and_exact_lengths_are_checked() {
         let frame = framed(&invalid.encode(), &vec![manifest; entries.len()]);
         assert!(matches!(
             read_tree(frame.as_slice(), frame.len() as u64, &[".project"]),
-            Err(Error::Invalid(message)) if message == "invalid shared plaintext snapshot"
+            Err(Error::Invalid(message)) if message == "invalid shared public snapshot"
         ));
     }
     let project_dir = listing(&[(".PROJECT", blob)]);
@@ -169,4 +169,65 @@ fn shared_tree_headers_entry_names_and_exact_lengths_are_checked() {
             .0,
         project_dir
     );
+}
+
+#[test]
+fn verify_roots_distinguishes_missing_from_corrupt_and_gc_removes_unreachable_parts() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::at(dir.path().join("local")).scoped(Storage::Plain);
+    let shared = SharedObjects::at(dir.path().join("shared"));
+
+    let keep_blob = store.put_bytes(b"live content").unwrap();
+    let drop_blob = store.put_bytes(b"dead content").unwrap();
+    let keep_root = shared
+        .publish_snapshot(&store, ObjectKind::Blob, keep_blob)
+        .unwrap();
+    let drop_root = shared
+        .publish_snapshot(&store, ObjectKind::Blob, drop_blob)
+        .unwrap();
+    let absent_root = ObjectId::of(b"never published");
+
+    let report = shared
+        .verify_roots([
+            ObjectRoot::public(keep_root, ObjectKind::Blob),
+            ObjectRoot::public(absent_root, ObjectKind::Blob),
+        ])
+        .unwrap();
+    assert!(report.checked >= 2);
+    assert_eq!(report.missing, vec![absent_root]);
+    assert!(report.corrupt.is_empty());
+
+    let removed = shared
+        .gc([ObjectRoot::public(keep_root, ObjectKind::Blob)])
+        .unwrap();
+    assert!(
+        removed >= 2,
+        "expected unreachable manifest + chunk removed"
+    );
+    assert!(shared.contains(Visibility::Public, &keep_root));
+    assert!(!shared.contains(Visibility::Public, &drop_root));
+}
+
+#[test]
+fn shared_snapshots_reject_escaping_and_absolute_symlinks() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::at(dir.path().join("local")).scoped(Storage::Plain);
+    let shared = SharedObjects::at(dir.path().join("shared")).with_reserved_names(&[".evidence"]);
+
+    for bad_target in ["/etc/passwd", "../escape.txt", ".evidence/local/key"] {
+        let link_blob = store.put_bytes(bad_target.as_bytes()).unwrap();
+        let tree = Tree::new(vec![TreeEntry {
+            name: "badlink".into(),
+            kind: EntryKind::Symlink,
+            id: link_blob,
+        }])
+        .unwrap();
+        store.put_tree(&tree).unwrap();
+        assert!(
+            shared
+                .publish_snapshot(&store, ObjectKind::Tree, tree.id())
+                .is_err(),
+            "expected symlink target `{bad_target}` to be rejected"
+        );
+    }
 }

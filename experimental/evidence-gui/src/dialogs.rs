@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use anyhow::{Context as _, Result, bail, ensure};
 use evidence_assess::{Assess, Provider};
-use evidence_client::core::{AddOptions, Layer, Template};
+use evidence_client::{AddOptions, Layer, Template};
 use gpui::{
     AnyElement, Context, Focusable, FontWeight, Window, div, point, prelude::*, px, relative, rgb,
     rgba,

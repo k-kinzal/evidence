@@ -8,8 +8,8 @@ use serde::{Deserialize, Serialize};
 
 use super::merge;
 use super::record::{self, MAIN, Record, RecordKind};
+use evidence_ledger::transport::Peer;
 use evidence_ledger::{History, Ledger};
-use evidence_transport::Peer;
 
 type Records = History<Record>;
 type Store = Ledger<Record>;
@@ -69,7 +69,7 @@ struct Applied {
     replacing: bool,
 }
 
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 struct View {
     current: Branch,
     branches: BTreeMap<String, Branch>,
@@ -202,7 +202,6 @@ impl<'a> Worktree<'a> {
         local: Option<ObjectRef>,
         adoption: AcceptedSubject,
         kind: RecordKind,
-        observation: Option<super::ObservationRef>,
         now: Timestamp,
         tx: &mut Transaction,
     ) -> Result<Transition> {
@@ -235,6 +234,7 @@ impl<'a> Worktree<'a> {
         record.local_only = Self::local_only(
             pair,
             &adoption,
+            local.is_some(),
             self.layout.config().config.store.encryption_enabled(),
         )
         .or_else(|| {
@@ -249,16 +249,6 @@ impl<'a> Worktree<'a> {
                         .is_some_and(|record| record.local_only.is_some())
                 })
                 .map(|input| format!("replay needs the exact locally available bytes of {input}"))
-        });
-        record.observation = observation.or_else(|| {
-            parent
-                .and_then(|hash| self.records.get(&hash))
-                .filter(|previous| {
-                    previous.definition == text
-                        && previous.adoption.plain == adoption.plain
-                        && previous.adoption.replay == adoption.replay
-                })
-                .and_then(|previous| previous.observation)
         });
         record.adoption = adoption;
         self.stage_transition(record, disk, local, tx)
@@ -283,6 +273,15 @@ impl<'a> Worktree<'a> {
         local: Option<ObjectRef>,
         tx: &mut Transaction,
     ) -> Result<Transition> {
+        let keep_local = record.adoption.acquisition.is_some()
+            || record
+                .adoption
+                .replay
+                .as_ref()
+                .is_some_and(|r| r.version == crate::format::ReplayState::PROJECT_KEY)
+            || (record.local_only.is_some()
+                && record.adoption.plain.is_none()
+                && record.adoption.replay.is_none());
         let record = record.for_publication(self.layout)?;
         let hash = self.store.stage_authored(&self.records, &record, tx)?;
         let applied = Applied {
@@ -292,14 +291,7 @@ impl<'a> Worktree<'a> {
         };
         self.stage_applied(&record.id, &applied, tx)?;
         let index = self.layout.index();
-        let local = local
-            .filter(|_| {
-                record.adoption.acquisition.is_some()
-                    || (record.local_only.is_some()
-                        && record.adoption.plain.is_none()
-                        && record.adoption.replay.is_none())
-            })
-            .map(LocalSnapshot);
+        let local = local.filter(|_| keep_local).map(LocalSnapshot);
         if let Some(object) = local {
             tx.stage_index(
                 &index,
@@ -459,7 +451,6 @@ impl<'a> Worktree<'a> {
         if !deleted && let Some(previous) = self.applied(id).and_then(|h| self.records.get(&h)) {
             record.adoption.clone_from(&previous.adoption);
             record.local_only.clone_from(&previous.local_only);
-            record.observation = previous.observation.filter(|_| previous.definition == text);
         }
         if let Some(subject) = document::definition_in(text)
             .and_then(|doc| doc.get("subject")?.as_str().map(PathBuf::from))
@@ -543,13 +534,16 @@ impl<'a> Worktree<'a> {
         heads
     }
 
-    pub(crate) fn current_heads(&self) -> BTreeMap<String, Vec<ObjectId>> {
-        let branch = &self.view.current;
+    fn branch_heads(&self, branch: &Branch) -> BTreeMap<String, Vec<ObjectId>> {
         let mut heads = self.heads(&branch.name, &branch.line);
         for (id, hash) in &branch.seed {
             heads.entry(id.clone()).or_insert_with(|| vec![*hash]);
         }
         heads
+    }
+
+    pub(crate) fn current_heads(&self) -> BTreeMap<String, Vec<ObjectId>> {
+        self.branch_heads(&self.view.current)
     }
 
     pub(super) fn connect(&mut self, selected: Option<&str>) -> Result<()> {
@@ -601,11 +595,7 @@ impl<'a> Worktree<'a> {
         self.records.open_payloads(|r| r.opened(self.layout))?;
         if !dry_run {
             let selected = self.records.select(branch, scope);
-            self.fetch_roots(selected.values().flat_map(|record| {
-                record
-                    .attachment_objects()
-                    .chain(record.observation.map(super::ObservationRef::root))
-            }))?;
+            self.fetch_roots(selected.values().flat_map(Record::attachment_objects))?;
         }
         Ok(added)
     }
@@ -1040,12 +1030,11 @@ impl<'a> Worktree<'a> {
         // A worktree-sealed pin from another peer cannot be used here. Replay contains
         // the pins available to this worktree once it has the prerequisite bytes.
         let mut usable = record.adoption.clone();
-        if matches!(usable.pins, Some(Pins::Encrypted { key, .. }) if self.layout.key().is_none_or(|k| k.id() != key))
+        if matches!(usable.pins, Some(Pins::Encrypted { key, .. }) if self.layout.key().and_then(|k| evidence_ledger::confidentiality::ScopedKey::record_field(k, "pins").ok()).is_none_or(|s| s.id() != key))
         {
             usable.pins = None;
         }
         let mut roots = usable.objects();
-        roots.extend(record.observation.map(super::ObservationRef::root));
         roots.extend(record.attachment_objects());
         self.fetch_roots(roots)
     }
@@ -1310,9 +1299,9 @@ impl<'a> Worktree<'a> {
                 let file = format::parse(&entry.definition, &next_path).file;
                 if let Some(writer) = file.as_ref().and_then(format::EvidenceFile::subject_writer) {
                     state.content = Some(format::ContentRecord {
-                        directory: Some(version.snapshot.kind == ObjectKind::Tree),
+                        directory: version.snapshot.kind == ObjectKind::Tree,
                         snapshot: version.snapshot.digest,
-                        storage: Some(version.storage),
+                        storage: version.storage,
                         updated_at: entry
                             .adoption
                             .public_run
@@ -1548,9 +1537,6 @@ impl<'a> Worktree<'a> {
                 record.dependencies.extend(replay.inputs.iter().cloned());
             }
             record.dependencies.remove(&pair.id);
-            record.observation = old
-                .filter(|r| r.definition == record.definition && r.adoption == adoption)
-                .and_then(|r| r.observation);
             record.adoption = adoption;
             record.attachments = links;
             record.local_only = local_only;
@@ -1607,7 +1593,12 @@ impl<'a> Worktree<'a> {
         Ok(dirty)
     }
 
-    fn local_only(pair: &Pair, lock: &AcceptedSubject, encryption: bool) -> Option<String> {
+    fn local_only(
+        pair: &Pair,
+        lock: &AcceptedSubject,
+        has_local_snapshot: bool,
+        encryption: bool,
+    ) -> Option<String> {
         if pair.outside_project {
             return Some(record::EXTERNAL_SUBJECT.into());
         }
@@ -1635,13 +1626,14 @@ impl<'a> Worktree<'a> {
         {
             return Some("the private editable subject has no replay inputs".into());
         }
-        (pair.subject_path.exists()
-            && (lock.pins.is_some()
-                || pair
-                    .file
-                    .state
-                    .as_ref()
-                    .is_some_and(|s| s.content.is_some())))
+        (has_local_snapshot
+            || (pair.subject_path.exists()
+                && (lock.pins.is_some()
+                    || pair
+                        .file
+                        .state
+                        .as_ref()
+                        .is_some_and(|s| s.content.is_some()))))
         .then(|| "the accepted subject has no portable snapshot".into())
     }
 
@@ -1657,7 +1649,7 @@ impl<'a> Worktree<'a> {
         for pair in ws.pairs() {
             let id = pair.id.as_str();
             let entry = &entries[id];
-            if let Some(reason) = Self::local_only(pair, entry, ws.encryption_enabled()) {
+            if let Some(reason) = Self::local_only(pair, entry, false, ws.encryption_enabled()) {
                 unavailable.insert(id, reason);
                 frontier.insert(id);
                 continue;
@@ -1886,9 +1878,7 @@ fn open_peer(root: &Path, url: &str) -> Result<Peer<Record>> {
     if !dir.join(DIR).is_dir() {
         return Err(Error::NoProject(dir));
     }
-    Ok(Peer::local(Layout::ledger_at(&dir).with_read_journal(
-        evidence_ledger::journal::Journal::at(dir.join(DIR)),
-    )))
+    Ok(Peer::local(Layout::ledger_at(&dir)))
 }
 
 pub(super) fn push(layout: &Layout, remote: Option<&str>) -> Result<SyncReport> {
@@ -1974,13 +1964,40 @@ impl Worktree<'_> {
                 );
             }
         }
-        Ok(self
+        let mut snapshots: Vec<(ObjectId, Option<ObjectKind>)> = self
             .view
             .local_snapshots
             .iter()
             .filter(|(hash, _)| !drop_history || retained.contains(hash))
             .map(|(_, snapshot)| (snapshot.0.digest, Some(snapshot.0.kind)))
-            .collect())
+            .collect();
+        for (hash, record) in self.records.iter() {
+            if drop_history && !retained.contains(hash) {
+                continue;
+            }
+            if let Some(plain) = record.adoption.plain {
+                let kind = if plain.directory {
+                    ObjectKind::Tree
+                } else {
+                    ObjectKind::Blob
+                };
+                snapshots.push((plain.object, Some(kind)));
+            }
+            if let Some(run) = &record.adoption.public_run {
+                if let Some(subject) = run.subject {
+                    snapshots.push((subject, None));
+                }
+                for input in run.inputs.values() {
+                    let kind = if input.directory {
+                        ObjectKind::Tree
+                    } else {
+                        ObjectKind::Blob
+                    };
+                    snapshots.push((input.snapshot, Some(kind)));
+                }
+            }
+        }
+        Ok(snapshots)
     }
 
     pub(super) fn branches(&self) -> BTreeSet<String> {
@@ -2069,15 +2086,9 @@ impl Worktree<'_> {
             .into_iter()
             .map(|(id, heads)| (id, heads[0]))
             .collect();
-        let mut nonce = [0u8; 32];
-        getrandom::fill(&mut nonce)
-            .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
-        let manifest = evidence_ledger::BranchManifest {
-            name: name.to_owned(),
-            nonce: ObjectId::of(&nonce),
-            seed: seed.clone(),
-        };
+        let manifest = evidence_ledger::BranchManifest::new(name, seed.clone())?;
         let line = manifest.line()?.to_string();
+        let saved_view = self.view.clone();
         self.view.hidden_branches.remove(name);
         self.view.branches.insert(
             name.to_owned(),
@@ -2088,9 +2099,15 @@ impl Worktree<'_> {
             },
         );
         let mut tx = self.layout.journal().begin("branch")?;
-        self.stage_view(&mut tx)?;
-        self.store.stage_manifest(&manifest, &mut tx)?;
-        Ok(tx.commit()?)
+        let result = (|| {
+            self.stage_view(&mut tx)?;
+            self.store.stage_manifest(&manifest, &mut tx)?;
+            Ok(tx.commit()?)
+        })();
+        if result.is_err() {
+            self.view = saved_view;
+        }
+        result
     }
 
     pub(super) fn delete_branch(&mut self, name: &str) -> Result<()> {
@@ -2188,9 +2205,7 @@ impl Worktree<'_> {
         for id in self.view.applied.keys() {
             self.check_clean(&workspace, id)?;
         }
-        let saved = self.view.current.clone();
-        self.view.current = branch;
-        let next = self.current_heads();
+        let next = self.branch_heads(&branch);
         let old_only: Vec<_> = self
             .view
             .applied
@@ -2198,7 +2213,6 @@ impl Worktree<'_> {
             .filter(|id| !next.contains_key(*id))
             .cloned()
             .collect();
-        self.view.current = saved;
         if next
             .values()
             .any(|h| h.len() != 1 || self.records[&h[0]].kind == RecordKind::Conflict)
@@ -2207,86 +2221,96 @@ impl Worktree<'_> {
                 "branch `{name}` has unresolved concurrent versions"
             )));
         }
-        let mut tx = self.layout.journal().begin("switch")?;
-        self.store = self
-            .store
-            .clone()
-            .with_objects(tx.objects(&self.store.object_store())?);
-        for hash in next.values().flatten() {
-            if !self.install_objects(&self.records[hash].clone())? {
-                return Err(Error::Invalid(format!(
-                    "run update to get objects for {}",
-                    self.records[hash].id
-                )));
-            }
-        }
-
-        let mut locks = AdoptedSubjects::load(self.layout)?;
-        self.view.current = self.branch_spec(name)?;
-        let mut targets = BTreeSet::new();
-        for hash in next.values().flatten() {
-            let entry = self.records[hash].clone();
-            if !entry.deleted {
-                for path in [
-                    self.layout.root().join(&entry.path),
-                    subject_path(self.layout.root(), &entry)?,
-                ] {
-                    if targets
-                        .iter()
-                        .any(|other: &PathBuf| path.starts_with(other) || other.starts_with(&path))
-                    {
-                        return Err(Error::Conflict(format!(
-                            "overlapping branch paths at {}",
-                            path.display()
-                        )));
-                    }
-                    targets.insert(path);
+        let saved_view = self.view.clone();
+        let saved_store = self.store.clone();
+        let result = (|| {
+            let mut tx = self.layout.journal().begin("switch")?;
+            self.store = self
+                .store
+                .clone()
+                .with_objects(tx.objects(&self.store.object_store())?);
+            for hash in next.values().flatten() {
+                if !self.install_objects(&self.records[hash].clone())? {
+                    return Err(Error::Invalid(format!(
+                        "run update to get objects for {}",
+                        self.records[hash].id
+                    )));
                 }
             }
-            if self.applied(&entry.id) == Some(*hash) {
-                self.store
-                    .stage_head(&self.view.current.line, &entry.id, *hash, &mut tx)?;
-                continue;
-            }
-            let restoration = if entry.deleted {
-                None
-            } else {
-                self.read_version(*hash)?
-            };
-            if restoration.is_none()
-                && (entry.adoption.plain.is_some() || entry.adoption.replay.is_some())
-            {
-                return Err(Error::Conflict(format!(
-                    "cannot restore {} on branch `{name}`",
-                    entry.id
-                )));
-            }
-            self.stage_entry(
-                Some(*hash),
-                &entry,
-                false,
-                restoration,
-                &workspace,
-                &mut locks,
-                &mut tx,
-            )?;
-        }
-        for id in old_only {
-            let record = &self.records[&self.view.applied[&id].record];
-            let path = self.layout.root().join(&record.path);
-            if !crate::replay::safe_subject(self.layout.root(), &path) || targets.contains(&path) {
-                return Err(Error::Conflict(format!(
-                    "unsafe or occupied path {}",
-                    path.display()
-                )));
-            }
-            tx.stage_delete(&path);
-            locks.stage_remove(self.layout, &mut tx, &record.definition)?;
-            self.view.applied.remove(&id);
-        }
 
-        self.stage_view(&mut tx)?;
-        Ok(tx.commit()?)
+            let mut locks = AdoptedSubjects::load(self.layout)?;
+            self.view.current = branch;
+            let mut targets = BTreeSet::new();
+            for hash in next.values().flatten() {
+                let entry = self.records[hash].clone();
+                if !entry.deleted {
+                    for path in [
+                        self.layout.root().join(&entry.path),
+                        subject_path(self.layout.root(), &entry)?,
+                    ] {
+                        if targets.iter().any(|other: &PathBuf| {
+                            path.starts_with(other) || other.starts_with(&path)
+                        }) {
+                            return Err(Error::Conflict(format!(
+                                "overlapping branch paths at {}",
+                                path.display()
+                            )));
+                        }
+                        targets.insert(path);
+                    }
+                }
+                if self.applied(&entry.id) == Some(*hash) {
+                    self.store
+                        .stage_head(&self.view.current.line, &entry.id, *hash, &mut tx)?;
+                    continue;
+                }
+                let restoration = if entry.deleted {
+                    None
+                } else {
+                    self.read_version(*hash)?
+                };
+                if restoration.is_none()
+                    && (entry.adoption.plain.is_some() || entry.adoption.replay.is_some())
+                {
+                    return Err(Error::Conflict(format!(
+                        "cannot restore {} on branch `{name}`",
+                        entry.id
+                    )));
+                }
+                self.stage_entry(
+                    Some(*hash),
+                    &entry,
+                    false,
+                    restoration,
+                    &workspace,
+                    &mut locks,
+                    &mut tx,
+                )?;
+            }
+            for id in old_only {
+                let record = &self.records[&self.view.applied[&id].record];
+                let path = self.layout.root().join(&record.path);
+                if !crate::replay::safe_subject(self.layout.root(), &path)
+                    || targets.contains(&path)
+                {
+                    return Err(Error::Conflict(format!(
+                        "unsafe or occupied path {}",
+                        path.display()
+                    )));
+                }
+                tx.stage_delete(&path);
+                locks.stage_remove(self.layout, &mut tx, &record.definition)?;
+                self.view.applied.remove(&id);
+            }
+
+            self.stage_view(&mut tx)?;
+            Ok(tx.commit()?)
+        })();
+        if result.is_err() {
+            self.view = saved_view;
+            self.store = saved_store;
+        }
+        result
     }
 
     pub(super) fn merge_branch(&mut self, name: &str) -> Result<Vec<Issue>> {

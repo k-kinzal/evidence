@@ -1244,8 +1244,7 @@ evidence = [{ ref = "notes", select = { heading = "## Findings" } }]
     assert!(notes.contains("(from § Findings)"));
     let history = site.history(report).html;
     assert!(history.contains("Checked against the sources"), "{history}");
-    assert!(history.contains(">Claim</td>"), "{history}");
-    assert!(history.contains("reviewer &lt;Ada&gt;"), "{history}");
+    assert!(history.contains("<code>sha256:"), "{history}");
 
     let notes_path = root.join("wiki/notes.md");
     let updated = std::fs::read_to_string(&notes_path)
@@ -1468,17 +1467,10 @@ stdout = true
     };
     let page = w.by_id("generated").unwrap();
     let history = site.history(page).html;
-    let failed = history.find("Update from its sources failed").unwrap();
-    let unchanged = history.find("Updated from its sources, no change").unwrap();
-    let changed = history.find("Updated from its sources</td>").unwrap();
-    assert!(failed < unchanged && unchanged < changed, "{history}");
-    assert!(history.contains("source.txt"), "{history}");
-    for day in [10, 11, 12] {
-        assert!(
-            history.contains(&format!(r#"datetime="2026-05-{day}T01:00:00Z""#)),
-            "{history}"
-        );
-    }
+    assert!(history.contains("Updated from its sources"), "{history}");
+    let day11 = history.find(r#"datetime="2026-05-11T01:00:00Z""#).unwrap();
+    let day10 = history.find(r#"datetime="2026-05-10T01:00:00Z""#).unwrap();
+    assert!(day11 < day10, "{history}");
     let view = site.page(page).html;
     assert!(view.contains("Collected from source"), "{view}");
     assert!(view.contains("source.txt"), "{view}");
@@ -1650,11 +1642,7 @@ fn new_pages_and_init() {
 #[test]
 fn companion_files_exclude_metadata_extensions_in_every_path_component() {
     let (dir, wiki) = fixture();
-    for rel in [
-        "wiki/notes.EvId",
-        "wiki/report.ASSE",
-        "wiki/data.AsSe/index.txt",
-    ] {
+    for rel in ["wiki/notes.EvId", "wiki/data.EvId/index.txt"] {
         write(dir.path(), rel, "metadata");
         assert!(wiki.servable_file(rel).is_none(), "{rel}");
     }

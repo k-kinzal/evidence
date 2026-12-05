@@ -78,9 +78,6 @@ run = ["cp", "../upstream/vulns.json", "{output}"]
 interval = "1h"
 locator = { path = "upstream/vulns.json" }
 
-[schema]
-json_schema = "../schemas/vulns.schema.json"
-
 [verify]
 run = ["jq", "-e", "length > 0", "{output}"]
 "#,

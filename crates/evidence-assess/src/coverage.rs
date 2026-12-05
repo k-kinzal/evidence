@@ -14,7 +14,9 @@ struct Coverage<'a> {
     out: Out,
 }
 
-use evidence::{ClaimHealth, JSON_VERSION};
+use evidence::ClaimHealth;
+
+const JSON_VERSION: u32 = 1;
 use evidence_assess::report::{LineStatus, UsageStatus};
 use serde::Serialize;
 use std::io::Write as _;

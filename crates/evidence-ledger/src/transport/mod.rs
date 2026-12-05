@@ -1,19 +1,21 @@
-//! Filesystem and TCP peers for transferring immutable records and shared objects.
+//! Replaceable peer transport port and standard implementations (in-memory, local filesystem,
+//! and TCP/mTLS) for synchronizing immutable ledger records and shared objects.
 
 mod tls;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::fmt;
 use std::io::{self, Read, Write};
-use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
+use std::net::{IpAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
-use evidence_ledger::fs::{atomic_write, read_bounded};
-use evidence_ledger::objects::Hasher;
-use evidence_ledger::{
+use crate::fs::{atomic_write, read_bounded};
+use crate::objects::Hasher;
+use crate::{
     BranchManifest, Error, History, Ledger, MAX_RECORD, ObjectId, Part, Record, Result,
     decode_record, transfer_bytes, valid_name,
 };
@@ -23,13 +25,47 @@ const PORT: u16 = 7467;
 const LEAF: usize = 64;
 const TIMEOUT: Duration = Duration::from_secs(30);
 
-/// A connection to another participant, over the filesystem or TCP.
-#[derive(Debug)]
+/// Replaceable peer synchronization transport contract.
+pub trait PeerTransport<R: Record>: fmt::Debug {
+    /// Returns the peer's local ledger root when operating on the local filesystem.
+    fn local_root(&self) -> Option<&Path> {
+        None
+    }
+
+    /// Fetches a single shared object part (manifest or chunk).
+    fn get(&mut self, key: Part) -> Result<Option<Vec<u8>>>;
+
+    /// Fetches records for `branch` (optionally scoped to `targets`) not already in `known`.
+    fn fetch(
+        &mut self,
+        branch: &str,
+        targets: Option<&BTreeSet<String>>,
+        known: &History<R>,
+    ) -> Result<History<R>>;
+
+    /// Offers an immutable branch creation manifest to the peer.
+    fn offer_branch(&mut self, manifest: &BranchManifest) -> Result<()>;
+
+    /// Offers a stored record and its available shared parts to the peer.
+    fn offer(&mut self, id: ObjectId, from: &Ledger<R>) -> Result<Offer>;
+}
+
+/// A connection to another participant, over memory, the local filesystem, or TCP/mTLS.
 pub struct Peer<R>(Connection<R>, Option<HashSet<Part>>);
 
-#[derive(Debug)]
+impl<R> fmt::Debug for Peer<R> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match &self.0 {
+            Connection::Local(_) => f.write_str("Peer(Local)"),
+            Connection::Memory(_) => f.write_str("Peer(Memory)"),
+            Connection::Tcp(_) => f.write_str("Peer(Tcp)"),
+        }
+    }
+}
+
 enum Connection<R> {
     Local(Ledger<R>),
+    Memory(Ledger<R>),
     Tcp(Client),
 }
 
@@ -39,7 +75,12 @@ impl<R: Record> Peer<R> {
         Self(Connection::Local(store), None)
     }
 
-    /// Connects to a TCP peer. An omitted port defaults to 7467.
+    /// Connects to an in-memory ledger (zero disk/network I/O for fast testing and embedding).
+    pub fn memory(store: Ledger<R>) -> Self {
+        Self(Connection::Memory(store), None)
+    }
+
+    /// Connects to a TCP peer (loopback only). An omitted port defaults to 7467.
     pub fn tcp(address: &str) -> Result<Self> {
         Ok(Self(
             Connection::Tcp(Client::connect(address, false)?),
@@ -56,14 +97,14 @@ impl<R: Record> Peer<R> {
     pub fn local_root(&self) -> Option<&Path> {
         match &self.0 {
             Connection::Local(store) => Some(store.root()),
-            Connection::Tcp(_) => None,
+            Connection::Memory(_) | Connection::Tcp(_) => None,
         }
     }
 
-    fn guard(&self) -> Result<Option<evidence_ledger::journal::ReadLock>> {
+    fn guard(&self) -> Result<Option<crate::journal::ReadLock>> {
         match &self.0 {
             Connection::Local(store) => store.read_scope(),
-            Connection::Tcp(_) => Ok(None),
+            Connection::Memory(_) | Connection::Tcp(_) => Ok(None),
         }
     }
 
@@ -71,7 +112,7 @@ impl<R: Record> Peer<R> {
     pub fn get(&mut self, key: Part) -> Result<Option<Vec<u8>>> {
         let _guard = self.guard()?;
         match &mut self.0 {
-            Connection::Local(store) => {
+            Connection::Local(store) | Connection::Memory(store) => {
                 let objects = store.object_store();
                 if self.1.is_none() {
                     self.1 = Some(
@@ -96,7 +137,7 @@ impl<R: Record> Peer<R> {
         }
     }
 
-    fn fetch(
+    fn fetch_inner(
         &mut self,
         branch: &str,
         targets: Option<&BTreeSet<String>>,
@@ -104,7 +145,9 @@ impl<R: Record> Peer<R> {
     ) -> Result<History<R>> {
         let _guard = self.guard()?;
         match &mut self.0 {
-            Connection::Local(store) => Ok(store.records()?.select(branch, targets)),
+            Connection::Local(store) | Connection::Memory(store) => {
+                Ok(store.records()?.select(branch, targets))
+            }
             Connection::Tcp(client) => client.fetch(branch, targets, known),
         }
     }
@@ -116,7 +159,7 @@ impl<R: Record> Peer<R> {
         branch: &str,
         targets: Option<&BTreeSet<String>>,
     ) -> Result<BTreeSet<ObjectId>> {
-        let incoming = self.fetch(branch, targets, &History::new())?;
+        let incoming = self.fetch_inner(branch, targets, &History::new())?;
         let receipt = incoming.keys().copied().collect();
         history.preview(incoming);
         Ok(receipt)
@@ -127,7 +170,7 @@ impl<R: Record> Peer<R> {
     pub fn fetch_into(
         &mut self,
         destination: &Ledger<R>,
-        journal: &evidence_ledger::journal::Journal,
+        journal: &crate::journal::Journal,
         history: &mut History<R>,
         source: &str,
         branch: &str,
@@ -141,7 +184,7 @@ impl<R: Record> Peer<R> {
         } else {
             History::new()
         };
-        let received = self.fetch(branch, targets, &known)?;
+        let received = self.fetch_inner(branch, targets, &known)?;
         let mut candidate = history.clone();
         let mut tx = journal.begin("fetch")?;
         let added = destination.stage_import(&mut candidate, source, received, &mut tx)?;
@@ -154,9 +197,8 @@ impl<R: Record> Peer<R> {
 
     /// Sends the immutable branch seed after the selected history.
     pub fn offer_branch(&mut self, manifest: &BranchManifest) -> Result<()> {
-        let _guard = self.guard()?;
         match &mut self.0 {
-            Connection::Local(store) => store.save_manifest(manifest),
+            Connection::Local(store) | Connection::Memory(store) => store.save_manifest(manifest),
             Connection::Tcp(client) => {
                 send(&mut client.stream, &Request::OfferBranch(manifest.clone()))?;
                 if matches!(reply(&mut client.stream)?, Reply::Ready) {
@@ -174,9 +216,8 @@ impl<R: Record> Peer<R> {
         let record = from
             .record(id)?
             .ok_or_else(|| Error::Invalid(format!("missing record {id}")))?;
-        let _guard = self.guard()?;
         match &mut self.0 {
-            Connection::Local(store) => {
+            Connection::Local(store) | Connection::Memory(store) => {
                 let mut objects = 0;
                 let source = from.object_store();
                 let (added, complete) = store.receive(&record, |part| {
@@ -192,6 +233,33 @@ impl<R: Record> Peer<R> {
             }
             Connection::Tcp(client) => client.offer(id, &record, from),
         }
+    }
+}
+
+impl<R: Record> PeerTransport<R> for Peer<R> {
+    fn local_root(&self) -> Option<&Path> {
+        Peer::local_root(self)
+    }
+
+    fn get(&mut self, key: Part) -> Result<Option<Vec<u8>>> {
+        Peer::get(self, key)
+    }
+
+    fn fetch(
+        &mut self,
+        branch: &str,
+        targets: Option<&BTreeSet<String>>,
+        known: &History<R>,
+    ) -> Result<History<R>> {
+        self.fetch_inner(branch, targets, known)
+    }
+
+    fn offer_branch(&mut self, manifest: &BranchManifest) -> Result<()> {
+        Peer::offer_branch(self, manifest)
+    }
+
+    fn offer(&mut self, id: ObjectId, from: &Ledger<R>) -> Result<Offer> {
+        Peer::offer(self, id, from)
     }
 }
 
@@ -244,8 +312,8 @@ struct Client {
     stream: Box<dyn Socket>,
 }
 
-impl std::fmt::Debug for Client {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Debug for Client {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Client").finish_non_exhaustive()
     }
 }
@@ -369,7 +437,7 @@ impl Client {
             };
             result.insert(id, record);
         }
-        if branch != evidence_ledger::MAIN {
+        if branch != crate::MAIN {
             send(&mut self.stream, &Request::Branches(branch.to_owned()))?;
             let Reply::Branches(manifests) = reply(&mut self.stream)? else {
                 return Err(protocol());
@@ -419,7 +487,30 @@ fn fingerprint(entries: &[(String, ObjectId)]) -> ObjectId {
     hasher.finish()
 }
 
-/// Serves an initialized ledger over TCP until interrupted.
+/// Authenticated identity of a connected peer session.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+struct PeerIdentity {
+    ip: IpAddr,
+    cert: Option<ObjectId>,
+}
+
+impl PeerIdentity {
+    fn quota_key(&self) -> String {
+        match self.cert {
+            Some(cert) => format!("cert_{}", cert.to_hex()),
+            None => self.ip.to_string().replace(':', "_"),
+        }
+    }
+
+    fn label(&self) -> String {
+        match self.cert {
+            Some(cert) => cert.to_string(),
+            None => self.ip.to_string(),
+        }
+    }
+}
+
+/// Serves an initialized ledger over TCP/mTLS until interrupted.
 pub fn serve<R: Record + Send + Sync + 'static>(
     store: Ledger<R>,
     listen: &str,
@@ -472,17 +563,34 @@ pub fn serve<R: Record + Send + Sync + 'static>(
                 if configure(&stream).is_err() {
                     return;
                 }
-                let mut stream: Box<dyn Socket> = if let Some(config) = tls {
-                    let Ok(connection) = rustls::ServerConnection::new(config) else {
+                if let Some(config) = tls {
+                    let Ok(mut connection) = rustls::ServerConnection::new(config) else {
                         return;
                     };
-                    Box::new(rustls::StreamOwned::new(connection, stream))
+                    while connection.is_handshaking() {
+                        if connection.complete_io(&mut stream).is_err() {
+                            return;
+                        }
+                    }
+                    let cert = tls::peer_fingerprint(&connection);
+                    let identity = PeerIdentity {
+                        ip: address.ip(),
+                        cert,
+                    };
+                    let mut tls_stream = rustls::StreamOwned::new(connection, stream);
+                    if let Err(error) = server.handle(&mut tls_stream, &identity) {
+                        let _ = send(&mut tls_stream, &Reply::Error(error.to_string()));
+                        tracing::debug!(%address, %error, "peer session ended");
+                    }
                 } else {
-                    Box::new(stream)
-                };
-                if let Err(error) = server.handle(&mut stream, address) {
-                    let _ = send(&mut stream, &Reply::Error(error.to_string()));
-                    tracing::debug!(%address, %error, "peer session ended");
+                    let identity = PeerIdentity {
+                        ip: address.ip(),
+                        cert: None,
+                    };
+                    if let Err(error) = server.handle(&mut stream, &identity) {
+                        let _ = send(&mut stream, &Reply::Error(error.to_string()));
+                        tracing::debug!(%address, %error, "peer session ended");
+                    }
                 }
                 drop(slot);
             });
@@ -497,7 +605,7 @@ pub fn serve<R: Record + Send + Sync + 'static>(
 struct Server<R> {
     store: Ledger<R>,
     policy: Policy,
-    usage: Mutex<HashMap<IpAddr, u64>>,
+    usage: Mutex<HashMap<String, u64>>,
     inventory: Mutex<Option<(ObjectId, Arc<History<R>>)>>,
 }
 
@@ -518,7 +626,13 @@ impl<R: Record> Server<R> {
         Ok(records)
     }
 
-    fn handle(&self, stream: &mut impl Socket, address: SocketAddr) -> Result<()> {
+    fn handle(&self, stream: &mut impl Socket, peer: &PeerIdentity) -> Result<()> {
+        if !self.policy.allows_read(peer) {
+            return Err(Error::Invalid(format!(
+                "read access for {} is denied",
+                peer.label()
+            )));
+        }
         send(stream, &Reply::Ready)?;
         let mut records = None;
         let mut published = None;
@@ -530,17 +644,12 @@ impl<R: Record> Server<R> {
             };
             let request: Request = serde_json::from_slice(&bytes)
                 .map_err(|error| Error::io("peer protocol JSON", io::Error::from(error)))?;
-            let _guard = self.store.read_scope()?;
-            if records.is_none()
-                && matches!(
-                    request,
-                    Request::Branches(_) | Request::Scope { .. } | Request::Get(_)
-                )
-            {
-                records = Some(self.inventory()?);
-            }
             match request {
                 Request::Branches(branch) => {
+                    let guard = self.store.read_scope()?;
+                    if records.is_none() {
+                        records = Some(self.inventory()?);
+                    }
                     let manifests = records
                         .as_ref()
                         .ok_or_else(protocol)?
@@ -549,13 +658,14 @@ impl<R: Record> Server<R> {
                         .filter(|m| m.name == branch)
                         .cloned()
                         .collect();
+                    drop(guard);
                     send(stream, &Reply::Branches(manifests))?;
                 }
                 Request::OfferBranch(manifest) => {
-                    if !self.policy.receive || !self.policy.allows(&manifest.name, address.ip()) {
+                    if !self.policy.receive || !self.policy.allows_write(&manifest.name, peer) {
                         return Err(Error::Invalid("branch push denied".into()));
                     }
-                    self.charge(address.ip(), &mut budget, bytes.len())?;
+                    self.charge(peer, &mut budget, bytes.len())?;
                     self.store.save_manifest(&manifest)?;
                     records = None;
                     send(stream, &Reply::Ready)?;
@@ -564,6 +674,10 @@ impl<R: Record> Server<R> {
                     if !valid_name(&branch) {
                         return Err(protocol());
                     }
+                    let guard = self.store.read_scope()?;
+                    if records.is_none() {
+                        records = Some(self.inventory()?);
+                    }
                     scoped = records
                         .as_ref()
                         .ok_or_else(protocol)?
@@ -571,6 +685,7 @@ impl<R: Record> Server<R> {
                         .into_iter()
                         .map(|id| (id.to_hex(), id))
                         .collect();
+                    drop(guard);
                     send(stream, &Reply::Ready)?;
                 }
                 Request::Range(prefix) => {
@@ -590,33 +705,52 @@ impl<R: Record> Server<R> {
                 }
                 Request::Record(id) => {
                     let hex = id.to_hex();
-                    if scoped.binary_search_by(|(key, _)| key.cmp(&hex)).is_ok()
-                        && let Some(record) = self.store.record(id)?
-                    {
+                    let found = {
+                        let _guard = self.store.read_scope()?;
+                        if scoped.binary_search_by(|(key, _)| key.cmp(&hex)).is_ok() {
+                            self.store
+                                .record(id)?
+                                .map(|r| transfer_bytes(&r))
+                                .transpose()?
+                        } else {
+                            None
+                        }
+                    };
+                    if let Some(wire) = found {
                         send(stream, &Reply::Found)?;
-                        send_bytes(stream, &transfer_bytes(&record)?)?;
+                        send_bytes(stream, &wire)?;
                     } else {
                         send(stream, &Reply::Missing)?;
                     }
                 }
                 Request::Get(key) => {
-                    let objects = self.store.object_store();
-                    if published.is_none() {
-                        published = Some(
-                            objects.published_parts(
-                                records
-                                    .as_ref()
-                                    .ok_or_else(protocol)?
-                                    .values()
-                                    .flat_map(Record::objects),
-                            )?,
-                        );
-                    }
-                    if published
-                        .as_ref()
-                        .is_some_and(|allowed| allowed.contains(&key))
-                        && let Some(bytes) = objects.read(key)?
-                    {
+                    let found = {
+                        let _guard = self.store.read_scope()?;
+                        if records.is_none() {
+                            records = Some(self.inventory()?);
+                        }
+                        let objects = self.store.object_store();
+                        if published.is_none() {
+                            published = Some(
+                                objects.published_parts(
+                                    records
+                                        .as_ref()
+                                        .ok_or_else(protocol)?
+                                        .values()
+                                        .flat_map(Record::objects),
+                                )?,
+                            );
+                        }
+                        if published
+                            .as_ref()
+                            .is_some_and(|allowed| allowed.contains(&key))
+                        {
+                            objects.read(key)?
+                        } else {
+                            None
+                        }
+                    };
+                    if let Some(bytes) = found {
                         send(stream, &Reply::Found)?;
                         send_bytes(stream, &bytes)?;
                     } else {
@@ -624,27 +758,31 @@ impl<R: Record> Server<R> {
                     }
                 }
                 Request::Offer(id) => {
-                    let ip = address.ip();
                     if !self.policy.receive {
                         return Err(Error::Invalid("this daemon is read-only".into()));
                     }
-                    let mut objects = 0;
-                    let mut charge = |size| self.charge(ip, &mut budget, size);
-                    let present = self.store.record(id)?;
+                    // Receive record and object parts OUTSIDE any repository lock so slow clients
+                    // cannot starve local worktree writers.
+                    let present = {
+                        let _guard = self.store.read_scope()?;
+                        self.store.record(id)?
+                    };
                     let record = if let Some(record) = present.clone() {
                         record
                     } else {
                         send(stream, &Reply::NeedRecord)?;
                         let bytes = receive_bytes(stream, MAX_RECORD)?;
-                        charge(bytes.len())?;
+                        self.charge(peer, &mut budget, bytes.len())?;
                         decode_record(id, &bytes)?
                     };
-                    if !self.policy.allows(record.links().branch, ip) {
+                    if !self.policy.allows_write(record.links().branch, peer) {
                         if present.is_some() {
-                            let complete = self
-                                .store
-                                .object_store()
-                                .copy_from(record.objects(), |_| Ok(None))?;
+                            let complete = {
+                                let _guard = self.store.read_scope()?;
+                                self.store
+                                    .object_store()
+                                    .copy_from(record.objects(), |_| Ok(None))?
+                            };
                             send(
                                 stream,
                                 &Reply::Accepted(Offer {
@@ -656,20 +794,33 @@ impl<R: Record> Server<R> {
                             continue;
                         }
                         return Err(Error::Invalid(format!(
-                            "push to branch {} from {ip} is denied",
-                            record.links().branch
+                            "push to branch {} from {} is denied",
+                            record.links().branch,
+                            peer.label()
                         )));
                     }
-                    let (added, complete) = self.store.receive(&record, |key| {
+                    // Stage missing parts in an isolated temporary directory without holding any lock.
+                    let staging_dir =
+                        tempfile::tempdir().map_err(|e| Error::io(self.store.root(), e))?;
+                    let staged_store = self
+                        .store
+                        .object_store()
+                        .overlay(staging_dir.path().to_owned());
+                    let mut staged_parts = Vec::new();
+                    let mut objects = 0;
+                    let _ = staged_store.copy_from(record.objects(), |key| {
                         send(stream, &Reply::Need(key))?;
                         if !receive::<bool>(stream)? {
                             return Ok(None);
                         }
                         let bytes = receive_bytes(stream, MAX_PAYLOAD)?;
-                        charge(bytes.len())?;
+                        self.charge(peer, &mut budget, bytes.len())?;
                         objects += 1;
+                        staged_parts.push((key, bytes.clone()));
                         Ok(Some(bytes))
                     })?;
+                    let (added, complete) =
+                        self.store.commit_received_parts(&record, &staged_parts)?;
                     records = None;
                     published = None;
                     send(
@@ -685,14 +836,15 @@ impl<R: Record> Server<R> {
         }
     }
 
-    fn charge(&self, ip: IpAddr, budget: &mut u64, size: usize) -> Result<()> {
+    fn charge(&self, peer: &PeerIdentity, budget: &mut u64, size: usize) -> Result<()> {
         let size = size as u64;
         let limit = || Error::Invalid("daemon push size limit exceeded".into());
         let next_budget = budget.checked_sub(size).ok_or_else(limit)?;
         let mut usage = self.usage.lock().map_err(|_| protocol())?;
+        let key = peer.quota_key();
         let totals = self.store.root().join("local").join("daemon");
-        let path = totals.join(ip.to_string().replace(':', "_"));
-        let prev = if let Some(prev) = usage.get(&ip) {
+        let path = totals.join(&key);
+        let prev = if let Some(prev) = usage.get(&key) {
             *prev
         } else {
             read_bounded(&path, 32)?.map_or(Ok(0), |bytes| {
@@ -709,81 +861,118 @@ impl<R: Record> Server<R> {
         std::fs::create_dir_all(&totals).map_err(|error| Error::io(&totals, error))?;
         atomic_write(&path, next.to_string().as_bytes())
             .map_err(|error| Error::io(&path, error))?;
-        usage.insert(ip, next);
+        usage.insert(key, next);
         *budget = next_budget;
         Ok(())
     }
 }
 
-/// Access rules and byte limits for TCP pushes.
-#[derive(Debug)]
+/// Access rules and byte limits for TCP/mTLS peers.
+#[derive(Debug, Clone)]
 pub struct Policy {
     receive: bool,
-    write: std::collections::BTreeMap<String, Vec<Network>>,
+    read: Vec<PrincipalRule>,
+    write: BTreeMap<String, Vec<PrincipalRule>>,
     push_bytes: u64,
     peer_bytes: u64,
 }
 
-#[derive(Debug)]
-struct Network {
-    address: IpAddr,
-    prefix: u32,
+#[derive(Debug, Clone)]
+enum PrincipalRule {
+    Loopback,
+    Cert(ObjectId),
+    Network { address: IpAddr, prefix: u32 },
+}
+
+impl PrincipalRule {
+    fn parse(value: &str) -> Result<Self> {
+        if value == "loopback" {
+            return Ok(Self::Loopback);
+        }
+        if value.starts_with("sha256:") {
+            let id = value
+                .parse::<ObjectId>()
+                .map_err(|_| Error::Config(format!("invalid certificate fingerprint `{value}`")))?;
+            return Ok(Self::Cert(id));
+        }
+        let (ip, prefix) = value
+            .split_once('/')
+            .map_or((value, None), |(ip, n)| (ip, Some(n)));
+        let bad = || Error::Config(format!("invalid peer rule `{value}`"));
+        let address: IpAddr = ip.parse().map_err(|_| bad())?;
+        let bits = if address.is_ipv4() { 32 } else { 128 };
+        let prefix = prefix.map_or(Ok(bits), str::parse).map_err(|_| bad())?;
+        if prefix > bits {
+            return Err(bad());
+        }
+        Ok(Self::Network { address, prefix })
+    }
+
+    fn matches(&self, peer: &PeerIdentity) -> bool {
+        match self {
+            Self::Loopback => peer.ip.is_loopback(),
+            Self::Cert(expected) => peer.cert == Some(*expected),
+            Self::Network { address, prefix } => {
+                let (a, b, bits) = match (*address, peer.ip) {
+                    (IpAddr::V4(a), IpAddr::V4(b)) => {
+                        (u128::from(u32::from(a)), u128::from(u32::from(b)), 32)
+                    }
+                    (IpAddr::V6(a), IpAddr::V6(b)) => (u128::from(a), u128::from(b), 128),
+                    _ => return false,
+                };
+                *prefix == 0 || (a ^ b) >> (bits - *prefix) == 0
+            }
+        }
+    }
 }
 
 impl Policy {
-    /// Builds push policy from per-branch IP/CIDR lists and optional byte limits.
-    /// The wildcard rule applies to branches with no explicit rule.
+    /// Builds peer policy from per-branch principal rules (`sha256:...` cert fingerprints,
+    /// `loopback`, or IP/CIDR) and optional byte limits.
     pub fn new(
         receive: bool,
-        rules: std::collections::BTreeMap<String, Vec<String>>,
+        rules: BTreeMap<String, Vec<String>>,
         push_bytes: Option<u64>,
         peer_bytes: Option<u64>,
     ) -> Result<Self> {
-        let mut write = std::collections::BTreeMap::new();
+        let mut write = BTreeMap::new();
         for (branch, values) in rules {
             if branch != "*" && !valid_name(&branch) {
                 return Err(Error::Config(format!("invalid daemon branch `{branch}`")));
             }
-            let mut rules = Vec::new();
-            for value in values {
-                let (ip, prefix) = value
-                    .split_once('/')
-                    .map_or((value.as_str(), None), |(ip, n)| (ip, Some(n)));
-                let bad = || Error::Config(format!("invalid address `{value}` in daemon.write"));
-                let address: IpAddr = ip.parse().map_err(|_| bad())?;
-                let bits = if address.is_ipv4() { 32 } else { 128 };
-                let prefix = prefix.map_or(Ok(bits), str::parse).map_err(|_| bad())?;
-                if prefix > bits {
-                    return Err(bad());
-                }
-                rules.push(Network { address, prefix });
-            }
-            write.insert(branch, rules);
+            let parsed = values
+                .iter()
+                .map(|v| PrincipalRule::parse(v))
+                .collect::<Result<Vec<_>>>()?;
+            write.insert(branch, parsed);
         }
         Ok(Self {
             receive,
+            read: Vec::new(),
             write,
             push_bytes: push_bytes.unwrap_or(256 * 1024 * 1024),
             peer_bytes: peer_bytes.unwrap_or(4 * 1024 * 1024 * 1024),
         })
     }
 
-    fn allows(&self, branch: &str, ip: IpAddr) -> bool {
+    /// Restricts read access to the listed principal rules (`sha256:...`, `loopback`, or IP/CIDR).
+    pub fn with_read_allow(mut self, rules: &[String]) -> Result<Self> {
+        self.read = rules
+            .iter()
+            .map(|v| PrincipalRule::parse(v))
+            .collect::<Result<Vec<_>>>()?;
+        Ok(self)
+    }
+
+    fn allows_read(&self, peer: &PeerIdentity) -> bool {
+        self.read.is_empty() || self.read.iter().any(|rule| rule.matches(peer))
+    }
+
+    fn allows_write(&self, branch: &str, peer: &PeerIdentity) -> bool {
         self.write
             .get(branch)
             .or_else(|| self.write.get("*"))
-            .is_some_and(|rules| {
-                rules.iter().any(|rule| {
-                    let (a, b, bits) = match (rule.address, ip) {
-                        (IpAddr::V4(a), IpAddr::V4(b)) => {
-                            (u128::from(u32::from(a)), u128::from(u32::from(b)), 32)
-                        }
-                        (IpAddr::V6(a), IpAddr::V6(b)) => (u128::from(a), u128::from(b), 128),
-                        _ => return false,
-                    };
-                    rule.prefix == 0 || (a ^ b) >> (bits - rule.prefix) == 0
-                })
-            })
+            .is_some_and(|rules| rules.iter().any(|rule| rule.matches(peer)))
     }
 }
 
@@ -850,8 +1039,4 @@ fn network(error: io::Error) -> Error {
 }
 
 #[cfg(test)]
-#[path = "tests.rs"]
 mod tests;
-
-#[cfg(test)]
-mod test_record;

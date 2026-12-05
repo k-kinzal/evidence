@@ -33,7 +33,7 @@ pub use store::{
     Filter, ObjectKind, ObjectRef, PruneReport, Storage, Store, VerifyReport, hash_path,
     hash_path_filtered, include_all,
 };
-pub(crate) use store::{list_at, split_path};
+pub(crate) use store::{is_safe_symlink_target, list_at, split_path};
 pub use tree::{EntryKind, Tree, TreeEntry};
 
 /// Errors returned by this crate.
@@ -75,5 +75,9 @@ impl Error {
             path: path.as_ref().to_path_buf(),
             source,
         }
+    }
+
+    pub(crate) fn is_missing(&self) -> bool {
+        matches!(self, Self::NotFound(_))
     }
 }

@@ -1,6 +1,7 @@
 #![allow(clippy::unwrap_used)]
 
 use super::*;
+use evidence_ledger::confidentiality::{dependency_key_with_params, production_kdf_params};
 
 #[test]
 fn recovery_rejects_truncated_and_invalid_authenticated_replay_frames() {
@@ -30,7 +31,7 @@ fn recovery_rejects_truncated_and_invalid_authenticated_replay_frames() {
 
     let short = replay(
         store
-            .put(Domain::Replay, b"short frame".as_slice())
+            .put(Visibility::Confidential, b"short frame".as_slice())
             .unwrap(),
     );
     let error = open_snapshot(&layout, &ws, "result", &short).unwrap_err();
@@ -40,16 +41,16 @@ fn recovery_rejects_truncated_and_invalid_authenticated_replay_frames() {
 
     // Build the fixture with the v1 binding and input digest independently of the reader.
     let binding = br#"["evidence-replay-v1","result",["input"]]"#;
-    let salt = [7; SALT];
+    let salt = [7; SALT_LEN];
     let digest: ObjectId =
         "sha256:fe78e55ef1e532101a2d9a51156c76a96c4182ade082ab1e185121efff840ff2"
             .parse()
             .unwrap();
-    let key = derive(&salt, digest.as_bytes()).unwrap();
+    let key = dependency_key(&salt, digest.as_bytes()).unwrap();
     let encode = |frame: &[u8]| {
         replay(
             store
-                .write_stream(Domain::Replay, |writer| {
+                .write_stream(Visibility::Confidential, |writer| {
                     writer.write_all(&salt).unwrap();
                     key.encrypt_object(frame, writer, binding).unwrap();
                     Ok::<_, Error>(())
@@ -122,6 +123,18 @@ fn replay_directory_validates_the_tree_size_before_reading_its_bytes() {
     );
 }
 
+#[test]
+fn production_argon2_parameters_match_specification() {
+    let params = production_kdf_params().unwrap();
+    assert_eq!(params.m_cost(), 65_536);
+    assert_eq!(params.t_cost(), 3);
+    assert_eq!(params.p_cost(), 4);
+    assert_eq!(params.output_len(), Some(32));
+    let k1 = dependency_key_with_params(&[7; SALT_LEN], &[9; 32], params.clone()).unwrap();
+    let k2 = dependency_key_with_params(&[7; SALT_LEN], &[9; 32], params).unwrap();
+    assert_eq!(k1.id(), k2.id());
+}
+
 #[cfg(unix)]
 #[test]
 fn authenticated_replay_requires_the_recorded_snapshot_and_input_version() {
@@ -150,7 +163,7 @@ run = ['cp', '{input.input}', '{output}']
     let expected = ObjectId::of(input);
     let content = state.content.as_ref().unwrap();
     assert_eq!(content.snapshot, expected);
-    assert_eq!(content.storage, Some(SnapshotStorage::Encrypted));
+    assert_eq!(content.storage, SnapshotStorage::Encrypted);
 
     let layout = Layout::open(root).unwrap();
     let _lock = layout.lock().unwrap();
@@ -158,10 +171,10 @@ run = ['cp', '{input.input}', '{output}']
     let captures = layout.shared_objects();
     let inputs = vec!["input".to_owned()];
     let binding = context("result", &inputs).unwrap();
-    let salt = [11; SALT];
+    let salt = [11; SALT_LEN];
     let mut files = input_files(&layout, &ws, &inputs).unwrap().unwrap();
     let digest = prehash_stream(&salt, &binding, &mut files).unwrap();
-    let key = derive(&salt, &digest).unwrap();
+    let key = dependency_key(&salt, &digest).unwrap();
     let encode = |state: &State| {
         let metadata = serde_json::to_vec(state).unwrap();
         let mut frame = vec![0];
@@ -169,7 +182,7 @@ run = ['cp', '{input.input}', '{output}']
         frame.extend_from_slice(&metadata);
         frame.extend_from_slice(input);
         let object = captures
-            .write_stream(Domain::Replay, |writer| {
+            .write_stream(Visibility::Confidential, |writer| {
                 writer.write_all(&salt).unwrap();
                 key.encrypt_object(&frame[..], writer, &binding).unwrap();
                 Ok::<_, Error>(())
@@ -191,7 +204,7 @@ run = ['cp', '{input.input}', '{output}']
     let mut wrong_subject = state.clone();
     wrong_subject.content.as_mut().unwrap().snapshot = ObjectId::of(b"wrong subject");
     let mut plaintext = state.clone();
-    plaintext.content.as_mut().unwrap().storage = Some(SnapshotStorage::Plain);
+    plaintext.content.as_mut().unwrap().storage = SnapshotStorage::Plain;
     let mut wrong_input = state;
     wrong_input
         .runs

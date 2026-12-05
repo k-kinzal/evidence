@@ -114,7 +114,7 @@ fn update(root: &Path, sync: bool) -> evidence::Result<Pass> {
             ..SyncOptions::default()
         },
     )?;
-    let mut findings: BTreeMap<_, _> = project
+    let findings: BTreeMap<_, _> = project
         .statuses()
         .into_iter()
         .filter(|pair| pair.health != Health::Ok)
@@ -138,18 +138,6 @@ fn update(root: &Path, sync: bool) -> evidence::Result<Pass> {
             (pair.id, finding)
         })
         .collect();
-    for issue in &report.schema_issues {
-        let finding = findings.entry(issue.id.clone()).or_insert_with(|| Finding {
-            id: issue.id.clone(),
-            health: String::new(),
-            claims: Vec::new(),
-            reasons: Vec::new(),
-        });
-        Health::Broken.as_str().clone_into(&mut finding.health);
-        finding
-            .reasons
-            .extend(issue.diagnostics.iter().map(ToString::to_string));
-    }
     let definition_errors = project
         .problems()
         .iter()
@@ -191,6 +179,8 @@ enum Job {
     },
 }
 
+const MAX_CONCURRENT_PASSES: usize = 8;
+
 pub(crate) fn serve(store: &Store, interval: Duration) -> Result<()> {
     if interval.is_zero() {
         bail!("the reconcile interval must be positive");
@@ -201,6 +191,11 @@ pub(crate) fn serve(store: &Store, interval: Duration) -> Result<()> {
     let mut jobs = BTreeMap::new();
     loop {
         finish_passes(store, &mut jobs)?;
+        let active = jobs
+            .values()
+            .filter(|job| matches!(job, Job::Running { .. }))
+            .count();
+        let slots = MAX_CONCURRENT_PASSES.saturating_sub(active);
         let ready = store.edit(|registry| {
             jobs.retain(|path, job| match job {
                 Job::Running { .. } => true,
@@ -211,6 +206,9 @@ pub(crate) fn serve(store: &Store, interval: Duration) -> Result<()> {
             });
             let mut ready = Vec::new();
             for (path, entry) in &mut registry.projects {
+                if ready.len() >= slots {
+                    break;
+                }
                 let due = match jobs.get(path) {
                     Some(Job::Running { .. }) => false,
                     Some(Job::Idle { finished, .. }) => {

@@ -1,15 +1,13 @@
 //! Discovery of evidence pairs, their relations, and the run graph of productions.
 //!
-//! Pairs are connected by production inputs, claim references, and `members` declarations.
-//! The run graph has one node per production and orders runs using inputs and `members`.
+//! Pairs are connected by production inputs and claim references.
+//! The run graph has one node per production and orders runs by inputs.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use crate::format::document::{self, EVID_SUFFIX};
-use crate::format::{
-    Diagnostic, Entry, EvidenceFile, Format, MemberState, RefVersion, compose_file,
-};
+use crate::format::{Diagnostic, EvidenceFile, Format, RefVersion};
 use serde::Serialize;
 
 use crate::error::{Error, Result};
@@ -33,8 +31,6 @@ pub struct Pair {
     /// The subject lies outside the project root (allowed, with a warning). Such subjects
     /// are never deleted by `remove`.
     pub outside_project: bool,
-    /// Set when the pair is a member of a list (`member_of`).
-    pub membership: Option<Membership>,
 }
 
 /// How one pair relates to another.
@@ -45,8 +41,6 @@ pub enum Relation {
     Input,
     /// A reference of a claim: used to evaluate the claim, never to run anything.
     Claim,
-    /// The parent whose list this member belongs to.
-    Member,
 }
 
 impl Relation {
@@ -55,7 +49,6 @@ impl Relation {
         match self {
             Self::Input => "input",
             Self::Claim => "claim",
-            Self::Member => "member",
         }
     }
 }
@@ -78,38 +71,15 @@ pub(crate) struct Node {
     pub(crate) production: String,
 }
 
-/// A member pair's place in its parent's list.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Membership {
-    /// Id of the parent, whose subject is the list.
-    pub parent: String,
-    /// Key of the member's entry.
-    pub key: String,
-    /// Whether the parent's list has the entry now (`None` when the list is not available).
-    pub listed: Option<bool>,
-    /// The entry as listed now.
-    #[serde(skip)]
-    pub(crate) current: Option<MemberState>,
-}
-
-/// A member evidence file found on disk, whether or not its definition could be composed.
-#[derive(Debug, Clone)]
-pub(crate) struct MemberOnDisk {
-    pub(crate) evid_path: PathBuf,
-    pub(crate) parent: String,
-    pub(crate) key: String,
-}
-
 impl Pair {
     /// Directory of the evidence file (base for relative paths in options).
     pub(crate) fn evid_dir(&self) -> &Path {
         self.evid_path.parent().unwrap_or(Path::new("."))
     }
 
-    /// Relations to other pairs: production inputs, claim references (hand-written and
-    /// generated), and the parent of a member. One edge per (id, relation); an edge is
-    /// `fixed` when every reference behind it names a fixed revision. References to the pair
-    /// itself are not edges.
+    /// Relations to other pairs: production inputs and claim references (hand-written and
+    /// generated). One edge per `(id, relation)`; an edge is `fixed` when every reference
+    /// behind it names a fixed revision. References to the pair itself are not edges.
     pub fn edges(&self) -> Vec<Edge> {
         let mut out: Vec<Edge> = Vec::new();
         let mut add = |id: &str, relation: Relation, fixed: bool| {
@@ -135,9 +105,6 @@ impl Pair {
             for r in &claim.evidence {
                 add(r.id(), Relation::Claim, r.is_fixed());
             }
-        }
-        if let Some(m) = &self.membership {
-            add(&m.parent, Relation::Member, false);
         }
         out
     }
@@ -180,7 +147,6 @@ pub(crate) struct Workspace {
     pairs: Vec<Pair>,
     by_id: HashMap<String, usize>,
     definitions: HashMap<PathBuf, crate::format::ObjectId>,
-    member_files: Vec<MemberOnDisk>,
     /// Problems found while loading (parse errors, duplicate ids, unknown references, cycles).
     pub(crate) diagnostics: Vec<Diagnostic>,
 }
@@ -193,7 +159,6 @@ impl Workspace {
             pairs: Vec::new(),
             by_id: HashMap::new(),
             definitions: HashMap::new(),
-            member_files: Vec::new(),
             diagnostics: Vec::new(),
         })
     }
@@ -254,15 +219,12 @@ impl Workspace {
         Self::from_paths(layout, &paths)
     }
 
-    /// Source bytes used to parse this definition and compose its member template.
+    /// Source bytes used to parse this definition.
     pub(crate) fn definition_revisions<'a>(
         &'a self,
         pair: &'a Pair,
     ) -> impl Iterator<Item = (&'a PathBuf, &'a crate::format::ObjectId)> {
-        let parent = pair.membership.as_ref().and_then(|m| self.get(&m.parent));
-        std::iter::once(pair)
-            .chain(parent)
-            .filter_map(|p| self.definitions.get_key_value(&p.evid_path))
+        self.definitions.get_key_value(&pair.evid_path).into_iter()
     }
 
     /// The object store.
@@ -308,102 +270,7 @@ impl Workspace {
             let (Some(file), Some(subject)) = (parsed.file.clone(), subject.clone()) else {
                 continue;
             };
-            ws.insert(layout, &mut by_subject, path, file, subject, None);
-        }
-
-        // Members: compose each definition from its parent's template and list entry.
-        let mut lists: HashMap<String, Option<Vec<Entry>>> = HashMap::new();
-        for pair in &ws.pairs {
-            let Some(listing) = crate::membership::listing(&ws, pair) else {
-                continue;
-            };
-            let entries = match listing {
-                Ok(crate::format::List { entries, problems }) => {
-                    let skipped = crate::membership::targets(layout, pair, &entries)
-                        .into_iter()
-                        .filter_map(|(e, t)| {
-                            t.err().map(|why| format!("entry `{}`: {why}", e.key))
-                        });
-                    for p in problems.into_iter().chain(skipped) {
-                        ws.diagnostics.push(
-                            Diagnostic::warning("member-list", p)
-                                .in_file(&pair.evid_rel)
-                                .at_pointer("/members/key"),
-                        );
-                    }
-                    Some(entries)
-                }
-                Err(e) => {
-                    ws.diagnostics.push(
-                        Diagnostic::warning("member-list", e)
-                            .in_file(&pair.evid_rel)
-                            .at_pointer("/members"),
-                    );
-                    None
-                }
-            };
-            lists.insert(pair.id.clone(), entries);
-        }
-        for (path, parsed, _) in &parsed {
-            let Some(member) = &parsed.member else {
-                continue;
-            };
-            let rel = layout.relative(path);
-            ws.member_files.push(MemberOnDisk {
-                evid_path: (*path).clone(),
-                parent: member.member_of.clone(),
-                key: member.member.clone(),
-            });
-            let err = |code, msg: String| Diagnostic::error(code, msg).in_file(&rel);
-            let parent = ws.get(&member.member_of);
-            let members = parent.and_then(|p| p.file.members.clone());
-            let Some(members) = members else {
-                ws.diagnostics.push(err(
-                    "unknown-ref",
-                    format!(
-                        "`member_of`: no evidence `{}` with `[members]`",
-                        member.member_of
-                    ),
-                ));
-                continue;
-            };
-            let list = lists.get(&member.member_of).and_then(Option::as_ref);
-            let current = list
-                .and_then(|l| l.iter().find(|e| e.key == member.member))
-                .map(|e| e.state.clone());
-            let recorded = member.recorded_entry();
-            let known = current.clone().or(recorded);
-            let Some(known) = known else {
-                ws.diagnostics.push(err(
-                    "member",
-                    format!(
-                        "`{}` does not list `{}`, and this member was never produced",
-                        member.member_of, member.member
-                    ),
-                ));
-                continue;
-            };
-            let (file, diagnostics) = compose_file(&members, member, &known.fields);
-            ws.diagnostics
-                .extend(diagnostics.into_iter().map(|d| d.in_file(&rel)));
-            let Some(file) = file else { continue };
-            let Some(subject) = subject_of(path, &file) else {
-                continue;
-            };
-            let membership = Membership {
-                parent: member.member_of.clone(),
-                key: member.member.clone(),
-                listed: list.map(|_| current.is_some()),
-                current,
-            };
-            ws.insert(
-                layout,
-                &mut by_subject,
-                path,
-                file,
-                subject,
-                Some(membership),
-            );
+            ws.insert(layout, &mut by_subject, path, file, subject);
         }
 
         ws.check_references();
@@ -454,7 +321,6 @@ impl Workspace {
     }
 
     /// Adds a pair, unless its id or subject is taken.
-    #[allow(clippy::too_many_arguments)]
     fn insert(
         &mut self,
         layout: &Layout,
@@ -462,71 +328,62 @@ impl Workspace {
         path: &Path,
         file: EvidenceFile,
         subject: PathBuf,
-        membership: Option<Membership>,
     ) {
         let ws = self;
         let rel = layout.relative(path);
-        {
-            if let Some(&existing) = ws.by_id.get(&file.id) {
-                ws.diagnostics.push(
-                    Diagnostic::error(
-                        "duplicate-id",
-                        format!(
-                            "id `{}` is already used by {}",
-                            file.id, ws.pairs[existing].evid_rel
-                        ),
-                    )
-                    .in_file(&rel),
-                );
-                return;
-            }
-            if let Some(other) = by_subject.get(&subject) {
-                ws.diagnostics.push(
-                    Diagnostic::error(
-                        "duplicate-subject",
-                        format!(
-                            "{} is already described by {other}",
-                            layout.relative(&subject)
-                        ),
-                    )
-                    .in_file(&rel)
-                    .at_pointer("/subject"),
-                );
-                return;
-            }
-            let outside_project = !inside(layout.root(), &subject);
-            if outside_project {
-                ws.diagnostics.push(
-                    Diagnostic::warning(
-                        "subject-outside-project",
-                        format!(
-                            "the subject {} is outside the project: a checkout of the project \
-                             alone does not contain it",
-                            subject.display()
-                        ),
-                    )
-                    .in_file(&rel)
-                    .at_pointer("/subject"),
-                );
-            }
-            by_subject.insert(subject.clone(), rel.clone());
-            ws.by_id.insert(file.id.clone(), ws.pairs.len());
-            ws.pairs.push(Pair {
-                id: file.id.clone(),
-                subject_rel: layout.relative(&subject),
-                evid_path: path.to_path_buf(),
-                subject_path: subject,
-                evid_rel: rel,
-                file,
-                outside_project,
-                membership,
-            });
+        if let Some(&existing) = ws.by_id.get(&file.id) {
+            ws.diagnostics.push(
+                Diagnostic::error(
+                    "duplicate-id",
+                    format!(
+                        "id `{}` is already used by {}",
+                        file.id, ws.pairs[existing].evid_rel
+                    ),
+                )
+                .in_file(&rel),
+            );
+            return;
         }
-    }
-
-    /// Every member evidence file on disk.
-    pub(crate) fn member_files(&self) -> &[MemberOnDisk] {
-        &self.member_files
+        if let Some(other) = by_subject.get(&subject) {
+            ws.diagnostics.push(
+                Diagnostic::error(
+                    "duplicate-subject",
+                    format!(
+                        "{} is already described by {other}",
+                        layout.relative(&subject)
+                    ),
+                )
+                .in_file(&rel)
+                .at_pointer("/subject"),
+            );
+            return;
+        }
+        let outside_project = !inside(layout.root(), &subject);
+        if outside_project {
+            ws.diagnostics.push(
+                Diagnostic::warning(
+                    "subject-outside-project",
+                    format!(
+                        "the subject {} is outside the project: a checkout of the project \
+                         alone does not contain it",
+                        subject.display()
+                    ),
+                )
+                .in_file(&rel)
+                .at_pointer("/subject"),
+            );
+        }
+        by_subject.insert(subject.clone(), rel.clone());
+        ws.by_id.insert(file.id.clone(), ws.pairs.len());
+        ws.pairs.push(Pair {
+            id: file.id.clone(),
+            subject_rel: layout.relative(&subject),
+            evid_path: path.to_path_buf(),
+            subject_path: subject,
+            evid_rel: rel,
+            file,
+            outside_project,
+        });
     }
 
     /// All pairs, in discovery order (sorted by path).
@@ -606,9 +463,8 @@ impl Workspace {
             .collect()
     }
 
-    /// The nodes a node must run after: the subject writer of each current input, the
-    /// subject writer of a member's parent, and, for a production that does not write the
-    /// subject, the subject writer of its own pair.
+    /// The nodes a node must run after: the subject writer of each current input and, for a
+    /// production that does not write the subject, the subject writer of its own pair.
     pub(crate) fn node_dependencies(&self, node: &Node) -> Vec<Node> {
         let Some(pair) = self.get(&node.pair) else {
             return Vec::new();
@@ -637,9 +493,6 @@ impl Workspace {
             if !input.is_fixed() {
                 add(writer(input.id()));
             }
-        }
-        if let Some(m) = &pair.membership {
-            add(writer(&m.parent));
         }
         if !production.writes_subject() {
             add(writer(&pair.id));
@@ -800,10 +653,10 @@ pub(crate) fn normalize(path: &Path) -> PathBuf {
             std::path::Component::CurDir => {}
             std::path::Component::ParentDir => {
                 if !out.pop() {
-                    out.push("..");
+                    out.push(component);
                 }
             }
-            other => out.push(other),
+            c => out.push(c),
         }
     }
     out
@@ -811,8 +664,8 @@ pub(crate) fn normalize(path: &Path) -> PathBuf {
 
 fn absolutize(cwd: &Path, path: &Path) -> PathBuf {
     if path.is_absolute() {
-        path.to_path_buf()
+        normalize(path)
     } else {
-        cwd.join(path)
+        normalize(&cwd.join(path))
     }
 }

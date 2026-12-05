@@ -116,3 +116,16 @@ fn dependent_adoptions_rollback_together_and_preserve_database_rows() {
     drop(lock);
     assert_eq!(journal.read_lock().unwrap().pending(), 0);
 }
+
+#[test]
+fn failed_rollback_marker_blocks_recovery_instead_of_silently_discarding_damage() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = crate::journal::Journal::at(dir.path());
+    let op_dir = dir.path().join("journal/operation");
+    std::fs::create_dir_all(&op_dir).unwrap();
+    std::fs::write(op_dir.join("FAILED"), b"rollback failed").unwrap();
+
+    let err = journal.recover().unwrap_err();
+    assert!(err.to_string().contains("rollback failed"), "{err}");
+    assert!(op_dir.join("FAILED").is_file());
+}

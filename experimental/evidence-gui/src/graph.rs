@@ -1,6 +1,6 @@
 //! A trace of the selected Evidence ID. Arrows follow the flow from grounds to users.
 
-use evidence_client::core::{Edge, Relation};
+use evidence_client::{Edge, Relation};
 use gpui::{
     Context, Div, FontWeight, MouseButton, PathBuilder, canvas, div, point, prelude::*, px, rgb,
 };
@@ -16,36 +16,31 @@ const TRUNK: f32 = 48.;
 impl Workbench {
     pub fn graph_toolbar(&self, cx: &Context<Self>) -> Div {
         row().gap_1().children(
-            [
-                None,
-                Some(Relation::Claim),
-                Some(Relation::Input),
-                Some(Relation::Member),
-            ]
-            .into_iter()
-            .map(|filter| {
-                let (label, color) = filter.map_or(("All Links", DIM), relation);
-                let active = self.relation_filter == filter;
-                button(
-                    label,
-                    label,
-                    if active {
-                        Button::Neutral
-                    } else {
-                        Button::Quiet
-                    },
-                )
-                .h(px(23.))
-                .px_2()
-                .when_some(filter, |item, _| item.child(dot(color, 5.)))
-                .when(active, |item| {
-                    item.bg(rgb(ACCENT_BG)).border_color(rgb(ACCENT_BG))
-                })
-                .on_click(cx.listener(move |v, _, _, cx| {
-                    v.relation_filter = filter;
-                    cx.notify();
-                }))
-            }),
+            [None, Some(Relation::Claim), Some(Relation::Input)]
+                .into_iter()
+                .map(|filter| {
+                    let (label, color) = filter.map_or(("All Links", DIM), relation);
+                    let active = self.relation_filter == filter;
+                    button(
+                        label,
+                        label,
+                        if active {
+                            Button::Neutral
+                        } else {
+                            Button::Quiet
+                        },
+                    )
+                    .h(px(23.))
+                    .px_2()
+                    .when_some(filter, |item, _| item.child(dot(color, 5.)))
+                    .when(active, |item| {
+                        item.bg(rgb(ACCENT_BG)).border_color(rgb(ACCENT_BG))
+                    })
+                    .on_click(cx.listener(move |v, _, _, cx| {
+                        v.relation_filter = filter;
+                        cx.notify();
+                    }))
+                }),
         )
     }
 

@@ -6,14 +6,16 @@ use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail};
-use core::distributed::{Difference, Issue, LogEntry, SyncOptions};
-use core::format::{ContentMode, Diagnostic, ObjectId, RefVersion, Selector};
-use core::{AddOptions, Edge, Event, Health, Layer, PairView, PinOptions, Project, UpdateOptions};
 use evidence_assess::report::{self, CoverageReport, RequirementCoverage, UsageReport};
 use evidence_assess::{
-    Assess, AssessReport, AssessRequest, AssessmentFile, AssessmentOutcome, Assessments,
+    Assess, AssessReport, AssessRequest, AssessmentFile, AssessmentOutcome, Assessments, Provider,
 };
-use evidence_client::{Client, GraphReport, core};
+use evidence_client::{
+    AddOptions, Client, ContentMode, Diagnostic, DiffFilter, Difference, Edge, Error, Health,
+    Issue, Layer, LogEntry, ObjectId, PairView, PinOptions, Project, RefVersion, Selector,
+    SyncOptions, UpdateOptions,
+};
+use evidence_graph::{GraphExtension, GraphReport, GraphRequest};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -252,7 +254,6 @@ impl Tab {
 
 pub(crate) struct History {
     pub versions: Vec<LogEntry>,
-    pub events: Result<Vec<Event>>,
 }
 
 pub(crate) struct Coverage {
@@ -293,11 +294,12 @@ pub(crate) fn inspect_pair(
     all_branches: bool,
 ) -> Result<Detail> {
     if tab == Tab::History {
-        let (versions, events) = project.pair_history(id, all_branches)?;
-        return Ok(Detail::History(History {
-            versions,
-            events: Ok(events),
-        }));
+        let versions = match project.version_log(id, None, all_branches) {
+            Ok(versions) => versions,
+            Err(Error::NotFound(_)) if project.pair(id).is_some() => Vec::new(),
+            Err(error) => return Err(error.into()),
+        };
+        return Ok(Detail::History(History { versions }));
     }
     let pair = project
         .pair(id)
@@ -424,11 +426,18 @@ pub(crate) fn excerpt(root: &Path, request: Excerpt) -> Result<String> {
 }
 
 pub(crate) fn diff(root: &Path, left: &str, right: Option<&str>) -> Result<Difference> {
-    Ok(Client::new(root).project()?.version_diff(left, right)?)
+    Ok(Client::new(root).version_diff(left, right, DiffFilter::default())?)
 }
 
 pub(crate) fn query(root: &Path, query: &str) -> Result<GraphReport> {
-    Client::new(root).graph(Some(query))
+    let mut client = Client::new(root);
+    let graph = client.register(GraphExtension);
+    client.call(
+        graph,
+        GraphRequest {
+            query: Some(query.to_owned()),
+        },
+    )
 }
 
 #[derive(Debug, Clone)]
@@ -578,11 +587,25 @@ impl Operation {
                 );
             }
             Self::Replay { target, run } => {
-                return assess(
-                    client,
-                    Assess::default(),
-                    AssessRequest::Replay { target, run },
-                );
+                let project = client.project()?;
+                let pair = project.find(&target)?;
+                let archive = Assessments::new(&project).archive(pair, run)?;
+                let connection = &archive.exchange["connection"];
+                let settings = Assess {
+                    provider: connection
+                        .get("provider")
+                        .and_then(|v| serde_json::from_value::<Provider>(v.clone()).ok()),
+                    endpoint: connection
+                        .get("endpoint")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned),
+                    model: connection
+                        .get("model")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned),
+                    ..Assess::default()
+                };
+                return assess(client, settings, AssessRequest::Replay { target, run });
             }
             operation => operation,
         };
@@ -717,10 +740,9 @@ impl Operation {
     }
 }
 
-fn assess(client: Client, settings: Assess, request: AssessRequest) -> Result<Outcome> {
-    let mut extensions = client.extensions();
-    extensions.register("assess", settings)?;
-    match extensions.call("assess", request)? {
+fn assess(mut client: Client, settings: Assess, request: AssessRequest) -> Result<Outcome> {
+    let handle = client.register(settings);
+    match client.call(handle, request)? {
         AssessReport::Evaluation { id, results } => {
             let needs_attention = results
                 .iter()

@@ -146,7 +146,7 @@ locator = {{ {key} = "observed" }}
 fn merges_independent_definition_changes_by_claim_id() {
     let root = tempfile::tempdir().unwrap();
     let store = evidence_ledger::Ledger::at(root.path());
-    let base = Record::new(
+    let mut base = Record::new(
         "notes".into(),
         "notes.md.evid".into(),
         r#"# Documented notes
@@ -162,6 +162,7 @@ evidence = ["first"]
 "#
         .into(),
     );
+    base.dependencies.insert("first".into());
     let ancestor = store.save(&base).unwrap();
     let left = Record {
         parents: vec![ancestor],

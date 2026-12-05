@@ -332,7 +332,7 @@ impl<'a> Resolver<'a> {
                 else {
                     return Err(ResolveError::NeverProduced(pair.id.clone()));
                 };
-                self.stored(content.snapshot, content.storage, content.directory)
+                self.stored(content.snapshot, Some(content.storage), content.directory)
             }
             ContentMode::Editable => {
                 let captures = self.capture_cache(pair);
@@ -372,22 +372,16 @@ impl<'a> Resolver<'a> {
         &self,
         id: ObjectId,
         storage: Option<SnapshotStorage>,
-        directory: Option<bool>,
+        directory: bool,
     ) -> Result<Version, ResolveError> {
         let store = storage.map_or_else(|| self.store.clone(), |c| self.store.scoped(c.into()));
-        let object = match directory {
-            Some(directory) => ObjectRef {
-                digest: id,
-                kind: if directory {
-                    ObjectKind::Tree
-                } else {
-                    ObjectKind::Blob
-                },
+        let object = ObjectRef {
+            digest: id,
+            kind: if directory {
+                ObjectKind::Tree
+            } else {
+                ObjectKind::Blob
             },
-            None => store.reference(id).map_err(|e| match e {
-                evidence_ledger::objects::Error::NotFound(_) => ResolveError::NotStored(id.short()),
-                other => ResolveError::Unreadable(other.to_string()),
-            })?,
         };
         if store.contains_ref(object) {
             Ok(Version::Stored(object, storage))
@@ -405,12 +399,12 @@ impl<'a> Resolver<'a> {
                 .content
                 .iter()
                 .filter(|c| c.snapshot == id)
-                .map(|c| c.storage)
+                .map(|c| Some(c.storage))
                 .chain(
                     state
                         .pins
                         .values()
-                        .filter(|p| p.content.snapshot == Some(id))
+                        .filter(|p| p.content.snapshot == id)
                         .map(|p| p.content.storage),
                 )
                 .reduce(|a, b| if a == b { a } else { None })
@@ -424,13 +418,26 @@ impl<'a> Resolver<'a> {
             }
             storage => storage,
         };
-        self.stored(
-            id,
-            storage,
-            pair.and_then(|p| p.file.state.as_ref()?.content.as_ref())
-                .filter(|c| c.snapshot == id)
-                .and_then(|c| c.directory),
-        )
+        let directory = if let Some(directory) = pair
+            .and_then(|p| p.file.state.as_ref()?.content.as_ref())
+            .filter(|c| c.snapshot == id)
+            .map(|c| c.directory)
+        {
+            directory
+        } else {
+            let store = storage.map_or_else(|| self.store.clone(), |c| self.store.scoped(c.into()));
+            store
+                .reference(id)
+                .map_err(|e| match e {
+                    evidence_ledger::objects::Error::NotFound(_) => {
+                        ResolveError::NotStored(id.short())
+                    }
+                    other => ResolveError::Unreadable(other.to_string()),
+                })?
+                .kind
+                == ObjectKind::Tree
+        };
+        self.stored(id, storage, directory)
     }
 
     /// The version a reference resolves to.

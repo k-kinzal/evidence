@@ -304,9 +304,7 @@ impl Store {
             self.decrypt(encrypted, kind, &id, &existing, io::sink())?;
             return Ok(id);
         }
-        tmp.as_file()
-            .sync_all()
-            .map_err(|e| Error::io(tmp.path(), e))?;
+        crate::fs::sync_file(tmp.as_file()).map_err(|e| Error::io(tmp.path(), e))?;
         persist_addressed(tmp, &self.sealed_path(kind, &sealed), sealed)?;
         let index_dir = encrypted.index.join(kind.dir());
         fs::create_dir_all(&index_dir).map_err(|e| Error::io(&index_dir, e))?;
@@ -315,10 +313,7 @@ impl Store {
         reference
             .write_all(sealed.to_string().as_bytes())
             .map_err(|e| Error::io(reference.path(), e))?;
-        reference
-            .as_file()
-            .sync_all()
-            .map_err(|e| Error::io(reference.path(), e))?;
+        crate::fs::sync_file(reference.as_file()).map_err(|e| Error::io(reference.path(), e))?;
         if !persist_once(reference, &index)? {
             let existing = Self::sealed_id(encrypted, kind, &id)?
                 .ok_or(Error::Corrupt("missing encrypted object index"))?;
@@ -546,11 +541,26 @@ impl Store {
     }
 
     fn materialize_entry(&self, kind: EntryKind, id: &ObjectId, dest: &Path) -> Result<(), Error> {
+        self.materialize_entry_at(kind, id, dest, 0)
+    }
+
+    fn materialize_entry_at(
+        &self,
+        kind: EntryKind,
+        id: &ObjectId,
+        dest: &Path,
+        depth: usize,
+    ) -> Result<(), Error> {
         match kind {
             EntryKind::Tree => {
                 fs::create_dir(dest).map_err(|e| Error::io(dest, e))?;
                 for entry in self.read_tree(id)?.entries() {
-                    self.materialize_entry(entry.kind, &entry.id, &dest.join(&entry.name))?;
+                    self.materialize_entry_at(
+                        entry.kind,
+                        &entry.id,
+                        &dest.join(&entry.name),
+                        depth + 1,
+                    )?;
                 }
             }
             EntryKind::File | EntryKind::Executable => {
@@ -565,6 +575,11 @@ impl Store {
                 let target = self.read_blob(id)?;
                 let target = String::from_utf8(target)
                     .map_err(|_| Error::Corrupt("symlink target is not UTF-8"))?;
+                if !is_safe_symlink_target(&target, depth, &[".evidence", ".git"]) {
+                    return Err(Error::Corrupt(
+                        "symlink target escapes tree root or references reserved directory",
+                    ));
+                }
                 make_symlink(&target, dest)?;
             }
         }
@@ -941,6 +956,40 @@ fn set_executable(path: &Path) -> Result<(), Error> {
 #[cfg(not(unix))]
 fn set_executable(_: &Path) -> Result<(), Error> {
     Ok(())
+}
+
+/// Validates that a symlink target inside a tree at `depth` stays within the tree root
+/// and does not traverse into reserved directories.
+pub(crate) fn is_safe_symlink_target(target: &str, depth: usize, reserved_names: &[&str]) -> bool {
+    if target.is_empty()
+        || target.starts_with('/')
+        || target.contains(['\\', ':', '\0'])
+        || target.chars().any(char::is_control)
+    {
+        return false;
+    }
+    let mut cur_depth: usize = depth.saturating_sub(1);
+    for part in target.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => {
+                if cur_depth == 0 {
+                    return false;
+                }
+                cur_depth -= 1;
+            }
+            name => {
+                if reserved_names
+                    .iter()
+                    .any(|reserved| name.eq_ignore_ascii_case(reserved))
+                {
+                    return false;
+                }
+                cur_depth += 1;
+            }
+        }
+    }
+    true
 }
 
 #[cfg(unix)]

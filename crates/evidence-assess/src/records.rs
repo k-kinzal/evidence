@@ -1,17 +1,39 @@
-//! Versioned claim inputs and `.asse` records produced by external evaluators.
+//! Versioned claim inputs and evaluation records produced by external evaluators.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use evidence::format::{ObjectId, SnapshotStorage};
-use evidence::{
-    CapturedClaim, ClaimVersion, Error, Pair, Project, RecordTransaction, Result, SelectedText,
-};
+use evidence::format::{ObjectId, RefVersion, SnapshotStorage};
+use evidence::{Error, Pair, Project, Result, SelectedSpan};
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 const VERSION: u32 = 1;
 const NAMESPACE: &str = "assess";
+
+/// Exact claim definition, statement span, and cited spans frozen together for assessment.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ClaimVersion {
+    /// Claim identifier within `statement.evidence`.
+    pub claim: String,
+    /// Canonical fingerprint of the claim definition.
+    pub definition: ObjectId,
+    /// Frozen statement span of the claim.
+    pub statement: SelectedSpan,
+    /// Frozen cited evidence spans in definition order.
+    pub citations: Vec<SelectedSpan>,
+}
+
+/// Frozen text and identity of one claim ready to be sent to an external evaluator.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CapturedClaim {
+    /// Exact claim and input versions.
+    pub target: ClaimVersion,
+    /// Resolved claim statement text.
+    pub statement: String,
+    /// Resolved cited text excerpts, matching `target.citations`.
+    pub citations: Vec<String>,
+}
 
 /// The outcome of asking an evaluator about a claim.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -60,7 +82,7 @@ pub struct AssessmentMethod {
 /// A recorded run, restricted to the results for one Evidence subject.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AssessmentRun {
-    /// Content address of the complete run, shared by its sidecars.
+    /// Content address of the complete run.
     pub id: ObjectId,
     /// Storage class of the archive.
     pub storage: SnapshotStorage,
@@ -73,7 +95,7 @@ pub struct AssessmentRun {
     pub results: Vec<AssessmentResult>,
 }
 
-/// Evaluation history in a `.asse` sidecar next to an Evidence definition.
+/// Evaluation history reconstructed from Core's managed evaluation records for one subject.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AssessmentFile {
@@ -95,447 +117,243 @@ pub struct AssessmentArchive {
     /// Evaluator and assessment kind.
     #[serde(flatten)]
     pub method: AssessmentMethod,
-    /// All of the run's results, including results linked from other sidecars.
+    /// All of the run's results across participating subjects.
     pub results: Vec<AssessmentResult>,
     /// Opaque evaluator metadata and the original requests and responses.
     pub exchange: Value,
 }
 
-#[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Sidecar {
-    version: u32,
-    evidence: String,
-    runs: Vec<SidecarRun>,
-}
-
-#[derive(Serialize, Deserialize)]
-#[serde(untagged)]
-enum SidecarRun {
-    Sealed { key: ObjectId, sealed: String },
-    Plain(AssessmentRun),
-}
-
-fn sidecar_context(pair: &Pair) -> Vec<u8> {
-    let mut context = b"evidence-assessment-sidecar/v1\0".to_vec();
-    context.extend(pair.id.as_bytes());
-    context
-}
-
-impl AssessmentFile {
-    pub(crate) fn path(pair: &Pair) -> std::path::PathBuf {
-        pair.evid_path.with_extension("asse")
-    }
-
-    fn read(project: &Project, pair: &Pair) -> Result<Option<Self>> {
-        Sidecar::read(pair)?
-            .map(|record| {
-                let runs = record
-                    .runs
-                    .iter()
-                    .filter_map(|run| {
-                        run.open(pair, |key, context, sealed| {
-                            project.open_local(key, context, sealed)
-                        })
-                        .transpose()
-                    })
-                    .collect::<Result<_>>()?;
-                Ok(Self {
-                    version: record.version,
-                    evidence: record.evidence,
-                    runs,
-                })
-            })
-            .transpose()
-    }
-}
-
-impl SidecarRun {
-    fn open(
-        &self,
-        pair: &Pair,
-        open: impl FnOnce(ObjectId, &[u8], &[u8]) -> Result<Option<zeroize::Zeroizing<Vec<u8>>>>,
-    ) -> Result<Option<AssessmentRun>> {
-        match self {
-            Self::Plain(run) if run.storage == SnapshotStorage::Plain => Ok(Some(run.clone())),
-            Self::Plain(_) => Err(Error::Invalid(
-                "confidential assessment must be sealed".into(),
-            )),
-            Self::Sealed { key, sealed } => {
-                let path = AssessmentFile::path(pair);
-                let sealed =
-                    hex::decode(sealed).map_err(|error| Error::Invalid(error.to_string()))?;
-                let Some(bytes) = open(*key, &sidecar_context(pair), &sealed)? else {
-                    return Ok(None);
-                };
-                serde_json::from_slice(&bytes)
-                    .map(Some)
-                    .map_err(|error| Error::Invalid(format!("{}: {error}", path.display())))
-            }
-        }
-    }
-
-    fn seal(tx: &RecordTransaction<'_>, pair: &Pair, run: AssessmentRun) -> Result<Self> {
-        if run.storage == SnapshotStorage::Plain {
-            return Ok(Self::Plain(run));
-        }
-        let bytes = zeroize::Zeroizing::new(
-            serde_json::to_vec(&run).map_err(|error| Error::Invalid(error.to_string()))?,
-        );
-        let (key, sealed) = tx.seal_local(&sidecar_context(pair), &bytes)?;
-        Ok(Self::Sealed {
-            key,
-            sealed: hex::encode(sealed),
-        })
-    }
-}
-
-impl Sidecar {
-    fn encode(&self) -> Result<Vec<u8>> {
-        let mut bytes =
-            serde_json::to_vec_pretty(self).map_err(|error| Error::Invalid(error.to_string()))?;
-        bytes.push(b'\n');
-        Ok(bytes)
-    }
-
-    fn read(pair: &Pair) -> Result<Option<Self>> {
-        let path = AssessmentFile::path(pair);
-        match std::fs::symlink_metadata(&path) {
-            Ok(meta) if meta.is_file() => {}
-            Ok(_) => {
-                return Err(Error::Invalid(format!(
-                    "{} is not a regular file",
-                    path.display()
-                )));
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-            Err(e) => return Err(Error::Io { path, source: e }),
-        }
-        let bytes = std::fs::read(&path).map_err(|source| Error::Io {
-            path: path.clone(),
-            source,
-        })?;
-        let record: Self = serde_json::from_slice(&bytes)
-            .map_err(|e| Error::Invalid(format!("{}: {e}", path.display())))?;
-        if record.version != VERSION || record.evidence != pair.id {
-            return Err(Error::Invalid(format!(
-                "{} has an unsupported version or belongs to a different Evidence ID",
-                path.display()
-            )));
-        }
-        Ok(Some(record))
-    }
-}
-
-fn check_path(tx: &RecordTransaction<'_>, pair: &Pair) -> Result<()> {
-    let path = AssessmentFile::path(pair);
-    if tx.pairs().iter().any(|other| other.subject_path == path) {
-        return Err(Error::Invalid(format!(
-            "{} is already an Evidence subject",
-            path.display()
-        )));
-    }
-    Ok(())
-}
-
-/// Reads and writes the assessment extension's records for one project.
+/// Reads and writes the assessment extension's records through Core's managed evaluation store.
 #[derive(Debug)]
 pub struct Assessments<'a> {
     project: &'a Project,
 }
 
 impl<'a> Assessments<'a> {
-    /// Uses the given project's evidence graph and object store.
+    /// Uses the given project's evidence graph and object store for read-only inspection.
     pub fn new(project: &'a Project) -> Self {
         Self { project }
     }
 
-    /// Freezes the selected claims and checks that their companion files are usable.
-    pub fn capture(&self, targets: &[(String, String)]) -> Result<Vec<CapturedClaim>> {
-        self.project.record(|tx| {
-            for (id, _) in targets {
-                let pair = tx.pair(id).ok_or_else(|| Error::NotFound(id.clone()))?;
-                check_path(tx, pair)?;
-                if let Some(sidecar) = Sidecar::read(pair)? {
-                    for run in sidecar.runs {
-                        run.open(pair, |key, context, sealed| {
-                            tx.open_local(key, context, sealed)
-                        })?;
-                    }
+    /// Freezes the selected claims and their citations in a single Core transaction.
+    pub fn capture(
+        project: &mut Project,
+        targets: &[(String, String)],
+    ) -> Result<Vec<CapturedClaim>> {
+        project.record(|tx| {
+            let mut captured = Vec::with_capacity(targets.len());
+            for (evidence_id, claim_id) in targets {
+                let pair = tx
+                    .pair(evidence_id)
+                    .ok_or_else(|| Error::NotFound(evidence_id.clone()))?;
+                let (claim, _) = pair
+                    .file
+                    .claim(claim_id)
+                    .ok_or_else(|| Error::NotFound(format!("{evidence_id}#{claim_id}")))?;
+                let claim = claim.clone();
+                let definition = tx.claim_fingerprint(&claim);
+                let (statement_span, statement) =
+                    tx.select_span(evidence_id, RefVersion::Current, None, Some(&claim.select))?;
+                let mut citation_spans = Vec::with_capacity(claim.evidence.len());
+                let mut citations = Vec::with_capacity(claim.evidence.len());
+                for reference in &claim.evidence {
+                    let (span, text) = tx.select_span(
+                        reference.id(),
+                        reference.version(),
+                        reference.path(),
+                        reference.selector(),
+                    )?;
+                    citation_spans.push(span);
+                    citations.push(text);
                 }
+                captured.push(CapturedClaim {
+                    target: ClaimVersion {
+                        claim: claim.id,
+                        definition,
+                        statement: statement_span,
+                        citations: citation_spans,
+                    },
+                    statement,
+                    citations,
+                });
             }
-            tx.capture_claims(targets)
+            Ok(captured)
         })
     }
 
-    /// Records an evaluator exchange and its results.
+    /// Records an evaluator exchange and its results through Core's evaluation API.
     pub fn record(
-        &self,
+        project: &mut Project,
         method: AssessmentMethod,
         exchange: Value,
         results: Vec<AssessmentResult>,
     ) -> Result<ObjectId> {
-        self.record_run(method, exchange, results, None)
+        record_run(project, method, exchange, results, None)
     }
 
     /// Records another evaluation of the exact inputs and requests of a previous run.
     pub fn record_replay(
-        &self,
+        project: &mut Project,
         target: &str,
         source: ObjectId,
         method: AssessmentMethod,
         exchange: Value,
         results: Vec<AssessmentResult>,
     ) -> Result<ObjectId> {
-        self.record_run(
+        let target_id = project.find(target)?.id.clone();
+        record_run(
+            project,
             method,
             exchange,
             results,
-            Some((&self.project.find(target)?.id, source)),
+            Some((&target_id, source)),
         )
     }
 
-    fn record_run(
-        &self,
-        method: AssessmentMethod,
-        exchange: Value,
-        results: Vec<AssessmentResult>,
-        replay: Option<(&str, ObjectId)>,
-    ) -> Result<ObjectId> {
-        if results.is_empty() {
-            return Err(Error::Invalid(
-                "an assessment must have at least one result".into(),
-            ));
-        }
-        let at = self.project.timestamp();
-        self.project.record(|tx| {
-            let archive = AssessmentArchive {
-                version: VERSION,
-                at,
-                method,
-                results,
-                exchange,
-            };
-            let archive_bytes =
-                serde_json::to_vec(&archive).map_err(|e| Error::Invalid(e.to_string()))?;
-            let mut per_pair = BTreeMap::<_, Vec<_>>::new();
-            for result in &archive.results {
-                per_pair
-                    .entry(result.target.statement.evidence.clone())
-                    .or_default()
-                    .push(result.clone());
-            }
-            let owners = per_pair.keys().cloned().collect();
-            let mut inputs: Vec<_> = inputs(&archive).map(SelectedText::version).collect();
-            let object = if let Some((id, source)) = replay {
-                let pair = tx.pair(id).ok_or_else(|| Error::NotFound(id.to_owned()))?;
-                let (bytes, original, storage) = self.read_archive(pair, source)?;
-                if original.results.len() != archive.results.len()
-                    || original
-                        .results
-                        .iter()
-                        .zip(&archive.results)
-                        .any(|(old, next)| {
-                            old.target != next.target
-                                || old.request != next.request
-                                || old.question != next.question
-                        })
-                {
-                    return Err(Error::Invalid(format!(
-                        "replay inputs do not match assessment {source}"
-                    )));
-                }
-                inputs.push(tx.restore_blob(&bytes, storage)?);
-                tx.recover_attachment(NAMESPACE, owners, &archive_bytes, inputs, storage)?
-            } else {
-                tx.record_attachment(NAMESPACE, owners, &archive_bytes, inputs)?
-            };
-            let id = object.snapshot;
-            let storage = object
-                .storage
-                .ok_or_else(|| Error::Invalid("record storage unavailable".into()))?;
-            for (evidence, results) in per_pair {
-                let pair = tx
-                    .pair(&evidence)
-                    .ok_or_else(|| Error::NotFound(evidence.clone()))?;
-                check_path(tx, pair)?;
-                let mut sidecar = Sidecar::read(pair)?.unwrap_or(Sidecar {
-                    version: VERSION,
-                    evidence,
-                    runs: Vec::new(),
-                });
-                let mut existing = false;
-                for entry in &sidecar.runs {
-                    existing |= entry
-                        .open(pair, |key, context, sealed| {
-                            tx.open_local(key, context, sealed)
-                        })?
-                        .is_some_and(|run| run.id == id);
-                }
-                if existing {
-                    continue;
-                }
-                sidecar.runs.push(SidecarRun::seal(
-                    tx,
-                    pair,
-                    AssessmentRun {
-                        id,
-                        storage,
-                        at,
-                        method: archive.method.clone(),
-                        results,
-                    },
-                )?);
-                let path = AssessmentFile::path(pair);
-                tx.stage_file(&path, sidecar.encode()?)?;
-            }
-            Ok(id)
-        })
-    }
-
-    fn manifests(&self, pair: &Pair) -> Result<BTreeMap<ObjectId, ObjectId>> {
-        self.project.linked_objects(&pair.id, Some(NAMESPACE))
-    }
-
-    /// Reads local and linked public assessment runs for a pair.
+    /// Reads local and ledger-linked evaluation runs for a pair.
     pub fn file(&self, pair: &Pair) -> Result<Option<AssessmentFile>> {
-        let mut file = AssessmentFile::read(self.project, pair)?;
-        for (id, manifest) in self.manifests(pair)? {
-            if file
-                .as_ref()
-                .is_some_and(|file| file.runs.iter().any(|run| run.id == id))
+        let records = self.project.evaluations(&pair.id, NAMESPACE)?;
+        let mut runs_by_id = BTreeMap::new();
+        for record in records {
+            let id = record.object.snapshot;
+            let storage = record.object.storage.unwrap_or(SnapshotStorage::Encrypted);
+            let archive = decode_archive(&record.bytes, id)?;
+            let results: Vec<_> = archive
+                .results
+                .iter()
+                .filter(|result| result.target.statement.evidence == pair.id)
+                .cloned()
+                .collect();
+            if results.is_empty() || (storage == SnapshotStorage::Plain && !public_inputs(&archive))
             {
-                continue;
+                return Err(Error::Invalid(format!(
+                    "{}: invalid assessment archive {id}",
+                    pair.id
+                )));
             }
-            let (run, _, _) = match self.read_peer_archive(pair, id, manifest) {
-                Ok(record) => record,
-                Err(error) if error.missing_object() => continue,
-                Err(error) => return Err(error),
-            };
-            file.get_or_insert_with(|| AssessmentFile {
-                version: VERSION,
-                evidence: pair.id.clone(),
-                runs: Vec::new(),
-            })
-            .runs
-            .push(run);
+            runs_by_id.entry(id).or_insert(AssessmentRun {
+                id,
+                storage,
+                at: archive.at,
+                method: archive.method,
+                results,
+            });
         }
-        Ok(file)
+        if runs_by_id.is_empty() {
+            return Ok(None);
+        }
+        let mut runs: Vec<_> = runs_by_id.into_values().collect();
+        runs.sort_by(|left, right| left.at.cmp(&right.at).then_with(|| left.id.cmp(&right.id)));
+        Ok(Some(AssessmentFile {
+            version: VERSION,
+            evidence: pair.id.clone(),
+            runs,
+        }))
     }
 
     /// Opens the original exchange and results, verifying the recorded identity.
     pub fn archive(&self, pair: &Pair, id: ObjectId) -> Result<AssessmentArchive> {
-        self.read_archive(pair, id).map(|(_, archive, _)| archive)
+        read_archive(self.project, pair, id).map(|(_, archive, _)| archive)
     }
+}
 
-    fn read_archive(
-        &self,
-        pair: &Pair,
-        id: ObjectId,
-    ) -> Result<(Vec<u8>, AssessmentArchive, SnapshotStorage)> {
-        let file = AssessmentFile::read(self.project, pair)?;
-        if let Some(run) = file
-            .as_ref()
-            .and_then(|file| file.runs.iter().find(|run| run.id == id))
+fn record_run(
+    project: &mut Project,
+    method: AssessmentMethod,
+    exchange: Value,
+    results: Vec<AssessmentResult>,
+    replay: Option<(&str, ObjectId)>,
+) -> Result<ObjectId> {
+    if results.is_empty() {
+        return Err(Error::Invalid(
+            "an assessment must have at least one result".into(),
+        ));
+    }
+    let replay_source = if let Some((id, source)) = replay {
+        let pair = project
+            .pair(id)
+            .ok_or_else(|| Error::NotFound(id.to_owned()))?;
+        let (bytes, original, storage) = read_archive(project, pair, source)?;
+        if original.results.len() != results.len()
+            || original.results.iter().zip(&results).any(|(old, next)| {
+                old.target != next.target
+                    || old.request != next.request
+                    || old.question != next.question
+            })
         {
-            return read_local_archive(self.project, pair, run)
-                .map(|(bytes, archive)| (bytes, archive, run.storage));
+            return Err(Error::Invalid(format!(
+                "replay inputs do not match assessment {source}"
+            )));
         }
-        if let Some(&manifest) = self.manifests(pair)?.get(&id) {
-            return self
-                .read_peer_archive(pair, id, manifest)
-                .map(|(_, archive, bytes)| (bytes, archive, SnapshotStorage::Plain));
-        }
-        Err(Error::NotFound(format!("{} assessment {id}", pair.id)))
-    }
+        Some((bytes, storage))
+    } else {
+        None
+    };
 
-    fn read_peer_archive(
-        &self,
-        pair: &Pair,
-        id: ObjectId,
-        manifest: ObjectId,
-    ) -> Result<(AssessmentRun, AssessmentArchive, Vec<u8>)> {
-        let bytes = self
-            .project
-            .linked_blob(id, manifest)
-            .map_err(|error| digest_error(error, id))?;
-        let archive = decode_archive(&bytes, id)?;
-        let results: Vec<_> = archive
+    let at = project.timestamp();
+    project.record(|tx| {
+        let archive = AssessmentArchive {
+            version: VERSION,
+            at,
+            method,
+            results,
+            exchange,
+        };
+        let archive_bytes =
+            serde_json::to_vec(&archive).map_err(|e| Error::Invalid(e.to_string()))?;
+        let owners: BTreeSet<String> = archive
             .results
             .iter()
-            .filter(|result| result.target.statement.evidence == pair.id)
-            .cloned()
+            .map(|result| result.target.statement.evidence.clone())
             .collect();
-        if results.is_empty() || !public_inputs(&archive) {
+        for owner in &owners {
+            if tx.pair(owner).is_none() {
+                return Err(Error::NotFound(owner.clone()));
+            }
+        }
+        let mut inputs: Vec<_> = inputs(&archive).map(SelectedSpan::version).collect();
+        let object = if let Some((bytes, storage)) = replay_source {
+            inputs.push(tx.restore_blob(&bytes, storage)?);
+            tx.recover_attachment(NAMESPACE, owners, &archive_bytes, inputs, storage)?
+        } else {
+            tx.record_evaluation(NAMESPACE, owners, &archive_bytes, inputs)?
+        };
+        Ok(object.snapshot)
+    })
+}
+
+fn read_archive(
+    project: &Project,
+    pair: &Pair,
+    id: ObjectId,
+) -> Result<(Vec<u8>, AssessmentArchive, SnapshotStorage)> {
+    for record in project.evaluations(&pair.id, NAMESPACE)? {
+        if record.object.snapshot != id {
+            continue;
+        }
+        let storage = record.object.storage.unwrap_or(SnapshotStorage::Encrypted);
+        let archive = decode_archive(&record.bytes, id)?;
+        let has_pair = archive
+            .results
+            .iter()
+            .any(|result| result.target.statement.evidence == pair.id);
+        if !has_pair || (storage == SnapshotStorage::Plain && !public_inputs(&archive)) {
             return Err(Error::Invalid(format!(
-                "{}: invalid public assessment archive {id}",
+                "{}: invalid assessment archive {id}",
                 pair.id
             )));
         }
-        Ok((
-            AssessmentRun {
-                id,
-                at: archive.at,
-                method: archive.method.clone(),
-                storage: SnapshotStorage::Plain,
-                results,
-            },
-            archive,
-            bytes,
-        ))
+        return Ok((record.bytes, archive, storage));
     }
-}
-
-fn digest_error(error: Error, id: ObjectId) -> Error {
-    match error {
-        error if error.digest_mismatch() => {
-            Error::Invalid(format!("assessment archive {id} does not match its digest"))
-        }
-        other => other,
-    }
-}
-
-fn read_local_archive(
-    project: &Project,
-    pair: &Pair,
-    run: &AssessmentRun,
-) -> Result<(Vec<u8>, AssessmentArchive)> {
-    let id = run.id;
-    let bytes = match project.stored_blob(id, run.storage) {
-        Ok(bytes) => bytes,
-        Err(error) if error.missing_object() && run.storage == SnapshotStorage::Plain => {
-            let manifests = project.linked_objects(&pair.id, Some(NAMESPACE))?;
-            let manifest = manifests.get(&id).ok_or(error)?;
-            let bytes = project.linked_blob(id, *manifest)?;
-            if ObjectId::of(&bytes) != id {
-                return Err(Error::Invalid(format!(
-                    "assessment archive {id} does not match its digest"
-                )));
-            }
-            bytes
-        }
-        Err(error) => return Err(digest_error(error, id)),
-    };
-    let archive = decode_archive(&bytes, id)?;
-    if archive.at != run.at
-        || archive.method != run.method
-        || run.results.is_empty()
-        || run.storage == SnapshotStorage::Plain && !public_inputs(&archive)
-        || !archive
-            .results
-            .iter()
-            .filter(|result| result.target.statement.evidence == pair.id)
-            .eq(&run.results)
-    {
-        return Err(Error::Invalid(format!(
-            "{}: assessment sidecar does not match archive {id}",
-            pair.id
-        )));
-    }
-    Ok((bytes, archive))
+    Err(Error::NotFound(format!("{} assessment {id}", pair.id)))
 }
 
 fn decode_archive(bytes: &[u8], id: ObjectId) -> Result<AssessmentArchive> {
+    if ObjectId::of(bytes) != id {
+        return Err(Error::Invalid(format!(
+            "assessment archive {id} does not match its digest"
+        )));
+    }
     let archive: AssessmentArchive = serde_json::from_slice(bytes)
         .map_err(|e| Error::Invalid(format!("assessment archive {id}: {e}")))?;
     if archive.version != VERSION {
@@ -546,7 +364,7 @@ fn decode_archive(bytes: &[u8], id: ObjectId) -> Result<AssessmentArchive> {
     Ok(archive)
 }
 
-fn inputs(archive: &AssessmentArchive) -> impl Iterator<Item = &SelectedText> {
+fn inputs(archive: &AssessmentArchive) -> impl Iterator<Item = &SelectedSpan> {
     archive.results.iter().flat_map(|result| {
         std::iter::once(&result.target.statement).chain(&result.target.citations)
     })

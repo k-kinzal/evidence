@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use evidence_client::core::{Health, format::ContentMode};
+use evidence_client::{ContentMode, Health};
 use gpui::{
     AnyElement, Context, CursorStyle, Div, FontWeight, MouseButton, Pixels, Window, div,
     prelude::*, px, rgb,

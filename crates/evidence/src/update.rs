@@ -18,17 +18,14 @@ use crate::error::{Error, Result};
 use crate::exec::{self, RunContext, RunInput};
 use crate::fingerprint;
 use crate::format::{
-    Claim, ContentMode, ContentRecord, Diagnostic, FailedAttempt, InputVersion, Output, PinRecord,
-    Production, Reference, RunRecord, RunStatus, document,
+    Claim, ContentMode, ContentRecord, Diagnostic, FailedAttempt, Format, InputVersion, Output,
+    PinRecord, Production, Reference, RunRecord, RunStatus, document,
 };
-use crate::history::{self, Event, PinEvent};
 use crate::layout::Layout;
-use crate::membership::{self, MemberAction, MemberChange};
 use crate::pin::{self, PinSource};
 use crate::snapshot::{ResolveError, Resolver, Version, capture, disk_snapshot, snapshot_filter};
-use crate::status::{member_changed, production_reasons};
+use crate::status::production_reasons;
 use crate::storage_policy;
-use crate::subject_schema;
 use crate::workspace::{Node, Pair, Workspace};
 
 /// Options of [`update`].
@@ -167,9 +164,6 @@ pub struct UpdateReport {
     /// Selected pairs that were not run.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub skipped: Vec<Skipped>,
-    /// Members of lists that were added, moved, or removed.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub members: Vec<MemberChange>,
     /// Records received from configured peers.
     #[serde(skip_serializing_if = "is_zero")]
     pub fetched: usize,
@@ -179,20 +173,8 @@ pub struct UpdateReport {
     /// Accepted encrypted snapshots recovered from their exact inputs during this update.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub restored: Vec<String>,
-    /// Schema problems still present in the working tree after the update.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub schema_issues: Vec<SchemaIssue>,
     /// Problems found while discovering and validating definitions in scope.
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub diagnostics: Vec<Diagnostic>,
-}
-
-/// A schema or working subject that needs attention.
-#[derive(Debug, Clone, Serialize)]
-pub struct SchemaIssue {
-    /// Evidence id.
-    pub id: String,
-    /// Schema and subject diagnostics for the pair.
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -215,11 +197,9 @@ impl UpdateReport {
                         .any(|i| matches!(i.code, "conflict" | "local-edit" | "missing-object"))))
     }
 
-    /// Whether the update left failures, invalid definitions, or schema issues to review.
+    /// Whether the update left failures or invalid definitions to review.
     pub fn needs_attention(&self) -> bool {
-        self.has_failures()
-            || self.diagnostics.iter().any(Diagnostic::is_error)
-            || !self.schema_issues.is_empty()
+        self.has_failures() || self.diagnostics.iter().any(Diagnostic::is_error)
     }
 }
 
@@ -231,7 +211,6 @@ const RUN_CODES: &[&str] = &[
     "storage-changed",
     "output-missing",
     "modified",
-    "member-changed",
 ];
 
 /// Updates evidence. See [`UpdateOptions`] for selection and propagation rules.
@@ -294,18 +273,6 @@ pub(crate) fn execute_plan(
         ws.pairs().iter().map(|p| p.id.clone()).collect()
     };
 
-    // Lists may already be ahead of their members (a new `[members]`, a checkout).
-    if !opts.dry_run {
-        let parents: Vec<String> = ws
-            .pairs()
-            .iter()
-            .filter(|p| p.file.members.is_some())
-            .map(|p| p.id.clone())
-            .collect();
-        if sync_members(work, layout, &ws, &parents, now, &mut report) {
-            ws = load_workspace()?;
-        }
-    }
     let jobs = opts
         .jobs
         .or(layout.config().config.execution.jobs)
@@ -325,21 +292,7 @@ pub(crate) fn execute_plan(
     let mut restored = if opts.dry_run {
         HashSet::new()
     } else {
-        let mut restored = HashSet::new();
-        loop {
-            let found = crate::plain::restore_available(work, &mut ws, isolated)?;
-            let lists: Vec<_> = found
-                .iter()
-                .filter(|id| ws.get(id).is_some_and(|p| p.file.members.is_some()))
-                .cloned()
-                .collect();
-            restored.extend(found);
-            if lists.is_empty() {
-                break;
-            }
-            sync_members(work, layout, &ws, &lists, now, &mut report);
-            ws = load_workspace()?;
-        }
+        let mut restored = crate::plain::restore_available(work, &mut ws, isolated)?;
         restored.extend(crate::replay::restore_available(
             work,
             &mut ws,
@@ -348,18 +301,16 @@ pub(crate) fn execute_plan(
         )?);
         restored
     };
-    let mut levels = ws.run_levels()?;
+    let levels = ws.run_levels()?;
     let mut changed: HashSet<Node> = HashSet::new();
     let mut ran: HashSet<Node> = HashSet::new();
     let mut visited: HashSet<Node> = HashSet::new();
-    let mut next = 0;
-    while next < levels.len() {
-        let level: Vec<Node> = levels[next]
+    for level_nodes in &levels {
+        let level: Vec<Node> = level_nodes
             .iter()
             .filter(|n| !visited.contains(*n))
             .cloned()
             .collect();
-        next += 1;
         visited.extend(level.iter().cloned());
         let mut planned: Vec<(Node, Vec<RunReason>, ExecutionPlan)> = Vec::new();
         for node in level {
@@ -379,7 +330,6 @@ pub(crate) fn execute_plan(
                 selected: &selected,
                 explicit,
                 changed: &changed,
-                ran: &ran,
             };
             let reasons = decide(&ws, &node, pair, production, &plan, opts, now);
             if reasons.is_empty() {
@@ -394,7 +344,6 @@ pub(crate) fn execute_plan(
                             .definition_revisions(pair)
                             .map(|(p, id)| (p.clone(), *id))
                             .collect(),
-                        schema_signature: subject_schema::production_signature(pair, production),
                     },
                 ));
             }
@@ -426,19 +375,11 @@ pub(crate) fn execute_plan(
             continue;
         }
         let results = run_level(layout, &ws, &planned, jobs, now);
-        let mut lists = Vec::new();
         for (node, reasons, result, started) in results {
             let run = adopt(work, layout, &ws, &node, reasons, result, started, now);
             ran.insert(node.clone());
             if run.status == Some(RunStatus::Changed) {
                 changed.insert(node.clone());
-            }
-            let writes_subject = run.writes.contains(&Output::Subject);
-            if run.status != Some(RunStatus::Failed)
-                && writes_subject
-                && ws.get(&node.pair).is_some_and(|p| p.file.members.is_some())
-            {
-                lists.push(node.pair.clone());
             }
             report.runs.push(run);
             // Later levels see what this run adopted.
@@ -447,26 +388,9 @@ pub(crate) fn execute_plan(
         let recovered =
             crate::replay::restore_available(work, &mut ws, isolated, &mut tried_replay)?;
         restored.extend(recovered);
-        if sync_members(work, layout, &ws, &lists, now, &mut report) {
-            ws = load_workspace()?;
-            levels = ws.run_levels()?;
-            next = 0;
-        }
     }
 
     let ran_pairs: HashSet<String> = ran.iter().map(|n| n.pair.clone()).collect();
-    report.schema_issues = ws
-        .pairs()
-        .iter()
-        .filter(|pair| !explicit || selected.contains(&pair.id) || ran_pairs.contains(&pair.id))
-        .filter_map(|pair| {
-            let diagnostics = subject_schema::check_pair(pair);
-            (!diagnostics.is_empty()).then(|| SchemaIssue {
-                id: pair.id.clone(),
-                diagnostics,
-            })
-        })
-        .collect();
     let changed_pairs: HashSet<String> = changed
         .iter()
         .filter(|n| {
@@ -547,36 +471,7 @@ fn locked(pair: &Pair) -> bool {
         .is_some_and(|p| p.replay.is_some() || p.plain.is_some())
 }
 
-/// Brings the members of `parents` in step with their lists. Returns whether any evidence
-/// file was added, moved, or removed (the workspace must then be reloaded).
-fn sync_members(
-    work: &mut crate::distributed::Worktree,
-    layout: &Layout,
-    ws: &Workspace,
-    parents: &[String],
-    now: Timestamp,
-    report: &mut UpdateReport,
-) -> bool {
-    let mut touched = false;
-    for parent in parents {
-        for change in membership::sync(work, layout, ws, parent, now) {
-            touched |= matches!(
-                change.action,
-                MemberAction::Added | MemberAction::Moved | MemberAction::Removed
-            );
-            let seen = report.members.iter().any(|c| {
-                (&c.parent, &c.key, c.action) == (&change.parent, &change.key, change.action)
-            });
-            if !seen {
-                report.members.push(change);
-            }
-        }
-    }
-    touched
-}
-
-/// Pairs whose current version of a changed subject matters, that did not run. A member
-/// reached only through its list counts only when its own entry changed.
+/// Pairs whose current version of a changed subject matters, that did not run.
 fn affected(ws: &Workspace, changed: &HashSet<String>, ran: &HashSet<String>) -> Vec<String> {
     if changed.is_empty() {
         return Vec::new();
@@ -586,14 +481,6 @@ fn affected(ws: &Workspace, changed: &HashSet<String>, ran: &HashSet<String>) ->
     let mut stack: Vec<_> = changed.iter().map(String::as_str).collect();
     while let Some(id) = stack.pop() {
         for dep in dependents.get(id).into_iter().flatten() {
-            let list_only = dep.membership.as_ref().is_some_and(|m| m.parent == id)
-                && !dep
-                    .edges()
-                    .iter()
-                    .any(|e| e.id == id && e.relation != crate::workspace::Relation::Member);
-            if list_only && !member_changed(dep) {
-                continue;
-            }
             if seen.insert(dep.id.as_str()) {
                 stack.push(&dep.id);
             }
@@ -610,7 +497,6 @@ struct Plan<'a> {
     selected: &'a HashSet<String>,
     explicit: bool,
     changed: &'a HashSet<Node>,
-    ran: &'a HashSet<Node>,
 }
 
 fn decide(
@@ -623,15 +509,6 @@ fn decide(
     now: Timestamp,
 ) -> Vec<RunReason> {
     let named = plan.explicit && plan.selected.contains(&pair.id);
-    // A member its list no longer has only runs when named.
-    if pair
-        .membership
-        .as_ref()
-        .is_some_and(|m| m.listed == Some(false))
-        && !named
-    {
-        return Vec::new();
-    }
     let upstream: Vec<RunReason> = ws
         .node_dependencies(node)
         .into_iter()
@@ -654,33 +531,20 @@ fn decide(
         if named {
             return vec![RunReason::new("requested", "requested")];
         }
-        if !upstream.is_empty() {
-            return upstream;
-        }
-        return production_reasons(ws, pair, production, now)
+        let mut reasons: Vec<RunReason> = production_reasons(ws, pair, production, now)
             .into_iter()
             .filter(|r| RUN_CODES.contains(&r.code))
             .map(|r| RunReason::new(r.code, r.message))
             .collect();
+        if reasons.is_empty() && !upstream.is_empty() {
+            reasons = upstream;
+        }
+        return reasons;
     }
     if opts.isolated {
         return Vec::new();
     }
-    let mut reasons = upstream;
-    // Members of a list that ran: new entries and changed entries.
-    let parent_ran = pair
-        .membership
-        .as_ref()
-        .is_some_and(|m| plan.ran.iter().any(|n| n.pair == m.parent));
-    if parent_ran {
-        reasons.extend(
-            production_reasons(ws, pair, production, now)
-                .into_iter()
-                .filter(|r| matches!(r.code, "never-run" | "member-changed" | "output-missing"))
-                .map(|r| RunReason::new(r.code, r.message)),
-        );
-    }
-    reasons
+    upstream
 }
 
 /// A run that finished successfully and waits to be adopted.
@@ -701,7 +565,6 @@ struct Staged {
 #[derive(Clone)]
 struct ExecutionPlan {
     definitions: BTreeMap<PathBuf, ObjectId>,
-    schema_signature: serde_json::Value,
 }
 
 impl ExecutionPlan {
@@ -842,23 +705,11 @@ fn stage(
         .file
         .production(&node.production)
         .ok_or_else(|| format!("`{}` has no production `{}`", pair.id, node.production))?;
-    let schema = if subject_schema::checks_subject(pair, production) {
-        subject_schema::prepare(pair).map_err(|problem| problem.message)?
-    } else {
-        None
-    };
     let resolver = Resolver::new(ws);
     let store = ws.store();
     let io = |p: &Path, e: std::io::Error| format!("{}: {e}", p.display());
     std::fs::create_dir_all(tmp.join("out")).map_err(|e| io(tmp, e))?;
     plan.validate(pair)?;
-    if schema
-        .as_ref()
-        .map_or(&serde_json::Value::Null, |s| &s.signature)
-        != &plan.schema_signature
-    {
-        return Err("the subject schema changed before execution".into());
-    }
 
     // Store each resolved input version, then materialize that version for the command.
     let mut run_inputs = Vec::new();
@@ -884,18 +735,6 @@ fn stage(
             .store(store)
             .materialize_ref(stored.object(), &path)
             .map_err(|e| format!("input `{name}`: {e}"))?;
-        if !input.is_fixed()
-            && let Some(source) = ws.get(input.id())
-            && source.file.content_mode() == ContentMode::Editable
-            && let Some(schema) = subject_schema::prepare(source)
-                .map_err(|problem| format!("input `{name}`: {}", problem.message))?
-        {
-            check_schema(
-                &format!("input `{name}`"),
-                source,
-                &schema.check_path(&path),
-            )?;
-        }
         let path = match input.path() {
             Some(inner) => path.join(inner),
             None => path,
@@ -903,7 +742,7 @@ fn stage(
         used.insert(
             name.clone(),
             InputVersion {
-                directory: Some(stored.object().kind == evidence_ledger::objects::ObjectKind::Tree),
+                directory: stored.object().kind == evidence_ledger::objects::ObjectKind::Tree,
                 id: input.id().to_owned(),
                 snapshot,
                 storage,
@@ -945,9 +784,9 @@ fn stage(
     if production.writes_subject()
         && production.uses_previous_subject()
         && let Some(content) = pair.file.state.as_ref().and_then(|s| s.content.as_ref())
-        && content.storage != Some(crate::format::SnapshotStorage::Plain)
+        && content.storage != crate::format::SnapshotStorage::Plain
     {
-        deps.add("previous subject", content.storage);
+        deps.add("previous subject", Some(content.storage));
     }
     let preliminary_storage = deps.decide(&resolver, pair).map_err(|e| e.to_string())?;
 
@@ -991,11 +830,6 @@ fn stage(
     };
 
     let state = pair.file.state();
-    if !production.writes_subject()
-        && let Some(schema) = &schema
-    {
-        check_schema("subject", pair, &schema.check_path(&subject_copy))?;
-    }
     let cache = layout.cache_dir(&pair.id);
     std::fs::create_dir_all(&cache).map_err(|e| io(&cache, e))?;
     let output = tmp.join("out").join(file_name(pair));
@@ -1061,31 +895,30 @@ fn stage(
     }
 
     let output_snapshot = if production.writes_subject() {
-        if !output.exists() {
-            return Err(format!(
+        let meta = std::fs::symlink_metadata(&output).map_err(|_| {
+            format!(
                 "`{}` succeeded but did not write {{output}} (use `stdout = true` to capture its output)",
                 production.program()
-            ));
+            )
+        })?;
+        if meta.is_symlink() {
+            return Err("production output must not be a symbolic link".into());
         }
+        check_output_tree(&output)?;
         let snapshot = || {
             evidence_ledger::objects::hash_path_filtered(&output, &snapshot_filter)
                 .map_err(|e| e.to_string())
         };
-        let checked_snapshot = if let Some(schema) = &schema {
-            let text = std::fs::read_to_string(&output).map_err(|e| io(&output, e))?;
-            check_schema("output", pair, &schema.check_text(&text))?;
-            Some(ObjectId::of(text.as_bytes()))
-        } else if let Err(problem) = subject_schema::well_formed(&output, pair.format()) {
+        if let Err(problem) = well_formed(&output, pair.format()) {
             return Err(format!("output is not well-formed: {problem}"));
-        } else {
-            None
-        };
+        }
+        let before_verify = snapshot()?;
         if let Some(verify) = &pair.file.verify {
             exec::run_action(&ctx, verify, None, timeout)
                 .map_err(|e| format!("verification failed: {e}"))?;
         }
         let after = snapshot()?;
-        if checked_snapshot.is_some_and(|before| before != after) {
+        if after != before_verify {
             return Err("output changed during validation".into());
         }
         Some(after)
@@ -1236,15 +1069,47 @@ fn stage(
     })
 }
 
-fn check_schema(label: &str, pair: &Pair, problems: &[String]) -> Result<(), String> {
-    if let Some(spec) = &pair.file.schema
-        && !problems.is_empty()
-    {
+fn well_formed(path: &Path, format: Format) -> Result<(), String> {
+    if path.is_dir() || !matches!(format, Format::Json | Format::Jsonl | Format::Toml) {
+        return Ok(());
+    }
+    let text = std::fs::read_to_string(path)
+        .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+    match format {
+        Format::Json => {
+            serde_json::from_str::<serde_json::Value>(&text)
+                .map_err(|error| format!("invalid JSON: {error}"))?;
+        }
+        Format::Jsonl => {
+            for (index, line) in text.lines().enumerate() {
+                if !line.trim().is_empty() {
+                    serde_json::from_str::<serde_json::Value>(line)
+                        .map_err(|error| format!("line {}: invalid JSON: {error}", index + 1))?;
+                }
+            }
+        }
+        Format::Toml => {
+            toml::from_str::<toml::Value>(&text)
+                .map_err(|error| format!("invalid TOML: {error}"))?;
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn check_output_tree(path: &Path) -> Result<(), String> {
+    let meta = std::fs::symlink_metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    if meta.is_symlink() {
         return Err(format!(
-            "{label} does not match schema {}: {}",
-            subject_schema::label(spec),
-            problems.join("; ")
+            "production output contains a symbolic link at {}",
+            path.display()
         ));
+    }
+    if meta.is_dir() {
+        for entry in std::fs::read_dir(path).map_err(|e| format!("{}: {e}", path.display()))? {
+            let entry = entry.map_err(|e| format!("{}: {e}", path.display()))?;
+            check_output_tree(&entry.path())?;
+        }
     }
     Ok(())
 }
@@ -1383,33 +1248,12 @@ fn adopt(
         report.message = Some("the evidence disappeared during the run".into());
         return report;
     };
-    let versions: Vec<_> = match &result {
-        Ok(staged) => &staged.inputs,
-        Err(failure) => &failure.inputs,
-    }
-    .values()
-    .map(|i| (i.snapshot.to_string(), i.storage))
-    .collect();
-    let mut event = Event::new(now, "run", "failed");
-    event.versions = versions;
-    event.production = Some(node.production.clone());
-    event.duration_ms = Some(u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX));
     let finished = match result {
         Ok(staged) => {
             report.run = Some(staged.run.clone());
             report.inputs = inputs_used(&staged.inputs);
             let tmp = staged.tmp.clone();
-            let adopted = adopt_staged(
-                work,
-                layout,
-                ws,
-                pair,
-                node,
-                &staged,
-                now,
-                &mut report,
-                &mut event,
-            );
+            let adopted = adopt_staged(work, layout, ws, pair, node, &staged, now, &mut report);
             let _ = std::fs::remove_dir_all(&tmp);
             adopted
         }
@@ -1428,72 +1272,14 @@ fn adopt(
             report.claims = None;
             report.pinned.clear();
             report.message = Some(message.clone());
-            event.status = "failed".into();
-            fill_event(&mut event, &report);
-            if let Err(e) = record_failure(
-                layout,
-                ws,
-                pair,
-                node,
-                report.run.as_deref(),
-                &message,
-                now,
-                &event,
-            ) {
+            if let Err(e) =
+                record_failure(layout, ws, pair, node, report.run.as_deref(), &message, now)
+            {
                 tracing::warn!(id = %pair.id, error = %e, "recording a failed attempt");
             }
         }
     }
     report
-}
-
-fn fill_event(event: &mut Event, report: &RunReport) {
-    event.run.clone_from(&report.run);
-    event.snapshot = report.content.as_ref().map(|c| c.snapshot.clone());
-    event.previous = report.content.as_ref().and_then(|c| c.previous.clone());
-    event.inputs = report
-        .inputs
-        .iter()
-        .map(|i| (i.name.clone(), i.snapshot.clone()))
-        .collect();
-    event.claims.clone_from(&report.pinned);
-    event.message.clone_from(&report.message);
-}
-
-fn finish_event(event: &mut Event, pair: &Pair, report: &RunReport, state: &crate::format::State) {
-    fill_event(event, report);
-    if report.content.is_some() {
-        event.versions.extend(
-            pair.file
-                .state
-                .as_ref()
-                .and_then(|s| s.content.as_ref())
-                .map(|c| (c.snapshot.to_string(), c.storage)),
-        );
-        event.versions.extend(
-            state
-                .content
-                .as_ref()
-                .map(|c| (c.snapshot.to_string(), c.storage)),
-        );
-    }
-    event.locator = state
-        .runs
-        .get(&report.production)
-        .map(|r| r.locator.clone())
-        .unwrap_or_default();
-    event.pins = report
-        .pinned
-        .iter()
-        .filter_map(|c| state.pins.get(c).map(|p| PinEvent::of(c, p)))
-        .collect();
-    event.versions.extend(
-        report
-            .pinned
-            .iter()
-            .filter_map(|id| state.pins.get(id))
-            .flat_map(pin::recorded_versions),
-    );
 }
 
 fn inputs_used(inputs: &BTreeMap<String, InputVersion>) -> Vec<InputUsed> {
@@ -1519,16 +1305,12 @@ fn adopt_staged(
     staged: &Staged,
     now: Timestamp,
     report: &mut RunReport,
-    event: &mut Event,
 ) -> Result<RunStatus, String> {
     let text = staged.plan.validate(pair)?;
     let production = pair
         .file
         .production(&node.production)
         .ok_or("the production disappeared during the run")?;
-    if subject_schema::production_signature(pair, production) != staged.plan.schema_signature {
-        return Err("the subject schema changed during the run; nothing was adopted".into());
-    }
     let mut lock = AdoptedSubjects::for_id(layout, &pair.id).map_err(|e| e.to_string())?;
     let mut state = lock
         .state(layout, &text)
@@ -1570,10 +1352,8 @@ fn adopt_staged(
             || state
                 .content
                 .as_ref()
-                .and_then(|c| c.directory)
-                .is_some_and(|old| old != directory);
-        changed |=
-            content_changed || state.content.as_ref().and_then(|c| c.storage) != Some(*storage);
+                .is_some_and(|c| c.directory != directory);
+        changed |= content_changed || state.content.as_ref().map(|c| c.storage) != Some(*storage);
         if disk_snapshot(&pair.subject_path) != Some(*snapshot)
             || pair.subject_path.is_dir() != directory
         {
@@ -1581,9 +1361,9 @@ fn adopt_staged(
                 .map_err(|e| e.to_string())?;
         }
         state.content = Some(ContentRecord {
-            directory: Some(directory),
+            directory,
             snapshot: *snapshot,
-            storage: Some(*storage),
+            storage: *storage,
             updated_at: if content_changed {
                 now
             } else {
@@ -1634,8 +1414,7 @@ fn adopt_staged(
         }
         report.claims = Some(changes);
     }
-    let fingerprint =
-        fingerprint::production(&pair.file, production, &staged.plan.schema_signature);
+    let fingerprint = fingerprint::production(&pair.file, production);
     if let Some((output, _)) = published_subject
         && staged.output.is_some()
         && production.writes_subject()
@@ -1653,10 +1432,9 @@ fn adopt_staged(
             });
         state.observation = Some(match previous {
             _ if staged.reacquired => SubjectObservation::Reacquired,
-            Some(old) if old.directory.is_some() => {
+            Some(old) => {
                 if old.snapshot == output.digest
-                    && old.directory
-                        == Some(output.kind == evidence_ledger::objects::ObjectKind::Tree)
+                    && old.directory == (output.kind == evidence_ledger::objects::ObjectKind::Tree)
                 {
                     SubjectObservation::RerunMatched
                 } else {
@@ -1684,14 +1462,11 @@ fn adopt_staged(
         },
     );
     state.failures.remove(&production.name);
-    if let Some(current) = pair.membership.as_ref().and_then(|m| m.current.clone()) {
-        state.member = Some(current);
-    }
     let version = if let Some(subject) = published_subject {
         Some(subject)
     } else if let Some(content) = &state.content {
         resolver
-            .stored(content.snapshot, content.storage, content.directory)
+            .stored(content.snapshot, Some(content.storage), content.directory)
             .ok()
             .map(|v| (v.object(), v.storage()))
     } else {
@@ -1739,7 +1514,7 @@ fn adopt_staged(
                 layout,
                 pair,
                 published_subject.ok_or("missing acquired subject")?.0,
-                state.content.as_ref().and_then(|c| c.storage),
+                state.content.as_ref().map(|c| c.storage),
             )
             .map_err(|error| error.to_string())?,
         };
@@ -1765,18 +1540,6 @@ fn adopt_staged(
     } else {
         RunStatus::Unchanged
     };
-    event.status = status.as_str().into();
-    finish_event(event, pair, report, &state);
-    history::stage(layout, &mut tx, &pair.id, event).map_err(|e| e.to_string())?;
-    let observation = record_observation(
-        layout,
-        pair,
-        &text,
-        &state,
-        &node.production,
-        version.map(|(object, _)| object),
-    )
-    .map_err(|e| e.to_string())?;
     let transition = work
         .stage_subject(
             pair,
@@ -1785,7 +1548,6 @@ fn adopt_staged(
             version.map(|(object, _)| object),
             lock.entry(&crate::adoption::identity(&text).map_err(|e| e.to_string())?),
             crate::distributed::RecordKind::Run,
-            Some(observation),
             now,
             &mut tx,
         )
@@ -1793,60 +1555,6 @@ fn adopt_staged(
     tx.commit().map_err(|e| e.to_string())?;
     work.accept(transition);
     Ok(status)
-}
-
-/// Publish the producer's observation separately from the participant's decision to adopt it.
-fn record_observation(
-    layout: &Layout,
-    pair: &Pair,
-    definition: &str,
-    state: &crate::format::State,
-    production: &str,
-    output: Option<evidence_ledger::objects::ObjectRef>,
-) -> Result<crate::distributed::ObservationRef> {
-    use crate::format::SnapshotStorage;
-    use evidence_ledger::Domain;
-    let run = state
-        .runs
-        .get(production)
-        .ok_or_else(|| Error::Invalid("missing execution observation".into()))?;
-    let public = run.subject_storage == Some(SnapshotStorage::Plain)
-        && run
-            .inputs
-            .values()
-            .all(|input| input.storage == Some(SnapshotStorage::Plain))
-        && pair.file.storage.as_ref().and_then(|s| s.encryption) != Some(true)
-        && !pair
-            .file
-            .production(production)
-            .is_some_and(Production::is_acquisition);
-    let mut observed = run.clone();
-    observed.run = None;
-    if public {
-        observed.claims = None;
-    }
-    // Locators can contain credentials. They belong to the protected acquisition contract.
-    observed.locator.clear();
-    let body = zeroize::Zeroizing::new(serde_json::to_vec(&serde_json::json!({
-        "version": 1, "id": pair.id, "definition": ObjectId::of(definition.as_bytes()),
-        "production": production, "run": observed, "output": output, "observation": state.observation
-    })).map_err(|e| Error::Invalid(e.to_string()))?);
-    let shared = layout.shared_objects();
-    let object = if public {
-        shared.put(Domain::Plain, body.as_slice())?
-    } else {
-        let key = layout
-            .definition_key(true)?
-            .ok_or_else(|| Error::Invalid("missing observation key".into()))?;
-        let encrypted = key
-            .seal(pair.id.as_bytes(), &body)
-            .map_err(|e| Error::io(&pair.evid_path, e))?;
-        shared.put(Domain::Replay, encrypted.as_slice())?
-    };
-    Ok(crate::distributed::ObservationRef {
-        object,
-        sealed: !public,
-    })
 }
 
 /// Records a failed attempt. Adopted content, run records, claims, and pins stay as they were.
@@ -1859,7 +1567,6 @@ fn record_failure(
     run: Option<&str>,
     message: &str,
     now: Timestamp,
-    event: &Event,
 ) -> Result<()> {
     let text =
         std::fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
@@ -1888,8 +1595,6 @@ fn record_failure(
     let shared = lock.shared(&text)?;
     let mut tx = layout.journal().begin("failed-run")?;
     lock.stage_state(layout, &mut tx, &text, &state, shared)?;
-
-    history::stage(layout, &mut tx, &pair.id, event)?;
     Ok(tx.commit()?)
 }
 

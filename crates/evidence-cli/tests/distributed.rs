@@ -97,7 +97,7 @@ fn relay_manifest(relay: &Path, version: &Value) -> PathBuf {
             .unwrap();
     let hex = object.to_hex();
     relay
-        .join(".evidence/objects/plain/v1/manifest")
+        .join(".evidence/objects/public/v1/manifest")
         .join(&hex[..2])
         .join(&hex[2..])
 }
@@ -848,9 +848,8 @@ fn peer_dry_run_reports_divergence_and_online_update_combines_the_heads() {
     let manifest = relay_manifest(&relay, &a_log["log"][0]);
     let bytes = fs::read(&manifest).unwrap();
     fs::remove_file(&manifest).unwrap();
-    let adoptions = evidence_ledger::Ledger::<evidence_client::core::distributed::Record>::at(
-        b.join(".evidence/distributed"),
-    );
+    let adoptions =
+        evidence_ledger::Ledger::<evidence_client::Record>::at(b.join(".evidence/distributed"));
     let previous_lock = adoptions.accepted_heads("main").unwrap();
     let blocked = test.run(&b, &["--json", "update", "notes"]).code(1);
     let blocked: Value = serde_json::from_slice(&blocked.get_output().stdout).unwrap();
@@ -1169,7 +1168,7 @@ fn switching_a_branch_hides_its_definitions_until_it_is_checked_out_again() {
         fs::read_to_string(repo.join("notes.txt")).unwrap(),
         "common\n"
     );
-    let project = evidence_client::core::Project::open(&repo).unwrap();
+    let project = evidence_client::Project::open(&repo).unwrap();
     assert!(project.pair("proposal").is_none());
     assert!(project.pair("notes").is_some());
     assert_eq!(
@@ -1192,7 +1191,7 @@ fn switching_a_branch_hides_its_definitions_until_it_is_checked_out_again() {
         test.json(&repo, &["log", "proposal"])["log"][0]["version"],
         version
     );
-    let project = evidence_client::core::Project::open(&repo).unwrap();
+    let project = evidence_client::Project::open(&repo).unwrap();
     assert_eq!(
         project
             .status(project.pair("proposal").unwrap())
@@ -1434,7 +1433,7 @@ fn gc_reports_corrupt_shared_chunks_without_pruning_the_snapshot() {
     let object = log["log"][0]["record"]["adoption"]["plain"]["object"]
         .as_str()
         .unwrap();
-    let store = repo.join(".evidence/objects/plain/v1");
+    let store = repo.join(".evidence/objects/public/v1");
     let digest = evidence_ledger::objects::ObjectId::of(body.as_bytes()).to_hex();
     let chunk = store.join("chunk").join(&digest[..2]).join(&digest[2..]);
     assert_eq!(fs::read(&chunk).unwrap(), body.as_bytes());
@@ -1832,11 +1831,11 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
             .unwrap();
     let hash = replay.to_hex();
     let manifest = clone
-        .join(".evidence/objects/replay/v1/manifest")
+        .join(".evidence/objects/confidential/v1/manifest")
         .join(&hash[..2])
         .join(&hash[2..]);
     let contents = fs::read(&manifest).unwrap();
-    let project = evidence_client::core::Project::open(&clone).unwrap();
+    let project = evidence_client::Project::open(&clone).unwrap();
     assert!(project.verify_store().unwrap().corrupt.is_empty());
     fs::remove_file(&manifest).unwrap();
     assert_eq!(
@@ -2303,11 +2302,10 @@ fn project_key_restores_a_private_note_without_exposing_its_definition_to_the_re
     test.run(&origin, &["update", "--pin", "note"]).success();
     test.remote(&origin, &relay);
     test.run(&origin, &["push", "peer"]).success();
-    let stored = evidence_ledger::Ledger::<evidence_client::core::distributed::Record>::at(
-        relay.join(".evidence/distributed"),
-    )
-    .records()
-    .unwrap();
+    let stored =
+        evidence_ledger::Ledger::<evidence_client::Record>::at(relay.join(".evidence/distributed"))
+            .records()
+            .unwrap();
     assert!(stored.values().all(|record| record.definition.is_empty()));
     for record in stored.values() {
         let wire = String::from_utf8(evidence_ledger::encode_record(record).unwrap()).unwrap();

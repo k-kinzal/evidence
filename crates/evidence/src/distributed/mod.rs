@@ -17,8 +17,49 @@ use crate::workspace::Workspace;
 use crate::{Error, PinOptions, PinReport, Result, UpdateOptions, UpdateReport};
 
 pub use inspect::{Difference, GcReport, LogEntry};
-pub use record::{ObservationRef, Record, RecordKind};
+pub use record::{Record, RecordKind};
 pub use worktree::{Issue, SyncReport};
+
+/// Access control and rate-limit configuration for serving a project's peer sync endpoint.
+#[derive(Debug, Clone, Default)]
+pub struct PeerPolicy {
+    /// Whether peers are permitted to push new records and shared objects.
+    pub receive: bool,
+    /// Optional principal allow-list for read operations (`sha256:...`, `loopback`, or IP/CIDR).
+    pub read_allow: Vec<String>,
+    /// Per-branch write allow-lists (`"*"` matches any branch).
+    pub write_allow: std::collections::BTreeMap<String, Vec<String>>,
+    /// Maximum bytes accepted in a single push session.
+    pub push_bytes: Option<u64>,
+    /// Maximum cumulative bytes accepted per peer principal.
+    pub peer_bytes: Option<u64>,
+}
+
+/// Serves an Evidence project (or bare peer store) over the peer synchronization protocol.
+pub fn serve_peer(dir: &Path, listen: &str, policy: PeerPolicy) -> Result<()> {
+    let root = Layout::discover(dir)?;
+    let ledger = Layout::ledger_at(&root);
+    let mut transport_policy = evidence_ledger::transport::Policy::new(
+        policy.receive,
+        policy.write_allow,
+        policy.push_bytes,
+        policy.peer_bytes,
+    )?;
+    if !policy.read_allow.is_empty() {
+        transport_policy = transport_policy.with_read_allow(&policy.read_allow)?;
+    }
+    Ok(evidence_ledger::transport::serve(
+        ledger,
+        listen,
+        transport_policy,
+    )?)
+}
+
+/// Reads the effective configuration of the project containing `dir` without exposing Ledger types.
+pub fn peer_config(dir: &Path) -> Result<crate::LoadedConfig> {
+    let root = Layout::discover(dir)?;
+    crate::LoadedConfig::load(Some(&root))
+}
 
 pub(crate) use record::Acquisition;
 pub(crate) use worktree::{Worktree, bare};
@@ -30,17 +71,6 @@ pub struct SyncOptions {
     pub offline: bool,
     /// Fetch a different branch without adopting it in this working tree.
     pub branch: Option<String>,
-}
-
-/// Opens an initialized project's ledger and effective configuration for a transport.
-pub fn peer(dir: &Path) -> Result<(evidence_ledger::Ledger<Record>, crate::LoadedConfig)> {
-    let root = Layout::discover(dir)?;
-    Ok((
-        Layout::ledger_at(&root).with_read_journal(evidence_ledger::journal::Journal::at(
-            root.join(".evidence"),
-        )),
-        crate::LoadedConfig::load(Some(&root))?,
-    ))
 }
 
 /// Create a peer store without a worktree.

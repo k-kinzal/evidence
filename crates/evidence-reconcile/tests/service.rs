@@ -204,10 +204,15 @@ stdout = true
         .status(project.pair("source").unwrap())
         .snapshot
         .unwrap();
-    let generated = project.history("derived").unwrap();
-    assert!(generated.iter().any(|run| {
-        run.production.as_deref() == Some("generate") && run.inputs.get("source") == Some(&source)
-    }));
+    let state = project.pair("derived").unwrap().file.state();
+    assert_eq!(
+        state
+            .runs
+            .get("generate")
+            .and_then(|run| run.inputs.get("source"))
+            .map(|input| input.snapshot.to_string()),
+        Some(source)
+    );
 }
 
 #[test]
@@ -335,47 +340,40 @@ encryption = false
 }
 
 #[test]
-fn passes_report_editable_schema_issues_and_rejected_production_results() {
+fn passes_report_definition_issues_and_rejected_production_results() {
     let fixture = Fixture::new();
     let root = fixture.project("catalog");
     fs::write(root.join("notes.md"), "# Draft\n").unwrap();
     fs::write(
         root.join("notes.md.evid"),
-        r###"version = 2
+        r#"version = 2
 id = "notes"
-[schema.json_schema]
-const = ["# Notes", "## Summary"]
-"###,
+[[claims]]
+id = "c"
+select = { whole = true }
+evidence = ["missing"]
+"#,
     )
     .unwrap();
     fixture.control("register", Some(&root));
     let _daemon = Daemon::spawn(&mut fixture.daemon("60"));
     wait_for(|| fixture.status(&root)["last"]["outcome"] == "needs-attention");
     let status = fixture.status(&root);
-    let finding = &status["last"]["findings"][0];
-    assert_eq!(finding["id"], "notes");
-    assert!(
-        finding["reasons"][0]
-            .as_str()
-            .unwrap()
-            .contains("subject-schema")
-    );
+    assert!(status["last"]["definition_errors"].as_u64().unwrap() >= 1);
     assert_eq!(
         fs::read_to_string(root.join("notes.md")).unwrap(),
         "# Draft\n"
     );
 
-    fs::write(root.join("notes.md"), "# Notes\n\n## Summary\n").unwrap();
+    fs::write(root.join("notes.md.evid"), "version = 2\nid = \"notes\"\n").unwrap();
     fixture.control("trigger", Some(&root));
     wait_for(|| fixture.status(&root)["last"]["outcome"] == "current");
 
-    fs::write(root.join("incoming.txt"), "\"bad\"").unwrap();
+    fs::write(root.join("incoming.txt"), "{not json").unwrap();
     fs::write(
         root.join("data.json.evid"),
         r#"version = 2
 id = "data"
-[schema.json_schema]
-type = "object"
 [[productions]]
 name = "fetch"
 writes = ["subject"]
@@ -393,7 +391,7 @@ stdout = true
         finding["reasons"][0]
             .as_str()
             .unwrap()
-            .contains("output does not match schema")
+            .contains("invalid JSON")
     );
     assert!(!root.join("data.json").exists());
 }

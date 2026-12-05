@@ -97,13 +97,13 @@ pub(crate) enum Command {
     Gc,
     /// Recover, restore, and refresh evidence in dependency order.
     Update(UpdateArgs),
+    /// Re-execute recorded productions in an isolated environment and verify identity.
+    Reproduce {
+        /// Ids or paths (default: all evidence in the project).
+        targets: Vec<String>,
+    },
     /// Show evidence that needs attention and project diagnostics.
     Status,
-    /// Show the evidence graph or query it with GQL.
-    Graph {
-        /// A read-only GQL query.
-        query: Option<String>,
-    },
     /// Inspect or change configuration.
     #[command(subcommand)]
     Config(ConfigCommand),

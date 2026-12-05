@@ -3,13 +3,14 @@
 use std::fs;
 use std::path::Path;
 
-use crate::Result;
+use evidence_ledger::confidentiality::ScopedKey;
 use evidence_ledger::objects::EncryptionKey;
 
 #[cfg(test)]
 #[path = "tests/protection.rs"]
 mod tests;
 
+use crate::Result;
 use crate::adoption::AdoptedSubjects;
 use crate::format::{self, PlainSnapshot, ReplayState, State};
 use crate::layout::Layout;
@@ -47,11 +48,12 @@ pub(crate) struct SharedSnapshots {
 pub(crate) fn open_state(
     key: &EncryptionKey,
     context: &[u8],
-    ciphertext: &str,
+    ciphertext: &[u8],
 ) -> Result<State, String> {
-    let ciphertext =
-        hex::decode(ciphertext).map_err(|_| "invalid protected evidence ciphertext")?;
-    let plain = key.open(context, &ciphertext).map_err(|e| e.to_string())?;
+    let scoped = ScopedKey::local_state(key).map_err(|e| e.to_string())?;
+    let plain = scoped
+        .open(context, ciphertext)
+        .map_err(|e| e.to_string())?;
     serde_json::from_slice(&plain).map_err(|_| "invalid worktree state".into())
 }
 
@@ -73,21 +75,13 @@ pub(crate) fn read(
         }
     };
     let mut parsed = format::parse(&text, path);
-    let mut unlock = || {
-        lock.state(layout, &text).map_err(|e| {
-            parsed
-                .diagnostics
-                .push(format::Diagnostic::error("protected-state", e).in_file(path));
-        })
-    };
     if let Some(file) = &mut parsed.file {
-        if let Ok(state) = unlock() {
-            file.state = (!state.is_empty()).then_some(state);
+        match lock.state(layout, &text) {
+            Ok(state) => file.state = (!state.is_empty()).then_some(state),
+            Err(e) => parsed
+                .diagnostics
+                .push(format::Diagnostic::error("protected-state", e).in_file(path)),
         }
-    } else if let Some(member) = &mut parsed.member
-        && let Ok(state) = unlock()
-    {
-        member.state = (!state.is_empty()).then_some(state);
     }
     (parsed, Some(format::ObjectId::of(text.as_bytes())))
 }

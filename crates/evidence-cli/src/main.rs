@@ -4,7 +4,6 @@
 mod cli;
 mod commands;
 mod extensions;
-mod graph;
 mod output;
 
 use std::process::ExitCode;

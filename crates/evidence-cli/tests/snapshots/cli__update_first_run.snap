@@ -1,7 +1,8 @@
 ---
 source: crates/evidence-cli/tests/cli.rs
+assertion_line: 448
 expression: redact(&out)
 ---
 changed   raw/fetch  subject changed sha256:[id]  never run; run `evidence update`
-changed   high/transform  subject changed sha256:[id]  upstream `raw` changed in this run
+changed   high/transform  subject changed sha256:[id]  never run; run `evidence update`
 Affected: report

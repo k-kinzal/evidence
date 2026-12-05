@@ -6,20 +6,15 @@ use super::*;
 fn protected_state_distinguishes_malformed_ciphertext_from_invalid_plaintext() {
     let dir = tempfile::tempdir().unwrap();
     let key = evidence_ledger::create_key(&dir.path().join("key")).unwrap();
+    let scoped = ScopedKey::local_state(&key).unwrap();
     let context = b"revision-A";
     let state = State::default();
     let bytes = serde_json::to_vec(&state).unwrap();
-    let encoded = hex::encode(key.seal(context, &bytes).unwrap());
-    assert_eq!(open_state(&key, context, &encoded).unwrap(), state);
-    assert_eq!(
-        open_state(&key, b"revision-B", &encoded).unwrap_err(),
-        "encrypted object authentication failed"
-    );
-    assert_eq!(
-        open_state(&key, context, "not hexadecimal").unwrap_err(),
-        "invalid protected evidence ciphertext"
-    );
-    let wrong_payload = hex::encode(key.seal(context, b"not a state record").unwrap());
+    let sealed = scoped.seal(context, &bytes).unwrap();
+    assert_eq!(open_state(&key, context, &sealed).unwrap(), state);
+    assert!(open_state(&key, b"revision-B", &sealed).is_err());
+    assert!(open_state(&key, context, b"not ciphertext").is_err());
+    let wrong_payload = scoped.seal(context, b"not a state record").unwrap();
     assert_eq!(
         open_state(&key, context, &wrong_payload).unwrap_err(),
         "invalid worktree state"

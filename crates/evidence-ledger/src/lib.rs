@@ -1,17 +1,20 @@
-//! Immutable record histories, object storage, and peer synchronization.
+//! Immutable record histories, content-addressed storage, confidentiality, and peer synchronization.
 //!
-//! A client supplies its record type through [`Record`]. The Ledger validates the
-//! structural links, addresses records by their canonical bytes, and transfers the
-//! objects named by the client. The client chooses what to record and which versions
-//! to adopt.
+//! A client supplies its record type through [`Record`]. The Ledger validates structural links,
+//! addresses records by their canonical bytes, enforces confidentiality propagation and key
+//! isolation, and synchronizes records and objects over replaceable [`FactStorage`] and
+//! [`transport::PeerTransport`] ports without interpreting client record semantics.
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod confidentiality;
 pub mod fs;
 mod heads;
 pub mod index;
 pub mod journal;
 pub mod objects;
+pub mod storage;
+pub mod transport;
 
 mod error;
 mod ledger;
@@ -27,7 +30,11 @@ pub use record::{
     MAIN, MAX_RECORD, Record, RecordLinks, decode_record, encode_record, portable_path,
     transfer_bytes, valid_name,
 };
-pub use shared::{Domain, ObjectRoot, Part, SharedObjects, validate_tree as validate_shared_tree};
+pub use shared::{
+    ObjectRoot, Part, SharedObjects, SharedVerifyReport, Visibility,
+    validate_tree as validate_shared_tree,
+};
+pub use storage::{FactStorage, FsFactStorage, MemoryFactStorage};
 
 #[cfg(test)]
 #[path = "tests/record.rs"]

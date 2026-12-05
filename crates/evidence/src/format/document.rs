@@ -2,14 +2,12 @@
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
 
 use crate::format::diagnostic::Diagnostic;
 use crate::format::evid::{
-    Action, EvidenceFile, LocatorValue, Production, Reference, in_namespace, namespaces_overlap,
+    Action, EvidenceFile, FORMAT_VERSION, LocatorValue, Production, Reference, in_namespace,
+    namespaces_overlap,
 };
-use crate::format::member::MemberFile;
-use crate::format::schema;
 use crate::format::template::{self, Placeholder};
 
 /// Suffix of evidence files.
@@ -40,9 +38,6 @@ pub fn evid_path(subject: &Path) -> PathBuf {
 pub struct Parsed {
     /// The parsed definition.
     pub file: Option<EvidenceFile>,
-    /// A member evidence file (`member_of = …`) instead: its definition is composed from the
-    /// parent's `[members]` template when the project is loaded.
-    pub member: Option<MemberFile>,
     /// Problems found (errors and warnings).
     pub diagnostics: Vec<Diagnostic>,
 }
@@ -56,7 +51,6 @@ impl Parsed {
     pub(crate) fn only(diagnostics: Vec<Diagnostic>) -> Self {
         Self {
             file: None,
-            member: None,
             diagnostics,
         }
     }
@@ -80,7 +74,7 @@ impl Lines<'_> {
     }
 }
 
-/// Parses and validates evidence file `text` (structure, JSON Schema, and file-local rules).
+/// Parses and validates evidence file `text` (syntax, typed structure, and file-local rules).
 ///
 /// `path` is only used to label diagnostics.
 pub fn parse(text: &str, path: &Path) -> Parsed {
@@ -102,140 +96,38 @@ pub fn parse(text: &str, path: &Path) -> Parsed {
             return Parsed::only(vec![Diagnostic::error("toml", e.to_string()).in_file(path)]);
         }
     };
-    match MemberFile::from_json(&json) {
-        Some(Ok(member)) => {
-            return Parsed {
-                file: None,
-                member: Some(member),
-                diagnostics: Vec::new(),
-            };
-        }
-        Some(Err(errors)) => {
-            return Parsed::only(errors.into_iter().map(|d| lines.locate(d, path)).collect());
-        }
-        None => {}
-    }
-    let mut diagnostics = schema_errors(evid_validator(), &json, &lines, path);
+    let mut diagnostics = Vec::new();
     let file = match serde_json::from_value::<EvidenceFile>(json) {
         Ok(file) => Some(file),
         Err(e) => {
-            if diagnostics.is_empty() {
-                diagnostics.push(Diagnostic::error("toml", e.to_string()).in_file(path));
-            }
+            diagnostics.push(Diagnostic::error("schema", e.to_string()).in_file(path));
             None
         }
     };
-    // 3. File-local semantic rules.
     if let Some(file) = &file {
         diagnostics.extend(check(file).into_iter().map(|d| lines.locate(d, path)));
-        prefer_semantic(&mut diagnostics);
     }
     Parsed {
         file: file.filter(|_| !diagnostics.iter().any(Diagnostic::is_error)),
-        member: None,
         diagnostics,
     }
 }
 
-fn schema_errors(
-    validator: &jsonschema::Validator,
-    json: &serde_json::Value,
-    lines: &Lines<'_>,
-    path: &Path,
-) -> Vec<Diagnostic> {
-    validator
-        .iter_errors(json)
-        .map(|error| {
-            let mut pointer = error.instance_path().to_string();
-            if let jsonschema::error::ValidationErrorKind::AdditionalProperties { unexpected } =
-                error.kind()
-                && let Some(key) = unexpected.first()
-            {
-                pointer.push('/');
-                pointer.push_str(&key.replace('~', "~0").replace('/', "~1"));
-            }
-            let message = match error.kind() {
-                jsonschema::error::ValidationErrorKind::Pattern { .. } => {
-                    pattern_message(&pointer, error.instance())
-                }
-                _ => error.to_string(),
-            };
-            lines.locate(
-                Diagnostic::error("schema", message).at_pointer(pointer),
-                path,
-            )
-        })
-        .collect()
-}
-
-/// A semantic check explains a problem better than the schema error at the same place.
-fn prefer_semantic(diagnostics: &mut Vec<Diagnostic>) {
-    let semantic: Vec<String> = diagnostics
-        .iter()
-        .filter(|d| d.code != "schema")
-        .filter_map(|d| d.pointer.clone())
-        .collect();
-    diagnostics
-        .retain(|d| d.code != "schema" || d.pointer.as_ref().is_none_or(|p| !semantic.contains(p)));
-}
-
-/// Validates and checks a definition given as JSON (a composed member).
-pub(crate) fn from_json(doc: &serde_json::Value) -> (Option<EvidenceFile>, Vec<Diagnostic>) {
-    let doc = doc.clone();
-    let mut diagnostics: Vec<Diagnostic> = evid_validator()
-        .iter_errors(&doc)
-        .map(|e| {
-            Diagnostic::error("schema", e.to_string()).at_pointer(e.instance_path().to_string())
-        })
-        .collect();
-    let file = match serde_json::from_value::<EvidenceFile>(doc) {
-        Ok(file) => file,
-        Err(e) => {
-            if diagnostics.is_empty() {
-                diagnostics.push(Diagnostic::error("schema", e.to_string()));
-            }
-            return (None, diagnostics);
-        }
-    };
-    diagnostics.extend(check(&file));
-    (Some(file), diagnostics)
-}
-
-/// Readable message for a failed `pattern` (the regex itself helps nobody).
-pub(crate) fn pattern_message(pointer: &str, value: &serde_json::Value) -> String {
-    let field = pointer.rsplit('/').next().unwrap_or_default();
-    let shown = value
-        .as_str()
-        .map_or_else(|| value.to_string(), |s| format!("`{s}`"));
-    match field {
-        "interval" | "timeout" => {
-            format!("invalid duration {shown}: use e.g. `30m`, `6h`, `1d`, `2weeks`, `1h 30m`")
-        }
-        "id" | "ref" | "name" => format!(
-            "invalid id {shown}: use lowercase letters, digits, `.`, `_`, `-` (starting with a letter or digit)"
-        ),
-        "revision" => format!("invalid revision {shown}: use a snapshot id `sha256:…`"),
-        "namespace" => {
-            format!("invalid namespace {shown}: use dot-separated names of letters and digits")
-        }
-        "lines" => format!("invalid line range {shown}: use `12` or `40-58`"),
-        _ => format!("invalid value {shown} for `{field}`"),
-    }
-}
-
-fn evid_validator() -> &'static jsonschema::Validator {
-    static VALIDATOR: OnceLock<jsonschema::Validator> = OnceLock::new();
-    VALIDATOR.get_or_init(|| {
-        #[allow(clippy::expect_used)]
-        jsonschema::validator_for(&schema::definition_schema())
-            .expect("generated evidence file schema is valid")
-    })
-}
-
-/// File-local semantic rules that JSON Schema cannot express.
+/// File-local semantic rules.
 pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
     let mut out = Vec::new();
     let err = |code, msg: String, ptr: &str| Diagnostic::error(code, msg).at_pointer(ptr);
+
+    if file.version != FORMAT_VERSION {
+        out.push(err(
+            "version",
+            format!(
+                "unsupported evidence file version `{}` (expected `{FORMAT_VERSION}`)",
+                file.version
+            ),
+            "/version",
+        ));
+    }
 
     if !valid_id(&file.id) {
         out.push(err(
@@ -246,7 +138,7 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
                 if file.id.len() > 128 {
                     "an evidence id can be at most 128 bytes"
                 } else {
-                    "use lowercase letters, digits, `.`, `_`, `-`"
+                    "use lowercase letters, digits, `.`, `_`, `-` (starting with a letter or digit)"
                 }
             ),
             "/id",
@@ -285,6 +177,16 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
     }
     for (i, p) in file.productions.iter().enumerate() {
         let ptr = format!("/productions/{i}");
+        if !valid_id(&p.name) {
+            out.push(err(
+                "id",
+                format!(
+                    "invalid production name `{}`: use lowercase letters, digits, `.`, `_`, `-`",
+                    p.name
+                ),
+                &format!("{ptr}/name"),
+            ));
+        }
         if !names.insert(p.name.as_str()) {
             out.push(err(
                 "duplicate",
@@ -330,6 +232,15 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
                 &format!("{ptr}/namespace"),
             )),
             (Some(ns), true) => {
+                if !valid_namespace(ns) {
+                    out.push(err(
+                        "namespace",
+                        format!(
+                            "invalid namespace `{ns}`: use dot-separated names of letters and digits"
+                        ),
+                        &format!("{ptr}/namespace"),
+                    ));
+                }
                 for (other, j) in &namespaces {
                     if namespaces_overlap(ns, other) {
                         out.push(err(
@@ -349,6 +260,13 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
         let mut input_names = HashSet::new();
         for (j, input) in p.inputs.iter().enumerate() {
             let iptr = format!("{ptr}/inputs/{j}");
+            if !valid_id(input.id()) {
+                out.push(err(
+                    "reference",
+                    format!("invalid input reference `{}`", input.id()),
+                    &iptr,
+                ));
+            }
             if !input_names.insert(input.name()) {
                 out.push(err(
                     "duplicate",
@@ -439,14 +357,21 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
             );
         }
     }
-    if let Some(members) = &file.members {
-        out.extend(members.check());
-    }
 
     // Claims.
     let mut seen_claims = HashSet::new();
     for (i, claim) in file.claims.iter().enumerate() {
         let ptr = format!("/claims/{i}");
+        if !valid_claim_id(&claim.id) {
+            out.push(err(
+                "id",
+                format!(
+                    "invalid claim id `{}`: use letters, digits, `.`, `_`, `-` (starting with a letter or digit)",
+                    claim.id
+                ),
+                &format!("{ptr}/id"),
+            ));
+        }
         if !seen_claims.insert(claim.id.as_str()) {
             out.push(err(
                 "duplicate",
@@ -479,6 +404,13 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
             ));
         }
         for (j, r) in claim.evidence.iter().enumerate() {
+            if !valid_id(r.id()) {
+                out.push(err(
+                    "reference",
+                    format!("invalid evidence reference `{}`", r.id()),
+                    &format!("{ptr}/evidence/{j}"),
+                ));
+            }
             if let Reference::Detailed(d) = r
                 && d.alias.is_some()
             {
@@ -557,7 +489,8 @@ fn check_action(
                     ));
                 }
                 for (i, arg) in c.iter().enumerate() {
-                    templates.push((format!("/locator/{k}/{i}"), arg, false));
+                    // Locator commands produce public locator values and must not interpolate env secrets.
+                    templates.push((format!("/locator/{k}/{i}"), arg, true));
                 }
             }
         }
@@ -624,7 +557,7 @@ fn check_action(
 
 /// Whether `id` is a valid evidence id.
 pub(crate) fn valid_id(id: &str) -> bool {
-    if id.len() > 128 {
+    if id.is_empty() || id.len() > 128 {
         return false;
     }
     let mut chars = id.chars();
@@ -633,6 +566,24 @@ pub(crate) fn valid_id(id: &str) -> bool {
         .is_some_and(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
         && chars
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '.' | '_' | '-'))
+}
+
+fn valid_claim_id(id: &str) -> bool {
+    if id.is_empty() || id.len() > 128 {
+        return false;
+    }
+    let mut chars = id.chars();
+    chars.next().is_some_and(|c| c.is_ascii_alphanumeric())
+        && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+}
+
+fn valid_namespace(ns: &str) -> bool {
+    !ns.is_empty()
+        && ns.split('.').all(|segment| {
+            let mut chars = segment.chars();
+            chars.next().is_some_and(|c| c.is_ascii_alphanumeric())
+                && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-'))
+        })
 }
 
 /// Error writing an evidence file.

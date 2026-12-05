@@ -98,6 +98,10 @@ impl RunContext {
         template::expand(text, |p| self.lookup(p, true))
     }
 
+    fn expand_locator(&self, text: &str) -> Result<String, String> {
+        template::expand(text, |p| self.lookup(p, false))
+    }
+
     /// Environment variables describing the run, for programs that prefer them over arguments.
     fn env(&self) -> Vec<(OsString, OsString)> {
         [
@@ -124,17 +128,25 @@ fn command(
     action: &Action,
     run: &[String],
     timeout: Option<Duration>,
+    allow_env: bool,
 ) -> Result<Process, String> {
+    let expand = |text: &str| {
+        if allow_env {
+            ctx.expand(text)
+        } else {
+            ctx.expand_locator(text)
+        }
+    };
     let Some((program, args)) = run.split_first() else {
         return Err("`run` is empty".into());
     };
     let cwd = match &action.cwd {
-        Some(cwd) => ctx.dir.join(ctx.expand(cwd)?),
+        Some(cwd) => ctx.dir.join(expand(cwd)?),
         None => ctx.dir.clone(),
     };
     // A relative path with a directory part (`./tool`, `bin/tool`) is relative to the working
     // directory; a bare name is looked up on `PATH`.
-    let program = PathBuf::from(ctx.expand(program)?);
+    let program = PathBuf::from(expand(program)?);
     let program = if program.is_relative() && program.components().count() > 1 {
         cwd.join(program)
     } else {
@@ -148,10 +160,12 @@ fn command(
         ..Process::default()
     };
     for arg in args {
-        process.args.push(ctx.expand(arg)?.into());
+        process.args.push(expand(arg)?.into());
     }
-    for (k, v) in &action.env {
-        process.env.push((k.into(), ctx.expand(v)?.into()));
+    if allow_env {
+        for (k, v) in &action.env {
+            process.env.push((k.into(), ctx.expand(v)?.into()));
+        }
     }
     Ok(process)
 }
@@ -164,7 +178,7 @@ pub(crate) fn run_action(
     stdout_to: Option<&Path>,
     timeout: Option<Duration>,
 ) -> Result<(), String> {
-    let mut process = command(ctx, action, &action.run, timeout)?;
+    let mut process = command(ctx, action, &action.run, timeout, true)?;
     if let Some(stdin) = &action.stdin {
         process.stdin_from = Some(ctx.dir.join(ctx.expand(stdin)?));
     }
@@ -193,7 +207,7 @@ pub(crate) fn locator(
             LocatorValue::Text(text) => template::expand(text, |p| ctx.lookup(p, false))
                 .map_err(|e| format!("locator `{key}`: {e}"))?,
             LocatorValue::Command(run) => {
-                let output = command(ctx, action, run, timeout)
+                let output = command(ctx, action, run, timeout, false)
                     .and_then(|p| p.run())
                     .map_err(|e| format!("locator `{key}`: {e}"))?;
                 if !output.success() {
@@ -254,10 +268,15 @@ impl Finished {
     }
 }
 
-fn spawn_reader(mut pipe: impl Read + Send + 'static) -> thread::JoinHandle<Vec<u8>> {
+const MAX_CAPTURED_PIPE_BYTES: u64 = 16 * 1024 * 1024;
+
+fn spawn_reader(pipe: impl Read + Send + 'static) -> thread::JoinHandle<Vec<u8>> {
     thread::spawn(move || {
         let mut buf = Vec::new();
-        let _ = pipe.read_to_end(&mut buf);
+        let mut limited = pipe.take(MAX_CAPTURED_PIPE_BYTES);
+        let _ = limited.read_to_end(&mut buf);
+        // Drain any remaining bytes so the child process does not block on a full pipe.
+        let _ = std::io::copy(&mut limited.into_inner(), &mut std::io::sink());
         buf
     })
 }

@@ -2,10 +2,8 @@ use evidence_assess::{AssessmentFile, AssessmentOutcome, Assessments};
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use evidence_client::core::{
-    PairView,
-    distributed::{Difference, RecordKind},
-    format::{ObjectId, Reference, Selector},
+use evidence_client::{
+    Difference, ObjectId, PairView, RecordKind, Reference, Selector, SnapshotStorage,
 };
 use gpui::{
     AnyElement, Context, Div, FontWeight, MouseButton, Pixels, div, prelude::*, px, relative, rgb,
@@ -257,15 +255,11 @@ impl Workbench {
             .when_some(
                 state
                     .and_then(|state| state.content.as_ref())
-                    .and_then(|content| content.storage),
+                    .map(|content| content.storage),
                 |body, storage| {
                     let (label, color) = match storage {
-                        evidence_client::core::format::SnapshotStorage::Plain => {
-                            ("Plain snapshot", MINT)
-                        }
-                        evidence_client::core::format::SnapshotStorage::Encrypted => {
-                            ("Encrypted snapshot", ACCENT)
-                        }
+                        SnapshotStorage::Plain => ("Plain snapshot", MINT),
+                        SnapshotStorage::Encrypted => ("Encrypted snapshot", ACCENT),
                     };
                     body.child(row().child(chip(label, color)))
                 },
@@ -433,17 +427,6 @@ impl Workbench {
                                     )
                             }),
                     ),
-                )
-            })
-            .when_some(pair.membership.as_ref(), |body, membership| {
-                body.child(
-                    surface()
-                        .p_3()
-                        .child(eyebrow("LIST MEMBER"))
-                        .child(subtext(format!(
-                            "{} · {}",
-                            membership.parent, membership.key
-                        ))),
                 )
             })
             .when(self.editable(), |body| {
@@ -811,47 +794,6 @@ impl Workbench {
                                 )
                         })),
                 )
-            })
-            .child(eyebrow("LOCAL RUNS & PINS"))
-            .child(match &history.events {
-                Ok(events) if events.is_empty() => subtext("No local run or pin events."),
-                Ok(events) => column()
-                    .gap_2()
-                    .children(events.iter().rev().enumerate().map(|(index, event)| {
-                        let data = json(&serde_json::to_value(event).unwrap_or_default());
-                        surface()
-                            .p_3()
-                            .gap_1()
-                            .child(
-                                row()
-                                    .child(chip(event.operation.clone(), ACCENT))
-                                    .child(subtext(event.status.clone())),
-                            )
-                            .child(code(event.at.clone()))
-                            .when_some(event.production.clone(), |card, name| {
-                                card.child(subtext(name))
-                            })
-                            .when_some(event.message.clone(), |card, message| {
-                                card.child(subtext(message))
-                            })
-                            .child(
-                                button(("run-report", index), "Details", Button::Quiet).on_click(
-                                    cx.listener(move |view, _, _, cx| {
-                                        view.show_text(
-                                            PanelText {
-                                                title: "Run or pin event".into(),
-                                                subtitle: String::new(),
-                                                text: data.clone(),
-                                                error: false,
-                                                actions: Vec::new(),
-                                            },
-                                            cx,
-                                        )
-                                    }),
-                                ),
-                            )
-                    })),
-                Err(error) => subtext(format!("{error:#}")),
             })
     }
 

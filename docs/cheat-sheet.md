@@ -456,4 +456,3 @@ eval "$(evidence completions bash)"
 | `~/.config/evidence/config.toml` | Global user configuration |
 | `.evidence/distributed/heads/` | Selected revisions for each branch line and evidence ID |
 | `.evidenceignore` | Ignore patterns for skipping paths during evidence discovery |
-| `<subject>.asse` | Citation assessment records for a subject |

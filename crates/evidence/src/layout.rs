@@ -1,13 +1,12 @@
 //! Project discovery, initialization, layout, configuration, and locking.
 
+use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::format::Config;
 use evidence_ledger::objects::{EncryptionKey, ObjectId, Store};
-use figment::Figment;
-use figment::providers::{Env, Format, Serialized, Toml};
 
 use crate::error::{Error, Result};
 
@@ -16,7 +15,7 @@ pub(crate) const DIR: &str = ".evidence";
 pub(crate) const RESERVED_PATH_NAMES: &[&str] = &[DIR, ".git"];
 
 const LOCAL_IGNORE: &[u8] = b"/tmp/\n/cache/\n/private/\n/journal/\n/objects/tmp/\n/objects/blob/\n/objects/tree/\n/objects/sealed/\n/lock\n/config.local.toml\n/distributed/local/\n";
-const CHUNK_ATTRIBUTES: &[u8] = b"objects/plain/v1/** binary -filter -ident\nobjects/replay/v1/** binary -filter -ident -delta\nobjects/pins/v1/** binary -filter -ident -delta\ndistributed/records/** binary -filter -ident -delta\ndistributed/heads/** binary -filter -ident\ndistributed/branches/** binary -filter -ident -delta\n";
+const CHUNK_ATTRIBUTES: &[u8] = b"objects/public/v1/** binary -filter -ident\nobjects/confidential/v1/** binary -filter -ident -delta\ndistributed/records/** binary -filter -ident -delta\ndistributed/heads/** binary -filter -ident\ndistributed/branches/** binary -filter -ident -delta\n";
 
 pub(crate) fn reserved_path_name(name: &OsStr) -> bool {
     RESERVED_PATH_NAMES
@@ -35,14 +34,35 @@ pub enum Layer {
     Local,
 }
 
+impl Layer {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Global => "global",
+            Self::Project => "project",
+            Self::Local => "local",
+        }
+    }
+}
+
 /// The effective configuration plus where each value came from.
 #[derive(Debug, Clone)]
 pub struct LoadedConfig {
     /// Merged configuration.
     pub config: Config,
-    figment: Figment,
+    origins: BTreeMap<String, String>,
     files: Vec<(Layer, PathBuf)>,
 }
+
+const CONFIG_SECTIONS: &[&str] = &[
+    "user",
+    "execution",
+    "store",
+    "discovery",
+    "extensions",
+    "remote",
+    "branch",
+    "gc",
+];
 
 impl LoadedConfig {
     /// Configuration outside any project: built-in defaults, the global file, and `EVIDENCE_*`.
@@ -53,39 +73,50 @@ impl LoadedConfig {
     /// Loads configuration for a project root (or only global + env when `root` is `None`).
     pub(crate) fn load(root: Option<&Path>) -> Result<Self> {
         let files = Self::paths(root);
-        let mut figment = Figment::from(Serialized::defaults(Config::default()));
-        for (_, path) in &files {
-            if path.is_file() {
-                figment = figment.merge(Toml::file_exact(path));
+        let mut merged =
+            serde_json::to_value(Config::default()).map_err(|e| Error::Config(e.to_string()))?;
+        let mut origins = BTreeMap::new();
+
+        for (layer, path) in &files {
+            if !path.is_file() {
+                continue;
             }
+            let text = fs::read_to_string(path).map_err(|e| Error::io(path, e))?;
+            let toml_val: toml::Value = toml::from_str(&text)
+                .map_err(|e| Error::Config(format!("{}: {e}", path.display())))?;
+            let json_val = serde_json::to_value(toml_val)
+                .map_err(|e| Error::Config(format!("{}: {e}", path.display())))?;
+            let label = format!("{} ({})", layer.label(), path.display());
+            merge_json(&mut merged, &json_val, "", &label, &mut origins);
         }
-        let sections = [
-            "user",
-            "execution",
-            "store",
-            "discovery",
-            "extensions",
-            "remote",
-            "branch",
-            "gc",
-        ];
-        figment = figment.merge(Env::prefixed("EVIDENCE_").split("__").filter(move |k| {
-            let first = k
-                .as_str()
-                .split('.')
-                .next()
-                .unwrap_or_default()
-                .to_ascii_lowercase();
-            sections.contains(&first.as_str())
-        }));
-        let value = figment
-            .extract::<serde_json::Value>()
-            .map_err(|e| Error::Config(e.to_string()))?;
+
+        // Merge `EVIDENCE_<SECTION>__<KEY>` environment variables.
+        let mut env_entries: Vec<(String, String)> = std::env::vars()
+            .filter_map(|(k, v)| k.strip_prefix("EVIDENCE_").map(|rest| (rest.to_owned(), v)))
+            .collect();
+        env_entries.sort_by(|a, b| a.0.cmp(&b.0));
+        for (key, raw) in env_entries {
+            let segments: Vec<String> = key
+                .split("__")
+                .map(str::to_ascii_lowercase)
+                .filter(|s| !s.is_empty())
+                .collect();
+            let Some(first) = segments.first() else {
+                continue;
+            };
+            if !CONFIG_SECTIONS.contains(&first.as_str()) {
+                continue;
+            }
+            let parsed = parse_env_value(&raw);
+            let nested = nest_json(&segments, parsed);
+            merge_json(&mut merged, &nested, "", "environment", &mut origins);
+        }
+
         let config: Config =
-            serde_json::from_value(value).map_err(|e| Error::Config(e.to_string()))?;
+            serde_json::from_value(merged).map_err(|e| Error::Config(e.to_string()))?;
         Ok(Self {
             config,
-            figment,
+            origins,
             files,
         })
     }
@@ -100,10 +131,9 @@ impl LoadedConfig {
     }
 
     fn defaults(root: &Path) -> Self {
-        let config = Config::default();
         Self {
-            figment: Figment::from(Serialized::defaults(&config)),
-            config,
+            config: Config::default(),
+            origins: BTreeMap::new(),
             files: Self::paths(Some(root)),
         }
     }
@@ -147,29 +177,18 @@ impl LoadedConfig {
 
     /// Describes where `key` came from.
     pub fn origin(&self, key: &str) -> String {
-        let Some(meta) = self.figment.find_metadata(key) else {
-            return "default".into();
-        };
-        match &meta.source {
-            Some(figment::Source::File(path)) => {
-                let layer = self
-                    .files
-                    .iter()
-                    .find(|(_, p)| p == path)
-                    .map_or("file", |(l, _)| match l {
-                        Layer::Global => "global",
-                        Layer::Project => "project",
-                        Layer::Local => "local",
-                    });
-                format!("{layer} ({})", path.display())
-            }
-            _ if meta.name.as_ref() == "`EVIDENCE_` environment variable(s)" => {
-                "environment".into()
-            }
-            Some(figment::Source::Code(_)) | None => "default".into(),
-            Some(figment::Source::Custom(c)) => c.clone(),
-            Some(_) => meta.name.to_string(),
+        if let Some(origin) = self.origins.get(key) {
+            return origin.clone();
         }
+        // Check ancestor keys for object overrides.
+        let mut prefix = key;
+        while let Some((parent, _)) = prefix.rsplit_once('.') {
+            if let Some(origin) = self.origins.get(parent) {
+                return origin.clone();
+            }
+            prefix = parent;
+        }
+        "default".into()
     }
 
     /// Looks up a dotted key in the merged configuration.
@@ -177,6 +196,77 @@ impl LoadedConfig {
         let value = serde_json::to_value(&self.config).ok()?;
         key.split('.').try_fold(&value, |v, k| v.get(k)).cloned()
     }
+}
+
+fn merge_json(
+    target: &mut serde_json::Value,
+    incoming: &serde_json::Value,
+    prefix: &str,
+    source: &str,
+    origins: &mut BTreeMap<String, String>,
+) {
+    match (target, incoming) {
+        (serde_json::Value::Object(dst), serde_json::Value::Object(src)) => {
+            for (k, v) in src {
+                let next_key = if prefix.is_empty() {
+                    k.clone()
+                } else {
+                    format!("{prefix}.{k}")
+                };
+                if let Some(existing) = dst.get_mut(k) {
+                    merge_json(existing, v, &next_key, source, origins);
+                } else {
+                    record_origins(&next_key, v, source, origins);
+                    dst.insert(k.clone(), v.clone());
+                }
+            }
+        }
+        (dst, src) => {
+            *dst = src.clone();
+            if !prefix.is_empty() {
+                record_origins(prefix, src, source, origins);
+            }
+        }
+    }
+}
+
+fn record_origins(
+    prefix: &str,
+    value: &serde_json::Value,
+    source: &str,
+    origins: &mut BTreeMap<String, String>,
+) {
+    match value {
+        serde_json::Value::Object(map) if !map.is_empty() => {
+            for (k, v) in map {
+                let key = format!("{prefix}.{k}");
+                record_origins(&key, v, source, origins);
+            }
+        }
+        _ => {
+            origins.insert(prefix.to_owned(), source.to_owned());
+        }
+    }
+}
+
+fn parse_env_value(raw: &str) -> serde_json::Value {
+    if let Ok(toml_val) = toml::from_str::<toml::Table>(&format!("v = {raw}"))
+        && let Some(v) = toml_val.get("v")
+        && let Ok(json) = serde_json::to_value(v)
+    {
+        return json;
+    }
+    serde_json::Value::String(raw.to_owned())
+}
+
+fn nest_json(segments: &[String], leaf: serde_json::Value) -> serde_json::Value {
+    let mut current = leaf;
+    for segment in segments.iter().rev() {
+        let mut map = serde_json::Map::new();
+        map.insert(segment.clone(), current);
+        current = serde_json::Value::Object(map);
+    }
+    current
 }
 
 fn flatten(prefix: &str, value: &serde_json::Value, out: &mut Vec<(String, serde_json::Value)>) {
@@ -237,8 +327,10 @@ fn set_config_value(path: &Path, key: &str, value: &str) -> Result<()> {
     table[*last] = toml_edit::value(parsed);
     // Validate the result before writing.
     let candidate = doc.to_string();
-    let value = toml::from_str(&candidate).map_err(|e| Error::Config(e.to_string()))?;
-    serde_json::from_value::<Config>(value).map_err(|e| Error::Config(e.to_string()))?;
+    let value: toml::Value =
+        toml::from_str(&candidate).map_err(|e| Error::Config(e.to_string()))?;
+    let json = serde_json::to_value(value).map_err(|e| Error::Config(e.to_string()))?;
+    serde_json::from_value::<Config>(json).map_err(|e| Error::Config(e.to_string()))?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| Error::io(parent, e))?;
     }
@@ -414,19 +506,25 @@ impl Layout {
     }
 
     pub(crate) fn ledger(&self) -> evidence_ledger::Ledger<crate::distributed::Record> {
-        let ledger = Self::ledger_at(self.root());
-        if let Some(objects) = &self.objects {
-            ledger.with_objects(objects.clone())
-        } else {
-            ledger
-        }
+        evidence_ledger::Ledger::at(Self::distributed_dir(self.root()))
+            .with_journal(self.journal())
+            .with_objects(self.objects.clone().unwrap_or_else(|| {
+                evidence_ledger::SharedObjects::at(self.store_dir())
+                    .with_reserved_names(RESERVED_PATH_NAMES)
+            }))
     }
 
     pub(crate) fn ledger_at(root: &Path) -> evidence_ledger::Ledger<crate::distributed::Record> {
-        evidence_ledger::Ledger::at(Self::distributed_dir(root)).with_objects(
-            evidence_ledger::SharedObjects::at(root.join(DIR).join("objects"))
-                .with_reserved_names(RESERVED_PATH_NAMES),
-        )
+        let store_dir = LoadedConfig::load(Some(root))
+            .ok()
+            .and_then(|c| c.config.store.path)
+            .map_or_else(|| root.join(DIR).join("objects"), |p| root.join(p));
+        evidence_ledger::Ledger::at(Self::distributed_dir(root))
+            .with_journal(evidence_ledger::journal::Journal::at(root.join(DIR)))
+            .with_objects(
+                evidence_ledger::SharedObjects::at(store_dir)
+                    .with_reserved_names(RESERVED_PATH_NAMES),
+            )
     }
 
     fn distributed_dir(root: &Path) -> PathBuf {
@@ -472,7 +570,7 @@ fn project_key(meta: &Path, create: bool) -> Result<Option<EncryptionKey>> {
     if !evidence_ledger::prepare_key_directory(&dir, create)? {
         return Ok(None);
     }
-    // Protect this directory in projects with an older .evidence/.gitignore.
+    // Defense-in-depth: keep private state git-ignored inside .evidence/private/.
     if create {
         ignore_local(&dir, b"*\n")?;
     }

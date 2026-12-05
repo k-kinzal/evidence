@@ -5,20 +5,17 @@ use std::collections::HashSet;
 use evidence_ledger::objects::{ObjectId, ObjectKind, Storage};
 
 use crate::error::Result;
-use crate::history;
 use crate::layout::Layout;
 use crate::workspace::Workspace;
 
 type Root = (ObjectId, Option<ObjectKind>, Option<Storage>);
 
-fn kind(directory: Option<bool>) -> Option<ObjectKind> {
-    directory.map(|tree| {
-        if tree {
-            ObjectKind::Tree
-        } else {
-            ObjectKind::Blob
-        }
-    })
+fn kind(directory: bool) -> ObjectKind {
+    if directory {
+        ObjectKind::Tree
+    } else {
+        ObjectKind::Blob
+    }
 }
 
 /// Snapshot ids the current project needs (GC roots): adopted content, the inputs of run
@@ -50,7 +47,7 @@ fn referenced_snapshots(ws: &Workspace) -> HashSet<Root> {
             state
                 .content
                 .as_ref()
-                .map(|c| (c.snapshot, kind(c.directory), c.storage.map(Into::into))),
+                .map(|c| (c.snapshot, Some(kind(c.directory)), Some(c.storage.into()))),
         );
         for run in state.runs.values() {
             out.extend(run.subject.map(|id| {
@@ -60,29 +57,31 @@ fn referenced_snapshots(ws: &Workspace) -> HashSet<Root> {
                         .content
                         .as_ref()
                         .filter(|c| c.snapshot == id)
-                        .and_then(|c| kind(c.directory)),
+                        .map(|c| kind(c.directory)),
                     run.subject_storage.map(Into::into),
                 )
             }));
-            out.extend(
-                run.inputs
-                    .values()
-                    .map(|i| (i.snapshot, kind(i.directory), i.storage.map(Into::into))),
-            );
-        }
-        for pin in state.pins.values() {
-            out.extend(pin.content.snapshot.map(|id| {
+            out.extend(run.inputs.values().map(|i| {
                 (
-                    id,
-                    kind(pin.content.directory),
-                    pin.content.storage.map(Into::into),
+                    i.snapshot,
+                    Some(kind(i.directory)),
+                    i.storage.map(Into::into),
                 )
             }));
-            out.extend(
-                pin.evidence
-                    .iter()
-                    .map(|p| (p.snapshot, kind(p.directory), p.storage.map(Into::into))),
-            );
+        }
+        for pin in state.pins.values() {
+            out.insert((
+                pin.content.snapshot,
+                Some(kind(pin.content.directory)),
+                pin.content.storage.map(Into::into),
+            ));
+            out.extend(pin.evidence.iter().map(|p| {
+                (
+                    p.snapshot,
+                    Some(kind(p.directory)),
+                    p.storage.map(Into::into),
+                )
+            }));
         }
     }
     out
@@ -104,7 +103,7 @@ pub(crate) fn prune(
 
 pub(crate) fn prune_locked(
     layout: &Layout,
-    drop_history: bool,
+    _drop_history: bool,
     persisted: impl IntoIterator<Item = (ObjectId, Option<ObjectKind>)>,
 ) -> Result<evidence_ledger::objects::PruneReport> {
     let ws = Workspace::load(layout)?;
@@ -112,16 +111,5 @@ pub(crate) fn prune_locked(
     roots.extend(persisted.into_iter().map(|(id, kind)| (id, kind, None)));
     let attachments = crate::attachments::load(layout)?;
     roots.extend(crate::attachments::roots(&attachments).map(|(id, class)| (id, None, class)));
-    if !drop_history {
-        roots.extend(
-            history::referenced_snapshots(layout)?
-                .iter()
-                .filter_map(|(s, class)| {
-                    s.parse::<ObjectId>()
-                        .ok()
-                        .map(|id| (id, None, class.map(Into::into)))
-                }),
-        );
-    }
     Ok(layout.store()?.prune_roots(roots)?)
 }

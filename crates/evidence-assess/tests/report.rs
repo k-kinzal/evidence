@@ -43,7 +43,15 @@ fn coverage_follows_the_pipeline_update_and_pin() {
     let raw = project.pair("raw").unwrap().file.state();
     assert!(raw.content.is_some());
     assert_eq!(raw.runs["fetch"].locator["path"], "upstream/vulns.json");
-    assert_eq!(project.history("raw").unwrap().len(), 1);
+    assert_eq!(
+        project
+            .version_log("raw", None, false)
+            .unwrap()
+            .iter()
+            .filter(|entry| entry.record.kind == evidence::distributed::RecordKind::Run)
+            .count(),
+        1
+    );
 
     // Nothing is due or stale now.
     assert!(fx.update(|_| {}).runs.is_empty());

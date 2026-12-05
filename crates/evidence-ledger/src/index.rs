@@ -31,10 +31,11 @@ impl Index {
 
     fn reader(&self) -> Result<Option<Connection>> {
         match std::fs::metadata(&self.0) {
-            Ok(_) => Ok(Some(Connection::open_with_flags(
-                &self.0,
-                OpenFlags::SQLITE_OPEN_READ_ONLY,
-            )?)),
+            Ok(_) => {
+                let db = Connection::open_with_flags(&self.0, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+                db.busy_timeout(std::time::Duration::from_secs(5))?;
+                Ok(Some(db))
+            }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
             Err(e) => Err(Error::io(&self.0, e)),
         }
@@ -108,6 +109,15 @@ impl Index {
             std::fs::create_dir_all(parent).map_err(|e| Error::io(parent, e))?;
         }
         let mut db = Connection::open(&self.0)?;
+        db.busy_timeout(std::time::Duration::from_secs(5))?;
+        #[cfg(debug_assertions)]
+        let fast_io = std::env::var_os("EVIDENCE_TEST_FAST_IO").is_some();
+        #[cfg(not(debug_assertions))]
+        let fast_io = false;
+        let sync_mode = if fast_io { "OFF" } else { "NORMAL" };
+        db.execute_batch(&format!(
+            "PRAGMA journal_mode = WAL; PRAGMA synchronous = {sync_mode};"
+        ))?;
         let tx = db.transaction()?;
         tx.execute_batch("CREATE TABLE IF NOT EXISTS entries (
             namespace TEXT NOT NULL, key TEXT NOT NULL, value BLOB NOT NULL, UNIQUE(namespace,key))")?;

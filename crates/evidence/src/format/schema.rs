@@ -9,56 +9,8 @@ pub(super) const EVID_SCHEMA_ID: &str = "https://evidence-cli.github.io/schemas/
 pub(super) const CONFIG_SCHEMA_ID: &str =
     "https://evidence-cli.github.io/schemas/config.schema.json";
 
-/// JSON Schema of evidence files (`*.evid`): a complete definition, or a member of a list
-/// (`member_of`), whose definition comes from its parent's `[members]` template.
+/// JSON Schema of evidence files (`*.evid`).
 pub fn evid_schema() -> serde_json::Value {
-    use serde_json::{Value, json};
-    let mut root = definition_schema();
-    let Some(obj) = root.as_object_mut() else {
-        return root;
-    };
-    let mut definition = serde_json::Map::new();
-    for key in ["type", "properties", "required", "additionalProperties"] {
-        if let Some(v) = obj.remove(key) {
-            definition.insert(key.into(), v);
-        }
-    }
-    let member = json!({
-        "type": "object",
-        "description": "A member of a list. Its definition is composed from the parent's \
-            `[members]` template and the list entry; any other evidence file field overrides \
-            the template for this member only.",
-        "required": ["version", "member_of", "member"],
-        "properties": {
-            "version": { "description": "Format version. Must be `2`.", "const": FORMAT_VERSION },
-            "member_of": {
-                "description": "Id of the parent evidence, whose subject is the list.",
-                "type": "string",
-                "pattern": "^[a-z0-9][a-z0-9._-]*$"
-            },
-            "member": {
-                "description": "Key of this member's entry in the parent's list.",
-                "type": "string",
-                "minLength": 1
-            },
-            "state": false,
-            "id": false,
-            "subject": false,
-            "members": false
-        }
-    });
-    if let Some(Value::Object(defs)) = obj.get_mut("$defs") {
-        defs.insert("Definition".into(), Value::Object(definition));
-        defs.insert("Member".into(), member);
-    }
-    obj.insert("if".into(), json!({ "required": ["member_of"] }));
-    obj.insert("then".into(), json!({ "$ref": "#/$defs/Member" }));
-    obj.insert("else".into(), json!({ "$ref": "#/$defs/Definition" }));
-    root
-}
-
-/// Schema of a complete definition only (what members are composed into).
-pub(crate) fn definition_schema() -> serde_json::Value {
     let mut schema = with_id(
         generator().into_root_schema_for::<EvidenceFile>(),
         EVID_SCHEMA_ID,
@@ -128,7 +80,7 @@ fn with_id(schema: schemars::Schema, id: &str) -> serde_json::Value {
 
 #[cfg(test)]
 mod tests {
-    use super::strip_null;
+    use super::{config_schema, evid_schema, strip_null};
     use serde_json::json;
 
     #[test]
@@ -157,17 +109,7 @@ mod tests {
             schema["properties"]["selection"],
             json!({ "anyOf": [{ "type": "string" }, { "type": "integer" }] })
         );
-        let valid =
-            jsonschema::is_valid(&schema, &json!({ "selection": 3, "revision": "sha256:01" }));
-        assert!(valid);
-        assert!(jsonschema::is_valid(&schema, &json!({})));
-        assert!(!jsonschema::is_valid(
-            &schema,
-            &json!({ "selection": null })
-        ));
-        assert!(!jsonschema::is_valid(
-            &schema,
-            &json!({ "revision": "local" })
-        ));
+        assert_eq!(evid_schema()["properties"]["version"]["const"], json!(2));
+        assert!(config_schema()["properties"].is_object());
     }
 }

@@ -14,7 +14,6 @@
 //! Pages load nothing from other origins: the Content Security Policy ([`CSP`]) allows only the
 //! wiki's own scripts, stylesheets, fonts, images, and API.
 
-use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use crate::PageKind;
@@ -898,25 +897,13 @@ impl Site<'_> {
         let w = self.wiki;
         let p = w.page(i);
         let prefix = "../";
-        let mut events = if p.view == View::Withheld {
+        let events = if p.view == View::Withheld {
             Vec::new()
         } else {
-            w.project().history(&p.id).unwrap_or_default()
+            w.project()
+                .version_log(&p.id, None, false)
+                .unwrap_or_default()
         };
-        events.reverse();
-        // Claims by the section they are about.
-        let sections: BTreeMap<String, String> = w
-            .project()
-            .pair(&p.id)
-            .map(|pair| {
-                w.project()
-                    .status(pair)
-                    .claims
-                    .iter()
-                    .map(|c| (c.id.clone(), claim_section(p, c)))
-                    .collect()
-            })
-            .unwrap_or_default();
         let mut body = String::new();
         if let Some(m) = &p.modified {
             let _ = write!(
@@ -934,40 +921,32 @@ impl Site<'_> {
                 "<p class=\"subtle\">Nothing has been checked against its sources yet.</p>",
             );
         } else {
-            body.push_str("<div class=\"table-scroll\"><table class=\"wikitable full\"><thead><tr><th>When</th><th>What happened</th><th>Statements</th><th>By</th></tr></thead><tbody>");
-            for e in &events {
-                let at =
-                    e.at.parse::<jiff::Timestamp>()
-                        .map_or_else(|_| e.at.clone(), when);
-                let event = match (e.operation.as_str(), e.status.as_str()) {
-                    ("pin", _) => "Checked against the sources".to_owned(),
-                    ("run", "changed") => "Updated from its sources".to_owned(),
-                    ("run", "unchanged") => "Updated from its sources, no change".to_owned(),
-                    ("run", "failed") => status_label("Update from its sources failed", "error"),
-                    ("remove", _) => "Removed".to_owned(),
-                    (op, st) => esc(&format!("{op} ({st})")),
+            body.push_str("<div class=\"table-scroll\"><table class=\"wikitable full\"><thead><tr><th>When</th><th>What happened</th><th>Version</th><th>By</th></tr></thead><tbody>");
+            for entry in &events {
+                use evidence::distributed::RecordKind;
+                let (iso, at_label) = match entry.record.at {
+                    Some(ts) => (ts.to_string(), when(ts)),
+                    None => (String::new(), String::new()),
                 };
-                let mut details = Vec::new();
-                if !e.claims.is_empty() {
-                    details.push(
-                        e.claims
-                            .iter()
-                            .map(|c| esc(sections.get(c).unwrap_or(c)))
-                            .collect::<Vec<_>>()
-                            .join(", "),
-                    );
-                }
-                if !w.publishing()
-                    && let Some(m) = &e.message
-                {
-                    details.push(esc(m));
-                }
+                let event = if entry.record.deleted {
+                    "Removed".to_owned()
+                } else {
+                    match entry.record.kind {
+                        RecordKind::Pin => "Checked against the sources".to_owned(),
+                        RecordKind::Run => "Updated from its sources".to_owned(),
+                        RecordKind::Merge => "Merged".to_owned(),
+                        RecordKind::Resolve => "Resolved conflict".to_owned(),
+                        RecordKind::Revert => "Reverted".to_owned(),
+                        RecordKind::Conflict => status_label("Conflict", "error"),
+                        RecordKind::Define => "Definition recorded".to_owned(),
+                    }
+                };
                 let _ = write!(
                     body,
-                    "<tr><td class=\"nowrap\"><time datetime=\"{}\">{at}</time></td><td>{event}</td><td>{}</td><td>{}</td></tr>",
-                    esc(&e.at),
-                    details.join("<br>"),
-                    esc(e.by.as_deref().unwrap_or(""))
+                    "<tr><td class=\"nowrap\"><time datetime=\"{}\">{at_label}</time></td><td>{event}</td><td><code>{}</code></td><td>{}</td></tr>",
+                    esc(&iso),
+                    esc(&entry.version.short()),
+                    esc(entry.record.author.as_deref().unwrap_or(""))
                 );
             }
             body.push_str("</tbody></table></div>");
