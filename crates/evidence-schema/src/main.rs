@@ -1,6 +1,6 @@
-//! Development tasks: `cargo xtask <task>`.
+//! Published JSON Schema generator for Evidence (`schemas/`).
 //!
-//! - `schemas [--check]`: write (or verify) the published JSON Schemas in `schemas/`.
+//! Usage: `cargo run -p evidence-schema [-- --check]`
 #![forbid(unsafe_code)]
 
 #[cfg(test)]
@@ -14,25 +14,26 @@ use anyhow::{Context, Result, bail};
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.first().is_some_and(|task| task == "schemas") {
-        schemas(
-            &workspace_root().join("schemas"),
-            args.iter().any(|a| a == "--check"),
-        )
-    } else {
-        let mut err = std::io::stderr().lock();
-        writeln!(err, "usage: cargo xtask schemas [--check]")?;
-        bail!("unknown or missing task")
-    }
+    let check = match args.as_slice() {
+        [] => false,
+        [flag] if flag == "--check" => true,
+        _ => {
+            let mut err = std::io::stderr().lock();
+            writeln!(err, "usage: evidence-schema [--check]")?;
+            bail!("unknown arguments")
+        }
+    };
+    sync_schemas(&workspace_root().join("schemas"), check)
 }
 
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
+        .and_then(Path::parent)
         .map_or_else(|| PathBuf::from("."), Path::to_path_buf)
 }
 
-/// Every published schema: path under `schemas/` and its content.
+/// Every published schema: filename under `schemas/` and its JSON value.
 fn all_schemas() -> Vec<(&'static str, serde_json::Value)> {
     vec![
         ("evid.schema.json", evidence::format::evid_schema()),
@@ -40,7 +41,7 @@ fn all_schemas() -> Vec<(&'static str, serde_json::Value)> {
     ]
 }
 
-fn schemas(dir: &Path, check: bool) -> Result<()> {
+fn sync_schemas(dir: &Path, check: bool) -> Result<()> {
     let mut stale: Vec<String> = Vec::new();
     for (name, schema) in all_schemas() {
         let path = dir.join(name);
@@ -62,13 +63,15 @@ fn schemas(dir: &Path, check: bool) -> Result<()> {
     // Schemas no longer generated are not published.
     let published: Vec<&str> = all_schemas().iter().map(|(name, _)| *name).collect();
     let mut orphans = Vec::new();
-    for entry in std::fs::read_dir(dir)? {
-        let entry = entry?;
-        let file = entry.file_name().to_string_lossy().into_owned();
-        if entry.file_type()?.is_dir()
-            || (file.ends_with(".schema.json") && !published.contains(&file.as_str()))
-        {
-            orphans.push(file);
+    if dir.exists() {
+        for entry in std::fs::read_dir(dir)? {
+            let entry = entry?;
+            let file = entry.file_name().to_string_lossy().into_owned();
+            if entry.file_type()?.is_dir()
+                || (file.ends_with(".schema.json") && !published.contains(&file.as_str()))
+            {
+                orphans.push(file);
+            }
         }
     }
     orphans.sort();
@@ -88,7 +91,7 @@ fn schemas(dir: &Path, check: bool) -> Result<()> {
     }
     if !stale.is_empty() {
         bail!(
-            "out of date: {}; run `cargo xtask schemas`",
+            "out of date: {}; run `cargo run -p evidence-schema`",
             stale
                 .iter()
                 .map(|s| format!("schemas/{s}"))

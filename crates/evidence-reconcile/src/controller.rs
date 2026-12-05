@@ -239,8 +239,21 @@ pub(crate) fn serve(store: &Store, interval: Duration) -> Result<()> {
                 }
             }
         }
-        thread::sleep(interval.min(Duration::from_secs(1)));
+        let poll = poll_interval(interval);
+        thread::sleep(poll);
     }
+}
+
+fn poll_interval(interval: Duration) -> Duration {
+    #[cfg(debug_assertions)]
+    if let Some(ms) = std::env::var("EVIDENCE_TEST_RECONCILE_POLL_MS")
+        .ok()
+        .and_then(|v| v.parse::<u64>().ok())
+        .filter(|&ms| ms > 0)
+    {
+        return interval.min(Duration::from_millis(ms));
+    }
+    interval.min(Duration::from_secs(1))
 }
 
 fn finish_passes(store: &Store, jobs: &mut BTreeMap<PathBuf, Job>) -> Result<()> {

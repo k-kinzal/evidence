@@ -287,3 +287,22 @@ fn json_pointer_errors_identify_the_invalid_token() {
         );
     }
 }
+
+#[test]
+fn markdown_outline_delimited_records_and_command_marker_display() {
+    use span_select::{delimited_records, markdown_outline};
+
+    let md = "# Title\n\n```md\n## Ignored\n```\n\n## Section\n### Sub\n";
+    assert_eq!(markdown_outline(md), ["# Title", "## Section", "### Sub"]);
+
+    let rows = delimited_records("a,b\n\"x,y\",z\n", b',').unwrap();
+    assert_eq!(rows, vec![vec!["a", "b"], vec!["x,y", "z"]]);
+    assert!(delimited_records("a;b\n", b';').is_err());
+
+    assert_eq!(
+        Selector::CommandMarker("part-1".into()).to_string(),
+        "command_marker=part-1"
+    );
+    assert_eq!(Selector::Whole(true).extract("hello\n").unwrap(), "hello\n");
+    assert_eq!(Selector::Whole(false).to_string(), "whole");
+}

@@ -22,6 +22,38 @@ fn protected_state_distinguishes_malformed_ciphertext_from_invalid_plaintext() {
 }
 
 #[test]
+fn encrypted_state_rows_in_worktree_index_carry_evenc1_header_and_hide_snapshot_hex() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let mut project = crate::Project::init(root).unwrap();
+    let secret = b"Approved private article content.\n";
+    std::fs::write(root.join("article.md"), secret).unwrap();
+    std::fs::write(
+        root.join("article.md.evid"),
+        "version = 2\nid = 'article'\n",
+    )
+    .unwrap();
+    project
+        .pin(&crate::PinOptions {
+            targets: vec!["article".into()],
+            ..crate::PinOptions::default()
+        })
+        .unwrap();
+    let snapshot_hex = evidence_ledger::objects::ObjectId::of(secret).to_hex();
+    let rows = evidence_ledger::index::Index::at(root.join(".evidence/private/worktree.sqlite"))
+        .entries("state")
+        .unwrap();
+    assert!(!rows.is_empty());
+    assert!(rows.iter().all(|(_, bytes)| {
+        bytes.len() > 38
+            && bytes[32..].starts_with(b"EVENC1")
+            && !bytes
+                .windows(snapshot_hex.len())
+                .any(|w| w == snapshot_hex.as_bytes())
+    }));
+}
+
+#[test]
 fn pending_snapshot_locks_refuse_replacement_until_their_data_is_restored() {
     use evidence_ledger::objects::ObjectId;
 

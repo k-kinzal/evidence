@@ -1,0 +1,39 @@
+# Standard cargo-nextest profiles matching the 3-tier verification plan:
+# - dev:           fast iteration (run with EVIDENCE_TEST_FAST_IO=1 EVIDENCE_TEST_FAST_KDF=1)
+# - pr:            PR merge gate (all non-ignored tests with FAST_IO+KDF)
+# - pr-durability: real fsync / SQLite WAL / 64 MiB Argon2id contract tests (NO FAST_IO/FAST_KDF)
+# - nightly:       full test suite without FAST_IO/FAST_KDF
+# - scale:         ignored 130 MiB GitHub-limit scale tests
+
+[profile.default]
+fail-fast = true
+slow-timeout = { period = "30s", terminate-after = 4 }
+
+[profile.dev]
+fail-fast = true
+slow-timeout = { period = "15s", terminate-after = 3 }
+status-level = "fail"
+final-status-level = "flaky"
+
+[profile.pr]
+fail-fast = false
+slow-timeout = { period = "30s", terminate-after = 4 }
+status-level = "pass"
+final-status-level = "slow"
+
+[profile.pr-durability]
+fail-fast = false
+default-filter = "test(journal::recovery_tests::) | test(journal::tests::uncommitted_entries) | test(open_for_status_and_recovery) | test(interrupted_adoptions) | test(production_kdf_parameters) | test(possession_and_key_grants)"
+slow-timeout = { period = "45s", terminate-after = 4 }
+status-level = "pass"
+
+[profile.nightly]
+fail-fast = false
+slow-timeout = { period = "90s", terminate-after = 4 }
+status-level = "pass"
+final-status-level = "slow"
+
+[profile.scale]
+fail-fast = false
+slow-timeout = { period = "180s", terminate-after = 3 }
+status-level = "pass"

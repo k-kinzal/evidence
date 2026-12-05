@@ -582,10 +582,19 @@ fn verify_with(layout: &Layout, work: &Worktree<'_>) -> Result<crate::StoreCheck
     })
 }
 
+pub(super) const AUTO_GC_RECORD_THRESHOLD: i64 = 1024;
+
 pub(super) fn auto_gc(layout: &Layout, branch: Option<&str>) -> Result<()> {
-    const THRESHOLD: i64 = 1024;
+    auto_gc_with_threshold(layout, branch, AUTO_GC_RECORD_THRESHOLD)
+}
+
+pub(super) fn auto_gc_with_threshold(
+    layout: &Layout,
+    branch: Option<&str>,
+    threshold: i64,
+) -> Result<()> {
     let last = layout.gc_report_path();
-    if layout.ledger().indexed_count()? >= THRESHOLD
+    if layout.ledger().indexed_count()? >= threshold
         && last
             .metadata()
             .and_then(|m| m.modified())

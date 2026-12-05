@@ -224,7 +224,7 @@ impl Client {
 
     /// Remove an evidence definition (and optionally its subject).
     pub fn remove(&self, id: &str, delete_subject: bool, force: bool) -> Result<Removed> {
-        self.project()?.remove(id, delete_subject, force)
+        self.project()?.remove(id, !delete_subject, force)
     }
 
     /// Return a read-only view of one pair.

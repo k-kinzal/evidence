@@ -99,8 +99,7 @@ fn concurrent_acquisitions_conflict_even_when_locators_are_ordered() {
         ("version", ["1", "2", "2025-02-01T00:00:00Z"]),
         ("version", ["1", "2", "preview"]),
     ] {
-        let root = tempfile::tempdir().unwrap();
-        let store = evidence_ledger::Ledger::at(root.path());
+        let store = evidence_ledger::Ledger::in_memory();
         let definition = format!(
             r#"version = 2
 id = "source"
@@ -144,8 +143,7 @@ locator = {{ {key} = "observed" }}
 
 #[test]
 fn merges_independent_definition_changes_by_claim_id() {
-    let root = tempfile::tempdir().unwrap();
-    let store = evidence_ledger::Ledger::at(root.path());
+    let store = evidence_ledger::Ledger::in_memory();
     let mut base = Record::new(
         "notes".into(),
         "notes.md.evid".into(),
@@ -224,8 +222,7 @@ evidence = ["first"]
 
 #[test]
 fn merging_a_new_method_discards_conflicting_observations_and_requests_a_run() {
-    let dir = tempfile::tempdir().unwrap();
-    let ledger = evidence_ledger::Ledger::at(dir.path());
+    let ledger = evidence_ledger::Ledger::in_memory();
     let base = Record::new(
         "value".into(), "value.evid".into(),
         "version = 2\nid = 'value'\ntitle = 'original'\n[storage]\nencryption = false\n[[productions]]\nname = 'build'\nwrites = ['subject']\nrun = ['echo','old']\nstdout = true\n".into(),
@@ -265,8 +262,7 @@ fn merging_a_new_method_discards_conflicting_observations_and_requests_a_run() {
 
 #[test]
 fn merging_overlapping_production_namespaces_keeps_a_valid_conflicted_definition() {
-    let dir = tempfile::tempdir().unwrap();
-    let store = evidence_ledger::Ledger::at(dir.path());
+    let store = evidence_ledger::Ledger::in_memory();
     let base = Record::new(
         "notes".into(),
         "notes.md.evid".into(),

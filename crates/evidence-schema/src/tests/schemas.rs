@@ -2,13 +2,13 @@
 
 use std::fs;
 
-use super::schemas;
+use super::sync_schemas;
 
 #[test]
 fn writes_current_schemas_and_checks_the_saved_files() {
     let workspace = tempfile::tempdir().unwrap();
     let dir = workspace.path().join("schemas");
-    schemas(&dir, false).unwrap();
+    sync_schemas(&dir, false).unwrap();
     for (filename, expected) in [
         ("evid.schema.json", evidence::format::evid_schema()),
         ("config.schema.json", evidence::format::config_schema()),
@@ -21,7 +21,7 @@ fn writes_current_schemas_and_checks_the_saved_files() {
         );
     }
     let before = fs::read(dir.join("evid.schema.json")).unwrap();
-    schemas(&dir, true).unwrap();
+    sync_schemas(&dir, true).unwrap();
     assert_eq!(fs::read(dir.join("evid.schema.json")).unwrap(), before);
 }
 
@@ -40,7 +40,7 @@ fn check_reports_stale_schemas_and_write_repairs_only_published_outputs() {
     let config = dir.join("config.schema.json");
     fs::write(&evid, "{}").unwrap();
 
-    let error = schemas(&dir, true).unwrap_err().to_string();
+    let error = sync_schemas(&dir, true).unwrap_err().to_string();
     for filename in [
         "schemas/evid.schema.json",
         "schemas/config.schema.json",
@@ -54,10 +54,10 @@ fn check_reports_stale_schemas_and_write_repairs_only_published_outputs() {
     assert!(orphan.exists());
     assert!(orphan_dir.is_dir());
 
-    schemas(&dir, false).unwrap();
+    sync_schemas(&dir, false).unwrap();
     assert!(config.is_file());
     assert!(!orphan.exists());
     assert!(!orphan_dir.exists());
     assert_eq!(fs::read(&notes).unwrap(), b"Schema notes");
-    schemas(&dir, true).unwrap();
+    sync_schemas(&dir, true).unwrap();
 }

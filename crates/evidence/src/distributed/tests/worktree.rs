@@ -283,6 +283,9 @@ fn garbage_collection_preserves_private_versions_that_can_still_be_restored() {
 fn automatic_gc_collects_orphans_at_the_record_threshold_and_after_a_day() {
     use std::time::{Duration, SystemTime};
 
+    const TEST_THRESHOLD: usize = 8;
+    assert_eq!(crate::distributed::inspect::AUTO_GC_RECORD_THRESHOLD, 1024);
+
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     crate::Project::init(root).unwrap();
@@ -293,25 +296,34 @@ fn automatic_gc_collects_orphans_at_the_record_threshold_and_after_a_day() {
     .unwrap();
     let layout = Layout::open(root).unwrap();
     let mut worktree = Worktree::open(&layout).unwrap();
-    for revision in 0..1023 {
+    for revision in 0..(TEST_THRESHOLD - 1) {
         worktree
             .author(definition(&format!("Observation {revision}")))
             .unwrap();
     }
-    assert_eq!(worktree.records.len(), 1023);
+    assert_eq!(worktree.records.len(), TEST_THRESHOLD - 1);
     let store = layout
         .store()
         .unwrap()
         .scoped(evidence_ledger::objects::Storage::Plain);
     let first = store.put_bytes(b"orphan before the threshold").unwrap();
     let last = layout.gc_report_path();
-    let collect = || crate::distributed::inspect::auto_gc(&layout, None).unwrap();
+    let collect = || {
+        crate::distributed::inspect::auto_gc_with_threshold(
+            &layout,
+            None,
+            i64::try_from(TEST_THRESHOLD).unwrap(),
+        )
+        .unwrap();
+    };
     collect();
     assert!(store.contains(&first));
     assert!(!last.exists());
 
-    worktree.author(definition("Observation 1023")).unwrap();
-    assert_eq!(worktree.records.len(), 1024);
+    worktree
+        .author(definition(&format!("Observation {}", TEST_THRESHOLD - 1)))
+        .unwrap();
+    assert_eq!(worktree.records.len(), TEST_THRESHOLD);
     collect();
     assert!(!store.contains(&first));
     assert_eq!(fs::read(&last).unwrap(), b"[]");
@@ -329,6 +341,43 @@ fn automatic_gc_collects_orphans_at_the_record_threshold_and_after_a_day() {
     collect();
     assert!(!store.contains(&second));
     assert!(fs::metadata(&last).unwrap().modified().unwrap() > old);
+}
+
+#[test]
+fn worktree_reads_a_two_mebibyte_branch_index_entry() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let mut project = crate::Project::init(root).unwrap();
+    fs::write(root.join("notes.txt"), "the branch starts here\n").unwrap();
+    fs::write(
+        root.join("notes.txt.evid"),
+        "version = 2\nid = 'notes'\n[storage]\nencryption = false\n",
+    )
+    .unwrap();
+    project
+        .pin(&crate::PinOptions {
+            targets: vec!["notes".into()],
+            ..crate::PinOptions::default()
+        })
+        .unwrap();
+    project.change_branch("proposal", false).unwrap();
+    project.switch_branch("proposal").unwrap();
+
+    let index = evidence_ledger::index::Index::at(root.join(".evidence/private/worktree.sqlite"));
+    let journal = evidence_ledger::journal::Journal::at(root.join(".evidence"));
+    let mut bytes = index.get("worktree", "branch").unwrap().unwrap();
+    bytes.resize(2 * 1024 * 1024, b' ');
+    let mut tx = journal.begin("large-view").unwrap();
+    tx.stage_index(&index, "worktree", "branch", Some(&bytes))
+        .unwrap();
+    tx.commit().unwrap();
+
+    let (current, names) = crate::Project::open(root).unwrap().branches().unwrap();
+    assert_eq!(current, "proposal");
+    assert_eq!(
+        names,
+        std::collections::BTreeSet::from(["main".to_owned(), "proposal".to_owned()])
+    );
 }
 
 #[test]

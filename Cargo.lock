@@ -676,7 +676,6 @@ dependencies = [
  "assert_fs",
  "clap",
  "evidence-client",
- "evidence-ledger",
  "insta",
  "predicates",
  "serde",
@@ -762,6 +761,16 @@ dependencies = [
  "evidence",
  "jiff",
  "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "evidence-schema"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "evidence",
  "serde_json",
  "tempfile",
 ]
@@ -2700,18 +2709,6 @@ name = "xpath-eval"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a0e07c58bce5115b6c27a0d0096fe2d3ee728eca604d33626d06c8654d05173e"
-
-[[package]]
-name = "xtask"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "evidence",
- "serde_json",
- "syn 2.0.119",
- "tempfile",
- "toml",
-]
 
 [[package]]
 name = "yoke"

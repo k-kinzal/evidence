@@ -22,7 +22,15 @@ fn main() -> ExitCode {
         return match extensions::run(&cli, name, args) {
             Ok(status) => status,
             Err(error) => {
-                warn_line!("error: {error:#}");
+                if cli.json {
+                    let body = serde_json::json!({
+                        "version": output::JSON_VERSION,
+                        "error": { "message": format!("{error:#}") },
+                    });
+                    warn_line!("{body}");
+                } else {
+                    warn_line!("error: {error:#}");
+                }
                 ExitCode::from(2)
             }
         };

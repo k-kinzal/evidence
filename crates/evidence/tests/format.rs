@@ -540,6 +540,44 @@ fn published_schemas_have_ids_and_strip_nulls() {
 }
 
 #[test]
+fn published_schemas_match_committed_files() {
+    let schemas_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas");
+    let expected = [
+        ("evid.schema.json", evidence::format::evid_schema()),
+        ("config.schema.json", evidence::format::config_schema()),
+    ];
+    for (name, schema) in &expected {
+        let path = schemas_dir.join(name);
+        let actual = std::fs::read_to_string(&path).unwrap_or_else(|e| {
+            panic!(
+                "missing published schema {}: {e}; run `cargo run -p evidence-schema`",
+                path.display()
+            )
+        });
+        let rendered = format!("{}\n", serde_json::to_string_pretty(schema).unwrap());
+        assert_eq!(
+            actual, rendered,
+            "published schema schemas/{name} is out of date; run `cargo run -p evidence-schema`"
+        );
+    }
+    let published: Vec<&str> = expected.iter().map(|(name, _)| *name).collect();
+    for entry in std::fs::read_dir(&schemas_dir).unwrap() {
+        let entry = entry.unwrap();
+        let file = entry.file_name().to_string_lossy().into_owned();
+        assert!(
+            !entry.file_type().unwrap().is_dir(),
+            "unexpected directory schemas/{file}; run `cargo run -p evidence-schema`"
+        );
+        if file.ends_with(".schema.json") {
+            assert!(
+                published.contains(&file.as_str()),
+                "orphan schema schemas/{file}; run `cargo run -p evidence-schema`"
+            );
+        }
+    }
+}
+
+#[test]
 fn configuration_omits_default_policies_and_round_trips_explicit_ones() {
     use evidence::format::Config;
 
@@ -605,10 +643,5 @@ fn diagnostics_snapshot() {
             out.push_str(&format!("{d}\n"));
         }
     }
-    assert!(out.contains("## schema.json.evid"));
-    assert!(out.contains("## semantic.md.evid"));
-    assert!(out.contains("## syntax.json.evid"));
-    assert!(out.contains("## command.json.evid"));
-    assert!(out.contains("## namespaces.json.evid"));
-    assert!(out.contains("## invalid-version.json.evid"));
+    insta::assert_snapshot!(out);
 }

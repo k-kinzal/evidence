@@ -89,17 +89,40 @@ fn public(dir: &Path, id: &str, text: &str) {
 }
 
 fn relay_manifest(relay: &Path, version: &Value) -> PathBuf {
-    let object: evidence_ledger::objects::ObjectId =
-        version["record"]["adoption"]["plain"]["object"]
-            .as_str()
-            .unwrap()
-            .parse()
-            .unwrap();
+    let object: evidence_client::ObjectId = version["record"]["adoption"]["plain"]["object"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
     let hex = object.to_hex();
     relay
         .join(".evidence/objects/public/v1/manifest")
         .join(&hex[..2])
         .join(&hex[2..])
+}
+
+fn read_head_files(repo: &Path, branch: &str) -> std::collections::BTreeMap<String, Vec<u8>> {
+    let line_hex = evidence_client::ObjectId::of(branch.as_bytes()).to_hex();
+    let dir = repo.join(".evidence/distributed/heads").join(line_hex);
+    let mut out = std::collections::BTreeMap::new();
+    if dir.is_dir() {
+        for bucket in fs::read_dir(dir).unwrap() {
+            let bucket = bucket.unwrap();
+            if !bucket.file_type().unwrap().is_dir() {
+                continue;
+            }
+            for entry in fs::read_dir(bucket.path()).unwrap() {
+                let entry = entry.unwrap();
+                let key = format!(
+                    "{}/{}",
+                    bucket.file_name().to_string_lossy(),
+                    entry.file_name().to_string_lossy()
+                );
+                out.insert(key, fs::read(entry.path()).unwrap());
+            }
+        }
+    }
+    out
 }
 
 #[test]
@@ -848,9 +871,7 @@ fn peer_dry_run_reports_divergence_and_online_update_combines_the_heads() {
     let manifest = relay_manifest(&relay, &a_log["log"][0]);
     let bytes = fs::read(&manifest).unwrap();
     fs::remove_file(&manifest).unwrap();
-    let adoptions =
-        evidence_ledger::Ledger::<evidence_client::Record>::at(b.join(".evidence/distributed"));
-    let previous_lock = adoptions.accepted_heads("main").unwrap();
+    let previous_lock = read_head_files(&b, "main");
     let blocked = test.run(&b, &["--json", "update", "notes"]).code(1);
     let blocked: Value = serde_json::from_slice(&blocked.get_output().stdout).unwrap();
     assert!(
@@ -865,7 +886,7 @@ fn peer_dry_run_reports_divergence_and_online_update_combines_the_heads() {
         "{blocked}"
     );
     assert_eq!(fs::read(b.join("notes.txt")).unwrap(), b"first\nnew last\n");
-    assert_eq!(adoptions.accepted_heads("main").unwrap(), previous_lock);
+    assert_eq!(read_head_files(&b, "main"), previous_lock);
     let imported = test.json(&b, &["log", "notes"]);
     assert!(
         imported["log"]
@@ -1060,14 +1081,6 @@ fn lists_current_branch_and_removes_only_an_inactive_local_branch() {
         .success()
         .stdout("* main\n  proposal\n");
     test.run(&repo, &["switch", "proposal"]).success();
-    let index = evidence_ledger::index::Index::at(repo.join(".evidence/private/worktree.sqlite"));
-    let journal = evidence_ledger::journal::Journal::at(repo.join(".evidence"));
-    let mut bytes = index.get("worktree", "branch").unwrap().unwrap();
-    bytes.resize(2 * 1024 * 1024, b' ');
-    let mut tx = journal.begin("large-view").unwrap();
-    tx.stage_index(&index, "worktree", "branch", Some(&bytes))
-        .unwrap();
-    tx.commit().unwrap();
     assert_eq!(
         test.json(&repo, &["branch"])["branches"],
         json!({"current":"proposal", "names":["main","proposal"]})
@@ -1434,7 +1447,7 @@ fn gc_reports_corrupt_shared_chunks_without_pruning_the_snapshot() {
         .as_str()
         .unwrap();
     let store = repo.join(".evidence/objects/public/v1");
-    let digest = evidence_ledger::objects::ObjectId::of(body.as_bytes()).to_hex();
+    let digest = evidence_client::ObjectId::of(body.as_bytes()).to_hex();
     let chunk = store.join("chunk").join(&digest[..2]).join(&digest[2..]);
     assert_eq!(fs::read(&chunk).unwrap(), body.as_bytes());
     test.run(&repo, &["gc"])
@@ -1823,7 +1836,7 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
     assert!(!clone.join("generated.marker").exists());
     fs::write(item, "original data from source\n").unwrap();
 
-    let replay: evidence_ledger::objects::ObjectId =
+    let replay: evidence_client::ObjectId =
         derived["log"][0]["record"]["adoption"]["replay"]["object"]
             .as_str()
             .unwrap()
@@ -2302,16 +2315,24 @@ fn project_key_restores_a_private_note_without_exposing_its_definition_to_the_re
     test.run(&origin, &["update", "--pin", "note"]).success();
     test.remote(&origin, &relay);
     test.run(&origin, &["push", "peer"]).success();
-    let stored =
-        evidence_ledger::Ledger::<evidence_client::Record>::at(relay.join(".evidence/distributed"))
-            .records()
-            .unwrap();
-    assert!(stored.values().all(|record| record.definition.is_empty()));
-    for record in stored.values() {
-        let wire = String::from_utf8(evidence_ledger::encode_record(record).unwrap()).unwrap();
-        assert!(!wire.contains("Private assessment heading"));
-        assert!(!wire.contains(&evidence_ledger::ObjectId::of(b"yes\n").to_hex()));
+    let records_dir = relay.join(".evidence/distributed/records");
+    let mut record_count = 0usize;
+    let secret_hex = evidence_client::ObjectId::of(b"yes\n").to_hex();
+    for bucket in fs::read_dir(&records_dir).unwrap() {
+        let bucket = bucket.unwrap();
+        for entry in fs::read_dir(bucket.path()).unwrap() {
+            let wire = fs::read_to_string(entry.unwrap().path()).unwrap();
+            let parsed: Value = serde_json::from_str(&wire).unwrap();
+            assert!(
+                parsed.get("definition").is_none() || parsed["definition"].as_str() == Some(""),
+                "{wire}"
+            );
+            assert!(!wire.contains("Private assessment heading"), "{wire}");
+            assert!(!wire.contains(&secret_hex), "{wire}");
+            record_count += 1;
+        }
     }
+    assert!(record_count > 0);
     test.remote(&reader, &relay);
     test.run(&reader, &["update"]);
     assert!(!reader.join("note.txt.evid").exists());

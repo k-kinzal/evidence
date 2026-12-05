@@ -13,7 +13,7 @@ use crate::layout::Layout;
 use crate::workspace::{Pair, Workspace};
 use evidence_ledger::journal::Transaction;
 
-/// Result of [`remove`].
+/// Result of [`crate::Project::remove`].
 #[derive(Debug, Clone, Serialize)]
 pub struct Removed {
     /// Evidence id.

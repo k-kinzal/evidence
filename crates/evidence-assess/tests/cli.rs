@@ -76,8 +76,14 @@ fn assess_cli(root: &Path) -> Command {
         .current_dir(root)
         .env_clear()
         .env("ASSESS_TEST_KEY", "fixture-key");
-    if let Some(profile_file) = std::env::var_os("LLVM_PROFILE_FILE") {
-        command.env("LLVM_PROFILE_FILE", profile_file);
+    for var in [
+        "LLVM_PROFILE_FILE",
+        "EVIDENCE_TEST_FAST_IO",
+        "EVIDENCE_TEST_FAST_KDF",
+    ] {
+        if let Some(value) = std::env::var_os(var) {
+            command.env(var, value);
+        }
     }
     command
 }
@@ -841,4 +847,32 @@ fn records_missing_or_invalid_distributions_as_failures_and_keeps_the_response()
         archive.exchange["requests"][0]["response"]["answers"]["q1"]["probabilities"]["supported"],
         0.8
     );
+}
+
+#[test]
+fn refuses_to_send_confidential_excerpts_to_non_loopback_without_allow_confidential() {
+    let dir = tempfile::tempdir().unwrap();
+    workspace(dir.path());
+    // Default storage is confidential (encrypted); sending to a non-loopback endpoint must fail
+    // with exit code 2 before any network request is attempted.
+    let remote = "http://192.0.2.1/v1/decisions";
+    let output = assess(dir.path(), remote)
+        .args([
+            "citation-correctness",
+            "--provider",
+            "system-one",
+            "--model",
+            "test-model",
+            "foo",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(
+        stderr.contains("confidential excerpts") && stderr.contains("--allow-confidential"),
+        "{stderr}"
+    );
+    assert!(!dir.path().join("foo.asse").exists());
 }

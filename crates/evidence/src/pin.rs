@@ -146,7 +146,7 @@ pub struct PairPins {
     pub failed: Vec<PinFailure>,
 }
 
-/// Result of [`pin`].
+/// Result of [`crate::Project::pin`].
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct PinReport {
     /// Nothing was recorded because this was a dry run.

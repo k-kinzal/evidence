@@ -11,7 +11,7 @@ members = [
     "crates/evidence-daemon",
     "crates/evidence-graph",
     "crates/evidence-reconcile",
-    "xtask",
+    "crates/evidence-schema",
 ]
 # Fuzz targets need nightly and libFuzzer: `cargo +nightly fuzz run <target>` (see fuzz/).
 exclude = ["fuzz", "experimental"]
@@ -83,6 +83,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 clap = { version = "4", features = ["derive", "env", "wrap_help"] }
 pulldown-cmark = { version = "0.13", default-features = false }
 rusqlite = { version = "0.43", features = ["bundled"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 tiny_http = "0.12"
 csv = "1"
 regex = "1"
@@ -93,6 +94,9 @@ proptest = "1"
 assert_cmd = "2"
 assert_fs = "1"
 predicates = "3"
+
+[profile.dev]
+debug = "line-tables-only"
 
 [profile.dev.package."*"]
 opt-level = 1

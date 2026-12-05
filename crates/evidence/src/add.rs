@@ -35,7 +35,7 @@ impl Template {
     }
 }
 
-/// Options of [`add`].
+/// Options of [`crate::Project::add`].
 #[derive(Debug, Clone)]
 pub struct AddOptions {
     /// Subject path (absolute, or relative to the directory the project was opened from).

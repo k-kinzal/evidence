@@ -167,3 +167,13 @@ pub(crate) enum ConfigCommand {
     /// Paths of the configuration files.
     Path,
 }
+
+#[cfg(test)]
+mod tests {
+    use clap::CommandFactory as _;
+
+    #[test]
+    fn clap_command_definition_is_valid() {
+        super::Cli::command().debug_assert();
+    }
+}

@@ -28,7 +28,7 @@ use crate::status::production_reasons;
 use crate::storage_policy;
 use crate::workspace::{Node, Pair, Workspace};
 
-/// Options of [`update`].
+/// Options of [`crate::Project::update`].
 #[derive(Debug, Clone, Default)]
 pub struct UpdateOptions {
     /// Ids or paths to update. Empty means the whole project (only productions with a reason
@@ -151,7 +151,7 @@ pub struct Skipped {
     pub message: String,
 }
 
-/// Result of [`update`].
+/// Result of [`crate::Project::update`].
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct UpdateReport {
     /// Whether this was a dry run.

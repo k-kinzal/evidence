@@ -271,3 +271,116 @@ fn transfers_pinned_public_versions_through_the_running_daemon() {
         expected.iter().map(|item| item.version).collect::<Vec<_>>()
     );
 }
+
+#[test]
+fn default_daemon_is_read_only_and_enforces_read_acl_quota_and_strict_config() {
+    // 1. Unknown field in [extensions.daemon] fails daemon startup with exit code 1.
+    let bad = tempfile::tempdir().unwrap();
+    evidence::distributed::initialize_bare(bad.path()).unwrap();
+    std::fs::write(
+        bad.path().join(".evidence/config.toml"),
+        "[extensions.daemon]\nunknown_option = true\n",
+    )
+    .unwrap();
+    let out = run(bad.path(), "127.0.0.1:0");
+    assert_eq!(out.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("unknown"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+
+    // 2. Default daemon has receive = false (read-only) and rejects push.
+    let ro = tempfile::tempdir().unwrap();
+    evidence::distributed::initialize_bare(ro.path()).unwrap();
+    let (daemon, addr, startup) = start_daemon(ro.path());
+    drop(startup);
+    let author = tempfile::tempdir().unwrap();
+    evidence::Project::init(author.path()).unwrap();
+    std::fs::write(
+        author.path().join(".evidence/config.toml"),
+        format!("[remote.relay]\nurl = \"tcp://{addr}\"\n"),
+    )
+    .unwrap();
+    std::fs::write(author.path().join("a.txt"), "hello\n").unwrap();
+    std::fs::write(
+        author.path().join("a.txt.evid"),
+        "version = 2\nid = 'a'\n[storage]\nencryption = false\n",
+    )
+    .unwrap();
+    let mut author_proj = evidence::Project::open(author.path()).unwrap();
+    author_proj
+        .pin(&evidence::PinOptions {
+            targets: vec!["a".into()],
+            ..evidence::PinOptions::default()
+        })
+        .unwrap();
+    let err = author_proj.push(Some("relay")).unwrap_err().to_string();
+    assert!(err.contains("read-only"), "{err}");
+    drop(daemon);
+
+    // 3. Read ACL excludes 127.0.0.1 and rejects fetch.
+    std::fs::write(
+        ro.path().join(".evidence/config.toml"),
+        "[extensions.daemon]\nread = [\"127.0.0.2/32\"]\n",
+    )
+    .unwrap();
+    let (daemon, addr, startup) = start_daemon(ro.path());
+    drop(startup);
+    let reader = tempfile::tempdir().unwrap();
+    evidence::Project::init(reader.path()).unwrap();
+    std::fs::write(
+        reader.path().join(".evidence/config.toml"),
+        format!("[remote.relay]\nurl = \"tcp://{addr}\"\n"),
+    )
+    .unwrap();
+    let err = evidence::Project::open(reader.path())
+        .unwrap()
+        .update(&evidence::UpdateOptions::default())
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("denied") || err.contains("read"), "{err}");
+    drop(daemon);
+
+    // 4. push_bytes quota rejects oversized push.
+    std::fs::write(
+        ro.path().join(".evidence/config.toml"),
+        "[extensions.daemon]\nreceive = true\npush_bytes = 32\n[extensions.daemon.write]\nmain = [\"127.0.0.1\"]\n",
+    )
+    .unwrap();
+    let (_daemon, addr, startup) = start_daemon(ro.path());
+    drop(startup);
+    std::fs::write(
+        author.path().join(".evidence/config.toml"),
+        format!("[remote.relay]\nurl = \"tcp://{addr}\"\n"),
+    )
+    .unwrap();
+    let err = evidence::Project::open(author.path())
+        .unwrap()
+        .push(Some("relay"))
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("limit"), "{err}");
+}
+
+#[test]
+fn daemon_rejects_partial_tls_env_configuration() {
+    let relay = tempfile::tempdir().unwrap();
+    evidence::distributed::initialize_bare(relay.path()).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_evidence-daemon"))
+        .arg("-C")
+        .arg(relay.path())
+        .args(["--listen", "127.0.0.1:0"])
+        .env("EVIDENCE_CONFIG_DIR", relay.path().join(".test-config"))
+        .env("EVIDENCE_TLS_CA", "/nonexistent/ca.pem")
+        .env_remove("EVIDENCE_TLS_CERT")
+        .env_remove("EVIDENCE_TLS_KEY")
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("EVIDENCE_TLS_CA, EVIDENCE_TLS_CERT and EVIDENCE_TLS_KEY"),
+        "{stderr}"
+    );
+}

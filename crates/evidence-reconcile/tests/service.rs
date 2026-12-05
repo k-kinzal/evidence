@@ -31,7 +31,8 @@ impl Fixture {
         let mut command = Command::new(env!("CARGO_BIN_EXE_reconciled"));
         command
             .args(["--interval", seconds, "--state-dir"])
-            .arg(&self.state);
+            .arg(&self.state)
+            .env("EVIDENCE_TEST_RECONCILE_POLL_MS", "25");
         command
     }
 
@@ -81,7 +82,7 @@ fn wait_for(mut predicate: impl FnMut() -> bool) {
             start.elapsed() < Duration::from_secs(120),
             "condition did not become true"
         );
-        thread::sleep(Duration::from_millis(50));
+        thread::sleep(Duration::from_millis(15));
     }
 }
 

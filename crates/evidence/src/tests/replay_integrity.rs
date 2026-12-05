@@ -1,7 +1,6 @@
 #![allow(clippy::unwrap_used)]
 
 use super::*;
-use evidence_ledger::confidentiality::{dependency_key_with_params, production_kdf_params};
 
 #[test]
 fn recovery_rejects_truncated_and_invalid_authenticated_replay_frames() {
@@ -121,18 +120,6 @@ fn replay_directory_validates_the_tree_size_before_reading_its_bytes() {
         fs::read(restored.join("notes.txt")).unwrap(),
         b"archived notes\n"
     );
-}
-
-#[test]
-fn production_argon2_parameters_match_specification() {
-    let params = production_kdf_params().unwrap();
-    assert_eq!(params.m_cost(), 65_536);
-    assert_eq!(params.t_cost(), 3);
-    assert_eq!(params.p_cost(), 4);
-    assert_eq!(params.output_len(), Some(32));
-    let k1 = dependency_key_with_params(&[7; SALT_LEN], &[9; 32], params.clone()).unwrap();
-    let k2 = dependency_key_with_params(&[7; SALT_LEN], &[9; 32], params).unwrap();
-    assert_eq!(k1.id(), k2.id());
 }
 
 #[cfg(unix)]

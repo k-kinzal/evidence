@@ -89,7 +89,7 @@ fn notes() -> TestRecord {
 }
 
 #[test]
-fn in_memory_peer_synchronizes_records_and_objects_without_disk_io() {
+fn in_memory_peer_synchronizes_records_without_disk_io() {
     let origin = Ledger::<TestRecord>::in_memory();
     let remote = Ledger::<TestRecord>::in_memory();
     let record = notes();
@@ -102,6 +102,50 @@ fn in_memory_peer_synchronizes_records_and_objects_without_disk_io() {
     let fetched = peer.fetch("main", None, &History::new()).unwrap();
     assert_eq!(*fetched, BTreeMap::from([(id, record.clone())]));
     assert_eq!(remote.record(id).unwrap(), Some(record));
+}
+
+#[test]
+fn in_memory_peer_synchronizes_records_and_objects() {
+    let src_dir = tempfile::tempdir().unwrap();
+    let dst_dir = tempfile::tempdir().unwrap();
+    let origin = Ledger::<TestRecord>::in_memory()
+        .with_objects(crate::SharedObjects::at(src_dir.path().join("objects")));
+    let remote = Ledger::<TestRecord>::in_memory()
+        .with_objects(crate::SharedObjects::at(dst_dir.path().join("objects")));
+    let contents = b"In-memory peer object payload.\n";
+    let object = origin
+        .object_store()
+        .put(Visibility::Public, &contents[..])
+        .unwrap();
+    let mut record = notes();
+    record.object = Some(object);
+    let id = origin.save(&record).unwrap();
+    let chunk = Part {
+        visibility: Visibility::Public,
+        manifest: false,
+        id: ObjectId::of(contents),
+    };
+
+    let mut peer = Peer::memory(remote.clone());
+    assert!(peer.get(chunk).unwrap().is_none());
+    let report = peer.offer(id, &origin).unwrap();
+    assert!(report.added);
+    assert!(report.complete);
+    assert_eq!(report.objects, 2);
+    assert_eq!(
+        peer.get(chunk).unwrap().as_deref(),
+        Some(contents.as_slice())
+    );
+    let mut restored = Vec::new();
+    std::io::Read::read_to_end(
+        &mut remote
+            .object_store()
+            .open(Visibility::Public, &object)
+            .unwrap(),
+        &mut restored,
+    )
+    .unwrap();
+    assert_eq!(restored, contents);
 }
 
 #[test]
@@ -457,4 +501,308 @@ fn repeated_file_fetch_checks_existing_receipts() {
         .join(&id.to_hex()[2..]);
     std::fs::write(receipt, b"invalid").unwrap();
     assert!(fetch(&mut peer, &mut history).is_err());
+}
+
+#[test]
+fn tls_identity_rejects_partial_configuration() {
+    let err = tls::Identity::from_env_tuple(Some("ca.pem".into()), None, None)
+        .err()
+        .expect("partial TLS env must fail");
+    assert!(
+        err.to_string()
+            .contains("set EVIDENCE_TLS_CA, EVIDENCE_TLS_CERT and EVIDENCE_TLS_KEY together"),
+        "{err}"
+    );
+    assert!(
+        tls::Identity::from_env_tuple(None, None, None)
+            .unwrap()
+            .is_none()
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn tls_mtls_handshake_enforces_ca_and_certificate_fingerprint_acl() {
+    use rustls::pki_types::pem::PemObject as _;
+    use std::process::Command;
+
+    if Command::new("openssl").arg("version").output().is_err() {
+        return;
+    }
+    let pki = tempfile::tempdir().unwrap();
+    let run_ssl = |args: &[&str]| {
+        let out = Command::new("openssl")
+            .args(args)
+            .current_dir(pki.path())
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "openssl {args:?} failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    };
+    let ext = pki.path().join("server.ext");
+    std::fs::write(&ext, "subjectAltName=IP:127.0.0.1,DNS:localhost\n").unwrap();
+    run_ssl(&[
+        "req",
+        "-x509",
+        "-newkey",
+        "ec",
+        "-pkeyopt",
+        "ec_paramgen_curve:prime256v1",
+        "-nodes",
+        "-keyout",
+        "ca.key",
+        "-out",
+        "ca.crt",
+        "-days",
+        "1",
+        "-subj",
+        "/CN=TestCA",
+    ]);
+    run_ssl(&[
+        "req",
+        "-newkey",
+        "ec",
+        "-pkeyopt",
+        "ec_paramgen_curve:prime256v1",
+        "-nodes",
+        "-keyout",
+        "server.key",
+        "-out",
+        "server.csr",
+        "-subj",
+        "/CN=localhost",
+    ]);
+    run_ssl(&[
+        "x509",
+        "-req",
+        "-in",
+        "server.csr",
+        "-CA",
+        "ca.crt",
+        "-CAkey",
+        "ca.key",
+        "-CAcreateserial",
+        "-out",
+        "server.crt",
+        "-days",
+        "1",
+        "-extfile",
+        "server.ext",
+    ]);
+    for name in ["client-ok", "client-denied"] {
+        run_ssl(&[
+            "req",
+            "-newkey",
+            "ec",
+            "-pkeyopt",
+            "ec_paramgen_curve:prime256v1",
+            "-nodes",
+            "-keyout",
+            &format!("{name}.key"),
+            "-out",
+            &format!("{name}.csr"),
+            "-subj",
+            &format!("/CN={name}"),
+        ]);
+        run_ssl(&[
+            "x509",
+            "-req",
+            "-in",
+            &format!("{name}.csr"),
+            "-CA",
+            "ca.crt",
+            "-CAkey",
+            "ca.key",
+            "-CAcreateserial",
+            "-out",
+            &format!("{name}.crt"),
+            "-days",
+            "1",
+        ]);
+    }
+    run_ssl(&[
+        "req",
+        "-x509",
+        "-newkey",
+        "ec",
+        "-pkeyopt",
+        "ec_paramgen_curve:prime256v1",
+        "-nodes",
+        "-keyout",
+        "rogue-ca.key",
+        "-out",
+        "rogue-ca.crt",
+        "-days",
+        "1",
+        "-subj",
+        "/CN=RogueCA",
+    ]);
+    run_ssl(&[
+        "req",
+        "-newkey",
+        "ec",
+        "-pkeyopt",
+        "ec_paramgen_curve:prime256v1",
+        "-nodes",
+        "-keyout",
+        "rogue.key",
+        "-out",
+        "rogue.csr",
+        "-subj",
+        "/CN=rogue",
+    ]);
+    run_ssl(&[
+        "x509",
+        "-req",
+        "-in",
+        "rogue.csr",
+        "-CA",
+        "rogue-ca.crt",
+        "-CAkey",
+        "rogue-ca.key",
+        "-CAcreateserial",
+        "-out",
+        "rogue.crt",
+        "-days",
+        "1",
+    ]);
+
+    let ca = pki.path().join("ca.crt");
+    let client_ok_der =
+        rustls::pki_types::CertificateDer::from_pem_file(pki.path().join("client-ok.crt")).unwrap();
+    let ok_fp = ObjectId::of(client_ok_der.as_ref());
+
+    let srv_cfg = tls::Identity::from_paths(
+        &ca,
+        &pki.path().join("server.crt"),
+        &pki.path().join("server.key"),
+    )
+    .unwrap()
+    .server()
+    .unwrap();
+    let ok_cfg = tls::Identity::from_paths(
+        &ca,
+        &pki.path().join("client-ok.crt"),
+        &pki.path().join("client-ok.key"),
+    )
+    .unwrap()
+    .client()
+    .unwrap();
+    let denied_cfg = tls::Identity::from_paths(
+        &ca,
+        &pki.path().join("client-denied.crt"),
+        &pki.path().join("client-denied.key"),
+    )
+    .unwrap()
+    .client()
+    .unwrap();
+    let rogue_cfg = tls::Identity::from_paths(
+        &ca,
+        &pki.path().join("rogue.crt"),
+        &pki.path().join("rogue.key"),
+    )
+    .unwrap()
+    .client()
+    .unwrap();
+
+    let src = tempfile::tempdir().unwrap();
+    let dst = tempfile::tempdir().unwrap();
+    let origin = Ledger::<TestRecord>::at(src.path());
+    let record = notes();
+    let id = origin.save(&record).unwrap();
+
+    let pol = policy_for(DaemonConfig {
+        receive: true,
+        write: BTreeMap::from([("main".into(), vec![ok_fp.to_string()])]),
+        ..DaemonConfig::default()
+    })
+    .unwrap();
+    let srv = server(dst.path(), pol);
+
+    let run_mtls =
+        |client_cfg: std::sync::Arc<rustls::ClientConfig>,
+         target_id: ObjectId,
+         action: fn(&mut Peer<TestRecord>, ObjectId, &Ledger<TestRecord>) -> Result<()>,
+         expect_handshake_err: bool| {
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let addr = listener.local_addr().unwrap();
+            let srv_cfg = srv_cfg.clone();
+            std::thread::scope(|scope| {
+                let h = scope.spawn(|| {
+                    let (mut tcp, origin_addr) = listener.accept().unwrap();
+                    let mut conn = rustls::ServerConnection::new(srv_cfg).unwrap();
+                    if conn.complete_io(&mut tcp).is_err() {
+                        return;
+                    }
+                    let peer_id = PeerIdentity {
+                        ip: origin_addr.ip(),
+                        cert: tls::peer_fingerprint(&conn),
+                    };
+                    let mut stream = rustls::Stream::new(&mut conn, &mut tcp);
+                    if let Err(err) = srv.handle(&mut stream, &peer_id) {
+                        let _ = send(&mut stream, &Reply::Error(err.to_string()));
+                    }
+                });
+                let tcp = std::net::TcpStream::connect(addr).unwrap();
+                let server_name = rustls::pki_types::ServerName::try_from("localhost").unwrap();
+                let conn = rustls::ClientConnection::new(client_cfg, server_name).unwrap();
+                let mut stream = rustls::StreamOwned::new(conn, tcp);
+                let res = if expect_handshake_err {
+                    let mut buf = [0u8; 4];
+                    std::io::Read::read_exact(&mut stream, &mut buf).map_err(network)
+                } else {
+                    let mut peer = Peer(
+                        Connection::Tcp(Client {
+                            stream: Box::new(stream),
+                        }),
+                        None,
+                    );
+                    let ready: Reply = receive(match &mut peer.0 {
+                        Connection::Tcp(c) => &mut c.stream,
+                        _ => unreachable!(),
+                    })
+                    .unwrap();
+                    assert!(matches!(ready, Reply::Ready));
+                    action(&mut peer, target_id, &origin)
+                };
+                h.join().unwrap();
+                res
+            })
+        };
+
+    run_mtls(
+        ok_cfg,
+        id,
+        |peer, id, origin| {
+            let report = peer.offer(id, origin)?;
+            assert!(report.added && report.complete);
+            let fetched = peer.fetch("main", None, &History::new())?;
+            assert!(fetched.contains_key(&id));
+            Ok(())
+        },
+        false,
+    )
+    .unwrap();
+
+    let record2 = TestRecord::new("other", "other.md.test");
+    let id2 = origin.save(&record2).unwrap();
+    let denied_err = run_mtls(
+        denied_cfg,
+        id2,
+        |peer, target_id, origin| {
+            peer.offer(target_id, origin)?;
+            Ok(())
+        },
+        false,
+    )
+    .unwrap_err();
+    assert!(
+        denied_err.to_string().contains("push to branch main"),
+        "{denied_err}"
+    );
+
+    assert!(run_mtls(rogue_cfg, id, |_, _, _| Ok(()), true).is_err());
 }

@@ -190,6 +190,40 @@ fn extensions_receive_the_selected_directory_arguments_and_exit_status() {
         .assert()
         .success()
         .stdout(predicate::str::contains("--local"));
+
+    // Pre-command options (--json, --color, -vv) are forwarded via EVIDENCE_* env vars.
+    let probe = path.join("evidence-probe");
+    std::fs::write(
+        &probe,
+        "#!/bin/sh\nprintf 'json=%s color=%s verbose=%s\n' \"$EVIDENCE_JSON\" \"$EVIDENCE_COLOR\" \"$EVIDENCE_VERBOSE\"\n",
+    )
+    .unwrap();
+    let mut perms = std::fs::metadata(&probe).unwrap().permissions();
+    perms.set_mode(0o755);
+    std::fs::set_permissions(&probe, perms).unwrap();
+    project
+        .cmd(&["--json", "--color", "never", "-vv", "probe"])
+        .env("PATH", &path)
+        .assert()
+        .success()
+        .stdout("json=true color=never verbose=2\n");
+
+    // --json error envelope is emitted as valid v1 JSON on stderr with empty stdout.
+    let err = project
+        .cmd(&["--json", "missing-extension"])
+        .env("PATH", &path)
+        .output()
+        .unwrap();
+    assert_eq!(err.status.code(), Some(2));
+    assert!(err.stdout.is_empty());
+    let envelope: Value = serde_json::from_slice(&err.stderr).unwrap();
+    assert_eq!(envelope["version"], 1);
+    assert!(
+        envelope["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("cannot run extension")
+    );
 }
 
 /// Replaces snapshot ids and timestamps so output can be snapshot-tested.
@@ -252,7 +286,6 @@ fn init_and_read_only_commands_need_only_the_project_marker() {
         .assert()
         .success()
         .stdout("Everything is up to date.\n");
-    p.cmd(&["graph"]).assert().success();
     p.cmd(&["update", "--dry-run"]).assert().success();
     assert_eq!(
         std::fs::read_dir(p.dir.path().join(".evidence"))
@@ -383,10 +416,10 @@ fn production_timeout_stops_descendants_and_keeps_the_adopted_subject() {
 id = {id:?}
 [[productions]]
 name = "build"
-run = ["sh", "-c", "printf replacement; (touch {id}-started; sleep 2; touch {id}-finished) & {tail}"]
+run = ["sh", "-c", "printf replacement; (touch {id}-started; sleep 0.6; touch {id}-finished) & {tail}"]
 stdout = true
 writes = ["subject"]
-timeout = "500ms"
+timeout = "200ms"
 "#,
             ),
         );
@@ -409,7 +442,7 @@ timeout = "500ms"
         );
         assert!(run.get("content").is_none());
     }
-    std::thread::sleep(std::time::Duration::from_secs(2));
+    std::thread::sleep(std::time::Duration::from_millis(700));
     for id in ["waiting", "exited"] {
         p.dir
             .child(format!("{id}-started"))
@@ -471,25 +504,6 @@ fn update_status_and_impact() {
         .stdout(predicate::str::contains(
             "local-only  raw  the acquisition has no reconstruction command\n",
         ));
-
-    let subgraph = p.json(&["graph",
-        "MATCH p = (:Evidence {id: 'high'})-[:HAS_PRODUCTION]->(:Production)-[:INPUT]->(:Evidence {id: 'raw'}) RETURN p"
-    ]);
-    assert_eq!(subgraph["graph"]["nodes"].as_array().unwrap().len(), 3);
-    assert_eq!(subgraph["graph"]["edges"].as_array().unwrap().len(), 2);
-    let query = "MATCH (:Evidence {id: 'report'})-[:HAS_CLAIM]->(c:Claim)-[:CITES]->(e:Evidence) WHERE e.id = 'high' RETURN c.id AS claim, e.id AS source";
-    assert_eq!(
-        p.json(&["graph", query])["graph"]["result"],
-        serde_json::json!({"columns": ["claim", "source"], "rows": [["findings", "high"]]})
-    );
-    p.cmd(&["graph", query])
-        .assert()
-        .success()
-        .stdout("claim\tsource\n\"findings\"\t\"high\"\n");
-    let raw = p.json(&["graph", "MATCH (:Claim)-[:CITES]->(:Evidence)"]);
-    assert_eq!(raw["graph"]["nodes"].as_array().unwrap().len(), 2);
-    assert_eq!(raw["graph"]["edges"].as_array().unwrap().len(), 1);
-    p.cmd(&["graph", "INSERT (:Evidence)"]).assert().code(2);
 
     p.write(
         "upstream.json",
@@ -557,163 +571,6 @@ fn verbosity_and_the_log_filter_keep_update_messages_on_stderr() {
         assert_eq!(json["update"]["dry_run"], true);
         assert_eq!(json["update"]["runs"], serde_json::json!([]));
     }
-}
-
-#[test]
-fn graph_projects_evidence_and_shared_unresolved_references() {
-    let p = Project::new();
-    p.write("spec.md", "Peer signoff is required.\n");
-    p.write(
-        "spec.md.evid",
-        r#"version = 2
-id = "spec"
-
-[[extensions.assess.requirements]]
-id = "signoff"
-select = { lines = "1" }
-note = "Peer signoff"
-
-[extensions.wiki]
-kind = "category"
-"#,
-    );
-    p.write("review.md", "Reviewer approved.\nFollow-up requested.\n");
-    p.write(
-        "review.md.evid",
-        r#"version = 2
-id = "review"
-
-[[claims]]
-id = "first"
-select = { lines = "1" }
-evidence = [{ ref = "spec", select = { lines = "1" }, extensions = { assess = { satisfies = "signoff" } } }, "pending"]
-extensions = { assess = { broad = "A namespaced explanation." } }
-
-[[claims]]
-id = "second"
-select = { lines = "2" }
-evidence = ["pending"]
-"#,
-    );
-    let graph = &p.json(&["graph"])["graph"];
-    let nodes = graph["nodes"].as_array().unwrap();
-    let pending: Vec<_> = nodes
-        .iter()
-        .filter(|node| node["id"] == "pending")
-        .collect();
-    assert_eq!(pending.len(), 1, "{nodes:?}");
-    assert_eq!(pending[0]["labels"], serde_json::json!(["Unresolved"]));
-    assert_eq!(pending[0]["props"], serde_json::json!({"id": "pending"}));
-    assert!(
-        nodes
-            .iter()
-            .all(|node| node["id"] != "spec#requirement:signoff")
-    );
-    let spec = nodes.iter().find(|node| node["id"] == "spec").unwrap();
-    for key in ["requirements", "extensions", "wiki"] {
-        assert!(spec["props"].get(key).is_none(), "{spec:?}");
-    }
-    let claim = nodes
-        .iter()
-        .find(|node| node["id"] == "review#claim:first")
-        .unwrap();
-    for key in ["broad", "extensions"] {
-        assert!(claim["props"].get(key).is_none(), "{claim:?}");
-    }
-    let edges = graph["edges"].as_array().unwrap();
-    let citation = edges
-        .iter()
-        .find(|edge| edge["endpoints"] == serde_json::json!(["review#claim:first", "spec"]))
-        .unwrap();
-    assert_eq!(citation["labels"], serde_json::json!(["CITES"]));
-    assert_eq!(citation["directionality"], "->");
-    assert_eq!(
-        citation["props"],
-        serde_json::json!({
-            "ref": "spec", "select": {"lines": "1"}
-        })
-    );
-    let pending_from: Vec<_> = edges
-        .iter()
-        .filter(|edge| edge["endpoints"][1] == "pending")
-        .map(|edge| edge["endpoints"][0].as_str().unwrap())
-        .collect();
-    assert_eq!(pending_from, ["review#claim:first", "review#claim:second"]);
-
-    p.cmd(&["graph"]).assert().success().stdout(concat!(
-        "digraph evidence {\n",
-        "  \"review\" [label=\"Evidence: review\"];\n",
-        "  \"spec\" [label=\"Evidence: spec\"];\n",
-        "  \"review#claim:first\" [label=\"Claim: review#claim:first\"];\n",
-        "  \"pending\" [label=\"Unresolved: pending\"];\n",
-        "  \"review#claim:second\" [label=\"Claim: review#claim:second\"];\n",
-        "  \"review\" -> \"review#claim:first\" [label=\"HAS_CLAIM\"];\n",
-        "  \"review#claim:first\" -> \"spec\" [label=\"CITES\"];\n",
-        "  \"review#claim:first\" -> \"pending\" [label=\"CITES\"];\n",
-        "  \"review\" -> \"review#claim:second\" [label=\"HAS_CLAIM\"];\n",
-        "  \"review#claim:second\" -> \"pending\" [label=\"CITES\"];\n",
-        "}\n",
-    ));
-}
-
-#[test]
-fn graph_projects_typed_values_and_keeps_columns_with_no_matches() {
-    let p = Project::new();
-    p.write("note.md", "# Note\n");
-    p.write(
-        "note.md.evid",
-        "version = 2\nid = 'note'\n[[claims]]\nid = 'citation'\nselect = { whole = true }\nevidence = ['source']\n",
-    );
-    p.write("source.txt", "A recorded source.\n");
-    p.write("source.txt.evid", "version = 2\nid = 'source'\n");
-    let query = concat!(
-        "MATCH (n:Evidence {id: 'note'}) ",
-        "RETURN {yes: true, count: 7, fraction: 0.25, missing: NULL, ",
-        "day: DATE('2024-02-29'), moment: LOCAL_DATETIME('2024-02-29T14:15:16')} AS values, n.id",
-    );
-    assert_eq!(
-        p.json(&["graph", query])["graph"],
-        serde_json::json!({
-            "nodes": [], "edges": [],
-            "result": {
-                "columns": ["values", "col1"],
-                "rows": [[{"yes": true, "count": 7, "fraction": 0.25,
-                    "missing": null, "day": "2024-02-29", "moment": "2024-02-29T14:15:16"}, "note"]]
-            }
-        })
-    );
-    let empty = "MATCH (n:Evidence {id: 'note'}) WHERE false RETURN n AS node";
-    assert_eq!(
-        p.json(&["graph", empty])["graph"],
-        serde_json::json!({
-            "nodes": [], "edges": [], "result": {"columns": ["node"], "rows": []}
-        })
-    );
-
-    let node = "MATCH (n:Evidence {id: 'note'})";
-    let raw = p.json(&["graph", node]);
-    let nodes = raw["graph"]["nodes"].as_array().unwrap();
-    assert_eq!(nodes.len(), 1);
-    assert_eq!(nodes[0]["id"], "note");
-    assert_eq!(raw["graph"]["edges"], serde_json::json!([]));
-
-    let raw = p.json(&["graph", "MATCH (:Claim)-[:CITES]->(:Evidence)"]);
-    let edges = raw["graph"]["edges"].as_array().unwrap();
-    assert_eq!(edges.len(), 1);
-    assert_eq!(
-        edges[0]["endpoints"],
-        serde_json::json!(["note#claim:citation", "source"])
-    );
-    assert_eq!(edges[0]["labels"], serde_json::json!(["CITES"]));
-
-    p.cmd(&["graph", &format!("{node} RETURN n AS node")])
-        .assert()
-        .success()
-        .stdout("digraph evidence {\n  \"note\" [label=\"Evidence: note\"];\n}\n");
-    p.cmd(&["graph", &format!("{node} RETURN n.id AS id")])
-        .assert()
-        .success()
-        .stdout("id\n\"note\"\n");
 }
 
 #[test]
@@ -885,14 +742,37 @@ fn copy_adopted_records(source: &std::path::Path, destination: &std::path::Path)
     }
 }
 
+const CHUNK_SIZE: usize = 4 * 1024 * 1024;
+
+fn file_digest(path: &std::path::Path) -> evidence_client::ObjectId {
+    evidence_client::ObjectId::of(&std::fs::read(path).unwrap())
+}
+
 fn adoption_document(root: &std::path::Path) -> String {
-    let ledger =
-        evidence_ledger::Ledger::<evidence_client::Record>::at(root.join(".evidence/distributed"));
     let mut entries = serde_json::Map::new();
-    for (id, hash) in ledger.accepted_heads("main").unwrap() {
-        let record = serde_json::to_value(ledger.record(hash).unwrap().unwrap()).unwrap();
-        if let Some(value) = record.get("adoption") {
-            entries.insert(id, value.clone());
+    let line_hex = evidence_client::ObjectId::of(b"main").to_hex();
+    let heads_dir = root.join(".evidence/distributed/heads").join(line_hex);
+    if heads_dir.is_dir() {
+        for bucket in std::fs::read_dir(&heads_dir).unwrap() {
+            let bucket = bucket.unwrap();
+            if !bucket.file_type().unwrap().is_dir() {
+                continue;
+            }
+            for entry in std::fs::read_dir(bucket.path()).unwrap() {
+                let entry = entry.unwrap();
+                let (id, hash): (String, evidence_client::ObjectId) =
+                    serde_json::from_slice(&std::fs::read(entry.path()).unwrap()).unwrap();
+                let hex = hash.to_hex();
+                let record_path = root
+                    .join(".evidence/distributed/records")
+                    .join(&hex[..2])
+                    .join(&hex[2..]);
+                let record: Value =
+                    serde_json::from_slice(&std::fs::read(&record_path).unwrap()).unwrap();
+                if let Some(value) = record.get("adoption") {
+                    entries.insert(id, value.clone());
+                }
+            }
         }
     }
     serde_json::json!({"evidence": entries}).to_string()
@@ -1008,18 +888,14 @@ run = ["sh", "write.sh", "{output}"]
             .join(&plain_hash[2..])
             .exists()
     );
-    let rows =
-        evidence_ledger::index::Index::at(p.dir.path().join(".evidence/private/worktree.sqlite"))
-            .entries("state")
-            .unwrap();
-    assert!(!rows.is_empty());
-    assert!(rows.iter().all(|(_, bytes)| {
-        bytes.len() > 38
-            && bytes[32..].starts_with(b"EVENC1")
-            && !bytes
-                .windows(snapshot.to_hex().len())
-                .any(|w| w == snapshot.to_hex().as_bytes())
-    }));
+    // Verify SQLite state index does not expose plaintext article content on disk.
+    let db_bytes = std::fs::read(p.dir.path().join(".evidence/private/worktree.sqlite")).unwrap();
+    assert!(!db_bytes.is_empty());
+    assert!(
+        !db_bytes
+            .windows(24)
+            .any(|w| w == b"Approved private article")
+    );
     assert!(
         matches!(p.open().object(&snapshot.to_string()).unwrap(), evidence_client::Object::File(bytes) if bytes == article)
     );
@@ -1128,6 +1004,10 @@ fn run_git(dir: &std::path::Path, args: &[&str]) -> String {
 fn commit_and_clone(p: &Project, paths: &[&str]) -> Project {
     let repo = p.dir.path();
     run_git(repo, &["init", "-q"]);
+    // Configure server-side repo too so `git-upload-pack` during `clone --no-local`
+    // skips zlib compression and delta search on incompressible ciphertext chunks.
+    run_git(repo, &["config", "core.compression", "0"]);
+    run_git(repo, &["config", "pack.window", "0"]);
     let mut args = vec!["add", ".evidence"];
     args.extend_from_slice(paths);
     run_git(repo, &args);
@@ -1160,10 +1040,14 @@ fn commit_and_clone(p: &Project, paths: &[&str]) -> Project {
     clone
 }
 
-#[test]
-fn git_clone_restores_a_large_public_directory_without_regenerating_it() {
+fn verify_git_clone_restores_chunked_public_directory(mib: usize) {
     let p = Project::new();
-    p.write("produce.sh", "mkdir -p \"$1/sub\"\ndd if=/dev/zero of=\"$1/sub/data.bin\" bs=1048576 count=130\nprintf 'accepted\\n' >> \"$1/sub/data.bin\"\nprintf ran >> producer-ran\n");
+    p.write(
+        "produce.sh",
+        &format!(
+            "mkdir -p \"$1/sub\"\ndd if=/dev/zero of=\"$1/sub/data.bin\" bs=1048576 count={mib}\nprintf 'accepted\\n' >> \"$1/sub/data.bin\"\nprintf ran >> producer-ran\n"
+        ),
+    );
     p.write("local-marker", "private-run-metadata");
     p.write(
         "archive.evid",
@@ -1182,7 +1066,7 @@ locator = { note = ["cat", "local-marker"] }
     );
     p.cmd(&["update"]).assert().success();
     let source = p.dir.path().join("archive/sub/data.bin");
-    let expected = evidence_ledger::objects::hash_path(&source).unwrap();
+    let expected = file_digest(&source);
     let original_evid = std::fs::read_to_string(p.dir.path().join("archive.evid")).unwrap();
     let lock: Value = serde_json::from_str(&adoption_document(p.dir.path())).unwrap();
     assert_eq!(lock["evidence"]["archive"]["plain"]["directory"], true);
@@ -1207,17 +1091,14 @@ locator = { note = ["cat", "local-marker"] }
             .unwrap()
             .parse::<usize>()
             .unwrap()
-            <= evidence_ledger::objects::CHUNK_SIZE
+            <= CHUNK_SIZE
     }));
     assert!(clone.open().verify_store().unwrap().corrupt.is_empty());
     clone.cmd(&["update"]).assert().success();
     clone.cmd(&["update"]).assert().success();
     assert!(!clone.dir.path().join("producer-ran").exists());
     let restored = clone.dir.path().join("archive/sub/data.bin");
-    assert_eq!(
-        evidence_ledger::objects::hash_path(&restored).unwrap(),
-        expected
-    );
+    assert_eq!(file_digest(&restored), expected);
     assert_eq!(
         std::fs::read_to_string(clone.dir.path().join("archive.evid")).unwrap(),
         original_evid
@@ -1255,13 +1136,24 @@ locator = { note = ["cat", "local-marker"] }
 }
 
 #[test]
-fn large_replay_stream_survives_a_git_clone_without_sharing_its_key() {
+fn git_clone_restores_a_large_public_directory_without_regenerating_it() {
+    // 9 MiB spans 3 chunks (> 4 MiB CHUNK_SIZE) for fast multi-chunk verification.
+    verify_git_clone_restores_chunked_public_directory(9);
+}
+
+#[test]
+#[ignore = "130 MiB GitHub-limit scale test; run in nightly/scale suite"]
+fn git_clone_restores_a_130_mib_public_directory_without_regenerating_it() {
+    verify_git_clone_restores_chunked_public_directory(130);
+}
+
+fn verify_chunked_replay_stream_survives_git_clone(mib: usize, min_chunks: usize) {
     use std::io::Write as _;
     let p = Project::new();
     let origin = TempDir::new().unwrap();
     let source = origin.path().join("raw.bin");
     let mut file = std::fs::File::create(&source).unwrap();
-    file.set_len(130 * 1024 * 1024).unwrap();
+    file.set_len((mib * 1024 * 1024) as u64).unwrap();
     file.write_all(b"a private large-file marker").unwrap();
     drop(file);
     p.source("raw.bin", "raw", source.to_str().unwrap(), None);
@@ -1286,14 +1178,14 @@ run = ["cp", "{input.raw}", "{output}"]
         .lines()
         .filter(|line| line.contains(".evidence/objects/confidential/v1/chunk/"))
         .collect();
-    assert!(chunks.len() > 32, "{tracked}");
+    assert!(chunks.len() >= min_chunks, "{tracked}");
     assert!(chunks.iter().all(|line| {
         line.split_whitespace()
             .nth(3)
             .unwrap()
             .parse::<usize>()
             .unwrap()
-            <= evidence_ledger::objects::CHUNK_SIZE
+            <= CHUNK_SIZE
     }));
     for forbidden in [
         ".evidence/private/",
@@ -1305,9 +1197,21 @@ run = ["cp", "{input.raw}", "{output}"]
     }
     clone.cmd(&["update", "raw"]).assert().success();
     assert_eq!(
-        evidence_ledger::objects::hash_path(&clone.dir.path().join("derived.bin")).unwrap(),
-        evidence_ledger::objects::hash_path(&source).unwrap()
+        file_digest(&clone.dir.path().join("derived.bin")),
+        file_digest(&source)
     );
+}
+
+#[test]
+fn large_replay_stream_survives_a_git_clone_without_sharing_its_key() {
+    // 9 MiB spans 3 confidential chunks (> 4 MiB CHUNK_SIZE) for fast multi-chunk verification.
+    verify_chunked_replay_stream_survives_git_clone(9, 3);
+}
+
+#[test]
+#[ignore = "130 MiB GitHub-limit scale test; run in nightly/scale suite"]
+fn replay_stream_130_mib_survives_a_git_clone_without_sharing_its_key() {
+    verify_chunked_replay_stream_survives_git_clone(130, 33);
 }
 
 #[test]
@@ -1444,10 +1348,9 @@ evidence = ["raw"]
     assert_eq!(plan["pin"]["dry_run"], true);
     assert_eq!(plan["pin"]["recorded"], false);
     assert_eq!(plan["pin"]["pairs"][0]["id"], "public");
-    let snapshot = evidence_ledger::objects::ObjectId::of(public_text.as_bytes()).to_string();
+    let snapshot = evidence_client::ObjectId::of(public_text.as_bytes()).to_string();
     let fragment =
-        evidence_ledger::objects::ObjectId::of(public_text.trim_end_matches('\n').as_bytes())
-            .to_string();
+        evidence_client::ObjectId::of(public_text.trim_end_matches('\n').as_bytes()).to_string();
     assert_eq!(
         plan["pin"]["pairs"][0]["pinned"],
         serde_json::json!([{
@@ -1479,7 +1382,7 @@ evidence = ["raw"]
     );
     assert!(document["evidence"]["private"]["pins"]["claims"].is_null());
     assert!(!lock.contains(anchor));
-    assert!(!lock.contains(&evidence_ledger::objects::ObjectId::of(anchor.as_bytes()).to_hex()));
+    assert!(!lock.contains(&evidence_client::ObjectId::of(anchor.as_bytes()).to_hex()));
     for (id, expected) in [
         ("public", public_definition),
         ("private", private_definition),

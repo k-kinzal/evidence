@@ -63,7 +63,12 @@ fn toml_inline_tables() {
             "select = { marker = \"intro\" }",
             Selector::Marker("intro".into()),
         ),
+        (
+            "select = { command_marker = \"item-1\" }",
+            Selector::CommandMarker("item-1".into()),
+        ),
         ("select = { whole = true }", Selector::Whole(true)),
+        ("select = { whole = false }", Selector::Whole(false)),
     ];
     for (input, want) in cases {
         let got: Wrapper = toml::from_str(input).unwrap();

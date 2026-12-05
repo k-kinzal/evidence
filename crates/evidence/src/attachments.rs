@@ -534,3 +534,174 @@ pub(crate) fn open_local(
     }
     Ok(Some(scoped.open(context, ciphertext)?.to_vec()))
 }
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use std::collections::BTreeSet;
+    use std::fs;
+
+    use crate::format::{RefVersion, SnapshotStorage};
+    use crate::{Error, PinOptions, Project};
+
+    #[test]
+    fn stage_file_rejects_outside_reserved_and_existing_evidence_paths() {
+        let outside = tempfile::tempdir().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let mut project = Project::init(root).unwrap();
+        fs::write(root.join("note.md"), "Claim text.\n").unwrap();
+        fs::write(root.join("note.md.evid"), "version = 2\nid = 'note'\n").unwrap();
+        fs::create_dir_all(root.join(".git")).unwrap();
+
+        project
+            .record(|tx| {
+                // Outside worktree
+                assert!(matches!(
+                    tx.stage_file(&outside.path().join("escape.txt"), b"x".to_vec()),
+                    Err(Error::Invalid(_))
+                ));
+                // Inside .evidence
+                assert!(matches!(
+                    tx.stage_file(&root.join(".evidence/leak.txt"), b"x".to_vec()),
+                    Err(Error::Invalid(_))
+                ));
+                // Inside .git
+                assert!(matches!(
+                    tx.stage_file(&root.join(".git/hook"), b"x".to_vec()),
+                    Err(Error::Invalid(_))
+                ));
+                // Clobbering subject or definition
+                assert!(matches!(
+                    tx.stage_file(&root.join("note.md"), b"x".to_vec()),
+                    Err(Error::Invalid(_))
+                ));
+                assert!(matches!(
+                    tx.stage_file(&root.join("note.md.evid"), b"x".to_vec()),
+                    Err(Error::Invalid(_))
+                ));
+                // Valid companion file inside worktree succeeds
+                tx.stage_file(&root.join("note.asse"), b"{}".to_vec())?;
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(fs::read(root.join("note.asse")).unwrap(), b"{}");
+    }
+
+    #[test]
+    fn record_attachment_propagates_confidentiality_and_validates_inputs() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let mut project = Project::init(root).unwrap();
+        fs::write(root.join("pub.md"), "Public line.\n").unwrap();
+        fs::write(
+            root.join("pub.md.evid"),
+            "version = 2\nid = 'pub'\n[storage]\nencryption = false\n",
+        )
+        .unwrap();
+        fs::write(root.join("priv.md"), "Secret line.\n").unwrap();
+        fs::write(
+            root.join("priv.md.evid"),
+            "version = 2\nid = 'priv'\n[storage]\nencryption = true\n",
+        )
+        .unwrap();
+        project
+            .pin(&PinOptions {
+                targets: vec!["pub".into(), "priv".into()],
+                ..PinOptions::default()
+            })
+            .unwrap();
+
+        let pub_owner = BTreeSet::from(["pub".to_owned()]);
+        let priv_owner = BTreeSet::from(["priv".to_owned()]);
+
+        // Validation errors: invalid namespace, empty owners, unknown owner, empty inputs
+        let pub_snap = project
+            .record(|tx| {
+                let (span, _) = tx.select_span("pub", RefVersion::Current, None, None)?;
+                let snap = span.version();
+                assert!(matches!(
+                    tx.record_attachment("Bad Namespace", pub_owner.clone(), b"{}", vec![snap]),
+                    Err(Error::Invalid(_))
+                ));
+                assert!(matches!(
+                    tx.record_attachment("eval", BTreeSet::new(), b"{}", vec![snap]),
+                    Err(Error::Invalid(_))
+                ));
+                assert!(matches!(
+                    tx.record_attachment(
+                        "eval",
+                        BTreeSet::from(["ghost".to_owned()]),
+                        b"{}",
+                        vec![snap],
+                    ),
+                    Err(Error::Invalid(_))
+                ));
+                assert!(matches!(
+                    tx.record_attachment("eval", pub_owner.clone(), b"{}", vec![]),
+                    Err(Error::Invalid(_))
+                ));
+                // Missing input snapshot produces Error::Conflict
+                let mut bogus = snap;
+                bogus.snapshot = evidence_ledger::objects::ObjectId::of(b"never-stored");
+                assert!(matches!(
+                    tx.record_attachment("eval", pub_owner.clone(), b"{}", vec![bogus]),
+                    Err(Error::Conflict(_))
+                ));
+                Ok(snap)
+            })
+            .unwrap();
+
+        // All-plain input => public attachment
+        let stored_pub = project
+            .record(|tx| {
+                tx.record_attachment(
+                    "eval-pub",
+                    pub_owner.clone(),
+                    br#"{"ok":true}"#,
+                    vec![pub_snap],
+                )
+            })
+            .unwrap();
+        assert_eq!(stored_pub.storage, Some(SnapshotStorage::Plain));
+
+        // Confidential input => forced encrypted attachment
+        let stored_priv = project
+            .record(|tx| {
+                let (span, _) = tx.select_span("priv", RefVersion::Current, None, None)?;
+                tx.record_attachment(
+                    "eval-priv",
+                    priv_owner.clone(),
+                    br#"{"secret":true}"#,
+                    vec![pub_snap, span.version()],
+                )
+            })
+            .unwrap();
+        assert_eq!(stored_priv.storage, Some(SnapshotStorage::Encrypted));
+
+        // Unknown input storage (None) => forced encrypted attachment
+        let mut unknown_input = pub_snap;
+        unknown_input.storage = None;
+        let stored_unknown = project
+            .record(|tx| {
+                tx.record_attachment(
+                    "eval-unk",
+                    pub_owner.clone(),
+                    br#"{"unknown":true}"#,
+                    vec![unknown_input],
+                )
+            })
+            .unwrap();
+        assert_eq!(stored_unknown.storage, Some(SnapshotStorage::Encrypted));
+
+        assert_eq!(
+            project.evaluations("pub", "eval-pub").unwrap()[0].bytes,
+            br#"{"ok":true}"#
+        );
+        assert_eq!(
+            project.evaluations("priv", "eval-priv").unwrap()[0].bytes,
+            br#"{"secret":true}"#
+        );
+    }
+}

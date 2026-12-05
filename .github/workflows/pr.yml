@@ -1,0 +1,97 @@
+name: PR Quality Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  static-and-docs:
+    name: Format, Clippy, Deny, Machete, Schemas, Docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,cargo-machete,mdbook,mdbook-mermaid
+      - name: Format (main workspace)
+        run: cargo fmt --all -- --check
+      - name: Format (experimental)
+        run: cargo fmt --manifest-path experimental/Cargo.toml --all -- --check
+      - name: Unused dependencies
+        run: cargo machete
+      - name: License & advisory policy
+        run: cargo deny check
+      - name: Clippy (main workspace)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Published JSON Schemas check
+        run: cargo run --locked -p evidence-schema -- --check
+      - name: Rustdoc
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --workspace --no-deps
+      - name: mdBook
+        run: mdbook build docs
+
+  test-workspace:
+    name: Workspace Tests (All Features)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@cargo-nextest
+      - name: Run full workspace test suite (FAST_IO + FAST_KDF)
+        env:
+          EVIDENCE_TEST_FAST_IO: "1"
+          EVIDENCE_TEST_FAST_KDF: "1"
+        run: cargo nextest run --locked --workspace --all-features --profile pr
+      - name: Run production durability & KDF contract tests (no FAST flags)
+        run: cargo nextest run --locked --workspace --profile pr-durability
+      - name: Run doc-tests
+        run: cargo test --locked --workspace --doc
+
+  feature-matrix:
+    name: Feature Matrix (span-select & evidence)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@cargo-hack
+      - name: Check span-select feature powerset
+        run: cargo hack check --locked -p span-select --feature-powerset
+      - name: Check evidence feature powerset
+        run: cargo hack check --locked -p evidence --feature-powerset
+
+  experimental-cli:
+    name: Experimental CLI Extensions (wiki & knowledge)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: experimental
+      - uses: taiki-e/install-action@cargo-nextest
+      - name: Clippy (wiki & knowledge)
+        run: cargo clippy --manifest-path experimental/Cargo.toml --locked -p evidence-wiki -p evidence-knowledge --all-targets --all-features -- -D warnings
+      - name: Tests (wiki & knowledge, all features)
+        env:
+          EVIDENCE_TEST_FAST_IO: "1"
+          EVIDENCE_TEST_FAST_KDF: "1"
+        run: cargo nextest run --config-file .config/nextest.toml --manifest-path experimental/Cargo.toml --locked -p evidence-wiki -p evidence-knowledge --all-features --profile pr

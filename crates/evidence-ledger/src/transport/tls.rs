@@ -30,20 +30,32 @@ pub(super) fn peer_fingerprint(conn: &rustls::ServerConnection) -> Option<Object
 impl Identity {
     pub(super) fn load() -> Result<Option<Self>> {
         let get = |name| std::env::var_os(name).map(std::path::PathBuf::from);
-        let paths = (
+        Self::from_env_tuple(
             get("EVIDENCE_TLS_CA"),
             get("EVIDENCE_TLS_CERT"),
             get("EVIDENCE_TLS_KEY"),
-        );
-        let (ca, cert, key) = match paths {
-            (None, None, None) => return Ok(None),
-            (Some(ca), Some(cert), Some(key)) => (ca, cert, key),
-            _ => {
-                return Err(invalid(
-                    "set EVIDENCE_TLS_CA, EVIDENCE_TLS_CERT and EVIDENCE_TLS_KEY together",
-                ));
-            }
-        };
+        )
+    }
+
+    pub(super) fn from_env_tuple(
+        ca: Option<std::path::PathBuf>,
+        cert: Option<std::path::PathBuf>,
+        key: Option<std::path::PathBuf>,
+    ) -> Result<Option<Self>> {
+        match (ca, cert, key) {
+            (None, None, None) => Ok(None),
+            (Some(ca), Some(cert), Some(key)) => Ok(Some(Self::from_paths(&ca, &cert, &key)?)),
+            _ => Err(invalid(
+                "set EVIDENCE_TLS_CA, EVIDENCE_TLS_CERT and EVIDENCE_TLS_KEY together",
+            )),
+        }
+    }
+
+    pub(super) fn from_paths(
+        ca: &std::path::Path,
+        cert: &std::path::Path,
+        key: &std::path::Path,
+    ) -> Result<Self> {
         let mut roots = RootCertStore::empty();
         for cert in CertificateDer::pem_file_iter(ca).map_err(invalid)? {
             roots.add(cert.map_err(invalid)?).map_err(invalid)?;
@@ -53,7 +65,7 @@ impl Identity {
             .collect::<std::result::Result<Vec<_>, _>>()
             .map_err(invalid)?;
         let key = PrivateKeyDer::from_pem_file(key).map_err(invalid)?;
-        Ok(Some(Self { roots, chain, key }))
+        Ok(Self { roots, chain, key })
     }
 
     pub(super) fn client(self) -> Result<Arc<ClientConfig>> {

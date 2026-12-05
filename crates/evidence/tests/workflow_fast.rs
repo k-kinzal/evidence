@@ -39,6 +39,26 @@ impl Repo {
     }
 }
 
+fn copy_dir_recursive(src: &std::path::Path, dst: &std::path::Path) {
+    if !src.exists() {
+        return;
+    }
+    fs::create_dir_all(dst).unwrap();
+    for entry in fs::read_dir(src).unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name();
+        if name == "local" {
+            continue;
+        }
+        let target = dst.join(name);
+        if entry.file_type().unwrap().is_dir() {
+            copy_dir_recursive(&entry.path(), &target);
+        } else {
+            fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
 #[test]
 fn end_to_end_graph_freshness_update_pin_branch_merge_and_confidential_sync() {
     // 1. Editable source + produced derivative + authored document with claim citations
@@ -131,7 +151,7 @@ evidence = ["derived"]
         "{repro:?}"
     );
 
-    // 3. Branching, concurrent edit, merge & conflict resolution
+    // 3. Branching, concurrent edit, merge conflict & resolution
     author
         .open()
         .pin(&PinOptions {
@@ -153,18 +173,45 @@ evidence = ["derived"]
         .unwrap();
 
     author.open().switch_branch("main").unwrap();
+    author.write("source.txt", "main-edit\n");
+    author
+        .open()
+        .pin(&PinOptions {
+            targets: vec!["source".into()],
+            by: Some("tester".into()),
+            dry_run: false,
+        })
+        .unwrap();
     let issues = author.open().merge_branch("topic").unwrap();
-    assert!(issues.is_empty(), "{issues:?}");
+    assert!(!issues.is_empty(), "concurrent edits should conflict");
+    let resolved = author
+        .open()
+        .resolve_version("source", Some("theirs"))
+        .unwrap();
+    assert!(resolved.is_some());
     assert_eq!(author.read("source.txt"), "topic-edit\n");
 
     // 4. Confidential propagation & possession-based sharing across peers
-    author.write(
-        "secret.txt",
-        "classified-high-entropy-input-material-0123456789\n",
-    );
+    let secret_bytes = "classified-high-entropy-input-material-0123456789\n";
+    let upstream = tempfile::tempdir().unwrap();
+    let upstream_secret = upstream.path().join("secret.txt");
+    fs::write(&upstream_secret, secret_bytes).unwrap();
     author.write(
         "secret.txt.evid",
-        "version = 2\nid = \"secret\"\n[storage]\nencryption = true\n",
+        &format!(
+            r#"version = 2
+id = "secret"
+[storage]
+encryption = true
+
+[[productions]]
+name = "fetch"
+acquisition = true
+writes = ["subject"]
+run = ["cp", {:?}, "{{output}}"]
+"#,
+            upstream_secret.to_str().unwrap()
+        ),
     );
     author.write(
         "report.txt.evid",
@@ -177,15 +224,13 @@ grant = "high_entropy_inputs"
 name = "summarize"
 writes = ["subject"]
 inputs = ["secret"]
-run = ["cp", "{input.secret}", "{output}"]
+run = ["sh", "-c", "cp \"$1\" \"$2\" && touch \"$3\"", "sh", "{input.secret}", "{output}", "{root}/report-ran"]
 "#,
     );
     let report = author.open().update(&UpdateOptions::default()).unwrap();
     assert!(!report.has_failures(), "{report:?}");
-    assert_eq!(
-        author.read("report.txt"),
-        "classified-high-entropy-input-material-0123456789\n"
-    );
+    assert_eq!(author.read("report.txt"), secret_bytes);
+    assert!(author.root.join("report-ran").exists());
 
     // 5. Evaluation/derived record transaction using Core-vocabulary span selection & evaluation API
     let mut owners = BTreeSet::new();
@@ -208,7 +253,10 @@ run = ["cp", "{input.secret}", "{output}"]
     assert_eq!(evals.len(), 1);
     assert_eq!(evals[0].bytes, eval_bytes);
 
-    // 6. Sync to a peer without copying private key: public pair restores cleanly
+    // 6. Sync to a peer without copying author's private key:
+    //    (a) public pair restores cleanly over remote sync;
+    //    (b) possession-granted confidential `report` restores in a keyless replica once
+    //        the replica acquires `secret` independently (without re-running `report`).
     let peer = Repo::new();
     let url = toml::Value::String(author.root.to_str().unwrap().to_owned());
     peer.write(
@@ -227,6 +275,44 @@ run = ["cp", "{input.secret}", "{output}"]
         .unwrap();
     assert!(!sync.has_failures(), "{sync:?}");
     assert_eq!(peer.read("source.txt"), "topic-edit\n");
+
+    // Keyless replica holding only shareable ledger records/chunks + definitions (no private key)
+    let replica = Repo::new();
+    copy_dir_recursive(
+        &author.root.join(".evidence/distributed"),
+        &replica.root.join(".evidence/distributed"),
+    );
+    copy_dir_recursive(
+        &author.root.join(".evidence/objects/public"),
+        &replica.root.join(".evidence/objects/public"),
+    );
+    copy_dir_recursive(
+        &author.root.join(".evidence/objects/confidential"),
+        &replica.root.join(".evidence/objects/confidential"),
+    );
+    replica.write("secret.txt.evid", &author.read("secret.txt.evid"));
+    replica.write("report.txt.evid", &author.read("report.txt.evid"));
+    let acquired = replica
+        .open()
+        .update(&UpdateOptions {
+            targets: vec!["secret".into()],
+            isolated: true,
+            ..Default::default()
+        })
+        .unwrap();
+    assert!(!acquired.has_failures(), "{acquired:?}");
+    assert_eq!(replica.read("secret.txt"), secret_bytes);
+    let restored = replica.open().update(&UpdateOptions::default()).unwrap();
+    assert!(!restored.has_failures(), "{restored:?}");
+    assert_eq!(replica.read("report.txt"), secret_bytes);
+    assert!(
+        restored.restored.contains(&"report".to_owned()),
+        "expected report in restored list: {restored:?}"
+    );
+    assert!(
+        !replica.root.join("report-ran").exists(),
+        "report should restore via possession grant rather than re-running production"
+    );
 }
 
 #[test]
