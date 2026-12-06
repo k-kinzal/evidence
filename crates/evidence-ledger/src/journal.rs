@@ -75,9 +75,31 @@ impl Transaction {
         })
     }
 
+    fn clear_prior_target(&mut self, target: &Path) {
+        self.entries.retain(|(name, p)| {
+            if p == target {
+                let _ = remove_path(&self.dir.join(name));
+                false
+            } else {
+                true
+            }
+        });
+        self.deletions.retain(|p| p != target);
+        self.final_entries.retain(|(name, p)| {
+            if p == target {
+                let _ = remove_path(&self.dir.join(name));
+                false
+            } else {
+                true
+            }
+        });
+    }
+
     /// Stages `bytes` as the new content of the file `target`.
     pub fn stage_bytes(&mut self, target: &Path, bytes: &[u8]) -> Result<()> {
-        let name = format!("{}", self.entries.len());
+        self.clear_prior_target(target);
+        let name = format!("entry-{}", self.next_value);
+        self.next_value += 1;
         let path = self.dir.join(&name);
         std::fs::write(&path, bytes).map_err(|e| Error::io(&path, e))?;
         self.entries.push((name, target.to_path_buf()));
@@ -87,7 +109,9 @@ impl Transaction {
     /// Stages the file or directory at `from` (moved into the journal) as the new content
     /// of `target`.
     pub fn stage_path(&mut self, target: &Path, from: &Path) -> Result<()> {
-        let name = format!("{}", self.entries.len());
+        self.clear_prior_target(target);
+        let name = format!("entry-{}", self.next_value);
+        self.next_value += 1;
         move_path(from, &self.dir.join(&name))?;
         self.entries.push((name, target.to_path_buf()));
         Ok(())
@@ -95,19 +119,18 @@ impl Transaction {
 
     /// Writes new object parts into this journal. Existing parts stay available for reads.
     pub fn objects(&mut self, store: &crate::SharedObjects) -> Result<crate::SharedObjects> {
-        if store.store_path() == self.dir.join("parts") {
+        let Some(store_path) = store.store_path() else {
+            return Ok(store.clone());
+        };
+        if store_path == self.dir.join("parts") {
             return Ok(store.clone());
         }
-        if self
-            .objects
-            .as_deref()
-            .is_some_and(|dir| dir != store.store_path())
-        {
+        if self.objects.as_deref().is_some_and(|dir| dir != store_path) {
             return Err(Error::Invalid(
                 "multiple shared stores in one adoption".into(),
             ));
         }
-        self.objects = Some(store.store_path().to_owned());
+        self.objects = Some(store_path.to_owned());
         Ok(store.overlay(self.dir.join("parts")))
     }
 
@@ -141,7 +164,12 @@ impl Transaction {
 
     /// Stages a move without changing the source before the transaction commits.
     pub fn stage_move(&mut self, target: &Path, source: &Path) -> Result<()> {
-        let name = self.entries.len().to_string();
+        if target == source {
+            return Ok(());
+        }
+        self.clear_prior_target(target);
+        let name = format!("entry-{}", self.next_value);
+        self.next_value += 1;
         copy_tree(source, &self.dir.join(&name))?;
         self.entries.push((name, target.to_path_buf()));
         self.stage_delete(source);
@@ -150,7 +178,9 @@ impl Transaction {
 
     /// Stages a file to publish after the other writes and deletions have been applied.
     pub(crate) fn stage_final_bytes(&mut self, target: &Path, bytes: &[u8]) -> Result<()> {
-        let name = format!("final-{}", self.final_entries.len());
+        self.clear_prior_target(target);
+        let name = format!("final-{}", self.next_value);
+        self.next_value += 1;
         let path = self.dir.join(&name);
         std::fs::write(&path, bytes).map_err(|error| Error::io(&path, error))?;
         self.final_entries.push((name, target.to_path_buf()));
@@ -175,6 +205,30 @@ impl Transaction {
             deletions: std::mem::take(&mut self.deletions),
             final_entries: std::mem::take(&mut self.final_entries),
         };
+        // Guarantee DisjointKeys (including ancestor/descendant containment) across entries,
+        // deletions, and final_entries so replay is idempotent on hierarchical filesystems.
+        let mut targets: Vec<PathBuf> = manifest
+            .entries
+            .iter()
+            .map(|(_, p)| normalize_target(p))
+            .chain(manifest.deletions.iter().map(|p| normalize_target(p)))
+            .chain(
+                manifest
+                    .final_entries
+                    .iter()
+                    .map(|(_, p)| normalize_target(p)),
+            )
+            .collect();
+        targets.sort_unstable();
+        for pair in targets.windows(2) {
+            if pair[0] == pair[1] || pair[1].starts_with(&pair[0]) {
+                return Err(Error::Invalid(format!(
+                    "overlapping target paths `{}` and `{}` in journal transaction",
+                    pair[0].display(),
+                    pair[1].display()
+                )));
+            }
+        }
         let text = serde_json::to_vec(&manifest).map_err(|e| Error::Invalid(e.to_string()))?;
         let path = self.dir.join(MANIFEST);
         atomic_write(&path, &text).map_err(|error| Error::io(path, error))?;
@@ -209,6 +263,7 @@ impl Transaction {
 
     /// Removes a path when this transaction is applied.
     pub fn stage_delete(&mut self, target: &Path) {
+        self.clear_prior_target(target);
         self.deletions.push(target.to_path_buf());
     }
 
@@ -359,7 +414,9 @@ impl Journal {
 
     /// Whether new parts written through this handle already belong to a staged transaction.
     pub fn stages_objects(&self, store: &crate::SharedObjects) -> bool {
-        store.store_path().starts_with(self.root.join("journal"))
+        store
+            .store_path()
+            .is_some_and(|p| p.starts_with(self.root.join("journal")))
     }
 
     /// Begins staging an adoption. Keep the writer lock held until it finishes.
@@ -593,6 +650,25 @@ fn copy_tree(from: &Path, to: &Path) -> Result<()> {
     }
 }
 
+fn normalize_target(path: &Path) -> PathBuf {
+    let mut out = PathBuf::new();
+    for component in path.components() {
+        match component {
+            std::path::Component::CurDir => {}
+            std::path::Component::ParentDir
+                if matches!(
+                    out.components().next_back(),
+                    Some(std::path::Component::Normal(_))
+                ) =>
+            {
+                out.pop();
+            }
+            other => out.push(other.as_os_str()),
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 #[cfg(unix)]
 mod tests {
@@ -647,7 +723,8 @@ mod tests {
         };
         std::fs::write(t.dir.join(MANIFEST), serde_json::to_vec(&manifest).unwrap()).unwrap();
         std::fs::write(t.dir.join(COMMITTED), b"").unwrap();
-        place(&t.dir.join("0"), &a, &t.dir.join("0.previous")).unwrap();
+        let first_staged = t.entries[0].0.clone();
+        place(&t.dir.join(&first_staged), &a, &t.dir.join("0.previous")).unwrap();
         assert_eq!(journal.pending(), 1);
         assert_eq!(
             std::fs::read_to_string(&b).unwrap(),

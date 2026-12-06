@@ -3,10 +3,48 @@ id = "code.evidence-ledger.confidentiality"
 subject = "../../../../crates/evidence-ledger/src/confidentiality.rs"
 visibility = "public"
 
-[evidence]
-id = "confidentiality-primitives"
-from = ["agents#heading:#### Security", "spec.ledger#heading:## Confidentiality"]
-note = "Implements content-key wrapping, Argon2id possession-based derivation, encrypted object envelopes, and production KDF parameters."
+[[evidence]]
+id = "propagation-lattice"
+at = "lines:25-136"
+from = [
+  "agents#heading:#### Security",
+  "spec.ledger#heading:## Confidentiality",
+  "formal.ledger.confidentiality#lines:22-148",
+  "formal.ledger.confidentiality#lines:149-272",
+]
+note = "Implements `DependencyVisibility`, `PropagationConflict`, `propagate_with_policy`, and `propagate` enforcing the Lean 4 confidentiality lattice."
+
+[[evidence]]
+id = "scoped-keys-and-envelope"
+at = "lines:138-297"
+from = [
+  "agents#heading:#### Security",
+  "spec.ledger#heading:## Confidentiality",
+  "code.evidence-ledger.objects.cipher#lines:25-149",
+  "code.evidence-ledger.record#lines:149-215",
+]
+note = "Implements HKDF-SHA256 domain-separated `ScopedKey` hierarchy and RFC 8785 AAD-bound `Envelope` (including deterministic `seal_merge`)."
+
+[[evidence]]
+id = "possession-kdf-and-grants"
+at = "lines:299-559"
+from = [
+  "agents#heading:#### Security",
+  "spec.ledger#heading:## Confidentiality",
+  "code.evidence-ledger.entropy#lines:8-40",
+  "code.evidence-ledger.shared#lines:215-265",
+]
+note = "Implements production Argon2id possession KDF, framed dependency content hashing, and `EVGRNT01` `ConfidentialGrant` publish/open."
+
+[[evidence]]
+id = "confidentiality-unit-tests"
+at = "lines:561-803"
+from = [
+  "spec.ledger#heading:## Confidentiality",
+  "formal.ledger.confidentiality#lines:22-148",
+  "formal.ledger.confidentiality#lines:149-272",
+]
+note = "Unit tests verifying propagation invariants, scoped key isolation, envelope AAD/merge convergence, possession/key grants, and Argon2id parameters."
 
 [meta]
 title = "crates/evidence-ledger/src/confidentiality.rs"

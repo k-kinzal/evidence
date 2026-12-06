@@ -61,14 +61,16 @@ impl PropagationConflict {
     }
 }
 
-/// Computes effective visibility along the dependency graph.
+/// Computes effective visibility along the dependency graph with explicit encryption availability
+/// and default visibility policy.
 ///
 /// Enforces `AGENTS.md`:
-/// - Any confidential or unknown dependency forces `Confidential`.
-/// - `Public` is permitted only when all dependencies are confirmed `Public`.
-pub fn propagate<'a>(
+/// - Any confidential or unknown dependency forces `Confidential` (or fails if encryption is unavailable).
+/// - `Public` is permitted only when all dependencies are confirmed `Public` and `Confidential` was not requested.
+pub fn propagate_with_policy<'a>(
     requested: Option<Visibility>,
-    default_encrypted: bool,
+    encryption_available: bool,
+    default_visibility: Visibility,
     dependencies: impl IntoIterator<Item = (&'a str, DependencyVisibility)>,
 ) -> std::result::Result<Visibility, PropagationConflict> {
     let mut blocker: Option<PropagationConflict> = None;
@@ -80,7 +82,7 @@ pub fn propagate<'a>(
             });
         }
     }
-    if !default_encrypted {
+    if !encryption_available {
         if requested == Some(Visibility::Confidential) {
             return Err(PropagationConflict {
                 blocker: "the definition requires encryption".into(),
@@ -97,8 +99,35 @@ pub fn propagate<'a>(
             None => Ok(Visibility::Public),
             Some(conflict) => Err(conflict),
         },
-        Some(Visibility::Confidential) | None => Ok(Visibility::Confidential),
+        Some(Visibility::Confidential) => Ok(Visibility::Confidential),
+        None => match (default_visibility, blocker) {
+            (Visibility::Public, None) => Ok(Visibility::Public),
+            _ => Ok(Visibility::Confidential),
+        },
     }
+}
+
+/// Computes effective visibility along the dependency graph.
+///
+/// Enforces `AGENTS.md`:
+/// - Any confidential or unknown dependency forces `Confidential`.
+/// - `Public` is permitted only when all dependencies are confirmed `Public`.
+pub fn propagate<'a>(
+    requested: Option<Visibility>,
+    default_encrypted: bool,
+    dependencies: impl IntoIterator<Item = (&'a str, DependencyVisibility)>,
+) -> std::result::Result<Visibility, PropagationConflict> {
+    let default_visibility = if default_encrypted {
+        Visibility::Confidential
+    } else {
+        Visibility::Public
+    };
+    propagate_with_policy(
+        requested,
+        default_encrypted,
+        default_visibility,
+        dependencies,
+    )
 }
 
 /// Purpose-isolated subkey derived via HKDF-SHA256 from a participant master key.
@@ -229,11 +258,11 @@ impl Envelope {
         deterministic: bool,
     ) -> Result<Self> {
         let scoped = ScopedKey::record_envelope(master)?;
-        let header_bytes =
-            serde_json_canonicalizer::to_vec(public_header).map_err(crate::record::invalid_json)?;
-        let payload_bytes = Zeroizing::new(
-            serde_json_canonicalizer::to_vec(payload).map_err(crate::record::invalid_json)?,
-        );
+        let header_val =
+            serde_json::to_value(public_header).map_err(crate::record::invalid_json)?;
+        let header_bytes = crate::canonical_json(&header_val)?;
+        let payload_val = serde_json::to_value(payload).map_err(crate::record::invalid_json)?;
+        let payload_bytes = Zeroizing::new(crate::canonical_json(&payload_val)?);
         let sealed = if deterministic {
             scoped.seal_deterministic(&header_bytes, &payload_bytes)?
         } else {
@@ -255,8 +284,9 @@ impl Envelope {
         if scoped.id() != self.key {
             return Ok(None);
         }
-        let header_bytes =
-            serde_json_canonicalizer::to_vec(public_header).map_err(crate::record::invalid_json)?;
+        let header_val =
+            serde_json::to_value(public_header).map_err(crate::record::invalid_json)?;
+        let header_bytes = crate::canonical_json(&header_val)?;
         let raw = hex::decode(&self.ciphertext)
             .map_err(|_| Error::Invalid("invalid envelope ciphertext".into()))?;
         let plain = scoped.open(&header_bytes, &raw)?;
@@ -268,9 +298,13 @@ impl Envelope {
 
 /// Generates a fresh cryptographic salt for possession-based key derivation.
 pub fn fresh_salt() -> Result<[u8; SALT_LEN]> {
+    fresh_salt_with(&mut crate::entropy::OsEntropy)
+}
+
+/// Generates a salt for possession-based key derivation using an injected [`crate::Entropy`] source.
+pub fn fresh_salt_with(entropy: &mut dyn crate::Entropy) -> Result<[u8; SALT_LEN]> {
     let mut salt = [0u8; SALT_LEN];
-    getrandom::fill(&mut salt)
-        .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
+    entropy.fill(&mut salt)?;
     Ok(salt)
 }
 
@@ -346,7 +380,6 @@ pub enum GrantAccess {
 
 /// Portable descriptor of a confidential shared body and opaque metadata stream.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct ConfidentialGrant {
     /// Shared confidential manifest address.
     pub object: ObjectId,
@@ -356,8 +389,9 @@ pub struct ConfidentialGrant {
 }
 
 fn grant_aad(record_id: &str, access: &GrantAccess) -> Result<Vec<u8>> {
-    serde_json_canonicalizer::to_vec(&("ledger-grant/v1", record_id, access))
-        .map_err(crate::record::invalid_json)
+    let val = serde_json::to_value(("ledger-grant/v1", record_id, access))
+        .map_err(crate::record::invalid_json)?;
+    crate::canonical_json(&val)
 }
 
 /// Publishes a confidential body + opaque metadata blob into `shared` under either the
@@ -366,8 +400,27 @@ pub fn publish_grant(
     shared: &SharedObjects,
     record_id: &str,
     metadata: &[u8],
+    body: impl Read,
+    key_source: GrantKeySource<'_>,
+) -> Result<ConfidentialGrant> {
+    publish_grant_with(
+        shared,
+        record_id,
+        metadata,
+        body,
+        key_source,
+        &mut crate::entropy::OsEntropy,
+    )
+}
+
+/// Like [`publish_grant`], using an injected [`crate::Entropy`] source for salts and nonces.
+pub fn publish_grant_with(
+    shared: &SharedObjects,
+    record_id: &str,
+    metadata: &[u8],
     mut body: impl Read,
     key_source: GrantKeySource<'_>,
+    entropy: &mut dyn crate::Entropy,
 ) -> Result<ConfidentialGrant> {
     if metadata.len() as u64 > MAX_GRANT_METADATA {
         return Err(Error::Invalid("grant metadata exceeds size limit".into()));
@@ -382,7 +435,7 @@ pub fn publish_grant(
             inputs,
             dependency_digest,
         } => {
-            let salt = fresh_salt()?;
+            let salt = fresh_salt_with(entropy)?;
             let key = dependency_key(&salt, dependency_digest)?;
             let access = GrantAccess::Possession {
                 inputs: inputs.to_vec(),
@@ -403,7 +456,7 @@ pub fn publish_grant(
                 .map_err(|e| Error::io("grant stream", e))?;
         }
         enc_key
-            .encrypt_object(&mut reader, writer, &aad)
+            .encrypt_object_with(entropy, &mut reader, writer, &aad)
             .map_err(|e| Error::io("grant stream", e))?;
         Ok::<(), Error>(())
     })?;

@@ -5,8 +5,11 @@ visibility = "public"
 
 [evidence]
 id = "responsibility"
-from = "spec.ledger#heading:## Atomicity"
-note = "A durable operation decision covers dependent adoptions. Recovery restores the previous values in reverse order if the decision is absent."
+from = [
+  "spec.ledger#heading:## Atomicity",
+  "formal.ledger.journal#lines:327-446",
+]
+note = "A durable operation decision covers dependent adoptions. Recovery restores prior files, SQLite rows, and newly created SQLite `-wal`/`-shm` sidecars in reverse order, retiring each completed inverse to `.done` atomically."
 
 [meta]
 title = "crates/evidence-ledger/src/journal_operation.rs"

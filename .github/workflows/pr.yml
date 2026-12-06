@@ -42,8 +42,43 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --workspace --no-deps
+      - name: Fuzz targets compile check
+        run: cargo check --manifest-path fuzz/Cargo.toml --bins
+      - name: Self-trace (.evid) freshness, integrity & narrow-coverage check
+        run: |
+          cargo build --locked -p evidence-cli -p evidence-assess
+          ./target/debug/evidence status --json | python3 -c '
+          import json, sys
+          st = json.load(sys.stdin)["status"]
+          diags = st.get("diagnostics", [])
+          pairs = st.get("pairs", [])
+          bad = [
+              p for p in pairs
+              if p.get("health") in ("broken", "missing", "failed", "stale", "modified")
+          ]
+          print(f"diagnostics={len(diags)} unhealthy_pairs={len(bad)} total_pairs={len(pairs)}")
+          for d in diags: print("DIAG:", d)
+          for p in bad: print("BAD:", p.get("health"), p.get("id"), p.get("subject"))
+          sys.exit(1 if (diags or bad) else 0)
+          '
+          ./target/debug/evidence-assess coverage --broad spec.ledger formal.ledger.confidentiality formal.ledger.dag formal.ledger.sync formal.ledger.journal
       - name: mdBook
         run: mdbook build docs
+
+  formal-verification:
+    name: Formal Verification (Lean 4)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4 toolchain via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build and verify formal/ledger (kernel-level axiom audit)
+        run: |
+          cd formal/ledger
+          lake build
+          lake env lean AuditAxioms.lean
 
   test-workspace:
     name: Workspace Tests (All Features)

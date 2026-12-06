@@ -1,0 +1,88 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "test.evidence-ledger.dst"
+subject = "../../../../crates/evidence-ledger/tests/dst.rs"
+visibility = "public"
+
+[[evidence]]
+id = "independent-oracle-and-cluster-simulator"
+at = "lines:1-815"
+from = [
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## Confidentiality",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "formal.ledger.dag#lines:181-275",
+  "formal.ledger.dag#lines:537-674",
+  "formal.ledger.sync#lines:24-195",
+  "code.evidence-ledger.sim#lines:20-260",
+  "code.evidence-ledger.sim#lines:262-468",
+  "code.evidence-ledger.confidentiality#lines:299-559",
+]
+note = "Implements the independent brute-force invariant oracle (`assert_node_invariants`) and seed-reproducible 5-node cluster simulation with asymmetric partitions, transient storage faults, mid-payload wire corruption, `ProjectKey` + `Possession` grants, `Some(targets)` partial-replica sync, same-name branches, forward/reverse Byzantine `OfferBranch` attacks, all-line SEC convergence, and `SharedObjects::gc`."
+
+[[evidence]]
+id = "multi-node-sec-byzantine-and-determinism"
+at = "lines:817-845"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "formal.ledger.dag#lines:19-180",
+  "formal.ledger.sync#lines:24-195",
+  "code.evidence-ledger.sim#lines:262-468",
+]
+note = "Runs 16 deterministic multi-node cluster simulation seeds and verifies bit-for-bit seed reproducibility."
+
+[[evidence]]
+id = "range-reconciliation-and-partial-replicas"
+at = "lines:847-1083"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## The Object Store",
+  "formal.ledger.sync#lines:197-364",
+  "code.evidence-ledger.transport.mod#lines:35-524",
+  "code.evidence-ledger.transport.reconcile#lines:18-180",
+  "code.evidence-ledger.shared#lines:285-368",
+]
+note = "Verifies multi-level radix-16 range reconciliation (>160 records) under fragmented/cut wire streams and partial-replica missing-vs-corrupt distinction."
+
+[[evidence]]
+id = "policy-acl-and-quota-isolation"
+at = "lines:1085-1184"
+from = [
+  "spec.ledger#heading:## Peer transport",
+  "code.evidence-ledger.transport.mod#lines:968-1073",
+]
+note = "Verifies read allowlists, branch-specific vs wildcard write ACLs, and per-session/per-principal byte quotas over simulated streams."
+
+[[evidence]]
+id = "journal-redo-and-undo-crash-recovery"
+at = "lines:1186-1390"
+from = [
+  "spec.ledger#heading:## Atomicity",
+  "formal.ledger.journal#lines:247-325",
+  "formal.ledger.journal#lines:327-446",
+  "code.evidence.journal#lines:48-307",
+  "code.evidence.journal#lines:308-561",
+]
+note = "Simulates redo crash phases (including `final_entries` and target-disjointness normalization) and multi-unit undo abort / mid-rollback `.done` crash recovery with `-wal`/`-shm` sidecar cleanup."
+
+[[evidence]]
+id = "adversarial-server-fs-crash-and-concurrency"
+at = "lines:1392-1992"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## Atomicity",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "spec.ledger#heading:## The Object Store",
+  "formal.ledger.sync#lines:366-694",
+  "formal.ledger.journal#lines:30-245",
+  "formal.ledger.journal#lines:327-446",
+  "code.evidence-ledger.transport.reconcile#lines:18-180",
+  "code.evidence.distributed.store#lines:487-735",
+  "code.evidence.journal#lines:563-666",
+]
+note = "Verifies honest `Peer::fetch` defense against adversarial servers (`usize::MAX` count, child-sum mismatch, orphan records, poisoned `Branches`), filesystem `Ledger::at` + `Journal` crash & `catalog.sqlite` deletion rebuild, concurrent `Offer`/author/GC lock contention, hierarchical `DisjointKeys` rejection, and real-path `.previous` / intra-entry undo crash recovery."
+
+[meta]
+title = "crates/evidence-ledger/tests/dst.rs"
+tags = ["test", "dst"]

@@ -4,100 +4,84 @@ subject = "../../../../crates/evidence-ledger/src/ledger.rs"
 visibility = "public"
 
 [[evidence]]
-id = "module-header"
-at = "lines:1-13"
-from = "spec.ledger#heading:## The Object Store"
-note = "Imports of the record store and the shared object store."
-
-[[evidence]]
-id = "record-store"
-at = "lines:45-88"
-from = "spec.ledger#heading:## The Object Store"
-note = "The record store under `.evidence/distributed/` and the map of records by identity."
-
-[[evidence]]
-id = "record-read-save"
-at = "lines:106-124"
+id = "branch-manifest"
+at = "lines:20-75"
 from = [
+  "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Identity",
+  "formal.ledger.dag#lines:484-536",
+]
+note = "Defines `BranchManifest` canonical RFC 8785 tuple encoding, injectable nonce generation (`new_with`), and content-addressed branch line identity."
+
+[[evidence]]
+id = "ledger-ports-and-admission"
+at = "lines:77-485"
+from = [
+  "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Immutability",
-  "spec.ledger#heading:## The Object Store",
-]
-note = "Reads a record by its address, checking it against its identity and canonical form whenever it is loaded, and saves a record create-only under the digest of its encoding."
-
-[[evidence]]
-id = "load-with-parents"
-at = "lines:381-530"
-from = ["spec.ledger#heading:## Records", "spec.ledger#heading:## History"]
-note = "Loads records together with their ancestors by address and checks that every parent exists and belongs to the same evidence ID."
-
-[[evidence]]
-id = "receipts"
-at = "lines:532-554"
-from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-ledger.fs#lines:10-56",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "code.evidence-ledger.storage#lines:17-62",
+  "formal.ledger.sync#lines:24-195",
 ]
-note = "Marks which records are present from each remote. Reuse verifies the existing empty receipt, while creation remains atomic."
+note = "Implements `Ledger<R>` over filesystem and replaceable `FactStorage`/`SharedObjects` ports: `at`, `in_memory`, `with_backends`, `record`, `save`, `author`, `stage_authored`, `receive`, `commit_received_parts`, `stage_import`, and `import_history` (rejecting present poisoned seeds)."
 
 [[evidence]]
-id = "exchanged-object-store"
-at = "lines:556-561"
-from = "spec.ledger#heading:## Sharing Through Git and Peers"
-note = "The store of parts exchanged with peers, `.evidence/distributed/objects/`."
-
-[[evidence]]
-id = "validate-edges"
-at = "lines:797-845"
+id = "catalog-projection-and-frontier"
+at = "lines:487-735"
 from = [
-  "spec.ledger#heading:## Records",
-  "spec.ledger#heading:### Merging and Conflicts",
-  "spec.extensions#heading:### Pushing Records",
-]
-note = "Checks the graph of records: every parent exists, is not the record itself, and has the same evidence ID, and a merge base is a common ancestor of every parent."
-
-[[evidence]]
-id = "ancestors"
-at = "lines:661-663"
-from = "spec.ledger#heading:## History"
-note = "The ancestors of versions along the chain of parents."
-
-[[evidence]]
-id = "parent-first-order"
-at = "lines:685-709"
-from = "spec.ledger#heading:## Participants and Synchronization"
-note = "Orders records so that every record comes after its parents, the order in which records are transferred and stored."
-
-[[evidence]]
-id = "transitive-dependencies"
-at = "lines:712-732"
-from = "spec.ledger#heading:## Participants and Synchronization"
-note = "Extends a set of evidence IDs by everything they depend on, transitively, as recorded."
-
-[[evidence]]
-id = "test-loads-parents-missed-by-scan"
-at = "lines:871-921"
-from = [
-  "spec.ledger#heading:## Records",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## History",
-  "code.evidence.distributed.store#lines:135-581",
-]
-note = "A record whose parents were missed by the inventory scan is loaded with its ancestors by address, and loading fails when an ancestor is missing."
-
-[[evidence]]
-id = "merge-base"
-at = "lines:666-682"
-from = ["spec.ledger#heading:### Merging and Conflicts", "spec.ledger#heading:## History"]
-note = "The base of concurrent versions: a maximal common ancestor of all of them."
-
-[[evidence]]
-id = "fetch-scope"
-at = "lines:761-795"
-from = [
-  "spec.extensions#heading:### Fetching Records",
   "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence-ledger.index#lines:1-60",
 ]
-note = "The records of a branch, limited to the target IDs (or evidence file paths) and everything they depend on, transitively, and closed under their ancestors."
+note = "Maintains rebuildable `catalog.sqlite` tip projection with transparent `indexed != physical` fallback to `FactStorage` and computes projection-independent domain-separated `inventory_id()`."
+
+[[evidence]]
+id = "manifest-causal-closure-and-receipts"
+at = "lines:737-883"
+from = [
+  "spec.ledger#heading:### Branches",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "formal.ledger.dag#lines:484-536",
+  "formal.ledger.sync#lines:24-195",
+  "code.evidence-ledger.fs#lines:10-60",
+]
+note = "Enforces causal-closure validation on `stage_manifest`/`save_manifest` (`validate_manifest_seed_closed`) and present-seed consistency (`validate_manifest_present_seeds`), loads causal parent closures (`load_with_parents`), and manages per-peer receipts."
+
+[[evidence]]
+id = "history-validation-and-effective-seed"
+at = "lines:885-1021"
+from = [
+  "spec.ledger#heading:## Records",
+  "spec.ledger#heading:### Branches",
+  "formal.ledger.dag#lines:19-180",
+  "formal.ledger.dag#lines:484-536",
+]
+note = "Implements `History<R>` inventory construction, payload opening, causal edge validation (`validate_edges`), and partial-replica-safe `effective_seed` projection."
+
+[[evidence]]
+id = "history-dag-algorithms"
+at = "lines:1023-1223"
+from = [
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "formal.ledger.dag#lines:181-275",
+  "formal.ledger.dag#lines:276-483",
+  "formal.ledger.dag#lines:537-674",
+  "formal.ledger.sync#lines:24-195",
+]
+note = "Implements `ancestors`, direct-parent-pruned `common_ancestor`, post-order DFS `parent_first`, `dependencies`, set-difference `heads`, causal-closure `selected_ids`/`select`, and graph helpers."
+
+[[evidence]]
+id = "ledger-unit-tests"
+at = "lines:1225-1283"
+from = [
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:## Records",
+]
+note = "Unit tests verifying parent-closure loading and frontier/subject-scoped reads."
 
 [meta]
 title = "crates/evidence-ledger/src/ledger.rs"

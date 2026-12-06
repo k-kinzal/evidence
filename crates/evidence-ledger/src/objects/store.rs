@@ -91,6 +91,7 @@ pub struct Store {
     root: PathBuf,
     encrypted: Option<Encrypted>,
     storage: Option<Storage>,
+    reserved_names: &'static [&'static str],
     #[cfg(unix)]
     verified: std::sync::Arc<std::sync::Mutex<FileStamps>>,
 }
@@ -127,9 +128,17 @@ impl Store {
             root: root.into(),
             encrypted: None,
             storage: None,
+            reserved_names: &[".git"],
             #[cfg(unix)]
             verified: std::sync::Arc::default(),
         }
+    }
+
+    /// Rejects symlink targets referencing client-reserved path components during materialization.
+    #[must_use]
+    pub fn with_reserved_names(mut self, names: &'static [&'static str]) -> Self {
+        self.reserved_names = names;
+        self
     }
 
     /// Enables authenticated reads of encrypted objects and optionally encrypts new writes.
@@ -536,8 +545,93 @@ impl Store {
         let id = &object.digest;
         match object.kind {
             ObjectKind::Blob => self.materialize_entry(EntryKind::File, id, dest),
-            ObjectKind::Tree => self.materialize_entry(EntryKind::Tree, id, dest),
+            ObjectKind::Tree => {
+                self.validate_tree_symlinks(id)?;
+                self.materialize_entry(EntryKind::Tree, id, dest)
+            }
         }
+    }
+
+    fn validate_tree_symlinks(&self, root_tree: &ObjectId) -> Result<(), Error> {
+        let mut symlinks = Vec::new();
+        self.collect_tree_symlinks(root_tree, &mut Vec::new(), &mut symlinks, 0)?;
+        for (parent_path, target) in &symlinks {
+            validate_resolved_symlink(
+                parent_path,
+                target,
+                self.reserved_names,
+                &|path| self.lookup_symlink_in_tree(root_tree, path),
+                0,
+            )?;
+        }
+        Ok(())
+    }
+
+    fn collect_tree_symlinks(
+        &self,
+        tree_id: &ObjectId,
+        prefix: &mut Vec<String>,
+        out: &mut Vec<(Vec<String>, String)>,
+        depth: usize,
+    ) -> Result<(), Error> {
+        if depth > 256 {
+            return Err(Error::Corrupt("directory tree exceeds depth limit"));
+        }
+        for entry in self.read_tree(tree_id)?.entries() {
+            match entry.kind {
+                EntryKind::Tree => {
+                    prefix.push(entry.name.clone());
+                    self.collect_tree_symlinks(&entry.id, prefix, out, depth + 1)?;
+                    prefix.pop();
+                }
+                EntryKind::Symlink => {
+                    let bytes = self.read_blob(&entry.id)?;
+                    if bytes.len() > 4096 {
+                        return Err(Error::Corrupt("symlink target exceeds size limit"));
+                    }
+                    let target = String::from_utf8(bytes)
+                        .map_err(|_| Error::Corrupt("symlink target is not UTF-8"))?;
+                    out.push((prefix.clone(), target));
+                }
+                EntryKind::File | EntryKind::Executable => {}
+            }
+        }
+        Ok(())
+    }
+
+    fn lookup_symlink_in_tree(
+        &self,
+        root_tree: &ObjectId,
+        components: &[String],
+    ) -> Result<Option<String>, Error> {
+        let mut current = *root_tree;
+        let Some((last, dirs)) = components.split_last() else {
+            return Ok(None);
+        };
+        for dir in dirs {
+            let tree = self.read_tree(&current)?;
+            let Some(entry) = tree.get(dir) else {
+                return Ok(None);
+            };
+            if entry.kind != EntryKind::Tree {
+                return Ok(None);
+            }
+            current = entry.id;
+        }
+        let tree = self.read_tree(&current)?;
+        let Some(entry) = tree.get(last) else {
+            return Ok(None);
+        };
+        if entry.kind != EntryKind::Symlink {
+            return Ok(None);
+        }
+        let bytes = self.read_blob(&entry.id)?;
+        if bytes.len() > 4096 {
+            return Err(Error::Corrupt("symlink target exceeds size limit"));
+        }
+        let target =
+            String::from_utf8(bytes).map_err(|_| Error::Corrupt("symlink target is not UTF-8"))?;
+        Ok(Some(target))
     }
 
     fn materialize_entry(&self, kind: EntryKind, id: &ObjectId, dest: &Path) -> Result<(), Error> {
@@ -575,7 +669,7 @@ impl Store {
                 let target = self.read_blob(id)?;
                 let target = String::from_utf8(target)
                     .map_err(|_| Error::Corrupt("symlink target is not UTF-8"))?;
-                if !is_safe_symlink_target(&target, depth, &[".evidence", ".git"]) {
+                if !is_safe_symlink_target(&target, depth, self.reserved_names) {
                     return Err(Error::Corrupt(
                         "symlink target escapes tree root or references reserved directory",
                     ));
@@ -962,6 +1056,7 @@ fn set_executable(_: &Path) -> Result<(), Error> {
 /// and does not traverse into reserved directories.
 pub(crate) fn is_safe_symlink_target(target: &str, depth: usize, reserved_names: &[&str]) -> bool {
     if target.is_empty()
+        || target.len() > 4096
         || target.starts_with('/')
         || target.contains(['\\', ':', '\0'])
         || target.chars().any(char::is_control)
@@ -990,6 +1085,120 @@ pub(crate) fn is_safe_symlink_target(target: &str, depth: usize, reserved_names:
         }
     }
     true
+}
+
+pub(crate) type SymlinkLookup<'a> = &'a dyn Fn(&[String]) -> Result<Option<String>, Error>;
+
+/// Resolves a symlink target component-by-component inside a tree, following intermediate
+/// symlinks to block multi-hop escapes (`sub/hop -> ".."` + `sub/escape -> "hop/../outside"`),
+/// symlink cycles, and reserved directory traversal.
+pub(crate) fn validate_resolved_symlink(
+    parent_path: &[String],
+    target: &str,
+    reserved_names: &[&str],
+    lookup_symlink: SymlinkLookup<'_>,
+    hops: usize,
+) -> Result<(), Error> {
+    const MAX_SYMLINK_HOPS: usize = 16;
+    if hops > MAX_SYMLINK_HOPS
+        || !is_safe_symlink_target(target, parent_path.len() + 1, reserved_names)
+    {
+        return Err(Error::Corrupt(
+            "symlink target escapes tree root or references reserved directory",
+        ));
+    }
+    let mut cwd: Vec<String> = parent_path.to_vec();
+    for part in target.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => {
+                if cwd.pop().is_none() {
+                    return Err(Error::Corrupt(
+                        "symlink target escapes tree root or references reserved directory",
+                    ));
+                }
+            }
+            name => {
+                if reserved_names
+                    .iter()
+                    .any(|reserved| name.eq_ignore_ascii_case(reserved))
+                {
+                    return Err(Error::Corrupt(
+                        "symlink target escapes tree root or references reserved directory",
+                    ));
+                }
+                let mut probe = cwd.clone();
+                probe.push(name.to_owned());
+                if let Some(next_target) = lookup_symlink(&probe)? {
+                    let resolved = resolve_symlink_path(
+                        &cwd,
+                        &next_target,
+                        reserved_names,
+                        lookup_symlink,
+                        hops + 1,
+                    )?;
+                    cwd = resolved;
+                } else {
+                    cwd = probe;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn resolve_symlink_path(
+    parent_path: &[String],
+    target: &str,
+    reserved_names: &[&str],
+    lookup_symlink: SymlinkLookup<'_>,
+    hops: usize,
+) -> Result<Vec<String>, Error> {
+    const MAX_SYMLINK_HOPS: usize = 16;
+    if hops > MAX_SYMLINK_HOPS
+        || !is_safe_symlink_target(target, parent_path.len() + 1, reserved_names)
+    {
+        return Err(Error::Corrupt(
+            "symlink target escapes tree root or references reserved directory",
+        ));
+    }
+    let mut cwd: Vec<String> = parent_path.to_vec();
+    for part in target.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => {
+                if cwd.pop().is_none() {
+                    return Err(Error::Corrupt(
+                        "symlink target escapes tree root or references reserved directory",
+                    ));
+                }
+            }
+            name => {
+                if reserved_names
+                    .iter()
+                    .any(|reserved| name.eq_ignore_ascii_case(reserved))
+                {
+                    return Err(Error::Corrupt(
+                        "symlink target escapes tree root or references reserved directory",
+                    ));
+                }
+                let mut probe = cwd.clone();
+                probe.push(name.to_owned());
+                if let Some(next_target) = lookup_symlink(&probe)? {
+                    cwd = resolve_symlink_path(
+                        &cwd,
+                        &next_target,
+                        reserved_names,
+                        lookup_symlink,
+                        hops + 1,
+                    )?;
+                } else {
+                    cwd = probe;
+                }
+            }
+        }
+    }
+    Ok(cwd)
 }
 
 #[cfg(unix)]

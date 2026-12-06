@@ -14,11 +14,10 @@ id = "test-full-chunk-and-terminal-bytes"
 at = "lines:14-60"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.chunks#lines:16-60",
-  "code.evidence-ledger.objects.chunks#lines:62-96",
-  "code.evidence-ledger.objects.chunks#lines:98-110",
-  "code.evidence-ledger.objects.chunks#lines:216-273",
-  "code.evidence-ledger.objects.chunks#lines:275-326",
+  "code.evidence-ledger.objects.chunks#lines:34-97",
+  "code.evidence-ledger.objects.chunks#lines:98-148",
+  "code.evidence-ledger.objects.chunks#lines:392-449",
+  "code.evidence-ledger.objects.chunks#lines:451-504",
 ]
 note = "Checks that content is split into a 4 MiB part and a terminal part, that the manifest records length and whole digest, and that the stream reassembles exactly."
 
@@ -28,9 +27,8 @@ at = "lines:62-107"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.objects.chunks#lines:98-110",
-  "code.evidence-ledger.objects.chunks#lines:112-152",
-  "code.evidence-ledger.objects.chunks#lines:174-191",
+  "code.evidence-ledger.objects.chunks#lines:149-161",
+  "code.evidence-ledger.objects.chunks#lines:163-203",
 ]
 note = "Checks that received parts must match their identity and size, that missing parts are tolerated only by partial verification, and that damaged parts are always reported."
 
@@ -39,8 +37,8 @@ id = "test-link-is-invalid"
 at = "lines:109-130"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.chunks#lines:174-191",
-  "code.evidence-ledger.objects.chunks#lines:112-152",
+  "code.evidence-ledger.objects.chunks#lines:113-148",
+  "code.evidence-ledger.objects.chunks#lines:163-203",
 ]
 note = "Checks that a symbolic link in place of a part is rejected even when its target has the right bytes."
 
@@ -49,8 +47,8 @@ id = "test-malformed-manifests"
 at = "lines:132-158"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.chunks#lines:62-96",
-  "code.evidence-ledger.objects.chunks#lines:275-326",
+  "code.evidence-ledger.objects.chunks#lines:113-148",
+  "code.evidence-ledger.objects.chunks#lines:451-504",
 ]
 note = "Checks that malformed manifests are rejected and that a wrong length or whole digest fails the reassembled read."
 

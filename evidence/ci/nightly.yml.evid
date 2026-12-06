@@ -1,0 +1,25 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "ci.nightly"
+subject = "../../.github/workflows/nightly.yml"
+visibility = "public"
+
+[[evidence]]
+id = "durability-msrv-coverage-and-fuzz"
+at = "lines:12-85"
+from = [
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+]
+note = "Nightly real-fsync / 64 MiB Argon2id durability & scale tests, MSRV 1.92.0 check, llvm-cov coverage, and corpus-cached libFuzzer runs for all targets."
+
+[[evidence]]
+id = "bench-mutants-and-self-trace"
+at = "lines:87-141"
+from = [
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "spec.verification#heading:## Usage Coverage",
+]
+note = "Nightly Core/Ledger benchmarks, `cargo-mutants` mutation testing, fresh `.evid` status gate, broad-range check, and spec/formal usage coverage report."
+
+[meta]
+title = ".github/workflows/nightly.yml"
+tags = ["ci"]

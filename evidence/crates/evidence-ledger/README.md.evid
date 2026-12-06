@@ -5,85 +5,64 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-7"
+at = "lines:1-12"
 from = [
-  "agents#heading:#### Identity",
+  "agents#heading:### The Foundation Supporting Evidence",
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.objects.lib#lines:1-19",
-  "manifest.evidence-ledger#lines:1-11",
+  "code.evidence-ledger.lib",
+  "manifest.evidence-ledger",
 ]
-note = "Introduces immutable histories, canonical identities, and the client-defined record and adoption policy."
+note = "Introduces immutable histories, canonical identities, confidentiality, peer synchronization, and the client-defined record boundary."
 
 [[evidence]]
 id = "what-it-does"
-at = "lines:9-22"
+at = "heading:## Core Interfaces & Replaceable Ports"
 from = [
-  "spec.ledger#heading:## Identity",
-  "spec.ledger#heading:## Immutability",
-  "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.objects.id#lines:1-43",
-  "code.evidence-ledger.objects.tree#lines:52-95",
-  "code.evidence-ledger.objects.tree#lines:97-114",
-  "code.evidence-ledger.objects.store#lines:50-59",
-  "code.evidence-ledger.objects.store#lines:114-159",
-  "code.evidence-ledger.objects.store#lines:237-287",
-  "code.evidence-ledger.objects.store#lines:334-365",
-  "code.evidence-ledger.objects.store#lines:367-454",
-  "code.evidence-ledger.objects.store#lines:476-516",
-  "code.evidence-ledger.objects.store#lines:518-559",
-  "code.evidence-ledger.objects.store#lines:576-607",
-  "code.evidence-ledger.objects.store#lines:609-655",
-  "code.evidence-ledger.objects.store#lines:653-691",
-  "code.evidence-ledger.objects.store#lines:731-766",
-  "code.evidence-ledger.objects.store#lines:807-815",
-  "code.evidence-ledger.objects.chunks#lines:16-60",
-  "code.evidence-ledger.objects.cipher#lines:23-49",
-  "test.evidence-ledger.objects.store#lines:261-275",
-  "test.evidence-ledger.objects.store#lines:277-295",
-  "test.evidence-ledger.objects.store#lines:297-315",
+  "spec.ledger#heading:## Records",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "code.evidence-ledger.lib",
+  "code.evidence.distributed.store",
+  "code.evidence-ledger.storage",
+  "code.evidence-ledger.entropy",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence-ledger.shared",
+  "code.evidence-ledger.objects.store",
+  "code.evidence-ledger.confidentiality",
+  "code.evidence.journal",
+  "code.evidence-ledger.sim",
 ]
-note = "Lists the interfaces for verifying and exchanging records, handling shared and local objects, and committing worktree changes."
+note = "Summarizes all public Ledger modules and replaceable ports."
 
 [[evidence]]
 id = "example"
 at = "heading:## Example"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.lib#lines:36-38",
-  "code.evidence-ledger.objects.store#lines:334-365",
-  "code.evidence-ledger.objects.store#lines:476-516",
-  "code.evidence-ledger.objects.store#lines:576-607",
-  "code.evidence-ledger.objects.store#lines:807-815",
-  "test.evidence-ledger.objects.store#lines:17-52",
+  "code.evidence-ledger.lib#lines:50-52",
+  "code.evidence-ledger.objects.store",
 ]
-note = "A compiled doctest that stores a directory as a tree, checks that hash_path gives the same id, resolves a path inside it, and verifies the store; the README is included as a doctest and the round-trip test checks the same behavior."
+note = "A compiled doctest storing a directory as a Merkle tree, checking `hash_path`, resolving a path, and verifying the store."
 
 [[evidence]]
 id = "layout-on-disk"
 at = "heading:## Layout on disk"
 from = [
-  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.objects.store#lines:84-112",
-  "code.evidence-ledger.objects.store#lines:179-205",
-  "code.evidence-ledger.objects.store#lines:726-729",
-  "code.evidence-ledger.objects.tree#lines:1-6",
-  "code.evidence-ledger.objects.tree#lines:97-114",
-  "test.evidence-ledger.objects.store#lines:187-238",
+  "code.evidence-ledger.objects.store",
+  "code.evidence-ledger.objects.tree",
 ]
-note = "Local plaintext objects use the `blob/` and `tree/` directories and a two-digit fan-out. Encrypted objects are stored under ciphertext addresses in `sealed/`."
+note = "Documents the standalone Ledger relative directory layout and two-hex fan-out."
 
 [[evidence]]
-id = "features"
-at = "lines:50-56"
+id = "quality-assurance"
+at = "heading:## Quality Assurance"
 from = [
-  "spec.ledger#heading:## Identity",
-  "manifest.evidence-ledger#lines:13-26",
-  "code.evidence-ledger.objects.id#lines:84-95",
-  "manifest.workspace#lines:53-96",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "formal.ledger",
 ]
-note = "Object paths are split by the leading hex digits of the content address."
+note = "Documents the four verification layers (Lean 4, DST, PBT, libFuzzer) and links to the specification without creating reverse dependencies on test files."
 
 [meta]
 title = "evidence-ledger"

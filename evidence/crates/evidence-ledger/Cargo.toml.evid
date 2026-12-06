@@ -11,25 +11,30 @@ note = "Declares the evidence-ledger crate for immutable record histories, conte
 
 [[evidence]]
 id = "dependencies"
-at = "lines:13-25"
+at = "lines:13-29"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## Confidentiality",
+  "spec.ledger#heading:## Peer transport",
   "spec.ledger#heading:## The Object Store",
 ]
-note = "SHA-256 and hex for identities, XChaCha20-Poly1305, system randomness and zeroizing for encrypted objects and the project key, and temporary files for atomic writes."
+note = "SHA-256 and hex for identities, Argon2id/HKDF/XChaCha20-Poly1305/zeroize for confidentiality, rusqlite/tempfile for atomic local state, rustls for mTLS transport, and RFC 8785 canonical JSON."
 
 [[evidence]]
 id = "dev-dependencies"
-at = "lines:27-29"
-from = ["spec.ledger#heading:## Identity", "spec.ledger#heading:## The Object Store"]
-note = "Property testing and temporary stores used by the tests of identity and of the object store."
+at = "lines:31-33"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## The Object Store",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+]
+note = "Property testing (`proptest`) and temporary stores (`tempfile`) used by PBT, DST, and object-store verification."
 
 [[evidence]]
-id = "features"
-at = "lines:19"
+id = "canonical-serde"
+at = "lines:21-23"
 from = "spec.ledger#heading:## Identity"
-note = "The Ledger depends on Serde for canonical record encoding and object IDs."
+note = "The Ledger depends on Serde and RFC 8785 JCS (`serde_json_canonicalizer`) for canonical record encoding and object IDs."
 
 [meta]
 title = "crates/evidence-ledger/Cargo.toml"

@@ -1,0 +1,13 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.ledger"
+subject = "../../../formal/ledger/Ledger.lean"
+visibility = "public"
+
+[evidence]
+id = "root-module"
+from = "spec.ledger#heading:## Replaceable Ports and Quality Assurance"
+note = "Root Lean 4 verification module aggregating all formally proved Ledger invariants (`Confidentiality`, `DAG`, `Sync`, `Journal`)."
+
+[meta]
+title = "formal/ledger/Ledger.lean"
+tags = ["formal", "lean4"]

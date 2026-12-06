@@ -57,7 +57,7 @@ fn record_encoding_and_decoding_accept_the_exact_size_limit() {
     record.definition.push('x');
     assert!(
         matches!(encode_record(&record), Err(evidence_ledger::Error::Invalid(message))
-        if message == "evidence record exceeds the size limit")
+        if message == "record exceeds the size limit")
     );
     let oversized = serde_json::to_vec(&record).unwrap();
     assert_eq!(oversized.len(), LIMIT + 1);

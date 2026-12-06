@@ -506,8 +506,7 @@ fn repeated_file_fetch_checks_existing_receipts() {
 #[test]
 fn tls_identity_rejects_partial_configuration() {
     let err = tls::Identity::from_env_tuple(Some("ca.pem".into()), None, None)
-        .err()
-        .expect("partial TLS env must fail");
+        .expect_err("partial TLS env must fail");
     assert!(
         err.to_string()
             .contains("set EVIDENCE_TLS_CA, EVIDENCE_TLS_CERT and EVIDENCE_TLS_KEY together"),

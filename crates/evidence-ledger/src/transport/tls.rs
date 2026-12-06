@@ -10,11 +10,20 @@ use rustls::{
 
 use crate::{Error, ObjectId, Result};
 
-pub(super) struct Identity {
+/// Locally provisioned mTLS identity (CA trust bundle, certificate chain, and private key).
+pub struct TlsIdentity {
     roots: RootCertStore,
     chain: Vec<CertificateDer<'static>>,
     key: PrivateKeyDer<'static>,
 }
+
+impl std::fmt::Debug for TlsIdentity {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TlsIdentity").finish_non_exhaustive()
+    }
+}
+
+pub(super) type Identity = TlsIdentity;
 
 pub(super) fn invalid(error: impl std::fmt::Display) -> Error {
     Error::Config(format!("peer TLS: {error}"))
@@ -27,7 +36,12 @@ pub(super) fn peer_fingerprint(conn: &rustls::ServerConnection) -> Option<Object
         .map(|cert| ObjectId::of(cert.as_ref()))
 }
 
-impl Identity {
+impl TlsIdentity {
+    /// Loads a mTLS identity from `EVIDENCE_TLS_CA`, `EVIDENCE_TLS_CERT`, and `EVIDENCE_TLS_KEY`.
+    pub fn from_env() -> Result<Option<Self>> {
+        Self::load()
+    }
+
     pub(super) fn load() -> Result<Option<Self>> {
         let get = |name| std::env::var_os(name).map(std::path::PathBuf::from);
         Self::from_env_tuple(
@@ -51,7 +65,8 @@ impl Identity {
         }
     }
 
-    pub(super) fn from_paths(
+    /// Loads a mTLS identity explicitly from PEM files without reading environment variables.
+    pub fn from_paths(
         ca: &std::path::Path,
         cert: &std::path::Path,
         key: &std::path::Path,

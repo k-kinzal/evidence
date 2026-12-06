@@ -1,0 +1,38 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.ledger.dag"
+subject = "../../../../formal/ledger/Ledger/DAG.lean"
+visibility = "public"
+
+[[evidence]]
+id = "acyclicity-and-ancestry-closure"
+at = "lines:19-180"
+from = [
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:## Immutability",
+]
+note = "Proves `insert_preserves_well_formed`, causal transitivity, same-stream edges, rank acyclicity (`anc_antisym`), monotonicity, and append-only closure (`anc_closed_inv`)."
+
+[[evidence]]
+id = "heads-dfs-and-partial-closure"
+at = "lines:181-482"
+from = [
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:## Participants and Synchronization",
+]
+note = "Proves set-difference head algorithm equivalence (`heads_alg_iff_isHead`), antichain (`heads_antichain`), dominance (`heads_dominate`), post-order DFS topological order (`parent_first_topological`), and partial-replica causal closure (`selectClosure_well_formed`)."
+
+[[evidence]]
+id = "branch-manifest-closure-and-effective-seed"
+at = "lines:484-535"
+from = "spec.ledger#heading:### Branches"
+note = "Proves append-only preservation of `ManifestClosed` (`extends_preserves_manifest_closed`) and soundness/completeness of partial-replica `effectiveSeed` projection."
+
+[[evidence]]
+id = "common-ancestor-equivalence"
+at = "lines:537-674"
+from = "spec.ledger#heading:### Merging and Conflicts"
+note = "Proves direct-parent pruning equals exact maximal common ancestors (`direct_parent_pruning_iff_maximal`), existence, permutation invariance, and idempotence."
+
+[meta]
+title = "formal/ledger/Ledger/DAG.lean"
+tags = ["formal", "lean4", "dag"]

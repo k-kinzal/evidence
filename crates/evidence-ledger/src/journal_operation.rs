@@ -52,6 +52,12 @@ pub(super) fn provisional(dir: &Path, manifest: &Manifest) -> Result<bool> {
     for (path, changes) in &manifest.indexes {
         if metadata(path)?.is_none() {
             restore.deletions.push(path.clone());
+            // Remove SQLite WAL/SHM sidecar files created alongside a brand-new database.
+            for suffix in ["-wal", "-shm"] {
+                let mut sidecar = path.as_os_str().to_os_string();
+                sidecar.push(suffix);
+                restore.deletions.push(PathBuf::from(sidecar));
+            }
             continue;
         }
         let index = crate::index::Index::at(path);

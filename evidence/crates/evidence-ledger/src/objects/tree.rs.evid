@@ -4,61 +4,16 @@ subject = "../../../../../crates/evidence-ledger/src/objects/tree.rs"
 visibility = "public"
 
 [[evidence]]
-id = "tree-header"
-at = "lines:1-6"
+id = "entry-kind-and-tree-entry"
+at = "lines:1-65"
 from = "spec.ledger#heading:## Identity"
-note = "The header line `cas-fs-tree 1` that starts every tree encoding."
+note = "Defines `EntryKind` (`file`, `exec`, `link`, `tree`) and `TreeEntry` with canonical formatting and parsing."
 
 [[evidence]]
-id = "entry-kind"
-at = "lines:8-50"
+id = "canonical-tree-codec-and-tests"
+at = "lines:67-215"
 from = "spec.ledger#heading:## Identity"
-note = "The four entry kinds of a tree, written `file`, `exec`, `link`, and `tree`."
-
-[[evidence]]
-id = "tree-entries"
-at = "lines:52-95"
-from = "spec.ledger#heading:## Identity"
-note = "A tree holds named entries kept sorted by name, so that equal directories have equal identities; duplicates are rejected."
-
-[[evidence]]
-id = "encode-and-id"
-at = "lines:97-114"
-from = "spec.ledger#heading:## Identity"
-note = "Encodes the header and one line per entry with its kind, identity, and name, and identifies the tree by the digest of that encoding."
-
-[[evidence]]
-id = "decode"
-at = "lines:116-143"
-from = "spec.ledger#heading:## Identity"
-note = "Parses a tree encoding and rejects malformed content instead of guessing."
-
-[[evidence]]
-id = "validate-name"
-at = "lines:145-150"
-from = "spec.ledger#heading:## Identity"
-note = "An entry name is a single path component: not empty, `.`, or `..`, and without `/`, newline, or NUL."
-
-[[evidence]]
-id = "test-encode-sorted"
-at = "lines:152-176"
-from = [
-  "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.tree#lines:52-95",
-  "code.evidence-ledger.objects.tree#lines:97-114",
-  "code.evidence-ledger.objects.tree#lines:116-143",
-]
-note = "Checks that entries are sorted by name and that the encoding round-trips to the same identity."
-
-[[evidence]]
-id = "test-rejects-names"
-at = "lines:178-190"
-from = [
-  "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.tree#lines:52-95",
-  "code.evidence-ledger.objects.tree#lines:145-150",
-]
-note = "Checks that duplicate names and names that are not single components are rejected."
+note = "Implements `Tree` canonical sorting, LF-only `cas-fs-tree 1` bijection (`encode`/`decode`), entry name validation (rejecting empty, `.`, `..`, `/`, `\\n`, `\\r`, `\\0`), and unit tests."
 
 [meta]
 title = "crates/evidence-ledger/src/objects/tree.rs"

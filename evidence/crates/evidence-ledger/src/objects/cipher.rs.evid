@@ -4,49 +4,23 @@ subject = "../../../../../crates/evidence-ledger/src/objects/cipher.rs"
 visibility = "public"
 
 [[evidence]]
-id = "imports-and-frame-constants"
-at = "lines:1-21"
-from = "spec.ledger#heading:## Confidentiality"
-note = "Imports the AEAD and declares the frame sizes, nonce sizes, and magic of encrypted objects."
-
-[[evidence]]
-id = "encryption-key"
-at = "lines:23-49"
-from = "spec.ledger#heading:## Confidentiality"
-note = "A 32-byte key that is cleared from memory when dropped, never printed, and identified publicly by a domain-separated digest rather than by its bytes."
-
-[[evidence]]
-id = "seal-and-open"
-at = "lines:51-79"
-from = "spec.ledger#heading:## Confidentiality"
-note = "Seals small metadata such as pins with a fresh nonce and an authenticated context, and opens it only with the same key and context."
-
-[[evidence]]
-id = "encrypt-object"
-at = "lines:81-115"
-from = ["spec.ledger#heading:## Confidentiality", "spec.ledger#heading:## Identity"]
-note = "Encrypts a stream in authenticated frames and returns both the digest of the plaintext and the digest of the ciphertext it is stored under."
-
-[[evidence]]
-id = "decrypt-object"
-at = "lines:117-154"
-from = ["spec.ledger#heading:## Confidentiality", "spec.ledger#heading:## Identity"]
-note = "Authenticates and decrypts a stream and returns both digests, so that decrypted content can be checked against the identity it was stored under."
-
-[[evidence]]
-id = "stream-helpers"
-at = "lines:156-180"
+id = "key-management-wrap-and-seal"
+at = "lines:1-150"
 from = [
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence-ledger.objects.cipher#lines:81-154",
+  "spec.ledger#heading:### Versioned object formats",
+  "code.evidence-ledger.entropy",
 ]
-note = "System randomness for nonces, a read loop that retries only interrupted reads, and the error for content that fails authentication."
+note = "Implements zeroized `EncryptionKey`, injectable key generation (`random_with`), DEK `wrap`/`unwrap`, domain-separated key IDs and HKDF `scoped`, and AAD-bound `seal`/`seal_deterministic`/`open`."
 
 [[evidence]]
-id = "tests-module"
-at = "lines:182-184"
-from = "spec.ledger#heading:## Confidentiality"
-note = "Declares the unit tests of encryption, kept in tests/cipher.rs."
+id = "evobj001-streaming-aead"
+at = "lines:152-267"
+from = [
+  "spec.ledger#heading:## Confidentiality",
+  "spec.ledger#heading:### Versioned object formats",
+]
+note = "Implements `EVOBJ001` XChaCha20-Poly1305 STREAM LE31 64 KiB frame encryption (`encrypt_object`, `encrypt_object_with`) and authenticated decryption (`decrypt_object`)."
 
 [meta]
 title = "crates/evidence-ledger/src/objects/cipher.rs"

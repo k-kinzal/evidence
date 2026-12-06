@@ -38,7 +38,12 @@ impl EncryptionKey {
 
     /// Generates a fresh random 32-byte key from system randomness.
     pub fn random() -> io::Result<Self> {
-        Ok(Self::new(Zeroizing::new(random::<32>()?)))
+        Self::random_with(&mut crate::entropy::OsEntropy)
+    }
+
+    /// Generates a 32-byte key from an injected [`crate::Entropy`] source.
+    pub fn random_with(entropy: &mut dyn crate::Entropy) -> io::Result<Self> {
+        Ok(Self::new(Zeroizing::new(random_with::<32>(entropy)?)))
     }
 
     /// Wraps this key under `kek` with authenticated context `context`.
@@ -49,10 +54,7 @@ impl EncryptionKey {
     /// Unwraps a key previously wrapped by [`Self::wrap`].
     pub fn unwrap(kek: &Self, context: &[u8], wrapped: &[u8]) -> io::Result<Self> {
         let plain = kek.open(context, wrapped)?;
-        let bytes: [u8; 32] = plain
-            .as_slice()
-            .try_into()
-            .map_err(|_| damaged())?;
+        let bytes: [u8; 32] = plain.as_slice().try_into().map_err(|_| damaged())?;
         Ok(Self::new(Zeroizing::new(bytes)))
     }
 
@@ -82,7 +84,17 @@ impl EncryptionKey {
 
     /// Seals small metadata with a fresh nonce and authenticated context.
     pub fn seal(&self, context: &[u8], bytes: &[u8]) -> io::Result<Vec<u8>> {
-        let nonce = random::<NONCE>()?;
+        self.seal_with(&mut crate::entropy::OsEntropy, context, bytes)
+    }
+
+    /// Seals small metadata using an injected [`crate::Entropy`] source for the nonce.
+    pub fn seal_with(
+        &self,
+        entropy: &mut dyn crate::Entropy,
+        context: &[u8],
+        bytes: &[u8],
+    ) -> io::Result<Vec<u8>> {
+        let nonce = random_with::<NONCE>(entropy)?;
         self.seal_with_nonce(&nonce, context, bytes)
     }
 
@@ -139,11 +151,22 @@ impl EncryptionKey {
     /// Encrypts a stream with authenticated frames and returns the plaintext and ciphertext digests.
     pub fn encrypt_object(
         &self,
+        reader: impl Read,
+        writer: impl Write,
+        context: &[u8],
+    ) -> io::Result<(ObjectId, ObjectId)> {
+        self.encrypt_object_with(&mut crate::entropy::OsEntropy, reader, writer, context)
+    }
+
+    /// Encrypts a stream using an injected [`crate::Entropy`] source for the stream nonce prefix.
+    pub fn encrypt_object_with(
+        &self,
+        entropy: &mut dyn crate::Entropy,
         mut reader: impl Read,
         mut writer: impl Write,
         context: &[u8],
     ) -> io::Result<(ObjectId, ObjectId)> {
-        let nonce = random::<STREAM_NONCE>()?;
+        let nonce = random_with::<STREAM_NONCE>(entropy)?;
         let mut plain = Hasher::new();
         let mut encrypted = Hasher::new();
         for header in [STREAM_MAGIC.as_slice(), &nonce] {
@@ -211,9 +234,11 @@ impl EncryptionKey {
     }
 }
 
-fn random<const N: usize>() -> io::Result<[u8; N]> {
+fn random_with<const N: usize>(entropy: &mut dyn crate::Entropy) -> io::Result<[u8; N]> {
     let mut bytes = [0; N];
-    getrandom::fill(&mut bytes).map_err(|_| io::Error::other("system randomness unavailable"))?;
+    entropy
+        .fill(&mut bytes)
+        .map_err(|e| io::Error::other(e.to_string()))?;
     Ok(bytes)
 }
 

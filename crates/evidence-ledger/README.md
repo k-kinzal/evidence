@@ -1,27 +1,31 @@
 # evidence-ledger
 
-The Ledger stores immutable records and their content. A record's ID is the SHA-256
-digest of its canonical bytes. Each version names its causal predecessors in the
-same history, and a participant can fetch records and their dependencies from
-another ledger. The client supplies the record schema, the shareable object
-references, and the decisions about which versions to adopt.
+`evidence-ledger` is a general-purpose, decentralized, content-addressed record and object
+ledger. It stores immutable records identified by the SHA-256 digest of their RFC 8785
+canonical JSON bytes, tracks per-stream causal DAG histories and branch lines, enforces
+information-flow confidentiality and purpose-isolated key scopes, synchronizes replicas via
+radix-16 range-fingerprint set reconciliation, and commits local mutations through
+crash-recoverable redo/undo journals.
+
+The Ledger never interprets client record semantics: any application (including Evidence Core)
+supplies its own record schema via the [`Record`] trait, declares shareable object roots, and
+retains full ownership of merge/adoption policies.
+
+## Core Interfaces & Replaceable Ports
 
 | Interface | Responsibility |
 |---|---|
-| `Ledger<R>` and `Record` | Verify and append records of a client-defined type |
-| `History<R>` | Walk ancestry, find heads and common ancestors, and select related records |
-| `Ledger::receive` and `Ledger::stage_import` | Accept verified records and shared object parts over `evidence_ledger::transport` |
-| `SharedObjects` | Read and publish streams, list and resolve shared trees, and transfer object parts |
-| `objects::Store` | Store and verify local plaintext or encrypted blobs and Merkle trees |
-| `journal::Journal` | Lock the worktree and commit or recover changes to files and directories |
-
-The Evidence Core is the client for Evidence records. It interprets definitions, propagates
-confidentiality through the knowledge graph, and determines merge outcomes and restoration
-methods. The ledger uses the object references it receives to transfer content, including
-records whose content is unavailable to a peer. Core supplies the project-reserved path
-names, the paths for its local state and keys, and the Git configuration. The Ledger
-verifies portable paths and stores keys at the supplied paths. [The Ledger](../../spec/ledger.md)
-describes the filesystem layout and encodings.
+| `Ledger<R>` & `Record` | Verify canonical encoding and causal edges, persist and query immutable records |
+| `History<R>` & `BranchManifest` | Walk ancestry, compute branch `heads`, deterministic `common_ancestor`, `parent_first`, and scoped selections |
+| `FactStorage` (`FsFactStorage`, `MemoryFactStorage`) | Replaceable persistence port for immutable records and branch manifests |
+| `PartStorage` (`MemoryPartStorage`, `OverlayPartStorage`) | Replaceable persistence port for chunked shared object manifests and chunks |
+| `Entropy` (`OsEntropy`, `SeededEntropy`) | Replaceable randomness port for production keys/nonces and deterministic simulation |
+| `transport::Peer` / `PeerServer` / `PeerTransport` | Synchronize records and parts over memory, arbitrary `Read+Write` streams, filesystem, TCP, or mTLS with ACLs and quotas |
+| `SharedObjects` & `objects::ChunkStore` | Chunked (`EVCHNK01`) and Merkle tree (`EVPTREE1`) shared content with partial-replica verification and GC |
+| `objects::Store` | Local plaintext or XChaCha20-Poly1305 STREAM (`EVOBJ001`) encrypted blobs and `cas-fs-tree 1` Merkle trees |
+| `confidentiality` | `propagate` lattice, HKDF-SHA256 `ScopedKey`, AAD-bound `Envelope`, Argon2id possession/project-key `ConfidentialGrant` (`EVGRNT01`), DEK wrap/unwrap |
+| `journal::Journal` & `index::Index` | Writer/reader locks and crash-recoverable redo & multi-unit undo transactions |
+| `sim` | Deterministic Simulation Testing (DST) fault-injecting storage ports and duplex wire channels |
 
 ## Example
 
@@ -49,20 +53,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## Layout on disk
 
-Each object is stored in a directory named after the first two hex digits of its id:
+Each content-addressed object is fanned out by the first two lowercase hex digits of its ID:
 
 ```text
+records/<2 hex>/<62 hex>       immutable canonical JSON records
+branches/<2 hex>/<62 hex>      immutable branch seed manifests
+heads/<sha256(line)>/...       adopted per-stream revision pointers
 objects/
-  blob/9f/2c…   file contents
-  tree/77/ab…   encoded directory listings (`cas-fs-tree 1` header, one `kind hex name` line per entry)
-  sealed/          authenticated encrypted blobs and trees, addressed by ciphertext
-  public/v1/       shareable public snapshots and attachments
-  confidential/v1/ encrypted shared replay and pin objects
-  tmp/             temporary files during writes
+  blob/<2 hex>/<62 hex>        local plaintext file blobs
+  tree/<2 hex>/<62 hex>        canonical directory listings (`cas-fs-tree 1`)
+  sealed/{blob,tree}/...       authenticated encrypted local objects (`EVOBJ001`)
+  public/v1/{manifest,chunk}/  shareable public chunked objects (`EVCHNK01`, `EVPTREE1`)
+  confidential/v1/...          encrypted shared grants (`EVGRNT01`)
+  tmp/                         atomic staging area
 ```
 
-Tree entries distinguish files, executable files, symbolic links, and directories.
-`ChunkStore` splits shared objects into chunks and verifies the manifest, individual
-chunks, and stream digest before restoration completes.
+## Quality Assurance
+
+- **Formal proofs (Lean 4)**: [`formal/ledger/`](../../formal/ledger/Ledger.lean) (`cd formal/ledger && lake build`)
+- **Deterministic Simulation Testing**: `cargo test -p evidence-ledger --test dst`
+- **Property-Based Testing**: `cargo test -p evidence-ledger --test properties`
+- **Fuzzing**: `fuzz/fuzz_targets/ledger_parse.rs` and `fuzz/fuzz_targets/ledger_protocol.rs`
+- **Specification**: [The Ledger](../../spec/ledger.md)
 
 License: MIT OR Apache-2.0.

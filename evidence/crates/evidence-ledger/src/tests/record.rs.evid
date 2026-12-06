@@ -3,18 +3,27 @@ id = "code.evidence-ledger.tests.record"
 subject = "../../../../../crates/evidence-ledger/src/tests/record.rs"
 visibility = "public"
 
-[evidence]
+[[evidence]]
+id = "test-record-fixture-and-parent-guards"
+at = "lines:1-88"
+from = [
+  "spec.ledger#heading:## History",
+  "code.evidence-ledger.record#lines:32-81",
+  "code.evidence.distributed.store#lines:434-475",
+]
+note = "Minimal `TestRecord` fixture and tests ensuring foreign histories and mismatched/missing parents cannot publish records."
+
+[[evidence]]
 id = "test-addressed-records-immutable"
-at = "lines:90-131"
+at = "lines:89-131"
 from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.fs#lines:10-55",
-  "code.evidence.distributed.record#lines:386-443",
-  "code.evidence-ledger.objects.store#lines:742-936",
+  "code.evidence-ledger.fs#lines:10-60",
+  "code.evidence-ledger.objects.store#lines:844-935",
 ]
 note = "Addressed files are written create-only, a different write to the same address is refused without changing the file, reads are bounded, and the inventory skips foreign names."
 
 [meta]
 title = "crates/evidence-ledger/src/tests/record.rs"
-tags = ["code"]
+tags = ["code", "test"]

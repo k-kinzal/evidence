@@ -4,12 +4,12 @@ subject = "../../../../../crates/evidence-ledger/src/transport/tls.rs"
 visibility = "public"
 
 [evidence]
-id = "tls-authentication"
+id = "mutual-tls-identity"
 from = [
+  "agents#heading:#### Security",
   "spec.ledger#heading:## Peer transport",
-  "spec.extensions#heading:### Transport Authentication",
 ]
-note = "Configures TLS 1.3 client and server identities, mutual certificate verification, and SHA-256 peer certificate fingerprint extraction."
+note = "Implements `TlsIdentity` (`from_paths`, `from_env`) and mutually authenticated TLS 1.3 configuration with leaf certificate SHA-256 fingerprint extraction."
 
 [meta]
 title = "crates/evidence-ledger/src/transport/tls.rs"

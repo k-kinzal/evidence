@@ -1,0 +1,26 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.ledger.journal"
+subject = "../../../../formal/ledger/Ledger/Journal.lean"
+visibility = "public"
+
+[[evidence]]
+id = "disjoint-keys-and-destructive-staged-consumption"
+at = "lines:30-245"
+from = "spec.ledger#heading:## Atomicity"
+note = "Proves `DisjointKeys` replay idempotence (`applyOps_replay_idempotent`) and destructive staged-file consumption equivalence (`applyWithConsumed_eq_applyOps_of_disjoint`)."
+
+[[evidence]]
+id = "redo-crash-atomicity-and-recovery-idempotence"
+at = "lines:247-325"
+from = "spec.ledger#heading:## Atomicity"
+note = "Proves redo state machine crash atomicity (`redo_crash_atomicity`) and multi-crash recovery idempotence under destructive staged-file consumption (`redo_recovery_crash_idempotent`)."
+
+[[evidence]]
+id = "undo-operation-inter-and-intra-entry-crash-idempotence"
+at = "lines:327-446"
+from = "spec.ledger#heading:## Atomicity"
+note = "Proves multi-unit provisional undo stack restores exact initial state (`undo_operation_restores_init`) across both inter-entry `.done` crashes (`undo_crash_recovery_idempotent`) and intra-entry destructive rollback crashes before `.done` retirement (`undo_intra_entry_crash_idempotent`)."
+
+[meta]
+title = "formal/ledger/Ledger/Journal.lean"
+tags = ["formal", "lean4", "atomicity"]

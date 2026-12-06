@@ -1,0 +1,34 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "fuzz.ledger_protocol"
+subject = "../../../fuzz/fuzz_targets/ledger_protocol.rs"
+visibility = "public"
+
+[[evidence]]
+id = "fuzz-server-raw-and-structure-aware"
+at = "lines:106-300"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## Peer transport",
+  "spec.ledger#heading:### Branches",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "code.evidence-ledger.transport.mod#lines:526-966",
+  "code.evidence-ledger.transport.reconcile#lines:18-180",
+  "code.evidence.distributed.store#lines:77-485",
+]
+note = "Drives `PeerServer::handle_stream` over raw bytes and structure-aware framed RPC sessions (synthesizing SHA-256-matched `Offer`, 2-parent merge records, non-`main` branches, reverse-order `OfferBranch`, `Scope`, `Range`, `Record`, and `Get`) and asserts `verify_records().is_ok()`."
+
+[[evidence]]
+id = "fuzz-client-adversarial-replies"
+at = "lines:301-427"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## Peer transport",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "code.evidence-ledger.transport.mod#lines:35-524",
+  "code.evidence-ledger.transport.reconcile#lines:18-180",
+]
+note = "Drives client-side `Peer::from_stream` (`fetch`, `get`, `offer`, `offer_branch`) against both raw bytes and structure-aware adversarial `Reply::Range` / `Reply::Found` / `Reply::Branches` server sequences."
+
+[meta]
+title = "fuzz/fuzz_targets/ledger_protocol.rs"
+tags = ["fuzz"]

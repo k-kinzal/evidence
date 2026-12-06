@@ -1,0 +1,13 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.ledger.audit_axioms"
+subject = "../../../formal/ledger/AuditAxioms.lean"
+visibility = "public"
+
+[evidence]
+id = "kernel-axiom-audit"
+from = "spec.ledger#heading:## Replaceable Ports and Quality Assurance"
+note = "Lean 4 kernel metaprogram inspecting every `Ledger.*` declaration via `Lean.collectAxioms` and `Lean.isExtern`, failing CI if any `sorryAx`, `native_decide` (`Lean.ofReduceBool`), custom `axiom`, `opaque`, or `@[extern]` appears."
+
+[meta]
+title = "formal/ledger/AuditAxioms.lean"
+tags = ["formal", "lean4", "verification"]

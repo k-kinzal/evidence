@@ -11,9 +11,15 @@ note = "Reads a stored record or object only when it is a regular file within th
 
 [[evidence]]
 id = "create-only-put"
-at = "lines:33-56"
+at = "lines:33-60"
 from = ["spec.ledger#heading:## Immutability", "spec.ledger#heading:## The Object Store"]
 note = "Writes a record or object create-only through a temporary file; writing an existing one succeeds only when its bytes are identical."
+
+[[evidence]]
+id = "sync-and-atomic-write"
+at = "lines:62-81"
+from = ["spec.ledger#heading:## Atomicity", "spec.ledger#heading:## Replaceable Ports and Quality Assurance"]
+note = "Provides `sync_file` (with debug-only `EVIDENCE_TEST_FAST_IO` opt-out) and crash-safe `atomic_write` via temporary file and atomic rename."
 
 [meta]
 title = "crates/evidence-ledger/src/fs.rs"

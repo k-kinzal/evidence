@@ -5,21 +5,30 @@ visibility = "public"
 
 [[evidence]]
 id = "dependencies"
-at = "lines:10-13"
-from = "spec.overview#heading:## Components"
-note = "The fuzz targets use only the Core's file-format interface and the generic span-select crate."
+at = "lines:10-19"
+from = [
+  "spec.overview#heading:## Components",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+]
+note = "Declares fuzz target dependencies on `evidence`, `evidence-ledger`, `span-select`, and serialization crates."
 
 [[evidence]]
 id = "bin-evid-parse"
-at = "lines:18-23"
+at = "lines:24-29"
 from = "spec.interfaces#heading:## Validation"
 note = "Declares the target that feeds arbitrary text to evidence file validation."
 
 [[evidence]]
 id = "bin-selectors"
-at = "lines:25-30"
+at = "lines:31-36"
 from = "spec.interfaces#heading:## Selectors"
 note = "Declares the target that resolves arbitrary selectors against arbitrary documents."
+
+[[evidence]]
+id = "bin-ledger-fuzzers"
+at = "lines:38-50"
+from = "spec.ledger#heading:## Replaceable Ports and Quality Assurance"
+note = "Declares the Ledger parser (`ledger_parse`) and wire-protocol (`ledger_protocol`) libFuzzer targets."
 
 [meta]
 title = "fuzz/Cargo.toml"

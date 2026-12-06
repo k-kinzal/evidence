@@ -3,16 +3,46 @@ id = "code.evidence-ledger.transport.mod"
 subject = "../../../../../crates/evidence-ledger/src/transport/mod.rs"
 visibility = "public"
 
-[evidence]
-id = "peer-transport"
+[[evidence]]
+id = "peer-transport-and-client"
+at = "lines:35-524"
 from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Peer transport",
-  "spec.extensions#heading:## The Daemon",
-  "spec.extensions#heading:### Resource Limits",
+  "formal.ledger.sync#lines:197-364",
+  "formal.ledger.sync#lines:366-694",
+  "code.evidence-ledger.transport.reconcile#lines:18-180",
 ]
-note = "Implements Ledger peer transports (filesystem, in-memory, and length-prefixed TLS/TCP protocol), range-based record sync, object exchange, and server limits."
+note = "Implements `PeerTransport`, `Peer` (memory, local, TCP, mTLS via `tls_with`, and arbitrary stream via `from_stream`), uniform full-branch `ManifestClosed` fetch enforcement across all transports, and range descent delegated to `RangeReconciler`."
+
+[[evidence]]
+id = "peer-server-and-session-handler"
+at = "lines:526-966"
+from = [
+  "agents#heading:#### Decentralization",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## Peer transport",
+  "formal.ledger.sync#lines:24-195",
+  "formal.ledger.sync#lines:197-364",
+  "code.evidence-ledger.transport.reconcile#lines:182-226",
+]
+note = "Implements `PeerIdentity`, `PeerServer`, `serve`/`serve_with_tls`, out-of-lock staging overlay (`overlay_memory` for port-backed stores), and per-session/per-principal quota enforcement."
+
+[[evidence]]
+id = "policy-acl-and-quotas"
+at = "lines:968-1073"
+from = [
+  "spec.ledger#heading:## Peer transport",
+  "agents#heading:#### Security",
+]
+note = "Implements `Policy` principal rules (`sha256:`, `loopback`, IP/CIDR), read allowlists, branch-precedence write ACLs, and byte budgets."
+
+[[evidence]]
+id = "framing-and-wire-codec"
+at = "lines:1075-1149"
+from = "spec.ledger#heading:## Participants and Synchronization"
+note = "Implements TCP socket configuration, big-endian u32 length-prefixed framing with incremental allocation (`MAX_CONTROL` = 4 MiB, `MAX_PAYLOAD` = 16 MiB), and JSON wire helpers."
 
 [meta]
 title = "crates/evidence-ledger/src/transport/mod.rs"

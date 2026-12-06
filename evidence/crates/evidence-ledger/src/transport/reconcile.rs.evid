@@ -1,0 +1,27 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.evidence-ledger.transport.reconcile"
+subject = "../../../../../crates/evidence-ledger/src/transport/reconcile.rs"
+visibility = "public"
+
+[[evidence]]
+id = "range-reconciler-state-machine"
+at = "lines:18-180"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "formal.ledger.sync#lines:366-694",
+]
+note = "Pure I/O-free radix-16 `RangeReconciler` state machine enforcing hard cardinality/step ceilings (`MAX_RECONCILE_RECORDS`, `MAX_TOTAL_RANGE_STEPS`), parent-child count conservation, and leaf fingerprint/prefix/sorting verification."
+
+[[evidence]]
+id = "range-fingerprinting-helpers"
+at = "lines:182-226"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "formal.ledger.sync#lines:197-364",
+]
+note = "Implements prefix binary-search slicing, domain-separated `range_fingerprint`, and `honest_range_reply`."
+
+[meta]
+title = "crates/evidence-ledger/src/transport/reconcile.rs"
+tags = ["code"]

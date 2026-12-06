@@ -5,15 +5,25 @@ visibility = "public"
 
 [[evidence]]
 id = "crate-boundary"
-at = "lines:1-30"
-from = ["spec.overview#heading:## Components", "spec.ledger#heading:## Records"]
-note = "Defines the Ledger surface for a client that supplies its own record schema."
+at = "lines:1-44"
+from = [
+  "spec.overview#heading:## Components",
+  "spec.ledger#heading:## Records",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+]
+note = "Defines the Ledger public API surface and replaceable ports (`FactStorage`, `PartStorage`, `Entropy`, `transport`, `sim`) for clients supplying their own record schema."
 
 [[evidence]]
 id = "ledger-result"
-at = "lines:22"
+at = "lines:29"
 from = "code.evidence-ledger.error#lines:3-44"
 note = "Exposes the shared Ledger result and error types."
+
+[[evidence]]
+id = "readme-doctests"
+at = "lines:50-52"
+from = "spec.ledger#heading:## Identity"
+note = "Compiles the crate README examples as doctests."
 
 [meta]
 title = "crates/evidence-ledger/src/lib.rs"

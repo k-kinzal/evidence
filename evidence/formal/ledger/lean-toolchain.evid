@@ -1,0 +1,13 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "config.formal.ledger.toolchain"
+subject = "../../../formal/ledger/lean-toolchain"
+visibility = "public"
+
+[evidence]
+id = "lean-toolchain-pin"
+from = "spec.ledger#heading:## Replaceable Ports and Quality Assurance"
+note = "Pins the Lean 4 compiler toolchain version used for CI and local formal proof verification."
+
+[meta]
+title = "formal/ledger/lean-toolchain"
+tags = ["config", "formal", "lean4"]

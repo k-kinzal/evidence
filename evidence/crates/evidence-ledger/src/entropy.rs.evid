@@ -1,0 +1,17 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.evidence-ledger.entropy"
+subject = "../../../../crates/evidence-ledger/src/entropy.rs"
+visibility = "public"
+
+[evidence]
+id = "entropy-port"
+from = [
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "spec.ledger#heading:### Branches",
+  "spec.ledger#heading:## Confidentiality",
+]
+note = "Defines the replaceable `Entropy` port with `OsEntropy` for cryptographic randomness and `SeededEntropy` for reproducible simulation."
+
+[meta]
+title = "crates/evidence-ledger/src/entropy.rs"
+tags = ["code"]

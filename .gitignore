@@ -1,6 +1,7 @@
 # Build output (also holds `cargo llvm-cov` reports)
 /target/
 /experimental/target/
+/formal/ledger/.lake/
 
 # insta: snapshots awaiting review (`cargo insta review`)
 *.snap.new

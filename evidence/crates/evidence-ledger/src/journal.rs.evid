@@ -4,111 +4,44 @@ subject = "../../../../crates/evidence-ledger/src/journal.rs"
 visibility = "public"
 
 [[evidence]]
-id = "module-docs-and-imports"
-at = "lines:1-20"
-from = ["spec.ledger#heading:## Atomicity", "spec.updating#heading:## Adopting Atomically"]
-note = "Journal transactions: new versions staged in `.evidence/journal/`, a manifest, then a commit marker; recovery by changing commands and a pending count for read-only ones."
-
-[[evidence]]
-id = "test-crash-points"
-at = "lines:22-32"
+id = "journal-manifest-and-crash-points"
+at = "lines:1-46"
 from = "spec.ledger#heading:## Atomicity"
-note = "Lets tests stop the process at a named point of an adoption, to check the interruption cases the Atomicity table describes."
+note = "Declares journal manifest schema (`indexes`, `entries`, `deletions`, `final_entries`) and test-only crash injection points."
 
 [[evidence]]
-id = "manifest-and-transaction"
-at = "lines:34-56"
-from = "spec.ledger#heading:## Atomicity"
-note = "The manifest maps each staged file to its destination, with paths to delete; a transaction holds its journal directory and these entries."
-
-[[evidence]]
-id = "transaction-begin-and-stage"
-at = "lines:58-94"
-from = "spec.ledger#heading:## Atomicity"
-note = "Begins a transaction in its own directory under `.evidence/journal/` and stages new file or directory content there."
-
-[[evidence]]
-id = "transaction-commit"
-at = "lines:160-208"
-from = ["spec.ledger#heading:## Atomicity", "spec.updating#heading:## Adopting Atomically"]
-note = "Writes the manifest, then the commit marker as the moment of decision, then moves the staged files into place and removes the transaction."
-
-[[evidence]]
-id = "transaction-delete-and-abort"
-at = "lines:210-219"
-from = "spec.ledger#heading:## Atomicity"
-note = "Stages a deletion to apply with the transaction, and abandons a transaction so that nothing staged is adopted."
-
-[[evidence]]
-id = "apply-manifest"
-at = "lines:258-294"
-from = "spec.ledger#heading:## Atomicity"
-note = "Moves every staged entry into place, skipping entries an interrupted attempt already moved, then applies deletions, so applying can resume after stopping midway."
-
-[[evidence]]
-id = "recover"
-at = "lines:369-402"
-from = ["spec.ledger#heading:## Atomicity", "spec.updating#heading:## What an Update Is"]
-note = "Rolls forward every transaction that carries the commit marker and discards every one that does not; run first by operations that hold the project lock."
-
-[[evidence]]
-id = "pending"
-at = "lines:404-415"
-from = ["spec.ledger#heading:## Atomicity", "spec.updating#heading:## Adopting Atomically"]
-note = "Counts committed transactions waiting to be completed, which read-only operations report without touching them."
-
-[[evidence]]
-id = "place"
-at = "lines:508-538"
-from = "spec.ledger#heading:## Atomicity"
-note = "Replaces a target with staged content; a replaced directory is moved aside first and put back if the replacement cannot be moved in."
-
-[[evidence]]
-id = "remove-path"
-at = "lines:540-550"
+id = "transaction-staging-and-commit"
+at = "lines:48-307"
 from = [
   "spec.ledger#heading:## Atomicity",
-  "code.evidence.journal#lines:258-294",
-  "code.evidence.journal#lines:508-538",
+  "formal.ledger.journal#lines:30-245",
+  "formal.ledger.journal#lines:247-325",
 ]
-note = "Removes a file or directory for deletions and replaced backups."
+note = "Implements `Transaction` staging (`stage_bytes`, `stage_path`, `objects`, `stage_index`, `stage_move`, `stage_final_bytes`, `stage_delete`), hierarchical `DisjointKeys` target-path disjointness enforcement, and durable `COMMITTED` marker commit."
 
 [[evidence]]
-id = "move-path"
-at = "lines:552-571"
-from = "spec.ledger#heading:## Atomicity"
-note = "Moves content by rename; across file systems it copies next to the target first, so the final step is still an atomic rename."
-
-[[evidence]]
-id = "copy-tree"
-at = "lines:573-593"
-from = ["spec.ledger#heading:## Atomicity", "code.evidence.journal#lines:552-571"]
-note = "Copies a file or directory tree, keeping symbolic links as links, for moves across file systems."
-
-[[evidence]]
-id = "test-copy-tree"
-at = "lines:595-616"
-from = ["spec.ledger#heading:## Atomicity", "code.evidence.journal#lines:573-593"]
-note = "Verifies that a tree with nested files and a symbolic link is copied faithfully."
-
-[[evidence]]
-id = "test-uncommitted-discarded-committed-rolled-forward"
-at = "lines:618-661"
+id = "apply-recover-and-locks"
+at = "lines:308-561"
 from = [
   "spec.ledger#heading:## Atomicity",
-  "spec.updating#heading:## Adopting Atomically",
-  "code.evidence.journal#lines:58-94",
-  "code.evidence.journal#lines:369-402",
-  "code.evidence.journal#lines:404-415",
-  "code.evidence.journal#lines:508-538",
+  "formal.ledger.journal#lines:247-325",
 ]
-note = "Verifies that a transaction stopped before its marker is discarded with the old files kept, and one stopped after the first move is reported pending and completed by recovery."
+note = "Implements idempotent `apply`, `Journal::recover`, `pending`, and shared/exclusive lock coordination (`ReadLock`, `WriteLock`)."
 
 [[evidence]]
-id = "recovery-tests-module"
-at = "lines:663-665"
+id = "filesystem-placement-and-fsync"
+at = "lines:563-666"
 from = "spec.ledger#heading:## Atomicity"
-note = "Includes the journal recovery tests kept in `tests/journal_recovery.rs`."
+note = "Implements atomic directory replacement with `.previous` backup/restore (`place`), `remove_path`, cross-filesystem `move_path`, `copy_tree`, and component-normalized `normalize_target`."
+
+[[evidence]]
+id = "journal-unit-tests"
+at = "lines:668-743"
+from = [
+  "spec.ledger#heading:## Atomicity",
+  "formal.ledger.journal#lines:247-325",
+]
+note = "Unit tests verifying `copy_tree`, pre-commit discard, post-commit roll-forward, and inclusion of `tests/journal_recovery.rs`."
 
 [meta]
 title = "crates/evidence-ledger/src/journal.rs"

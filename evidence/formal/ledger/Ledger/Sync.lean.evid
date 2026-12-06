@@ -1,0 +1,31 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.ledger.sync"
+subject = "../../../../formal/ledger/Ledger/Sync.lean"
+visibility = "public"
+
+[[evidence]]
+id = "semilattice-sec-convergence-records-and-manifests"
+at = "lines:24-195"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:### Branches",
+  "formal.ledger.dag#lines:19-180",
+  "formal.ledger.dag#lines:484-536",
+]
+note = "Proves monotonic add-only replication preserves global well-formedness for both records and causally closed `BranchManifest`s (`sync_well_formed`, `syncLedger_well_formed`) and forms a join-semilattice (`syncLedger_idem`, `syncLedger_comm`, `syncLedger_assoc`, `sync_converges_heads`)."
+
+[[evidence]]
+id = "honest-range-reconciliation"
+at = "lines:197-364"
+from = "spec.ledger#heading:## Participants and Synchronization"
+note = "Proves prefix-tree range-fingerprint set reconciliation (`reconcile_mem_iff`) is sound and complete with `leafCap` and terminates in at most `nodeCount` steps (`reconcile_steps_le_nodes`)."
+
+[[evidence]]
+id = "adversarial-range-reconciler-termination"
+at = "lines:366-694"
+from = "spec.ledger#heading:## Participants and Synchronization"
+note = "Models `RangeReconciler` against an arbitrary Byzantine server oracle and proves step-budget bounds, parent-child cardinality conservation (`BatchesBalanced`), fuel sufficiency (`adv_reconcile_never_out_of_fuel`), and unconditional bounded termination (`adv_reconcile_terminates_bounded`)."
+
+[meta]
+title = "formal/ledger/Ledger/Sync.lean"
+tags = ["formal", "lean4", "distributed"]

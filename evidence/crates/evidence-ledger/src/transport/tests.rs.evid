@@ -4,14 +4,15 @@ subject = "../../../../../crates/evidence-ledger/src/transport/tests.rs"
 visibility = "public"
 
 [evidence]
-id = "transport-tests"
+id = "transport-unit-tests"
 from = [
-  "code.evidence-ledger.transport.mod",
-  "code.evidence-ledger.transport.tls",
+  "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Peer transport",
-  "spec.extensions#heading:### Transport Authentication",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence-ledger.transport.reconcile",
+  "code.evidence-ledger.transport.tls",
 ]
-note = "Verifies in-memory, filesystem, and TLS/mTLS peer synchronization, object transfer, ACLs, resource limits, and certificate fingerprint enforcement."
+note = "Verifies TCP/mTLS transport authentication, principal ACL precedence, byte quotas, range reconciliation, in-memory synchronization, and length-prefixed framing bounds."
 
 [meta]
 title = "crates/evidence-ledger/src/transport/tests.rs"

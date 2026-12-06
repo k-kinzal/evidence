@@ -4,50 +4,16 @@ subject = "../../../../../crates/evidence-ledger/src/objects/id.rs"
 visibility = "public"
 
 [[evidence]]
-id = "object-id"
-at = "lines:1-43"
+id = "object-id-and-canonical-formatting"
+at = "lines:1-101"
 from = "spec.ledger#heading:## Identity"
-note = "An identity is the 32-byte SHA-256 digest of the identified bytes, with a lowercase hex and a short form."
+note = "Defines `ObjectId`, SHA-256 hashing (`of`), lowercase hex formatting (`Display`), strict lowercase `FromStr` parsing (`ParseObjectIdError`), and canonical string Serde round-trip."
 
 [[evidence]]
-id = "display"
-at = "lines:45-55"
+id = "streaming-hasher-and-tests"
+at = "lines:103-164"
 from = "spec.ledger#heading:## Identity"
-note = "Writes an identity as `sha256:` followed by 64 lowercase hexadecimal digits."
-
-[[evidence]]
-id = "parse"
-at = "lines:57-82"
-from = "spec.ledger#heading:## Identity"
-note = "Parses the textual form and rejects anything but `sha256:` with exactly 64 hex digits."
-
-[[evidence]]
-id = "serde"
-at = "lines:84-95"
-from = "spec.ledger#heading:## Identity"
-note = "Serializes an identity in its textual form and validates it when deserializing."
-
-[[evidence]]
-id = "hasher"
-at = "lines:97-127"
-from = "spec.ledger#heading:## Identity"
-note = "Computes an identity incrementally, so that streamed content is identified by the digest of all its bytes."
-
-[[evidence]]
-id = "test-known-digest"
-at = "lines:129-145"
-from = [
-  "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.id#lines:1-43",
-  "code.evidence-ledger.objects.id#lines:45-55",
-]
-note = "Checks the identity of `hello\\n` against the digest given in the specification, and its short and debug forms."
-
-[[evidence]]
-id = "test-parse"
-at = "lines:147-160"
-from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.objects.id#lines:57-82"]
-note = "Checks that the textual form round-trips and that other algorithms, bad digits, and empty digests are rejected."
+note = "Implements streaming `Hasher` (`std::io::Write` -> `ObjectId`) and unit tests verifying known digests, canonical round-trips, and uppercase/garbage rejection."
 
 [meta]
 title = "crates/evidence-ledger/src/objects/id.rs"

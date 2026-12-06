@@ -4,28 +4,19 @@ subject = "../../../../../crates/evidence-ledger/src/objects/mod.rs"
 visibility = "public"
 
 [[evidence]]
-id = "crate-docs"
-at = "lines:1-19"
-from = ["spec.ledger#heading:## Identity", "spec.ledger#heading:## The Object Store"]
-note = "Describes blobs identified by the SHA-256 of their bytes, trees as canonical sorted listings, and atomic idempotent writes."
+id = "objects-module-surface"
+at = "lines:1-40"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## The Object Store",
+]
+note = "Declares and re-exports the content-addressed object store modules (`chunks`, `cipher`, `id`, `store`, `tree`)."
 
 [[evidence]]
-id = "modules-and-exports"
-at = "lines:21-37"
-from = ["spec.overview#heading:## Components", "spec.ledger#heading:## The Object Store"]
-note = "The public surface of the generic store: identities, trees, the plain and encrypted object store, and the chunk store for shared content."
-
-[[evidence]]
-id = "error"
-at = "lines:39-67"
-from = ["spec.ledger#heading:## Identity", "spec.ledger#heading:## The Object Store"]
-note = "The failures of the store: missing objects and paths, invalid names, objects whose content fails its check, and encrypted writes without a key."
-
-[[evidence]]
-id = "error-io"
-at = "lines:69-76"
+id = "objects-error-types"
+at = "lines:42-83"
 from = "spec.ledger#heading:## The Object Store"
-note = "Constructs I/O errors labelled with the path of the failed operation."
+note = "Defines typed object-store `Error` variants distinguishing missing objects, corruption, invalid inputs, and I/O errors."
 
 [meta]
 title = "crates/evidence-ledger/src/objects/mod.rs"

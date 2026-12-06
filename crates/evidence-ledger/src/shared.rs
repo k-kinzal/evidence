@@ -1,12 +1,14 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{Read, Write, copy, sink};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
 use crate::objects::{
     self, ChunkReader, ChunkStore, EntryKind, ObjectId, ObjectKind, Store, Tree, VerifyReport,
 };
+use crate::storage::{MemoryPartStorage, OverlayPartStorage, PartStorage};
 use crate::{Error, Result};
 
 /// Confidentiality class of a shared object space, independent of client record semantics.
@@ -51,11 +53,19 @@ pub struct SharedVerifyReport {
     pub corrupt: Vec<ObjectId>,
 }
 
-/// Chunked objects shared through Git or a peer.
+#[derive(Debug, Clone)]
+enum SharedBackend {
+    Fs {
+        root: PathBuf,
+        fallbacks: Vec<PathBuf>,
+    },
+    Port(Arc<dyn PartStorage>),
+}
+
+/// Chunked objects shared through Git, a peer, or a replaceable [`PartStorage`] backend.
 #[derive(Debug, Clone)]
 pub struct SharedObjects {
-    root: PathBuf,
-    fallbacks: Vec<PathBuf>,
+    backend: SharedBackend,
     reserved_names: &'static [&'static str],
 }
 
@@ -63,25 +73,71 @@ impl SharedObjects {
     /// Opens a shared object directory without creating it.
     pub fn at(root: impl Into<PathBuf>) -> Self {
         Self {
-            root: root.into(),
-            fallbacks: Vec::new(),
+            backend: SharedBackend::Fs {
+                root: root.into(),
+                fallbacks: Vec::new(),
+            },
+            reserved_names: &[],
+        }
+    }
+
+    /// Creates a pure in-memory shared object store for zero-I/O simulation and embedded use.
+    pub fn in_memory() -> Self {
+        Self::with_storage(Arc::new(MemoryPartStorage::new()))
+    }
+
+    /// Creates a shared object store backed by a replaceable [`PartStorage`] port.
+    pub fn with_storage(storage: Arc<dyn PartStorage>) -> Self {
+        Self {
+            backend: SharedBackend::Port(storage),
             reserved_names: &[],
         }
     }
 
     pub(crate) fn overlay(&self, root: PathBuf) -> Self {
-        let fallbacks = std::iter::once(self.root.clone())
-            .chain(self.fallbacks.iter().cloned())
-            .collect();
+        match &self.backend {
+            SharedBackend::Fs {
+                root: base,
+                fallbacks,
+            } => {
+                let fallbacks = std::iter::once(base.clone())
+                    .chain(fallbacks.iter().cloned())
+                    .collect();
+                Self {
+                    backend: SharedBackend::Fs { root, fallbacks },
+                    reserved_names: self.reserved_names,
+                }
+            }
+            SharedBackend::Port(base) => self.overlay_memory_with(Arc::clone(base)),
+        }
+    }
+
+    pub(crate) fn overlay_memory(&self) -> Self {
+        match &self.backend {
+            SharedBackend::Port(base) => self.overlay_memory_with(Arc::clone(base)),
+            SharedBackend::Fs { root, fallbacks } => {
+                let fs_base: Arc<dyn PartStorage> = Arc::new(
+                    crate::storage::FsPartStorage::at(root.clone())
+                        .with_fallbacks(fallbacks.clone()),
+                );
+                self.overlay_memory_with(fs_base)
+            }
+        }
+    }
+
+    fn overlay_memory_with(&self, base: Arc<dyn PartStorage>) -> Self {
+        let upper: Arc<dyn PartStorage> = Arc::new(MemoryPartStorage::new());
         Self {
-            root,
-            fallbacks,
+            backend: SharedBackend::Port(Arc::new(OverlayPartStorage::new(upper, base))),
             reserved_names: self.reserved_names,
         }
     }
 
-    pub(crate) fn store_path(&self) -> &std::path::Path {
-        &self.root
+    pub(crate) fn store_path(&self) -> Option<&std::path::Path> {
+        match &self.backend {
+            SharedBackend::Fs { root, .. } => Some(root),
+            SharedBackend::Port(_) => None,
+        }
     }
 
     /// Only parts reachable from published versions are transferable.
@@ -140,12 +196,19 @@ impl SharedObjects {
     }
 
     fn chunks(&self, visibility: Visibility) -> ChunkStore {
-        let dir = match visibility {
-            Visibility::Public => "public/v1",
-            Visibility::Confidential => "confidential/v1",
-        };
-        ChunkStore::new(self.root.join(dir), self.root.join("tmp"))
-            .with_fallbacks(self.fallbacks.iter().map(|root| root.join(dir)).collect())
+        match &self.backend {
+            SharedBackend::Fs { root, fallbacks } => {
+                let dir = match visibility {
+                    Visibility::Public => "public/v1",
+                    Visibility::Confidential => "confidential/v1",
+                };
+                ChunkStore::new(root.join(dir), root.join("tmp"))
+                    .with_fallbacks(fallbacks.iter().map(|r| r.join(dir)).collect())
+            }
+            SharedBackend::Port(storage) => {
+                ChunkStore::with_storage(Arc::clone(storage), visibility)
+            }
+        }
     }
 
     /// Reports whether the address of a shared object is available locally.
@@ -415,6 +478,9 @@ impl SharedObjects {
         kind: ObjectKind,
         id: ObjectId,
     ) -> Result<ObjectId> {
+        if kind == ObjectKind::Tree {
+            validate_store_tree_symlinks(store, id, self.reserved_names)?;
+        }
         export(
             store,
             &self.chunks(Visibility::Public),
@@ -647,7 +713,7 @@ fn read_tree(
         .take(len)
         .read_to_end(&mut encoded)
         .map_err(|e| stream_error(&e))?;
-    let tree = Tree::decode(&encoded)?;
+    let tree = Tree::decode(&encoded).map_err(|_| invalid())?;
     validate_tree(&tree, reserved_names)?;
     if tree.encode() != encoded || size != 16 + len + (tree.entries().len() as u64) * 32 {
         return Err(invalid());
@@ -710,11 +776,17 @@ fn import(
                 for (entry, manifest) in tree.entries().iter().zip(children) {
                     if entry.kind == EntryKind::Symlink {
                         let link_reader = chunks.open(&manifest)?;
+                        if link_reader.size() > 4096 {
+                            return Err(invalid());
+                        }
                         let mut target_bytes = Vec::new();
                         link_reader
-                            .take(4096)
+                            .take(4097)
                             .read_to_end(&mut target_bytes)
                             .map_err(|e| stream_error(&e))?;
+                        if target_bytes.len() > 4096 {
+                            return Err(invalid());
+                        }
                         let target = std::str::from_utf8(&target_bytes).map_err(|_| invalid())?;
                         if !crate::objects::is_safe_symlink_target(
                             target,
@@ -734,6 +806,9 @@ fn import(
                         reserved_names,
                     )?;
                 }
+                if depth == 0 {
+                    validate_shared_tree_symlinks(chunks, id, reserved_names)?;
+                }
                 if let Some(store) = store {
                     store.put_tree(&tree)?;
                 }
@@ -747,6 +822,229 @@ fn import(
         return Err(invalid());
     }
     Ok(snapshot)
+}
+
+fn validate_store_tree_symlinks(
+    store: &Store,
+    root: ObjectId,
+    reserved_names: &[&str],
+) -> Result<()> {
+    let mut symlinks = Vec::new();
+    collect_store_symlinks(store, root, &mut Vec::new(), &mut symlinks, 0)?;
+    for (parent_path, target) in &symlinks {
+        crate::objects::validate_resolved_symlink(
+            parent_path,
+            target,
+            reserved_names,
+            &|path| lookup_store_symlink(store, root, path),
+            0,
+        )
+        .map_err(|_| invalid())?;
+    }
+    Ok(())
+}
+
+fn collect_store_symlinks(
+    store: &Store,
+    tree_id: ObjectId,
+    prefix: &mut Vec<String>,
+    out: &mut Vec<(Vec<String>, String)>,
+    depth: usize,
+) -> Result<()> {
+    if depth > MAX_DEPTH {
+        return Err(invalid());
+    }
+    for entry in store.read_tree(&tree_id)?.entries() {
+        match entry.kind {
+            EntryKind::Tree => {
+                prefix.push(entry.name.clone());
+                collect_store_symlinks(store, entry.id, prefix, out, depth + 1)?;
+                prefix.pop();
+            }
+            EntryKind::Symlink => {
+                let bytes = store.read_blob(&entry.id)?;
+                if bytes.len() > 4096 {
+                    return Err(invalid());
+                }
+                let target = String::from_utf8(bytes).map_err(|_| invalid())?;
+                out.push((prefix.clone(), target));
+            }
+            EntryKind::File | EntryKind::Executable => {}
+        }
+    }
+    Ok(())
+}
+
+fn lookup_store_symlink(
+    store: &Store,
+    root: ObjectId,
+    components: &[String],
+) -> std::result::Result<Option<String>, objects::Error> {
+    let mut current = root;
+    let Some((last, dirs)) = components.split_last() else {
+        return Ok(None);
+    };
+    for dir in dirs {
+        let tree = store.read_tree(&current)?;
+        let Some(entry) = tree.get(dir) else {
+            return Ok(None);
+        };
+        if entry.kind != EntryKind::Tree {
+            return Ok(None);
+        }
+        current = entry.id;
+    }
+    let tree = store.read_tree(&current)?;
+    let Some(entry) = tree.get(last) else {
+        return Ok(None);
+    };
+    if entry.kind != EntryKind::Symlink {
+        return Ok(None);
+    }
+    let bytes = store.read_blob(&entry.id)?;
+    if bytes.len() > 4096 {
+        return Err(objects::Error::Corrupt("symlink target exceeds size limit"));
+    }
+    let target = String::from_utf8(bytes)
+        .map_err(|_| objects::Error::Corrupt("symlink target is not UTF-8"))?;
+    Ok(Some(target))
+}
+
+fn validate_shared_tree_symlinks(
+    chunks: &ChunkStore,
+    root_manifest: ObjectId,
+    reserved_names: &[&str],
+) -> Result<()> {
+    let mut symlinks = Vec::new();
+    collect_shared_symlinks(
+        chunks,
+        root_manifest,
+        &mut Vec::new(),
+        &mut symlinks,
+        0,
+        reserved_names,
+    )?;
+    for (parent_path, target) in &symlinks {
+        crate::objects::validate_resolved_symlink(
+            parent_path,
+            target,
+            reserved_names,
+            &|path| lookup_shared_symlink(chunks, root_manifest, path, reserved_names),
+            0,
+        )
+        .map_err(|_| invalid())?;
+    }
+    Ok(())
+}
+
+fn collect_shared_symlinks(
+    chunks: &ChunkStore,
+    manifest_id: ObjectId,
+    prefix: &mut Vec<String>,
+    out: &mut Vec<(Vec<String>, String)>,
+    depth: usize,
+    reserved_names: &[&str],
+) -> Result<()> {
+    if depth > MAX_DEPTH {
+        return Err(invalid());
+    }
+    let reader = chunks.open(&manifest_id)?;
+    let size = reader.size();
+    let (tree, children) = read_tree(reader, size, reserved_names)?;
+    for (entry, child_manifest) in tree.entries().iter().zip(children) {
+        match entry.kind {
+            EntryKind::Tree => {
+                prefix.push(entry.name.clone());
+                collect_shared_symlinks(
+                    chunks,
+                    child_manifest,
+                    prefix,
+                    out,
+                    depth + 1,
+                    reserved_names,
+                )?;
+                prefix.pop();
+            }
+            EntryKind::Symlink => {
+                let link_reader = chunks.open(&child_manifest)?;
+                if link_reader.size() > 4096 {
+                    return Err(invalid());
+                }
+                let mut bytes = Vec::new();
+                link_reader
+                    .take(4097)
+                    .read_to_end(&mut bytes)
+                    .map_err(|e| stream_error(&e))?;
+                if bytes.len() > 4096 {
+                    return Err(invalid());
+                }
+                let target = String::from_utf8(bytes).map_err(|_| invalid())?;
+                out.push((prefix.clone(), target));
+            }
+            EntryKind::File | EntryKind::Executable => {}
+        }
+    }
+    Ok(())
+}
+
+fn lookup_shared_symlink(
+    chunks: &ChunkStore,
+    root_manifest: ObjectId,
+    components: &[String],
+    reserved_names: &[&str],
+) -> std::result::Result<Option<String>, objects::Error> {
+    let mut current = root_manifest;
+    let Some((last, dirs)) = components.split_last() else {
+        return Ok(None);
+    };
+    for dir in dirs {
+        let reader = chunks.open(&current)?;
+        let size = reader.size();
+        let (tree, children) = read_tree(reader, size, reserved_names)
+            .map_err(|_| objects::Error::Corrupt("invalid shared tree"))?;
+        let Some((entry, child)) = tree
+            .entries()
+            .iter()
+            .zip(children)
+            .find(|(e, _)| e.name == *dir)
+        else {
+            return Ok(None);
+        };
+        if entry.kind != EntryKind::Tree {
+            return Ok(None);
+        }
+        current = child;
+    }
+    let reader = chunks.open(&current)?;
+    let size = reader.size();
+    let (tree, children) = read_tree(reader, size, reserved_names)
+        .map_err(|_| objects::Error::Corrupt("invalid shared tree"))?;
+    let Some((entry, child)) = tree
+        .entries()
+        .iter()
+        .zip(children)
+        .find(|(e, _)| e.name == *last)
+    else {
+        return Ok(None);
+    };
+    if entry.kind != EntryKind::Symlink {
+        return Ok(None);
+    }
+    let link_reader = chunks.open(&child)?;
+    if link_reader.size() > 4096 {
+        return Err(objects::Error::Corrupt("symlink target exceeds size limit"));
+    }
+    let mut bytes = Vec::new();
+    link_reader
+        .take(4097)
+        .read_to_end(&mut bytes)
+        .map_err(|_| objects::Error::Corrupt("invalid symlink stream"))?;
+    if bytes.len() > 4096 {
+        return Err(objects::Error::Corrupt("symlink target exceeds size limit"));
+    }
+    let target = String::from_utf8(bytes)
+        .map_err(|_| objects::Error::Corrupt("symlink target is not UTF-8"))?;
+    Ok(Some(target))
 }
 
 #[cfg(test)]

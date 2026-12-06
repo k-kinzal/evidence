@@ -1,0 +1,6 @@
+name = "ledger_formal"
+version = "0.1.0"
+defaultTargets = ["Ledger"]
+
+[[lean_lib]]
+name = "Ledger"

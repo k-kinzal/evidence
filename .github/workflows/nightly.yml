@@ -62,11 +62,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [evid_parse, selectors, ledger_parse]
+        target: [evid_parse, selectors, ledger_parse, ledger_protocol]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@nightly
       - uses: taiki-e/install-action@cargo-fuzz
+      - name: Cache libFuzzer corpus
+        uses: actions/cache@v4
+        with:
+          path: fuzz/corpus/${{ matrix.target }}
+          key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: |
+            fuzz-corpus-${{ matrix.target }}-
       - name: Run libFuzzer for 5 minutes
         run: cargo +nightly fuzz run ${{ matrix.target }} -- -max_total_time=300
 
@@ -90,7 +97,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [span-select, evidence-client, evidence-graph, evidence-completions]
+        package: [evidence-ledger, span-select, evidence-client, evidence-graph, evidence-completions]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -111,9 +118,24 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Report AGENTS.md & spec/ usage coverage
+      - name: Report AGENTS.md, spec/ & formal/ usage coverage and enforce fresh .evid links
         run: |
           cargo build --locked -p evidence-cli -p evidence-assess
-          ./target/debug/evidence status || true
-          ./target/debug/evidence-assess coverage --used agents --from evidence/spec || true
-          ./target/debug/evidence-assess coverage --used spec/ --from evidence/crates || true
+          ./target/debug/evidence status --json | python3 -c '
+          import json, sys
+          st = json.load(sys.stdin)["status"]
+          diags = st.get("diagnostics", [])
+          pairs = st.get("pairs", [])
+          bad = [
+              p for p in pairs
+              if p.get("health") in ("broken", "missing", "failed", "stale", "modified")
+          ]
+          print(f"diagnostics={len(diags)} unhealthy_pairs={len(bad)} total_pairs={len(pairs)}")
+          for d in diags: print("DIAG:", d)
+          for p in bad: print("BAD:", p.get("health"), p.get("id"), p.get("subject"))
+          sys.exit(1 if (diags or bad) else 0)
+          '
+          ./target/debug/evidence-assess coverage --broad spec.ledger formal.ledger.confidentiality formal.ledger.dag formal.ledger.sync formal.ledger.journal
+          ./target/debug/evidence-assess coverage --used agents --from evidence/spec
+          ./target/debug/evidence-assess coverage --used spec.ledger --from evidence/
+          ./target/debug/evidence-assess coverage --used formal.ledger.confidentiality formal.ledger.dag formal.ledger.sync formal.ledger.journal --from evidence/

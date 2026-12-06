@@ -113,37 +113,62 @@ impl Tree {
         ObjectId::of(&self.encode())
     }
 
-    /// Parses the canonical encoding.
+    /// Parses the canonical encoding, rejecting non-canonical order, uppercase hex, or trailing bytes.
     pub fn decode(bytes: &[u8]) -> Result<Self, Error> {
         let text = std::str::from_utf8(bytes).map_err(|_| Error::Corrupt("tree is not UTF-8"))?;
         let body = text
             .strip_prefix(HEADER)
             .ok_or(Error::Corrupt("missing tree header"))?;
-        let mut entries = Vec::new();
-        for line in body.lines() {
-            let mut parts = line.splitn(3, ' ');
-            let (Some(kind), Some(hex), Some(name)) = (parts.next(), parts.next(), parts.next())
-            else {
+        let mut entries: Vec<TreeEntry> = Vec::new();
+        if !body.is_empty() {
+            let Some(trimmed) = body.strip_suffix('\n') else {
                 return Err(Error::Corrupt("malformed tree entry"));
             };
-            let kind = kind
-                .parse()
-                .map_err(|()| Error::Corrupt("unknown tree entry kind"))?;
-            let mut bytes = [0u8; 32];
-            hex::decode_to_slice(hex, &mut bytes)
-                .map_err(|_| Error::Corrupt("invalid id in tree entry"))?;
-            entries.push(TreeEntry {
-                name: name.to_owned(),
-                kind,
-                id: ObjectId::from_bytes(bytes),
-            });
+            for line in trimmed.split('\n') {
+                let mut parts = line.splitn(3, ' ');
+                let (Some(kind), Some(hex), Some(name)) =
+                    (parts.next(), parts.next(), parts.next())
+                else {
+                    return Err(Error::Corrupt("malformed tree entry"));
+                };
+                let kind = kind
+                    .parse()
+                    .map_err(|()| Error::Corrupt("unknown tree entry kind"))?;
+                if hex.len() != 64
+                    || !hex
+                        .bytes()
+                        .all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
+                {
+                    return Err(Error::Corrupt("invalid id in tree entry"));
+                }
+                let mut bytes = [0u8; 32];
+                hex::decode_to_slice(hex, &mut bytes)
+                    .map_err(|_| Error::Corrupt("invalid id in tree entry"))?;
+                validate_name(name)?;
+                if let Some(prev) = entries.last() {
+                    match prev.name.as_str().cmp(name) {
+                        std::cmp::Ordering::Less => {}
+                        std::cmp::Ordering::Equal => {
+                            return Err(Error::InvalidName(name.to_owned()));
+                        }
+                        std::cmp::Ordering::Greater => {
+                            return Err(Error::Corrupt("noncanonical tree"));
+                        }
+                    }
+                }
+                entries.push(TreeEntry {
+                    name: name.to_owned(),
+                    kind,
+                    id: ObjectId::from_bytes(bytes),
+                });
+            }
         }
-        Self::new(entries)
+        Ok(Self { entries })
     }
 }
 
 fn validate_name(name: &str) -> Result<(), Error> {
-    if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\n', '\0']) {
+    if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\n', '\r', '\0']) {
         return Err(Error::InvalidName(name.to_owned()));
     }
     Ok(())

@@ -1,0 +1,141 @@
+name: Daily Quality & Deep Verification
+
+on:
+  schedule:
+    - cron: "0 18 * * *" # 03:00 JST daily
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  full-durability-and-scale:
+    name: Production I/O + KDF & 130 MiB Scale Suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@cargo-nextest
+      - name: Full workspace suite with real fsync & 64 MiB Argon2id
+        run: cargo nextest run --locked --workspace --all-features --profile nightly
+      - name: 130 MiB GitHub-limit scale tests
+        run: cargo nextest run --locked -p evidence-cli --profile scale --run-ignored only
+
+  msrv:
+    name: MSRV (Rust 1.92.0)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.92.0
+      - uses: Swatinem/rust-cache@v2
+      - name: Check & test workspace on MSRV
+        env:
+          EVIDENCE_TEST_FAST_IO: "1"
+          EVIDENCE_TEST_FAST_KDF: "1"
+        run: cargo test --locked --workspace --all-features
+
+  coverage:
+    name: Line Coverage (llvm-cov)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov,cargo-nextest
+      - name: Build all workspace binaries in instrumented target
+        run: cargo llvm-cov --no-run --locked --workspace --bins
+      - name: Run coverage with nextest
+        env:
+          EVIDENCE_TEST_FAST_IO: "1"
+          EVIDENCE_TEST_FAST_KDF: "1"
+        run: cargo llvm-cov nextest --locked --workspace --all-features --summary-only
+
+  fuzz:
+    name: Fuzzing (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [evid_parse, selectors, ledger_parse, ledger_protocol]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - uses: taiki-e/install-action@cargo-fuzz
+      - name: Cache libFuzzer corpus
+        uses: actions/cache@v4
+        with:
+          path: fuzz/corpus/${{ matrix.target }}
+          key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: |
+            fuzz-corpus-${{ matrix.target }}-
+      - name: Run libFuzzer for 5 minutes
+        run: cargo +nightly fuzz run ${{ matrix.target }} -- -max_total_time=300
+
+  benchmark:
+    name: Core & Ledger Benchmark
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run core-ledger benchmark (3 samples)
+        run: cargo bench --locked -p evidence --bench core-ledger -- --samples 3 > core-ledger.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-ledger-benchmark
+          path: core-ledger.csv
+
+  mutants:
+    name: Mutation Testing (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [evidence-ledger, span-select, evidence-client, evidence-graph, evidence-completions]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-mutants,cargo-nextest
+      - name: Run cargo-mutants on ${{ matrix.package }}
+        env:
+          EVIDENCE_TEST_FAST_IO: "1"
+          EVIDENCE_TEST_FAST_KDF: "1"
+        run: cargo mutants --package ${{ matrix.package }} --test-tool nextest --timeout 60
+
+  self-trace-report:
+    name: Self-Tracing & Spec Coverage Report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Report AGENTS.md, spec/ & formal/ usage coverage and enforce fresh .evid links
+        run: |
+          cargo build --locked -p evidence-cli -p evidence-assess
+          ./target/debug/evidence status --json | python3 -c '
+          import json, sys
+          st = json.load(sys.stdin)["status"]
+          diags = st.get("diagnostics", [])
+          pairs = st.get("pairs", [])
+          bad = [
+              p for p in pairs
+              if p.get("health") in ("broken", "missing", "failed", "stale", "modified")
+          ]
+          print(f"diagnostics={len(diags)} unhealthy_pairs={len(bad)} total_pairs={len(pairs)}")
+          for d in diags: print("DIAG:", d)
+          for p in bad: print("BAD:", p.get("health"), p.get("id"), p.get("subject"))
+          sys.exit(1 if (diags or bad) else 0)
+          '
+          ./target/debug/evidence-assess coverage --broad spec.ledger formal.ledger.confidentiality formal.ledger.dag formal.ledger.sync formal.ledger.journal
+          ./target/debug/evidence-assess coverage --used agents --from evidence/spec
+          ./target/debug/evidence-assess coverage --used spec.ledger --from evidence/
+          ./target/debug/evidence-assess coverage --used formal.ledger.confidentiality formal.ledger.dag formal.ledger.sync formal.ledger.journal --from evidence/

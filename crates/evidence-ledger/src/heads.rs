@@ -40,8 +40,31 @@ impl<R: Record> Ledger<R> {
         Ok(())
     }
 
+    /// Persists the participant's chosen revision directly on an in-memory/port-backed ledger.
+    pub fn save_head(&self, line: &str, id: &str, hash: ObjectId) -> Result<()> {
+        if line != crate::MAIN && line.parse::<ObjectId>().is_err() {
+            return Err(Error::Invalid("invalid branch line".into()));
+        }
+        if let Some(meta) = &self.memory_meta {
+            meta.set_head(line, id, hash);
+            return Ok(());
+        }
+        let path = self.head_path(line, id)?;
+        let bytes = serde_json::to_vec(&(id, hash)).map_err(crate::record::invalid_json)?;
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| Error::io(parent, e))?;
+        }
+        crate::fs::atomic_write(&path, &bytes).map_err(|e| Error::io(path, e))
+    }
+
     /// Read one selected revision without enumerating other identifiers.
     pub fn accepted_head(&self, line: &str, id: &str) -> Result<Option<ObjectId>> {
+        if line != crate::MAIN && line.parse::<ObjectId>().is_err() {
+            return Err(Error::Invalid("invalid branch line".into()));
+        }
+        if let Some(meta) = &self.memory_meta {
+            return Ok(meta.get_head(line, id));
+        }
         let key = ObjectId::of(id.as_bytes());
         Ok(Self::read_head(&self.head_directory(line)?, key)?.map(|(_, hash)| hash))
     }
@@ -60,6 +83,12 @@ impl<R: Record> Ledger<R> {
 
     /// Read the selected revisions of a branch. Each value is the record's own address.
     pub fn accepted_heads(&self, line: &str) -> Result<BTreeMap<String, ObjectId>> {
+        if line != crate::MAIN && line.parse::<ObjectId>().is_err() {
+            return Err(Error::Invalid("invalid branch line".into()));
+        }
+        if let Some(meta) = &self.memory_meta {
+            return Ok(meta.heads_for_line(line));
+        }
         let dir = self.head_directory(line)?;
         let mut heads = BTreeMap::new();
         for key in list_at(&dir)? {

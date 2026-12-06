@@ -1,7 +1,14 @@
 //! Replaceable peer transport port and standard implementations (in-memory, local filesystem,
 //! and TCP/mTLS) for synchronizing immutable ledger records and shared objects.
 
+mod reconcile;
 mod tls;
+
+pub use reconcile::{
+    LEAF, MAX_RANGE_STEPS, MAX_RECONCILE_RECORDS, MAX_TOTAL_RANGE_STEPS, RangeReconciler,
+    RangeReply, honest_range_reply, range_fingerprint,
+};
+pub use tls::TlsIdentity;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt;
@@ -14,15 +21,14 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::fs::{atomic_write, read_bounded};
-use crate::objects::Hasher;
 use crate::{
     BranchManifest, Error, History, Ledger, MAX_RECORD, ObjectId, Part, Record, Result,
     decode_record, transfer_bytes, valid_name,
 };
 
 const MAX_PAYLOAD: usize = 16 * 1024 * 1024;
+const MAX_CONTROL: usize = 4 * 1024 * 1024;
 const PORT: u16 = 7467;
-const LEAF: usize = 64;
 const TIMEOUT: Duration = Duration::from_secs(30);
 
 /// Replaceable peer synchronization transport contract.
@@ -82,15 +88,31 @@ impl<R: Record> Peer<R> {
 
     /// Connects to a TCP peer (loopback only). An omitted port defaults to 7467.
     pub fn tcp(address: &str) -> Result<Self> {
-        Ok(Self(
-            Connection::Tcp(Client::connect(address, false)?),
-            None,
-        ))
+        Ok(Self(Connection::Tcp(Client::connect(address, None)?), None))
     }
 
     /// Connects using mutually authenticated TLS and a locally provisioned identity.
     pub fn tls(address: &str) -> Result<Self> {
-        Ok(Self(Connection::Tcp(Client::connect(address, true)?), None))
+        let identity =
+            tls::Identity::load()?.ok_or_else(|| tls::invalid("missing participant identity"))?;
+        Self::tls_with(address, identity)
+    }
+
+    /// Connects using mutually authenticated TLS with an explicitly supplied [`TlsIdentity`].
+    pub fn tls_with(address: &str, identity: TlsIdentity) -> Result<Self> {
+        Ok(Self(
+            Connection::Tcp(Client::connect(address, Some(identity))?),
+            None,
+        ))
+    }
+
+    /// Connects the wire protocol over an arbitrary stream (e.g., an in-memory duplex pipe or
+    /// fault-injecting channel for deterministic simulation).
+    pub fn from_stream(stream: impl Read + Write + Send + 'static) -> Result<Self> {
+        Ok(Self(
+            Connection::Tcp(Client::from_stream(Box::new(stream))?),
+            None,
+        ))
     }
 
     /// Returns the peer's ledger directory when using the filesystem.
@@ -146,7 +168,25 @@ impl<R: Record> Peer<R> {
         let _guard = self.guard()?;
         match &mut self.0 {
             Connection::Local(store) | Connection::Memory(store) => {
-                Ok(store.records()?.select(branch, targets))
+                let selected = store.records()?.select(branch, targets);
+                for manifest in selected.manifests.values() {
+                    for (stream_id, hash) in &manifest.seed {
+                        if targets.is_none() {
+                            if selected
+                                .get(hash)
+                                .is_none_or(|rec| rec.links().id != stream_id)
+                            {
+                                return Err(Error::Invalid("invalid branch seed".into()));
+                            }
+                        } else if selected
+                            .get(hash)
+                            .is_some_and(|rec| rec.links().id != stream_id)
+                        {
+                            return Err(Error::Invalid("invalid branch seed".into()));
+                        }
+                    }
+                }
+                Ok(selected)
             }
             Connection::Tcp(client) => client.fetch(branch, targets, known),
         }
@@ -319,10 +359,16 @@ impl fmt::Debug for Client {
 }
 
 impl Client {
-    fn connect(address: &str, secure: bool) -> Result<Self> {
-        let tls = if secure {
-            let identity = tls::Identity::load()?
-                .ok_or_else(|| tls::invalid("missing participant identity"))?;
+    fn from_stream(mut stream: Box<dyn Socket>) -> Result<Self> {
+        if !matches!(reply(&mut stream)?, Reply::Ready) {
+            return Err(protocol());
+        }
+        Ok(Self { stream })
+    }
+
+    fn connect(address: &str, identity: Option<TlsIdentity>) -> Result<Self> {
+        let secure = identity.is_some();
+        let tls = if let Some(identity) = identity {
             let url = url::Url::parse(&format!("tls://{address}")).map_err(tls::invalid)?;
             let host = url
                 .host_str()
@@ -387,43 +433,29 @@ impl Client {
         if !matches!(reply(&mut self.stream)?, Reply::Ready) {
             return Err(protocol());
         }
-        let mut prefixes = vec![String::new()];
         let mut result = BTreeMap::new();
         let mut branches = Vec::new();
-        let mut different = BTreeSet::new();
         let known = known.select(branch, targets);
-        let local: Vec<_> = known.keys().map(|id| (id.to_hex(), *id)).collect();
-        while let Some(prefix) = prefixes.pop() {
-            let local_ids = range(&local, &prefix);
-            let local_hash = fingerprint(local_ids);
-            send(&mut self.stream, &Request::Range(prefix.clone()))?;
+        let mut reconciler = RangeReconciler::new(known.keys().copied());
+        while let Some(prefix) = reconciler.next_prefix().map(str::to_owned) {
+            send(&mut self.stream, &Request::Range(prefix))?;
             let Reply::Range {
                 count,
-                fingerprint: remote_hash,
+                fingerprint,
                 ids,
             } = reply(&mut self.stream)?
             else {
                 return Err(protocol());
             };
-            if count == local_ids.len() && remote_hash == local_hash {
-                for (_, id) in local_ids {
-                    result.insert(*id, known[id].clone());
-                }
-            } else if let Some(ids) = ids {
-                if ids.len() != count
-                    || count > LEAF
-                    || ids.windows(2).any(|pair| pair[0] >= pair[1])
-                    || ids.iter().any(|id| !id.to_hex().starts_with(&prefix))
-                {
-                    return Err(protocol());
-                }
-                different.extend(ids);
-            } else {
-                if prefix.len() >= 64 || count <= LEAF {
-                    return Err(protocol());
-                }
-                prefixes.extend("0123456789abcdef".chars().map(|n| format!("{prefix}{n}")));
-            }
+            reconciler.step(RangeReply {
+                count,
+                fingerprint,
+                ids,
+            })?;
+        }
+        let (matched_local, different) = reconciler.finish()?;
+        for id in matched_local {
+            result.insert(id, known[&id].clone());
         }
         for id in different {
             let record = if let Some(record) = known.get(&id) {
@@ -445,6 +477,23 @@ impl Client {
             for manifest in manifests {
                 if manifest.name != branch {
                     return Err(protocol());
+                }
+                for (stream_id, hash) in &manifest.seed {
+                    if targets.is_none() {
+                        // Full-branch fetch requires causal closure of every branch seed inside the
+                        // fetched inventory (`ManifestClosed`), matching Push/OfferBranch admission.
+                        if result
+                            .get(hash)
+                            .is_none_or(|rec| rec.links().id != stream_id)
+                        {
+                            return Err(protocol());
+                        }
+                    } else if result
+                        .get(hash)
+                        .is_some_and(|rec| rec.links().id != stream_id)
+                    {
+                        return Err(protocol());
+                    }
                 }
                 branches.push(manifest);
             }
@@ -472,29 +521,27 @@ impl Client {
     }
 }
 
-fn range<'a>(entries: &'a [(String, ObjectId)], prefix: &str) -> &'a [(String, ObjectId)] {
-    let start = entries.partition_point(|(hex, _)| hex.as_str() < prefix);
-    let end = entries[start..].partition_point(|(hex, _)| hex.starts_with(prefix));
-    &entries[start..start + end]
-}
-
-fn fingerprint(entries: &[(String, ObjectId)]) -> ObjectId {
-    let mut hasher = Hasher::new();
-    hasher.update(b"evidence-range/v1");
-    for (_, id) in entries {
-        hasher.update(id.as_bytes());
-    }
-    hasher.finish()
-}
-
 /// Authenticated identity of a connected peer session.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-struct PeerIdentity {
+pub struct PeerIdentity {
     ip: IpAddr,
     cert: Option<ObjectId>,
 }
 
 impl PeerIdentity {
+    /// Creates a peer identity with an IP address and optional TLS certificate SHA-256 fingerprint.
+    pub const fn new(ip: IpAddr, cert: Option<ObjectId>) -> Self {
+        Self { ip, cert }
+    }
+
+    /// Creates a loopback peer identity without a TLS client certificate.
+    pub const fn loopback() -> Self {
+        Self {
+            ip: IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
+            cert: None,
+        }
+    }
+
     fn quota_key(&self) -> String {
         match self.cert {
             Some(cert) => format!("cert_{}", cert.to_hex()),
@@ -510,15 +557,56 @@ impl PeerIdentity {
     }
 }
 
-/// Serves an initialized ledger over TCP/mTLS until interrupted.
+/// Stateful wire-protocol server handle for serving a [`Ledger`] over arbitrary streams.
+///
+/// Shares per-principal quota accounting and inventory caching across sessions.
+#[derive(Debug)]
+pub struct PeerServer<R>(Server<R>);
+
+impl<R: Record> PeerServer<R> {
+    /// Creates a protocol server wrapping `store` with access and quota `policy`.
+    pub fn new(store: Ledger<R>, policy: Policy) -> Self {
+        Self(Server {
+            store,
+            policy,
+            usage: Mutex::new(HashMap::new()),
+            inventory: Mutex::new(None),
+        })
+    }
+
+    /// Serves one wire-protocol session over `stream` for `peer`, sending an error frame on failure.
+    pub fn handle_stream(
+        &self,
+        stream: &mut (impl Read + Write + Send),
+        peer: &PeerIdentity,
+    ) -> Result<()> {
+        if let Err(error) = self.0.handle(stream, peer) {
+            let _ = send(stream, &Reply::Error(error.to_string()));
+            return Err(error);
+        }
+        Ok(())
+    }
+}
+
+/// Serves an initialized ledger over TCP/mTLS until interrupted, loading optional TLS
+/// configuration from `EVIDENCE_TLS_CA`, `EVIDENCE_TLS_CERT`, and `EVIDENCE_TLS_KEY`.
 pub fn serve<R: Record + Send + Sync + 'static>(
     store: Ledger<R>,
     listen: &str,
     policy: Policy,
 ) -> Result<()> {
-    let tls = tls::Identity::load()?
-        .map(tls::Identity::server)
-        .transpose()?;
+    let tls = tls::Identity::load()?;
+    serve_with_tls(store, listen, policy, tls)
+}
+
+/// Serves an initialized ledger over TCP/mTLS using an explicitly supplied optional [`TlsIdentity`].
+pub fn serve_with_tls<R: Record + Send + Sync + 'static>(
+    store: Ledger<R>,
+    listen: &str,
+    policy: Policy,
+    identity: Option<TlsIdentity>,
+) -> Result<()> {
+    let tls = identity.map(tls::Identity::server).transpose()?;
     let listener = TcpListener::bind(listen).map_err(network)?;
     if tls.is_none() && !listener.local_addr().map_err(network)?.ip().is_loopback() {
         return Err(tls::invalid(
@@ -639,7 +727,7 @@ impl<R: Record> Server<R> {
         let mut scoped = Vec::new();
         let mut budget = self.policy.push_bytes;
         loop {
-            let Some(bytes) = frame(stream, MAX_PAYLOAD)? else {
+            let Some(bytes) = frame(stream, MAX_CONTROL)? else {
                 return Ok(());
             };
             let request: Request = serde_json::from_slice(&bytes)
@@ -692,14 +780,13 @@ impl<R: Record> Server<R> {
                     if prefix.len() > 64 || !prefix.bytes().all(|b| b.is_ascii_hexdigit()) {
                         return Err(protocol());
                     }
-                    let entries = range(&scoped, &prefix);
+                    let reply_range = honest_range_reply(&scoped, &prefix);
                     send(
                         stream,
                         &Reply::Range {
-                            count: entries.len(),
-                            fingerprint: fingerprint(entries),
-                            ids: (entries.len() <= LEAF)
-                                .then(|| entries.iter().map(|(_, id)| *id).collect()),
+                            count: reply_range.count,
+                            fingerprint: reply_range.fingerprint,
+                            ids: reply_range.ids,
                         },
                     )?;
                 }
@@ -799,13 +886,18 @@ impl<R: Record> Server<R> {
                             peer.label()
                         )));
                     }
-                    // Stage missing parts in an isolated temporary directory without holding any lock.
-                    let staging_dir =
-                        tempfile::tempdir().map_err(|e| Error::io(self.store.root(), e))?;
-                    let staged_store = self
-                        .store
-                        .object_store()
-                        .overlay(staging_dir.path().to_owned());
+                    // Stage missing parts in an isolated overlay without holding any lock.
+                    let _staging_dir;
+                    let staged_store = if self.store.is_in_memory() {
+                        _staging_dir = None;
+                        self.store.object_store().overlay_memory()
+                    } else {
+                        let dir =
+                            tempfile::tempdir().map_err(|e| Error::io(self.store.root(), e))?;
+                        let overlay = self.store.object_store().overlay(dir.path().to_owned());
+                        _staging_dir = Some(dir);
+                        overlay
+                    };
                     let mut staged_parts = Vec::new();
                     let mut objects = 0;
                     let _ = staged_store.copy_from(record.objects(), |key| {
@@ -846,6 +938,8 @@ impl<R: Record> Server<R> {
         let path = totals.join(&key);
         let prev = if let Some(prev) = usage.get(&key) {
             *prev
+        } else if self.store.is_in_memory() {
+            0
         } else {
             read_bounded(&path, 32)?.map_or(Ok(0), |bytes| {
                 std::str::from_utf8(&bytes)
@@ -858,9 +952,11 @@ impl<R: Record> Server<R> {
             .checked_add(size)
             .filter(|n| *n <= self.policy.peer_bytes)
             .ok_or_else(limit)?;
-        std::fs::create_dir_all(&totals).map_err(|error| Error::io(&totals, error))?;
-        atomic_write(&path, next.to_string().as_bytes())
-            .map_err(|error| Error::io(&path, error))?;
+        if !self.store.is_in_memory() {
+            std::fs::create_dir_all(&totals).map_err(|error| Error::io(&totals, error))?;
+            atomic_write(&path, next.to_string().as_bytes())
+                .map_err(|error| Error::io(&path, error))?;
+        }
         usage.insert(key, next);
         *budget = next_budget;
         Ok(())
@@ -1009,8 +1105,19 @@ fn frame(stream: &mut impl Read, limit: usize) -> Result<Option<Vec<u8>>> {
     if size > limit {
         return Err(protocol());
     }
-    let mut bytes = vec![0; size];
-    stream.read_exact(&mut bytes).map_err(network)?;
+    // Allocate incrementally rather than reserving up to 16 MiB from an unauthenticated 4-byte header.
+    let mut bytes = Vec::with_capacity(size.min(64 * 1024));
+    stream
+        .by_ref()
+        .take(size as u64)
+        .read_to_end(&mut bytes)
+        .map_err(network)?;
+    if bytes.len() != size {
+        return Err(network(io::Error::new(
+            io::ErrorKind::UnexpectedEof,
+            "truncated peer protocol frame",
+        )));
+    }
     Ok(Some(bytes))
 }
 

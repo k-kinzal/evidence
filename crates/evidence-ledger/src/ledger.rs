@@ -6,10 +6,10 @@ use std::sync::Arc;
 
 use crate::fs::{read_bounded, write_once};
 use crate::objects::split_path;
-use crate::storage::{FactStorage, FsFactStorage, MemoryFactStorage};
+use crate::storage::{FactStorage, FsFactStorage, MemoryFactStorage, MemoryLocalState};
 use crate::{
-    Error, MAX_RECORD, ObjectId, Record, Result, SharedObjects, decode_record, encode_record,
-    valid_name,
+    Error, MAX_RECORD, ObjectId, Record, Result, SharedObjects, canonical_json, decode_record,
+    encode_record, valid_name,
 };
 
 const AUTHORED: &str = "_authored";
@@ -29,9 +29,17 @@ pub struct BranchManifest {
 impl BranchManifest {
     /// Creates a new branch manifest with a cryptographically random creation nonce.
     pub fn new(name: impl Into<String>, seed: BTreeMap<String, ObjectId>) -> Result<Self> {
+        Self::new_with(name, seed, &mut crate::entropy::OsEntropy)
+    }
+
+    /// Creates a new branch manifest using an injected [`crate::Entropy`] source.
+    pub fn new_with(
+        name: impl Into<String>,
+        seed: BTreeMap<String, ObjectId>,
+        entropy: &mut dyn crate::Entropy,
+    ) -> Result<Self> {
         let mut nonce = [0u8; 32];
-        getrandom::fill(&mut nonce)
-            .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
+        entropy.fill(&mut nonce)?;
         Ok(Self {
             name: name.into(),
             nonce: ObjectId::of(&nonce),
@@ -40,9 +48,19 @@ impl BranchManifest {
     }
 
     fn bytes(&self) -> Result<Vec<u8>> {
-        let bytes = serde_json::to_vec(&(1, &self.name, self.nonce, &self.seed))
+        if !valid_name(&self.name)
+            || self.name == crate::MAIN
+            || self
+                .seed
+                .keys()
+                .any(|id| !crate::record::valid_record_id(id))
+        {
+            return Err(Error::Invalid("invalid branch manifest".into()));
+        }
+        let value = serde_json::to_value((1, &self.name, self.nonce, &self.seed))
             .map_err(crate::record::invalid_json)?;
-        if !valid_name(&self.name) || self.name == crate::MAIN || bytes.len() > MAX_RECORD {
+        let bytes = canonical_json(&value)?;
+        if bytes.len() > MAX_RECORD {
             return Err(Error::Invalid("invalid branch manifest".into()));
         }
         Ok(bytes)
@@ -54,12 +72,12 @@ impl BranchManifest {
     }
 }
 
-/// The store for immutable records and shared objects, backed by a replaceable [`FactStorage`].
+/// The store for immutable records and shared objects, backed by replaceable storage ports.
 #[derive(Debug, Clone)]
 pub struct Ledger<R> {
     root: PathBuf,
     facts: Arc<dyn FactStorage>,
-    in_memory: bool,
+    pub(crate) memory_meta: Option<Arc<MemoryLocalState>>,
     record: PhantomData<fn() -> R>,
     objects: Option<SharedObjects>,
     journal: Option<crate::journal::Journal>,
@@ -73,30 +91,48 @@ impl<R: Record> Ledger<R> {
         Self {
             root,
             facts,
-            in_memory: false,
+            memory_meta: None,
             record: PhantomData,
             objects: None,
             journal: None,
         }
     }
 
-    /// Creates a pure in-memory ledger backed by [`MemoryFactStorage`] for zero-I/O tests.
+    /// Creates a pure in-memory ledger backed by [`MemoryFactStorage`] and in-memory [`SharedObjects`].
     pub fn in_memory() -> Self {
+        Self::with_backends(
+            Arc::new(MemoryFactStorage::new()),
+            SharedObjects::in_memory().with_reserved_names(R::RESERVED_NAMES),
+        )
+    }
+
+    /// Creates a port-backed ledger using explicit [`FactStorage`] and [`SharedObjects`] backends
+    /// without touching the filesystem. Ideal for embedded runtimes and deterministic simulation.
+    pub fn with_backends(facts: Arc<dyn FactStorage>, objects: SharedObjects) -> Self {
         Self {
             root: PathBuf::from(":memory:"),
-            facts: Arc::new(MemoryFactStorage::new()),
-            in_memory: true,
+            facts,
+            memory_meta: Some(Arc::new(MemoryLocalState::default())),
             record: PhantomData,
-            objects: None,
+            objects: Some(objects.with_reserved_names(R::RESERVED_NAMES)),
             journal: None,
         }
     }
 
-    /// Replaces the immutable fact storage backend.
+    /// Replaces the immutable fact storage backend and routes writes and local metadata
+    /// through the injected port instead of touching local filesystem paths.
     #[must_use]
     pub fn with_storage(mut self, facts: Arc<dyn FactStorage>) -> Self {
         self.facts = facts;
+        if self.memory_meta.is_none() {
+            self.memory_meta = Some(Arc::new(MemoryLocalState::default()));
+        }
         self
+    }
+
+    /// Reports whether this ledger operates purely through injected storage ports without local disk metadata.
+    pub fn is_in_memory(&self) -> bool {
+        self.memory_meta.is_some()
     }
 
     /// Chooses the physical object store used by this participant.
@@ -122,7 +158,7 @@ impl<R: Record> Ledger<R> {
 
     /// Guards a protocol request against reading an in-progress or interrupted adoption.
     pub fn read_scope(&self) -> Result<Option<crate::journal::ReadLock>> {
-        if self.in_memory {
+        if self.is_in_memory() {
             return Ok(None);
         }
         let guard = self
@@ -201,6 +237,11 @@ impl<R: Record> Ledger<R> {
         record: &R,
         tx: &mut crate::journal::Transaction,
     ) -> Result<ObjectId> {
+        if self.is_in_memory() {
+            return Err(Error::Invalid(
+                "filesystem journal staging is unavailable on a port-backed ledger".into(),
+            ));
+        }
         self.check_source(history)?;
         let bytes = encode_record(record)?;
         let id = ObjectId::of(&bytes);
@@ -253,11 +294,16 @@ impl<R: Record> Ledger<R> {
     ) -> Result<(bool, bool)> {
         let bytes = encode_record(record)?;
         let id = ObjectId::of(&bytes);
-        if self.in_memory {
+        if self.is_in_memory() {
             let history = self.parents_of(record)?;
             history.validate_edges(id, record)?;
+            let objects = self.object_store();
+            for (part, data) in parts {
+                objects.write(*part, data)?;
+            }
+            let complete = objects.copy_from(record.objects(), |_| Ok(None))?;
             let added = self.facts.write_record(id, &bytes)?;
-            return Ok((added, record.objects().is_empty()));
+            return Ok((added, complete));
         }
         let journal = self.coordination_journal();
         let _guard = journal.lock()?;
@@ -287,6 +333,11 @@ impl<R: Record> Ledger<R> {
         mut incoming: History<R>,
         tx: &mut crate::journal::Transaction,
     ) -> Result<usize> {
+        if self.is_in_memory() {
+            return Err(Error::Invalid(
+                "filesystem journal staging is unavailable on a port-backed ledger".into(),
+            ));
+        }
         if !valid_name(source) {
             return Err(Error::Invalid(format!("invalid peer name {source}")));
         }
@@ -315,18 +366,53 @@ impl<R: Record> Ledger<R> {
             }
         }
         for manifest in incoming.manifests.into_values() {
-            if manifest
-                .seed
-                .iter()
-                .any(|(name, hash)| history.get(hash).is_some_and(|r| r.links().id != name))
-            {
-                return Err(Error::Invalid("invalid branch seed".into()));
+            let bytes = manifest.bytes()?;
+            self.validate_manifest_present_seeds(history, &manifest)?;
+            let id = ObjectId::of(&bytes);
+            if !history.manifests.contains_key(&id) {
+                tx.stage_final_bytes(&split_path(&self.root.join("branches"), &id), &bytes)?;
             }
-            if !history
-                .manifests
-                .contains_key(&ObjectId::of(&manifest.bytes()?))
+            history.remember_branch(manifest)?;
+        }
+        Ok(count)
+    }
+
+    /// Imports a peer's validated inventory directly through the ledger's storage ports
+    /// (without requiring a filesystem journal transaction).
+    pub fn import_history(
+        &self,
+        history: &mut History<R>,
+        source: &str,
+        mut incoming: History<R>,
+    ) -> Result<usize> {
+        if !valid_name(source) {
+            return Err(Error::Invalid(format!("invalid peer name {source}")));
+        }
+        self.check_source(history)?;
+        incoming.validate()?;
+        let mut count = 0;
+        for id in incoming.parent_first() {
+            if !history.contains_key(&id)
+                && let Some(record) = incoming.records.remove(&id)
             {
-                self.stage_manifest(&manifest, tx)?;
+                let bytes = encode_record(&record)?;
+                if ObjectId::of(&bytes) != id {
+                    return Err(Error::Invalid("invalid received record identity".into()));
+                }
+                history.validate_edges(id, &record)?;
+                if self.persist(id, &bytes, &record, history)? {
+                    count += 1;
+                }
+                history.records.insert(id, record);
+            }
+            self.mark(source, id)?;
+        }
+        for manifest in incoming.manifests.into_values() {
+            let bytes = manifest.bytes()?;
+            self.validate_manifest_present_seeds(history, &manifest)?;
+            let id = ObjectId::of(&bytes);
+            if !history.manifests.contains_key(&id) {
+                self.facts.write_branch(id, &bytes)?;
             }
             history.remember_branch(manifest)?;
         }
@@ -374,7 +460,7 @@ impl<R: Record> Ledger<R> {
         history: &History<R>,
     ) -> Result<bool> {
         history.validate_edges(id, record)?;
-        if self.in_memory {
+        if self.is_in_memory() {
             return self.facts.write_record(id, bytes);
         }
         let journal = self.coordination_journal();
@@ -395,8 +481,20 @@ impl<R: Record> Ledger<R> {
     }
 
     /// Number of locally indexed revisions, without opening their payloads.
+    ///
+    /// Falls back to scanning `FactStorage` whenever the rebuildable `catalog.sqlite` projection
+    /// is absent or behind `FactStorage` (e.g., after a fresh Git clone, deletion + write, or
+    /// `git pull` adding physical record files).
     pub fn indexed_count(&self) -> Result<i64> {
-        self.catalog().count("indexed")
+        if self.is_in_memory() {
+            return Ok(i64::try_from(self.facts.list_records()?.len()).unwrap_or(i64::MAX));
+        }
+        let indexed = self.catalog().count("indexed")?;
+        let physical = self.facts.list_records()?.len();
+        if usize::try_from(indexed).ok() != Some(physical) {
+            return Ok(i64::try_from(physical).unwrap_or(i64::MAX));
+        }
+        Ok(indexed)
     }
 
     fn stage_catalog(
@@ -427,10 +525,37 @@ impl<R: Record> Ledger<R> {
         Ok(())
     }
 
+    fn physical_roots(&self, line: &str, subject: Option<&str>) -> Result<BTreeSet<ObjectId>> {
+        let mut roots = BTreeSet::new();
+        if let Some(id) = subject {
+            if let Some(hash) = self.accepted_head(line, id)? {
+                roots.insert(hash);
+            }
+        } else {
+            roots.extend(self.accepted_heads(line)?.into_values());
+        }
+        let mut history = self.history()?;
+        self.load_with_parents(self.facts.list_records()?, &mut history)?;
+        for (stream_id, heads) in history.heads(line, |_| true) {
+            if subject.is_none_or(|id| id == stream_id) {
+                roots.extend(heads);
+            }
+        }
+        Ok(roots)
+    }
+
     fn inventory_roots(&self, line: &str, subject: Option<&str>) -> Result<BTreeSet<ObjectId>> {
+        if self.is_in_memory() {
+            return self.physical_roots(line, subject);
+        }
+        let index = self.catalog();
+        let indexed = index.count("indexed")?;
+        let physical = self.facts.list_records()?.len();
+        if usize::try_from(indexed).ok() != Some(physical) {
+            return self.physical_roots(line, subject);
+        }
         let mut roots = BTreeSet::new();
         let table = format!("tips/{line}");
-        let index = self.catalog();
         let entries = if let Some(id) = subject {
             if let Some(hash) = self.accepted_head(line, id)? {
                 roots.insert(hash);
@@ -478,7 +603,7 @@ impl<R: Record> Ledger<R> {
 
     fn lines(&self, history: &History<R>) -> Result<BTreeSet<String>> {
         let mut lines: BTreeSet<_> = history.manifests.keys().map(ToString::to_string).collect();
-        if !self.in_memory {
+        if !self.is_in_memory() {
             lines.extend(
                 self.catalog()
                     .namespaces()?
@@ -491,30 +616,31 @@ impl<R: Record> Ledger<R> {
     }
 
     /// Identifies the immutable graph reachable from this participant's facts.
+    ///
+    /// Computed purely from immutable `FactStorage` entries (branch manifests and records)
+    /// with explicit domain separation and element-count prefixes, so it is invariant to the
+    /// presence or absence of the rebuildable `catalog.sqlite` projection.
     pub fn inventory_id(&self) -> Result<ObjectId> {
-        let history = self.history()?;
+        let manifests: BTreeSet<ObjectId> = self.facts.list_branches()?.into_iter().collect();
+        let records: BTreeSet<ObjectId> = self.facts.list_records()?.into_iter().collect();
         let mut digest = crate::objects::Hasher::new();
-        for manifest in history.manifests.keys() {
-            digest.update(manifest.as_bytes());
+        digest.update(b"EVINV01\0");
+        digest.update(b"manifests\0");
+        digest.update(&(manifests.len() as u64).to_be_bytes());
+        for id in manifests {
+            digest.update(id.as_bytes());
         }
-        let mut ids: BTreeSet<ObjectId> = self.facts.list_records()?.into_iter().collect();
-        if !self.in_memory {
-            for line in self.lines(&history)? {
-                digest.update(ObjectId::of(line.as_bytes()).as_bytes());
-                for hash in self.inventory_roots(&line, None)? {
-                    ids.insert(hash);
-                }
-            }
-        }
-        for hash in ids {
-            digest.update(hash.as_bytes());
+        digest.update(b"records\0");
+        digest.update(&(records.len() as u64).to_be_bytes());
+        for id in records {
+            digest.update(id.as_bytes());
         }
         Ok(digest.finish())
     }
 
     fn indexed_history(&self, subject: Option<&str>) -> Result<History<R>> {
         let mut history = self.history()?;
-        if self.in_memory {
+        if self.is_in_memory() {
             let ids = self.facts.list_records()?;
             self.load_with_parents(ids, &mut history)?;
             if let Some(id) = subject {
@@ -564,7 +690,13 @@ impl<R: Record> Ledger<R> {
         if let Ok(branch) = line.parse::<ObjectId>()
             && let Some(manifest) = history.manifests.get(&branch)
         {
-            roots.extend(manifest.seed.values().copied());
+            for (stream_id, &hash) in &manifest.seed {
+                if let Some(rec) = self.record(hash)?
+                    && rec.links().id == stream_id
+                {
+                    roots.insert(hash);
+                }
+            }
         }
         let mut tips = BTreeMap::<String, Vec<ObjectId>>::new();
         for hash in roots {
@@ -586,19 +718,26 @@ impl<R: Record> Ledger<R> {
         Ok(history)
     }
 
-    /// Audits every physical record, including objects outside the indexed heads.
+    /// Audits every physical record and branch manifest, including objects outside indexed heads.
     pub fn verify_records(&self) -> Result<History<R>> {
         let mut history = self.history()?;
         self.load_with_parents(self.facts.list_records()?, &mut history)?;
+        history.validate_manifests()?;
         Ok(history)
     }
 
-    /// Stages branch creation in the transaction which also selects the local seed.
+    /// Stages branch creation in the transaction after verifying causal closure of its seed links.
     pub fn stage_manifest(
         &self,
         manifest: &BranchManifest,
         tx: &mut crate::journal::Transaction,
     ) -> Result<()> {
+        if self.is_in_memory() {
+            return Err(Error::Invalid(
+                "filesystem journal staging is unavailable on a port-backed ledger".into(),
+            ));
+        }
+        self.validate_manifest_seed_closed(manifest)?;
         let bytes = manifest.bytes()?;
         tx.stage_final_bytes(
             &split_path(&self.root.join("branches"), &ObjectId::of(&bytes)),
@@ -606,10 +745,52 @@ impl<R: Record> Ledger<R> {
         )
     }
 
-    /// Persists a branch creation manifest by its canonical address.
+    /// Persists a branch creation manifest by its canonical address after verifying causal closure
+    /// of every seed link (each seeded record must already exist locally and belong to its named
+    /// stream, preventing arrival-order seed poisoning).
     pub fn save_manifest(&self, manifest: &BranchManifest) -> Result<()> {
+        self.validate_manifest_seed_closed(manifest)?;
         let bytes = manifest.bytes()?;
         self.facts.write_branch(ObjectId::of(&bytes), &bytes)?;
+        Ok(())
+    }
+
+    fn validate_manifest_present_seeds(
+        &self,
+        history: &History<R>,
+        manifest: &BranchManifest,
+    ) -> Result<()> {
+        for (stream_id, &hash) in &manifest.seed {
+            if !crate::record::valid_record_id(stream_id) {
+                return Err(Error::Invalid("invalid branch seed".into()));
+            }
+            let existing = match history.get(&hash) {
+                Some(record) => Some(std::borrow::Cow::Borrowed(record)),
+                None => self.record(hash)?.map(std::borrow::Cow::Owned),
+            };
+            if let Some(record) = existing
+                && record.links().id != stream_id
+            {
+                return Err(Error::Invalid("invalid branch seed".into()));
+            }
+        }
+        Ok(())
+    }
+
+    fn validate_manifest_seed_closed(&self, manifest: &BranchManifest) -> Result<()> {
+        for (stream_id, &hash) in &manifest.seed {
+            if !crate::record::valid_record_id(stream_id) {
+                return Err(Error::Invalid("invalid branch seed".into()));
+            }
+            let Some(record) = self.record(hash)? else {
+                return Err(Error::Invalid(format!(
+                    "missing branch seed {hash} for `{stream_id}`"
+                )));
+            };
+            if record.links().id != stream_id {
+                return Err(Error::Invalid("invalid branch seed".into()));
+            }
+        }
         Ok(())
     }
 
@@ -659,6 +840,10 @@ impl<R: Record> Ledger<R> {
     }
 
     pub(crate) fn mark(&self, name: &str, id: ObjectId) -> Result<()> {
+        if let Some(meta) = &self.memory_meta {
+            meta.mark_receipt(name, id);
+            return Ok(());
+        }
         let path = self.receipt(name, id);
         // An existing receipt is an empty regular file. A repeated fetch can verify it
         // directly. Publication still handles a concurrent writer through write_once.
@@ -670,11 +855,20 @@ impl<R: Record> Ledger<R> {
 
     /// Reports whether the record has a receipt for this participant.
     pub fn has_receipt(&self, name: &str, id: ObjectId) -> bool {
-        valid_name(name) && self.receipt(name, id).is_file()
+        if !valid_name(name) {
+            return false;
+        }
+        if let Some(meta) = &self.memory_meta {
+            return meta.has_receipt(name, id);
+        }
+        self.receipt(name, id).is_file()
     }
 
     /// Reports whether the record was authored by this participant.
     pub fn authored(&self, id: ObjectId) -> bool {
+        if let Some(meta) = &self.memory_meta {
+            return meta.has_receipt(AUTHORED, id);
+        }
         self.receipt(AUTHORED, id).is_file()
     }
 
@@ -786,7 +980,32 @@ impl<R: Record> History<R> {
         for (&id, record) in self.iter() {
             self.validate_edges(id, record)?;
         }
+        self.validate_manifests()?;
         Ok(())
+    }
+
+    pub(crate) fn validate_manifests(&self) -> Result<()> {
+        for manifest in self.manifests.values() {
+            let _ = manifest.bytes()?;
+        }
+        Ok(())
+    }
+
+    /// Returns the verified seed bindings of branch `line` that resolve to present records of
+    /// the named stream (arrival-order-invariant and safe for partial replicas).
+    #[must_use]
+    pub fn effective_seed(&self, line: ObjectId) -> BTreeMap<String, ObjectId> {
+        let Some(manifest) = self.manifests.get(&line) else {
+            return BTreeMap::new();
+        };
+        manifest
+            .seed
+            .iter()
+            .filter(|&(stream_id, &hash)| {
+                self.get(&hash).is_some_and(|r| r.links().id == stream_id)
+            })
+            .map(|(stream_id, &hash)| (stream_id.clone(), hash))
+            .collect()
     }
 
     fn validate_additions(&self, additions: &BTreeMap<ObjectId, R>) -> Result<()> {

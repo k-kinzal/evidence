@@ -4,76 +4,25 @@ subject = "../../../../../crates/evidence-ledger/src/objects/chunks.rs"
 visibility = "public"
 
 [[evidence]]
-id = "module-header"
-at = "lines:1-14"
-from = ["spec.ledger#heading:## Identity", "spec.ledger#heading:## The Object Store"]
-note = "Shared content is split into parts of at most 4 MiB listed in a manifest whose header records the length and the digest of the whole."
+id = "chunk-store-and-manifest-codec"
+at = "lines:1-390"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## Immutability",
+  "spec.ledger#heading:### Versioned object formats",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "code.evidence-ledger.storage",
+]
+note = "Implements `ChunkStore` over filesystem and replaceable `PartStorage`, `EVCHNK01` manifest parsing/validation, create-only `import_part`, `verify`/`verify_available`, and `gc`."
 
 [[evidence]]
-id = "chunk-store"
-at = "lines:16-60"
-from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Identity"]
-note = "A store of manifests and parts with a staging directory for atomic writes; storing a stream returns its manifest."
-
-[[evidence]]
-id = "open-manifest"
-at = "lines:62-96"
-from = "spec.ledger#heading:## Identity"
-note = "Reads a manifest only after checking it against its identity and its structure, including that the part count matches the declared length."
-
-[[evidence]]
-id = "read-and-import-parts"
-at = "lines:98-110"
-from = "spec.ledger#heading:## Identity"
-note = "Reads a part or manifest by its address, and installs a received one only when it is at most 4 MiB and matches its identity."
-
-[[evidence]]
-id = "verify"
-at = "lines:112-152"
-from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Identity"]
-note = "Verifies every manifest with its reassembled stream and every part; a partial replica may lack parts but never hold damaged ones."
-
-[[evidence]]
-id = "addressed-reads"
-at = "lines:154-191"
-from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Identity"]
-note = "Addresses parts by the first two hex digits and the rest, and rejects anything that is not a regular file of at most 4 MiB matching its identity."
-
-[[evidence]]
-id = "save"
-at = "lines:193-210"
-from = "spec.ledger#heading:## The Object Store"
-note = "Writes a part to a temporary file and renames it into place; writing a part that exists only checks it."
-
-[[evidence]]
-id = "invalid"
-at = "lines:212-214"
-from = "spec.ledger#heading:## Identity"
-note = "The error for a part or manifest whose content fails its check."
-
-[[evidence]]
-id = "chunk-writer"
-at = "lines:216-252"
-from = "spec.ledger#heading:## Identity"
-note = "Saves each full 4 MiB part and, on finish, the manifest with the length, the digest of the whole, and the ordered part identities."
-
-[[evidence]]
-id = "chunk-writer-stream"
-at = "lines:254-273"
-from = "spec.ledger#heading:## Identity"
-note = "Splits written bytes into parts of exactly 4 MiB while hashing the whole stream."
-
-[[evidence]]
-id = "chunk-reader"
-at = "lines:275-326"
-from = "spec.ledger#heading:## Identity"
-note = "Reassembles a stream from its parts, checking each part and its length, and fails at the end when the whole does not match the manifest digest. Unspecified: the bytes before the final digest check are already delivered, so the caller must discard them on error."
-
-[[evidence]]
-id = "tests-module"
-at = "lines:328-330"
-from = "spec.ledger#heading:## Identity"
-note = "Declares the unit tests of the chunk store, kept in tests/chunks.rs."
+id = "chunk-writer-and-reader"
+at = "lines:392-504"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:### Versioned object formats",
+]
+note = "Implements streaming 4 MiB `ChunkWriter` (persisting the manifest only on successful finish) and verified `ChunkReader` (checking every chunk and total length/digest at EOF)."
 
 [meta]
 title = "crates/evidence-ledger/src/objects/chunks.rs"

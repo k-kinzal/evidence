@@ -1,0 +1,28 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.evidence-ledger.sim"
+subject = "../../../../crates/evidence-ledger/src/sim.rs"
+visibility = "public"
+
+[[evidence]]
+id = "faulty-storage-ports"
+at = "lines:20-260"
+from = [
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "code.evidence-ledger.storage",
+  "code.evidence-ledger.entropy",
+]
+note = "Deterministic fault-injecting `FaultyFactStorage` and `FaultyPartStorage` decorators for DST."
+
+[[evidence]]
+id = "duplex-faulty-stream"
+at = "lines:262-468"
+from = [
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "spec.ledger#heading:## Peer transport",
+  "code.evidence-ledger.transport.mod",
+]
+note = "Pure in-memory `DuplexStream` with configurable mid-stream truncation, byte corruption, chunked reads, and wall-clock-free deterministic deadlock detection."
+
+[meta]
+title = "crates/evidence-ledger/src/sim.rs"
+tags = ["code", "simulation"]

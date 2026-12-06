@@ -3,9 +3,12 @@
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use super::store::{list_at, persist_once, split_path};
 use super::{Error, Hasher, ObjectId, VerifyReport};
+use crate::storage::{MemoryPartStorage, PartStorage};
+use crate::{Part, Visibility};
 
 /// Maximum size of a file in a chunk store (4 MiB).
 pub const CHUNK_SIZE: usize = 4 * 1024 * 1024;
@@ -13,27 +16,64 @@ const MAGIC: &[u8; 8] = b"EVCHNK01";
 const HEADER: usize = MAGIC.len() + 8 + 32;
 const MAX_CHUNKS: usize = (CHUNK_SIZE - HEADER) / 32;
 
+#[derive(Debug, Clone)]
+enum ChunkBackend {
+    Fs {
+        root: PathBuf,
+        tmp: PathBuf,
+        fallbacks: Vec<PathBuf>,
+    },
+    Port {
+        storage: Arc<dyn PartStorage>,
+        visibility: Visibility,
+    },
+}
+
 /// A store of immutable byte streams and their ordered chunk manifests.
 #[derive(Debug, Clone)]
 pub struct ChunkStore {
-    root: PathBuf,
-    tmp: PathBuf,
-    fallbacks: Vec<PathBuf>,
+    backend: ChunkBackend,
 }
 
 impl ChunkStore {
-    /// Opens a store. Atomic write staging uses the local temporary directory.
+    /// Opens a filesystem chunk store. Atomic write staging uses the local temporary directory.
     pub fn new(root: impl Into<PathBuf>, tmp: impl Into<PathBuf>) -> Self {
         Self {
-            root: root.into(),
-            tmp: tmp.into(),
-            fallbacks: Vec::new(),
+            backend: ChunkBackend::Fs {
+                root: root.into(),
+                tmp: tmp.into(),
+                fallbacks: Vec::new(),
+            },
+        }
+    }
+
+    /// Creates a pure in-memory chunk store for zero-I/O simulation, fuzzing, and testing.
+    pub fn in_memory() -> Self {
+        Self::with_storage(Arc::new(MemoryPartStorage::new()), Visibility::Public)
+    }
+
+    /// Creates a chunk store backed by a replaceable [`PartStorage`] port.
+    pub fn with_storage(storage: Arc<dyn PartStorage>, visibility: Visibility) -> Self {
+        Self {
+            backend: ChunkBackend::Port {
+                storage,
+                visibility,
+            },
         }
     }
 
     pub(crate) fn with_fallbacks(mut self, roots: Vec<PathBuf>) -> Self {
-        self.fallbacks = roots;
+        if let ChunkBackend::Fs { fallbacks, .. } = &mut self.backend {
+            *fallbacks = roots;
+        }
         self
+    }
+
+    fn error_path(&self) -> PathBuf {
+        match &self.backend {
+            ChunkBackend::Fs { root, .. } => root.clone(),
+            ChunkBackend::Port { .. } => PathBuf::from(":memory:"),
+        }
     }
 
     /// Starts a streaming write. The manifest is saved only on a successful finish.
@@ -50,13 +90,23 @@ impl ChunkStore {
     /// Stores a stream and returns the manifest id.
     pub fn put(&self, mut input: impl Read) -> Result<ObjectId, Error> {
         let mut writer = self.writer();
-        io::copy(&mut input, &mut writer).map_err(|e| Error::io(&self.root, e))?;
+        io::copy(&mut input, &mut writer).map_err(|e| Error::io(self.error_path(), e))?;
         writer.finish()
     }
 
     /// Whether the named manifest is present.
     pub fn contains(&self, id: &ObjectId) -> bool {
-        self.path("manifest", id).is_file()
+        match &self.backend {
+            ChunkBackend::Fs { .. } => self.path("manifest", id).is_file(),
+            ChunkBackend::Port {
+                storage,
+                visibility,
+            } => storage.contains_part(Part {
+                visibility: *visibility,
+                manifest: true,
+                id: *id,
+            }),
+        }
     }
 
     /// Opens a verified manifest. Each chunk is checked before being supplied to the reader.
@@ -158,14 +208,41 @@ impl ChunkStore {
         keep_chunks: &std::collections::HashSet<ObjectId>,
     ) -> Result<usize, Error> {
         let mut removed = 0;
-        for (kind, keep) in [("manifest", keep_manifests), ("chunk", keep_chunks)] {
-            for id in list_at(&self.root.join(kind))? {
-                if !keep.contains(&id) {
-                    let path = split_path(&self.root.join(kind), &id);
-                    match fs::remove_file(&path) {
-                        Ok(()) => removed += 1,
-                        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-                        Err(e) => return Err(Error::io(path, e)),
+        match &self.backend {
+            ChunkBackend::Fs { root, .. } => {
+                for (kind, keep) in [("manifest", keep_manifests), ("chunk", keep_chunks)] {
+                    for id in list_at(&root.join(kind))? {
+                        if !keep.contains(&id) {
+                            let path = split_path(&root.join(kind), &id);
+                            match fs::remove_file(&path) {
+                                Ok(()) => removed += 1,
+                                Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+                                Err(e) => return Err(Error::io(path, e)),
+                            }
+                        }
+                    }
+                }
+            }
+            ChunkBackend::Port {
+                storage,
+                visibility,
+            } => {
+                for (manifest, keep) in [(true, keep_manifests), (false, keep_chunks)] {
+                    for id in storage
+                        .list_parts(*visibility, manifest)
+                        .map_err(port_err)?
+                    {
+                        if !keep.contains(&id)
+                            && storage
+                                .remove_part(Part {
+                                    visibility: *visibility,
+                                    manifest,
+                                    id,
+                                })
+                                .map_err(port_err)?
+                        {
+                            removed += 1;
+                        }
                     }
                 }
             }
@@ -174,60 +251,135 @@ impl ChunkStore {
     }
 
     fn path(&self, kind: &str, id: &ObjectId) -> PathBuf {
-        let path = split_path(&self.root.join(kind), id);
-        if path.exists() {
-            return path;
+        match &self.backend {
+            ChunkBackend::Fs {
+                root, fallbacks, ..
+            } => {
+                let path = split_path(&root.join(kind), id);
+                if path.exists() {
+                    return path;
+                }
+                fallbacks
+                    .iter()
+                    .map(|dir| split_path(&dir.join(kind), id))
+                    .find(|p| p.exists())
+                    .unwrap_or(path)
+            }
+            ChunkBackend::Port { .. } => PathBuf::from(":memory:"),
         }
-        self.fallbacks
-            .iter()
-            .map(|dir| split_path(&dir.join(kind), id))
-            .find(|p| p.exists())
-            .unwrap_or(path)
     }
 
     fn list(&self, kind: &str) -> Result<Vec<ObjectId>, Error> {
-        let mut ids = std::collections::BTreeSet::new();
-        for dir in std::iter::once(&self.root).chain(&self.fallbacks) {
-            ids.extend(list_at(&dir.join(kind))?);
+        match &self.backend {
+            ChunkBackend::Fs {
+                root, fallbacks, ..
+            } => {
+                let mut ids = std::collections::BTreeSet::new();
+                for dir in std::iter::once(root).chain(fallbacks) {
+                    ids.extend(list_at(&dir.join(kind))?);
+                }
+                Ok(ids.into_iter().collect())
+            }
+            ChunkBackend::Port {
+                storage,
+                visibility,
+            } => storage
+                .list_parts(*visibility, kind == "manifest")
+                .map_err(port_err),
         }
-        Ok(ids.into_iter().collect())
     }
 
     fn read_checked(&self, kind: &str, id: &ObjectId) -> Result<Vec<u8>, Error> {
-        let path = self.path(kind, id);
-        let meta = fs::symlink_metadata(&path).map_err(|e| match e.kind() {
-            io::ErrorKind::NotFound => Error::NotFound(*id),
-            _ => Error::io(&path, e),
-        })?;
-        if !meta.is_file() || meta.len() > CHUNK_SIZE as u64 {
-            return Err(invalid());
+        match &self.backend {
+            ChunkBackend::Fs { .. } => {
+                let path = self.path(kind, id);
+                let meta = fs::symlink_metadata(&path).map_err(|e| match e.kind() {
+                    io::ErrorKind::NotFound => Error::NotFound(*id),
+                    _ => Error::io(&path, e),
+                })?;
+                if !meta.is_file() || meta.len() > CHUNK_SIZE as u64 {
+                    return Err(invalid());
+                }
+                let mut bytes =
+                    Vec::with_capacity(usize::try_from(meta.len()).map_err(|_| invalid())?);
+                File::open(&path)
+                    .and_then(|f| f.take(CHUNK_SIZE as u64 + 1).read_to_end(&mut bytes))
+                    .map_err(|e| Error::io(&path, e))?;
+                if bytes.len() > CHUNK_SIZE || ObjectId::of(&bytes) != *id {
+                    return Err(invalid());
+                }
+                Ok(bytes)
+            }
+            ChunkBackend::Port {
+                storage,
+                visibility,
+            } => {
+                let part = Part {
+                    visibility: *visibility,
+                    manifest: kind == "manifest",
+                    id: *id,
+                };
+                let bytes = storage
+                    .read_part(part)
+                    .map_err(port_err)?
+                    .ok_or(Error::NotFound(*id))?;
+                if bytes.len() > CHUNK_SIZE || ObjectId::of(&bytes) != *id {
+                    return Err(invalid());
+                }
+                Ok(bytes)
+            }
         }
-        let mut bytes = Vec::with_capacity(usize::try_from(meta.len()).map_err(|_| invalid())?);
-        File::open(&path)
-            .and_then(|f| f.take(CHUNK_SIZE as u64 + 1).read_to_end(&mut bytes))
-            .map_err(|e| Error::io(&path, e))?;
-        if bytes.len() > CHUNK_SIZE || ObjectId::of(&bytes) != *id {
-            return Err(invalid());
-        }
-        Ok(bytes)
     }
 
     fn save(&self, kind: &str, bytes: &[u8]) -> Result<ObjectId, Error> {
         let id = ObjectId::of(bytes);
-        let path = self.path(kind, &id);
-        if path.is_file() {
-            self.read_checked(kind, &id)?;
-            return Ok(id);
+        match &self.backend {
+            ChunkBackend::Fs { tmp, .. } => {
+                let path = self.path(kind, &id);
+                if path.is_file() {
+                    self.read_checked(kind, &id)?;
+                    return Ok(id);
+                }
+                fs::create_dir_all(tmp).map_err(|e| Error::io(tmp, e))?;
+                let mut file =
+                    tempfile::NamedTempFile::new_in(tmp).map_err(|e| Error::io(tmp, e))?;
+                file.write_all(bytes)
+                    .map_err(|e| Error::io(file.path(), e))?;
+                if !persist_once(file, &path)? {
+                    self.read_checked(kind, &id)?;
+                }
+                Ok(id)
+            }
+            ChunkBackend::Port {
+                storage,
+                visibility,
+            } => {
+                let part = Part {
+                    visibility: *visibility,
+                    manifest: kind == "manifest",
+                    id,
+                };
+                if storage.contains_part(part) {
+                    self.read_checked(kind, &id)?;
+                    return Ok(id);
+                }
+                if !storage.write_part(part, bytes).map_err(port_err)? {
+                    self.read_checked(kind, &id)?;
+                }
+                Ok(id)
+            }
         }
-        fs::create_dir_all(&self.tmp).map_err(|e| Error::io(&self.tmp, e))?;
-        let mut file =
-            tempfile::NamedTempFile::new_in(&self.tmp).map_err(|e| Error::io(&self.tmp, e))?;
-        file.write_all(bytes)
-            .map_err(|e| Error::io(file.path(), e))?;
-        if !persist_once(file, &path)? {
-            self.read_checked(kind, &id)?;
-        }
-        Ok(id)
+    }
+}
+
+fn port_err(error: crate::Error) -> Error {
+    match error {
+        crate::Error::Object(e) => e,
+        crate::Error::Io { path, source } => Error::Io { path, source },
+        crate::Error::Invalid(_)
+        | crate::Error::Config(_)
+        | crate::Error::Locked(_)
+        | crate::Error::Index(_) => invalid(),
     }
 }
 

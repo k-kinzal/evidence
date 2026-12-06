@@ -4,202 +4,53 @@ subject = "../../../../../crates/evidence-ledger/src/objects/store.rs"
 visibility = "public"
 
 [[evidence]]
-id = "imports"
-at = "lines:1-9"
-from = "spec.ledger#heading:## The Object Store"
-note = "Imports of the object store."
-
-[[evidence]]
-id = "object-kind"
-at = "lines:11-48"
-from = "spec.ledger#heading:## The Object Store"
-note = "Plaintext objects are files under `blob/` and trees under `tree/`."
-
-[[evidence]]
-id = "filter"
-at = "lines:50-59"
-from = "spec.ledger#heading:## Identity"
-note = "Lets the caller leave entries such as a top-level `.git` directory out of the content of a directory."
-
-[[evidence]]
-id = "reports"
-at = "lines:61-79"
-from = "spec.ledger#heading:## The Object Store"
-note = "The reports of verification (checked and failed objects) and of collection (kept, removed, bytes freed)."
-
-[[evidence]]
-id = "store-type"
-at = "lines:84-112"
-from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Confidentiality"]
-note = "The store, its plaintext and encrypted storage classes, and the key with the private index of encrypted objects."
-
-[[evidence]]
-id = "open-and-configure"
-at = "lines:114-159"
-from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Confidentiality"]
-note = "Opens the store at its root, enables encryption with a private index, and scopes a view to one storage class."
-
-[[evidence]]
-id = "storage-selection"
-at = "lines:161-177"
-from = "spec.ledger#heading:## Confidentiality"
-note = "Decides whether a read or write uses encrypted storage; an encrypted write without a key fails instead of falling back to plaintext."
-
-[[evidence]]
-id = "object-paths"
-at = "lines:179-205"
-from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Identity"]
-note = "Plaintext objects lie at their identity split after two hex digits, sealed objects under `sealed/` by the digest of their ciphertext, and the private index maps an identity to its ciphertext."
-
-[[evidence]]
-id = "kind-and-contains"
-at = "lines:207-235"
-from = "spec.ledger#heading:## The Object Store"
-note = "Finds whether and as what an object is stored, in the storage classes the view may read."
-
-[[evidence]]
-id = "put-plaintext"
-at = "lines:237-287"
-from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Identity"]
-note = "Streams a blob or tree into a temporary file and renames it into place under its digest; storing an existing object changes nothing."
-
-[[evidence]]
-id = "put-encrypted"
-at = "lines:289-332"
-from = ["spec.ledger#heading:## Identity", "spec.ledger#heading:## Confidentiality"]
-note = "Stores encrypted content under the digest of its ciphertext and records its identity only in the private index."
-
-[[evidence]]
-id = "put-path"
-at = "lines:334-365"
-from = "spec.ledger#heading:## Identity"
-note = "Stores a file or a whole directory and returns the identity of its blob or tree."
-
-[[evidence]]
-id = "read-objects"
-at = "lines:367-454"
-from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Confidentiality"]
-note = "Opens or reads an object, decrypting through the private index when it is encrypted and never falling back to plaintext in an encrypted view."
-
-[[evidence]]
-id = "decrypt"
-at = "lines:456-474"
-from = "spec.ledger#heading:## Identity"
-note = "Checks decrypted content against the identity it was stored under and the ciphertext against its digest."
-
-[[evidence]]
-id = "resolve"
-at = "lines:476-516"
-from = "spec.ledger#heading:## Identity"
-note = "Follows a path through trees to the identity of the entry it names."
-
-[[evidence]]
-id = "materialize"
-at = "lines:518-559"
+id = "store-types-and-configuration"
+at = "lines:11-245"
 from = [
-  "spec.ledger#heading:## Atomicity",
-  "spec.reproduction#heading:## How a Recipient Obtains Content",
-]
-note = "Writes an object back to a destination that must not exist, so existing local content is never replaced; restores executable bits and symbolic links."
-
-[[evidence]]
-id = "list"
-at = "lines:561-574"
-from = "spec.ledger#heading:## The Object Store"
-note = "Lists the identities stored in the storage classes the view may read."
-
-[[evidence]]
-id = "verify"
-at = "lines:576-607"
-from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Identity"]
-note = "Rehashes every object, also requiring trees to be well formed, and reports those that fail."
-
-[[evidence]]
-id = "reachable"
-at = "lines:609-655"
-from = "spec.ledger#heading:## The Object Store"
-note = "Collects every object reachable from the retained roots by following trees."
-
-[[evidence]]
-id = "prune"
-at = "lines:653-691"
-from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Confidentiality"]
-note = "Removes the objects that no retained root reaches, per storage class."
-
-[[evidence]]
-id = "prune-storage-classes"
-at = "lines:693-724"
-from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Confidentiality"]
-note = "Removes unreachable objects in each storage class, removing both the ciphertext and the index entry of an encrypted object."
-
-[[evidence]]
-id = "split-path"
-at = "lines:726-729"
-from = "spec.ledger#heading:## The Object Store"
-note = "Places an object under the first two hex digits of its identity and the remaining 62."
-
-[[evidence]]
-id = "persist"
-at = "lines:731-766"
-from = "spec.ledger#heading:## The Object Store"
-note = "Renames a temporary file into place without overwriting, so readers never see a partial object and a concurrent identical write changes nothing."
-
-[[evidence]]
-id = "list-at"
-at = "lines:768-796"
-from = "spec.ledger#heading:## The Object Store"
-note = "Reads the identities of the objects of one directory from their two-level paths, ignoring unrelated names."
-
-[[evidence]]
-id = "remove"
-at = "lines:798-805"
-from = [
+  "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.objects.store#lines:653-724",
+  "spec.ledger#heading:## Confidentiality",
 ]
-note = "Removes one object file and returns the bytes freed."
+note = "Defines `ObjectKind`, `ObjectRef`, `VerifyReport`, `PruneReport`, `Storage`, and `Store` initialization with configurable `reserved_names` and local encrypted-class lookup."
 
 [[evidence]]
-id = "hash-path"
-at = "lines:807-815"
-from = "spec.ledger#heading:## Identity"
-note = "Computes the identity a file or directory would get without storing anything."
+id = "put-import-and-read"
+at = "lines:247-494"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## Immutability",
+  "spec.ledger#heading:## The Object Store",
+  "code.evidence-ledger.objects.cipher",
+  "code.evidence-ledger.objects.tree",
+]
+note = "Implements create-only blob/tree/directory ingestion (`put_bytes`, `put_reader`, `put_tree`, `put_path`, `capture`, `import`) and content-verified reads (`open_blob`, `read_blob`, `read_tree`)."
 
 [[evidence]]
-id = "sinks"
-at = "lines:817-857"
-from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.objects.store#lines:859-899"]
-note = "Lets the same traversal either only hash or also store blobs, link targets, and trees."
+id = "resolve-and-materialize"
+at = "lines:496-682"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## The Object Store",
+]
+note = "Implements path resolution (`resolve`, `resolve_ref`) and safe materialization (`materialize`, `materialize_ref`) with full pre-materialization multi-hop symlink validation."
 
 [[evidence]]
-id = "snapshot"
-at = "lines:859-899"
-from = "spec.ledger#heading:## Identity"
-note = "Identifies a symbolic link by its target text, a directory by the tree of its entries, and a file by its bytes with an executable kind when its mode says so."
+id = "verify-and-prune"
+at = "lines:684-934"
+from = [
+  "spec.ledger#heading:## Immutability",
+  "spec.ledger#heading:## The Object Store",
+]
+note = "Implements full-store integrity auditing (`verify`), reachability traversal (`reachable`), safe pruning (`prune`, `prune_versions`, `prune_roots`), two-hex fan-out `split_path`, and `list_at`."
 
 [[evidence]]
-id = "executable-mode"
-at = "lines:901-925"
-from = "spec.ledger#heading:## Identity"
-note = "Reads and restores the executable bit that distinguishes `exec` entries from `file` entries."
-
-[[evidence]]
-id = "symlinks"
-at = "lines:927-936"
-from = "spec.ledger#heading:## Identity"
-note = "Restores a symbolic link from its target text. Unspecified: without symbolic links on the platform, the target is written as a plain file."
-
-[[evidence]]
-id = "addressed-path"
-at = "lines:726-730"
-from = "spec.ledger#heading:## The Object Store"
-note = "Addresses a stored item by the first two hexadecimal digits of its identity and the remaining 62."
-
-[[evidence]]
-id = "list-addressed"
-at = "lines:768-797"
-from = "spec.ledger#heading:## The Object Store"
-note = "Lists the identities stored in an addressed directory, skipping names that are not identities."
+id = "hashing-snapshots-and-symlink-containment"
+at = "lines:936-1256"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## The Object Store",
+]
+note = "Implements store-free `hash_path`, directory snapshot traversal, multi-hop symlink resolution (`is_safe_symlink_target`, `validate_resolved_symlink`), 4096-byte target cap, and unit tests."
 
 [meta]
 title = "crates/evidence-ledger/src/objects/store.rs"

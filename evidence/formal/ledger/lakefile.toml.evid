@@ -1,0 +1,13 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "manifest.formal.ledger"
+subject = "../../../formal/ledger/lakefile.toml"
+visibility = "public"
+
+[evidence]
+id = "lake-package"
+from = "spec.ledger#heading:## Replaceable Ports and Quality Assurance"
+note = "Lake 5 build manifest for the zero-dependency Lean 4 `Ledger` formal verification library."
+
+[meta]
+title = "formal/ledger/lakefile.toml"
+tags = ["manifest", "formal", "lean4"]

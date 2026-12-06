@@ -3,15 +3,35 @@ id = "fuzz.ledger_parse"
 subject = "../../../fuzz/fuzz_targets/ledger_parse.rs"
 visibility = "public"
 
-[evidence]
-id = "fuzz-ledger-parsers"
+[[evidence]]
+id = "fuzz-binary-and-canonical-parsers"
+at = "lines:52-100"
 from = [
+  "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## Records",
+  "spec.ledger#heading:## Peer transport",
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence-ledger.record",
-  "code.evidence-ledger.confidentiality",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "code.evidence-ledger.objects.id#lines:1-101",
+  "code.evidence-ledger.objects.tree#lines:67-160",
+  "code.evidence-ledger.objects.cipher#lines:152-235",
+  "code.evidence-ledger.record#lines:70-147",
+  "code.evidence-ledger.transport.mod#lines:968-1073",
 ]
-note = "Fuzzes `ObjectId`, `Record`, and `EncryptedObject` parsing against untrusted byte inputs."
+note = "Pure-Ledger in-memory libFuzzer target checking canonical bijections (`Tree`, `ObjectId`, `Record`), `EVOBJ001`, `Policy` rules, RFC 8785 JCS, `BranchManifest` disk/JSON formats, `ConfidentialGrant`, and `Envelope`."
+
+[[evidence]]
+id = "fuzz-chunk-tree-and-grant-streams"
+at = "lines:101-220"
+from = [
+  "spec.ledger#heading:## The Object Store",
+  "spec.ledger#heading:### Versioned object formats",
+  "spec.ledger#heading:## Confidentiality",
+  "code.evidence-ledger.objects.chunks#lines:392-504",
+  "code.evidence-ledger.shared#lines:677-825",
+  "code.evidence-ledger.confidentiality#lines:299-559",
+]
+note = "Drives in-memory `ChunkReader::read_to_end`, child-seeded `EVPTREE1` shared public tree/symlink validation, raw ciphertext `open_grant`, and AEAD-authenticated `EVGRNT01` post-decrypt grant parsing."
 
 [meta]
 title = "fuzz/fuzz_targets/ledger_parse.rs"

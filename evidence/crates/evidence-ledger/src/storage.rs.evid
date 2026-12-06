@@ -3,10 +3,33 @@ id = "code.evidence-ledger.storage"
 subject = "../../../../crates/evidence-ledger/src/storage.rs"
 visibility = "public"
 
-[evidence]
-id = "fact-storage"
-from = ["agents#heading:### The Foundation Supporting Evidence", "spec.ledger#heading:## Records"]
-note = "Defines the replaceable `FactStorage` trait with filesystem (`FsFactStorage`) and in-memory (`MemoryFactStorage`) backends for immutable ledger facts."
+[[evidence]]
+id = "storage-port-traits"
+at = "lines:17-58"
+from = [
+  "agents#heading:### The Foundation Supporting Evidence",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+]
+note = "Defines the replaceable `FactStorage` and `PartStorage` port traits separating immutable ledger logic from storage media."
+
+[[evidence]]
+id = "fact-storage-backends"
+at = "lines:60-209"
+from = [
+  "spec.ledger#heading:## Records",
+  "spec.ledger#heading:## Immutability",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+]
+note = "Implements filesystem (`FsFactStorage`) and pure in-memory (`MemoryFactStorage`) backends for immutable records and branch manifests."
+
+[[evidence]]
+id = "part-storage-and-memory-state"
+at = "lines:211-476"
+from = [
+  "spec.ledger#heading:## The Object Store",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+]
+note = "Implements `FsPartStorage`, `MemoryPartStorage`, `OverlayPartStorage`, and in-memory participant receipts/heads state (`MemoryLocalState`)."
 
 [meta]
 title = "crates/evidence-ledger/src/storage.rs"

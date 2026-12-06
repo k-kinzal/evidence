@@ -4,75 +4,37 @@ subject = "../../../../crates/evidence-ledger/src/shared.rs"
 visibility = "public"
 
 [[evidence]]
-id = "object-domains-and-keys"
-at = "lines:13-43"
+id = "visibility-parts-and-storage"
+at = "lines:17-366"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## The Object Store",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "code.evidence-ledger.objects.chunks",
+  "code.evidence-ledger.storage",
 ]
-note = "Shared objects are plaintext snapshots, replay objects, or sealed pins, each addressed as a manifest or a part."
+note = "Defines `Visibility`, `Part`, `SharedVerifyReport`, and `SharedObjects` (filesystem, in-memory, `PartStorage`, and overlay backends) with `published_parts`, `verify_roots` (missing vs corrupt), and reachability `gc`."
 
 [[evidence]]
-id = "shared-objects"
-at = "lines:46-144"
+id = "object-roots-and-closure-copy"
+at = "lines:368-596"
 from = [
-  "spec.ledger#heading:## Sharing Through Git and Peers",
-  "spec.ledger#heading:## The Object Store",
-  "spec.ledger#heading:## Identity",
-]
-note = "The shared stores `objects/public/v1/` and `objects/confidential/v1/` of manifests and parts, read and imported by identity."
-
-[[evidence]]
-id = "verify-shared-objects"
-at = "lines:146-156"
-from = "spec.ledger#heading:## The Object Store"
-note = "Verifies the available shared parts of every domain and collects the corrupt ones, as `evidence gc` does."
-
-[[evidence]]
-id = "transfer-object-closure"
-at = "lines:198-268"
-from = [
+  "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Participants and Synchronization",
-  "spec.ledger#heading:### Structure Without Content",
-  "spec.extensions#heading:### Fetching Records",
+  "spec.ledger#heading:## The Object Store",
 ]
-note = "Copies the manifests and parts a record names, descending into directory trees, storing only what the receiver lacks; a missing part leaves the transfer incomplete instead of failing, so the record can travel without its content."
+note = "Defines `ObjectRoot` and verified closure transfer (`copy_from`), public snapshot publishing/restoration (`publish_snapshot`, `restore_snapshot`), file resolution, and snapshot verification."
 
 [[evidence]]
-id = "export"
-at = "lines:342-394"
-from = ["spec.ledger#heading:## Identity", "spec.ledger#heading:## The Object Store"]
-note = "Exports a file as chunked parts under a manifest whose digest of the whole is the file's identity, and a directory as its canonical tree followed by the manifests of its entries, sharing identical children."
-
-[[evidence]]
-id = "entry-kind"
-at = "lines:396-402"
-from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.shared#lines:342-394"]
-note = "Maps a tree entry to the kind of object it names."
-
-[[evidence]]
-id = "validate-tree"
-at = "lines:405-418"
-from = ["spec.ledger#heading:## Records", "spec.ledger#heading:## Identity"]
-note = "A shared tree may not contain `.git` or `.evidence`, names that collide ignoring case, or names with backslashes or colons, so restoring it cannot write outside its place."
-
-[[evidence]]
-id = "read-tree"
-at = "lines:420-454"
-from = "spec.ledger#heading:## Identity"
-note = "Reads a shared tree frame and accepts it only when the tree is canonical and the frame has exactly one manifest per entry and nothing more."
-
-[[evidence]]
-id = "stream-error"
-at = "lines:456-458"
-from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.shared#lines:420-454"]
-note = "The error for an unreadable shared snapshot stream."
-
-[[evidence]]
-id = "import"
-at = "lines:460-521"
-from = ["spec.ledger#heading:## Identity", "spec.reproduction#heading:## Waiting for Content"]
-note = "Imports a shared snapshot, checking reassembled files against the digest of the whole and every entry against the identity its tree names; content that fails is rejected and nothing is stored under it."
+id = "evptree1-codec-and-symlink-safety"
+at = "lines:598-1052"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:### Versioned object formats",
+  "code.evidence-ledger.objects.store",
+  "code.evidence-ledger.objects.tree",
+]
+note = "Implements `EVPTREE1` shared public tree framing, reserved-name and case-collision validation, multi-hop symlink containment, 4096-byte symlink target cap, and unit tests."
 
 [meta]
 title = "crates/evidence-ledger/src/shared.rs"

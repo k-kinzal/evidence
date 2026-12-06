@@ -225,6 +225,12 @@ impl Record {
             // Clear any stale public snapshot references when upgrading to confidential.
             self.adoption.plain = None;
             self.adoption.public_run = None;
+            if matches!(
+                self.adoption.pins,
+                Some(crate::adoption::Pins::Plain { .. })
+            ) {
+                self.adoption.pins = None;
+            }
             let key = layout.definition_key(true)?.ok_or_else(|| {
                 Error::Invalid("missing project key for private definition".into())
             })?;

@@ -101,15 +101,14 @@ fn canonical_bytes(record: &impl Record) -> Result<Vec<u8>> {
     let value = serde_json::to_value(record).map_err(invalid_json)?;
     let bytes = canonical_json(&value)?;
     if bytes.len() > MAX_RECORD {
-        return Err(Error::Invalid(
-            "evidence record exceeds the size limit".into(),
-        ));
+        return Err(Error::Invalid("record exceeds the size limit".into()));
     }
     Ok(bytes)
 }
 
-// Record integers must survive an ECMAScript numeric round trip across implementations.
-fn canonical_json(value: &serde_json::Value) -> Result<Vec<u8>> {
+/// Serializes a JSON value using RFC 8785 (JCS) canonical encoding and enforces the
+/// interoperable integer range `-(2^53 - 1) ..= (2^53 - 1)`.
+pub fn canonical_json(value: &serde_json::Value) -> Result<Vec<u8>> {
     fn interoperable(value: &serde_json::Value) -> bool {
         const MAX_SAFE: u64 = (1 << 53) - 1;
         match value {
@@ -146,12 +145,20 @@ pub(crate) fn invalid_json(error: serde_json::Error) -> Error {
     Error::io("distributed record", io::Error::from(error))
 }
 
-/// Issues a fresh opaque identifier for a new record history stream.
+/// Issues a fresh opaque identifier for a new record history stream (`ev_<32 hex>`).
 pub fn issue_id() -> Result<String> {
+    issue_id_with("ev_", &mut crate::entropy::OsEntropy)
+}
+
+/// Issues a fresh opaque identifier with a custom prefix using an injected [`crate::Entropy`] source.
+pub fn issue_id_with(prefix: &str, entropy: &mut dyn crate::Entropy) -> Result<String> {
     let mut bytes = [0u8; 16];
-    getrandom::fill(&mut bytes)
-        .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
-    Ok(format!("ev_{}", hex::encode(bytes)))
+    entropy.fill(&mut bytes)?;
+    let id = format!("{prefix}{}", hex::encode(bytes));
+    if !valid_record_id(&id) {
+        return Err(Error::Invalid("invalid issued identifier prefix".into()));
+    }
+    Ok(id)
 }
 
 /// Checks an identifier's ASCII spelling.
@@ -169,7 +176,7 @@ pub fn valid_name(name: &str) -> bool {
     valid_identifier(name) && name.len() <= 128
 }
 
-fn valid_record_id(id: &str) -> bool {
+pub(crate) fn valid_record_id(id: &str) -> bool {
     !id.is_empty() && !id.chars().any(char::is_control)
 }
 

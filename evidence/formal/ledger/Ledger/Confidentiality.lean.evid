@@ -1,0 +1,26 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.ledger.confidentiality"
+subject = "../../../../formal/ledger/Ledger/Confidentiality.lean"
+visibility = "public"
+
+[[evidence]]
+id = "policy-lattice-model"
+at = "lines:22-94"
+from = "spec.ledger#heading:## Confidentiality"
+note = "Defines `Visibility`, `DependencyVisibility`, full `propagateWithPolicy` (1-to-1 with Rust `propagate_with_policy`), wrapper `propagate`, and total orders `DepLe` and `ResultLe`."
+
+[[evidence]]
+id = "non-interference-and-policy-rules"
+at = "lines:95-202"
+from = "spec.ledger#heading:## Confidentiality"
+note = "Proves `no_confidential_leak`, `no_unknown_leak`, `public_implies_all_public`, `public_implies_not_requested_confidential`, `no_encryption_never_confidential`, `default_public_auto_upgrades_on_nonpublic`, `default_public_allows_public_when_all_public`, `default_encrypted_yields_confidential`, and `all_public_allows_public`."
+
+[[evidence]]
+id = "total-monotonicity-and-graph-closure"
+at = "lines:203-272"
+from = "spec.ledger#heading:## Confidentiality"
+note = "Proves full-policy non-degenerate total monotonicity (`propagateWithPolicy_monotone_total`) and multi-hop dependency-graph transitivity (`graph_confidentiality_transitive`)."
+
+[meta]
+title = "formal/ledger/Ledger/Confidentiality.lean"
+tags = ["formal", "lean4", "security"]

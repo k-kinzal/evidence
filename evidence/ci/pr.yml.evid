@@ -1,0 +1,26 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "ci.pr"
+subject = "../../.github/workflows/pr.yml"
+visibility = "public"
+
+[[evidence]]
+id = "static-docs-and-self-trace-gate"
+at = "lines:17-65"
+from = [
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "spec.verification#heading:## Usage Coverage",
+]
+note = "PR static quality gate running formatting, clippy, deny, machete, schemas, rustdoc, fuzz compile check, fresh `.evid` status gate, and narrow-coverage check."
+
+[[evidence]]
+id = "lean-formal-verification-and-tests"
+at = "lines:67-132"
+from = [
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "formal.ledger.audit_axioms",
+]
+note = "PR formal verification (`lake build` + kernel `AuditAxioms.lean`), fast + production-durability workspace tests, feature powersets, and experimental CLI checks."
+
+[meta]
+title = ".github/workflows/pr.yml"
+tags = ["ci"]

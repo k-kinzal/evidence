@@ -452,7 +452,7 @@ impl Layout {
     /// Opens the object store.
     pub(crate) fn store(&self) -> Result<Store> {
         let root = self.store_dir();
-        let store = Store::at(&root);
+        let store = Store::at(&root).with_reserved_names(RESERVED_PATH_NAMES);
         let Some(key) = self.key() else {
             return Ok(store);
         };

@@ -14,11 +14,9 @@ id = "test-directory-round-trip"
 at = "lines:17-52"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.store#lines:334-365",
-  "code.evidence-ledger.objects.store#lines:476-516",
-  "code.evidence-ledger.objects.store#lines:518-559",
-  "code.evidence-ledger.objects.store#lines:807-815",
-  "code.evidence-ledger.objects.store#lines:859-899",
+  "code.evidence-ledger.objects.store#lines:339-370",
+  "code.evidence-ledger.objects.store#lines:496-559",
+  "code.evidence-ledger.objects.store#lines:936-1028",
 ]
 note = "Checks that a stored directory has the identity computed without storing, resolves paths inside it, and materializes to the same identity."
 
@@ -26,11 +24,10 @@ note = "Checks that a stored directory has the identity computed without storing
 id = "test-failures-preserve-content"
 at = "lines:54-83"
 from = [
-  "spec.reproduction#heading:## How a Recipient Obtains Content",
+  "spec.ledger#heading:## Atomicity",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.objects.store#lines:518-559",
-  "code.evidence-ledger.objects.store#lines:161-177",
-  "code.evidence-ledger.objects.store#lines:653-691",
+  "code.evidence-ledger.objects.store#lines:539-610",
+  "code.evidence-ledger.objects.store#lines:772-842",
 ]
 note = "Checks that materializing over existing content fails and leaves it, that an encrypted write without a key fails, and that collection keeps retained objects."
 
@@ -39,7 +36,7 @@ id = "test-failed-import"
 at = "lines:85-115"
 from = [
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.objects.store#lines:237-287",
+  "code.evidence-ledger.objects.store#lines:247-337",
 ]
 note = "Checks that a failed streaming write leaves no object and no staged bytes."
 
@@ -48,10 +45,9 @@ id = "test-invalid-storage-paths"
 at = "lines:117-152"
 from = [
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.objects.store#lines:561-574",
-  "code.evidence-ledger.objects.store#lines:731-766",
-  "code.evidence-ledger.objects.store#lines:768-796",
-  "code.evidence-ledger.objects.store#lines:653-691",
+  "code.evidence-ledger.objects.store#lines:684-726",
+  "code.evidence-ledger.objects.store#lines:772-842",
+  "code.evidence-ledger.objects.store#lines:901-934",
 ]
 note = "Checks that a damaged layout is reported as an I/O error, that unrelated names are ignored, and that nothing local is removed."
 
@@ -60,9 +56,8 @@ id = "test-executable-kind"
 at = "lines:154-185"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.store#lines:859-899",
-  "code.evidence-ledger.objects.store#lines:901-925",
-  "code.evidence-ledger.objects.store#lines:518-559",
+  "code.evidence-ledger.objects.store#lines:539-610",
+  "code.evidence-ledger.objects.store#lines:987-1055",
 ]
 note = "Checks that identical bytes with and without the executable bit are distinct entries and that both are restored."
 
@@ -71,10 +66,8 @@ id = "test-tree-parser"
 at = "lines:187-238"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.tree#lines:8-50",
-  "code.evidence-ledger.objects.tree#lines:52-95",
-  "code.evidence-ledger.objects.tree#lines:116-143",
-  "code.evidence-ledger.objects.tree#lines:145-150",
+  "code.evidence-ledger.objects.tree#lines:8-65",
+  "code.evidence-ledger.objects.tree#lines:67-160",
 ]
 note = "Checks that every malformed tree encoding and invalid name is rejected with its reason, and the textual entry kinds."
 
@@ -84,7 +77,7 @@ at = "lines:240-259"
 from = [
   "spec.ledger#heading:## The Object Store",
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.store#lines:576-607",
+  "code.evidence-ledger.objects.store#lines:699-726",
 ]
 note = "Checks that verification reports trees that do not match their identity or are not well formed."
 
@@ -93,8 +86,8 @@ id = "test-one-change"
 at = "lines:261-275"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.store#lines:334-365",
-  "code.evidence-ledger.objects.store#lines:476-516",
+  "code.evidence-ledger.objects.store#lines:339-370",
+  "code.evidence-ledger.objects.store#lines:496-537",
 ]
 note = "Checks that changing one file changes the directory identity while the untouched subtree keeps its identity."
 
@@ -103,9 +96,9 @@ id = "test-filter"
 at = "lines:277-295"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.store#lines:50-59",
-  "code.evidence-ledger.objects.store#lines:334-365",
-  "code.evidence-ledger.objects.store#lines:807-815",
+  "code.evidence-ledger.objects.store#lines:50-61",
+  "code.evidence-ledger.objects.store#lines:339-370",
+  "code.evidence-ledger.objects.store#lines:936-985",
 ]
 note = "Checks that a filtered `.git` directory is not part of the identity, whether hashed or stored."
 
@@ -114,8 +107,8 @@ id = "test-verify-and-prune"
 at = "lines:297-315"
 from = [
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.objects.store#lines:576-607",
-  "code.evidence-ledger.objects.store#lines:609-691",
+  "code.evidence-ledger.objects.store#lines:699-770",
+  "code.evidence-ledger.objects.store#lines:772-842",
 ]
 note = "Checks that verification reports a tampered object and that collection removes only the unreachable one."
 
@@ -124,7 +117,7 @@ id = "test-incomplete-replica"
 at = "lines:317-349"
 from = [
   "spec.ledger#heading:### Versioned object formats",
-  "code.evidence-ledger.objects.chunks#lines:123-152",
+  "code.evidence-ledger.objects.chunks#lines:163-203",
 ]
 note = "The test shows that a missing chunk is allowed in partial verification, and that a present damaged chunk is still reported."
 
@@ -134,9 +127,9 @@ at = "lines:351-404"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.objects.store#lines:161-177",
-  "code.evidence-ledger.objects.store#lines:576-607",
-  "code.evidence-ledger.objects.store#lines:653-724",
+  "code.evidence-ledger.objects.store#lines:163-215",
+  "code.evidence-ledger.objects.store#lines:699-770",
+  "code.evidence-ledger.objects.store#lines:772-842",
 ]
 note = "Checks that plaintext and encrypted copies of the same tree are verified and collected independently, by their own retained roots."
 
@@ -146,8 +139,8 @@ at = "lines:406-450"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.store#lines:179-205",
-  "code.evidence-ledger.objects.store#lines:367-454",
+  "code.evidence-ledger.objects.store#lines:163-215",
+  "code.evidence-ledger.objects.store#lines:372-494",
 ]
 note = "Checks that a damaged private index fails the read instead of falling back to plaintext, and that an encrypted view never reads plaintext."
 
@@ -156,9 +149,9 @@ id = "test-symlinks-and-exec"
 at = "lines:452-475"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.store#lines:859-899",
-  "code.evidence-ledger.objects.store#lines:901-936",
-  "code.evidence-ledger.objects.store#lines:518-559",
+  "code.evidence-ledger.objects.store#lines:539-610",
+  "code.evidence-ledger.objects.store#lines:987-1055",
+  "code.evidence-ledger.objects.store#lines:1057-1215",
 ]
 note = "Checks that symbolic links and executable bits survive storing and materializing with the same identity."
 
@@ -167,9 +160,9 @@ id = "property-tests"
 at = "lines:477-497"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.store#lines:237-287",
-  "code.evidence-ledger.objects.store#lines:807-815",
-  "code.evidence-ledger.objects.id#lines:1-43",
+  "code.evidence-ledger.objects.store#lines:247-337",
+  "code.evidence-ledger.objects.store#lines:936-985",
+  "code.evidence-ledger.objects.id#lines:1-60",
 ]
 note = "Checks that a blob is identified by the digest of its bytes and that a directory identity does not depend on the order its files were written."
 
@@ -179,11 +172,24 @@ at = "lines:499-555"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence-ledger.objects.store#lines:289-332",
-  "code.evidence-ledger.objects.store#lines:456-474",
-  "code.evidence-ledger.objects.store#lines:576-607",
+  "code.evidence-ledger.objects.store#lines:247-337",
+  "code.evidence-ledger.objects.store#lines:372-494",
+  "code.evidence-ledger.objects.store#lines:699-726",
 ]
 note = "Checks that encrypted objects keep their plaintext identity, are never stored as plaintext, and are rejected when their ciphertext digest or final frame is wrong."
+
+[[evidence]]
+id = "test-duplicate-writes-kind-isolation-and-escaping-symlinks"
+at = "lines:557-635"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## Immutability",
+  "spec.ledger#heading:## The Object Store",
+  "code.evidence-ledger.objects.store#lines:247-337",
+  "code.evidence-ledger.objects.store#lines:539-610",
+  "code.evidence-ledger.objects.store#lines:1057-1215",
+]
+note = "Verifies plain reads and duplicate writes re-check stored bytes, blobs with tree-shaped bytes never shadow trees or their children, and materialization rejects symlinks escaping the tree root."
 
 [meta]
 title = "crates/evidence-ledger/tests/store.rs"
