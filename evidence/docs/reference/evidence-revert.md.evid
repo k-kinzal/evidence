@@ -1,117 +1,116 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.evidence-revert"
+subject = "../../../docs/reference/evidence-revert.md"
+visibility = "public"
+
+[[evidence]]
+id = "title"
+at = "lines:1-2"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-95"]
+note = "The page title names the built-in `revert` command."
+
+[[evidence]]
+id = "name"
+at = "heading:## Name"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-95"]
+note = "`revert` restores an earlier version by recording a new one, as the command table and its clap doc comment say."
+
+[[evidence]]
+id = "synopsis"
+at = "heading:## Synopsis"
+from = ["spec.interfaces#heading:### Targets", "code.evidence-cli.cli#lines:75-95"]
+note = "`revert` takes one `ID[@VERSION]` target, the form the Ledger commands use."
+
+[[evidence]]
+id = "description"
+at = "heading:## Description"
+from = [
+  "spec.ledger#heading:## Immutability",
+  "spec.ledger#heading:## History",
+  "spec.freshness#heading:## The State of a Claim",
+  "code.evidence.distributed.mod#lines:342-362",
+  "code.evidence.distributed.worktree#lines:2041-2063",
+  "code.evidence.distributed.worktree#lines:2065-2106",
+  "code.evidence.distributed.worktree#lines:2108-2129",
+  "code.evidence.distributed.worktree#lines:1888-1912",
+  "test.evidence-cli.distributed#lines:953-1044",
+  "test.evidence-cli.distributed#lines:1484-1548",
+  "test.evidence-cli.distributed#lines:198-260",
+]
+note = "A `revert` record repeats the earlier content with the current version as parent, the version by prefix from any recorded version or by default the merge base or first parent, the refusals for local edits, concurrent versions, no previous version, and conflict or unavailable versions, follow the Immutability section and the revert code, and the tests show reverts after a merge, to a named revision, and of a deletion."
+
+[[evidence]]
+id = "options"
+at = "heading:## Options"
+from = [
+  "spec.interfaces#heading:### Targets",
+  "code.evidence-cli.cli#lines:75-95",
+  "code.evidence-cli.commands#lines:136-158",
+  "doc.reference.setup#heading:## Global Options",
+]
+note = "The target is split at the last `@` into ID and version by the CLI's `revert` arm; the global options are described in the setup reference."
+
+[[evidence]]
+id = "configuration"
+at = "heading:## Configuration"
+from = [
+  "spec.ledger#heading:## History",
+  "code.evidence.format.config#lines:44-51",
+  "code.evidence.format.config#lines:94-108",
+  "code.evidence.distributed.worktree#lines:2065-2106",
+  "code.evidence.distributed.worktree#lines:555-566",
+]
+note = "`user.name` is the author of the `revert` record and configured remotes are opened for the earlier snapshot."
+
+[[evidence]]
+id = "output"
+at = "heading:## Output"
+from = [
+  "spec.interfaces#heading:### Output",
+  "code.evidence-cli.commands#lines:136-158",
+  "test.evidence-cli.distributed#lines:1484-1548",
+]
+note = "The CLI prints `Recorded VERSION for ID.` and with `--json` the `revert` key with `id` and the full `version`, which the revision test reads."
+
+[[evidence]]
+id = "exit-status"
+at = "heading:## Exit Status"
+from = [
+  "spec.interfaces#heading:### Exit Status",
+  "code.evidence-cli.main#lines:45-61",
+  "code.evidence.distributed.mod#lines:342-362",
+  "code.evidence.distributed.worktree#lines:2041-2106",
+]
+note = "Every refusal of `revert` is an error that exits 2, per the exit status table and the CLI error mapping."
+
+[[evidence]]
+id = "examples"
+at = "heading:## Examples"
+from = [
+  "spec.ledger#heading:## Immutability",
+  "code.evidence-cli.commands#lines:136-158",
+  "code.evidence-cli.commands#lines:455-483",
+  "code.evidence.distributed.worktree#lines:2041-2129",
+  "code.evidence.distributed.worktree#lines:1888-1912",
+  "test.evidence-cli.distributed#lines:953-1044",
+  "test.evidence-cli.distributed#lines:1484-1548",
+  "test.evidence-cli.distributed#lines:198-260",
+]
+note = "The transcripts show undoing a merge and restoring the merged side by prefix, returning to the first version, restoring a version of another branch, the refusal of a conflict version, and the refusal with unrecorded edits, as the revert and log code behave and the revert tests verify."
+
+[[evidence]]
+id = "see-also"
+at = "heading:## See Also"
+from = [
+  "spec.ledger#heading:## Immutability",
+  "doc.reference.evidence-log#lines:1",
+  "doc.reference.evidence-diff#lines:1",
+  "doc.reference.evidence-merge#lines:1",
+  "doc.book.basics.undoing#lines:1",
+  "doc.book.internals.ledger#lines:1",
+]
+note = "Navigational links to the log, diff, and merge references and the book chapters on undoing and the Ledger."
+
+[meta]
 title = "evidence revert"
 tags = ["docs"]
-subject = "../../../docs/reference/evidence-revert.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "title"
-select = { lines = "1-2" }
-note = "The page title names the built-in `revert` command."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } }]
-
-[[claims]]
-id = "name"
-select = { heading = "## Name" }
-note = "`revert` restores an earlier version by recording a new one, as the command table and its clap doc comment say."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } }]
-
-[[claims]]
-id = "synopsis"
-select = { heading = "## Synopsis" }
-note = "`revert` takes one `ID[@VERSION]` target, the form the Ledger commands use."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } }]
-
-[[claims]]
-id = "description"
-select = { heading = "## Description" }
-note = "A `revert` record repeats the earlier content with the current version as parent, the version by prefix from any recorded version or by default the merge base or first parent, the refusals for local edits, concurrent versions, no previous version, and conflict or unavailable versions, follow the Immutability section and the revert code, and the tests show reverts after a merge, to a named revision, and of a deletion."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "342-362" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2041-2063" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2065-2106" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2108-2129" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1888-1912" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "198-260" } }]
-
-[[claims]]
-id = "options"
-select = { heading = "## Options" }
-note = "The target is split at the last `@` into ID and version by the CLI's `revert` arm; the global options are described in the setup reference."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "136-158" } },
-  { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
-]
-
-[[claims]]
-id = "configuration"
-select = { heading = "## Configuration" }
-note = "`user.name` is the author of the `revert` record and configured remotes are opened for the earlier snapshot."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.format.config", select = { lines = "44-51" } },
-  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2065-2106" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "555-566" } }]
-
-[[claims]]
-id = "output"
-select = { heading = "## Output" }
-note = "The CLI prints `Recorded VERSION for ID.` and with `--json` the `revert` key with `id` and the full `version`, which the revision test reads."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "136-158" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } }]
-
-[[claims]]
-id = "exit-status"
-select = { heading = "## Exit Status" }
-note = "Every refusal of `revert` is an error that exits 2, per the exit status table and the CLI error mapping."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "342-362" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2041-2106" } }]
-
-[[claims]]
-id = "examples"
-select = { heading = "## Examples" }
-note = "The transcripts show undoing a merge and restoring the merged side by prefix, returning to the first version, restoring a version of another branch, the refusal of a conflict version, and the refusal with unrecorded edits, as the revert and log code behave and the revert tests verify."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "136-158" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "455-483" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2041-2129" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1888-1912" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "198-260" } }]
-
-[[claims]]
-id = "see-also"
-select = { heading = "## See Also" }
-note = "Navigational links to the log, diff, and merge references and the book chapters on undoing and the Ledger."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "doc.reference.evidence-log", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-diff", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-merge", select = { lines = "1" } },
-  { ref = "doc.book.basics.undoing", select = { lines = "1" } },
-  { ref = "doc.book.internals.ledger", select = { lines = "1" } },
-]

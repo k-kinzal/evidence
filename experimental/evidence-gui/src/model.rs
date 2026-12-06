@@ -6,14 +6,14 @@ use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail};
-use evidence_assess::report::{self, CoverageReport, RequirementCoverage, UsageReport};
+use evidence_assess::report::{self, CoverageReport, UsageReport};
 use evidence_assess::{
     Assess, AssessReport, AssessRequest, AssessmentFile, AssessmentOutcome, Assessments, Provider,
 };
 use evidence_client::{
     AddOptions, Client, ContentMode, Diagnostic, DiffFilter, Difference, Edge, Error, Health,
-    Issue, Layer, LogEntry, ObjectId, PairView, PinOptions, Project, RefVersion, Selector,
-    SyncOptions, UpdateOptions,
+    Issue, Layer, LogEntry, ObjectId, Pair, PairView, PinOptions, Project, RefVersion, Relation,
+    Selector, SyncOptions, UpdateOptions,
 };
 use evidence_graph::{GraphExtension, GraphReport, GraphRequest};
 use serde::Serialize;
@@ -67,8 +67,7 @@ impl Workspace {
         let mut rows = BTreeMap::new();
         let mut incoming: BTreeMap<String, Vec<Edge>> = BTreeMap::new();
         for pair in project.pairs() {
-            let mut edges = pair.edges();
-            edges.sort_by(|a, b| a.id.cmp(&b.id).then(a.relation.cmp(&b.relation)));
+            let edges = pair_edges(pair);
             for edge in &edges {
                 incoming.entry(edge.id.clone()).or_default().push(Edge {
                     id: pair.id.clone(),
@@ -78,8 +77,9 @@ impl Workspace {
             rows.insert(
                 pair.id.clone(),
                 Row {
-                    title: pair.file.title.clone().unwrap_or_else(|| pair.id.clone()),
-                    tags: pair.file.tags.clone(),
+                    title: meta_string(&pair.file.meta, "title")
+                        .unwrap_or_else(|| pair.id.clone()),
+                    tags: meta_tags(&pair.file.meta),
                     id: pair.id.clone(),
                     subject: pair.subject_rel.clone(),
                     content: pair.file.content_mode(),
@@ -259,13 +259,15 @@ pub(crate) struct History {
 pub(crate) struct Coverage {
     pub subject: Result<CoverageReport>,
     pub usage: Result<UsageReport>,
-    pub requirements: Result<RequirementCoverage>,
 }
 
 pub(crate) enum Detail {
     Pair {
         pair: Box<PairView>,
-        cited_requirements: BTreeMap<String, Vec<Option<String>>>,
+        description: Option<String>,
+        author: Option<String>,
+        tags: Vec<String>,
+        resolved_targets: BTreeMap<String, String>,
     },
     Assessments {
         pair: Box<PairView>,
@@ -321,7 +323,6 @@ pub(crate) fn inspect_pair(
             Detail::Coverage(Box::new(Coverage {
                 subject: report::coverage(project, pair).map_err(Into::into),
                 usage,
-                requirements: report::requirements(project, pair, None).map_err(Into::into),
             }))
         }
         Tab::Assessments => Detail::Assessments {
@@ -330,21 +331,78 @@ pub(crate) fn inspect_pair(
         },
         _ => Detail::Pair {
             pair: Box::new(project.show(pair)),
-            cited_requirements: pair
+            description: meta_string(&pair.file.meta, "description"),
+            author: meta_string(&pair.file.meta, "author"),
+            tags: meta_tags(&pair.file.meta),
+            resolved_targets: pair
                 .file
-                .all_claims()
-                .into_iter()
-                .map(|(claim, _)| {
-                    let requirements = claim
-                        .evidence
-                        .iter()
-                        .map(|reference| report::cited_requirement(reference).map(str::to_owned))
-                        .collect();
-                    (claim.id.clone(), requirements)
+                .evidence
+                .iter()
+                .flat_map(|entry| entry.from.refs())
+                .map(|reference| {
+                    let resolved = pair
+                        .resolve_target(reference.target())
+                        .unwrap_or(reference.target())
+                        .to_owned();
+                    (reference.target().to_owned(), resolved)
                 })
                 .collect(),
         },
     })
+}
+
+fn pair_edges(pair: &Pair) -> Vec<Edge> {
+    let mut edges = pair.edges();
+    for entry in pair.file.evidence.iter() {
+        let relation = if entry.is_automated() {
+            Relation::Input
+        } else {
+            Relation::Claim
+        };
+        for reference in entry.from.refs() {
+            if pair.resolve_target(reference.target()).is_some() {
+                continue;
+            }
+            let target = reference.target();
+            if target == pair.id {
+                continue;
+            }
+            let fixed = reference.is_fixed();
+            match edges
+                .iter_mut()
+                .find(|edge| edge.id == target && edge.relation == relation)
+            {
+                Some(edge) => edge.fixed &= fixed,
+                None => edges.push(Edge {
+                    id: target.to_owned(),
+                    relation,
+                    fixed,
+                }),
+            }
+        }
+    }
+    edges.sort_by(|a, b| a.id.cmp(&b.id).then(a.relation.cmp(&b.relation)));
+    edges
+}
+
+fn meta_string(meta: &BTreeMap<String, Value>, key: &str) -> Option<String> {
+    meta.get(key)
+        .and_then(Value::as_str)
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned)
+}
+
+fn meta_tags(meta: &BTreeMap<String, Value>) -> Vec<String> {
+    meta.get("tags")
+        .and_then(Value::as_array)
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 #[derive(Debug)]

@@ -1,32 +1,32 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "manifest.span-select"
-title = "crates/span-select/Cargo.toml"
-tags = ["manifest"]
 subject = "../../../crates/span-select/Cargo.toml"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "package"
-select = { lines = "1-11" }
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
+at = "lines:1-11"
+from = "spec.overview#heading:## Components"
 note = "Declares span-select, the generic crate that locates parts of text documents and knows nothing about evidence files."
 
-[[claims]]
+[[evidence]]
 id = "dependencies"
-select = { toml_pointer = "/dependencies" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "toml:/dependencies"
+from = "spec.interfaces#heading:## Selectors"
 note = "Includes source-aware parsers, XPath evaluation, CSS matching, JSON for values and indices, and optional serialization and schema support."
 
-[[claims]]
+[[evidence]]
 id = "dev-dependencies"
-select = { lines = "29-30" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:29-30"
+from = "spec.interfaces#heading:## Selectors"
 note = "Property testing of selector behavior."
 
-[[claims]]
+[[evidence]]
 id = "features"
-select = { lines = "32-38" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.overview", select = { heading = "## Components" } }]
+at = "lines:32-38"
+from = ["spec.interfaces#heading:## Selectors", "spec.overview#heading:## Components"]
 note = "Optional serialization of selectors as tables and JSON Schema generation from the same types."
+
+[meta]
+title = "crates/span-select/Cargo.toml"
+tags = ["manifest"]

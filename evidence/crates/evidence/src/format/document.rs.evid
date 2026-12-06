@@ -1,216 +1,179 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.format.document"
-title = "crates/evidence/src/format/document.rs"
-tags = ["code"]
 subject = "../../../../../crates/evidence/src/format/document.rs"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "module-header"
-select = { lines = "1-16" }
+at = "lines:1-16"
+from = ["spec.interfaces#heading:### One Subject per File", "spec.interfaces#heading:## Validation"]
 note = "Reading, validating, and writing evidence files, which end in `.evid`."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }, { ref = "spec.interfaces", select = { heading = "## Validation" } }]
 
-[[claims]]
+[[evidence]]
 id = "sidecar-paths"
-select = { lines = "18-36" }
+at = "lines:18-36"
+from = [
+  "spec.interfaces#heading:### One Subject per File",
+  "spec.interfaces#heading:### One Subject per File",
+]
 note = "An evidence file is named after its subject with `.evid` appended."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-]
 
-[[claims]]
+[[evidence]]
 id = "parsed"
-select = { lines = "38-63" }
+at = "lines:38-63"
+from = "spec.interfaces#heading:## Validation"
 note = "The result of parsing: a definition, a member file, and the diagnostics."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-]
 
-[[claims]]
+[[evidence]]
 id = "locate-lines"
-select = { lines = "65-81" }
+at = "lines:65-81"
+from = "spec.interfaces#heading:## Validation"
 note = "Labels a diagnostic with its file and the line of its JSON Pointer."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
 
-[[claims]]
+[[evidence]]
 id = "parse"
-select = { lines = "83-138" }
+at = "lines:83-138"
+from = ["spec.interfaces#heading:## Validation", "spec.interfaces#heading:## Validation"]
 note = "Validates in layers: TOML syntax, then the JSON Schema, then the file rules; a definition with errors is not returned, and later layers are not reported before earlier ones pass."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-]
 
-[[claims]]
+[[evidence]]
 id = "schema-errors"
-select = { lines = "140-180" }
+at = "lines:140-180"
+from = "spec.interfaces#heading:## Validation"
 note = "Schema errors at the offending value, replaced by a file-rule diagnostic at the same place."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
 
-[[claims]]
+[[evidence]]
 id = "from-json"
-select = { lines = "182-202" }
+at = "lines:182-202"
+from = "spec.interfaces#heading:## Validation"
 note = "Validates a composed member definition by the same schema and file rules."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-]
 
-[[claims]]
+[[evidence]]
 id = "pattern-message"
-select = { lines = "204-224" }
+at = "lines:204-224"
+from = ["spec.interfaces#heading:## Validation", "spec.interfaces#heading:### Keys by Concept"]
 note = "Readable messages for malformed IDs, durations, revisions, namespaces, and line ranges."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-]
 
-[[claims]]
+[[evidence]]
 id = "read-and-validator"
-select = { lines = "218-233" }
+at = "lines:218-233"
+from = ["spec.interfaces#heading:## Validation", "spec.overview#heading:## Components"]
 note = "Reads an evidence file from disk, and the validator built from the schema generated from the types the Core reads."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.overview", select = { heading = "## Components" } },
-]
 
-[[claims]]
+[[evidence]]
 id = "check-id-and-subject"
-select = { lines = "235-264" }
+at = "lines:235-264"
+from = [
+  "spec.interfaces#heading:### Keys by Concept",
+  "spec.interfaces#heading:### One Subject per File",
+]
 note = "File rules: the form of the evidence ID, and a `subject` that names a file or directory rather than an evidence file."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-]
 
-[[claims]]
+[[evidence]]
 id = "check-subject-writers"
-select = { lines = "265-285" }
+at = "lines:265-285"
+from = "spec.interfaces#heading:### One Subject per File"
 note = "File rule: at most one production writes the subject."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
 
-[[claims]]
+[[evidence]]
 id = "check-production-names"
-select = { lines = "286-314" }
+at = "lines:286-314"
+from = "spec.interfaces#heading:### Productions"
 note = "File rules: unique production names, and `writes` naming subject, claims, or both without repetition."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Productions" } }]
 
-[[claims]]
-id = "check-namespaces"
-select = { lines = "315-348" }
-note = "File rules: a namespace exactly when the production writes claims, and namespaces in one file may not overlap."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } }]
-
-[[claims]]
+[[evidence]]
 id = "check-inputs"
-select = { lines = "337-358" }
+at = "lines:337-358"
+from = [
+  "spec.interfaces#heading:### Claims and Citations",
+  "spec.interfaces#heading:### One Subject per File",
+]
 note = "File rules: unique input names and no subject writer reading its own present version."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-]
 
-[[claims]]
+[[evidence]]
 id = "check-marker-input"
-select = { lines = "371-384" }
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Command Markers" } },
-  { ref = "code.evidence.format.evid", select = { lines = "302-306" } },
-]
+at = "lines:371-384"
+from = "code.evidence.format.evid#lines:302-306"
 note = "Requires a subject-writing derivation and a named input covering its entire file."
 
-[[claims]]
+[[evidence]]
 id = "check-reconstruct"
-select = { lines = "359-400" }
+at = "lines:359-400"
+from = ["spec.interfaces#heading:### Productions", "spec.interfaces#heading:### Placeholders"]
 note = "Checks the command, and allows a reconstruction command only for an acquisition with locator values, using only its locator placeholders."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
-]
 
-[[claims]]
+[[evidence]]
 id = "check-verify-and-schema"
-select = { lines = "401-439" }
+at = "lines:401-439"
+from = "spec.interfaces#heading:### Productions"
 note = "Checks `[verify]` as a command, and warns that it is unused where no production writes the subject."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Productions" } }]
 
-[[claims]]
+[[evidence]]
 id = "check-claims"
-select = { lines = "442-487" }
+at = "lines:442-487"
+from = "spec.interfaces#heading:### Claims and Citations"
 note = "File rules for claims: unique IDs, at least one citation, no hand-written ID inside a namespace, and `as` only in inputs."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
-]
 
-[[claims]]
+[[evidence]]
 id = "check-action-fields"
-select = { lines = "491-520" }
+at = "lines:491-520"
+from = "spec.interfaces#heading:### Productions"
 note = "A command needs a program; `stdout` and `locator` are not allowed in `[verify]`."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Productions" } }]
 
-[[claims]]
+[[evidence]]
 id = "collect-templates"
-select = { lines = "521-552" }
+at = "lines:521-552"
+from = "spec.interfaces#heading:### Placeholders"
 note = "Collects the fields where placeholders are expanded: run, env, cwd, stdin, and locator."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" } }]
 
-[[claims]]
+[[evidence]]
 id = "check-placeholders"
-select = { lines = "553-612" }
+at = "lines:553-612"
+from = "spec.interfaces#heading:### Placeholders"
 note = "Rejects malformed placeholders, undeclared inputs, `{output}` without a subject, `{claims}` without claims or in `[verify]`, locator placeholders outside reconstruct, and `{env.NAME}` in a fixed locator value."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" } }]
 
-[[claims]]
+[[evidence]]
 id = "valid-id"
-select = { lines = "613-621" }
+at = "lines:613-621"
+from = "spec.interfaces#heading:### Keys by Concept"
 note = "The form of an evidence ID: lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Keys by Concept" } }]
 
-[[claims]]
+[[evidence]]
 id = "write-error"
-select = { lines = "623-632" }
+at = "lines:623-632"
+from = [
+  "spec.interfaces#heading:### Writing Configuration",
+  "code.evidence.format.document#lines:644",
+]
 note = "Errors writing a file atomically."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "code.evidence.format.document", select = { lines = "644-661" } },
-]
 
-[[claims]]
+[[evidence]]
 id = "definition-in"
-select = { lines = "634-637" }
+at = "lines:634-637"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.updating#heading:## The Life of a Run",
+]
 note = "Parses a definition into a value whose parts can be compared, for combining concurrent definitions value by value and detecting a changed definition."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.updating", select = { heading = "## The Life of a Run" } },
-]
 
-[[claims]]
+[[evidence]]
 id = "render"
-select = { lines = "639-642" }
+at = "lines:639-642"
+from = "spec.interfaces#heading:### Keys by Concept"
 note = "Renders a definition as TOML."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Keys by Concept" } }]
 
-[[claims]]
+[[evidence]]
 id = "atomic-write"
-select = { lines = "644-661" }
+at = "lines:644"
+from = ["spec.interfaces#heading:### Writing Configuration", "spec.ledger#heading:## Atomicity"]
 note = "Writes a file through a temporary file renamed into place, so no reader sees a partial file."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-]
 
-[[claims]]
-id = "line-of"
-select = { lines = "663-670" }
-note = "The line of a byte offset, for diagnostics."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
-
-[[claims]]
+[[evidence]]
 id = "span-of-pointer"
-select = { lines = "623-671" }
+at = "lines:623-644"
+from = "spec.interfaces#heading:## Validation"
 note = "Finds the position of the value a JSON Pointer names in a TOML document, for the line of a diagnostic."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
+
+[meta]
+title = "crates/evidence/src/format/document.rs"
+tags = ["code"]

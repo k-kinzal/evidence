@@ -1,42 +1,51 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.skills.evidence-wiki-refresh"
+subject = "../../../../../experimental/evidence-wiki/skills/evidence-wiki-refresh/SKILL.md"
+visibility = "public"
+
+[[evidence]]
+id = "front-matter-and-purpose"
+at = "lines:1-9"
+from = [
+  "spec.extensions#heading:#### Skills",
+  "spec.extensions#heading:#### The Maintenance Report",
+]
+note = "Declares the skill for `stale` and `uncited` pages."
+
+[[evidence]]
+id = "pages-to-refresh"
+at = "heading:## 1. Pages to refresh"
+from = [
+  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.freshness#heading:## The State of a Pair",
+]
+note = "Takes stale and uncited pages from the report, broken before stale before uncited, three by default."
+
+[[evidence]]
+id = "understand-why"
+at = "heading:## 2. Stale or broken: understand why"
+from = [
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.extensions#heading:### Maintenance by Agents",
+]
+note = "Acts on the reasons the Core gives for a state: a changed source, a claim never pinned, a part that moved (with the suggested new place), a missing reference, or a failed production that belongs to the source. The agent edits but does not pin on its own."
+
+[[evidence]]
+id = "uncited-articles"
+at = "heading:## 3. Uncited articles: add claims"
+from = [
+  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.model#heading:## Claims and Citations",
+]
+note = "Adds claims citing the sources of factual sections and declares navigation or synthesis as primary with a note."
+
+[[evidence]]
+id = "check"
+at = "heading:## 4. Check"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "Reads the status and the report again and reports what is still stale or unpinned."
+
+[meta]
 title = "experimental/evidence-wiki/skills/evidence-wiki-refresh/SKILL.md"
 tags = ["code"]
-subject = "../../../../../experimental/evidence-wiki/skills/evidence-wiki-refresh/SKILL.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "front-matter-and-purpose"
-select = { lines = "1-9" }
-note = "Declares the skill for `stale` and `uncited` pages."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Skills" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "pages-to-refresh"
-select = { heading = "## 1. Pages to refresh" }
-note = "Takes stale and uncited pages from the report, broken before stale before uncited, three by default."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.freshness", select = { heading = "## The State of a Pair" } }]
-
-[[claims]]
-id = "understand-why"
-select = { heading = "## 2. Stale or broken: understand why" }
-note = "Acts on the reasons the Core gives for a state: a changed source, a claim never pinned, a part that moved (with the suggested new place), a missing reference, or a failed production that belongs to the source. The agent edits but does not pin on its own."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "spec.extensions", select = { heading = "### Maintenance by Agents" } },
-]
-
-[[claims]]
-id = "uncited-articles"
-select = { heading = "## 3. Uncited articles: add claims" }
-note = "Adds claims citing the sources of factual sections and declares navigation or synthesis as primary with a note."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.model", select = { heading = "## Claims and Citations" } }]
-
-[[claims]]
-id = "check"
-select = { heading = "## 4. Check" }
-note = "Reads the status and the report again and reports what is still stale or unpinned."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]

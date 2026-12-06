@@ -1,32 +1,29 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.remove"
+subject = "../../../../crates/evidence/src/remove.rs"
+visibility = "public"
+
+[[evidence]]
+id = "imports"
+at = "lines:3-13"
+from = "spec.interfaces#heading:## The Evidence File"
+note = "Imports, shared with the deletion of members."
+
+[[evidence]]
+id = "delete"
+at = "lines:88-127"
+from = [
+  "spec.interfaces#heading:## The Evidence File",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+]
+note = "Deletes a member's evidence file and subject, never a subject outside the project, and records the removal in the local history."
+
+[[evidence]]
+id = "remove-files"
+at = "lines:88-127"
+from = ["spec.ledger#heading:## Atomicity", "spec.ledger#heading:## Sharing Through Git and Peers"]
+note = "Removes the working files and stages the deletion record through one journal transaction."
+
+[meta]
 title = "crates/evidence/src/remove.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/remove.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "imports"
-select = { lines = "3-13" }
-note = "Imports, shared with the deletion of members."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## The Evidence File" } }]
-
-[[claims]]
-id = "delete"
-select = { lines = "88-127" }
-note = "Deletes a member's evidence file and subject, never a subject outside the project, and records the removal in the local history."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## The Evidence File" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-]
-
-[[claims]]
-id = "remove-files"
-select = { lines = "88-127" }
-note = "Removes the working files and stages the deletion record through one journal transaction."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-]

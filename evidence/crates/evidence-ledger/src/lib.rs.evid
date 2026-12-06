@@ -1,23 +1,20 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.lib"
-title = "crates/evidence-ledger/src/lib.rs"
-tags = ["code"]
 subject = "../../../../crates/evidence-ledger/src/lib.rs"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "crate-boundary"
-select = { lines = "1-30" }
-evidence = [
-  { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "spec.ledger", select = { heading = "## Records" } },
-]
+at = "lines:1-30"
+from = ["spec.overview#heading:## Components", "spec.ledger#heading:## Records"]
 note = "Defines the Ledger surface for a client that supplies its own record schema."
 
-[[claims]]
+[[evidence]]
 id = "ledger-result"
-select = { lines = 22 }
-evidence = [{ ref = "code.evidence-ledger.error", select = { lines = "3-44" } }]
+at = "lines:22"
+from = "code.evidence-ledger.error#lines:3-44"
 note = "Exposes the shared Ledger result and error types."
+
+[meta]
+title = "crates/evidence-ledger/src/lib.rs"
+tags = ["code"]

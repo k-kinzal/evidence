@@ -1,206 +1,182 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.workspace"
+subject = "../../../../crates/evidence/src/workspace.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-16"
+from = [
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.updating#heading:## Order and Parallelism",
+]
+note = "Discovery of pairs and the two graphs: relations between pairs, and the run graph of productions."
+
+[[evidence]]
+id = "pair"
+at = "lines:18-38"
+from = [
+  "spec.model#heading:## Pieces of Knowledge",
+  "spec.interfaces#heading:### One Subject per File",
+]
+note = "A pair: evidence ID, evidence file, subject, the parsed definition, whether the subject lies outside the project, and its membership."
+
+[[evidence]]
+id = "relation-and-edge"
+at = "lines:40-72"
+from = [
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.freshness#heading:## The Present Version",
+]
+note = "The three kinds of edge, input, citation, and membership, and an edge that is only through fixed revisions."
+
+[[evidence]]
+id = "run-node"
+at = "lines:74-79"
+from = "spec.updating#heading:## Order and Parallelism"
+note = "A node of the run graph: one production of one pair."
+
+[[evidence]]
+id = "evid-dir"
+at = "lines:103-107"
+from = [
+  "spec.interfaces#heading:### Productions",
+  "spec.interfaces#heading:### One Subject per File",
+]
+note = "The evidence file's directory, against which relative paths in a definition are resolved."
+
+[[evidence]]
+id = "edges"
+at = "lines:109-143"
+from = "spec.model#heading:## The Knowledge Graph"
+note = "The edges of a pair: inputs, citations of written and generated claims, and its parent; citations of its own pair are not edges."
+
+[[evidence]]
+id = "dependencies"
+at = "lines:145-165"
+from = [
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.freshness#heading:## The Present Version",
+]
+note = "The pairs this pair depends on, and those whose present version matters to it because the edge is not only fixed."
+
+[[evidence]]
+id = "format"
+at = "lines:167-173"
+from = "spec.model#heading:## Pieces of Knowledge"
+note = "The subject's format: as stated, or inferred from its path."
+
+[[evidence]]
+id = "workspace-type"
+at = "lines:175-186"
+from = ["spec.model#heading:## Pieces of Knowledge", "spec.interfaces#heading:## Validation"]
+note = "All pairs of a project with the object store, the encryption setting, and the diagnostics found while loading."
+
+[[evidence]]
+id = "discovery"
+at = "lines:188-255"
+from = [
+  "spec.model#heading:## Pieces of Knowledge",
+  "spec.interfaces#heading:### What Belongs in Configuration",
+]
+note = "Finds evidence files below the root, skipping hidden paths, `.evidenceignore` patterns, `discovery.ignore`, the `.evidence` directory, and the contents of directory subjects; version control ignore files are not consulted."
+
+[[evidence]]
+id = "store-accessors"
+at = "lines:268-275"
+from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Confidentiality"]
+note = "The object store and whether new content is encrypted."
+
+[[evidence]]
+id = "load-definitions"
+at = "lines:277-312"
+from = ["spec.interfaces#heading:## Validation", "spec.model#heading:## Pieces of Knowledge"]
+note = "Parses every evidence file, leaves out files inside directory subjects, collects diagnostics, and adds each readable definition as a pair."
+
+[[evidence]]
+id = "load-checks"
+at = "lines:409-417"
+from = ["spec.interfaces#heading:## Validation", "spec.updating#heading:## Order and Parallelism"]
+note = "Runs the project-level reference checks and reports a cycle among productions."
+
+[[evidence]]
+id = "check-references"
+at = "lines:422-457"
+from = ["spec.interfaces#heading:### Claims and Citations", "spec.interfaces#heading:## Validation"]
+note = "Reports citations of unknown evidence IDs. Fixed revisions may name stored content without a working pair."
+
+[[evidence]]
+id = "insert"
+at = "lines:459-528"
+from = ["spec.interfaces#heading:### One Subject per File", "spec.interfaces#heading:## Validation"]
+note = "Adds a pair unless its evidence ID or subject is already taken, warning when the subject is outside the project."
+
+[[evidence]]
+id = "accessors"
+at = "lines:530-547"
+from = "spec.model#heading:## Pieces of Knowledge"
+note = "Member files on disk, the pairs in discovery order, and lookup by evidence ID."
+
+[[evidence]]
+id = "graph-queries"
+at = "lines:546-594"
+from = ["spec.model#heading:## The Knowledge Graph", "spec.updating#heading:## Propagation"]
+note = "Queries direct relationships and follows current-version edges transitively using one reverse index per traversal."
+
+[[evidence]]
+id = "run-graph-edges"
+at = "lines:596-648"
+from = "spec.updating#heading:## Order and Parallelism"
+note = "The run graph: a production runs after the subject writer of each non-fixed input, of its member parent, and, for a claims-only production, of its own pair."
+
+[[evidence]]
+id = "run-levels"
+at = "lines:503-543"
+from = "spec.updating#heading:## Order and Parallelism"
+note = "Divides the run graph into stages by depth, each depending only on earlier stages, and fails on a cycle."
+
+[[evidence]]
+id = "select"
+at = "lines:545-585"
+from = "spec.interfaces#heading:### Targets"
+note = "Resolves targets: an evidence ID first, otherwise a path that names a subject or evidence file, or a directory selecting every pair beneath it; a target selecting nothing is an error."
+
+[[evidence]]
+id = "find-cycle"
+at = "lines:596-628"
+from = ["spec.updating#heading:## Order and Parallelism", "code.evidence.workspace#lines:503-543"]
+note = "Names one cycle of the run graph for the error message."
+
+[[evidence]]
+id = "subject-of"
+at = "lines:630-637"
+from = "spec.interfaces#heading:### One Subject per File"
+note = "The subject of an evidence file: its own path without `.evid`, or `subject` relative to the evidence file's directory."
+
+[[evidence]]
+id = "inside"
+at = "lines:639-646"
+from = "spec.interfaces#heading:### One Subject per File"
+note = "Whether a path lies inside the project root, also through a symlinked parent."
+
+[[evidence]]
+id = "normalize"
+at = "lines:648-663"
+from = "spec.interfaces#heading:### One Subject per File"
+note = "Resolves `.` and `..` without touching the file system, since a subject may not exist yet."
+
+[[evidence]]
+id = "absolutize"
+at = "lines:665-671"
+from = "spec.interfaces#heading:### Targets"
+note = "Makes a target path relative to the working directory absolute."
+
+[[evidence]]
+id = "direct-current-dependents"
+at = "lines:587-593"
+from = "spec.model#heading:## The Knowledge Graph"
+note = "Finds the pairs that follow a single present version when checking membership and removal."
+
+[meta]
 title = "crates/evidence/src/workspace.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/workspace.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-16" }
-note = "Discovery of pairs and the two graphs: relations between pairs, and the run graph of productions."
-evidence = [
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
-]
-
-[[claims]]
-id = "pair"
-select = { lines = "18-38" }
-note = "A pair: evidence ID, evidence file, subject, the parsed definition, whether the subject lies outside the project, and its membership."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-]
-
-[[claims]]
-id = "relation-and-edge"
-select = { lines = "40-72" }
-note = "The three kinds of edge, input, citation, and membership, and an edge that is only through fixed revisions."
-evidence = [
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-]
-
-[[claims]]
-id = "run-node"
-select = { lines = "74-79" }
-note = "A node of the run graph: one production of one pair."
-evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
-
-[[claims]]
-id = "evid-dir"
-select = { lines = "103-107" }
-note = "The evidence file's directory, against which relative paths in a definition are resolved."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-]
-
-[[claims]]
-id = "edges"
-select = { lines = "109-143" }
-note = "The edges of a pair: inputs, citations of written and generated claims, and its parent; citations of its own pair are not edges."
-evidence = [{ ref = "spec.model", select = { heading = "## The Knowledge Graph" } }]
-
-[[claims]]
-id = "dependencies"
-select = { lines = "145-165" }
-note = "The pairs this pair depends on, and those whose present version matters to it because the edge is not only fixed."
-evidence = [
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-]
-
-[[claims]]
-id = "format"
-select = { lines = "167-173" }
-note = "The subject's format: as stated, or inferred from its path."
-evidence = [{ ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]
-
-[[claims]]
-id = "workspace-type"
-select = { lines = "175-186" }
-note = "All pairs of a project with the object store, the encryption setting, and the diagnostics found while loading."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-]
-
-[[claims]]
-id = "discovery"
-select = { lines = "188-255" }
-note = "Finds evidence files below the root, skipping hidden paths, `.evidenceignore` patterns, `discovery.ignore`, the `.evidence` directory, and the contents of directory subjects; version control ignore files are not consulted."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-]
-
-[[claims]]
-id = "store-accessors"
-select = { lines = "268-275" }
-note = "The object store and whether new content is encrypted."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-]
-
-[[claims]]
-id = "load-definitions"
-select = { lines = "277-312" }
-note = "Parses every evidence file, leaves out files inside directory subjects, collects diagnostics, and adds each readable definition as a pair."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-]
-
-[[claims]]
-id = "load-checks"
-select = { lines = "409-417" }
-note = "Runs the project-level reference checks and reports a cycle among productions."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
-]
-
-[[claims]]
-id = "check-references"
-select = { lines = "422-457" }
-note = "Reports citations of unknown evidence IDs. Fixed revisions may name stored content without a working pair."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-]
-
-[[claims]]
-id = "insert"
-select = { lines = "459-528" }
-note = "Adds a pair unless its evidence ID or subject is already taken, warning when the subject is outside the project."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-]
-
-[[claims]]
-id = "accessors"
-select = { lines = "530-547" }
-note = "Member files on disk, the pairs in discovery order, and lookup by evidence ID."
-evidence = [{ ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]
-
-[[claims]]
-id = "graph-queries"
-select = { lines = "546-594" }
-note = "Queries direct relationships and follows current-version edges transitively using one reverse index per traversal."
-evidence = [
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.updating", select = { heading = "## Propagation" } },
-]
-
-[[claims]]
-id = "run-graph-edges"
-select = { lines = "596-648" }
-note = "The run graph: a production runs after the subject writer of each non-fixed input, of its member parent, and, for a claims-only production, of its own pair."
-evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
-
-[[claims]]
-id = "run-levels"
-select = { lines = "503-543" }
-note = "Divides the run graph into stages by depth, each depending only on earlier stages, and fails on a cycle."
-evidence = [{ ref = "spec.updating", select = { heading = "## Order and Parallelism" } }]
-
-[[claims]]
-id = "select"
-select = { lines = "545-585" }
-note = "Resolves targets: an evidence ID first, otherwise a path that names a subject or evidence file, or a directory selecting every pair beneath it; a target selecting nothing is an error."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Targets" } }]
-
-[[claims]]
-id = "find-cycle"
-select = { lines = "596-628" }
-note = "Names one cycle of the run graph for the error message."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
-  { ref = "code.evidence.workspace", select = { lines = "503-543" } },
-]
-
-[[claims]]
-id = "subject-of"
-select = { lines = "630-637" }
-note = "The subject of an evidence file: its own path without `.evid`, or `subject` relative to the evidence file's directory."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
-
-[[claims]]
-id = "inside"
-select = { lines = "639-646" }
-note = "Whether a path lies inside the project root, also through a symlinked parent."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
-
-[[claims]]
-id = "normalize"
-select = { lines = "648-663" }
-note = "Resolves `.` and `..` without touching the file system, since a subject may not exist yet."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### One Subject per File" } }]
-
-[[claims]]
-id = "absolutize"
-select = { lines = "665-671" }
-note = "Makes a target path relative to the working directory absolute."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Targets" } }]
-
-[[claims]]
-id = "direct-current-dependents"
-select = { lines = "587-593" }
-note = "Finds the pairs that follow a single present version when checking membership and removal."
-evidence = [{ ref = "spec.model", select = { heading = "## The Knowledge Graph" } }]

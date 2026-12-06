@@ -1,193 +1,193 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-assess.cli"
+subject = "../../../../crates/evidence-assess/tests/cli.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-header-and-answer-fixture"
+at = "lines:1-21"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "code.evidence-assess.adapter#lines:11-28",
+]
+note = "Imports, the source log, and an answer choosing insufficient with a valid distribution."
+
+[[evidence]]
+id = "test-project-fixture"
+at = "lines:23-71"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "code.evidence-assess.lib#lines:251-275",
+]
+note = "A project with a log and two pairs, foo and bar, whose claims cite lines of the log; three claims cite the same line."
+
+[[evidence]]
+id = "test-command-helpers"
+at = "lines:73-89"
+from = [
+  "spec.verification#heading:## Evaluators and Credentials",
+  "code.evidence-assess.main#lines:16-51",
+]
+note = "Runs the Extension with an emptied environment holding only a test credential, optionally with an endpoint, a short deadline, and JSON output."
+
+[[evidence]]
+id = "test-incomplete-provider-configuration"
+at = "lines:91-183"
+from = [
+  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.verification#heading:## Exit Statuses",
+  "code.evidence-assess.lib#lines:117-160",
+  "code.evidence-assess.main#lines:82-91",
+  "code.evidence-assess.adapter#lines:143-212",
+]
+note = "A missing endpoint or model, a non-HTTP or unparsable endpoint, a cloudflare model that disagrees with or is missing from the endpoint, an endpoint with a query, and a missing provider credential exit with 2 and record nothing."
+
+[[evidence]]
+id = "test-missing-and-malformed-credentials"
+at = "lines:185-246"
+from = [
+  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.verification#heading:## Exit Statuses",
+  "code.evidence-assess.adapter#lines:143-212",
+]
+note = "A missing, blank, or header-invalid credential exits with 2, does not echo the credential, and records nothing."
+
+[[evidence]]
+id = "test-unknown-or-empty-claim-selection"
+at = "lines:248-274"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Exit Statuses",
+  "code.evidence-assess.lib#lines:251-275",
+]
+note = "An unknown PAIR#CLAIM and a pair without claims exit with 2 before anything is sent and record nothing."
+
+[[evidence]]
+id = "test-evaluator-fixture"
+at = "lines:276-318"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "code.evidence-assess.adapter#lines:262-327",
+]
+note = "A local evaluator that answers a fixed number of requests and returns a request ID header, and a helper that checks the exit status and reads the JSON output."
+
+[[evidence]]
+id = "test-connection-failure-is-recorded"
+at = "lines:320-400"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.verification#heading:## Exit Statuses",
+  "code.evidence-assess.lib#lines:162-249",
+  "code.evidence-assess.lib#lines:277-309",
+  "code.evidence-assess.adapter#lines:262-327",
+  "code.evidence.assessment#lines:230",
+  "code.evidence.assessment#lines:128-324",
+]
+note = "When the evaluator cannot be reached, every claim is recorded as failed with its error, the run exits with 1, and the archive keeps each request, without the credential, one question per request."
+
+[[evidence]]
+id = "test-replay-must-match-recorded-run"
+at = "lines:402-437"
+from = [
+  "spec.verification#heading:## Replaying a Run",
+  "spec.verification#heading:## Exit Statuses",
+  "code.evidence-assess.lib#lines:311-369",
+]
+note = "After the source changes and the store is pruned, a replay with another model, provider, or endpoint, or without the recorded endpoint, exits with 2 and appends nothing."
+
+[[evidence]]
+id = "test-replay-resends-archived-requests"
+at = "lines:439-479"
+from = [
+  "spec.verification#heading:## Replaying a Run",
+  "code.evidence-assess.lib#lines:311-369",
+  "code.evidence-assess.main#lines:154-181",
+  "code.evidence.assessment#lines:128-324",
+]
+note = "A replay at the recorded endpoint records a new run whose archive refers to the original and holds the same requests and results, printing one line per original result."
+
+[[evidence]]
+id = "test-https-uses-system-trust"
+at = "lines:481-546"
+from = [
+  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.verification#heading:## Exit Statuses",
+  "code.evidence-assess.adapter#lines:143-212",
+]
+note = "An HTTPS endpoint is verified with the system's trust roots: without roots nothing is sent and nothing recorded; with them the refused connection is recorded as failed for each claim."
+
+[[evidence]]
+id = "test-run-recorded-in-every-pair"
+at = "lines:548-598"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## Evaluators and Credentials",
+  "code.evidence-assess.lib#lines:162-249",
+  "code.evidence-assess.adapter#lines:278-319",
+  "code.evidence.assessment#lines:230",
+]
+note = "A run over two pairs appears with the same ID in both records, each with its own results, the records hold no text, and the archive keeps the evaluator's request ID and model."
+
+[[evidence]]
+id = "test-replay-after-pruning"
+at = "lines:548-677"
+from = [
+  "spec.verification#heading:## Replaying a Run",
+  "code.evidence-assess.lib#lines:311-369",
+  "code.evidence.assessment#lines:325-366",
+]
+note = "The test changes the files, invokes pruning, then replays the exact original requests and verifies the original and replayed runs."
+
+[[evidence]]
+id = "test-grouping-and-quoted-excerpts"
+at = "lines:628-677"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Replaying a Run",
+  "code.evidence-assess.lib#lines:277-309",
+  "code.evidence-assess.adapter#lines:214-260",
+  "code.evidence.assessment#lines:135-202",
+]
+note = "The replay sends the same requests as the original; claims citing the same text are asked in one request across pairs, with claims and citations as quoted data that no instruction repeats."
+
+[[evidence]]
+id = "test-openai-answers-by-name-and-refusal"
+at = "lines:679-743"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.verification#heading:## Exit Statuses",
+  "code.evidence-assess.adapter#lines:214-260",
+  "code.evidence-assess.adapter#lines:329-378",
+  "code.evidence-assess.adapter#lines:380-416",
+]
+note = "The openai protocol sends the credential as a bearer header and the state as input, answers are matched by name, all four probabilities are kept, and a refusal is recorded and exits with 1."
+
+[[evidence]]
+id = "test-gemini-and-workers-ai-shapes"
+at = "lines:745-801"
+from = [
+  "spec.verification#heading:## Evaluators and Credentials",
+  "code.evidence-assess.lib#lines:117-160",
+  "code.evidence-assess.adapter#lines:53-94",
+  "code.evidence-assess.adapter#lines:214-260",
+  "code.evidence-assess.adapter#lines:321-327",
+]
+note = "gemini sends its default model, the state as input and its own credential header; cloudflare takes the model from the endpoint, sends no model, and its answers are read from the result."
+
+[[evidence]]
+id = "test-invalid-distributions-fail-and-keep-response"
+at = "lines:803-845"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Exit Statuses",
+  "code.evidence-assess.adapter#lines:329-378",
+  "code.evidence-assess.adapter#lines:380-416",
+]
+note = "Answers without probabilities or with an invalid distribution are recorded as failed, the run exits with 1, and the evaluator's response stays in the archive."
+
+[meta]
 title = "crates/evidence-assess/tests/cli.rs"
 tags = ["test"]
-subject = "../../../../crates/evidence-assess/tests/cli.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-header-and-answer-fixture"
-select = { lines = "1-21" }
-note = "Imports, the source log, and an answer choosing insufficient with a valid distribution."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "11-28" } },
-]
-
-[[claims]]
-id = "test-project-fixture"
-select = { lines = "23-71" }
-note = "A project with a log and two pairs, foo and bar, whose claims cite lines of the log; three claims cite the same line."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "251-275" } },
-]
-
-[[claims]]
-id = "test-command-helpers"
-select = { lines = "73-89" }
-note = "Runs the Extension with an emptied environment holding only a test credential, optionally with an endpoint, a short deadline, and JSON output."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.main", select = { lines = "16-51" } },
-]
-
-[[claims]]
-id = "test-incomplete-provider-configuration"
-select = { lines = "91-183" }
-note = "A missing endpoint or model, a non-HTTP or unparsable endpoint, a cloudflare model that disagrees with or is missing from the endpoint, an endpoint with a query, and a missing provider credential exit with 2 and record nothing."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "117-160" } },
-  { ref = "code.evidence-assess.main", select = { lines = "82-91" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "143-212" } },
-]
-
-[[claims]]
-id = "test-missing-and-malformed-credentials"
-select = { lines = "185-246" }
-note = "A missing, blank, or header-invalid credential exits with 2, does not echo the credential, and records nothing."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "143-212" } },
-]
-
-[[claims]]
-id = "test-unknown-or-empty-claim-selection"
-select = { lines = "248-274" }
-note = "An unknown PAIR#CLAIM and a pair without claims exit with 2 before anything is sent and record nothing."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "251-275" } },
-]
-
-[[claims]]
-id = "test-evaluator-fixture"
-select = { lines = "276-318" }
-note = "A local evaluator that answers a fixed number of requests and returns a request ID header, and a helper that checks the exit status and reads the JSON output."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "262-327" } },
-]
-
-[[claims]]
-id = "test-connection-failure-is-recorded"
-select = { lines = "320-400" }
-note = "When the evaluator cannot be reached, every claim is recorded as failed with its error, the run exits with 1, and the archive keeps each request, without the credential, one question per request."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "162-249" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "277-309" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "262-327" } },
-  { ref = "code.evidence.assessment", select = { lines = 230 } },
-  { ref = "code.evidence.assessment", select = { lines = "128-324" } },
-]
-
-[[claims]]
-id = "test-replay-must-match-recorded-run"
-select = { lines = "402-437" }
-note = "After the source changes and the store is pruned, a replay with another model, provider, or endpoint, or without the recorded endpoint, exits with 2 and appends nothing."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "311-369" } },
-]
-
-[[claims]]
-id = "test-replay-resends-archived-requests"
-select = { lines = "439-479" }
-note = "A replay at the recorded endpoint records a new run whose archive refers to the original and holds the same requests and results, printing one line per original result."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "311-369" } },
-  { ref = "code.evidence-assess.main", select = { lines = "154-181" } },
-  { ref = "code.evidence.assessment", select = { lines = "128-324" } },
-]
-
-[[claims]]
-id = "test-https-uses-system-trust"
-select = { lines = "481-546" }
-note = "An HTTPS endpoint is verified with the system's trust roots: without roots nothing is sent and nothing recorded; with them the refused connection is recorded as failed for each claim."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "143-212" } },
-]
-
-[[claims]]
-id = "test-run-recorded-in-every-pair"
-select = { lines = "548-598" }
-note = "A run over two pairs appears with the same ID in both records, each with its own results, the records hold no text, and the archive keeps the evaluator's request ID and model."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "162-249" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "278-319" } },
-  { ref = "code.evidence.assessment", select = { lines = 230 } },
-]
-
-[[claims]]
-id = "test-replay-after-pruning"
-select = { lines = "548-677" }
-note = "The test changes the files, invokes pruning, then replays the exact original requests and verifies the original and replayed runs."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "311-369" } },
-  { ref = "code.evidence.assessment", select = { lines = "325-366" } },
-]
-
-[[claims]]
-id = "test-grouping-and-quoted-excerpts"
-select = { lines = "628-677" }
-note = "The replay sends the same requests as the original; claims citing the same text are asked in one request across pairs, with claims and citations as quoted data that no instruction repeats."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "277-309" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "214-260" } },
-  { ref = "code.evidence.assessment", select = { lines = "135-202" } },
-]
-
-[[claims]]
-id = "test-openai-answers-by-name-and-refusal"
-select = { lines = "679-743" }
-note = "The openai protocol sends the credential as a bearer header and the state as input, answers are matched by name, all four probabilities are kept, and a refusal is recorded and exits with 1."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "214-260" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "329-378" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "380-416" } },
-]
-
-[[claims]]
-id = "test-gemini-and-workers-ai-shapes"
-select = { lines = "745-801" }
-note = "gemini sends its default model, the state as input and its own credential header; cloudflare takes the model from the endpoint, sends no model, and its answers are read from the result."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "117-160" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "53-94" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "214-260" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "321-327" } },
-]
-
-[[claims]]
-id = "test-invalid-distributions-fail-and-keep-response"
-select = { lines = "803-845" }
-note = "Answers without probabilities or with an invalid distribution are recorded as failed, the run exits with 1, and the evaluator's response stays in the archive."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "329-378" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "380-416" } },
-]

@@ -1,157 +1,177 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.wiki"
+subject = "../../../../experimental/evidence-wiki/src/wiki.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-5"
+from = [
+  "spec.extensions#heading:### Pages",
+  "spec.extensions#heading:### Names and Links",
+  "code.evidence-wiki.wiki#lines:365-374",
+  "code.evidence-wiki.wiki#lines:325-344",
+]
+note = "The module describes included pages, the wiki metadata, and name lookup. Exact IDs and paths are handled before normalized candidates."
+
+[[evidence]]
+id = "size-limits"
+at = "lines:20-23"
+from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Search and Grep"]
+note = "Subjects above 8 MiB are not read and are shown as a download; the text of non-Markdown pages kept for search is bounded."
+
+[[evidence]]
+id = "view"
+at = "lines:25-43"
+from = "spec.extensions#heading:### Pages"
+note = "How a page shows its subject: Markdown, a table grid, text, an image, a directory, a download, or a notice that it is missing."
+
+[[evidence]]
+id = "page"
+at = "lines:45-100"
+from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:#### The Maintenance Report"]
+note = "A page: its ID, title, kind, aliases, categories, tags, description, author, view, hidden flag, claims and primary parts, headings, summary, and text; and whether it lies in the pages directory."
+
+[[evidence]]
+id = "link-and-category-ref"
+at = "lines:102-126"
+from = ["spec.extensions#heading:### Names and Links", "spec.extensions#heading:### Categories"]
+note = "A resolved link (wiki or relative Markdown link, possibly an attachment) and a category that is a page or a wanted name."
+
+[[evidence]]
+id = "rank"
+at = "lines:128-136"
+from = "spec.extensions#heading:### Names and Links"
+note = "The order in which kinds of matches are preferred: ID, title, alias, path, file name without extension."
+
+[[evidence]]
+id = "wiki-struct"
+at = "lines:138-153"
+from = [
+  "spec.extensions#heading:### Pages",
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Categories",
+  "spec.extensions#heading:## What Makes Something an Extension",
+]
+note = "The wiki state: the Core's project, the configuration, the pages, name indexes, links in both directions, categories and members, wanted categories, and a fingerprint of the files."
+
+[[evidence]]
+id = "normalize"
+at = "lines:155-159"
+from = "spec.extensions#heading:### Names and Links"
+note = "Normalization of names: case ignored, `_` as space, whitespace collapsed, trimmed."
+
+[[evidence]]
+id = "path-helpers"
+at = "lines:161-197"
+from = ["spec.extensions#heading:### Names and Links", "spec.extensions#heading:### Pages"]
+note = "Joining relative link paths against the page's directory without leaving the root, directory, file name and stem of a path, and recognising images."
+
+[[evidence]]
+id = "open-and-new"
+at = "lines:199-226"
+from = [
+  "spec.extensions#heading:### Pages",
+  "spec.extensions#heading:## What Makes Something an Extension",
+]
+note = "Opens the project through the Core and builds the wiki from its pairs and the configuration."
+
+[[evidence]]
+id = "change-detection"
+at = "lines:228-265"
+from = [
+  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions#heading:#### Tools for Agents",
+]
+note = "Fingerprints the project and the wiki configuration and reads everything again when they changed, so the wiki has no state that could fall out of step with the files."
+
+[[evidence]]
+id = "accessors"
+at = "lines:267-300"
+from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Names and Links"]
+note = "Access to the project, configuration, pages sorted by ID, visible (not hidden) pages, and lookup by ID and subject path."
+
+[[evidence]]
+id = "resolve"
+at = "lines:302-352"
+from = "spec.extensions#heading:### Names and Links"
+note = "Resolves a name: exact ID, then exact subject path, then normalized matches ordered by kind of match, visible before hidden, shorter path, then ID; a name is ambiguous when several pages match at the best kind."
+
+[[evidence]]
+id = "relations"
+at = "lines:354-402"
+from = [
+  "spec.extensions#heading:### Categories",
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Pages",
+]
+note = "Links, backlinks, categories of a page, members of a category, category pages (declared or named as one), wanted categories, and tags of visible pages."
+
+[[evidence]]
+id = "home-and-table"
+at = "lines:404-422"
+from = ["spec.extensions#heading:#### Setting Up a Wiki", "spec.extensions#heading:### Pages"]
+note = "The front page resolved by name from the configuration, and the parsed table of a table page."
+
+[[evidence]]
+id = "servable-file"
+at = "lines:447-469"
+from = ["spec.extensions#heading:### Rendering and Safety", "spec.model#heading:## Confidentiality"]
+note = "Checks each path component for hidden names and evidence or assessment sidecars, irrespective of extension case. The resolved file must be inside the project and outside protected subject paths."
+
+[[evidence]]
+id = "build-pages-and-names"
+at = "lines:438-508"
+from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Names and Links"]
+note = "Makes a page of every pair whose subject path is not under an excluded prefix and indexes each by ID, title, aliases, path with and without extension, and file name without extension."
+
+[[evidence]]
+id = "build-links"
+at = "lines:510-526"
+from = "spec.extensions#heading:### Names and Links"
+note = "Resolves the links of every page and derives the backlinks."
+
+[[evidence]]
+id = "build-categories"
+at = "lines:528-561"
+from = "spec.extensions#heading:### Categories"
+note = "Resolves the categories each page declares; members are listed by the category, and names without a page become wanted categories with their pages."
+
+[[evidence]]
+id = "resolve-links"
+at = "lines:563-604"
+from = "spec.extensions#heading:### Names and Links"
+note = "Resolves the links of a Markdown page: wiki links by name, relative Markdown links against the page's directory to a page or else to an attachment file."
+
+[[evidence]]
+id = "load-page-view"
+at = "lines:606-651"
+from = "spec.extensions#heading:### Pages"
+note = "Chooses how a subject is shown from its existence, format, and size, and reads text subjects for rendering and search."
+
+[[evidence]]
+id = "load-page-metadata"
+at = "lines:652-739"
+from = "spec.extensions#heading:### Pages"
+note = "The title is the evidence file's, else the first level-one heading, else the file name; description, tags, author, kind, aliases, categories, and hidden come from the evidence file."
+
+[[evidence]]
+id = "truncate-chars"
+at = "lines:741-747"
+from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Search and Grep"]
+note = "Shortens text on character boundaries for summaries and grep lines."
+
+[[evidence]]
+id = "tests"
+at = "lines:749-811"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "code.evidence-wiki.wiki#lines:155-159",
+  "code.evidence-wiki.wiki#lines:161-197",
+]
+note = "Unit tests: names are normalized and relative paths are joined without leaving the root."
+
+[meta]
 title = "experimental/evidence-wiki/src/wiki.rs"
 tags = ["code"]
-subject = "../../../../experimental/evidence-wiki/src/wiki.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-5" }
-note = "The module describes included pages, the wiki metadata, and name lookup. Exact IDs and paths are handled before normalized candidates."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "spec.extensions", select = { heading = "### Names and Links" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "365-374" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "325-344" } },
-]
-
-[[claims]]
-id = "size-limits"
-select = { lines = "20-23" }
-note = "Subjects above 8 MiB are not read and are shown as a download; the text of non-Markdown pages kept for search is bounded."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.extensions", select = { heading = "### Search and Grep" } }]
-
-[[claims]]
-id = "view"
-select = { lines = "25-43" }
-note = "How a page shows its subject: Markdown, a table grid, text, an image, a directory, a download, or a notice that it is missing."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "page"
-select = { lines = "45-100" }
-note = "A page: its ID, title, kind, aliases, categories, tags, description, author, view, hidden flag, claims and primary parts, headings, summary, and text; and whether it lies in the pages directory."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "link-and-category-ref"
-select = { lines = "102-126" }
-note = "A resolved link (wiki or relative Markdown link, possibly an attachment) and a category that is a page or a wanted name."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Categories" } }]
-
-[[claims]]
-id = "rank"
-select = { lines = "128-136" }
-note = "The order in which kinds of matches are preferred: ID, title, alias, path, file name without extension."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }]
-
-[[claims]]
-id = "wiki-struct"
-select = { lines = "138-153" }
-note = "The wiki state: the Core's project, the configuration, the pages, name indexes, links in both directions, categories and members, wanted categories, and a fingerprint of the files."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Categories" } }, { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } }]
-
-[[claims]]
-id = "normalize"
-select = { lines = "155-159" }
-note = "Normalization of names: case ignored, `_` as space, whitespace collapsed, trimmed."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }]
-
-[[claims]]
-id = "path-helpers"
-select = { lines = "161-197" }
-note = "Joining relative link paths against the page's directory without leaving the root, directory, file name and stem of a path, and recognising images."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "open-and-new"
-select = { lines = "199-226" }
-note = "Opens the project through the Core and builds the wiki from its pairs and the configuration."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } }]
-
-[[claims]]
-id = "change-detection"
-select = { lines = "228-265" }
-note = "Fingerprints the project and the wiki configuration and reads everything again when they changed, so the wiki has no state that could fall out of step with the files."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }, { ref = "spec.extensions", select = { heading = "### Static Site and Server" } }, { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
-
-[[claims]]
-id = "accessors"
-select = { lines = "267-300" }
-note = "Access to the project, configuration, pages sorted by ID, visible (not hidden) pages, and lookup by ID and subject path."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }]
-
-[[claims]]
-id = "resolve"
-select = { lines = "302-352" }
-note = "Resolves a name: exact ID, then exact subject path, then normalized matches ordered by kind of match, visible before hidden, shorter path, then ID; a name is ambiguous when several pages match at the best kind."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }]
-
-[[claims]]
-id = "relations"
-select = { lines = "354-402" }
-note = "Links, backlinks, categories of a page, members of a category, category pages (declared or named as one), wanted categories, and tags of visible pages."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Categories" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "home-and-table"
-select = { lines = "404-422" }
-note = "The front page resolved by name from the configuration, and the parsed table of a table page."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "servable-file"
-select = { lines = "447-469" }
-note = "Checks each path component for hidden names and evidence or assessment sidecars, irrespective of extension case. The resolved file must be inside the project and outside protected subject paths."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }, { ref = "spec.model", select = { heading = "## Confidentiality" } }]
-
-[[claims]]
-id = "build-pages-and-names"
-select = { lines = "438-508" }
-note = "Makes a page of every pair whose subject path is not under an excluded prefix and indexes each by ID, title, aliases, path with and without extension, and file name without extension."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }]
-
-[[claims]]
-id = "build-links"
-select = { lines = "510-526" }
-note = "Resolves the links of every page and derives the backlinks."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }]
-
-[[claims]]
-id = "build-categories"
-select = { lines = "528-561" }
-note = "Resolves the categories each page declares; members are listed by the category, and names without a page become wanted categories with their pages."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Categories" } }]
-
-[[claims]]
-id = "resolve-links"
-select = { lines = "563-604" }
-note = "Resolves the links of a Markdown page: wiki links by name, relative Markdown links against the page's directory to a page or else to an attachment file."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }]
-
-[[claims]]
-id = "load-page-view"
-select = { lines = "606-651" }
-note = "Chooses how a subject is shown from its existence, format, and size, and reads text subjects for rendering and search."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "load-page-metadata"
-select = { lines = "652-739" }
-note = "The title is the evidence file's, else the first level-one heading, else the file name; description, tags, author, kind, aliases, categories, and hidden come from the evidence file."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "truncate-chars"
-select = { lines = "741-747" }
-note = "Shortens text on character boundaries for summaries and grep lines."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.extensions", select = { heading = "### Search and Grep" } }]
-
-[[claims]]
-id = "tests"
-select = { lines = "749-811" }
-note = "Unit tests: names are normalized and relative paths are joined without leaving the root."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "code.evidence-wiki.wiki", select = { lines = "155-159" } }, { ref = "code.evidence-wiki.wiki", select = { lines = "161-197" } }]

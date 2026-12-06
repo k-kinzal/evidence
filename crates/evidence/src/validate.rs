@@ -2,15 +2,15 @@
 
 use jiff::Timestamp;
 
-use crate::format::{Action, Config, ContentMode, Diagnostic, LocatorValue};
-
 use crate::exec::find_program;
+use crate::format::{Command, Config, ContentMode, Diagnostic, LocatorValue};
 use crate::layout::{Layer, Layout};
 use crate::snapshot::Resolver;
 use crate::status::{ClaimHealth, evaluate_claims_at};
+use crate::subject_schema;
 use crate::workspace::{Pair, Workspace};
 
-/// Validates configuration files, every evidence file, the programs it runs, and claims.
+/// Validates configuration files, every evidence file, the programs it runs, schemas, and citations.
 /// `only` limits pair checks to the given ids.
 pub(crate) fn validate(
     layout: &Layout,
@@ -84,14 +84,9 @@ fn validate_config(layout: &Layout) -> Vec<Diagnostic> {
 fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Diagnostic> {
     let mut out = Vec::new();
     let file = &pair.evid_rel;
-    for (i, production) in pair.file.productions.iter().enumerate() {
-        for d in check_programs(pair, &production.action()) {
-            out.push(d.in_file(file).at_pointer(format!("/productions/{i}")));
-        }
-    }
-    if let Some(verify) = &pair.file.verify {
-        for d in check_programs(pair, verify) {
-            out.push(d.in_file(file).at_pointer("/verify"));
+    for (name, cmd) in &pair.file.commands {
+        for d in check_command_programs(pair, cmd) {
+            out.push(d.in_file(file).at_pointer(format!("/commands/{name}")));
         }
     }
 
@@ -104,6 +99,9 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
             )
             .in_file(file),
         );
+    }
+    if pair.file.schema.is_some() {
+        out.extend(subject_schema::check_pair(pair, resolver.ws.root()));
     }
     if let Some(snapshot) = pair
         .file
@@ -130,7 +128,7 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
                 Diagnostic::error(
                     "claim-broken",
                     format!(
-                        "claim `{}`: {}",
+                        "evidence `{}`: {}",
                         eval.status.id,
                         eval.status
                             .reasons
@@ -144,23 +142,25 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
             );
         }
     }
-    for r in crate::status::generated_orphans(pair) {
-        out.push(Diagnostic::error("generated-orphaned", r.message).in_file(file));
-    }
-    for id in pair.file.input_ids() {
-        let Some(dep) = resolver.ws.get(id) else {
-            continue;
-        };
-        if dep.file.content_mode() == ContentMode::Produced
-            && resolver.current_snapshot(dep).is_none()
-        {
-            out.push(
-                Diagnostic::warning(
-                    "input-not-ready",
-                    format!("input `{}` has not been produced yet", dep.id),
-                )
-                .in_file(file),
-            );
+    if let Some((entry, _, _)) = pair.file.subject_producer() {
+        for input in entry.from.refs() {
+            if input.is_fixed() {
+                continue;
+            }
+            let Some(dep) = resolver.ws.resolve_ref(pair, input) else {
+                continue;
+            };
+            if dep.file.content_mode() == ContentMode::Produced
+                && resolver.current_snapshot(dep).is_none()
+            {
+                out.push(
+                    Diagnostic::warning(
+                        "input-not-ready",
+                        format!("input `{}` has not been produced yet", dep.id),
+                    )
+                    .in_file(file),
+                );
+            }
         }
     }
     out
@@ -168,25 +168,36 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
 
 /// Programs that cannot be found are reported as warnings: they may exist only on the machine
 /// that runs `evidence update` (e.g. CI).
-fn check_programs(pair: &Pair, action: &Action) -> Vec<Diagnostic> {
-    let dir = match &action.cwd {
+fn check_command_programs(pair: &Pair, cmd: &Command) -> Vec<Diagnostic> {
+    let mut out = Vec::new();
+    let resolve_dir = |cwd: Option<&str>| match cwd {
         Some(cwd) if !cwd.contains('{') => pair.evid_dir().join(cwd),
         _ => pair.evid_dir().to_path_buf(),
     };
-    let commands =
-        std::iter::once(&action.run).chain(action.locator.values().filter_map(|v| match v {
-            LocatorValue::Command(c) => Some(c),
-            LocatorValue::Text(_) => None,
-        }));
-    commands
-        .filter_map(|run| run.first())
-        .filter(|program| !program.contains('{') && !program.trim().is_empty())
-        .filter(|program| find_program(program, &dir).is_none())
-        .map(|program| {
-            Diagnostic::warning(
+    let mut check = |run: &[String], cwd: Option<&str>| {
+        if let Some(program) = run.first()
+            && !program.contains('{')
+            && !program.trim().is_empty()
+            && find_program(program, &resolve_dir(cwd)).is_none()
+        {
+            out.push(Diagnostic::warning(
                 "program-not-found",
                 format!("program `{program}` was not found on PATH"),
-            )
-        })
-        .collect()
+            ));
+        }
+    };
+    check(&cmd.run, cmd.cwd.as_deref());
+    if let Some(verify) = &cmd.verify {
+        check(&verify.run, verify.cwd.as_deref().or(cmd.cwd.as_deref()));
+    }
+    if let Some(reproduce) = &cmd.reproduce {
+        let dir = reproduce.cwd.as_deref().or(cmd.cwd.as_deref());
+        check(&reproduce.run, dir);
+        for value in reproduce.locate.values() {
+            if let LocatorValue::Command(run) = value {
+                check(run, dir);
+            }
+        }
+    }
+    out
 }

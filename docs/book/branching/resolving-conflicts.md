@@ -56,7 +56,7 @@ $ evidence log summary
 sha256:e4528d957f98 conflict      subject  sha256:2d582d29dbfc sha256:5defe0358ead
 sha256:5defe0358ead pin  2026-11-28T07:23:42.216392Z    subject pin:leader pin:total  sha256:63dca4136683
 sha256:2d582d29dbfc pin  2026-11-28T07:23:43.798713Z    subject pin:leader pin:total  sha256:63dca4136683
-sha256:63dca4136683 pin  2026-11-28T07:22:44.180198Z    ~claims.leader.evidence ~claims.leader.note subject pin:leader pin:total  sha256:d371a11f0970
+sha256:63dca4136683 pin  2026-11-28T07:22:44.180198Z    ~evidence.leader.from ~evidence.leader.note subject pin:leader pin:total  sha256:d371a11f0970
 …
 ```
 
@@ -151,8 +151,8 @@ sections:
 ```console
 $ evidence status
 broken   summary  reports/summary.md
-  claim `total`: range heading=## Total: heading `## Total` is ambiguous (2 matches)
-  claim `leader`: range heading=## Leader: heading `## Leader` is ambiguous (2 matches)
+  claim `total`: range heading:## Total: heading `## Total` is ambiguous (2 matches)
+  claim `leader`: range heading:## Leader: heading `## Leader` is ambiguous (2 matches)
   …
 conflict  summary  unresolved concurrent versions
 ```
@@ -206,18 +206,18 @@ $ evidence merge main
 $
 ```
 
-Now give the summary a title on `wording` by adding `title = "Spring summary"` under `id`
+Now give the summary a title on `wording` by adding `[meta]` with `title = "Spring summary"`
 in `reports/summary.md.evid`, and record it with `evidence update`. On `main`, add
-`title = "Season summary"` instead and record that. Then merge:
+`title = "Season summary"` under `[meta]` instead and record that. Then merge:
 
 ```console
 $ evidence merge wording
-conflict  summary  unresolved title
+conflict  summary  unresolved meta.title
 ```
 
-This time the conflicting part is `title`, a single field of the evidence file. If the two
-branches had changed different fields—say, the title on one side and a claim's note on the
-other—the merge would have combined them automatically.
+This time the conflicting part is `meta.title`, a single field of the evidence file. If the
+two branches had changed different fields—say, the title on one side and a citation's note
+on the other—the merge would have combined them automatically.
 
 ### Taking One Side
 
@@ -228,9 +228,11 @@ separate copy of the project; in your own project, skip ahead to
 ```console
 $ evidence resolve summary --take theirs
 Resolved summary at sha256:e480e738044d.
-$ head -3 reports/summary.md.evid
-version = 1
+$ cat reports/summary.md.evid
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "summary"
+…
+[meta]
 title = "Spring summary"
 ```
 
@@ -253,27 +255,26 @@ TOML while you edit it:
 
 ```text
 # <<<<<<< evidence sha256:b2b5f52a59ba
-# version = 1
+# "$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 # id = "summary"
+# …
+# [meta]
 # title = "Season summary"
-# …the rest of this side…
 # >>>>>>>
 # <<<<<<< evidence sha256:b9ba46506511
-# version = 1
+# "$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 # id = "summary"
+# …
+# [meta]
 # title = "Spring summary"
-# …the rest of this side…
 # >>>>>>>
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "summary"
-title = "Season summary"
 
-[[claims]]
+[[evidence]]
 id = "total"
-evidence = ["total"]
-
-[claims.select ]
-heading = "## Total"
+at = "heading:## Total"
+from = "total"
 …
 ```
 
@@ -283,20 +284,22 @@ definition taken from one side. Replace the entire file with the definition you 
 using a title that combines both sides and removing all comment lines:
 
 ```toml
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "summary"
-title = "Spring season summary"
 
-[[claims]]
+[[evidence]]
 id = "total"
-select = { heading = "## Total" }
-evidence = ["total"]
+at = "heading:## Total"
+from = "total"
 
-[[claims]]
+[[evidence]]
 id = "leader"
-select = { heading = "## Leader" }
-evidence = ["top", { ref = "scores", select = { lines = 5 } }]
+at = "heading:## Leader"
+from = ["top", "scores#lines:5"]
 note = "Line 5 of the scores is Erin's row."
+
+[meta]
+title = "Spring season summary"
 ```
 
 Then record it with a plain update:
@@ -307,13 +310,13 @@ Everything is up to date.
 $ evidence status
 Everything is up to date.
 $ evidence log summary
-sha256:c5589a0aba2a resolve  2026-11-28T08:31:36.876906Z    ~title  sha256:f90853732cde
-sha256:f90853732cde conflict      title  sha256:b2b5f52a59ba sha256:b9ba46506511
+sha256:c5589a0aba2a resolve  2026-11-28T08:31:36.876906Z    ~meta.title  sha256:f90853732cde
+sha256:f90853732cde conflict      meta.title  sha256:b2b5f52a59ba sha256:b9ba46506511
 …
 ```
 
 The new definition is recorded as a `resolve` record on top of the conflict, listing
-`~title`—the single field that changed.
+`~meta.title`—the single field that changed.
 
 To summarize the ways to resolve a conflict:
 

@@ -7,10 +7,10 @@
 by AI agents (an "LLM wiki") while every statement stays traceable to its sources.
 
 **Role:** every pair of the project is a page. Markdown subjects are articles, CSV, TSV,
-JSON, JSONL, and TOML subjects are data grids, images are images. The evidence file gives
-the title, description, and tags; `[extensions.wiki]` adds aliases, categories, and the kind of page.
-A category page is just a Markdown file and its evidence file. Nothing is stored outside
-the project's files.
+JSON, JSONL, and TOML subjects are data grids, images are images. `[meta]` in the evidence file
+gives the title, description, tags, and author; `[meta.wiki]` adds aliases, categories, and the
+kind of page. A category page is just a Markdown file and its evidence file. Nothing is stored
+outside the project's files.
 
 ```sh
 evidence-wiki init                           # wiki config, home pair, ignore rules, skills
@@ -23,31 +23,33 @@ claude -p /evidence-wiki                     # let an agent check and maintain t
 
 ```toml
 # wiki/terms/sbom.md.evid
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "terms.sbom"
+
+[[evidence]]
+id = "definition"
+at = "heading:## Definition"
+from = ["ntia-minimum-elements#heading:## Definition"]
+
+[meta]
 title = "SBOM"
 tags = ["supply-chain"]
 
-[extensions.wiki]
+[meta.wiki]
 kind = "term"                              # article (default) | category | term
 aliases = ["Software Bill of Materials"]   # [[Software Bill of Materials]] links here
 categories = ["Supply chain"]              # category pages, by title, alias, or id
 # hidden = true                            # out of listings and search
-
-[[claims]]
-id = "definition"
-select = { heading = "## Definition" }
-evidence = [{ ref = "ntia-minimum-elements", select = { heading = "## Definition" } }]
 ```
 
 - **Links**: `[[Title]]`, `[[Title|text]]`, `[[Title#Section]]`, and relative Markdown links.
   Exact IDs and then exact paths take priority. Normalized names are ranked by ID,
   title, alias, path, and filename stem. Links to missing pages are red and lead to
   search.
-- **Categories**: a page names categories in `[extensions.wiki] categories`; the category page lists
+- **Categories**: a page names categories in `[meta.wiki] categories`; the category page lists
   its members and subcategories below its own text. Categories without a page are listed
   as wanted.
-- **Tags** come from the evidence file (`tags`); `tags.html` lists them.
+- **Tags** come from the evidence file (`[meta] tags`); `tags.html` lists them.
 - **Search**: a box with suggestions (titles and aliases; `/` focuses it), and a results
   page with snippets. Every word must match; `"quoted phrases"` stay together.
 - **Layout** (see `DESIGN.md`): a header with search and the lists of pages. A page
@@ -159,7 +161,7 @@ writing).
 | `term_candidates` | bold words, acronyms, katakana, capitalized phrases, and kanji compounds on several pages without a page |
 | `unlinked_mentions` | a page's title or alias in another page's text without a link |
 | `orphans` | pages without incoming links or categories |
-| `uncited` | articles in the pages directory without claims or primary ranges |
+| `uncited` | articles in the pages directory without evidence declarations |
 
 ## MCP: agentic search
 

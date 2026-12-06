@@ -1,37 +1,31 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-reconcile.lib"
+subject = "../../../../crates/evidence-reconcile/src/lib.rs"
+visibility = "public"
+
+[[evidence]]
+id = "state-and-service"
+at = "lines:1-53"
+from = ["spec.extensions#heading:## Reconciliation", "spec.extensions#heading:### Local Control"]
+note = "Resolve local state and expose the foreground controller and typed control interface."
+
+[[evidence]]
+id = "control-contract"
+at = "lines:55-186"
+from = [
+  "spec.extensions#heading:## Reconciliation",
+  "code.evidence.extension#lines:9-19",
+  "code.evidence.project#lines:49-55",
+  "code.evidence.project#lines:672-675",
+]
+note = "Expose typed registration, liveness, results, and scheduling operations through the Core extension interface."
+
+[[evidence]]
+id = "registered-root"
+at = "lines:188-203"
+from = ["spec.extensions#heading:## Reconciliation", "code.evidence.project#lines:57-69"]
+note = "Resolve controls to the canonical registered worktree, including exact entries whose project marker is gone."
+
+[meta]
 title = "Reconciliation extension"
 tags = ["code"]
-subject = "../../../../crates/evidence-reconcile/src/lib.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "state-and-service"
-select = { lines = "1-53" }
-note = "Resolve local state and expose the foreground controller and typed control interface."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
-  { ref = "spec.extensions", select = { heading = "### Local Control" } },
-]
-
-[[claims]]
-id = "control-contract"
-select = { lines = "55-186" }
-note = "Expose typed registration, liveness, results, and scheduling operations through the Core extension interface."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
-  { ref = "code.evidence.extension", select = { lines = "9-19" } },
-  { ref = "code.evidence.project", select = { lines = "49-55" } },
-  { ref = "code.evidence.project", select = { lines = "672-675" } },
-]
-
-[[claims]]
-id = "registered-root"
-select = { lines = "188-203" }
-note = "Resolve controls to the canonical registered worktree, including exact entries whose project marker is gone."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
-  { ref = "code.evidence.project", select = { lines = "57-69" } },
-]

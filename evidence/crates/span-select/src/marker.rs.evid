@@ -1,44 +1,48 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.span-select.marker"
-title = "crates/span-select/src/marker.rs"
-tags = ["code"]
 subject = "../../../../crates/span-select/src/marker.rs"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "has-token"
-select = { lines = "1-11" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:1-11"
+from = "spec.interfaces#heading:## Selectors"
 note = "Matches a marker name as a whole word, so `span:intro` does not match `span:intro-2`, whatever comment syntax surrounds it."
 
-[[claims]]
+[[evidence]]
 id = "resolve-scan"
-select = { lines = "13-35" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "spec.model", select = { heading = "## Parts of Knowledge" } }]
+at = "lines:13-35"
+from = ["spec.interfaces#heading:## Selectors", "spec.model#heading:## Parts of Knowledge"]
 note = "Finds the line of the `span:NAME` marker and of the `/span:NAME` marker and fails when either occurs twice."
 
-[[claims]]
+[[evidence]]
 id = "resolve-range"
-select = { lines = "36-53" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:36-53"
+from = "spec.interfaces#heading:## Selectors"
 note = "Fails when a marker is missing or the markers enclose no line, and otherwise selects the lines strictly between them."
 
-[[claims]]
+[[evidence]]
 id = "test-between-markers"
-select = { lines = "55-65" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.marker", select = { lines = "13-35" } }, { ref = "code.span-select.marker", select = { lines = "36-53" } }]
+at = "lines:55-65"
+from = [
+  "spec.interfaces#heading:## Selectors",
+  "code.span-select.marker#lines:13-35",
+  "code.span-select.marker#lines:36-53",
+]
 note = "Checks that the lines strictly between the markers are selected."
 
-[[claims]]
+[[evidence]]
 id = "test-whole-names"
-select = { lines = "67-72" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.marker", select = { lines = "1-11" } }]
+at = "lines:67-72"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.marker#lines:1-11"]
 note = "Checks that marker names do not match by prefix."
 
-[[claims]]
+[[evidence]]
 id = "test-missing-end"
-select = { lines = "74-78" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.marker", select = { lines = "36-53" } }]
+at = "lines:74-78"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.marker#lines:36-53"]
 note = "Checks that a missing end marker fails."
+
+[meta]
+title = "crates/span-select/src/marker.rs"
+tags = ["code"]

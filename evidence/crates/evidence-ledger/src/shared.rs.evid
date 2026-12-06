@@ -1,94 +1,79 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.shared"
+subject = "../../../../crates/evidence-ledger/src/shared.rs"
+visibility = "public"
+
+[[evidence]]
+id = "object-domains-and-keys"
+at = "lines:13-43"
+from = [
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "spec.ledger#heading:## The Object Store",
+]
+note = "Shared objects are plaintext snapshots, replay objects, or sealed pins, each addressed as a manifest or a part."
+
+[[evidence]]
+id = "shared-objects"
+at = "lines:46-144"
+from = [
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "spec.ledger#heading:## The Object Store",
+  "spec.ledger#heading:## Identity",
+]
+note = "The shared stores `objects/public/v1/` and `objects/confidential/v1/` of manifests and parts, read and imported by identity."
+
+[[evidence]]
+id = "verify-shared-objects"
+at = "lines:146-156"
+from = "spec.ledger#heading:## The Object Store"
+note = "Verifies the available shared parts of every domain and collects the corrupt ones, as `evidence gc` does."
+
+[[evidence]]
+id = "transfer-object-closure"
+at = "lines:198-268"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:### Structure Without Content",
+  "spec.extensions#heading:### Fetching Records",
+]
+note = "Copies the manifests and parts a record names, descending into directory trees, storing only what the receiver lacks; a missing part leaves the transfer incomplete instead of failing, so the record can travel without its content."
+
+[[evidence]]
+id = "export"
+at = "lines:342-394"
+from = ["spec.ledger#heading:## Identity", "spec.ledger#heading:## The Object Store"]
+note = "Exports a file as chunked parts under a manifest whose digest of the whole is the file's identity, and a directory as its canonical tree followed by the manifests of its entries, sharing identical children."
+
+[[evidence]]
+id = "entry-kind"
+at = "lines:396-402"
+from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.shared#lines:342-394"]
+note = "Maps a tree entry to the kind of object it names."
+
+[[evidence]]
+id = "validate-tree"
+at = "lines:405-418"
+from = ["spec.ledger#heading:## Records", "spec.ledger#heading:## Identity"]
+note = "A shared tree may not contain `.git` or `.evidence`, names that collide ignoring case, or names with backslashes or colons, so restoring it cannot write outside its place."
+
+[[evidence]]
+id = "read-tree"
+at = "lines:420-454"
+from = "spec.ledger#heading:## Identity"
+note = "Reads a shared tree frame and accepts it only when the tree is canonical and the frame has exactly one manifest per entry and nothing more."
+
+[[evidence]]
+id = "stream-error"
+at = "lines:456-458"
+from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.shared#lines:420-454"]
+note = "The error for an unreadable shared snapshot stream."
+
+[[evidence]]
+id = "import"
+at = "lines:460-521"
+from = ["spec.ledger#heading:## Identity", "spec.reproduction#heading:## Waiting for Content"]
+note = "Imports a shared snapshot, checking reassembled files against the digest of the whole and every entry against the identity its tree names; content that fails is rejected and nothing is stored under it."
+
+[meta]
 title = "crates/evidence-ledger/src/shared.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-ledger/src/shared.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "object-domains-and-keys"
-select = { lines = "13-43" }
-note = "Shared objects are plaintext snapshots, replay objects, or sealed pins, each addressed as a manifest or a part."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-]
-
-[[claims]]
-id = "shared-objects"
-select = { lines = "46-144" }
-note = "The shared stores `objects/public/v1/` and `objects/confidential/v1/` of manifests and parts, read and imported by identity."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-]
-
-[[claims]]
-id = "verify-shared-objects"
-select = { lines = "146-156" }
-note = "Verifies the available shared parts of every domain and collects the corrupt ones, as `evidence gc` does."
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
-
-[[claims]]
-id = "transfer-object-closure"
-select = { lines = "198-268" }
-note = "Copies the manifests and parts a record names, descending into directory trees, storing only what the receiver lacks; a missing part leaves the transfer incomplete instead of failing, so the record can travel without its content."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
-]
-
-[[claims]]
-id = "export"
-select = { lines = "342-394" }
-note = "Exports a file as chunked parts under a manifest whose digest of the whole is the file's identity, and a directory as its canonical tree followed by the manifests of its entries, sharing identical children."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-]
-
-[[claims]]
-id = "entry-kind"
-select = { lines = "396-402" }
-note = "Maps a tree entry to the kind of object it names."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "342-394" } },
-]
-
-[[claims]]
-id = "validate-tree"
-select = { lines = "405-418" }
-note = "A shared tree may not contain `.git` or `.evidence`, names that collide ignoring case, or names with backslashes or colons, so restoring it cannot write outside its place."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-]
-
-[[claims]]
-id = "read-tree"
-select = { lines = "420-454" }
-note = "Reads a shared tree frame and accepts it only when the tree is canonical and the frame has exactly one manifest per entry and nothing more."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
-
-[[claims]]
-id = "stream-error"
-select = { lines = "456-458" }
-note = "The error for an unreadable shared snapshot stream."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "420-454" } },
-]
-
-[[claims]]
-id = "import"
-select = { lines = "460-521" }
-note = "Imports a shared snapshot, checking reassembled files against the digest of the whole and every entry against the identity its tree names; content that fails is rejected and nothing is stored under it."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
-]

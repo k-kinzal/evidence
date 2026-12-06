@@ -1,53 +1,49 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "readme.evidence-gui"
+subject = "../../../experimental/evidence-gui/README.md"
+visibility = "public"
+
+[[evidence]]
+id = "purpose"
+at = "lines:1-5"
+from = "design.evidence-gui#heading:## Purpose and boundaries"
+
+[[evidence]]
+id = "launch"
+at = "heading:## Launch"
+from = [
+  "manifest.evidence-gui",
+  "code.evidence-gui.main",
+  "code.evidence-gui.bundle",
+  "code.evidence-gui.bundle-info",
+]
+
+[[evidence]]
+id = "desktop-controls"
+at = "heading:## Desktop controls"
+from = [
+  "design.evidence-gui#heading:## Desktop workspace",
+  "code.evidence-gui.menus",
+  "code.evidence-gui.screens",
+  "code.evidence-gui.workbench",
+]
+
+[[evidence]]
+id = "workflows"
+at = "heading:## Workflows"
+from = [
+  "design.evidence-gui#heading:## Browsing the evidence graph",
+  "design.evidence-gui#heading:## Reviewing claims and coverage",
+  "design.evidence-gui#heading:## Updating and reproducing",
+  "design.evidence-gui#heading:## History and synchronization",
+  "design.evidence-gui#heading:## Settings and tooling",
+]
+
+[[evidence]]
+id = "development"
+at = "heading:## Development"
+from = ["manifest.evidence-gui", "test.evidence-gui.model", "code.evidence-gui.input#lines:1-3"]
+
+[meta]
 title = "Evidence Workbench"
 tags = ["docs", "gui", "experimental"]
-subject = "../../../experimental/evidence-gui/README.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "purpose"
-select = { lines = "1-5" }
-evidence = [{ ref = "design.evidence-gui", select = { heading = "## Purpose and boundaries" } }]
-
-[[claims]]
-id = "launch"
-select = { heading = "## Launch" }
-evidence = [
-  { ref = "manifest.evidence-gui" },
-  { ref = "code.evidence-gui.main" },
-  { ref = "code.evidence-gui.bundle" },
-  { ref = "code.evidence-gui.bundle-info" },
-]
-
-[[claims]]
-id = "desktop-controls"
-select = { heading = "## Desktop controls" }
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
-  { ref = "code.evidence-gui.menus" },
-  { ref = "code.evidence-gui.screens" },
-  { ref = "code.evidence-gui.workbench" },
-]
-
-[[claims]]
-id = "workflows"
-select = { heading = "## Workflows" }
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Browsing the evidence graph" } },
-  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
-  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
-  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
-  { ref = "design.evidence-gui", select = { heading = "## Settings and tooling" } },
-]
-
-[[claims]]
-id = "development"
-select = { heading = "## Development" }
-evidence = [
-  { ref = "manifest.evidence-gui" },
-  { ref = "test.evidence-gui.model" },
-  { ref = "code.evidence-gui.input", select = { lines = "1-3" } },
-]

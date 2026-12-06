@@ -7,10 +7,11 @@ a value comes from. Put shared behavior, such as ignored directories and coverag
 thresholds, in the project layer, and machine-specific settings, such as peers, in the
 local layer.
 
-In an encrypted project, the default grant lets participants with the project key recover
-a confidential snapshot. Set `[storage] encryption = false` on a pair to publish it as
-plaintext. Every dependency must be public. An explicit `local_only` grant keeps the
-content in its originating worktree.
+In an encrypted project, confidential snapshots are encrypted under a random DEK
+dual-wrapped for both project-key holders and holders of the exact confidential dependency
+snapshots. Set `visibility = "public"` on a pair to publish it as plaintext (every
+dependency must be public). Set `visibility = "local"` to keep the content strictly in its
+originating worktree.
 
 Extensions are programs named `evidence-<name>` on your `PATH`. They read the project
 through `evidence --json`, return their exit status through `evidence`, and can add their

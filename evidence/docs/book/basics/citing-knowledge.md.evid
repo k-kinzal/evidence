@@ -1,174 +1,148 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.basics.citing-knowledge"
+subject = "../../../../docs/book/basics/citing-knowledge.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-8"
+from = [
+  "agents#heading:## Vision",
+  "spec.model#heading:## Two Kinds of Knowledge",
+  "spec.model#heading:## Claims and Citations",
+]
+note = "Top-anchored: written knowledge rests on its sources, and claims connect its statements to them so changes are reported."
+
+[[evidence]]
+id = "claims-references-and-pins"
+at = "heading:## Claims, References, and Pins"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "spec.model#heading:## Claims and Citations",
+  "spec.model#heading:## Parts of Knowledge",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.freshness#heading:## The State of a Claim",
+  "code.evidence.pin#lines:35-94",
+  "code.evidence.status#lines:801-822",
+]
+note = "A claim ties a part of the subject to citations that may select part of another pair, a pin records the versions cited and of the claimed part, and a difference makes the claim stale, which Evidence reports rather than rewriting the prose."
+
+[[evidence]]
+id = "writing-a-claim"
+at = "lines:45-97"
+from = [
+  "spec.interfaces#heading:### Claims and Citations",
+  "spec.interfaces#heading:### Keys by Concept",
+  "spec.model#heading:## Claims and Citations",
+  "code.evidence.format.evid#lines:490-521",
+  "code.evidence.format.evid#lines:534-542",
+  "code.evidence.format.evid#lines:544-568",
+  "code.evidence.format.evid#lines:113-140",
+  "test.evidence.format#lines:72-141",
+]
+note = "A `[[claims]]` entry has `id`, `select` for the claimed part, `evidence` as bare IDs or tables with `ref` and `select`, and an optional uninterpreted `note`; a subject that no production writes is editable."
+
+[[evidence]]
+id = "selecting-part-of-a-document"
+at = "heading:### Selecting Part of a Document"
+from = [
+  "spec.interfaces#heading:## Selectors",
+  "spec.model#heading:## Parts of Knowledge",
+  "code.span-select.lib#lines:1-30",
+  "code.span-select.lib#lines:123-164",
+  "code.span-select.lib#lines:208-253",
+  "code.span-select.markdown#lines:62-93",
+  "code.span-select.marker#lines:36-53",
+  "test.span-select.serde#lines:11-67",
+  "test.span-select.boundaries#lines:195-222",
+]
+note = "The five selectors `whole`, `lines`, `heading`, `json_pointer`, and `marker`, usable both for the claimed part and in citations, and the advice to prefer the narrowest one."
+
+[[evidence]]
+id = "pinning-claims"
+at = "heading:## Pinning Claims"
+from = [
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.updating#heading:## Updating and Pinning",
+  "spec.interfaces#heading:### Targets",
+  "code.evidence.status#lines:764-779",
+  "code.evidence.pin#lines:185-199",
+  "code.evidence.pin#lines:213-258",
+  "code.evidence.pin#lines:350-397",
+  "code.evidence-cli.commands#lines:197-243",
+  "code.evidence-cli.commands#lines:389-408",
+  "test.evidence.acceptance#lines:475-492",
+  "test.evidence.acceptance#lines:962-996",
+  "test.evidence.acceptance#lines:230-247",
+]
+note = "An unpinned claim is stale with the reason `not pinned yet`, shown per claim and by `#CLAIM`; `update --pin` takes IDs, paths, or `ID#CLAIM`, supports `--dry-run`, pins all named claims together or none, and runs no production."
+
+[[evidence]]
+id = "when-a-source-changes"
+at = "heading:## When a Source Changes"
+from = [
+  "spec.freshness#heading:## The Present Version",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.updating#heading:## Propagation",
+  "code.evidence.status#lines:801-822",
+  "code.evidence.status#lines:880-888",
+  "code.evidence.update#lines:588-612",
+  "code.evidence-cli.commands#lines:362-370",
+  "test.evidence.acceptance#lines:1049-1074",
+  "test.evidence.acceptance#lines:271-385",
+  "test.evidence.acceptance#lines:921-960",
+]
+note = "Claims follow the adopted version of produced knowledge, so the summary becomes stale only after the update adopts new results and is then reported as affected, and a cited line that did not change is not reported."
+
+[[evidence]]
+id = "revising-and-pinning-again"
+at = "heading:## Revising and Pinning Again"
+from = [
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "code.evidence.status#lines:764-779",
+  "code.evidence.status#lines:780-800",
+  "code.evidence.status#lines:801-822",
+  "code.evidence.fingerprint#lines:30-39",
+  "test.evidence.acceptance#lines:192-228",
+  "test.evidence.acceptance#lines:249-269",
+]
+note = "Editing the claimed text and changing the claim's definition are reasons of their own, and a claim is stale when a cited part, the claimed text, or its definition changed or it was never pinned, until pinned again."
+
+[[evidence]]
+id = "broken-claims"
+at = "heading:## Broken Claims"
+from = [
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.interfaces#heading:## Selectors",
+  "spec.interfaces#heading:## Validation",
+  "code.evidence.status#lines:674-725",
+  "code.evidence.status#lines:727-762",
+  "code.evidence.validate#lines:132-154",
+  "code.evidence.pin#lines:350-397",
+  "code.evidence-cli.commands#lines:197-243",
+  "code.evidence-cli.commands#lines:409-411",
+  "test.evidence.acceptance#lines:1076-1095",
+  "test.evidence.acceptance",
+]
+note = "A claim whose selector or citation cannot be resolved is broken, reported with a `claim-broken` diagnostic, and a pin request containing it records nothing and exits 1."
+
+[[evidence]]
+id = "citing-a-fixed-version"
+at = "heading:## Citing a Fixed Version"
+from = [
+  "spec.model#heading:## Versions and Identity",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.interfaces#heading:### Claims and Citations",
+  "code.evidence.format.evid#lines:570-578",
+  "code.evidence.status#lines:727-762",
+  "code.evidence.status#lines:838-878",
+  "test.evidence.acceptance#lines:271-385",
+  "test.evidence.acceptance#lines:387-405",
+  "test.evidence.acceptance#lines:430-473",
+]
+note = "`revision` fixes a citation to a full `sha256:` identity, which never becomes stale from upstream changes and is broken when that version is not in the object store."
+
+[meta]
 title = "Citing Knowledge"
 tags = ["docs"]
-subject = "../../../../docs/book/basics/citing-knowledge.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-8" }
-note = "Top-anchored: written knowledge rests on its sources, and claims connect its statements to them so changes are reported."
-evidence = [
-  { ref = "agents", select = { heading = "## Vision" } },
-  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-]
-
-[[claims]]
-id = "claims-references-and-pins"
-select = { heading = "## Claims, References, and Pins" }
-note = "A claim ties a part of the subject to citations that may select part of another pair, a pin records the versions cited and of the claimed part, and a difference makes the claim stale, which Evidence reports rather than rewriting the prose."
-evidence = [
-  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
-  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.pin", select = { lines = "35-94" } },
-  { ref = "code.evidence.status", select = { lines = "801-822" } },
-]
-
-[[claims]]
-id = "writing-a-claim"
-select = { lines = "45-97" }
-note = "A `[[claims]]` entry has `id`, `select` for the claimed part, `evidence` as bare IDs or tables with `ref` and `select`, and an optional uninterpreted `note`; a subject that no production writes is editable."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "490-521" } },
-  { ref = "code.evidence.format.evid", select = { lines = "534-542" } },
-  { ref = "code.evidence.format.evid", select = { lines = "544-568" } },
-  { ref = "code.evidence.format.evid", select = { lines = "113-140" } },
-  { ref = "test.evidence.format", select = { lines = "72-141" } },
-]
-
-[[claims]]
-id = "selecting-part-of-a-document"
-select = { heading = "### Selecting Part of a Document" }
-note = "The five selectors `whole`, `lines`, `heading`, `json_pointer`, and `marker`, usable both for the claimed part and in citations, and the advice to prefer the narrowest one."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Selectors" } },
-  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
-  { ref = "code.span-select.lib", select = { lines = "1-30" } },
-  { ref = "code.span-select.lib", select = { lines = "123-164" } },
-  { ref = "code.span-select.lib", select = { lines = "208-253" } },
-  { ref = "code.span-select.markdown", select = { lines = "62-93" } },
-  { ref = "code.span-select.marker", select = { lines = "36-53" } },
-  { ref = "test.span-select.serde", select = { lines = "11-67" } },
-  { ref = "test.span-select.boundaries", select = { lines = "195-222" } },
-]
-
-[[claims]]
-id = "pinning-claims"
-select = { heading = "## Pinning Claims" }
-note = "An unpinned claim is stale with the reason `not pinned yet`, shown per claim and by `#CLAIM`; `update --pin` takes IDs, paths, or `ID#CLAIM`, supports `--dry-run`, pins all named claims together or none, and runs no production."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
-  { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "code.evidence.status", select = { lines = "764-779" } },
-  { ref = "code.evidence.pin", select = { lines = "185-199" } },
-  { ref = "code.evidence.pin", select = { lines = "213-258" } },
-  { ref = "code.evidence.pin", select = { lines = "350-397" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "389-408" } },
-  { ref = "test.evidence.acceptance", select = { lines = "475-492" } },
-  { ref = "test.evidence.acceptance", select = { lines = "962-996" } },
-  { ref = "test.evidence.acceptance", select = { lines = "230-247" } },
-]
-
-[[claims]]
-id = "when-a-source-changes"
-select = { heading = "## When a Source Changes" }
-note = "Claims follow the adopted version of produced knowledge, so the summary becomes stale only after the update adopts new results and is then reported as affected, and a cited line that did not change is not reported."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "code.evidence.status", select = { lines = "801-822" } },
-  { ref = "code.evidence.status", select = { lines = "880-907" } },
-  { ref = "code.evidence.update", select = { lines = "588-612" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-370" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1049-1074" } },
-  { ref = "test.evidence.acceptance", select = { lines = "271-385" } },
-  { ref = "test.evidence.acceptance", select = { lines = "921-960" } },
-]
-
-[[claims]]
-id = "revising-and-pinning-again"
-select = { heading = "## Revising and Pinning Again" }
-note = "Editing the claimed text and changing the claim's definition are reasons of their own, and a claim is stale when a cited part, the claimed text, or its definition changed or it was never pinned, until pinned again."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "code.evidence.status", select = { lines = "764-779" } },
-  { ref = "code.evidence.status", select = { lines = "780-800" } },
-  { ref = "code.evidence.status", select = { lines = "801-822" } },
-  { ref = "code.evidence.fingerprint", select = { lines = "30-39" } },
-  { ref = "test.evidence.acceptance", select = { lines = "192-228" } },
-  { ref = "test.evidence.acceptance", select = { lines = "249-269" } },
-]
-
-[[claims]]
-id = "broken-claims"
-select = { heading = "## Broken Claims" }
-note = "A claim whose selector or citation cannot be resolved is broken, reported with a `claim-broken` diagnostic, and a pin request containing it records nothing and exits 1."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.interfaces", select = { heading = "## Selectors" } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.status", select = { lines = "674-725" } },
-  { ref = "code.evidence.status", select = { lines = "727-762" } },
-  { ref = "code.evidence.validate", select = { lines = "132-154" } },
-  { ref = "code.evidence.pin", select = { lines = "350-397" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "409-411" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1076-1095" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1370-1407" } },
-]
-
-[[claims]]
-id = "citing-a-fixed-version"
-select = { heading = "## Citing a Fixed Version" }
-note = "`revision` fixes a citation to a full `sha256:` identity, which never becomes stale from upstream changes and is broken when that version is not in the object store."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "code.evidence.format.evid", select = { lines = "570-578" } },
-  { ref = "code.evidence.status", select = { lines = "727-762" } },
-  { ref = "code.evidence.status", select = { lines = "838-878" } },
-  { ref = "test.evidence.acceptance", select = { lines = "271-385" } },
-  { ref = "test.evidence.acceptance", select = { lines = "387-405" } },
-  { ref = "test.evidence.acceptance", select = { lines = "430-473" } },
-]
-
-[[claims]]
-id = "statements-that-need-no-source"
-select = { heading = "## Statements That Need No Source" }
-note = "`[[primary]]` with `select` and `note` declares parts that need no citation; it changes neither status nor pinning and matters only for coverage."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence.format.evid", select = { lines = "523-531" } },
-  { ref = "code.evidence.status", select = { lines = "388-400" } },
-  { ref = "test.evidence.acceptance" },
-]
-
-[[claims]]
-id = "claims-written-by-a-production"
-select = { heading = "## Claims Written by a Production" }
-note = "A production with `writes = [\"subject\", \"claims\"]` and a `namespace` writes `{\"claims\": [...]}` to `{claims}`, and the run pins those claims against the versions it read."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
-  { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
-  { ref = "code.evidence.update", select = { lines = "1139-1224" } },
-  { ref = "code.evidence.update", select = { lines = "1227-1271" } },
-  { ref = "code.evidence.update", select = { lines = "1273-1337" } },
-  { ref = "test.evidence.acceptance", select = { lines = "528-580" } },
-  { ref = "test.evidence.project", select = { lines = "2079-2157" } },
-]

@@ -106,14 +106,12 @@ With `--json`, the result key is `status`:
 `diagnostics` entries contain `severity`, `code`, `file`, `line`, `pointer`, and
 `message`; `distributed` entries contain `id`, `code`, and `message`.
 
-`productions` entries contain `name`, `writes`, `reasons`, and available
-`succeeded_at` and `failed_at` values. A claim can also carry `generated_by`,
-`suggestion`, `note`, and `pinned_run`. Resolved reference entries can include
-`revision`. Pair and claim `notices` contain `code`, `message`,
-and optional `detail`. Notice codes include `primary-unresolvable` for a primary
-range that covers nothing, `reference-current-diff` for a fixed revision that differs
-from the current content, and `reference-pending` for a pending reference. Notices
-leave health unchanged.
+`productions` entries contain `name`, `reasons`, and available `succeeded_at` and
+`failed_at` values. A claim can also carry `suggestion`, `note`, and `pinned_run`.
+Resolved reference entries can include `revision`. Pair and claim `notices` contain
+`code`, `message`, and optional `detail`. Notice codes include `reference-current-diff`
+for a fixed revision that differs from the current content, and `reference-pending` for a
+pending reference. Notices leave health unchanged.
 
 ## Exit Status
 
@@ -153,8 +151,8 @@ stale    summary  summary.md
 modified upper  upper.txt
   shout: subject differs from the adopted version sha256:2fe8565f0de3; `evidence update` replaces it
 error[unknown-ref] ghost.md.evid: references unknown evidence `nosuch`
-error[claim-broken] ghost.md.evid: claim `c`: `nosuch`: unknown evidence `nosuch`; not pinned yet; run `evidence update --pin`
-local-only  clock  the acquisition has no reconstruction command
+error[claim-broken] ghost.md.evid: evidence `c`: `nosuch`: unknown evidence `nosuch`; not pinned yet; run `evidence update --pin`
+local-only  clock  the command has no `reproduce.run` command
 ...
 ```
 

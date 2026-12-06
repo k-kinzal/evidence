@@ -7,7 +7,7 @@ argument-hint: "[category name …] (default: everything the check reports)"
 # /evidence-wiki-update-category — category pages
 
 A category is a page (`kind = "category"`). Pages join it by naming it in
-`[extensions.wiki] categories` of their evidence file. The wiki lists members below a category page
+`[meta.wiki] categories` of their evidence file. The wiki lists members below a category page
 automatically; the category page's own text is what this skill writes: what the category
 covers and a curated overview of its members.
 
@@ -33,10 +33,10 @@ evidence-wiki new wiki/categories/<slug>.md --kind category --title "<name as wr
 ```
 
 If a category is named in several spellings, create one page and add the others as
-`aliases` in its `[extensions.wiki]` (do not rename what members wrote).
+`aliases` in its `[meta.wiki]` (do not rename what members wrote).
 
 A category can belong to a broader category (`categories = ["Security"]` in the category
-page's own `[extensions.wiki]`), which makes it a subcategory. Keep the hierarchy shallow (2–3 levels).
+page's own `[meta.wiki]`), which makes it a subcategory. Keep the hierarchy shallow (2–3 levels).
 
 ## 3. Write or update the page
 
@@ -63,22 +63,15 @@ One paragraph: what the category covers and how its pages relate.
 - Link every member reported in `missing`; keep lines for members someone added by hand.
 - Remove a line only when the page no longer names the category and is clearly unrelated.
 
-In the category's evidence file, mark the curated parts as primary (they are navigation,
-not statements of fact):
-
-```toml
-[[primary]]
-select = { whole = true }
-note = "Category overview; members are listed from their [extensions.wiki] categories."
-```
-
-If the introduction states facts from a source, cover that section with a claim instead.
+Curated navigation sections on a category page need no `[[evidence]]` entries (members are
+listed from their `[meta.wiki] categories`). If the introduction states facts from a source,
+cover that section with an `[[evidence]]` citation.
 
 ## 4. Assign categories to uncategorized articles
 
 For each article in `uncategorized`: pick one or two existing categories that fit (read
 `evidence-wiki tool wiki_overview '{}'` for the list), and add them to the article's
-`[extensions.wiki] categories`. Create a new category only when several articles share it.
+`[meta.wiki] categories`. Create a new category only when several articles share it.
 
 ## 5. Check
 

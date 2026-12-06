@@ -1,22 +1,36 @@
-//! Discovery of evidence pairs, their relations, and the run graph of productions.
+//! Discovery of evidence pairs, their relations, and the run graph of automated commands.
 //!
-//! Pairs are connected by production inputs and claim references.
-//! The run graph has one node per production and orders runs by inputs.
+//! Pairs are connected by command inputs and manual citations.
+//! The run graph has one node per automated subject producer and orders runs by inputs.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use crate::format::document::{self, EVID_SUFFIX};
-use crate::format::{Diagnostic, EvidenceFile, Format, RefVersion};
+use evidence_ledger::objects::ObjectId;
 use serde::Serialize;
 
 use crate::error::{Error, Result};
+use crate::format::document::{self, EVID_SUFFIX};
+use crate::format::{Diagnostic, EvidenceFile, Format, RefVersion, Reference};
 use crate::layout::{DIR, Layout};
+
+const EPHEMERAL_PREFIX: &str = "ev_new_";
+
+/// Whether an ID is an ephemeral read-only placeholder for a not-yet-adopted `.evid` file.
+pub(crate) fn is_ephemeral_id(id: &str) -> bool {
+    id.starts_with(EPHEMERAL_PREFIX)
+}
+
+/// Deterministic read-only placeholder ID for an untracked `.evid` file without an explicit `id`.
+pub(crate) fn ephemeral_id(evid_rel: &str) -> String {
+    let hex = ObjectId::of(evid_rel.as_bytes()).to_hex();
+    format!("{EPHEMERAL_PREFIX}{}", &hex[..16])
+}
 
 /// A subject and its evidence file.
 #[derive(Debug, Clone)]
 pub struct Pair {
-    /// Evidence id.
+    /// Ledger evidence id (or ephemeral placeholder before first adoption).
     pub id: String,
     /// Absolute path of the `.evid` file.
     pub evid_path: PathBuf,
@@ -31,15 +45,19 @@ pub struct Pair {
     /// The subject lies outside the project root (allowed, with a warning). Such subjects
     /// are never deleted by `remove`.
     pub outside_project: bool,
+    /// Resolved edges to other pairs in the workspace.
+    pub(crate) edges: Vec<Edge>,
+    /// Map from declared `Reference.target` string to resolved Ledger pair ID.
+    pub(crate) resolved_targets: BTreeMap<String, String>,
 }
 
 /// How one pair relates to another.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Relation {
-    /// An input of a production: a change is a reason to re-run it.
+    /// An input of an automated command: a change is a reason to re-run it.
     Input,
-    /// A reference of a claim: used to evaluate the claim, never to run anything.
+    /// A reference of a manual evidence entry: used to evaluate staleness, never to run anything.
     Claim,
 }
 
@@ -56,7 +74,7 @@ impl Relation {
 /// A relation from a pair to another.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Edge {
-    /// The other pair's id.
+    /// The other pair's resolved Ledger id.
     pub id: String,
     /// The relation.
     pub relation: Relation,
@@ -64,11 +82,11 @@ pub struct Edge {
     pub fixed: bool,
 }
 
-/// A node of the run graph: one production of one pair.
+/// A node of the run graph: the automated command of one pair.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub(crate) struct Node {
     pub(crate) pair: String,
-    pub(crate) production: String,
+    pub(crate) command: String,
 }
 
 impl Pair {
@@ -77,44 +95,24 @@ impl Pair {
         self.evid_path.parent().unwrap_or(Path::new("."))
     }
 
-    /// Relations to other pairs: production inputs and claim references (hand-written and
-    /// generated). One edge per `(id, relation)`; an edge is `fixed` when every reference
-    /// behind it names a fixed revision. References to the pair itself are not edges.
+    /// Resolves a declared `Reference.target` string from this pair to a Ledger pair ID, if known.
+    pub fn resolve_target<'a>(&'a self, target: &str) -> Option<&'a str> {
+        self.resolved_targets.get(target).map(String::as_str)
+    }
+
+    /// Relations to other pairs: command inputs and manual citations.
+    /// One edge per `(id, relation)`; an edge is `fixed` when every reference behind it
+    /// names a fixed revision. References to the pair itself are not edges.
     pub fn edges(&self) -> Vec<Edge> {
-        let mut out: Vec<Edge> = Vec::new();
-        let mut add = |id: &str, relation: Relation, fixed: bool| {
-            if id == self.id {
-                return;
-            }
-            match out
-                .iter_mut()
-                .find(|e| e.id == id && e.relation == relation)
-            {
-                Some(e) => e.fixed &= fixed,
-                None => out.push(Edge {
-                    id: id.to_owned(),
-                    relation,
-                    fixed,
-                }),
-            }
-        };
-        for input in self.file.productions.iter().flat_map(|p| &p.inputs) {
-            add(input.id(), Relation::Input, input.is_fixed());
-        }
-        for (claim, _) in self.file.all_claims() {
-            for r in &claim.evidence {
-                add(r.id(), Relation::Claim, r.is_fixed());
-            }
-        }
-        out
+        self.edges.clone()
     }
 
     /// Ids of every pair this one relates to (any relation), deduplicated.
     pub(crate) fn dependencies(&self) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
-        for e in self.edges() {
+        for e in &self.edges {
             if !out.contains(&e.id) {
-                out.push(e.id);
+                out.push(e.id.clone());
             }
         }
         out
@@ -123,9 +121,9 @@ impl Pair {
     /// Ids whose *current* version matters to this pair (edges that are not only fixed).
     pub(crate) fn current_dependencies(&self) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
-        for e in self.edges().into_iter().filter(|e| !e.fixed) {
+        for e in self.edges.iter().filter(|e| !e.fixed) {
             if !out.contains(&e.id) {
-                out.push(e.id);
+                out.push(e.id.clone());
             }
         }
         out
@@ -142,11 +140,17 @@ impl Pair {
 /// All pairs of a project.
 #[derive(Debug, Clone)]
 pub(crate) struct Workspace {
+    root: PathBuf,
     store: evidence_ledger::objects::Store,
     encryption: bool,
     pairs: Vec<Pair>,
     by_id: HashMap<String, usize>,
-    definitions: HashMap<PathBuf, crate::format::ObjectId>,
+    by_alias: HashMap<String, usize>,
+    by_subject_rel: HashMap<String, usize>,
+    by_evid_rel: HashMap<String, usize>,
+    by_subject_path: HashMap<PathBuf, usize>,
+    by_evid_path: HashMap<PathBuf, usize>,
+    definitions: HashMap<PathBuf, ObjectId>,
     /// Problems found while loading (parse errors, duplicate ids, unknown references, cycles).
     pub(crate) diagnostics: Vec<Diagnostic>,
 }
@@ -154,13 +158,24 @@ pub(crate) struct Workspace {
 impl Workspace {
     pub(crate) fn empty(layout: &Layout) -> Result<Self> {
         Ok(Self {
+            root: layout.root().to_path_buf(),
             store: layout.store()?,
             encryption: layout.config().config.store.encryption_enabled(),
             pairs: Vec::new(),
             by_id: HashMap::new(),
+            by_alias: HashMap::new(),
+            by_subject_rel: HashMap::new(),
+            by_evid_rel: HashMap::new(),
+            by_subject_path: HashMap::new(),
+            by_evid_path: HashMap::new(),
             definitions: HashMap::new(),
             diagnostics: Vec::new(),
         })
+    }
+
+    /// Project root directory.
+    pub(crate) fn root(&self) -> &Path {
+        &self.root
     }
 
     /// Discovers and parses every evidence file of the project.
@@ -223,7 +238,7 @@ impl Workspace {
     pub(crate) fn definition_revisions<'a>(
         &'a self,
         pair: &'a Pair,
-    ) -> impl Iterator<Item = (&'a PathBuf, &'a crate::format::ObjectId)> {
+    ) -> impl Iterator<Item = (&'a PathBuf, &'a ObjectId)> {
         self.definitions.get_key_value(&pair.evid_path).into_iter()
     }
 
@@ -245,99 +260,281 @@ impl Workspace {
         let parsed: Vec<_> = paths
             .iter()
             .map(|path| {
-                let (parsed, revision) = crate::protection::read(layout, &lock, path);
+                let (parsed, revision) = crate::protection::read_definition(path);
                 if let Some(revision) = revision {
                     ws.definitions.insert(path.clone(), revision);
                 }
                 let subject = parsed.file.as_ref().and_then(|f| subject_of(path, f));
-                (path, parsed, subject)
+                (path, parsed, subject, revision)
             })
             .collect();
         let directory_subjects: Vec<PathBuf> = parsed
             .iter()
-            .filter_map(|(_, _, s)| s.clone())
+            .filter_map(|(_, _, s, _)| s.clone())
             .filter(|s| s.is_dir())
             .collect();
-        let parsed: Vec<_> = parsed
+        let mut parsed: Vec<_> = parsed
             .into_iter()
-            .filter(|(path, _, _)| !directory_subjects.iter().any(|d| path.starts_with(d)))
+            .filter(|(path, _, _, _)| !directory_subjects.iter().any(|d| path.starts_with(d)))
             .collect();
-        let mut by_subject: HashMap<PathBuf, String> = HashMap::new();
-        for (path, parsed, subject) in &parsed {
+
+        // Determine active relative paths on disk for move-tracking.
+        let active_paths: HashSet<String> = parsed
+            .iter()
+            .map(|(path, _, _, _)| layout.relative(path))
+            .collect();
+        let mut assigned: Vec<Option<String>> = vec![None; parsed.len()];
+        let mut claimed_ids: HashSet<String> = HashSet::new();
+
+        // Pass 1: exact `.evid` path match against active Ledger heads.
+        for (idx, (path, parsed, _, _)) in parsed.iter().enumerate() {
+            if parsed.file.is_none() {
+                continue;
+            }
             let rel = layout.relative(path);
-            ws.diagnostics
-                .extend(parsed.diagnostics.iter().cloned().map(|d| d.in_file(&rel)));
-            let (Some(file), Some(subject)) = (parsed.file.clone(), subject.clone()) else {
+            if let Some(id) = lock.id_for_path(&rel)
+                && claimed_ids.insert(id.to_owned())
+            {
+                assigned[idx] = Some(id.to_owned());
+            }
+        }
+        // Pass 2: explicit `id` match against active Ledger heads.
+        for (idx, (_, parsed, _, _)) in parsed.iter().enumerate() {
+            if assigned[idx].is_some() {
+                continue;
+            }
+            if let Some(explicit) = parsed.file.as_ref().and_then(|f| f.id.as_deref())
+                && let Some(id) = lock.id_for_explicit(explicit)
+                && claimed_ids.insert(id.to_owned())
+            {
+                assigned[idx] = Some(id.to_owned());
+            }
+        }
+        // Pass 3: move-tracking by matching definition hash against disappeared heads.
+        for (idx, (_, parsed, _, revision)) in parsed.iter().enumerate() {
+            if assigned[idx].is_some() {
+                continue;
+            }
+            let Some(file) = parsed.file.as_ref() else {
                 continue;
             };
-            ws.insert(layout, &mut by_subject, path, file, subject);
+            if let Some(rev) = *revision
+                && let Some(id) =
+                    lock.match_moved(rev, file.id.as_deref(), &active_paths, &claimed_ids)
+                && claimed_ids.insert(id.clone())
+            {
+                assigned[idx] = Some(id);
+            }
+        }
+        // Pass 4: brand-new untracked files use explicit `id` when declared, else an ephemeral ID.
+        for (idx, (path, parsed, _, _)) in parsed.iter().enumerate() {
+            if assigned[idx].is_some() {
+                continue;
+            }
+            let Some(file) = parsed.file.as_ref() else {
+                continue;
+            };
+            let rel = layout.relative(path);
+            let id = file
+                .id
+                .clone()
+                .unwrap_or_else(|| ephemeral_id(&rel));
+            assigned[idx] = Some(id);
         }
 
+        let mut by_subject: HashMap<PathBuf, String> = HashMap::new();
+        for ((path, parsed, subject, _), id) in parsed.iter_mut().zip(assigned) {
+            let rel = layout.relative(path);
+            if let Some(id) = &id {
+                crate::protection::attach_state(layout, &lock, id, path, parsed);
+            }
+            ws.diagnostics
+                .extend(parsed.diagnostics.iter().cloned().map(|d| d.in_file(&rel)));
+            let (Some(file), Some(subject), Some(id)) =
+                (parsed.file.clone(), subject.clone(), id)
+            else {
+                continue;
+            };
+            ws.insert(layout, &mut by_subject, path, id, file, subject);
+        }
+
+        ws.rebuild_edges();
         ws.check_references();
         if let Err(Error::Cycle(cycle)) = ws.run_levels() {
             ws.diagnostics.push(Diagnostic::error(
                 "cycle",
-                format!("production cycle: {}", cycle.join(" -> ")),
+                format!("command dependency cycle: {}", cycle.join(" -> ")),
             ));
         }
         Ok(ws)
     }
 
-    /// Reports references to unknown local evidence IDs.
+    /// Replaces ephemeral read-only IDs with permanent Ledger-issued IDs prior to staging
+    /// new records into the Ledger.
+    pub(crate) fn issue_untracked_ids(&mut self) -> Result<bool> {
+        let mut changed = false;
+        for pair in &mut self.pairs {
+            if is_ephemeral_id(&pair.id) {
+                pair.id = evidence_ledger::issue_id()?;
+                changed = true;
+            }
+        }
+        if changed {
+            self.by_id.clear();
+            for (idx, pair) in self.pairs.iter().enumerate() {
+                self.by_id.insert(pair.id.clone(), idx);
+            }
+            self.rebuild_edges();
+        }
+        Ok(changed)
+    }
+
+    /// Resolves a target string from a pair located in `from_evid_dir`.
+    pub(crate) fn resolve_target(&self, from_evid_dir: &Path, target: &str) -> Option<&Pair> {
+        if target.starts_with("./") || target.starts_with("../") {
+            let abs = normalize(&from_evid_dir.join(target));
+            return self
+                .by_subject_path
+                .get(&abs)
+                .or_else(|| self.by_evid_path.get(&abs))
+                .map(|&i| &self.pairs[i]);
+        }
+        self.by_id
+            .get(target)
+            .or_else(|| self.by_alias.get(target))
+            .or_else(|| self.by_subject_rel.get(target))
+            .or_else(|| self.by_evid_rel.get(target))
+            .map(|&i| &self.pairs[i])
+    }
+
+    /// Resolves a [`Reference`] declared in `from_pair`.
+    pub(crate) fn resolve_ref(&self, from_pair: &Pair, reference: &Reference) -> Option<&Pair> {
+        self.resolve_target(from_pair.evid_dir(), &reference.target)
+    }
+
+    /// Recomputes every pair's resolved edges and target lookup table.
+    pub(crate) fn rebuild_edges(&mut self) {
+        let count = self.pairs.len();
+        let mut all_edges = Vec::with_capacity(count);
+        let mut all_targets = Vec::with_capacity(count);
+        for pair in &self.pairs {
+            let mut edges: Vec<Edge> = Vec::new();
+            let mut targets: BTreeMap<String, String> = BTreeMap::new();
+            let mut add = |reference: &Reference, relation: Relation| {
+                let Some(target_pair) = self.resolve_ref(pair, reference) else {
+                    return;
+                };
+                targets.insert(reference.target.clone(), target_pair.id.clone());
+                if target_pair.id == pair.id {
+                    return;
+                }
+                let fixed = reference.is_fixed();
+                match edges
+                    .iter_mut()
+                    .find(|e| e.id == target_pair.id && e.relation == relation)
+                {
+                    Some(e) => e.fixed &= fixed,
+                    None => edges.push(Edge {
+                        id: target_pair.id.clone(),
+                        relation,
+                        fixed,
+                    }),
+                }
+            };
+            for entry in &pair.file.evidence {
+                let relation = if entry.is_automated() {
+                    Relation::Input
+                } else {
+                    Relation::Claim
+                };
+                for r in entry.from.refs() {
+                    add(r, relation);
+                }
+            }
+            all_edges.push(edges);
+            all_targets.push(targets);
+        }
+        for ((pair, edges), targets) in self
+            .pairs
+            .iter_mut()
+            .zip(all_edges)
+            .zip(all_targets)
+        {
+            pair.edges = edges;
+            pair.resolved_targets = targets;
+        }
+    }
+
+    /// Reports references to unknown local evidence targets and self-input cycles.
     /// A fixed revision can resolve even after its working definition is gone.
     fn check_references(&mut self) {
         let mut found = Vec::new();
         for pair in &self.pairs {
-            let refs = pair
-                .file
-                .productions
-                .iter()
-                .flat_map(|p| p.inputs.iter())
-                .chain(
-                    pair.file
-                        .all_claims()
-                        .into_iter()
-                        .flat_map(|(c, _)| &c.evidence),
-                );
             let mut reported: Vec<&str> = Vec::new();
-            for r in refs {
-                let target = self.get(r.id());
-                if target.is_none()
-                    && r.version() == RefVersion::Current
-                    && !reported.contains(&r.id())
-                {
-                    reported.push(r.id());
-                    found.push(
-                        Diagnostic::error(
-                            "unknown-ref",
-                            format!("references unknown evidence `{}`", r.id()),
-                        )
-                        .in_file(&pair.evid_rel),
-                    );
+            for entry in &pair.file.evidence {
+                for r in entry.from.refs() {
+                    let target = self.resolve_ref(pair, r);
+                    if target.is_none()
+                        && r.version() == RefVersion::Current
+                        && !reported.contains(&r.target.as_str())
+                    {
+                        reported.push(r.target.as_str());
+                        found.push(
+                            Diagnostic::error(
+                                "unknown-ref",
+                                format!("references unknown evidence `{}`", r.target),
+                            )
+                            .in_file(&pair.evid_rel),
+                        );
+                    }
+                    if entry.is_automated()
+                        && !r.is_fixed()
+                        && target.is_some_and(|t| t.id == pair.id)
+                    {
+                        found.push(
+                            Diagnostic::error(
+                                "self-input",
+                                "an automated command cannot take the current version of its own subject as an input; use `{subject}` or a fixed revision",
+                            )
+                            .in_file(&pair.evid_rel),
+                        );
+                    }
                 }
             }
         }
         self.diagnostics.extend(found);
     }
 
-    /// Adds a pair, unless its id or subject is taken.
+    /// Adds a pair, unless its id, alias, or subject is taken.
     fn insert(
         &mut self,
         layout: &Layout,
         by_subject: &mut HashMap<PathBuf, String>,
         path: &Path,
+        id: String,
         file: EvidenceFile,
         subject: PathBuf,
     ) {
-        let ws = self;
         let rel = layout.relative(path);
-        if let Some(&existing) = ws.by_id.get(&file.id) {
-            ws.diagnostics.push(
+        if let Some(&existing) = self.by_id.get(&id) {
+            self.diagnostics.push(
+                Diagnostic::error(
+                    "duplicate-id",
+                    format!("id `{id}` is already used by {}", self.pairs[existing].evid_rel),
+                )
+                .in_file(&rel),
+            );
+            return;
+        }
+        if let Some(alias) = &file.id
+            && let Some(&existing) = self.by_alias.get(alias).or_else(|| self.by_id.get(alias))
+        {
+            self.diagnostics.push(
                 Diagnostic::error(
                     "duplicate-id",
                     format!(
-                        "id `{}` is already used by {}",
-                        file.id, ws.pairs[existing].evid_rel
+                        "id `{alias}` is already used by {}",
+                        self.pairs[existing].evid_rel
                     ),
                 )
                 .in_file(&rel),
@@ -345,7 +542,7 @@ impl Workspace {
             return;
         }
         if let Some(other) = by_subject.get(&subject) {
-            ws.diagnostics.push(
+            self.diagnostics.push(
                 Diagnostic::error(
                     "duplicate-subject",
                     format!(
@@ -360,7 +557,7 @@ impl Workspace {
         }
         let outside_project = !inside(layout.root(), &subject);
         if outside_project {
-            ws.diagnostics.push(
+            self.diagnostics.push(
                 Diagnostic::warning(
                     "subject-outside-project",
                     format!(
@@ -373,16 +570,27 @@ impl Workspace {
                 .at_pointer("/subject"),
             );
         }
+        let subject_rel = layout.relative(&subject);
+        let idx = self.pairs.len();
         by_subject.insert(subject.clone(), rel.clone());
-        ws.by_id.insert(file.id.clone(), ws.pairs.len());
-        ws.pairs.push(Pair {
-            id: file.id.clone(),
-            subject_rel: layout.relative(&subject),
+        self.by_id.insert(id.clone(), idx);
+        if let Some(alias) = &file.id {
+            self.by_alias.insert(alias.clone(), idx);
+        }
+        self.by_subject_rel.insert(subject_rel.clone(), idx);
+        self.by_evid_rel.insert(rel.clone(), idx);
+        self.by_subject_path.insert(subject.clone(), idx);
+        self.by_evid_path.insert(path.to_path_buf(), idx);
+        self.pairs.push(Pair {
+            id,
+            subject_rel,
             evid_path: path.to_path_buf(),
             subject_path: subject,
             evid_rel: rel,
             file,
             outside_project,
+            edges: Vec::new(),
+            resolved_targets: BTreeMap::new(),
         });
     }
 
@@ -391,13 +599,26 @@ impl Workspace {
         &self.pairs
     }
 
-    /// Looks up a pair by id.
+    /// Looks up a pair by Ledger ID, explicit alias `id`, project-relative subject path,
+    /// or project-relative `.evid` path.
     pub(crate) fn get(&self, id: &str) -> Option<&Pair> {
-        self.by_id.get(id).map(|&i| &self.pairs[i])
+        self.by_id
+            .get(id)
+            .or_else(|| self.by_alias.get(id))
+            .or_else(|| self.by_subject_rel.get(id))
+            .or_else(|| self.by_evid_rel.get(id))
+            .map(|&i| &self.pairs[i])
     }
 
     pub(crate) fn get_mut(&mut self, id: &str) -> Option<&mut Pair> {
-        self.by_id.get(id).copied().map(move |i| &mut self.pairs[i])
+        let idx = self
+            .by_id
+            .get(id)
+            .or_else(|| self.by_alias.get(id))
+            .or_else(|| self.by_subject_rel.get(id))
+            .or_else(|| self.by_evid_rel.get(id))
+            .copied()?;
+        Some(&mut self.pairs[idx])
     }
 
     /// Pairs this pair relates to (any relation) that exist in the workspace.
@@ -414,14 +635,17 @@ impl Workspace {
 
     /// Pairs that relate directly to `id` (any relation).
     pub(crate) fn dependents(&self, id: &str) -> Vec<&Pair> {
+        let Some(target) = self.get(id) else {
+            return Vec::new();
+        };
+        let target_id = target.id.as_str();
         self.pairs
             .iter()
-            .filter(|p| p.dependencies().iter().any(|d| d == id))
+            .filter(|p| p.dependencies().iter().any(|d| d == target_id))
             .collect()
     }
 
-    /// Indexes reverse edges that follow the current version. Build this from the current
-    /// workspace for each traversal, since adoption can replace generated claims.
+    /// Indexes reverse edges that follow the current version.
     pub(crate) fn current_dependents_index(&self) -> HashMap<String, Vec<&Pair>> {
         let mut dependents = HashMap::<_, Vec<_>>::new();
         for pair in &self.pairs {
@@ -434,9 +658,12 @@ impl Workspace {
 
     /// Every pair whose current version of `id` matters, transitively, in discovery order.
     pub(crate) fn downstream(&self, id: &str) -> Vec<&Pair> {
+        let Some(start) = self.get(id) else {
+            return Vec::new();
+        };
         let dependents = self.current_dependents_index();
         let mut seen = HashSet::new();
-        let mut stack = vec![id];
+        let mut stack = vec![start.id.as_str()];
         while let Some(current) = stack.pop() {
             for dep in dependents.get(current).into_iter().flatten() {
                 if seen.insert(dep.id.as_str()) {
@@ -450,57 +677,54 @@ impl Workspace {
             .collect()
     }
 
-    /// Every production, as a node of the run graph.
+    /// Every automated command producer, as a node of the run graph.
     pub(crate) fn nodes(&self) -> Vec<Node> {
         self.pairs
             .iter()
-            .flat_map(|p| {
-                p.file.productions.iter().map(|q| Node {
+            .filter_map(|p| {
+                let (_, cmd_name, cmd) = p.file.subject_producer()?;
+                cmd?;
+                Some(Node {
                     pair: p.id.clone(),
-                    production: q.name.clone(),
+                    command: cmd_name.to_owned(),
                 })
             })
             .collect()
     }
 
-    /// The nodes a node must run after: the subject writer of each current input and, for a
-    /// production that does not write the subject, the subject writer of its own pair.
+    /// The nodes a node must run after: the subject producer of each current input.
     pub(crate) fn node_dependencies(&self, node: &Node) -> Vec<Node> {
         let Some(pair) = self.get(&node.pair) else {
             return Vec::new();
         };
-        let Some(production) = pair.file.production(&node.production) else {
+        let Some((entry, _, _)) = pair.file.subject_producer() else {
             return Vec::new();
         };
-        let writer = |id: &str| {
-            self.get(id).and_then(|p| {
-                p.file.subject_writer().map(|w| Node {
-                    pair: p.id.clone(),
-                    production: w.name.clone(),
-                })
+        let producer = |p: &Pair| {
+            let (_, cmd_name, cmd) = p.file.subject_producer()?;
+            cmd?;
+            Some(Node {
+                pair: p.id.clone(),
+                command: cmd_name.to_owned(),
             })
         };
         let mut out: Vec<Node> = Vec::new();
-        let mut add = |n: Option<Node>| {
-            if let Some(n) = n
-                && n != *node
-                && !out.contains(&n)
+        for input in entry.from.refs() {
+            if input.is_fixed() {
+                continue;
+            }
+            if let Some(target) = self.resolve_ref(pair, input)
+                && let Some(dep_node) = producer(target)
+                && dep_node != *node
+                && !out.contains(&dep_node)
             {
-                out.push(n);
+                out.push(dep_node);
             }
-        };
-        for input in &production.inputs {
-            if !input.is_fixed() {
-                add(writer(input.id()));
-            }
-        }
-        if !production.writes_subject() {
-            add(writer(&pair.id));
         }
         out
     }
 
-    /// Productions grouped by depth in the run graph: level 0 depends on nothing, level n
+    /// Commands grouped by depth in the run graph: level 0 depends on nothing, level n
     /// only on lower levels. Nodes within a level are independent. Fails on cycles.
     pub(crate) fn run_levels(&self) -> Result<Vec<Vec<Node>>> {
         let nodes = self.nodes();
@@ -542,7 +766,7 @@ impl Workspace {
         Ok(levels)
     }
 
-    /// Resolves targets (ids or paths, relative to `cwd`) to pairs.
+    /// Resolves targets (ids, aliases, or paths relative to `cwd`) to pairs.
     ///
     /// A path selects the pair whose subject or evidence file it names, or every pair under it
     /// when it is a directory.
@@ -586,9 +810,13 @@ impl Workspace {
 
     /// Pairs that directly follow the current version of `id`.
     pub(crate) fn current_dependents(&self, id: &str) -> Vec<&Pair> {
+        let Some(target) = self.get(id) else {
+            return Vec::new();
+        };
+        let target_id = target.id.as_str();
         self.pairs
             .iter()
-            .filter(|p| p.current_dependencies().iter().any(|d| d == id))
+            .filter(|p| p.current_dependencies().iter().any(|d| d == target_id))
             .collect()
     }
 }
@@ -600,7 +828,7 @@ fn find_cycle(deps: &BTreeMap<Node, Vec<Node>>) -> Vec<String> {
         stack: &mut Vec<&'a Node>,
         done: &mut HashSet<&'a Node>,
     ) -> Option<Vec<String>> {
-        let label = |n: &Node| format!("{}/{}", n.pair, n.production);
+        let label = |n: &Node| format!("{}/{}", n.pair, n.command);
         if let Some(pos) = stack.iter().position(|s| *s == node) {
             let mut cycle: Vec<String> = stack[pos..].iter().map(|n| label(n)).collect();
             cycle.push(label(node));

@@ -1,16 +1,12 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "schema.evidence-knowledge.graph"
+subject = "../../../../experimental/evidence-knowledge/schemas/graph.schema.json"
+visibility = "public"
+
+[evidence]
+id = "shape"
+from = ["code.evidence-knowledge.model", "code.evidence-knowledge.lib"]
+
+[meta]
 title = "evidence-knowledge/schemas/graph.schema.json"
 tags = ["knowledge", "experimental"]
-subject = "../../../../experimental/evidence-knowledge/schemas/graph.schema.json"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "shape"
-select = { whole = true }
-evidence = [
-  { ref = "code.evidence-knowledge.model" },
-  { ref = "code.evidence-knowledge.lib" },
-]

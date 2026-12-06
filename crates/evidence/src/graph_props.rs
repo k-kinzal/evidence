@@ -39,7 +39,8 @@ fn write_project(n: usize, edges: &[(usize, usize)]) -> (tempfile::TempDir, Layo
             .map(|(_, b)| format!("\"{}\"", id(n, *b)))
             .collect();
         let text = format!(
-            "version = 1\nid = \"{}\"\n[[productions]]\nname = \"make\"\nwrites = [\"subject\"]\nrun = [\"true\"]\ninputs = [{}]\n",
+            "\"$schema\" = \"{}\"\nid = \"{}\"\n[evidence]\nfrom = [{}]\nby = \"make\"\n[commands.make]\nrun = [\"true\"]\n",
+            crate::format::EVID_SCHEMA_URL,
             id(n, i),
             deps.join(", ")
         );

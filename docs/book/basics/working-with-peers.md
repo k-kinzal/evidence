@@ -223,18 +223,18 @@ version of the table in the meantime, both versions would sit side by side on th
 whoever updates next would integrate them. You'll see that happen shortly, and in more
 detail in [Contributing to a Project](../distributed/contributing.md).
 
-Some versions can't be restored by a peer at all, such as an encrypted subject or an
-acquisition that has no way to fetch the same data again. Their records are still sent so
-your teammates know the version exists, and `push` lists them after its summary. In a
-project with an encrypted `notes` subject, that looks like this:
+Some versions can't be restored by a peer at all, such as a subject with
+`visibility = "local"` or an acquisition that has no `reproduce.run` command. Their records
+are still sent so your teammates know the version exists, and `push` lists them after its
+summary. In a project with a local-only `notes` subject, that looks like this:
 
 ```text
-Local or unavailable  notes (the private editable subject has no replay inputs)
+Local or unavailable  notes (`visibility = "local"` keeps this subject on its worktree)
 ```
 
-Nothing is listed for the scores project: the `[storage]` table you added to `scores` in
+Nothing is listed for the scores project: setting `visibility = "public"` on `scores` in
 [Getting an Evidence Project](getting-a-project.md) made it plaintext, and everything
-derived from it inherits that setting.
+derived from it can be shared publicly too.
 
 ## Receiving Changes
 

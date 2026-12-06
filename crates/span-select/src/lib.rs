@@ -6,13 +6,11 @@
 //! |----------|---------|
 //! | `Lines("40-58")` | lines 40 to 58 (1-based, inclusive) |
 //! | `Heading("## Impact")` | a Markdown section: the heading line up to the next heading of the same or higher level |
-//! | `JsonPointer`, `JsonlPointer`, `YamlPointer`, `TomlPointer` | a value at an RFC 6901 pointer |
+//! | `Json`, `Jsonl`, `Yaml`, `Toml` | a value at an RFC 6901 pointer |
 //! | `XPath`, `Css` | an XML node or HTML element |
 //! | `Csv`, `Tsv` | a record, consecutive records, or a single field |
-//! | `TextFragment` | a uniquely matching excerpt of source text |
+//! | `Text` | a uniquely matching excerpt of source text |
 //! | `Marker("intro")` | lines between `span:intro` and `/span:intro` markers (any comment syntax) |
-//! | `CommandMarker("Parser::parse")` | the byte range recorded for a command-produced marker |
-//! | `Whole` | the whole document |
 //!
 //! Resolving a selector against a text yields a [`Span`] (byte range + line range).
 //! [`find_unique`] re-anchors previously selected content after a document was edited, and
@@ -29,7 +27,6 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-mod command_markers;
 mod coverage;
 mod delimited;
 mod json;
@@ -48,7 +45,6 @@ use std::fmt;
 use std::ops::{Range, RangeInclusive};
 use std::str::FromStr;
 
-pub use command_markers::with_command_markers;
 pub use coverage::{Coverage, CoverageLine, Segment};
 pub use delimited::delimited_records;
 pub use lines::LineIndex;
@@ -111,9 +107,6 @@ pub enum SelectError {
     /// A marker pair is missing or malformed.
     #[error("marker `{0}`: {1}")]
     Marker(String, &'static str),
-    /// A command marker index is missing or malformed.
-    #[error("command markers: {0}")]
-    CommandMarkers(String),
     /// Content searched by [`find_unique`] does not occur.
     #[error("content not found")]
     ContentNotFound,
@@ -207,31 +200,117 @@ impl schemars::JsonSchema for LineRange {
     }
 }
 
+/// Error parsing a shorthand [`Selector`] string.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("invalid selector `{0}`: {1}")]
+pub struct ParseSelectorError(String, String);
+
 /// Names a part of a document.
+///
+/// Accepts either shorthand `<kind>:<value>` strings (for example `"lines:40-58"`,
+/// `"heading:## Impact"`, `"json:/a/0"`) or single-key object notation
+/// (`{ lines = "40-58" }`, `{ json = "/a/0" }`).
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(
-    feature = "serde",
-    serde(rename_all = "snake_case", deny_unknown_fields)
-)]
-#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 pub enum Selector {
-    /// The whole document.
-    Whole(#[cfg_attr(feature = "schemars", schemars(with = "WholeFlag"))] bool),
     /// A 1-based inclusive line range.
     Lines(LineRange),
     /// A Markdown section by heading text. Leading `#`s, if given, also constrain the level.
     Heading(String),
     /// An RFC 6901 JSON Pointer.
-    JsonPointer(String),
+    Json(String),
     /// An RFC 6901 pointer into JSON Lines, treated as an array of nonblank records.
-    JsonlPointer(String),
+    Jsonl(String),
     /// An RFC 6901 pointer into a JSON-compatible YAML document.
-    YamlPointer(String),
+    Yaml(String),
     /// An RFC 6901 pointer into a TOML document.
-    TomlPointer(String),
+    Toml(String),
     /// An `XPath` 1.0 expression selecting one XML node with a source range.
-    #[cfg_attr(feature = "serde", serde(rename = "xpath"))]
+    XPath(String),
+    /// A CSS selector matching one source-backed HTML element.
+    Css(String),
+    /// A CSV fragment: `row=2`, `row=2-4`, or `cell=2,3`.
+    Csv(String),
+    /// A TSV fragment with the same coordinates as CSV and tab-separated fields.
+    Tsv(String),
+    /// A percent-encoded text directive matching one excerpt of the source.
+    Text(String),
+    /// Lines between a `span:NAME` marker line and a `/span:NAME` marker line.
+    Marker(String),
+}
+
+impl FromStr for Selector {
+    type Err = ParseSelectorError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let Some((kind, value)) = s.split_once(':') else {
+            return Err(ParseSelectorError(
+                s.to_owned(),
+                "expected `<kind>:<value>` (for example `lines:1-10`, `heading:## Intro`, `json:/a`)"
+                    .into(),
+            ));
+        };
+        match kind {
+            "lines" => value
+                .parse()
+                .map(Self::Lines)
+                .map_err(|e| ParseSelectorError(s.to_owned(), e.to_string())),
+            "heading" => Ok(Self::Heading(value.to_owned())),
+            "json" => Ok(Self::Json(value.to_owned())),
+            "jsonl" => Ok(Self::Jsonl(value.to_owned())),
+            "yaml" => Ok(Self::Yaml(value.to_owned())),
+            "toml" => Ok(Self::Toml(value.to_owned())),
+            "xpath" => Ok(Self::XPath(value.to_owned())),
+            "css" => Ok(Self::Css(value.to_owned())),
+            "csv" => Ok(Self::Csv(value.to_owned())),
+            "tsv" => Ok(Self::Tsv(value.to_owned())),
+            "text" => Ok(Self::Text(value.to_owned())),
+            "marker" => Ok(Self::Marker(value.to_owned())),
+            other => Err(ParseSelectorError(
+                s.to_owned(),
+                format!("unknown selector kind `{other}`"),
+            )),
+        }
+    }
+}
+
+impl fmt::Display for Selector {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Lines(r) => write!(f, "lines:{r}"),
+            Self::Heading(h) => write!(f, "heading:{h}"),
+            Self::Json(p) => write!(f, "json:{p}"),
+            Self::Jsonl(p) => write!(f, "jsonl:{p}"),
+            Self::Yaml(p) => write!(f, "yaml:{p}"),
+            Self::Toml(p) => write!(f, "toml:{p}"),
+            Self::XPath(q) => write!(f, "xpath:{q}"),
+            Self::Css(q) => write!(f, "css:{q}"),
+            Self::Csv(q) => write!(f, "csv:{q}"),
+            Self::Tsv(q) => write!(f, "tsv:{q}"),
+            Self::Text(q) => write!(f, "text:{q}"),
+            Self::Marker(m) => write!(f, "marker:{m}"),
+        }
+    }
+}
+
+#[cfg(feature = "serde")]
+#[derive(serde::Deserialize)]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+enum SelectorObject {
+    /// A 1-based inclusive line range.
+    Lines(LineRange),
+    /// A Markdown section by heading text. Leading `#`s, if given, also constrain the level.
+    Heading(String),
+    /// An RFC 6901 JSON Pointer.
+    Json(String),
+    /// An RFC 6901 pointer into JSON Lines, treated as an array of nonblank records.
+    Jsonl(String),
+    /// An RFC 6901 pointer into a JSON-compatible YAML document.
+    Yaml(String),
+    /// An RFC 6901 pointer into a TOML document.
+    Toml(String),
+    /// An `XPath` 1.0 expression selecting one XML node with a source range.
+    #[serde(rename = "xpath")]
     #[cfg_attr(feature = "schemars", schemars(rename = "xpath"))]
     XPath(String),
     /// A CSS selector matching one source-backed HTML element.
@@ -241,37 +320,88 @@ pub enum Selector {
     /// A TSV fragment with the same coordinates as CSV and tab-separated fields.
     Tsv(String),
     /// A percent-encoded text directive matching one excerpt of the source.
-    TextFragment(String),
+    Text(String),
     /// Lines between a `span:NAME` marker line and a `/span:NAME` marker line.
     Marker(String),
-    /// A named byte range in a document produced with command markers.
-    CommandMarker(String),
+}
+
+#[cfg(feature = "serde")]
+impl From<SelectorObject> for Selector {
+    fn from(object: SelectorObject) -> Self {
+        match object {
+            SelectorObject::Lines(v) => Self::Lines(v),
+            SelectorObject::Heading(v) => Self::Heading(v),
+            SelectorObject::Json(v) => Self::Json(v),
+            SelectorObject::Jsonl(v) => Self::Jsonl(v),
+            SelectorObject::Yaml(v) => Self::Yaml(v),
+            SelectorObject::Toml(v) => Self::Toml(v),
+            SelectorObject::XPath(v) => Self::XPath(v),
+            SelectorObject::Css(v) => Self::Css(v),
+            SelectorObject::Csv(v) => Self::Csv(v),
+            SelectorObject::Tsv(v) => Self::Tsv(v),
+            SelectorObject::Text(v) => Self::Text(v),
+            SelectorObject::Marker(v) => Self::Marker(v),
+        }
+    }
+}
+
+#[cfg(feature = "serde")]
+impl serde::Serialize for Selector {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.collect_str(self)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<'de> serde::Deserialize<'de> for Selector {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct SelectorVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for SelectorVisitor {
+            type Value = Selector;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a selector string (`<kind>:<value>`) or single-key selector table")
+            }
+
+            fn visit_str<E: serde::de::Error>(self, value: &str) -> Result<Self::Value, E> {
+                value.parse().map_err(E::custom)
+            }
+
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                map: A,
+            ) -> Result<Self::Value, A::Error> {
+                let obj = <SelectorObject as serde::Deserialize>::deserialize(
+                    serde::de::value::MapAccessDeserializer::new(map),
+                )?;
+                Ok(obj.into())
+            }
+        }
+
+        deserializer.deserialize_any(SelectorVisitor)
+    }
 }
 
 #[cfg(feature = "schemars")]
-#[derive(schemars::JsonSchema)]
-#[schemars(description = "Must be `true`.")]
-#[allow(dead_code)]
-struct WholeFlag(#[schemars(extend("const" = true))] bool);
+impl schemars::JsonSchema for Selector {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "Selector".into()
+    }
 
-impl fmt::Display for Selector {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Whole(_) => f.write_str("whole"),
-            Self::Lines(r) => write!(f, "lines={r}"),
-            Self::Heading(h) => write!(f, "heading={h}"),
-            Self::JsonPointer(p) => write!(f, "json_pointer={p}"),
-            Self::JsonlPointer(p) => write!(f, "jsonl_pointer={p}"),
-            Self::YamlPointer(p) => write!(f, "yaml_pointer={p}"),
-            Self::TomlPointer(p) => write!(f, "toml_pointer={p}"),
-            Self::XPath(q) => write!(f, "xpath={q}"),
-            Self::Css(q) => write!(f, "css={q}"),
-            Self::Csv(q) => write!(f, "csv={q}"),
-            Self::Tsv(q) => write!(f, "tsv={q}"),
-            Self::TextFragment(q) => write!(f, "text_fragment={q}"),
-            Self::Marker(m) => write!(f, "marker={m}"),
-            Self::CommandMarker(m) => write!(f, "command_marker={m}"),
-        }
+    fn json_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        let object = generator.subschema_for::<SelectorObject>();
+        schemars::json_schema!({
+            "description": "Names a part of a document: shorthand `<kind>:<value>` string or single-key object.",
+            "anyOf": [
+                {
+                    "type": "string",
+                    "description": "Shorthand selector (`lines:10-20`, `heading:## Title`, `json:/a/0`, `marker:name`, …).",
+                    "pattern": "^(lines:\\s*[1-9][0-9]*\\s*(-\\s*[1-9][0-9]*\\s*)?|(heading|xpath|css|csv|tsv|text|marker):.+|(json|jsonl|yaml|toml):.*)$"
+                },
+                object
+            ]
+        })
     }
 }
 
@@ -383,12 +513,11 @@ impl Selector {
         let source = span.text(text);
         let content = match (self, canonical) {
             (_, Some(value)) => Cow::Owned(value),
-            (Self::XPath(_) | Self::Css(_) | Self::TextFragment(_), None) => Cow::Borrowed(source),
-            (Self::JsonPointer(_), None) => serde_json::from_str::<serde_json::Value>(source)
-                .map_or_else(
-                    |_| Cow::Borrowed(source.trim_end()),
-                    |v| Cow::Owned(v.to_string()),
-                ),
+            (Self::XPath(_) | Self::Css(_) | Self::Text(_), None) => Cow::Borrowed(source),
+            (Self::Json(_), None) => serde_json::from_str::<serde_json::Value>(source).map_or_else(
+                |_| Cow::Borrowed(source.trim_end()),
+                |v| Cow::Owned(v.to_string()),
+            ),
             (_, None) => Cow::Borrowed(source.trim_end()),
         };
         Ok((span, content))
@@ -399,16 +528,15 @@ impl Selector {
         let bytes = |range| raw(Span::from_bytes(text, range));
         let canonical = |(range, content)| (Span::from_bytes(text, range), Some(content));
         match self {
-            Self::Whole(_) => Ok(bytes(0..text.len())),
             Self::Lines(range) => lines::resolve(text, *range).map(raw),
             Self::Heading(heading) => markdown::resolve(text, heading).map(raw),
-            Self::JsonPointer(pointer) => json::resolve(text, pointer).map(bytes),
-            Self::JsonlPointer(pointer) => structured::jsonl(text, pointer).map(canonical),
+            Self::Json(pointer) => json::resolve(text, pointer).map(bytes),
+            Self::Jsonl(pointer) => structured::jsonl(text, pointer).map(canonical),
             #[cfg(feature = "yaml")]
-            Self::YamlPointer(pointer) => yaml::resolve(text, pointer).map(canonical),
+            Self::Yaml(pointer) => yaml::resolve(text, pointer).map(canonical),
             #[cfg(not(feature = "yaml"))]
-            Self::YamlPointer(_) => Err(SelectError::FeatureDisabled("yaml")),
-            Self::TomlPointer(pointer) => structured::toml(text, pointer).map(canonical),
+            Self::Yaml(_) => Err(SelectError::FeatureDisabled("yaml")),
+            Self::Toml(pointer) => structured::toml(text, pointer).map(canonical),
             #[cfg(feature = "xml")]
             Self::XPath(query) => markup::xml(text, query).map(bytes),
             #[cfg(not(feature = "xml"))]
@@ -419,9 +547,8 @@ impl Selector {
             Self::Css(_) => Err(SelectError::FeatureDisabled("html")),
             Self::Csv(query) => delimited::resolve(text, query, b',', "CSV").map(canonical),
             Self::Tsv(query) => delimited::resolve(text, query, b'\t', "TSV").map(canonical),
-            Self::TextFragment(query) => text_fragment::resolve(text, query).map(bytes),
+            Self::Text(query) => text_fragment::resolve(text, query).map(bytes),
             Self::Marker(name) => marker::resolve(text, name).map(raw),
-            Self::CommandMarker(name) => command_markers::resolve(text, name).map(raw),
         }
     }
 

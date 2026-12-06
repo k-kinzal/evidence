@@ -329,18 +329,6 @@ fn show_update(ctx: &Ctx, report: &UpdateReport) -> Result<i32> {
                 short(&c.snapshot)
             ));
         }
-        if let Some(c) = &run.claims {
-            detail.push(format!(
-                "claims +{} ~{} -{} ={}",
-                c.added.len(),
-                c.updated.len(),
-                c.removed.len(),
-                c.unchanged.len()
-            ));
-        }
-        if !run.pinned.is_empty() {
-            detail.push(format!("pinned {}", run.pinned.len()));
-        }
         let reasons: Vec<&str> = run.reasons.iter().map(|r| r.message.as_str()).collect();
         say!(
             "{status} {}/{}  {}  {}",

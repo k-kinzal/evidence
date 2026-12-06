@@ -1,38 +1,42 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.span-select.lines"
-title = "crates/span-select/src/lines.rs"
-tags = ["code"]
 subject = "../../../../crates/span-select/src/lines.rs"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "line-index"
-select = { lines = "1-28" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lines", select = { lines = "51-67" } }]
+at = "lines:1-28"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.lines#lines:51-67"]
 note = "Indexes the starts of lines; a trailing newline does not start a new line."
 
-[[claims]]
+[[evidence]]
 id = "line-index-queries"
-select = { lines = "30-49" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lines", select = { lines = "51-67" } }]
+at = "lines:30-49"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.lines#lines:51-67"]
 note = "Counts lines and maps between byte offsets and 1-based lines."
 
-[[claims]]
+[[evidence]]
 id = "resolve"
-select = { lines = "51-67" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:51-67"
+from = "spec.interfaces#heading:## Selectors"
 note = "Resolves a line range to its bytes and fails when it reaches past the end."
 
-[[claims]]
+[[evidence]]
 id = "test-line-index"
-select = { lines = "69-89" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lines", select = { lines = "1-28" } }, { ref = "code.span-select.lines", select = { lines = "30-49" } }]
+at = "lines:69-89"
+from = [
+  "spec.interfaces#heading:## Selectors",
+  "code.span-select.lines#lines:1-28",
+  "code.span-select.lines#lines:30-49",
+]
 note = "Checks line counts with and without a trailing newline and the mapping of offsets."
 
-[[claims]]
+[[evidence]]
 id = "test-resolve"
-select = { lines = "91-98" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lines", select = { lines = "51-67" } }]
+at = "lines:91-98"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.lines#lines:51-67"]
 note = "Checks that a range selects exactly its lines and that a range past the end fails."
+
+[meta]
+title = "crates/span-select/src/lines.rs"
+tags = ["code"]

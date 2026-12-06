@@ -1,134 +1,178 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.markdown"
+subject = "../../../../experimental/evidence-wiki/src/markdown.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-11"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Rendering and Safety",
+]
+note = "Markdown pages: wiki links and relative links, diagrams in fenced blocks, embedded tables, raw HTML escaped except harmless tags, and links that never run script."
+
+[[evidence]]
+id = "parser-options"
+at = "lines:13-24"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Rendering and Safety",
+]
+note = "The Markdown extensions used everywhere, including wiki links and mathematics."
+
+[[evidence]]
+id = "scan-types"
+at = "lines:26-65"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions#heading:#### The Maintenance Report",
+]
+note = "What scanning a page yields: headings with anchors and lines, written links, plain text for search and mentions, strong spans for term candidates, and the first paragraph."
+
+[[evidence]]
+id = "anchors-and-slug"
+at = "lines:67-100"
+from = "spec.extensions#heading:### Names and Links"
+note = "Unique section anchors from heading text in any script, the same for scanning and rendering, so `[[Name#Section]]` finds a section."
+
+[[evidence]]
+id = "line-offsets"
+at = "lines:102-117"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Search and Grep",
+]
+note = "Line numbers from byte offsets, for the lines of headings and links."
+
+[[evidence]]
+id = "link-helpers"
+at = "lines:119-154"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Rendering and Safety",
+]
+note = "Recognises relative paths and URL schemes, splits `name#section`, and percent-decodes paths."
+
+[[evidence]]
+id = "scan"
+at = "lines:156-264"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions#heading:### Pages",
+]
+note = "Reads headings, wiki and relative Markdown links with their lines, plain text without code or metadata, strong spans, and the first paragraph."
+
+[[evidence]]
+id = "escape"
+at = "lines:266-280"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "Escapes text for HTML bodies and attributes."
+
+[[evidence]]
+id = "harmless-html"
+at = "lines:282-298"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "Raw HTML is kept only when it consists of a small set of formatting tags without attributes."
+
+[[evidence]]
+id = "links-trait-and-embed"
+at = "lines:300-323"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Rendering and Safety",
+]
+note = "How the wiki resolves wiki links, relative links (recording files to publish), `![[Name]]` embeds of tables and images, and the rows of a table page for a chart."
+
+[[evidence]]
+id = "needs-and-rendered"
+at = "lines:325-362"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "Which drawing libraries a rendered page needs, so they are loaded only on pages that use them, and the rendered HTML with the files it refers to and which markers were placed."
+
+[[evidence]]
+id = "note"
+at = "lines:364-375"
+from = "spec.extensions#heading:### Evidence on a Page"
+note = "A claim marker to place after the text of the claimed lines."
+
+[[evidence]]
+id = "place-notes"
+at = "lines:377-402"
+from = "spec.extensions#heading:### Evidence on a Page"
+note = "Places each marker after the last paragraph or list item inside the claimed lines, or else after the innermost one containing its last line."
+
+[[evidence]]
+id = "render-setup"
+at = "lines:404-468"
+from = [
+  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions#heading:### Rendering and Safety",
+]
+note = "Starts rendering: skips metadata, collects fenced code, and inserts claim markers at the end of the chosen paragraphs and list items."
+
+[[evidence]]
+id = "render-headings-and-code"
+at = "lines:469-523"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Rendering and Safety",
+]
+note = "Renders headings with their anchors and a section link, and starts fenced code blocks."
+
+[[evidence]]
+id = "render-links"
+at = "lines:524-588"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Rendering and Safety",
+]
+note = "Wiki links and relative links lead to their pages or attachments and are marked when missing; http, https, and mailto links are kept, external ones without referrer; any other scheme is rendered inert."
+
+[[evidence]]
+id = "render-images"
+at = "lines:589-627"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Rendering and Safety",
+]
+note = "`![[Name]]` embeds a table as a grid or an image; relative images lead to the served file; images with unsafe schemes are dropped; images of another origin are written but never fetched under the policy."
+
+[[evidence]]
+id = "render-html-and-math"
+at = "lines:628-650"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "Raw HTML that is not harmless is shown as text; mathematics marks the page as needing KaTeX; the HTML is produced and its files collected."
+
+[[evidence]]
+id = "safe-url"
+at = "lines:652-660"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "Allows relative URLs and the http, https, and mailto schemes."
+
+[[evidence]]
+id = "code-block"
+at = "lines:662-713"
+from = [
+  "spec.extensions#heading:### Rendering and Safety",
+  "spec.extensions#heading:### Names and Links",
+]
+note = "Fenced mermaid, dot or graphviz, and vega-lite blocks become diagrams drawn in the browser, a Vega-Lite chart taking its data from a named table page; other code is escaped."
+
+[[evidence]]
+id = "tests"
+at = "lines:715-753"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Search and Grep",
+  "code.evidence-wiki.markdown#lines:156-264",
+  "code.evidence-wiki.markdown#lines:67-100",
+]
+note = "Unit tests: scanning finds headings with unique anchors and lines, wiki and relative links, strong spans, the first paragraph, and plain text without code or metadata; slugs keep any script."
+
+[meta]
 title = "experimental/evidence-wiki/src/markdown.rs"
 tags = ["code"]
-subject = "../../../../experimental/evidence-wiki/src/markdown.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-11" }
-note = "Markdown pages: wiki links and relative links, diagrams in fenced blocks, embedded tables, raw HTML escaped except harmless tags, and links that never run script."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "parser-options"
-select = { lines = "13-24" }
-note = "The Markdown extensions used everywhere, including wiki links and mathematics."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "scan-types"
-select = { lines = "26-65" }
-note = "What scanning a page yields: headings with anchors and lines, written links, plain text for search and mentions, strong spans for term candidates, and the first paragraph."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Search and Grep" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "anchors-and-slug"
-select = { lines = "67-100" }
-note = "Unique section anchors from heading text in any script, the same for scanning and rendering, so `[[Name#Section]]` finds a section."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }]
-
-[[claims]]
-id = "line-offsets"
-select = { lines = "102-117" }
-note = "Line numbers from byte offsets, for the lines of headings and links."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Search and Grep" } }]
-
-[[claims]]
-id = "link-helpers"
-select = { lines = "119-154" }
-note = "Recognises relative paths and URL schemes, splits `name#section`, and percent-decodes paths."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "scan"
-select = { lines = "156-264" }
-note = "Reads headings, wiki and relative Markdown links with their lines, plain text without code or metadata, strong spans, and the first paragraph."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Search and Grep" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "escape"
-select = { lines = "266-280" }
-note = "Escapes text for HTML bodies and attributes."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "harmless-html"
-select = { lines = "282-298" }
-note = "Raw HTML is kept only when it consists of a small set of formatting tags without attributes."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "links-trait-and-embed"
-select = { lines = "300-323" }
-note = "How the wiki resolves wiki links, relative links (recording files to publish), `![[Name]]` embeds of tables and images, and the rows of a table page for a chart."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "needs-and-rendered"
-select = { lines = "325-362" }
-note = "Which drawing libraries a rendered page needs, so they are loaded only on pages that use them, and the rendered HTML with the files it refers to and which markers were placed."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "note"
-select = { lines = "364-375" }
-note = "A claim marker to place after the text of the claimed lines."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
-
-[[claims]]
-id = "place-notes"
-select = { lines = "377-402" }
-note = "Places each marker after the last paragraph or list item inside the claimed lines, or else after the innermost one containing its last line."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
-
-[[claims]]
-id = "render-setup"
-select = { lines = "404-468" }
-note = "Starts rendering: skips metadata, collects fenced code, and inserts claim markers at the end of the chosen paragraphs and list items."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }, { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "render-headings-and-code"
-select = { lines = "469-523" }
-note = "Renders headings with their anchors and a section link, and starts fenced code blocks."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "render-links"
-select = { lines = "524-588" }
-note = "Wiki links and relative links lead to their pages or attachments and are marked when missing; http, https, and mailto links are kept, external ones without referrer; any other scheme is rendered inert."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "render-images"
-select = { lines = "589-627" }
-note = "`![[Name]]` embeds a table as a grid or an image; relative images lead to the served file; images with unsafe schemes are dropped; images of another origin are written but never fetched under the policy."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "render-html-and-math"
-select = { lines = "628-650" }
-note = "Raw HTML that is not harmless is shown as text; mathematics marks the page as needing KaTeX; the HTML is produced and its files collected."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "safe-url"
-select = { lines = "652-660" }
-note = "Allows relative URLs and the http, https, and mailto schemes."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "code-block"
-select = { lines = "662-713" }
-note = "Fenced mermaid, dot or graphviz, and vega-lite blocks become diagrams drawn in the browser, a Vega-Lite chart taking its data from a named table page; other code is escaped."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }]
-
-[[claims]]
-id = "tests"
-select = { lines = "715-753" }
-note = "Unit tests: scanning finds headings with unique anchors and lines, wiki and relative links, strong spans, the first paragraph, and plain text without code or metadata; slugs keep any script."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "### Search and Grep" } }, { ref = "code.evidence-wiki.markdown", select = { lines = "156-264" } }, { ref = "code.evidence-wiki.markdown", select = { lines = "67-100" } }]

@@ -1,20 +1,20 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.updating"
+subject = "../../../docs/reference/updating.md"
+visibility = "public"
+
+[evidence]
+id = "commands"
+at = "lines:1-8"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.updating#heading:## What an Update Is",
+  "code.evidence-cli.cli#lines:98-112",
+  "doc.reference.evidence-update#lines:1",
+  "doc.reference.evidence-status#lines:1",
+]
+note = "Navigational: `update` (with `--pin`) and `status`, summarized from their reference pages and the command table."
+
+[meta]
 title = "Updating Knowledge"
 tags = ["docs"]
-subject = "../../../docs/reference/updating.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "commands"
-select = { lines = "1-8" }
-note = "Navigational: `update` (with `--pin`) and `status`, summarized from their reference pages and the command table."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.updating", select = { heading = "## What an Update Is" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
-  { ref = "doc.reference.evidence-update", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-status", select = { lines = "1" } },
-]

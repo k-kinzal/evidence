@@ -1,8 +1,9 @@
-//! Status of pairs, productions, and claims.
+//! Status of pairs, commands, and manual evidence entries.
 //!
 //! Evaluation compares current versions with records without writing. Run success,
-//! matching pins, elapsed intervals, outside modifications, and differences between
-//! fixed revisions and current versions are reported separately. Notices never change health.
+//! matching pins, elapsed intervals, outside modifications, schema compliance, and
+//! differences between fixed revisions and current versions are reported separately.
+//! Notices never change health.
 
 use std::fmt;
 
@@ -12,11 +13,12 @@ use serde::Serialize;
 
 use crate::fingerprint;
 use crate::format::{
-    Claim, ClaimSource, ContentMode, Output, Production, RefVersion, Reference, RunRecord,
+    Command, ContentMode, EvidenceEntry, FromRefs, RefVersion, Reference, RunRecord,
     SnapshotStorage,
 };
 use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot};
 use crate::storage_policy;
+use crate::subject_schema;
 use crate::workspace::{Pair, Workspace};
 
 /// Overall health of a pair, ordered from best to worst.
@@ -25,18 +27,19 @@ use crate::workspace::{Pair, Workspace};
 pub enum Health {
     /// Nothing to do.
     Ok,
-    /// A production's interval elapsed.
+    /// A command's refresh interval elapsed.
     Due,
-    /// Something changed since it was last recorded: an input, a definition, a claimed or
-    /// referenced range, or a claim was never pinned.
+    /// Something changed since it was last recorded: an input, a definition, a cited or
+    /// referenced range, or an evidence entry was never pinned.
     Stale,
     /// A produced subject was changed outside the tool since it was adopted.
     Modified,
-    /// The last attempt of a production failed.
+    /// The last attempt of a command failed.
     Failed,
     /// The subject does not exist.
     Missing,
-    /// Something cannot be resolved (unknown references, unresolvable ranges or revisions).
+    /// Something cannot be resolved (unknown references, unresolvable ranges or revisions,
+    /// or subject schema violations).
     Broken,
 }
 
@@ -95,15 +98,15 @@ pub struct Notice {
     pub message: String,
 }
 
-/// Status of a claim, ordered by display priority (the worst status wins where claims
-/// overlap).
+/// Status of a manual evidence entry, ordered by display priority (the worst status wins
+/// where entries overlap).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ClaimHealth {
     /// Everything resolves and matches the pin. (The recorded versions still apply; this does
     /// not prove the statement true.)
     Matched,
-    /// Needs a new pin: never pinned, the definition, the claimed range, or a referenced range
+    /// Needs a new pin: never pinned, or the definition, covered range, or a referenced range
     /// changed.
     Stale,
     /// Something cannot be resolved.
@@ -127,7 +130,7 @@ impl fmt::Display for ClaimHealth {
     }
 }
 
-/// A cause of a claim's health.
+/// A cause of an evidence entry's health.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ClaimReason {
     /// Health this cause implies.
@@ -139,7 +142,7 @@ pub struct ClaimReason {
     pub message: String,
 }
 
-/// One reference of a claim, as resolved now.
+/// One reference of a manual evidence entry, as resolved now.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ReferenceStatus {
     /// Typed reference, including the selected path and range.
@@ -154,7 +157,7 @@ pub struct ReferenceStatus {
     pub(crate) pinned_directory: bool,
     /// Reference key.
     pub key: String,
-    /// Evidence id.
+    /// Resolved Ledger evidence id (or declared target string when unresolved).
     pub id: String,
     /// The fixed revision, when the reference names one.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -164,20 +167,17 @@ pub struct ReferenceStatus {
     pub snapshot: Option<String>,
 }
 
-/// Status of one claim.
+/// Status of one manual evidence entry.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ClaimStatus {
-    /// Version of the subject when this claim was confirmed.
+    /// Version of the subject when this entry was confirmed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pinned_subject: Option<ObjectId>,
-    /// Claim id.
+    /// Entry explicit id or derived key.
     pub id: String,
-    /// The production that generated it (`None`: hand-written).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub generated_by: Option<String>,
     /// Health (the worst cause).
     pub health: ClaimHealth,
-    /// Lines of the subject the claim is about (1-based, inclusive), when resolvable.
+    /// Lines of the subject the entry is about (1-based, inclusive), when resolvable.
     pub lines: Option<(usize, usize)>,
     /// Reference keys.
     pub evidence: Vec<String>,
@@ -216,13 +216,11 @@ impl ClaimStatus {
     }
 }
 
-/// Status of one production.
+/// Status of one automated command.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ProductionStatus {
-    /// Production name.
+    /// Command name.
     pub name: String,
-    /// What it writes.
-    pub writes: Vec<Output>,
     /// Reasons to run it (empty when nothing changed).
     pub reasons: Vec<Reason>,
     /// When it last succeeded.
@@ -256,10 +254,10 @@ pub struct PairStatus {
     pub evid: String,
     /// The current version of the subject (adopted, or captured from the file).
     pub snapshot: Option<String>,
-    /// Productions.
+    /// Automated commands.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub productions: Vec<ProductionStatus>,
-    /// Claims (hand-written and generated).
+    /// Manual evidence entries.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub claims: Vec<ClaimStatus>,
 }
@@ -271,7 +269,7 @@ impl PairStatus {
     }
 }
 
-/// Maximum size of claimed text kept as a re-anchoring hint.
+/// Maximum size of covered text kept as a re-anchoring hint.
 pub(crate) const ANCHOR_LIMIT: usize = 4096;
 
 /// Computes the status of every pair.
@@ -312,13 +310,33 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
         claims: Vec::new(),
     };
 
-    for id in file.input_ids() {
-        if ws.get(id).is_none() {
-            out.push(Reason::new(
-                Health::Broken,
-                "unknown-ref",
-                format!("input `{id}` is unknown evidence"),
-            ));
+    if let Some((entry, cmd_name, cmd)) = file.subject_producer() {
+        for r in entry.from.refs() {
+            if !r.is_fixed() && ws.resolve_ref(pair, r).is_none() {
+                out.push(Reason::new(
+                    Health::Broken,
+                    "unknown-ref",
+                    format!("input `{}` is unknown evidence", r.target),
+                ));
+            }
+        }
+        if let Some(cmd) = cmd {
+            let reasons = command_reasons_with(resolver, pair, entry, cmd_name, cmd, now);
+            let record = state.runs.get(cmd_name);
+            let failure = state.failures.get(cmd_name);
+            for r in &reasons {
+                out.push(Reason::new(
+                    r.health,
+                    r.code,
+                    format!("{cmd_name}: {}", r.message),
+                ));
+            }
+            out.productions.push(ProductionStatus {
+                name: cmd_name.to_owned(),
+                reasons,
+                succeeded_at: record.map(|r| r.at),
+                failed_at: failure.map(|f| f.at),
+            });
         }
     }
 
@@ -330,27 +348,10 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
         ));
     }
 
-    for production in &file.productions {
-        let reasons = production_reasons_with(resolver, pair, production, now);
-        let record = state.runs.get(&production.name);
-        let failure = state.failures.get(&production.name);
-        for r in &reasons {
-            out.push(Reason::new(
-                r.health,
-                r.code,
-                format!("{}: {}", production.name, r.message),
-            ));
+    if file.schema.is_some() {
+        for diag in subject_schema::check_pair(pair, ws.root()) {
+            out.push(Reason::new(Health::Broken, "subject-schema", diag.message));
         }
-        out.productions.push(ProductionStatus {
-            name: production.name.clone(),
-            writes: production.writes.clone(),
-            reasons,
-            succeeded_at: record.map(|r| r.at),
-            failed_at: failure.map(|f| f.at),
-        });
-    }
-    for r in generated_orphans(pair) {
-        out.push(r);
     }
 
     let evals = evaluate_claims_at(resolver, pair, now);
@@ -367,12 +368,12 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
             ClaimHealth::Broken => out.push(Reason::new(
                 Health::Broken,
                 "claim-broken",
-                format!("claim `{}`: {}", c.id, causes()),
+                format!("evidence `{}`: {}", c.id, causes()),
             )),
             ClaimHealth::Stale => out.push(Reason::new(
                 Health::Stale,
                 "claim-stale",
-                format!("claim `{}`: {}", c.id, causes()),
+                format!("evidence `{}`: {}", c.id, causes()),
             )),
             ClaimHealth::Matched => {}
         }
@@ -380,49 +381,40 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
             out.notices.push(Notice {
                 code: n.code,
                 detail: n.detail,
-                message: format!("claim `{}`: {}", c.id, n.message),
+                message: format!("evidence `{}`: {}", c.id, n.message),
             });
         }
     }
     out.claims = evals.into_iter().map(|e| e.status).collect();
-    if !file.primary.is_empty()
-        && let Ok((_, text)) = subject_text(resolver, pair)
-    {
-        for p in &file.primary {
-            if let Err(e) = resolver.selections.select(&p.select, &text) {
-                out.notices.push(Notice {
-                    code: "primary-unresolvable",
-                    detail: None,
-                    message: format!("primary range {}: {e}; it covers nothing", p.select),
-                });
-            }
-        }
-    }
     out.snapshot = resolver.current_snapshot(pair).map(|s| s.to_string());
     out
 }
 
-/// Reasons to run `production` (empty when nothing changed). Shared by status and the
-/// update planner, so both see the same facts.
-pub(crate) fn production_reasons(
+/// Reasons to run `cmd` (empty when nothing changed). Shared by status and the update
+/// planner, so both see the same facts.
+pub(crate) fn command_reasons(
     ws: &Workspace,
     pair: &Pair,
-    production: &Production,
+    entry: &EvidenceEntry,
+    cmd_name: &str,
+    cmd: &Command,
     now: Timestamp,
 ) -> Vec<Reason> {
-    production_reasons_with(&Resolver::new(ws), pair, production, now)
+    command_reasons_with(&Resolver::new(ws), pair, entry, cmd_name, cmd, now)
 }
 
-fn production_reasons_with(
+fn command_reasons_with(
     resolver: &Resolver<'_>,
     pair: &Pair,
-    production: &Production,
+    entry: &EvidenceEntry,
+    cmd_name: &str,
+    cmd: &Command,
     now: Timestamp,
 ) -> Vec<Reason> {
     let state = pair.file.state();
-    let record = state.runs.get(&production.name);
+    let record = state.runs.get(cmd_name);
     let mut out = Vec::new();
-    if let Some(failure) = state.failures.get(&production.name)
+    if let Some(failure) = state.failures.get(cmd_name)
         && record.is_none_or(|r| failure.at >= r.at)
     {
         out.push(Reason::new(
@@ -447,37 +439,35 @@ fn production_reasons_with(
                     "production-changed",
                     "the public definition changed since the restored snapshot was accepted",
                 ));
-            } else if !production.inputs.is_empty() {
+            } else if !entry.from.is_empty() {
                 out.push(Reason::new(
                     Health::Stale,
                     "input-changed",
-                    "the restored snapshot has no record of its production inputs",
+                    "the restored snapshot has no record of its command inputs",
                 ));
             }
-            if production.writes_subject() {
-                let adopted = state.content.as_ref().map(|c| c.snapshot);
-                if !pair.subject_path.exists() {
-                    out.push(Reason::new(
-                        Health::Missing,
-                        "output-missing",
-                        "subject was deleted; `evidence update` restores it",
-                    ));
-                } else if let Some(adopted) = adopted
-                    && disk_snapshot(&pair.subject_path) != Some(adopted)
-                {
-                    out.push(Reason::new(
-                        Health::Modified,
-                        "modified",
-                        format!(
-                            "subject differs from the adopted version {}; `evidence update` replaces it",
-                            adopted.short()
-                        ),
-                    ));
-                }
+            let adopted = state.content.as_ref().map(|c| c.snapshot);
+            if !pair.subject_path.exists() {
+                out.push(Reason::new(
+                    Health::Missing,
+                    "output-missing",
+                    "subject was deleted; `evidence update` restores it",
+                ));
+            } else if let Some(adopted) = adopted
+                && disk_snapshot(&pair.subject_path) != Some(adopted)
+            {
+                out.push(Reason::new(
+                    Health::Modified,
+                    "modified",
+                    format!(
+                        "subject differs from the adopted version {}; `evidence update` replaces it",
+                        adopted.short()
+                    ),
+                ));
             }
             return out;
         }
-        let missing = production.writes_subject() && !pair.subject_path.exists();
+        let missing = !pair.subject_path.exists();
         out.push(Reason::new(
             if missing {
                 Health::Missing
@@ -489,14 +479,14 @@ fn production_reasons_with(
         ));
         return out;
     };
-    if record.fingerprint != fingerprint::production(&pair.file, production) {
+    if record.fingerprint != fingerprint::command(pair, entry, cmd_name, cmd, resolver.ws.root()) {
         out.push(Reason::new(
             Health::Stale,
             "production-changed",
-            "the production definition changed since the last run",
+            "the command definition changed since the last run",
         ));
     }
-    if let Some(interval) = production.interval {
+    if let Some(interval) = cmd.interval() {
         let step = jiff::SignedDuration::try_from(interval.0).unwrap_or(jiff::SignedDuration::MAX);
         if record.at.checked_add(step).is_ok_and(|n| n <= now) {
             out.push(Reason::new(
@@ -506,46 +496,44 @@ fn production_reasons_with(
             ));
         }
     }
-    out.extend(input_reasons(resolver, pair, production, record));
-    if production.writes_subject() {
-        if state
-            .content
-            .as_ref()
-            .is_some_and(|c| c.storage == SnapshotStorage::Plain)
-        {
-            let mut deps = storage_policy::subject_dependencies(pair, None, &mut |r| {
-                storage_policy::reference_storage(resolver, r)
-            });
-            for input in record.inputs.values() {
-                deps.add(&input.id, input.storage);
-            }
-            if deps.decide(resolver, pair) != Ok(SnapshotStorage::Plain) {
-                out.push(Reason::new(
-                    Health::Stale,
-                    "storage-changed",
-                    "the subject's storage policy or evidence dependencies changed",
-                ));
-            }
+    out.extend(input_reasons(resolver, pair, entry, record));
+    if state
+        .content
+        .as_ref()
+        .is_some_and(|c| c.storage == SnapshotStorage::Plain)
+    {
+        let mut deps = storage_policy::subject_dependencies(pair, &mut |r| {
+            storage_policy::reference_storage(resolver, pair, r)
+        });
+        for input in record.inputs.values() {
+            deps.add(&input.id, input.storage);
         }
-        let adopted = state.content.as_ref().map(|c| c.snapshot);
-        if !pair.subject_path.exists() {
+        if deps.decide(resolver, pair) != Ok(SnapshotStorage::Plain) {
             out.push(Reason::new(
-                Health::Missing,
-                "output-missing",
-                "subject was deleted; `evidence update` restores it",
-            ));
-        } else if let Some(adopted) = adopted
-            && disk_snapshot(&pair.subject_path) != Some(adopted)
-        {
-            out.push(Reason::new(
-                Health::Modified,
-                "modified",
-                format!(
-                    "subject differs from the adopted version {}; `evidence update` replaces it",
-                    adopted.short()
-                ),
+                Health::Stale,
+                "storage-changed",
+                "the subject's visibility policy or evidence dependencies changed",
             ));
         }
+    }
+    let adopted = state.content.as_ref().map(|c| c.snapshot);
+    if !pair.subject_path.exists() {
+        out.push(Reason::new(
+            Health::Missing,
+            "output-missing",
+            "subject was deleted; `evidence update` restores it",
+        ));
+    } else if let Some(adopted) = adopted
+        && disk_snapshot(&pair.subject_path) != Some(adopted)
+    {
+        out.push(Reason::new(
+            Health::Modified,
+            "modified",
+            format!(
+                "subject differs from the adopted version {}; `evidence update` replaces it",
+                adopted.short()
+            ),
+        ));
     }
     out
 }
@@ -553,21 +541,22 @@ fn production_reasons_with(
 fn input_reasons(
     resolver: &Resolver<'_>,
     pair: &Pair,
-    production: &Production,
+    entry: &EvidenceEntry,
     record: &RunRecord,
 ) -> Vec<Reason> {
     let mut out = Vec::new();
-    for input in &production.inputs {
-        let used = record.inputs.get(input.name());
+    for (alias, input) in entry.from.entries() {
+        let name = FromRefs::input_name(alias, input);
+        let used = record.inputs.get(&name);
         if input.is_fixed() {
-            // A fixed input changes only when its definition does (a production change).
+            // A fixed input changes only when its definition does (a command change).
             continue;
         }
-        let Some(target) = resolver.ws.get(input.id()) else {
+        let Some(target) = resolver.ws.resolve_ref(pair, input) else {
             continue;
         };
-        // Not produced yet: the upstream production is pending, not this one.
-        let now = match resolver.version_of(input) {
+        // Not produced yet: the upstream command is pending, not this one.
+        let now = match resolver.version_of(pair, input) {
             Ok(version) => version,
             Err(e @ ResolveError::StorageConflict(_)) => {
                 out.push(Reason::new(Health::Stale, "storage-changed", e.to_string()));
@@ -595,111 +584,65 @@ fn input_reasons(
                 Health::Stale,
                 "input-changed",
                 format!(
-                    "input `{}` changed ({} -> {})",
-                    input.name(),
+                    "input `{name}` changed ({} -> {})",
                     used.map_or_else(|| "none".to_owned(), |u| u.snapshot.short()),
                     now.snapshot().short()
                 ),
             ));
         }
     }
-    let _ = pair;
     out
 }
 
-/// Generated claims (or pins of them) left behind by a production that no longer exists or
-/// whose namespace changed: they stay generated and are reported (never turned into
-/// hand-written claims).
-pub(crate) fn generated_orphans(pair: &Pair) -> Vec<Reason> {
-    let state = pair.file.state();
-    let mut out = Vec::new();
-    for (name, claims) in &state.generated {
-        let recorded = state.runs.get(name).and_then(|r| r.namespace.clone());
-        let current = pair.file.production(name);
-        let problem = match current {
-            None => Some(format!("production `{name}` was removed")),
-            Some(p) if !p.writes_claims() => {
-                Some(format!("production `{name}` no longer writes claims"))
-            }
-            Some(p) if recorded.is_some() && p.namespace != recorded => Some(format!(
-                "production `{name}` changed its namespace from `{}`",
-                recorded.unwrap_or_default()
-            )),
-            Some(_) => None,
-        };
-        if let Some(problem) = problem
-            && !claims.is_empty()
-        {
-            out.push(Reason::new(
-                Health::Broken,
-                "generated-orphaned",
-                format!(
-                    "{problem}, but its generated claims ({}) remain; restore it and let it \
-                     return an empty set before removing it",
-                    claims
-                        .iter()
-                        .map(|c| c.id.as_str())
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                ),
-            ));
-        }
-    }
-    out
-}
-
-/// The current version of a pair's subject and its text.
-pub(crate) fn subject_text(
+/// The current version of a pair's subject and its UTF-8 text (if text).
+pub(crate) fn subject_version_and_text(
     resolver: &Resolver<'_>,
     pair: &Pair,
-) -> Result<(Version, String), ResolveError> {
+) -> Result<(Version, Result<String, ResolveError>), ResolveError> {
     let version = resolver.current(pair)?;
-    let text = resolver.text(&version, None)?;
+    let text = resolver.text(&version, None);
     Ok((version, text))
 }
 
-/// Evaluates the current ranges and freshness of a pair.
+/// Evaluates the current ranges and freshness of a pair's manual evidence entries.
 pub(crate) fn evaluate_claims_at(
     resolver: &Resolver<'_>,
     pair: &Pair,
     now: Timestamp,
 ) -> Vec<crate::ClaimSelection> {
-    let claims = pair.file.all_claims();
-    if claims.is_empty() {
+    let citations = pair.file.citations();
+    if citations.is_empty() {
         return Vec::new();
     }
-    let subject = subject_text(resolver, pair);
-    claims
+    let subject = subject_version_and_text(resolver, pair);
+    citations
         .into_iter()
-        .map(|(claim, source)| evaluate_claim(resolver, pair, claim, source, &subject, now))
+        .map(|entry| evaluate_entry(resolver, pair, entry, &subject, now))
         .collect()
 }
 
-fn evaluate_claim(
+fn evaluate_entry(
     resolver: &Resolver<'_>,
     pair: &Pair,
-    claim: &Claim,
-    source: ClaimSource<'_>,
-    subject: &Result<(Version, String), ResolveError>,
+    entry: &EvidenceEntry,
+    subject: &Result<(Version, Result<String, ResolveError>), ResolveError>,
     now: Timestamp,
 ) -> crate::ClaimSelection {
     let state = pair.file.state();
-    let pin = state.pins.get(&claim.id);
+    let key = entry.key();
+    let pin = state.pins.get(&key);
+    let refs = entry.from.refs();
     let mut status = ClaimStatus {
         pinned_subject: pin.map(|p| p.content.snapshot),
-        id: claim.id.clone(),
-        generated_by: match source {
-            ClaimSource::Written => None,
-            ClaimSource::Generated(p) => Some(p.to_owned()),
-        },
+        id: key,
         health: ClaimHealth::Matched,
         lines: None,
-        evidence: claim.evidence.iter().map(Reference::key).collect(),
+        evidence: refs.iter().map(|r| r.key()).collect(),
         references: Vec::new(),
         reasons: Vec::new(),
         notices: Vec::new(),
         suggestion: None,
-        note: claim.note.clone(),
+        note: entry.note.clone(),
         pinned_at: pin.map(|p| p.recorded_at),
         pinned_by: pin.and_then(|p| p.recorded_by.clone()),
         pinned_run: pin.and_then(|p| p.run.clone()),
@@ -714,33 +657,57 @@ fn evaluate_claim(
             "subject-unavailable",
             format!("subject: {e}"),
         ),
-        Ok((_, text)) => match resolver.selections.select(&claim.select, text) {
-            Ok((s, content)) => {
-                status.lines = Some((*s.lines.start(), *s.lines.end()));
-                claimed = Some(ObjectId::of(content.as_bytes()));
-                span = Some(s);
-            }
-            Err(e) => status.push(
-                ClaimHealth::Broken,
-                "range-unresolvable",
-                format!("range {}: {e}", claim.select),
-            ),
+        Ok((version, text_res)) => match &entry.at {
+            Some(selector) => match text_res {
+                Ok(text) => match resolver.selections.select(selector, text) {
+                    Ok((s, content)) => {
+                        status.lines = Some((*s.lines.start(), *s.lines.end()));
+                        claimed = Some(ObjectId::of(content.as_bytes()));
+                        span = Some(s);
+                    }
+                    Err(e) => status.push(
+                        ClaimHealth::Broken,
+                        "range-unresolvable",
+                        format!("range {selector}: {e}"),
+                    ),
+                },
+                Err(e) => status.push(
+                    ClaimHealth::Broken,
+                    "subject-unavailable",
+                    format!("subject: {e}"),
+                ),
+            },
+            None => match text_res {
+                Ok(text) => {
+                    let s = span_select::Span::from_bytes(text, 0..text.len());
+                    status.lines = Some((*s.lines.start(), *s.lines.end()));
+                    claimed = Some(ObjectId::of(text.as_bytes()));
+                    span = Some(s);
+                }
+                Err(_) => {
+                    claimed = Some(version.snapshot());
+                }
+            },
         },
     }
 
     // The reference side.
     let mut resolved = Vec::new();
-    for reference in &claim.evidence {
-        let r = resolver.resolve(reference);
-        let key = reference.key();
-        let pinned = pin.and_then(|p| p.evidence.iter().find(|r| r.key == key));
+    for reference in &refs {
+        let r = resolver.resolve(pair, reference);
+        let ref_key = reference.key();
+        let pinned = pin.and_then(|p| p.evidence.iter().find(|r| r.key == ref_key));
+        let resolved_id = pair
+            .resolve_target(&reference.target)
+            .unwrap_or(&reference.target)
+            .to_owned();
         status.references.push(ReferenceStatus {
-            reference: reference.clone(),
+            reference: (*reference).clone(),
             pinned_snapshot: pinned.map(|v| v.snapshot),
             pinned_storage: pinned.and_then(|v| v.storage),
             pinned_directory: pinned.is_some_and(|v| v.directory),
-            key,
-            id: reference.id().to_owned(),
+            key: ref_key,
+            id: resolved_id,
             revision: reference.revision().map(|r| r.to_string()),
             snapshot: r.as_ref().ok().map(|r| r.version.snapshot().to_string()),
         });
@@ -753,10 +720,10 @@ fn evaluate_claim(
             Ok(found) => {
                 status
                     .notices
-                    .extend(current_difference(resolver, reference, found));
+                    .extend(current_difference(resolver, pair, reference, found));
                 status
                     .notices
-                    .extend(pending_reference(resolver, reference, now));
+                    .extend(pending_reference(resolver, pair, reference, now));
             }
         }
         resolved.push(r);
@@ -774,11 +741,11 @@ fn evaluate_claim(
             "not pinned yet; run `evidence update --pin`",
         ),
         Some(pin) => {
-            if pin.definition != fingerprint::claim(claim) {
+            if pin.definition != fingerprint::evidence_entry(entry) {
                 status.push(
                     ClaimHealth::Stale,
                     "definition-changed",
-                    "the claim definition changed since it was pinned",
+                    "the evidence definition changed since it was pinned",
                 );
             }
             if let Some(claimed) = claimed
@@ -787,25 +754,25 @@ fn evaluate_claim(
                 status.push(
                     ClaimHealth::Stale,
                     "subject-changed",
-                    "the claimed range changed since it was pinned",
+                    "the covered range changed since it was pinned",
                 );
             }
             if claimed.is_none_or(|c| c != pin.content.fragment)
                 && let Some(anchor) = &pin.anchor
-                && let Ok((_, text)) = subject
+                && let Ok((_, Ok(text))) = subject
                 && let Ok(found) = span_select::find_unique(text, anchor)
             {
                 let (a, b) = (*found.lines.start(), *found.lines.end());
                 if status.lines != Some((a, b)) {
                     status.suggestion = Some(format!(
-                        "the pinned text is now at lines {a}-{b}; use select = {{ lines = \"{a}-{b}\" }} or a heading/marker selector"
+                        "the pinned text is now at lines {a}-{b}; use at = \"lines:{a}-{b}\" or a heading/marker selector"
                     ));
                 }
             }
-            for (reference, found) in claim.evidence.iter().zip(&resolved) {
+            for (reference, found) in refs.iter().zip(&resolved) {
                 let Ok(found) = found else { continue };
-                let key = reference.key();
-                let Some(pinned) = pin.evidence.iter().find(|p| p.key == key) else {
+                let ref_key = reference.key();
+                let Some(pinned) = pin.evidence.iter().find(|p| p.key == ref_key) else {
                     continue;
                 };
                 let changed = match found.fragment {
@@ -816,7 +783,7 @@ fn evaluate_claim(
                     status.push(
                         ClaimHealth::Stale,
                         "reference-changed",
-                        format!("`{key}` changed since the pin"),
+                        format!("`{ref_key}` changed since the pin"),
                     );
                 }
             }
@@ -828,6 +795,7 @@ fn evaluate_claim(
 /// For a fixed reference: how its revision differs from the target's current version.
 fn current_difference(
     resolver: &Resolver<'_>,
+    from_pair: &Pair,
     reference: &Reference,
     fixed: &crate::snapshot::Resolved,
 ) -> Option<Notice> {
@@ -840,10 +808,10 @@ fn current_difference(
         message,
     };
     let key = reference.key();
-    let Some(target) = resolver.ws.get(reference.id()) else {
+    let Some(target) = resolver.ws.resolve_ref(from_pair, reference) else {
         return Some(notice(
             "current-unavailable",
-            format!("`{key}`: `{}` is no longer in the project", reference.id()),
+            format!("`{key}`: `{}` is no longer in the project", reference.target),
         ));
     };
     let current = match resolver.current(target) {
@@ -881,18 +849,20 @@ fn current_difference(
     }
 }
 
-/// For a current reference: the referenced pair's own production is waiting to run.
+/// For a current reference: the referenced pair's own command is waiting to run.
 fn pending_reference(
     resolver: &Resolver<'_>,
+    from_pair: &Pair,
     reference: &Reference,
     now: Timestamp,
 ) -> Option<Notice> {
     if reference.is_fixed() {
         return None;
     }
-    let target = resolver.ws.get(reference.id())?;
-    let writer = target.file.subject_writer()?;
-    let reasons = production_reasons_with(resolver, target, writer, now);
+    let target = resolver.ws.resolve_ref(from_pair, reference)?;
+    let (entry, cmd_name, cmd) = target.file.subject_producer()?;
+    let cmd = cmd?;
+    let reasons = command_reasons_with(resolver, target, entry, cmd_name, cmd, now);
     if reasons.iter().any(|reason| reason.code == "run-failed") {
         return None;
     }
@@ -910,7 +880,7 @@ fn pending_reference(
         code: "reference-pending",
         detail: None,
         message: format!(
-            "`{}` is waiting to be produced again ({}); the claim still matches its adopted version",
+            "`{}` is waiting to be produced again ({}); the entry still matches its adopted version",
             target.id,
             pending.join(", ")
         ),

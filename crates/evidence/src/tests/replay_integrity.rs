@@ -1,6 +1,7 @@
 #![allow(clippy::unwrap_used)]
 
 use super::*;
+use crate::format::EVID_SCHEMA_URL;
 
 #[test]
 fn recovery_rejects_truncated_and_invalid_authenticated_replay_frames() {
@@ -8,7 +9,11 @@ fn recovery_rejects_truncated_and_invalid_authenticated_replay_frames() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     crate::Project::init(root).unwrap();
-    fs::write(root.join("input.txt.evid"), "version = 1\nid = 'input'\n").unwrap();
+    fs::write(
+        root.join("input.txt.evid"),
+        format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = 'input'\n"),
+    )
+    .unwrap();
     let original = b"private archive input\n";
     fs::write(root.join("input.txt"), original).unwrap();
     let layout = Layout::open(root).unwrap();
@@ -17,45 +22,55 @@ fn recovery_rejects_truncated_and_invalid_authenticated_replay_frames() {
     let ws = Workspace::load(&layout).unwrap();
     let store = layout.shared_objects();
     let inputs = vec!["input".to_owned()];
-    let replay = |object| ReplayState {
-        grant: ReplayGrant::HighEntropyInputs,
-        object,
+
+    let missing = ReplayState {
+        object: ObjectId::of(b"absent replay frame"),
+        project_key_wrap: None,
+        inputs_wrap: Some(hex_encode(&[0u8; SALT_LEN + 16])),
         inputs: inputs.clone(),
     };
-    let missing = replay(ObjectId::of(b"absent replay frame"));
     assert_eq!(
         open_snapshot(&layout, &ws, "result", &missing).unwrap(),
         None
     );
 
-    let short = replay(
-        store
+    let bad_wrap_len = ReplayState {
+        object: store
             .put(Visibility::Confidential, b"short frame".as_slice())
             .unwrap(),
-    );
-    let error = open_snapshot(&layout, &ws, "result", &short).unwrap_err();
+        project_key_wrap: None,
+        inputs_wrap: Some(hex_encode(b"short")),
+        inputs: inputs.clone(),
+    };
+    let error = open_snapshot(&layout, &ws, "result", &bad_wrap_len).unwrap_err();
     assert!(
-        matches!(error, Error::Invalid(message) if message.starts_with("replay stream:") && message.contains("fill whole buffer"))
+        matches!(error, Error::Invalid(message) if message == "invalid replay inputs wrap length")
     );
 
-    // Build the fixture with the v1 binding and input digest independently of the reader.
-    let binding = br#"["evidence-replay-v1","result",["input"]]"#;
     let salt = [7; SALT_LEN];
-    let digest: ObjectId =
-        "sha256:fe78e55ef1e532101a2d9a51156c76a96c4182ade082ab1e185121efff840ff2"
-            .parse()
-            .unwrap();
-    let key = dependency_key(&salt, digest.as_bytes()).unwrap();
+    let dek = EncryptionKey::random().unwrap();
     let encode = |frame: &[u8]| {
-        replay(
-            store
-                .write_stream(Visibility::Confidential, |writer| {
-                    writer.write_all(&salt).unwrap();
-                    key.encrypt_object(frame, writer, binding).unwrap();
-                    Ok::<_, Error>(())
-                })
-                .unwrap(),
-        )
+        let object = store
+            .write_stream(Visibility::Confidential, |writer| {
+                dek.encrypt_object(frame, writer, &body_context("result"))
+                    .unwrap();
+                Ok::<_, Error>(())
+            })
+            .unwrap();
+        let ctx = inputs_wrap_context("result", &inputs, object).unwrap();
+        let mut files = input_files(&layout, &ws, &inputs).unwrap().unwrap();
+        let digest = prehash_stream(&salt, &ctx, &mut files).unwrap();
+        let kek = dependency_key(&salt, &digest).unwrap();
+        let wrapped = dek.wrap(&kek, &ctx).unwrap();
+        let mut combined = Vec::with_capacity(SALT_LEN + wrapped.len());
+        combined.extend_from_slice(&salt);
+        combined.extend_from_slice(&wrapped);
+        ReplayState {
+            object,
+            project_key_wrap: None,
+            inputs_wrap: Some(hex_encode(&combined)),
+            inputs: inputs.clone(),
+        }
     };
     let header = |metadata: &[u8]| {
         let mut frame = vec![0];
@@ -130,17 +145,22 @@ fn authenticated_replay_requires_the_recorded_snapshot_and_input_version() {
     crate::Project::init(root).unwrap();
     let input = b"recorded private input\n";
     fs::write(root.join("input.txt"), input).unwrap();
-    fs::write(root.join("input.txt.evid"), "version = 1\nid = 'input'\n").unwrap();
+    fs::write(
+        root.join("input.txt.evid"),
+        format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = 'input'\n"),
+    )
+    .unwrap();
     fs::write(
         root.join("result.txt.evid"),
-        r"version = 1
-id = 'result'
-[[productions]]
-name = 'copy'
-writes = ['subject']
-inputs = ['input']
-run = ['cp', '{input.input}', '{output}']
-",
+        format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+             id = 'result'\n\
+             [evidence]\n\
+             from = ['input']\n\
+             by = 'copy'\n\
+             [commands.copy]\n\
+             run = ['cp', '{{input.input}}', '{{output}}']\n"
+        ),
     )
     .unwrap();
     let mut project = crate::Project::open(root).unwrap();
@@ -157,11 +177,8 @@ run = ['cp', '{input.input}', '{output}']
     let ws = Workspace::load(&layout).unwrap();
     let captures = layout.shared_objects();
     let inputs = vec!["input".to_owned()];
-    let binding = context("result", &inputs).unwrap();
     let salt = [11; SALT_LEN];
-    let mut files = input_files(&layout, &ws, &inputs).unwrap().unwrap();
-    let digest = prehash_stream(&salt, &binding, &mut files).unwrap();
-    let key = dependency_key(&salt, &digest).unwrap();
+    let dek = EncryptionKey::random().unwrap();
     let encode = |state: &State| {
         let metadata = serde_json::to_vec(state).unwrap();
         let mut frame = vec![0];
@@ -170,14 +187,23 @@ run = ['cp', '{input.input}', '{output}']
         frame.extend_from_slice(input);
         let object = captures
             .write_stream(Visibility::Confidential, |writer| {
-                writer.write_all(&salt).unwrap();
-                key.encrypt_object(&frame[..], writer, &binding).unwrap();
+                dek.encrypt_object(&frame[..], writer, &body_context("result"))
+                    .unwrap();
                 Ok::<_, Error>(())
             })
             .unwrap();
+        let ctx = inputs_wrap_context("result", &inputs, object).unwrap();
+        let mut files = input_files(&layout, &ws, &inputs).unwrap().unwrap();
+        let digest = prehash_stream(&salt, &ctx, &mut files).unwrap();
+        let kek = dependency_key(&salt, &digest).unwrap();
+        let wrapped = dek.wrap(&kek, &ctx).unwrap();
+        let mut combined = Vec::with_capacity(SALT_LEN + wrapped.len());
+        combined.extend_from_slice(&salt);
+        combined.extend_from_slice(&wrapped);
         ReplayState {
-            grant: ReplayGrant::HighEntropyInputs,
             object,
+            project_key_wrap: None,
+            inputs_wrap: Some(hex_encode(&combined)),
             inputs: inputs.clone(),
         }
     };

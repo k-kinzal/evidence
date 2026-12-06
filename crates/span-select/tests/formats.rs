@@ -7,13 +7,13 @@ use span_select::{SelectError, Selector};
 fn yaml_keeps_source_ranges_and_compares_values() {
     let yaml =
         "先頭: 無視\nitems:\n  - 'a/b':\n      '~x': [ 1, \"高\" ]\n    active: true\nother: x\n";
-    let pointer = Selector::YamlPointer("/items/0/a~1b/~0x".into());
+    let pointer = Selector::Yaml("/items/0/a~1b/~0x".into());
     let (span, content) = pointer.resolve_with_content(yaml).unwrap();
     assert_eq!(span.text(yaml), "[ 1, \"高\" ]");
     assert_eq!(span.lines, 4..=4);
     assert_eq!(content, r#"[1,"高"]"#);
 
-    let object = Selector::YamlPointer("/items/0".into());
+    let object = Selector::Yaml("/items/0".into());
     let (span, content) = object.resolve_with_content(yaml).unwrap();
     assert_eq!(
         span.text(yaml),
@@ -28,25 +28,25 @@ fn yaml_keeps_source_ranges_and_compares_values() {
         content,
     );
     let block = "quote: |\n  日本語\n  two\nnext: x\n";
-    let (span, value) = Selector::YamlPointer("/quote".into())
+    let (span, value) = Selector::Yaml("/quote".into())
         .resolve_with_content(block)
         .unwrap();
     assert_eq!(span.text(block), "|\n  日本語\n  two\n");
     assert_eq!(value, r#""日本語\ntwo\n""#);
     assert_eq!(
-        Selector::YamlPointer("/q/0".into())
+        Selector::Yaml("/q/0".into())
             .extract("q: [\"青\" , '白'  ]")
             .unwrap(),
         "\"青\""
     );
     assert_eq!(
-        Selector::YamlPointer("/mapping".into())
+        Selector::Yaml("/mapping".into())
             .extract("mapping:\n  a:\nnext: x")
             .unwrap(),
         "a:"
     );
     assert_eq!(
-        Selector::YamlPointer("/max".into())
+        Selector::Yaml("/max".into())
             .resolve_with_content("max: 0xffffffffffffffff")
             .unwrap()
             .1,
@@ -57,7 +57,7 @@ fn yaml_keeps_source_ranges_and_compares_values() {
 #[cfg(feature = "yaml")]
 #[test]
 fn yaml_rejects_ambiguous_or_non_json_documents() {
-    let root = Selector::YamlPointer(String::new());
+    let root = Selector::Yaml(String::new());
     for invalid in [
         "x: 1\n'x': 2",
         "1: numeric key",
@@ -77,12 +77,12 @@ fn yaml_rejects_ambiguous_or_non_json_documents() {
         );
     }
     assert!(
-        Selector::YamlPointer("/a/~2".into())
+        Selector::Yaml("/a/~2".into())
             .resolve("a: 1")
             .is_err()
     );
     assert!(
-        Selector::YamlPointer("/a/01".into())
+        Selector::Yaml("/a/01".into())
             .resolve("a: [1,2]")
             .is_err()
     );
@@ -91,9 +91,9 @@ fn yaml_rejects_ambiguous_or_non_json_documents() {
 #[test]
 fn toml_pointers_cover_dotted_keys_inline_values_and_tables() {
     let toml = "top.\"a/b\" = [{ label = '青', port = 80 }]\n\n[first]\na = 0x10\n\n[[workers]]\nid = 1\n\n[[workers]]\nid = 2\n";
-    let label = Selector::TomlPointer("/top/a~1b/0/label".into());
+    let label = Selector::Toml("/top/a~1b/0/label".into());
     assert_eq!(label.extract(toml).unwrap(), "'青'");
-    let table = Selector::TomlPointer("/first".into());
+    let table = Selector::Toml("/first".into());
     let (span, value) = table.resolve_with_content(toml).unwrap();
     assert_eq!(span.text(toml), "[first]\na = 0x10");
     assert_eq!(
@@ -101,23 +101,23 @@ fn toml_pointers_cover_dotted_keys_inline_values_and_tables() {
         table.resolve_with_content("[first]\na=16").unwrap().1
     );
     assert_eq!(
-        Selector::TomlPointer("/workers/1".into())
+        Selector::Toml("/workers/1".into())
             .extract(toml)
             .unwrap(),
         "[[workers]]\nid = 2"
     );
     assert_eq!(
-        Selector::TomlPointer("/workers".into())
+        Selector::Toml("/workers".into())
             .extract(toml)
             .unwrap(),
         "[[workers]]\nid = 1\n\n[[workers]]\nid = 2"
     );
     assert!(matches!(
-        Selector::TomlPointer("/a".into()).resolve("[a]\nb=1\n[other]\nx=0\n[a.child]\ny=2"),
+        Selector::Toml("/a".into()).resolve("[a]\nb=1\n[other]\nx=0\n[a.child]\ny=2"),
         Err(SelectError::NoSourceRange("TOML", _))
     ));
     assert!(matches!(
-        Selector::TomlPointer("/a".into()).resolve("[[a]]\nb=1\n[other]\nx=0\n[[a]]\nb=2"),
+        Selector::Toml("/a".into()).resolve("[[a]]\nb=1\n[other]\nx=0\n[[a]]\nb=2"),
         Err(SelectError::NoSourceRange("TOML", _))
     ));
 }
@@ -125,13 +125,13 @@ fn toml_pointers_cover_dotted_keys_inline_values_and_tables() {
 #[test]
 fn json_lines_pointers_use_logical_records_and_original_line_numbers() {
     let text = "  {\"q\":1}\r\n\r\n { \"q\" : [ \"高\" ] } \r\n";
-    let selector = Selector::JsonlPointer("/1/q/0".into());
+    let selector = Selector::Jsonl("/1/q/0".into());
     let (span, value) = selector.resolve_with_content(text).unwrap();
     assert_eq!(span.lines, 3..=3);
     assert_eq!(span.text(text), r#""高""#);
     assert_eq!(value, r#""高""#);
     assert_eq!(
-        Selector::JsonlPointer(String::new())
+        Selector::Jsonl(String::new())
             .resolve_with_content(text)
             .unwrap()
             .1,
@@ -139,7 +139,7 @@ fn json_lines_pointers_use_logical_records_and_original_line_numbers() {
     );
     assert!(selector.resolve(&format!("{text}{{broken}}")).is_err());
     assert!(
-        Selector::JsonlPointer("/0/q".into())
+        Selector::Jsonl("/0/q".into())
             .resolve("{\"q\":1,\"q\":2}")
             .is_err()
     );
@@ -253,30 +253,30 @@ fn tabular_fragments_use_logical_rows_and_decode_only_selected_fields() {
 #[test]
 fn text_directives_use_exact_source_and_refuse_multiple_matching_ranges() {
     let md = "# Heading\n\nHere is *青*, and **白** after it.\n";
-    let selector = Selector::TextFragment("#:~:text=%2A%E9%9D%92%2A,%2A%2A%E7%99%BD%2A%2A".into());
+    let selector = Selector::Text("#:~:text=%2A%E9%9D%92%2A,%2A%2A%E7%99%BD%2A%2A".into());
     assert_eq!(selector.extract(md).unwrap(), "*青*, and **白**");
     assert_eq!(
-        Selector::TextFragment("text=%2C".into())
+        Selector::Text("text=%2C".into())
             .extract(md)
             .unwrap(),
         ","
     );
     assert!(matches!(
-        Selector::TextFragment("text=aa".into()).resolve("aaa"),
+        Selector::Text("text=aa".into()).resolve("aaa"),
         Err(SelectError::AmbiguousSelection(_, _))
     ));
     assert!(
-        Selector::TextFragment("text=start,end".into())
+        Selector::Text("text=start,end".into())
             .resolve("start end and end")
             .is_err()
     );
     assert!(
-        Selector::TextFragment("text=%E9".into())
+        Selector::Text("text=%E9".into())
             .resolve(md)
             .is_err()
     );
     assert!(
-        Selector::TextFragment("text=%Q0".into())
+        Selector::Text("text=%Q0".into())
             .resolve(md)
             .is_err()
     );

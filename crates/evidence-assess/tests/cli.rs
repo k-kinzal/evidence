@@ -23,7 +23,11 @@ fn insufficient() -> Value {
 fn workspace(root: &Path) -> Project {
     let project = Project::init(root).unwrap();
     std::fs::write(root.join("log.md"), SOURCE).unwrap();
-    std::fs::write(root.join("log.md.evid"), "version = 1\nid = 'log'\n").unwrap();
+    std::fs::write(
+        root.join("log.md.evid"),
+        "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = 'log'\n",
+    )
+    .unwrap();
     std::fs::write(
         root.join("foo.md"),
         "13:42 に復旧した。\n13:50 に復旧した。\n",
@@ -32,39 +36,39 @@ fn workspace(root: &Path) -> Project {
     std::fs::write(root.join("bar.md"), "13:42 に復旧したと報告された。\n").unwrap();
     std::fs::write(
         root.join("foo.evid"),
-        r"
-version = 1
-id = 'foo'
-subject = 'foo.md'
+        r#"
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "foo"
+subject = "foo.md"
 
-[[claims]]
-id = 'start'
-select = { lines = '1' }
-evidence = [{ ref = 'log', select = { lines = '1' } }]
+[[evidence]]
+id = "start"
+at = "lines:1"
+from = "log#lines:1"
 
-[[claims]]
-id = 'end'
-select = { lines = '2' }
-evidence = [{ ref = 'log', select = { lines = '2' } }]
-",
+[[evidence]]
+id = "end"
+at = "lines:2"
+from = "log#lines:2"
+"#,
     )
     .unwrap();
     std::fs::write(
         root.join("bar.md.evid"),
-        r"
-version = 1
-id = 'bar'
+        r#"
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "bar"
 
-[[claims]]
-id = 'start'
-select = { lines = '1' }
-evidence = [{ ref = 'log', select = { lines = '1' } }]
+[[evidence]]
+id = "start"
+at = "lines:1"
+from = "log#lines:1"
 
-[[claims]]
-id = 'other'
-select = { lines = '1' }
-evidence = [{ ref = 'log', select = { lines = '1' } }]
-",
+[[evidence]]
+id = "other"
+at = "lines:1"
+from = "log#lines:1"
+"#,
     )
     .unwrap();
     project

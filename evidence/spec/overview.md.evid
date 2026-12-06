@@ -1,40 +1,53 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "spec.overview"
+subject = "../../spec/overview.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-6"
+from = ["agents#heading:## Vision", "agents#heading:## Architecture"]
+note = "Top-anchored: the title and the introduction."
+
+[[evidence]]
+id = "the-problem"
+at = "heading:## The Problem"
+from = ["agents#heading:## Vision", "agents#heading:### Knowledge Relationships Through Evidence"]
+
+[[evidence]]
+id = "three-purposes"
+at = "heading:## Three Purposes"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "agents#heading:### Verification of Evidence Correctness",
+]
+
+[[evidence]]
+id = "what-evidence-does-not-do"
+at = "heading:## What Evidence Does Not Do"
+from = "agents#heading:### Verification of Evidence Correctness"
+
+[[evidence]]
+id = "components"
+at = "heading:## Components"
+from = ["agents#heading:## Architecture", "agents#heading:### The Foundation Supporting Evidence"]
+note = "The architecture places Client between applications or CLI and Core. Core defines the Extension contract and relies on Ledger for records."
+
+[[evidence]]
+id = "organization-of-this-specification"
+at = "heading:## Organization of This Specification"
+from = [
+  "spec.model#lines:1",
+  "spec.freshness#lines:1",
+  "spec.updating#lines:1",
+  "spec.reproduction#lines:1",
+  "spec.verification#lines:1",
+  "spec.ledger#lines:1",
+  "spec.interfaces#lines:1",
+  "spec.extensions#lines:1",
+]
+
+[meta]
 title = "Overview"
 tags = ["spec"]
-subject = "../../spec/overview.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-6" }
-note = "Top-anchored: the title and the introduction."
-evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "## Architecture" } }]
-
-[[claims]]
-id = "the-problem"
-select = { heading = "## The Problem" }
-evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
-
-[[claims]]
-id = "three-purposes"
-select = { heading = "## Three Purposes" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
-
-[[claims]]
-id = "what-evidence-does-not-do"
-select = { heading = "## What Evidence Does Not Do" }
-evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
-
-[[claims]]
-id = "components"
-select = { heading = "## Components" }
-note = "The architecture places Client between applications or CLI and Core. Core defines the Extension contract and relies on Ledger for records."
-evidence = [{ ref = "agents", select = { heading = "## Architecture" } }, { ref = "agents", select = { heading = "### The Foundation Supporting Evidence" } }]
-
-[[claims]]
-id = "organization-of-this-specification"
-select = { heading = "## Organization of This Specification" }
-evidence = [{ ref = "spec.model", select = { lines = 1 } }, { ref = "spec.freshness", select = { lines = 1 } }, { ref = "spec.updating", select = { lines = 1 } }, { ref = "spec.reproduction", select = { lines = 1 } }, { ref = "spec.verification", select = { lines = 1 } }, { ref = "spec.ledger", select = { lines = 1 } }, { ref = "spec.interfaces", select = { lines = 1 } }, { ref = "spec.extensions", select = { lines = 1 } }]

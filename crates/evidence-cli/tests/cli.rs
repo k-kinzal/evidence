@@ -9,6 +9,8 @@ use assert_fs::prelude::*;
 use predicates::prelude::*;
 use serde_json::Value;
 
+const SCHEMA: &str = "https://evidence-cli.github.io/schemas/v1/evid.schema.json";
+
 struct Project {
     dir: TempDir,
     config: TempDir,
@@ -80,10 +82,12 @@ impl Project {
     }
 
     fn source(&self, path: &str, id: &str, origin: &str, interval: Option<&str>) {
-        let interval = interval.map_or_else(String::new, |value| format!("interval = {value:?}\n"));
+        let refresh = interval.map_or_else(String::new, |value| {
+            format!("\n[commands.fetch.refresh]\ninterval = {value:?}\n")
+        });
         let command = serde_json::json!(["cp", origin, "{output}"]);
         self.write(&format!("{path}.evid"), &format!(
-            "version = 1\nid = {id:?}\n[[productions]]\nname = \"fetch\"\nacquisition = true\nwrites = [\"subject\"]\n{interval}run = {command}\n"
+            "\"$schema\" = {SCHEMA:?}\nid = {id:?}\n\n[evidence]\nby = \"fetch\"\n\n[commands.fetch]\nrun = {command}\n\n[commands.fetch.reproduce]\nlocate = {{}}\n{refresh}"
         ));
     }
 
@@ -95,15 +99,9 @@ impl Project {
         self.source("raw.json", "raw", "upstream.json", Some("6h"));
         self.write(
             "high.json.evid",
-            r#"version = 1
-id = "high"
-[[productions]]
-name = "transform"
-writes = ["subject"]
-inputs = ["raw"]
-stdout = true
-run = ["jq", '[.[] | select(.severity == "high")]', "{input.raw}"]
-"#,
+            &format!(
+                "\"$schema\" = {SCHEMA:?}\nid = \"high\"\n\n[evidence]\nfrom = \"raw\"\nby = \"transform\"\n\n[commands.transform]\nstdout = true\nrun = [\"jq\", '[.[] | select(.severity == \"high\")]', \"{{input.raw}}\"]\n"
+            ),
         );
         self.write(
             "report.md",
@@ -111,7 +109,9 @@ run = ["jq", '[.[] | select(.severity == "high")]', "{input.raw}"]
         );
         self.write(
             "report.md.evid",
-            "version = 1\nid = \"report\"\n\n[[claims]]\nid = \"findings\"\nselect = { heading = \"## Findings\" }\nevidence = [\"high\"]\n",
+            &format!(
+                "\"$schema\" = {SCHEMA:?}\nid = \"report\"\n\n[evidence]\nid = \"findings\"\nat = \"heading:## Findings\"\nfrom = \"high\"\n"
+            ),
         );
     }
 }
@@ -300,12 +300,21 @@ fn status_combines_unhealthy_pairs_and_definition_diagnostics() {
     let p = Project::new();
     p.write(
         "invalid-version.md.evid",
-        "version = 3\nid = \"invalid-version\"\n",
+        "\"$schema\" = \"https://evidence-cli.github.io/schemas/v99/evid.schema.json\"\nid = \"invalid-version\"\n",
     );
-    p.write("broken.md.evid", "version = 1\nid = [\n");
+    p.write(
+        "broken.md.evid",
+        &format!("\"$schema\" = {SCHEMA:?}\nid = [\n"),
+    );
     p.write("healthy.md", "content\n");
-    p.write("healthy.md.evid", "version = 1\nid = \"healthy\"\n");
-    p.write("missing.md.evid", "version = 1\nid = \"missing\"\n");
+    p.write(
+        "healthy.md.evid",
+        &format!("\"$schema\" = {SCHEMA:?}\nid = \"healthy\"\n"),
+    );
+    p.write(
+        "missing.md.evid",
+        &format!("\"$schema\" = {SCHEMA:?}\nid = \"missing\"\n"),
+    );
     p.write(".evidence/config.toml", "[store]\nencryption = \"wrong\"\n");
     let status = p.json(&["status"]);
     assert_eq!(status["version"], 1);
@@ -342,14 +351,9 @@ fn update_reports_invalid_definitions_without_stopping_valid_productions() {
     p.write("broken/subject.txt", "original\n");
     p.write(
         "broken/subject.txt.evid",
-        r#"version = 1
-id = "broken"
-[[productions]]
-name = "build"
-run = ["cat", "{wrong}"]
-stdout = true
-writes = ["subject"]
-"#,
+        &format!(
+            "\"$schema\" = {SCHEMA:?}\nid = \"broken\"\n\n[evidence]\nby = \"build\"\n\n[commands.build]\nrun = [\"cat\", \"{{wrong}}\"]\nstdout = true\n"
+        ),
     );
 
     p.cmd(&["update", "--offline"])
@@ -371,14 +375,9 @@ writes = ["subject"]
 
     p.write(
         "valid.txt.evid",
-        r#"version = 1
-id = "valid"
-[[productions]]
-name = "build"
-run = ["printf", "generated"]
-stdout = true
-writes = ["subject"]
-"#,
+        &format!(
+            "\"$schema\" = {SCHEMA:?}\nid = \"valid\"\n\n[evidence]\nby = \"build\"\n\n[commands.build]\nrun = [\"printf\", \"generated\"]\nstdout = true\n"
+        ),
     );
     p.cmd(&["update", "--offline", "--dry-run", "valid"])
         .assert()
@@ -403,7 +402,7 @@ fn production_timeout_stops_descendants_and_keeps_the_adopted_subject() {
         p.write(
             &format!("{id}.txt.evid"),
             &format!(
-                "version = 1\nid = {id:?}\n[[productions]]\nname = \"build\"\nrun = [\"printf\", \"accepted\"]\nstdout = true\nwrites = [\"subject\"]\n"
+                "\"$schema\" = {SCHEMA:?}\nid = {id:?}\n\n[evidence]\nby = \"build\"\n\n[commands.build]\nrun = [\"printf\", \"accepted\"]\nstdout = true\n"
             ),
         );
     }
@@ -412,15 +411,7 @@ fn production_timeout_stops_descendants_and_keeps_the_adopted_subject() {
         p.write(
             &format!("{id}.txt.evid"),
             &format!(
-                r#"version = 1
-id = {id:?}
-[[productions]]
-name = "build"
-run = ["sh", "-c", "printf replacement; (touch {id}-started; sleep 0.6; touch {id}-finished) & {tail}"]
-stdout = true
-writes = ["subject"]
-timeout = "200ms"
-"#,
+                "\"$schema\" = {SCHEMA:?}\nid = {id:?}\n\n[evidence]\nby = \"build\"\n\n[commands.build]\nrun = [\"sh\", \"-c\", \"printf replacement; (touch {id}-started; sleep 0.6; touch {id}-finished) & {tail}\"]\nstdout = true\ntimeout = \"200ms\"\n",
             ),
         );
     }
@@ -502,7 +493,7 @@ fn update_status_and_impact() {
         .assert()
         .success()
         .stdout(predicate::str::contains(
-            "local-only  raw  the acquisition has no reconstruction command\n",
+            "local-only  raw  the command has no `reproduce.run` command\n",
         ));
 
     p.write(
@@ -856,16 +847,9 @@ fn normal_update_encrypts_objects_and_metadata_and_recovers_accepted_file() {
     );
     p.write(
         "article.md.evid",
-        r#"version = 1
-id = "article"
-[storage]
-grant = "high_entropy_inputs"
-[[productions]]
-name = "derive"
-writes = ["subject"]
-inputs = ["raw"]
-run = ["sh", "write.sh", "{output}"]
-"#,
+        &format!(
+            "\"$schema\" = {SCHEMA:?}\nid = \"article\"\n\n[evidence]\nfrom = \"raw\"\nby = \"derive\"\n\n[commands.derive]\nrun = [\"sh\", \"write.sh\", \"{{output}}\"]\n"
+        ),
     );
     p.cmd(&["update"]).assert().success();
     let article = std::fs::read(p.dir.path().join("article.md")).unwrap();
@@ -874,9 +858,11 @@ run = ["sh", "write.sh", "{output}"]
     let evidence = std::fs::read_to_string(p.dir.path().join("article.md.evid")).unwrap();
     let lock_text = adoption_document(p.dir.path());
     let lock: Value = serde_json::from_str(&lock_text).unwrap();
+    assert!(lock["evidence"]["article"]["replay"]["inputs_wrap"].is_string());
+    assert!(lock["evidence"]["article"]["replay"]["project_key_wrap"].is_string());
     assert_eq!(
-        lock["evidence"]["article"]["replay"]["grant"],
-        "high_entropy_inputs"
+        lock["evidence"]["article"]["replay"]["inputs"],
+        serde_json::json!(["raw"])
     );
     assert!(!evidence.contains("[state"));
     assert!(!lock_text.contains(&plain_hash));
@@ -1051,21 +1037,11 @@ fn verify_git_clone_restores_chunked_public_directory(mib: usize) {
             "mkdir -p \"$1/sub\"\ndd if=/dev/zero of=\"$1/sub/data.bin\" bs=1048576 count={mib}\nprintf 'accepted\\n' >> \"$1/sub/data.bin\"\nprintf ran >> producer-ran\n"
         ),
     );
-    p.write("local-marker", "private-run-metadata");
     p.write(
         "archive.evid",
-        r#"version = 1
-id = "archive"
-
-[storage]
-encryption = false
-
-[[productions]]
-name = "generate"
-writes = ["subject"]
-run = ["sh", "produce.sh", "{output}"]
-locator = { note = ["cat", "local-marker"] }
-"#,
+        &format!(
+            "\"$schema\" = {SCHEMA:?}\nid = \"archive\"\nvisibility = \"public\"\n\n[evidence]\nby = \"generate\"\n\n[commands.generate]\nrun = [\"sh\", \"produce.sh\", \"{{output}}\"]\n"
+        ),
     );
     p.cmd(&["update"]).assert().success();
     let source = p.dir.path().join("archive/sub/data.bin");
@@ -1074,7 +1050,6 @@ locator = { note = ["cat", "local-marker"] }
     let lock: Value = serde_json::from_str(&adoption_document(p.dir.path())).unwrap();
     assert_eq!(lock["evidence"]["archive"]["plain"]["directory"], true);
     assert!(!original_evid.contains("[state"));
-    assert!(!original_evid.contains("private-run-metadata"));
 
     let clone = commit_and_clone(&p, &["archive.evid", "produce.sh"]);
     let tracked = run_git(clone.dir.path(), &["ls-tree", "-rl", "HEAD"]);
@@ -1162,17 +1137,9 @@ fn verify_chunked_replay_stream_survives_git_clone(mib: usize, min_chunks: usize
     p.source("raw.bin", "raw", source.to_str().unwrap(), None);
     p.write(
         "derived.bin.evid",
-        r#"version = 1
-id = "derived"
-[storage]
-grant = "high_entropy_inputs"
-
-[[productions]]
-name = "make"
-writes = ["subject"]
-inputs = ["raw"]
-run = ["cp", "{input.raw}", "{output}"]
-"#,
+        &format!(
+            "\"$schema\" = {SCHEMA:?}\nid = \"derived\"\n\n[evidence]\nfrom = \"raw\"\nby = \"make\"\n\n[commands.make]\nrun = [\"cp\", \"{{input.raw}}\", \"{{output}}\"]\n"
+        ),
     );
     p.cmd(&["update"]).assert().success();
     let clone = commit_and_clone(&p, &["raw.bin.evid", "derived.bin.evid"]);
@@ -1221,23 +1188,20 @@ fn replay_stream_130_mib_survives_a_git_clone_without_sharing_its_key() {
 fn replay_restores_a_directory_from_directory_and_file_inputs() {
     let p = Project::new();
     p.write("raw/nested/data.txt", "private data\n");
-    p.write("raw.evid", "version = 1\nid = \"raw\"\n");
+    p.write(
+        "raw.evid",
+        &format!("\"$schema\" = {SCHEMA:?}\nid = \"raw\"\n"),
+    );
     p.write("label.txt", "private label\n");
-    p.write("label.txt.evid", "version = 1\nid = \"label\"\n");
+    p.write(
+        "label.txt.evid",
+        &format!("\"$schema\" = {SCHEMA:?}\nid = \"label\"\n"),
+    );
     p.write(
         "bundle.evid",
-        r#"version = 1
-id = "bundle"
-format = "directory"
-[storage]
-grant = "high_entropy_inputs"
-
-[[productions]]
-name = "bundle"
-writes = ["subject"]
-inputs = ["raw", "label"]
-run = ["sh", "bundle.sh", "{input.raw}", "{input.label}", "{output}"]
-"#,
+        &format!(
+            "\"$schema\" = {SCHEMA:?}\nid = \"bundle\"\nformat = \"directory\"\n\n[evidence]\nfrom = [\"raw\", \"label\"]\nby = \"bundle\"\n\n[commands.bundle]\nrun = [\"sh\", \"bundle.sh\", \"{{input.raw}}\", \"{{input.label}}\", \"{{output}}\"]\n"
+        ),
     );
     p.write(
         "bundle.sh",
@@ -1245,9 +1209,10 @@ run = ["sh", "bundle.sh", "{input.raw}", "{input.label}", "{output}"]
     );
     p.cmd(&["update"]).assert().success();
     let lock: Value = serde_json::from_str(&adoption_document(p.dir.path())).unwrap();
+    assert!(lock["evidence"]["bundle"]["replay"]["inputs_wrap"].is_string());
     assert_eq!(
-        lock["evidence"]["bundle"]["replay"]["grant"],
-        "high_entropy_inputs"
+        lock["evidence"]["bundle"]["replay"]["inputs"],
+        serde_json::json!(["label", "raw"])
     );
 
     let clone = commit_and_clone(&p, &["raw.evid", "label.txt.evid", "bundle.evid"]);
@@ -1264,7 +1229,9 @@ fn reproduce_verifies_production_identity_and_detects_mismatch() {
     p.write("upstream.txt", "stable-input\n");
     p.write(
         "fetched.txt.evid",
-        "version = 1\nid = \"fetched\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream.txt\", \"{output}\"]\n",
+        &format!(
+            "\"$schema\" = {SCHEMA:?}\nid = \"fetched\"\n\n[evidence]\nby = \"fetch\"\n\n[commands.fetch]\nrun = [\"cp\", \"upstream.txt\", \"{{output}}\"]\n"
+        ),
     );
     p.source("opaque.txt", "opaque", "upstream.txt", None);
     p.cmd(&["update"]).assert().success();
@@ -1294,7 +1261,7 @@ fn git_does_not_convert_line_endings_in_published_chunks() {
     p.write("notes.txt", body);
     p.write(
         "notes.txt.evid",
-        "version = 1\nid = \"notes\"\n[storage]\nencryption = false\n",
+        &format!("\"$schema\" = {SCHEMA:?}\nid = \"notes\"\nvisibility = \"public\"\n"),
     );
     p.pin(&["notes"]);
     run_git(p.dir.path(), &["init", "-q"]);
@@ -1317,30 +1284,16 @@ fn git_shares_pins_without_rewriting_definitions_or_exposing_private_fragments()
     let raw = upstream.path().join("private.txt");
     std::fs::write(&raw, "private prerequisite 3eadf11868\n").unwrap();
     p.source("raw.txt", "raw", raw.to_str().unwrap(), None);
-    let public_definition = r#"version = 1
-id = "public"
-[storage]
-encryption = false
-
-[[claims]]
-id = "summary"
-select = {lines = "1"}
-evidence = ["public"]
-"#;
-    let private_definition = r#"version = 1
-id = "private"
-[storage]
-grant = "high_entropy_inputs"
-
-[[claims]]
-id = "summary"
-select = {lines = "1"}
-evidence = ["raw"]
-"#;
+    let public_definition = format!(
+        "\"$schema\" = {SCHEMA:?}\nid = \"public\"\nvisibility = \"public\"\n\n[evidence]\nid = \"summary\"\nat = \"lines:1\"\nfrom = \"public\"\n"
+    );
+    let private_definition = format!(
+        "\"$schema\" = {SCHEMA:?}\nid = \"private\"\n\n[evidence]\nid = \"summary\"\nat = \"lines:1\"\nfrom = \"raw\"\n"
+    );
     let anchor = "a sensitive summary that must stay encrypted";
     let public_text = "an approved public summary\n";
-    p.write("public.txt.evid", public_definition);
-    p.write("private.txt.evid", private_definition);
+    p.write("public.txt.evid", &public_definition);
+    p.write("private.txt.evid", &private_definition);
     p.write("public.txt", public_text);
     p.write("private.txt", &format!("{anchor}\n"));
     p.cmd(&["update", "raw"]).assert().success();
@@ -1390,8 +1343,8 @@ evidence = ["raw"]
     assert!(!lock.contains(anchor));
     assert!(!lock.contains(&evidence_client::ObjectId::of(anchor.as_bytes()).to_hex()));
     for (id, expected) in [
-        ("public", public_definition),
-        ("private", private_definition),
+        ("public", public_definition.as_str()),
+        ("private", private_definition.as_str()),
     ] {
         assert_eq!(
             std::fs::read_to_string(p.dir.path().join(format!("{id}.txt.evid"))).unwrap(),

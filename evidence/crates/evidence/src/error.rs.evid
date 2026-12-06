@@ -1,49 +1,46 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.error"
+subject = "../../../../crates/evidence/src/error.rs"
+visibility = "public"
+
+[[evidence]]
+id = "no-project-errors"
+at = "lines:1-14"
+from = [
+  "spec.interfaces#heading:### Global Options",
+  "spec.interfaces#heading:### Commands",
+  "spec.interfaces#heading:### Exit Status",
+]
+note = "Errors for a directory outside any project and for `init` in a directory that already is one."
+
+[[evidence]]
+id = "io-config-store-errors"
+at = "lines:15-32"
+from = [
+  "spec.interfaces#heading:### Strict Validation",
+  "spec.ledger#heading:## The Object Store",
+  "spec.interfaces#heading:### Exit Status",
+]
+note = "Errors for I/O, invalid configuration (which stops commands), object store failures, and failed evidence file writes."
+
+[[evidence]]
+id = "request-errors"
+at = "lines:36-54"
+from = [
+  "spec.interfaces#heading:### Targets",
+  "spec.updating#heading:## Order and Parallelism",
+  "spec.ledger#heading:## Atomicity",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.interfaces#heading:### Exit Status",
+]
+note = "Errors for a target that selects nothing, a cycle among inputs, the project lock held by another process, invalid requests and arguments, and a file that changed while a pin was being made."
+
+[[evidence]]
+id = "error-helpers"
+at = "lines:56-95"
+from = ["spec.interfaces#heading:### Exit Status", "code.evidence.error#lines:15-32"]
+note = "A constructor for I/O errors with their path, and the Result alias used by every Project operation, whose errors make a command exit with a non-zero status."
+
+[meta]
 title = "crates/evidence/src/error.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/error.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "no-project-errors"
-select = { lines = "1-14" }
-note = "Errors for a directory outside any project and for `init` in a directory that already is one."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-]
-
-[[claims]]
-id = "io-config-store-errors"
-select = { lines = "15-32" }
-note = "Errors for I/O, invalid configuration (which stops commands), object store failures, and failed evidence file writes."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-]
-
-[[claims]]
-id = "request-errors"
-select = { lines = "36-54" }
-note = "Errors for a target that selects nothing, a cycle among inputs, the project lock held by another process, invalid requests and arguments, and a file that changed while a pin was being made."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-]
-
-[[claims]]
-id = "error-helpers"
-select = { lines = "56-95" }
-note = "A constructor for I/O errors with their path, and the Result alias used by every Project operation, whose errors make a command exit with a non-zero status."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence.error", select = { lines = "15-32" } },
-]

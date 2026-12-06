@@ -370,16 +370,22 @@ impl Project {
                                     content.storage == SnapshotStorage::Plain
                                         && crate::snapshot::disk_snapshot(&pair.subject_path)
                                             == Some(content.snapshot)
-                                        && pair.file.subject_writer().is_some_and(|writer| {
-                                            crate::status::production_reasons(
-                                                &self.ws,
-                                                pair,
-                                                writer,
-                                                self.now(),
-                                            )
-                                            .iter()
-                                            .all(|reason| reason.code != "storage-changed")
-                                        })
+                                        && pair.file.subject_producer().is_some_and(
+                                            |(entry, cmd_name, cmd)| {
+                                                cmd.is_some_and(|cmd| {
+                                                    crate::status::command_reasons(
+                                                        &self.ws,
+                                                        pair,
+                                                        entry,
+                                                        cmd_name,
+                                                        cmd,
+                                                        self.now(),
+                                                    )
+                                                    .iter()
+                                                    .all(|reason| reason.code != "storage-changed")
+                                                })
+                                            },
+                                        )
                                 })
                         }
                     }

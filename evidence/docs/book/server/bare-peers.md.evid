@@ -1,78 +1,75 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.server.bare-peers"
+subject = "../../../../docs/book/server/bare-peers.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-13"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## Confidentiality",
+  "code.evidence.distributed.worktree#lines:1540-1549",
+  "code.evidence-ledger.shared#lines:13-43",
+  "code.evidence-ledger.shared#lines:166-521",
+]
+note = "A bare peer holds records and shareable objects but no working files, so pushes only add to it, and content sealed with a project key is never shared, as the Ledger's participants and confidentiality and the shared object stores define."
+
+[[evidence]]
+id = "creating-a-bare-peer"
+at = "heading:## Creating a Bare Peer"
+from = [
+  "spec.ledger#heading:## The Object Store",
+  "code.evidence-cli.commands#lines:186-195",
+  "code.evidence.distributed.mod#lines:38",
+  "code.evidence.distributed.worktree#lines:1540-1549",
+  "code.evidence-ledger.objects.store#lines:726-730",
+  "code.evidence.distributed.store#lines:91-94",
+  "code.evidence-ledger.shared#lines:166-521",
+  "code.evidence-ledger.objects.chunks#lines:1-14",
+  "code.evidence-ledger.objects.chunks#lines:154-191",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-cli.distributed#lines:13-80",
+]
+note = "`init --bare` creates `.evidence/bare` and `distributed/records/`, a push stores records under addresses split after two hex digits and the subjects' shared manifests and parts, as bare initialization, addressing and the object transfer implement and the chunk store defines."
+
+[[evidence]]
+id = "does-and-refuses"
+at = "heading:## What a Bare Peer Does and Refuses"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.distributed.mod#lines:221-285",
+  "code.evidence.distributed.mod#lines:354-362",
+  "code.evidence.distributed.inspect#lines:42-70",
+]
+note = "Reading commands work in a bare peer, pinning is refused with `a bare peer has no working subjects to pin`, and every other changing operation with `this operation requires a worktree`, as the pin and write guards implement."
+
+[[evidence]]
+id = "shared-filesystem"
+at = "heading:## Putting a Bare Peer on a Shared Filesystem"
+from = ["spec.extensions#heading:## The Daemon", "code.evidence-ledger.transport.mod"]
+note = "A bare peer is a directory reached by path, so access follows file system permissions, and it can also be served by the daemon, as the path transport and the daemon spec show."
+
+[[evidence]]
+id = "mirroring"
+at = "heading:## Mirroring Another Peer"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.distributed.mod#lines:26-33",
+  "code.evidence.distributed.mod#lines:96-187",
+  "code.evidence.distributed.worktree#lines:610-661",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+  "code.evidence.distributed.worktree#lines:1711-1720",
+  "test.evidence-daemon.cli#lines:84-130",
+]
+note = "A bare peer with remotes fetches records and their objects on `update` (main unless `--branch`), can be cloned like any peer, and pushes all its records across branches, as the update of a bare peer and push implement."
+
+[[evidence]]
+id = "reachable-over-network"
+at = "heading:## Making It Reachable over the Network"
+from = ["spec.extensions#heading:## The Daemon", "doc.book.server.daemon#lines:1"]
+note = "Navigational: points to the daemon, which serves a peer over TCP so it can be reached without a shared file system."
+
+[meta]
 title = "Bare Peers"
 tags = ["docs"]
-subject = "../../../../docs/book/server/bare-peers.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-13" }
-note = "A bare peer holds records and shareable objects but no working files, so pushes only add to it, and content sealed with a project key is never shared, as the Ledger's participants and confidentiality and the shared object stores define."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1540-1549" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "13-43" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "166-521" } }]
-
-[[claims]]
-id = "creating-a-bare-peer"
-select = { heading = "## Creating a Bare Peer" }
-note = "`init --bare` creates `.evidence/bare` and `distributed/records/`, a push stores records under addresses split after two hex digits and the subjects' shared manifests and parts, as bare initialization, addressing and the object transfer implement and the chunk store defines."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "186-195" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1540-1549" } },
-  { ref = "code.evidence-ledger.objects.store", select = { lines = "726-730" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "91-94" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "166-521" } },
-  { ref = "code.evidence-ledger.objects.chunks", select = { lines = "1-14" } },
-  { ref = "code.evidence-ledger.objects.chunks", select = { lines = "154-191" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "13-80" } }]
-
-[[claims]]
-id = "does-and-refuses"
-select = { heading = "## What a Bare Peer Does and Refuses" }
-note = "Reading commands work in a bare peer, pinning is refused with `a bare peer has no working subjects to pin`, and every other changing operation with `this operation requires a worktree`, as the pin and write guards implement."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "221-285" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "354-362" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } }]
-
-[[claims]]
-id = "shared-filesystem"
-select = { heading = "## Putting a Bare Peer on a Shared Filesystem" }
-note = "A bare peer is a directory reached by path, so access follows file system permissions, and it can also be served by the daemon, as the path transport and the daemon spec show."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-]
-
-
-[[claims]]
-id = "mirroring"
-select = { heading = "## Mirroring Another Peer" }
-note = "A bare peer with remotes fetches records and their objects on `update` (main unless `--branch`), can be cloned like any peer, and pushes all its records across branches, as the update of a bare peer and push implement."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "610-661" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1711-1720" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "84-130" } }]
-
-[[claims]]
-id = "reachable-over-network"
-select = { heading = "## Making It Reachable over the Network" }
-note = "Navigational: points to the daemon, which serves a peer over TCP so it can be reached without a shared file system."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "doc.book.server.daemon", select = { lines = "1" } },
-]

@@ -1,47 +1,43 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.evidence-reconcile"
+subject = "../../../docs/reference/evidence-reconcile.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-5"
+from = ["spec.extensions#heading:## Reconciliation", "manifest.evidence-reconcile#lines:1-10"]
+
+[[evidence]]
+id = "operation"
+at = "heading:## Start and Operate the Controller"
+from = [
+  "spec.extensions#heading:## Reconciliation",
+  "spec.extensions#heading:### Local Control",
+  "code.evidence-reconcile.cli#lines:13-89",
+  "code.evidence-reconcile.daemon#lines:13-26",
+  "code.evidence-reconcile.lib#lines:18-34",
+]
+
+[[evidence]]
+id = "production-and-citation"
+at = "heading:## Define What Should Stay Current"
+from = [
+  "spec.extensions#heading:### Decisions and Records",
+  "spec.updating#heading:## Choosing What Runs",
+  "spec.updating#heading:## What a Run Sees",
+  "spec.freshness#heading:## The State of a Claim",
+  "test.evidence-reconcile.service#lines:88-211",
+]
+
+[[evidence]]
+id = "schema-findings"
+at = "heading:## Resolve Schema Findings"
+from = [
+  "spec.extensions#heading:### Decisions and Records",
+  "spec.updating#heading:## Conditions for Adoption",
+]
+
+[meta]
 title = "evidence reconcile"
 tags = ["docs"]
-subject = "../../../docs/reference/evidence-reconcile.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-5" }
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
-  { ref = "manifest.evidence-reconcile", select = { lines = "1-10" } },
-]
-
-[[claims]]
-id = "operation"
-select = { heading = "## Start and Operate the Controller" }
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
-  { ref = "spec.extensions", select = { heading = "### Local Control" } },
-  { ref = "code.evidence-reconcile.cli", select = { lines = "13-89" } },
-  { ref = "code.evidence-reconcile.daemon", select = { lines = "13-26" } },
-  { ref = "code.evidence-reconcile.lib", select = { lines = "18-34" } },
-]
-
-[[claims]]
-id = "production-and-citation"
-select = { heading = "## Define What Should Stay Current" }
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
-  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "test.evidence-reconcile.service", select = { lines = "88-211" } },
-]
-
-
-[[claims]]
-id = "schema-findings"
-select = { heading = "## Resolve Schema Findings" }
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
-  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-]

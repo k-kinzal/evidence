@@ -1,36 +1,36 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "bench.core-ledger"
-title = "crates/evidence/benches/core-ledger.rs"
-tags = ["benchmark"]
 subject = "../../../../crates/evidence/benches/core-ledger.rs"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "measurement"
-select = { lines = "1-155" }
-evidence = [{ ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+at = "lines:1-155"
+from = "agents#heading:### Verification of Evidence Correctness"
 note = "Record individual elapsed times with explicit fixture sizes and a separate warm-up to allow outside re-examination."
 
-[[claims]]
+[[evidence]]
 id = "core-workloads"
-select = { lines = "157-333" }
-evidence = [
+at = "lines:157-333"
+from = [
   "code.evidence.project",
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.updating#heading:## Propagation",
+  "spec.verification#heading:## Usage Coverage",
 ]
 note = "Exercise graph reads, citations, updates, pins, and restoration using the public Core interface."
 
-[[claims]]
+[[evidence]]
 id = "ledger-workloads"
-select = { lines = "335-473" }
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
+at = "lines:335-473"
+from = [
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## Atomicity",
+  "spec.ledger#heading:## The Object Store",
 ]
 note = "Construct record histories and measure filesystem replication, verified object I/O, and durable adoption."
+
+[meta]
+title = "crates/evidence/benches/core-ledger.rs"
+tags = ["benchmark"]

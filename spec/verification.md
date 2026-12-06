@@ -15,23 +15,26 @@ something to be verified continuously, and these are the means of verifying it.
 rests on still apply. That decision says nothing about two things.
 
 The first is the text that no judgment covers. A document can be completely current and still
-consist mostly of statements that cite nothing. Coverage answers this question: of the lines of
-a subject, which ones rest on evidence, which ones are declared as originating in the subject
-itself, and which ones rest on nothing.
+consist mostly of statements that cite nothing. Coverage answers this question: of the non-blank
+lines of a subject, which ones rest on matched, stale, or broken evidence entries, and which
+ones rest on nothing.
 
 The second is whether a judgment was any good. A matched claim rests on exactly what was
 judged, but the person who pinned it may have been wrong. Evidence cannot decide this. It can
 let an evaluator, such as a model behind a decision API, give its opinion, and it can record
 that opinion together with exactly what the evaluator was shown. Assessment does this.
 
-Core resolves the present or fixed subject, the claim range, each cited part, and their
-snapshot identities and storage classes. It also supplies the claim's freshness and stores
-opaque derived records under the project's retention, confidentiality, and synchronization
-rules. The [Extension contract](extensions.md#boundary-of-the-core) applies to any caller.
+Core resolves the present or fixed subject, each evidence entry's range, each cited part, and
+their snapshot identities and storage classes. It also supplies each entry's freshness and
+stores opaque derived records under the project's retention, confidentiality, and
+synchronization rules. The [Extension contract](extensions.md#boundary-of-the-core) applies to
+any caller.
 
-`evidence assess` uses these operations to count coverage, check requirement citations,
-and identify broad ranges. It defines the evaluation requests and outcomes, the sidecar and
-archive formats, and the interpretation and replay of those records.
+`evidence assess` computes subject claim coverage, inbound usage coverage, and broad-range
+detection purely from the Evidence Graph and its `[extensions.assess.coverage]` configuration,
+without requiring coverage annotations inside `.evid` files. It also defines the evaluation
+requests and outcomes, the sidecar and archive formats, and the interpretation and replay of
+those records.
 
 ```mermaid
 flowchart LR
@@ -46,25 +49,11 @@ flowchart LR
 ## A Running Example
 
 The chapter extends the project of [The Currency of Knowledge](freshness.md). The scores
-(`scores.csv`, written by hand) and the generated total are unchanged. A brief that states what
-the summary has to contain is added, and the summary gains front matter, a title, and a section
-that nothing supports.
-
-```markdown
-<!-- brief.md -->
-# Brief
-
-The summary must:
-
-- state the total of all scores
-- state Alice's score
-```
+(`scores.csv`, written by hand) and the generated total are unchanged, and the summary gains a
+title and a section that nothing supports.
 
 ```markdown
 <!-- summary.md -->
----
-author: Ann
----
 # Season Summary
 
 ## Total
@@ -81,49 +70,24 @@ Next season starts in May.
 ```
 
 ```toml
-# brief.md.evid: the two points of the brief are requirements.
-version = 1
-id = "brief"
-
-[[extensions.assess.requirements]]
-id = "total"
-select = { lines = 5 }
-
-[[extensions.assess.requirements]]
-id = "alice"
-select = { lines = 6 }
-```
-
-```toml
 # summary.md.evid
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "summary"
 
-[[claims]]
+[[evidence]]
 id = "total"
-select = { heading = "## Total" }
-evidence = ["total", { ref = "brief", select = { lines = 5 }, extensions = { assess = { satisfies = "total" } } }]
+at = "heading:## Total"
+from = "./total.txt"
 note = "The section states the generated total."
 
-[[claims]]
+[[evidence]]
 id = "alice"
-select = { heading = "## Alice" }
-evidence = [{ ref = "scores", select = { lines = 3 } }]
+at = "heading:## Alice"
+from = "./scores.csv#lines:3"
 note = "Alice's score is the third line of the table."
-
-[[primary]]
-select = { lines = 4 }
-note = "The title."
-
-[[extensions.assess.scope]]
-select = { lines = "1-3" }
-exclude = true
-note = "Front matter."
 ```
 
-Both claims are pinned. The claim `total` now also states that it satisfies the first point of
-the brief. The title is declared primary, and the front matter is excluded from what coverage
-counts.
+Both manual evidence entries are pinned.
 
 ## Counted Lines
 
@@ -131,27 +95,11 @@ Coverage is measured in lines, because a line is the unit that every text format
 a reader can point at. It applies only to text. The lines of a binary file cannot be counted, and
 a directory subject is counted file by file where a report looks into its files.
 
-A line of a subject is **counted** when it is not blank and lies within the subject's scope. A
-line is blank when it contains only whitespace. Blank lines carry no statement, so they neither
-need evidence nor count as having it. Every counted line is counted exactly once, however many
-claims cover it, so that one passage cited by many claims cannot make a document look better
-covered than it is.
-
-The **scope** of a subject is declared by its author in `[[extensions.assess.scope]]` entries. Without an entry
-that includes something, the whole subject is in scope. Including entries replace that default
-with the parts they name, and excluding entries then remove parts from whatever is in scope.
-
-| Scope entries | Lines in scope |
-|---|---|
-| none | every line |
-| only excluding entries | every line except the excluded parts |
-| including entries | the included parts, minus the excluded parts |
-| an entry whose selector does not resolve | it contributes nothing, and it is reported |
-
-An entry can name a file or a directory inside a directory subject with `path`, and then applies
-only to the files it names. An entry without `select` means whole files. Scope is how an author
-states that front matter or a chapter that nothing depends on is not knowledge that needs
-evidence. In the example, lines 1 to 3 are excluded, so the summary has seven counted lines.
+A line of a subject is **counted** when it is not blank. A line is blank when it contains only
+whitespace. Blank lines carry no statement, so they neither need evidence nor count as having
+it. Every counted line is counted exactly once, however many evidence entries cover it, so that
+one passage cited by many entries cannot make a document look better covered than it is. In the
+example, the summary has seven counted (non-blank) lines.
 
 Coverage is always measured on the present version of a subject, as
 [The Present Version](freshness.md) defines it. For generated knowledge that is the adopted
@@ -159,225 +107,155 @@ version, not whatever its file holds, and a report states when the two differ.
 
 ## Claim Coverage
 
-Claim coverage looks at one subject and asks which of its lines rest on what. Every line gets
-one status:
+Claim coverage looks at one subject and asks which of its lines rest on manual evidence entries
+in the Evidence Graph. Every line gets one status:
 
 | Status | The line lies in |
 |---|---|
-| matched | the claimed part of a matched claim |
-| stale | the claimed part of a stale claim |
-| broken | the claimed part of a broken claim, where that part can still be found |
-| primary | a part declared primary, and in no claim |
-| uncovered | nothing |
-| excluded | no part of the scope (not counted) |
+| `matched` | the range of a matched evidence entry |
+| `stale` | the range of a stale (or never pinned) evidence entry |
+| `broken` | the range of a broken evidence entry, where that range can still be found |
+| `uncovered` | no evidence entry |
 
-Where parts overlap, the most severe status wins, in the order broken, stale, matched, primary,
-uncovered. A line that rests on a judgment that has to be made again needs attention whatever
-else covers it, so overlapping with a matched claim must not hide it. A claim whose claimed
-part cannot be found covers no lines at all, since there are no lines it can be said to cover,
-and the lines it was meant to cover become uncovered. A primary part that cannot be found is
-reported and covers nothing.
+Where ranges overlap, the most severe status wins, in the order `broken`, `stale`, `matched`,
+`uncovered`. A line that rests on a judgment that has to be made again needs attention whatever
+else covers it, so overlapping with a matched entry must not hide it. An entry whose `at` range
+cannot be found covers no lines at all, since there are no lines it can be said to cover, and
+the lines it was meant to cover become uncovered.
 
-From these statuses two shares of the counted lines are reported:
-
-- the **backed** share, the matched and primary lines,
-- the share **backed by claims**, the matched lines alone.
-
-The two are reported separately because primary text rests on the author's own word, and a
-document resting mainly on its author's word should be recognizable as such. A stale line
-counts in neither share. It is covered by a claim but not backed by it until someone judges it
-again, so coverage falls when a source changes, just as it falls when someone adds unsupported
-text. A subject with no counted lines has nothing that needs evidence, and its share is complete.
+From these statuses, claim coverage reports the **backed** share (`ratio`): the matched
+non-blank lines divided by all non-blank lines (0 when the file has no non-blank lines), along
+with the **narrow** share (`narrow_ratio`) computed without broad entries. A stale or broken
+line does not count as backed until someone reviews and pins it again, so coverage falls when a
+source changes, just as it falls when someone adds unsupported text.
 
 In the example the report reads:
 
 ```console
 $ evidence assess coverage summary
-summary.md sha256:5679df86ce0a  71.4% backed (57.1% by matched claims, rest primary); without broad claims 71.4% (57.1%)
-  matched 4  primary 1  stale 0  broken 0  uncovered 2  (non-blank lines)  excluded by scope 3
-  excluded  lines 1-3
-  primary   lines 4
-  uncovered lines 5
-  matched   lines 6-9       total
-  matched   lines 10-13     alice
-  uncovered lines 14-16
-  claim matched  total                    lines 6-9
-  claim matched  alice                    lines 10-13
+summary.md sha256:5679df86ce0a  57.1% backed; without broad claims 57.1%
+  matched 4  stale 0  broken 0  uncovered 3  (non-blank lines)
+  uncovered lines 1-2
+  matched   lines 3-6       total
+  matched   lines 7-10      alice
+  uncovered lines 11-13
+  claim matched  total                    lines 3-6
+  claim matched  alice                    lines 7-10
 ```
 
-Of the seven counted lines, the four non-blank lines of the two sections are matched, the title
-is primary, and the heading and sentence of `## Outlook` are uncovered. The same project under
-the changes of the running example of [The State of a Claim](freshness.md):
+Of the seven non-blank lines, the four non-blank lines of `## Total` and `## Alice` are
+matched, while the title and `## Outlook` are uncovered. The same project under the changes of
+the running example of [The State of a Claim](freshness.md):
 
-| Change | Matched | Primary | Stale | Broken | Uncovered | Backed | By claims |
-|---|---|---|---|---|---|---|---|
-| as pinned | 4 | 1 | 0 | 0 | 2 | 71.4% | 57.1% |
-| Bob's score corrected, method not yet run | 4 | 1 | 0 | 0 | 2 | 71.4% | 57.1% |
-| the method adopts the new total | 2 | 1 | 2 | 0 | 2 | 42.9% | 28.6% |
-| Alice's score corrected | 2 | 1 | 2 | 0 | 2 | 42.9% | 28.6% |
-| Alice's row deleted from the scores | 2 | 1 | 0 | 2 | 2 | 42.9% | 28.6% |
-| the heading `## Alice` renamed | 2 | 1 | 0 | 0 | 4 | 42.9% | 28.6% |
-
-Claims returned by a method of generation are counted like claims written by hand, so a
-generated subject can be measured by the same means.
+| Change | Matched | Stale | Broken | Uncovered | Backed |
+|---|---|---|---|---|---|
+| as pinned | 4 | 0 | 0 | 3 | 57.1% |
+| Bob's score corrected, command not yet run | 4 | 0 | 0 | 3 | 57.1% |
+| the command adopts the new total | 2 | 2 | 0 | 3 | 28.6% |
+| Alice's score corrected | 2 | 2 | 0 | 3 | 28.6% |
+| Alice's row deleted from the scores | 2 | 0 | 2 | 3 | 28.6% |
+| the heading `## Alice` renamed | 2 | 0 | 0 | 5 | 28.6% |
 
 ## Usage Coverage
 
-Usage coverage looks at a source from the other side and asks which of its parts are cited. A
-line of a source is **used** when a citation of some claim selects it, and its status is the
-state of that claim: matched, stale, or broken, the most severe winning where citations overlap.
-A line in scope that no citation selects is **unused**. The source's own scope applies, so a
-part the source excludes is not expected to be cited.
+Usage coverage looks at a source from the other side of the Evidence Graph and asks which of
+its parts are cited by other pairs. A line of a source is **used** when a reference of some
+manual evidence entry selects it, and its status is the state of that entry: `matched`, `stale`,
+or `broken`, the most severe winning where references overlap. A non-blank line that no
+reference selects is `unused`.
 
-Only citations of claims count. The inputs of a method are evidence too, but a method reads its
-inputs as a whole for a computation. Usage coverage asks which statements of a source other
-knowledge rests on, and that is what citations state. In the example, the scores are read by the
-method of `total` in full, yet only Alice's row is cited:
+Only manual citation entries count. The inputs of an automated command are evidence too, but a
+command reads its inputs as a whole for a computation. Usage coverage asks which statements of
+a source other knowledge rests on, and that is what manual citations state. In the example, the
+scores are read by the `sum` command of `total` in full, yet only Alice's row is cited:
 
 ```console
 $ evidence assess coverage --used scores --lines
-used     matched  narrow   in-scope  excluded  broad  target
- 33.3%    33.3%    33.3%         3         0      0  scores
+used     matched  narrow   lines  broad  target
+ 33.3%    33.3%    33.3%       3      0  scores
 unused        1 | name,score
 unused        2 | bob,8
 matched       3 | alice,7
 ```
 
-When Alice's score is corrected, line 3 becomes stale and the matched share falls to zero while
-the used share stays at a third. When the section `## Alice` cannot be found, line 3 is broken.
+When Alice's score is corrected, line 3 becomes `stale` and the matched share falls to zero
+while the used share stays at a third. When the section `## Alice` cannot be found, line 3 is
+`broken`.
 
-A citation that names the whole subject selects every line of it. A citation fixed to the
-present version counts like one that follows it. A citation fixed to any other revision is
-listed separately and not counted, because it cites content the present version may no longer
-have. For a directory subject, every file is counted on its own and their counts are summed;
-a citation with `path` selects only the file or directory it names, and a file that is not text
-is skipped and reported together with the claims that cite it anyway.
+A reference without a selector selects every line of the target subject. A reference fixed to
+the present version counts like one that follows it. A reference fixed to any other revision is
+listed separately (`other_revision`) and not counted, because it cites content the present
+version may no longer have. For a directory subject, every file is counted on its own and their
+counts are summed; a reference with `path` selects only the file or directory it names, and a
+file that is not text is skipped and reported together with the entries that cite it anyway.
 
-Usage can be restricted to the claims of chosen pairs. This answers questions such as which
-parts of a specification its tests cite, as opposed to which parts anything cites:
+Usage can be restricted to the entries of chosen pairs with `--from`. This answers questions
+such as which parts of a specification its tests cite, as opposed to which parts anything cites:
 
 ```console
 $ evidence assess coverage --used scores --from summary
 ```
 
-## Requirement Coverage
-
-A subject can declare **requirements**, parts that other knowledge is expected to address, such
-as the points of a brief. Requirement coverage reports, for each requirement, whether some claim
-addresses it. Addressing is never inferred from text. A claim addresses a requirement only by
-saying so. The citation names the requirement in `extensions.assess.satisfies`.
-
-Such a citation must select exactly the requirement's part, in the same version. Otherwise a
-claim could state that it satisfies a point while citing something else, and a requirement could
-appear addressed by a citation that has moved away from it. A citation that names an unknown
-requirement, or selects a different part, is broken in the assessment coverage report.
-Core freshness, pinning, and validation use the citation itself and resolve its selected
-bytes and version.
-
-Each requirement takes the first state in this table that its satisfying claims reach:
-
-| State | The satisfying claims |
-|---|---|
-| broken | at least one is broken |
-| stale | otherwise, at least one is stale and resolves to the version examined |
-| matched | otherwise, at least one is matched and resolves to the version examined |
-| other-revision | otherwise, every one resolves to another version of the requirement's subject |
-| none | there are none |
-
-The share reported is the share of matched requirements. Requirement coverage is normally
-examined in the present version of the subject, and it can be examined in an earlier revision,
-which is how one asks whether an earlier version of a brief had been addressed. In the example:
-
-```console
-$ evidence assess coverage --requirements brief
-brief sha256:faa4e468a54c  50.0% of 2 requirement(s) matched
-  matched        total                lines 5-5      summary#total (matched)
-  none           alice                lines 6-6
-```
-
-| Change | `total` | `alice` | Share |
-|---|---|---|---|
-| as pinned | matched | none | 50% |
-| the method adopts a new total | stale | none | 0% |
-| the citation selects lines 4–5 instead of line 5 | broken | none | 0% |
-| line 6 of the brief reworded; examined at the earlier revision | other-revision | none | 0% |
-
 ## Broad Ranges
 
-A claim that covers most of a long document makes claim coverage look complete without saying
-which part rests on what. A citation that selects most of a long source makes usage coverage
-look complete in the same way, and as [Sameness of Content](freshness.md) explains, it is also
-affected by every change anywhere in what it selects. Both cases are detected.
+An evidence entry that covers most of a long document makes claim coverage look complete
+without saying which part rests on what. A reference that selects most of a long source makes
+usage coverage look complete in the same way, and as [Sameness of Content](freshness.md)
+explains, it is also affected by every change anywhere in what it selects. Both cases are
+detected.
 
-A range is **broad** when it selects more than a given share of the counted lines of a file that
-has at least a given number of counted lines. The share defaults to one half and the number to
-40 lines. Both are set in `[extensions.assess.coverage]` as `broad_share` and
-`broad_min_lines`. The minimum exists because selecting all of a short file is precise: the
-whole file is exactly what is meant, as with the single number that `total` holds. The ranges
-checked are the claimed part of every claim, measured against its own subject, and the selection
-of every citation, measured against the file it selects from.
+A range is **broad** when it selects strictly more than a given share of the counted non-blank
+lines of a file that has at least a given number of counted non-blank lines. The share defaults
+to `0.5` (one half) and the minimum line count defaults to `40`. Both are configured in
+`[extensions.assess.coverage]` in project or local configuration (`config.toml`) as
+`broad_share` (between `0.0` and `1.0`) and `broad_min_lines`. The minimum exists because
+selecting all of a short file is precise: the whole file is exactly what is meant, as with the
+single number that `total` holds. The ranges checked are the claimed part of every manual
+evidence entry, measured against its own subject, and the selection of every reference, measured
+against the file it selects from.
 
 Claim coverage and usage coverage also state their shares without broad ranges, as **narrow**
 shares, so that a high share earned by a few broad ranges can be seen for what it is. Suppose a
-60-line log is cited by three claims of a findings document, one citing the whole log, one lines
-1 to 31, and one lines 1 to 30:
+60-line log is cited by three entries of a findings document, one citing the whole log, one
+lines 1 to 31, and one lines 1 to 30:
 
 ```console
 $ evidence assess coverage --broad
 broad: a range over 50% of the counted lines of a file of at least 40 lines
   broad findings#all  log#1-60  60/60 lines (100%)
   broad findings#most  log#1-31  31/60 lines (52%)
-2 broad range(s), 2 not acknowledged
+2 broad range(s)
 ```
 
 Thirty lines are exactly half and therefore not broad. The usage of the log is 100%, its narrow
-usage 50%. In the same way, a 50-line document with one claim over lines 1 to 45 and another
-over the remaining five is 100% backed, but only 10% without broad claims.
-
-Breadth is sometimes intended. A finding can summarize a whole log. The author acknowledges this
-by giving the claim a reason:
-
-```toml
-[[claims]]
-id = "all"
-select = { lines = 3 }
-evidence = ["log"]
-extensions.assess.broad = "The finding summarizes the whole log."
-```
-
-The reason acknowledges every broad range of the claim, its own and those of its citations. An
-acknowledged range is still reported, with its reason, and is still left out of the narrow
-shares, because acknowledging breadth explains it without making the range any more precise.
-The reason is not part of the claim's definition. It says nothing about what the claim rests on,
-so adding it does not make the claim stale.
+usage 50%. In the same way, a 50-line document with one entry over lines 1 to 45 and another
+over the remaining five is 100% backed, but only 10% without broad entries.
 
 ## Coverage as a Check
 
 Coverage is meant to be used as a check that runs alongside tests: a document that falls behind
 its sources fails it, just as a document to which someone adds unsupported text does. All
-coverage reports are computed locally from definitions, pins, and present versions. They change
-nothing and contact no peer and no evaluator, so a check gives the same answer whenever it is
-run against the same state.
+coverage reports are computed locally from the Evidence Graph, pins, and present versions. They
+change nothing and contact no peer and no evaluator, so a check gives the same answer whenever
+it is run against the same state.
 
-`evidence assess coverage` reports claim coverage by default, `--used` usage coverage,
-`--requirements` requirement coverage, and `--broad` broad ranges. Without targets, or with
-targets that select several pairs, claim and usage coverage are reported as one row per pair
-and a total. The total is computed over all counted lines together, so a long document weighs
-more than a short one. Pairs without a text subject are skipped from claim coverage, counted,
-and reported. A single pair is reported in detail, and `--lines` prints every line with its
-status. With `--used`, a target can also be a file or directory inside a directory subject, and
-`--files` adds one row per file.
+`evidence assess coverage` reports claim coverage by default, `--used` usage coverage, and
+`--broad` broad ranges. Without targets, or with targets that select several pairs, claim and
+usage coverage are reported as one row per pair and a total. The total is computed over all
+counted lines together, so a long document weighs more than a short one. Pairs without a text
+subject are skipped from claim coverage, counted, and reported. A single pair is reported in
+detail, and `--lines` prints every line with its status. With `--used`, a target can also be a
+file or directory inside a directory subject, and `--files` adds one row per file.
 
 A report becomes a check through a threshold or through breadth:
 
 | Report | Fails when |
 |---|---|
-| claim coverage with `--min PERCENT` | the backed share, or for several pairs the total backed share, is below the percentage |
-| usage coverage with `--min PERCENT` | the share matched by current claims over all targets is below the percentage |
-| requirement coverage with `--min PERCENT` | the share of matched requirements is below the percentage |
-| `--broad` | any broad range among the targets or the citations of them is not acknowledged |
+| claim coverage with `--min PERCENT` | the backed share, or for several pairs the total backed share, is below the percentage (or a target failed to count) |
+| usage coverage with `--min PERCENT` | the share matched by current entries over all targets is below the percentage |
+| `--broad` | any broad range exists among the targets or the citations of them (or a target failed to count) |
 
-A broad range alone does not fail an ordinary report. It fails only the report of broad ranges,
+A broad range alone does not fail an ordinary report. It fails only the `--broad` report,
 so that a project decides for itself whether breadth is to be enforced. Every report can also
 be produced as JSON. The Extension writes its own documents; the envelope of
 [Interfaces](interfaces.md) belongs to the `evidence` command, and Extensions are free to choose
@@ -434,7 +312,7 @@ Git can carry public sidecars and archives independently.
 
 `evidence assess citation-correctness` is the one kind of evaluation the Extension defines. It
 asks an evaluator, for each selected claim, whether its citations establish what it claims.
-Targets are pairs, paths, or directories, and a single claim is selected with `#`, as in
+Targets are pairs, paths, or directories, and a single entry is selected with `#`, as in
 `summary#alice`.
 
 ```mermaid
@@ -465,7 +343,7 @@ The claimed text and the cited texts are sent in separate fields, the claims as 
 citations as another, and each question names its claim by its position in the list. Separating
 them lets the evaluator tell the statement under examination from the sources it is examined
 against. Each question tells the evaluator to treat both as quoted data, so that text in a
-document cannot pose as an instruction to the evaluator. For the summary's claim `alice`, after
+document cannot pose as an instruction to the evaluator. For the summary's entry `alice`, after
 Alice's score has been corrected in the table but not in the summary, the evaluator receives:
 
 ```json
@@ -606,12 +484,12 @@ with 0.
 
 ## What Verification Guarantees
 
-Coverage guarantees that text without evidence is visible. Every counted line is either backed
-by a matched claim, declared primary by its author, covered by a claim that has to be judged
-again or repaired, or reported as uncovered, and a citation or claim too coarse to say what
-rests on what is reported as broad. Because coverage is computed from the same states that
-decide currency, it falls whenever a source changes, and it rises only through a new judgment or
-a new declaration by an author.
+Coverage guarantees that text without evidence is visible. Every counted non-blank line is
+either backed by a matched evidence entry, covered by an entry that has to be judged again or
+repaired, or reported as uncovered, and a citation or entry too coarse to say what rests on
+what is reported as broad. Because coverage is computed from the Evidence Graph and the same
+states that decide currency, it falls whenever a source changes, and it rises only through a
+new judgment or a new citation.
 
 Assessment guarantees that an evaluation can be examined. A record states which evaluator was
 asked, about exactly which texts at exactly which versions, and what it answered, including when

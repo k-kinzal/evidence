@@ -50,15 +50,23 @@ fn adds_an_editable_definition_without_changing_its_subject() {
         fs::read_to_string(root.join(filename)).unwrap(),
         "# Existing report\n"
     );
-    let parsed = project.pair("report-2026").unwrap();
-    assert_eq!(parsed.file.title.as_deref(), Some("The \"2026\" report"));
-    assert_eq!(parsed.file.tags, ["monthly", "published"]);
+    let parsed = project.find(filename).unwrap();
+    assert!(parsed.id.starts_with("ev_"), "expected opaque Ledger ID, got {}", parsed.id);
+    assert!(parsed.file.id.is_none());
+    assert_eq!(
+        parsed.file.meta.get("title").and_then(serde_json::Value::as_str),
+        Some("The \"2026\" report")
+    );
+    assert_eq!(
+        parsed.file.meta.get("tags"),
+        Some(&serde_json::json!(["monthly", "published"]))
+    );
     assert_eq!(parsed.subject_path, root.join(filename));
-    assert!(parsed.file.productions.is_empty());
+    assert!(parsed.file.commands.is_empty());
     assert!(
         fs::read_to_string(created)
             .unwrap()
-            .contains("# [[claims]]")
+            .contains("# [[evidence]]")
     );
     for (name, template) in [
         ("authored", Some(Template::Authored)),
@@ -72,16 +80,18 @@ fn adds_an_editable_definition_without_changing_its_subject() {
 
 #[cfg(unix)]
 #[test]
-fn authored_template_adds_a_production_for_a_command_or_for_inputs() {
+fn authored_template_adds_a_command_for_run_or_inputs() {
     let dir = tempfile::tempdir().unwrap();
     let mut project = Project::init(dir.path()).unwrap();
     let mut command = options("note.txt", Template::Authored);
+    command.id = Some("note".into());
     command.run = vec!["printf".into(), "generated note\n".into()];
     command.stdout = true;
     project.add(&command).unwrap();
-    let writer = project.pair("note").unwrap().file.subject_writer().unwrap();
-    assert_eq!(writer.name, "generate");
-    assert!(writer.inputs.is_empty() && writer.stdout);
+    let (entry, cmd_name, cmd) = project.pair("note").unwrap().file.subject_producer().unwrap();
+    let cmd = cmd.unwrap();
+    assert_eq!(cmd_name, "generate");
+    assert!(entry.from.is_empty() && cmd.stdout);
     let report = project.update(&evidence::UpdateOptions::default()).unwrap();
     assert!(!report.has_failures(), "{report:?}");
     assert_eq!(
@@ -90,24 +100,27 @@ fn authored_template_adds_a_production_for_a_command_or_for_inputs() {
     );
 
     let mut scaffold = options("derived.txt", Template::Authored);
+    scaffold.id = Some("derived".into());
     scaffold.inputs = vec!["note".into()];
     project.add(&scaffold).unwrap();
-    let writer = project
+    let (entry, cmd_name, cmd) = project
         .pair("derived")
         .unwrap()
         .file
-        .subject_writer()
+        .subject_producer()
         .unwrap();
-    assert_eq!(writer.name, "generate");
+    let cmd = cmd.unwrap();
+    assert_eq!(cmd_name, "generate");
     assert_eq!(
-        writer
-            .inputs
-            .iter()
-            .map(evidence::format::Reference::id)
+        entry
+            .from
+            .refs()
+            .into_iter()
+            .map(evidence::format::Reference::target)
             .collect::<Vec<_>>(),
         ["note"]
     );
-    assert_eq!(writer.run, ["program", "--write-to", "{output}"]);
+    assert_eq!(cmd.run, ["program", "--write-to", "{output}"]);
     assert!(!project.root().join("derived.txt").exists());
 }
 
@@ -118,9 +131,9 @@ fn a_derived_definition_with_a_separate_path_produces_its_subject() {
     let mut project = Project::init(dir.path()).unwrap();
     let root = project.root().to_path_buf();
     fs::write(root.join("source.txt"), "the input was preserved\n").unwrap();
-    project
-        .add(&options("source.txt", Template::Authored))
-        .unwrap();
+    let mut src_opts = options("source.txt", Template::Authored);
+    src_opts.id = Some("source".into());
+    project.add(&src_opts).unwrap();
     let mut opts = options("out/result.txt", Template::Derived);
     opts.evid = Some("definitions/result.evid".into());
     opts.id = Some("result".into());
@@ -133,18 +146,20 @@ fn a_derived_definition_with_a_separate_path_produces_its_subject() {
     let pair = project.pair("result").unwrap();
     assert_eq!(pair.file.subject.as_deref(), Some("../out/result.txt"));
     assert_eq!(pair.subject_path, root.join("out/result.txt"));
-    let production = pair.file.subject_writer().unwrap();
-    assert_eq!(production.name, "transform");
+    let (entry, cmd_name, cmd) = pair.file.subject_producer().unwrap();
+    let cmd = cmd.unwrap();
+    assert_eq!(cmd_name, "transform");
     assert_eq!(
-        production
-            .inputs
-            .iter()
-            .map(evidence::format::Reference::id)
+        entry
+            .from
+            .refs()
+            .into_iter()
+            .map(evidence::format::Reference::target)
             .collect::<Vec<_>>(),
         ["source"]
     );
-    assert!(production.stdout);
-    assert!(production.interval.is_some());
+    assert!(cmd.stdout);
+    assert!(cmd.interval().is_some());
     let report = project.update(&evidence::UpdateOptions::default()).unwrap();
     assert!(!report.has_failures(), "{report:?}");
     assert_eq!(
@@ -159,9 +174,9 @@ fn preserves_existing_files_and_refuses_invalid_definitions() {
     let external = tempfile::tempdir().unwrap();
     let mut project = Project::init(dir.path()).unwrap();
     let root = project.root().to_path_buf();
-    let existing = project
-        .add(&options("notes.md", Template::Authored))
-        .unwrap();
+    let mut first_opts = options("notes.md", Template::Authored);
+    first_opts.id = Some("notes".into());
+    let existing = project.add(&first_opts).unwrap();
     let original = fs::read(&existing).unwrap();
     for (opts, message) in [
         (options("notes.md", Template::Authored), "already exists"),
@@ -223,16 +238,17 @@ fn adds_and_removes_a_definition_for_a_subject_outside_the_project() {
     let mut opts = options(&subject, Template::Source);
     opts.evid = Some("incoming.evid".into());
     let created = project.add(&opts).unwrap();
-    let pair = project.pair("evidence").unwrap();
+    let pair = project.find("incoming.evid").unwrap();
     assert!(pair.outside_project);
     assert_eq!(pair.file.subject.as_deref(), subject.to_str());
-    assert_eq!(pair.file.subject_writer().unwrap().name, "fetch");
+    let (_, cmd_name, cmd) = pair.file.subject_producer().unwrap();
+    assert_eq!(cmd_name, "fetch");
     assert_eq!(
-        pair.file.subject_writer().unwrap().run,
+        cmd.unwrap().run,
         ["program", "--write-to", "{output}"]
     );
 
-    let removed = project.remove("evidence", false, false).unwrap();
+    let removed = project.remove("incoming.evid", false, false).unwrap();
     assert_eq!(removed.files, ["incoming.evid"]);
     assert_eq!(removed.kept_outside.as_deref(), subject.to_str());
     assert!(!created.exists());

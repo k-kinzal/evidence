@@ -1,16 +1,15 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "knowledge.evidence-ontology"
+visibility = "public"
+
+[evidence]
+id = "vocabulary"
+from = [
+  "spec.overview#heading:## Components",
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.ledger#heading:## History",
+]
+
+[meta]
 title = "Ontology for the Evidence architecture reference graph"
 tags = ["knowledge", "experimental"]
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "vocabulary"
-select = { whole = true }
-evidence = [
-  { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-]

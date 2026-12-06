@@ -1,62 +1,44 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.replay_archive"
+subject = "../../../../crates/evidence/src/replay_archive.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-11"
+from = ["spec.reproduction#heading:## Replay", "spec.ledger#heading:## Identity"]
+note = "A deterministic stream of a directory snapshot inside a replay object, with limits on tree size and depth."
+
+[[evidence]]
+id = "write-archive"
+at = "lines:13-41"
+from = ["spec.ledger#heading:## Identity", "spec.reproduction#heading:## Replay"]
+note = "Writes each canonical tree, checked against its identity, followed by its entries depth first, so equal directories always yield the same bytes for key derivation and encryption."
+
+[[evidence]]
+id = "read-archive"
+at = "lines:43-49"
+from = ["spec.reproduction#heading:## Replay", "code.evidence.replay_archive#lines:51-84"]
+note = "Reads a whole archive and refuses trailing bytes."
+
+[[evidence]]
+id = "read-tree"
+at = "lines:51-84"
+from = ["spec.ledger#heading:## Identity", "spec.reproduction#heading:## Replay"]
+note = "Accepts only canonical trees whose identity is the one their parent names, and files whose content has the identity their tree names, storing them as they are verified."
+
+[[evidence]]
+id = "framing"
+at = "lines:86-96"
+from = ["spec.reproduction#heading:## Replay", "code.evidence.replay_archive#lines:13-41"]
+note = "Length-prefixed frames of the archive."
+
+[[evidence]]
+id = "archive-errors"
+at = "lines:98-104"
+from = ["spec.reproduction#heading:## Replay", "code.evidence.replay_archive#lines:51-84"]
+note = "Errors for an invalid or unreadable archive."
+
+[meta]
 title = "crates/evidence/src/replay_archive.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/replay_archive.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-11" }
-note = "A deterministic stream of a directory snapshot inside a replay object, with limits on tree size and depth."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-]
-
-[[claims]]
-id = "write-archive"
-select = { lines = "13-41" }
-note = "Writes each canonical tree, checked against its identity, followed by its entries depth first, so equal directories always yield the same bytes for key derivation and encryption."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-]
-
-[[claims]]
-id = "read-archive"
-select = { lines = "43-49" }
-note = "Reads a whole archive and refuses trailing bytes."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay_archive", select = { lines = "51-84" } },
-]
-
-[[claims]]
-id = "read-tree"
-select = { lines = "51-84" }
-note = "Accepts only canonical trees whose identity is the one their parent names, and files whose content has the identity their tree names, storing them as they are verified."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-]
-
-[[claims]]
-id = "framing"
-select = { lines = "86-96" }
-note = "Length-prefixed frames of the archive."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay_archive", select = { lines = "13-41" } },
-]
-
-[[claims]]
-id = "archive-errors"
-select = { lines = "98-104" }
-note = "Errors for an invalid or unreadable archive."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay_archive", select = { lines = "51-84" } },
-]

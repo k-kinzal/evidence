@@ -1,54 +1,54 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.skills.evidence-wiki-page"
+subject = "../../../../../experimental/evidence-wiki/skills/evidence-wiki-page/SKILL.md"
+visibility = "public"
+
+[[evidence]]
+id = "front-matter-and-purpose"
+at = "lines:1-9"
+from = [
+  "spec.extensions#heading:#### Skills",
+  "spec.extensions#heading:#### The Maintenance Report",
+]
+note = "Declares the skill for `wanted_pages` and `unpaired`, and for writing a requested page backed by the project's sources."
+
+[[evidence]]
+id = "pick-the-pages"
+at = "heading:## 1. Pick the pages"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "Takes wanted pages (most-linked first) and unpaired Markdown files from the report, three by default."
+
+[[evidence]]
+id = "unpaired-files"
+at = "heading:## 2. Unpaired files: add the evidence file"
+from = ["spec.extensions#heading:### Pages", "spec.model#heading:## Claims and Citations"]
+note = "Writes the missing evidence file beside an existing Markdown file with `evidence-wiki new`, and declares text that cites nothing as primary, saying so."
+
+[[evidence]]
+id = "wanted-pages-research"
+at = "heading:## 3. Wanted pages: research first"
+from = [
+  "spec.extensions#heading:#### Skills",
+  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions#heading:### Names and Links",
+]
+note = "Researches a wanted name in the project's sources and does not invent a page nothing supports: it becomes an alias, a fixed link, or a report for a person."
+
+[[evidence]]
+id = "write"
+at = "heading:## 4. Write"
+from = ["spec.extensions#heading:### Pages", "spec.model#heading:## Claims and Citations"]
+note = "Creates the page with the name the links use, writes it, and covers each factual section with a claim; navigation sections are primary."
+
+[[evidence]]
+id = "check"
+at = "heading:## 5. Check"
+from = [
+  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions#heading:#### Tools for Agents",
+]
+note = "Reads the page's outline and the report again to see the name leave the findings."
+
+[meta]
 title = "experimental/evidence-wiki/skills/evidence-wiki-page/SKILL.md"
 tags = ["code"]
-subject = "../../../../../experimental/evidence-wiki/skills/evidence-wiki-page/SKILL.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "front-matter-and-purpose"
-select = { lines = "1-9" }
-note = "Declares the skill for `wanted_pages` and `unpaired`, and for writing a requested page backed by the project's sources."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Skills" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "pick-the-pages"
-select = { heading = "## 1. Pick the pages" }
-note = "Takes wanted pages (most-linked first) and unpaired Markdown files from the report, three by default."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "unpaired-files"
-select = { heading = "## 2. Unpaired files: add the evidence file" }
-note = "Writes the missing evidence file beside an existing Markdown file with `evidence-wiki new`, and declares text that cites nothing as primary, saying so."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-]
-
-[[claims]]
-id = "wanted-pages-research"
-select = { heading = "## 3. Wanted pages: research first" }
-note = "Researches a wanted name in the project's sources and does not invent a page nothing supports: it becomes an alias, a fixed link, or a report for a person."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### Skills" } },
-  { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
-  { ref = "spec.extensions", select = { heading = "### Names and Links" } },
-]
-
-[[claims]]
-id = "write"
-select = { heading = "## 4. Write" }
-note = "Creates the page with the name the links use, writes it, and covers each factual section with a claim; navigation sections are primary."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-]
-
-[[claims]]
-id = "check"
-select = { heading = "## 5. Check" }
-note = "Reads the page's outline and the report again to see the name leave the findings."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]

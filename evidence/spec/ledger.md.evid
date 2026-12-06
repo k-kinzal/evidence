@@ -1,59 +1,67 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "spec.ledger"
+subject = "../../spec/ledger.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-10"
+from = "agents#heading:### The Foundation Supporting Evidence"
+note = "Top-anchored: the title and the introduction."
+
+[[evidence]]
+id = "records"
+at = "heading:## Records"
+from = ["agents#heading:### The Foundation Supporting Evidence", "agents#heading:#### History"]
+
+[[evidence]]
+id = "identity"
+at = "heading:## Identity"
+from = "agents#heading:#### Identity"
+
+[[evidence]]
+id = "immutability"
+at = "heading:## Immutability"
+from = "agents#heading:#### Immutability"
+
+[[evidence]]
+id = "history"
+at = "heading:## History"
+from = "agents#heading:#### History"
+
+[[evidence]]
+id = "participants-and-synchronization"
+at = "heading:## Participants and Synchronization"
+from = "agents#heading:#### Decentralization"
+
+[[evidence]]
+id = "atomicity"
+at = "heading:## Atomicity"
+from = "agents#heading:#### Atomicity"
+
+[[evidence]]
+id = "confidentiality"
+at = "heading:## Confidentiality"
+from = "agents#heading:#### Security"
+
+[[evidence]]
+id = "sharing-through-git"
+at = "heading:## Sharing Through Git and Peers"
+from = [
+  "agents#heading:#### Decentralization",
+  "agents#heading:#### Identity",
+  "agents#heading:#### Security",
+]
+
+[[evidence]]
+id = "the-object-store"
+at = "heading:## The Object Store"
+from = [
+  "agents#heading:#### Identity",
+  "agents#heading:#### Immutability",
+  "agents#heading:#### Security",
+]
+
+[meta]
 title = "The Ledger"
 tags = ["spec"]
-subject = "../../spec/ledger.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-10" }
-note = "Top-anchored: the title and the introduction."
-evidence = [{ ref = "agents", select = { heading = "### The Foundation Supporting Evidence" } }]
-
-[[claims]]
-id = "records"
-select = { heading = "## Records" }
-evidence = [{ ref = "agents", select = { heading = "### The Foundation Supporting Evidence" } }, { ref = "agents", select = { heading = "#### History" } }]
-
-[[claims]]
-id = "identity"
-select = { heading = "## Identity" }
-evidence = [{ ref = "agents", select = { heading = "#### Identity" } }]
-
-[[claims]]
-id = "immutability"
-select = { heading = "## Immutability" }
-evidence = [{ ref = "agents", select = { heading = "#### Immutability" } }]
-
-[[claims]]
-id = "history"
-select = { heading = "## History" }
-evidence = [{ ref = "agents", select = { heading = "#### History" } }]
-
-[[claims]]
-id = "participants-and-synchronization"
-select = { heading = "## Participants and Synchronization" }
-evidence = [{ ref = "agents", select = { heading = "#### Decentralization" } }]
-
-[[claims]]
-id = "atomicity"
-select = { heading = "## Atomicity" }
-evidence = [{ ref = "agents", select = { heading = "#### Atomicity" } }]
-
-[[claims]]
-id = "confidentiality"
-select = { heading = "## Confidentiality" }
-evidence = [{ ref = "agents", select = { heading = "#### Security" } }]
-
-[[claims]]
-id = "sharing-through-git"
-select = { heading = "## Sharing Through Git and Peers" }
-evidence = [{ ref = "agents", select = { heading = "#### Decentralization" } }, { ref = "agents", select = { heading = "#### Identity" } }, { ref = "agents", select = { heading = "#### Security" } }]
-
-[[claims]]
-id = "the-object-store"
-select = { heading = "## The Object Store" }
-evidence = [{ ref = "agents", select = { heading = "#### Identity" } }, { ref = "agents", select = { heading = "#### Immutability" } }, { ref = "agents", select = { heading = "#### Security" } }]

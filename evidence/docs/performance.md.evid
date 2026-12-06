@@ -1,31 +1,28 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.performance"
+subject = "../../docs/performance.md"
+visibility = "public"
+
+[[evidence]]
+id = "commands"
+at = "lines:1-11"
+from = ["bench.core-ledger", "manifest.evidence#lines:43-45"]
+
+[[evidence]]
+id = "workloads"
+at = "heading:## Workloads"
+from = "bench.core-ledger"
+
+[[evidence]]
+id = "comparison"
+at = "heading:## Comparing Revisions"
+from = ["bench.core-ledger", "agents#heading:### Verification of Evidence Correctness"]
+
+[[evidence]]
+id = "recorded-results"
+at = "heading:## Recorded Results"
+from = "doc.performance.2026-11-29"
+
+[meta]
 title = "Benchmarking Core and Ledger"
 tags = ["docs", "benchmark"]
-subject = "../../docs/performance.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "commands"
-select = { lines = "1-11" }
-evidence = ["bench.core-ledger", { ref = "manifest.evidence", select = { lines = "43-45" } }]
-
-[[claims]]
-id = "workloads"
-select = { heading = "## Workloads" }
-evidence = ["bench.core-ledger"]
-
-[[claims]]
-id = "comparison"
-select = { heading = "## Comparing Revisions" }
-evidence = [
-  "bench.core-ledger",
-  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
-]
-
-[[claims]]
-id = "recorded-results"
-select = { heading = "## Recorded Results" }
-evidence = ["doc.performance.2026-11-29"]

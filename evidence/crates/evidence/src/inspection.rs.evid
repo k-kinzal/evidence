@@ -1,26 +1,23 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.inspection"
+subject = "../../../../crates/evidence/src/inspection.rs"
+visibility = "public"
+
+[[evidence]]
+id = "reader"
+at = "lines:8-162"
+from = [
+  "spec.extensions#heading:### Boundary of the Core",
+  "spec.freshness#heading:## The Present Version",
+]
+note = "Resolves a subject or claim through one Core evidence reader."
+
+[[evidence]]
+id = "subject-files"
+at = "lines:165-255"
+from = ["spec.extensions#heading:### Boundary of the Core", "agents#heading:#### Identity"]
+note = "Exposes version identity, storage, text, and file paths using the same subject resolution."
+
+[meta]
 title = "crates/evidence/src/inspection.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/inspection.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "reader"
-select = { lines = "8-162" }
-note = "Resolves a subject or claim through one Core evidence reader."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-]
-
-[[claims]]
-id = "subject-files"
-select = { lines = "165-255" }
-note = "Exposes version identity, storage, text, and file paths using the same subject resolution."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-  { ref = "agents", select = { heading = "#### Identity" } },
-]

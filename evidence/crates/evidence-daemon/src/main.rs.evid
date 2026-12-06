@@ -1,29 +1,29 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-daemon.main"
+subject = "../../../../crates/evidence-daemon/src/main.rs"
+visibility = "public"
+
+[[evidence]]
+id = "options"
+at = "lines:9-18"
+from = [
+  "spec.extensions#heading:### What the Daemon Serves",
+  "doc.reference.evidence-daemon#heading:## Options",
+]
+note = "The daemon accepts a project directory and a listen address. The default binds port 7467 on the IPv4 loopback address."
+
+[[evidence]]
+id = "serve"
+at = "lines:20-26"
+from = [
+  "code.evidence-daemon.lib#lines:14-39",
+  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions#heading:### Resource Limits",
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "spec.interfaces#heading:### Global Options",
+]
+note = "Configure logging and call the daemon extension with the selected directory and address."
+
+[meta]
 title = "crates/evidence-daemon/src/main.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-daemon/src/main.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "options"
-select = { lines = "9-18" }
-note = "The daemon accepts a project directory and a listen address. The default binds port 7467 on the IPv4 loopback address."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "doc.reference.evidence-daemon", select = { heading = "## Options" } },
-]
-
-[[claims]]
-id = "serve"
-select = { lines = "20-26" }
-note = "Configure logging and call the daemon extension with the selected directory and address."
-evidence = [
-  { ref = "code.evidence-daemon.lib", select = { lines = "14-39" } },
-  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-]

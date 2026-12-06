@@ -6,7 +6,7 @@ use std::io::Write;
 use std::path::Path;
 
 use anyhow::{Context, Result};
-use evidence::{Extension, Project, format::Reference};
+use evidence::{Extension, Pair, Project, format::Reference};
 use frogql::Value as Gql;
 use frogql::model::graph::MemoryGraphStore;
 use frogql::model::value::{PathValue, format_date, format_datetime};
@@ -117,16 +117,31 @@ impl Graph {
         });
     }
 
-    fn reference(&mut self, from: &str, reference: &Reference, label: &str) -> Result<()> {
-        let target = reference.id();
+    fn reference(
+        &mut self,
+        pair: &Pair,
+        from: &str,
+        reference: &Reference,
+        label: &str,
+    ) -> Result<()> {
+        let target = pair
+            .resolve_target(reference.target())
+            .unwrap_or_else(|| reference.target());
         if !self.by_id.contains_key(target) {
             self.node(target, "Unresolved", json!({ "id": target }));
         }
-        let props = match reference {
-            Reference::Id(_) => json!({ "ref": target }),
-            Reference::Detailed(detail) => serde_json::to_value(detail)?,
-        };
-        self.edge(from, target, label, props);
+        let mut props = serde_json::Map::new();
+        props.insert("ref".into(), json!(reference.target()));
+        if let Some(path) = reference.path() {
+            props.insert("path".into(), json!(path));
+        }
+        if let Some(revision) = reference.revision() {
+            props.insert("revision".into(), json!(revision.to_string()));
+        }
+        if let Some(at) = reference.selector() {
+            props.insert("at".into(), serde_json::to_value(at)?);
+        }
+        self.edge(from, target, label, Value::Object(props));
         Ok(())
     }
 
@@ -139,6 +154,9 @@ impl Graph {
         for (index, pair) in project.pairs().iter().enumerate() {
             let definition = pair.file.evidence_definition();
             let mut props = serde_json::to_value(&definition)?;
+            if definition.id.is_none() {
+                props["id"] = json!(pair.id);
+            }
             if definition.subject.is_none() {
                 props["subject"] = json!(pair.subject_rel);
             }
@@ -146,24 +164,27 @@ impl Graph {
             props["evid"] = json!(pair.evid_rel);
             props["content"] = json!(definition.content_mode().as_str());
             graph.nodes[index].props = props;
-            for production in &definition.productions {
-                let id = format!("{}#production:{}", pair.id, production.name);
-                graph.node(&id, "Production", serde_json::to_value(production)?);
+            if let Some((entry, name, Some(command))) = definition.subject_producer() {
+                let id = format!("{}#production:{name}", pair.id);
+                let mut properties = serde_json::to_value(command)?;
+                properties["name"] = json!(name);
+                graph.node(&id, "Production", properties);
                 graph.edge(&pair.id, &id, "HAS_PRODUCTION", json!({}));
-                for input in &production.inputs {
-                    graph.reference(&id, input, "INPUT")?;
+                for input in entry.from.refs() {
+                    graph.reference(pair, &id, input, "INPUT")?;
                 }
             }
-            for (claim, source) in definition.all_claims() {
-                let id = format!("{}#claim:{}", pair.id, claim.id);
+            for claim in definition.citations() {
+                let key = claim.key();
+                let id = format!("{}#claim:{key}", pair.id);
                 let mut properties = serde_json::to_value(claim)?;
-                if let evidence::format::ClaimSource::Generated(production) = source {
-                    properties["generated_by"] = json!(production);
+                if claim.id.is_none() {
+                    properties["id"] = json!(key);
                 }
                 graph.node(&id, "Claim", properties);
                 graph.edge(&pair.id, &id, "HAS_CLAIM", json!({}));
-                for reference in &claim.evidence {
-                    graph.reference(&id, reference, "CITES")?;
+                for reference in claim.from.refs() {
+                    graph.reference(pair, &id, reference, "CITES")?;
                 }
             }
         }
@@ -375,13 +396,19 @@ mod tests {
         std::fs::write(dir.path().join("raw.txt"), "hello\n").unwrap();
         std::fs::write(
             dir.path().join("raw.txt.evid"),
-            "version = 1\nid = \"raw\"\n",
+            format!(
+                "\"$schema\" = {:?}\nid = \"raw\"\n",
+                evidence::format::EVID_SCHEMA_URL
+            ),
         )
         .unwrap();
         std::fs::write(dir.path().join("note.md"), "based on raw\n").unwrap();
         std::fs::write(
             dir.path().join("note.md.evid"),
-            "version = 1\nid = \"note\"\n[[claims]]\nid = \"c\"\nselect = { whole = true }\nevidence = [\"raw\"]\n",
+            format!(
+                "\"$schema\" = {:?}\nid = \"note\"\n[[evidence]]\nid = \"c\"\nfrom = \"raw\"\n",
+                evidence::format::EVID_SCHEMA_URL
+            ),
         )
         .unwrap();
 

@@ -1,56 +1,56 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence.distributed.merge"
+subject = "../../../../../../crates/evidence/src/distributed/tests/merge.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-module-header"
+at = "lines:1-3"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.merge#lines:1-12",
+]
+note = "Imports the merge module under test."
+
+[[evidence]]
+id = "test-comparable-acquisition-versions"
+at = "lines:85-143"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.reproduction#heading:## Reconstruction",
+  "code.evidence.distributed.merge#lines:19-155",
+  "code.evidence.distributed.merge#lines:386-390",
+]
+note = "Concurrent acquisitions conflict even when their locator values have a numeric or date order. The ancestor's acquisition is kept."
+
+[[evidence]]
+id = "test-independent-definition-changes"
+at = "lines:145-222"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.merge#lines:19-122",
+  "code.evidence.distributed.merge#lines:186-358",
+]
+note = "Different changes to the title, tags and claims of one definition merge without conflict into a definition containing both, with sorted deduplicated parents, the base, the union of dependencies, and the original comment kept."
+
+[[evidence]]
+id = "test-invalid-combined-definition-conflicts"
+at = "lines:224-308"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.merge#lines:65-155",
+]
+note = "Two productions whose namespaces overlap when combined yield a conflict on `definition` that keeps a valid definition of one side and both parents."
+
+[[evidence]]
+id = "test-line-merge"
+at = "lines:307-332"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.merge#lines:506-557",
+]
+note = "Edits of different lines combine in the original order regardless of side order, edits of the same line differently do not combine, and the line comparison is bounded."
+
+[meta]
 title = "crates/evidence/src/distributed/tests/merge.rs"
 tags = ["test"]
-subject = "../../../../../../crates/evidence/src/distributed/tests/merge.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-module-header"
-select = { lines = "1-3" }
-note = "Imports the merge module under test."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "1-12" } },
-]
-
-[[claims]]
-id = "test-comparable-acquisition-versions"
-select = { lines = "85-143" }
-note = "Concurrent acquisitions conflict even when their locator values have a numeric or date order. The ancestor's acquisition is kept."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-155" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "386-390" } },
-]
-
-[[claims]]
-id = "test-independent-definition-changes"
-select = { lines = "145-222" }
-note = "Different changes to the title, tags and claims of one definition merge without conflict into a definition containing both, with sorted deduplicated parents, the base, the union of dependencies, and the original comment kept."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-122" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "186-358" } },
-]
-
-[[claims]]
-id = "test-invalid-combined-definition-conflicts"
-select = { lines = "224-308" }
-note = "Two productions whose namespaces overlap when combined yield a conflict on `definition` that keeps a valid definition of one side and both parents."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "65-155" } },
-]
-
-[[claims]]
-id = "test-line-merge"
-select = { lines = "307-332" }
-note = "Edits of different lines combine in the original order regardless of side order, edits of the same line differently do not combine, and the line comparison is bounded."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "506-557" } },
-]

@@ -1,32 +1,40 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.span-select.serde"
-title = "crates/span-select/tests/serde.rs"
-tags = ["test"]
 subject = "../../../../crates/span-select/tests/serde.rs"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "imports-and-wrapper"
-select = { lines = "1-9" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:1-9"
+from = "spec.interfaces#heading:## Selectors"
 note = "A table holding one `select` value, as in an evidence file."
 
-[[claims]]
+[[evidence]]
 id = "test-selector-forms"
-select = { lines = "11-67" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "166-189" } }, { ref = "code.span-select.lib", select = { lines = "208-253" } }]
+at = "lines:11-67"
+from = [
+  "spec.interfaces#heading:## Selectors",
+  "code.span-select.lib#lines:166-189",
+  "code.span-select.lib#lines:208-253",
+]
 note = "Lists every written form of a selector from the specification with the value it reads as."
 
-[[claims]]
+[[evidence]]
 id = "test-round-trip-and-rejections"
-select = { lines = "68-83" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.lib", select = { lines = "123-189" } }, { ref = "code.span-select.lib", select = { lines = "208-253" } }]
+at = "lines:68-83"
+from = [
+  "spec.interfaces#heading:## Selectors",
+  "code.span-select.lib#lines:123-189",
+  "code.span-select.lib#lines:208-253",
+]
 note = "Checks that each form round-trips and that zero line numbers and unknown keys are rejected."
 
-[[claims]]
+[[evidence]]
 id = "test-line-range-schema"
-select = { lines = "85-101" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "code.span-select.lib", select = { lines = "191-206" } }]
+at = "lines:85-101"
+from = ["spec.interfaces#heading:## Validation", "code.span-select.lib#lines:191-206"]
 note = "Checks that the generated schema accepts exactly the text and integer forms of a line range."
+
+[meta]
+title = "crates/span-select/tests/serde.rs"
+tags = ["test"]

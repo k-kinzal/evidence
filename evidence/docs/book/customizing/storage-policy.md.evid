@@ -1,94 +1,91 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.customizing.storage-policy"
+subject = "../../../../docs/book/customizing/storage-policy.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-4"
+from = [
+  "spec.ledger#heading:## Confidentiality",
+  "spec.ledger#heading:### Structure Without Content",
+  "code.evidence.storage_policy#lines:1-7",
+  "code.evidence.distributed.worktree#lines:1648-1699",
+]
+note = "A snapshot's storage and recovery grant determine which participants can open or restore it."
+
+[[evidence]]
+id = "the-rule-content-must-not-leak"
+at = "heading:## The Rule: Content Must Not Leak"
+from = [
+  "agents#heading:#### Security",
+  "spec.ledger#heading:## Confidentiality",
+  "spec.model#heading:## Confidentiality",
+  "code.evidence.storage_policy#lines:9-24",
+  "code.evidence.storage_policy#lines:26-56",
+  "code.evidence.storage_policy#lines:58-117",
+  "test.evidence.project#lines:488-611",
+]
+note = "Plaintext publication requires explicit policy and public dependencies. Confidential or unknown dependencies prevent publication."
+
+[[evidence]]
+id = "declaring-knowledge-shareable"
+at = "heading:## Declaring Knowledge Shareable"
+from = [
+  "spec.ledger#heading:## Confidentiality",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.storage_policy#lines:26-56",
+  "code.evidence.storage_policy#lines:129-166",
+  "code.evidence.distributed.worktree#lines:1489-1538",
+  "test.evidence-cli.distributed#lines:82-89",
+  "test.evidence.project#lines:488-611",
+]
+note = "A hand-written root is local-only until it requests plaintext, downstream knowledge then inherits plaintext, and transfers only add, so a pushed record cannot be taken back."
+
+[[evidence]]
+id = "when-private-data-flows-downstream"
+at = "heading:## When Private Data Flows Downstream"
+from = [
+  "spec.ledger#heading:## Confidentiality",
+  "spec.ledger#heading:### Structure Without Content",
+  "code.evidence.storage_policy#lines:26-56",
+  "code.evidence.distributed.worktree#lines:1648-1699",
+  "test.evidence.project#lines:416-466",
+  "test.evidence.project#lines:488-611",
+]
+note = "Knowledge derived from a private root is encrypted with the propagated local-only reason, and a plaintext request over an encrypted dependency fails the run with the quoted message, as the decision code and tests show."
+
+[[evidence]]
+id = "keeping-derived-knowledge-private"
+at = "heading:## Keeping Derived Knowledge Private"
+from = [
+  "spec.ledger#heading:## Confidentiality",
+  "spec.updating#heading:## What a Run Sees",
+  "code.evidence.storage_policy#lines:26-55",
+  "code.evidence.status#lines:430-564",
+]
+note = "Storage classification uses declared dependencies. Explicit encryption protects a result with undeclared confidential inputs, and changes in storage policy trigger reevaluation."
+
+[[evidence]]
+id = "what-local-only-means-in-practice"
+at = "heading:## What Local-Only Means in Practice"
+from = [
+  "spec.ledger#heading:### Structure Without Content",
+  "spec.ledger#heading:## Confidentiality",
+  "code.evidence-cli.commands#lines:50-77",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+  "code.evidence.layout#lines:470-492",
+  "code.evidence.distributed.record#lines:44-138",
+  "test.evidence-cli.distributed#lines:1097-1151",
+]
+note = "Push sends records without the content and lists local pairs with their reason, a clone cannot restore them, the key in `.evidence/private/` must be kept, and the record's structure stays public."
+
+[[evidence]]
+id = "choosing-a-policy"
+at = "heading:## Choosing a Policy"
+from = ["spec.ledger#heading:## Confidentiality", "code.evidence.storage_policy#lines:26-56"]
+note = "Summarizes the policy rules of Confidentiality as a table of situations."
+
+[meta]
 title = "Storage Policy"
 tags = ["docs"]
-subject = "../../../../docs/book/customizing/storage-policy.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-4" }
-note = "A snapshot's storage and recovery grant determine which participants can open or restore it."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "1-7" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1699" } },
-]
-
-[[claims]]
-id = "the-rule-content-must-not-leak"
-select = { heading = "## The Rule: Content Must Not Leak" }
-note = "Plaintext publication requires explicit policy and public dependencies. Confidential or unknown dependencies prevent publication."
-evidence = [
-  { ref = "agents", select = { heading = "#### Security" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "spec.model", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "9-24" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "58-117" } },
-  { ref = "test.evidence.project", select = { lines = "488-611" } },
-]
-
-[[claims]]
-id = "declaring-knowledge-shareable"
-select = { heading = "## Declaring Knowledge Shareable" }
-note = "A hand-written root is local-only until it requests plaintext, downstream knowledge then inherits plaintext, and transfers only add, so a pushed record cannot be taken back."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "129-166" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "82-89" } },
-  { ref = "test.evidence.project", select = { lines = "488-611" } },
-]
-
-[[claims]]
-id = "when-private-data-flows-downstream"
-select = { heading = "## When Private Data Flows Downstream" }
-note = "Knowledge derived from a private root is encrypted with the propagated local-only reason, and a plaintext request over an encrypted dependency fails the run with the quoted message, as the decision code and tests show."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1699" } },
-  { ref = "test.evidence.project", select = { lines = "416-466" } },
-  { ref = "test.evidence.project", select = { lines = "488-611" } },
-]
-
-[[claims]]
-id = "keeping-derived-knowledge-private"
-select = { heading = "## Keeping Derived Knowledge Private" }
-note = "Storage classification uses declared dependencies. Explicit encryption protects a result with undeclared confidential inputs, and changes in storage policy trigger reevaluation."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "26-55" } },
-  { ref = "code.evidence.status", select = { lines = "430-564" } },
-]
-
-[[claims]]
-id = "what-local-only-means-in-practice"
-select = { heading = "## What Local-Only Means in Practice" }
-note = "Push sends records without the content and lists local pairs with their reason, a clone cannot restore them, the key in `.evidence/private/` must be kept, and the record's structure stays public."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence.layout", select = { lines = "470-492" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-138" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } },
-]
-
-[[claims]]
-id = "choosing-a-policy"
-select = { heading = "## Choosing a Policy" }
-note = "Summarizes the policy rules of Confidentiality as a table of situations."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
-]

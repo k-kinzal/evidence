@@ -1,31 +1,32 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.server.summary"
+subject = "../../../../docs/book/server/summary.md"
+visibility = "public"
+
+[[evidence]]
+id = "running-a-shared-peer"
+at = "lines:1-7"
+from = [
+  "doc.book.server.protocols#heading:## Choosing",
+  "doc.book.server.bare-peers#heading:## Creating a Bare Peer",
+  "doc.book.server.bare-peers#heading:## Mirroring Another Peer",
+  "doc.book.server.daemon#heading:## Allowing Pushes",
+  "doc.book.server.daemon#heading:## Limiting What Clients Send",
+  "spec.extensions#heading:## The Daemon",
+]
+note = "Navigational: restates the two protocols, bare peers and mirroring, and the daemon's read-only default, push rules and limits."
+
+[[evidence]]
+id = "boundaries"
+at = "lines:9-13"
+from = [
+  "doc.book.server.daemon#heading:## The Model: A Gatekeeper, Not an Authority",
+  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "doc.book.distributed.index#lines:1",
+]
+note = "Navigational: restates that a server decides what it stores but cannot alter or impose records, and points to the next chapter."
+
+[meta]
 title = "Summary"
 tags = ["docs"]
-subject = "../../../../docs/book/server/summary.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "running-a-shared-peer"
-select = { lines = "1-7" }
-note = "Navigational: restates the two protocols, bare peers and mirroring, and the daemon's read-only default, push rules and limits."
-evidence = [
-  { ref = "doc.book.server.protocols", select = { heading = "## Choosing" } },
-  { ref = "doc.book.server.bare-peers", select = { heading = "## Creating a Bare Peer" } },
-  { ref = "doc.book.server.bare-peers", select = { heading = "## Mirroring Another Peer" } },
-  { ref = "doc.book.server.daemon", select = { heading = "## Allowing Pushes" } },
-  { ref = "doc.book.server.daemon", select = { heading = "## Limiting What Clients Send" } },
-  { ref = "spec.extensions", select = { heading = "## The Daemon" } }]
-
-[[claims]]
-id = "boundaries"
-select = { lines = "9-13" }
-note = "Navigational: restates that a server decides what it stores but cannot alter or impose records, and points to the next chapter."
-evidence = [
-  { ref = "doc.book.server.daemon", select = { heading = "## The Model: A Gatekeeper, Not an Authority" } },
-  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "doc.book.distributed.index", select = { lines = "1" } },
-]

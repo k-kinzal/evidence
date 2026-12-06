@@ -5,6 +5,7 @@
 use std::fs;
 use std::path::PathBuf;
 
+use evidence::format::EVID_SCHEMA_URL;
 use evidence::{Project, ReproductionOutcome, UpdateOptions};
 
 struct Repo {
@@ -38,14 +39,15 @@ fn reproduce_covers_unproduced_encrypted_historical_stdout_directory_and_failure
     // 1. Unproduced pair is reported as NonReproducible.
     repo.write(
         "unbuilt.txt.evid",
-        r#"version = 1
-id = "unbuilt"
-[[productions]]
-name = "make"
-writes = ["subject"]
-run = ["printf", "x"]
-stdout = true
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"unbuilt\"\n\
+[evidence]\n\
+by = \"make\"\n\
+[commands.make]\n\
+run = [\"printf\", \"x\"]\n\
+stdout = true\n"
+        ),
     );
     let r = repo.open().reproduce(&["unbuilt".into()]).unwrap();
     assert!(
@@ -56,52 +58,55 @@ stdout = true
         "{r:?}"
     );
 
-    // 2. Acquisition without `reconstruct` is NonReproducible even after update.
+    // 2. Reproduce lifecycle without `reproduce.run` is NonReproducible even after update.
     repo.write("upstream.txt", "raw-v1\n");
     repo.write(
         "acq.txt.evid",
-        r#"version = 1
-id = "acq"
-[[productions]]
-name = "fetch"
-acquisition = true
-writes = ["subject"]
-run = ["cp", "upstream.txt", "{output}"]
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"acq\"\n\
+[evidence]\n\
+by = \"fetch\"\n\
+[commands.fetch]\n\
+run = [\"cp\", \"upstream.txt\", \"{{output}}\"]\n\
+[commands.fetch.reproduce]\n\
+locate = {{}}\n"
+        ),
     );
     // 3. Encrypted input + stdout=true derivative reproduces from recorded historical input
     //    even after the current worktree input changes.
     repo.write("secret.txt", "secret-v1\n");
     repo.write(
         "secret.txt.evid",
-        "version = 1\nid = \"secret\"\n[storage]\nencryption = true\n",
+        &format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = \"secret\"\nvisibility = \"confidential\"\n"),
     );
     repo.write(
         "derived.txt.evid",
-        r#"version = 1
-id = "derived"
-[[productions]]
-name = "upper"
-writes = ["subject"]
-inputs = ["secret"]
-run = ["tr", "[:lower:]", "[:upper:]"]
-stdin = "{input.secret}"
-stdout = true
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"derived\"\n\
+[evidence]\n\
+from = [\"secret\"]\n\
+by = \"upper\"\n\
+[commands.upper]\n\
+run = [\"tr\", \"[:lower:]\", \"[:upper:]\"]\n\
+stdin = \"{{input.secret}}\"\n\
+stdout = true\n"
+        ),
     );
     // 4. Directory subject reproduces cleanly; nested symlink output is rejected during reproduce.
     repo.write(
         "bundle.evid",
-        r#"version = 1
-id = "bundle"
-format = "directory"
-[storage]
-encryption = false
-[[productions]]
-name = "pack"
-writes = ["subject"]
-run = ["sh", "-c", "mkdir -p \"$1/sub\" && printf 'ok\n' > \"$1/sub/file.txt\"", "sh", "{output}"]
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"bundle\"\n\
+format = \"directory\"\n\
+visibility = \"public\"\n\
+[evidence]\n\
+by = \"pack\"\n\
+[commands.pack]\n\
+run = [\"sh\", \"-c\", \"mkdir -p \\\"$1/sub\\\" && printf 'ok\\n' > \\\"$1/sub/file.txt\\\"\", \"sh\", \"{{output}}\"]\n"
+        ),
     );
     let up = repo
         .open()
@@ -126,19 +131,19 @@ run = ["sh", "-c", "mkdir -p \"$1/sub\" && printf 'ok\n' > \"$1/sub/file.txt\"",
     let dir_repro = repo.open().reproduce(&["bundle".into()]).unwrap();
     assert!(dir_repro.all_reproduced(), "{dir_repro:?}");
 
-    // 5. Re-execution failure (non-zero exit) is reported as Failed without mutating worktree.
+    // 5. Re-execution failure (non-zero exit) is reported as NonReproducible without mutating worktree.
     repo.write("flag.txt", "pass");
     repo.write(
         "flaky.txt.evid",
-        r#"version = 1
-id = "flaky"
-[storage]
-encryption = false
-[[productions]]
-name = "check"
-writes = ["subject"]
-run = ["sh", "-c", "test \"$(cat flag.txt)\" = pass && printf ok > \"$1\"", "sh", "{output}"]
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"flaky\"\n\
+visibility = \"public\"\n\
+[evidence]\n\
+by = \"check\"\n\
+[commands.check]\n\
+run = [\"sh\", \"-c\", \"test \\\"$(cat flag.txt)\\\" = pass && printf ok > \\\"$1\\\"\", \"sh\", \"{{output}}\"]\n"
+        ),
     );
     assert!(
         !repo
@@ -173,23 +178,23 @@ fn update_runs_independent_stages_in_parallel_with_multiple_jobs() {
         repo.write(
             &format!("{id}.txt.evid"),
             &format!(
-                "version = 1\nid = {id:?}\n[storage]\nencryption = false\n[[productions]]\nname = \"make\"\nwrites = [\"subject\"]\nrun = [\"printf\", {id:?}]\nstdout = true\n"
+                "\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = {id:?}\nvisibility = \"public\"\n[evidence]\nby = \"make\"\n[commands.make]\nrun = [\"printf\", {id:?}]\nstdout = true\n"
             ),
         );
     }
     repo.write(
         "combined.txt.evid",
-        r#"version = 1
-id = "combined"
-[storage]
-encryption = false
-[[productions]]
-name = "join"
-writes = ["subject"]
-inputs = ["alpha", "beta", "gamma"]
-run = ["cat", "{input.alpha}", "{input.beta}", "{input.gamma}"]
-stdout = true
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"combined\"\n\
+visibility = \"public\"\n\
+[evidence]\n\
+from = [\"alpha\", \"beta\", \"gamma\"]\n\
+by = \"join\"\n\
+[commands.join]\n\
+run = [\"cat\", \"{{input.alpha}}\", \"{{input.beta}}\", \"{{input.gamma}}\"]\n\
+stdout = true\n"
+        ),
     );
     let report = repo
         .open()
@@ -212,7 +217,7 @@ fn open_for_status_and_recovery_handle_committed_and_uncommitted_journals() {
     repo.write("item.txt", "v1\n");
     repo.write(
         "item.txt.evid",
-        "version = 1\nid = \"item\"\n[storage]\nencryption = false\n",
+        &format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = \"item\"\nvisibility = \"public\"\n"),
     );
     assert!(
         repo.open()

@@ -1,17 +1,14 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-reconcile.daemon"
+subject = "../../../../../crates/evidence-reconcile/src/bin/reconciled.rs"
+visibility = "public"
+
+[evidence]
+id = "foreground-service"
+at = "lines:1-26"
+from = ["spec.extensions#heading:## Reconciliation", "code.evidence-reconcile.lib#lines:18-53"]
+note = "Run the reconciliation controller in the foreground using the local registry and polling interval."
+
+[meta]
 title = "reconciled daemon executable"
 tags = ["code"]
-subject = "../../../../../crates/evidence-reconcile/src/bin/reconciled.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "foreground-service"
-select = { lines = "1-26" }
-note = "Run the reconciliation controller in the foreground using the local registry and polling interval."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
-  { ref = "code.evidence-reconcile.lib", select = { lines = "18-53" } },
-]

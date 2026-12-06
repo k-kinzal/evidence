@@ -35,7 +35,7 @@ The new project starts on `main`. Other branches on the peer are not fetched; fe
 later with `evidence update --branch NAME`.
 
 A clone receives only what the peer shares. A subject recorded as local-only by its author
-(for example, a subject with a `local_only` grant) leaves its dependents waiting for content.
+(for example, a subject with `visibility = "local"`) leaves its dependents waiting for content.
 A confidential definition also requires its project key. `update` reports these with
 `missing-object`, `waiting`, and `note` lines and exits with `1`, and
 [evidence status](evidence-status.md) reports those pairs as `missing` or `broken`.

@@ -1,16 +1,15 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-knowledge.cli"
+subject = "../../../../experimental/evidence-knowledge/src/main.rs"
+visibility = "public"
+
+[evidence]
+id = "commands"
+from = [
+  "spec.interfaces#heading:## Extensions",
+  "design.evidence-knowledge#heading:## Execution and publication",
+]
+
+[meta]
 title = "evidence-knowledge/src/main.rs"
 tags = ["knowledge", "experimental"]
-subject = "../../../../experimental/evidence-knowledge/src/main.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "commands"
-select = { whole = true }
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "design.evidence-knowledge", select = { heading = "## Execution and publication" } },
-]

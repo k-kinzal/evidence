@@ -27,8 +27,8 @@ A few habits will save you trouble:
   edits, whereas `evidence diff ID` does.
 - Run `evidence status` after editing an evidence file by hand, and fix any diagnostics it
   prints.
-- Add a `[verify]` check to productions whose commands can fail silently, such as shell
-  pipelines.
+- Add a `[commands.<name>.verify]` check to commands that can fail silently, such as
+  shell pipelines.
 - Cite the narrowest part of a source that supports a claim.
 
 So far, your project has had a single line of work. In [Branching](../branching/index.md),

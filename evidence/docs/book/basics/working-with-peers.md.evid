@@ -1,159 +1,160 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.basics.working-with-peers"
+subject = "../../../../docs/book/basics/working-with-peers.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-17"
+from = [
+  "agents#heading:#### Decentralization",
+  "spec.ledger#heading:## Participants and Synchronization",
+]
+note = "Top-anchored: peers are other participants whose records are fetched and to which records are pushed."
+
+[[evidence]]
+id = "what-a-peer-exchanges"
+at = "heading:## What a Peer Exchanges"
+from = [
+  "agents#heading:#### Decentralization",
+  "spec.ledger#heading:## Records",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.distributed.record#lines:44-138",
+  "code.evidence-ledger.fs#lines:33-56",
+  "code.evidence.distributed.worktree#lines:776-814",
+  "code.evidence-ledger.tests.record#lines:90-131",
+]
+note = "Records carry the definition text, dependencies, parents, and how content is restored, with content in separate objects; a transfer only adds and the receiver decides per evidence ID, and the per-ID history is the one the Ledger keeps."
+
+[[evidence]]
+id = "setting-up-a-shared-peer"
+at = "heading:## Setting Up a Shared Peer"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.interfaces#heading:### Writing Configuration",
+  "code.evidence-cli.commands#lines:50-77",
+  "code.evidence-cli.commands#lines:186-195",
+  "code.evidence-cli.commands#lines:548-569",
+  "code.evidence.distributed.mod#lines:38",
+  "code.evidence.distributed.mod#lines:38-86",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+  "code.evidence.distributed.worktree#lines:1685-1709",
+  "test.evidence-cli.distributed#lines:105-147",
+]
+note = "`init --bare` creates a bare peer, `config set --local remote.origin.url` configures it, `push` reports records and object parts sent, and `clone` names the copy, records `origin`, and restores subjects without running."
+
+[[evidence]]
+id = "showing-your-peers"
+at = "heading:## Showing Your Peers"
+from = [
+  "spec.interfaces#heading:### Layers and Precedence",
+  "spec.interfaces#heading:### What Belongs in Configuration",
+  "code.evidence.format.config#lines:94-108",
+  "code.evidence.layout#lines:14-19",
+  "code.evidence-cli.commands#lines:549-570",
+  "code.evidence-cli.commands#lines:571-580",
+  "code.evidence.distributed.mod#lines:38-86",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-cli.cli#lines:715-756",
+]
+note = "A peer is the configuration entry `remote.NAME.url`, a path or `tls://HOST[:PORT]`, shown by `config list --show-origin` and `config get`; the local layer is ignored by Git, and `clone` stores the canonical absolute path of its origin."
+
+[[evidence]]
+id = "adding-a-peer"
+at = "heading:## Adding a Peer"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.format.config#lines:94-108",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+  "code.evidence.distributed.worktree#lines:555-566",
+  "code.evidence.distributed.worktree#lines:610-661",
+  "test.evidence-cli.distributed#lines:337-398",
+]
+note = "Any number of `remote.NAME.url` entries may be set; with several, `push` without a name is refused with `choose a remote configured as remote.NAME.url`, while updates fetch from every remote."
+
+[[evidence]]
+id = "pushing-to-a-peer"
+at = "heading:## Pushing to a Peer"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:### Structure Without Content",
+  "spec.ledger#heading:## Confidentiality",
+  "code.evidence-cli.commands#lines:50-77",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+  "code.evidence.distributed.worktree#lines:1489-1538",
+  "code.evidence-ledger.shared#lines:166-521",
+  "code.evidence.storage_policy#lines:26-56",
+  "code.evidence-cli.commands#lines:362-370",
+  "test.evidence-cli.distributed#lines:1097-1151",
+  "test.evidence.distributed.worktree#lines:170-214",
+]
+note = "`push` sends the current branch's records the peer lacks with their shared objects, adds nothing when repeated, never overwrites concurrent versions, and lists content that stays local (`Local or unavailable`) with its reason; plaintext follows the dependencies' storage."
+
+[[evidence]]
+id = "receiving-changes"
+at = "heading:## Receiving Changes"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+  "code.evidence.distributed.mod#lines:96-187",
+  "code.evidence.distributed.worktree#lines:663-705",
+  "code.evidence.distributed.worktree#lines:1563-1616",
+  "code.evidence.distributed.store#lines:758-794",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence.update#lines:321-356",
+  "code.evidence-cli.commands#lines:260-270",
+  "test.evidence-cli.distributed#lines:149-196",
+]
+note = "Status reads only local records; `update --dry-run` fetches and reports incoming versions without restoring or running; an update for targets fetches only them and their dependencies, and restores accepted versions without running."
+
+[[evidence]]
+id = "working-offline"
+at = "heading:## Working Offline"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+  "code.evidence.distributed.mod#lines:26-33",
+  "code.evidence.distributed.mod#lines:96-187",
+  "code.evidence.distributed.mod#lines:326-328",
+  "code.evidence.distributed.mod#lines:303-308",
+  "code.evidence.distributed.mod#lines:310-340",
+  "code.evidence.distributed.mod#lines:342-352",
+  "code.evidence.distributed.worktree#lines:555-566",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence.distributed.worktree#lines:216-470",
+]
+note = "Offline update skips fetching remote records. Status and log inspect local state. Branch and resolution operations can look to peers for missing objects."
+
+[[evidence]]
+id = "record-your-work-before-you-update"
+at = "heading:## Record Your Work Before You Update"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.mod#lines:221-285",
+  "code.evidence.distributed.worktree#lines:706-754",
+  "code.evidence.distributed.merge#lines:19-64",
+  "code.evidence.distributed.merge#lines:452-503",
+  "code.evidence.distributed.merge#lines:505-528",
+  "test.evidence-cli.distributed#lines:483-523",
+  "test.evidence-cli.distributed#lines:781-892",
+]
+note = "An unrecorded edit is never replaced, `update --pin` fetches unless `--offline`, and concurrent recorded edits of different lines of a plaintext subject are joined by a `merge` record with both heads as parents and no time or author."
+
+[[evidence]]
+id = "renaming-and-removing-peers"
+at = "heading:## Renaming and Removing Peers"
+from = [
+  "spec.interfaces#heading:### Layers and Precedence",
+  "spec.interfaces#heading:### Writing Configuration",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence-cli.cli#lines:141-169",
+  "code.evidence-cli.commands#lines:570-580",
+  "code.evidence-cli.commands#lines:549-570",
+  "test.evidence-cli.cli#lines:758-840",
+]
+note = "No command renames or removes a remote; `config path` lists the layer files, the remote tables are edited by hand, and records already received stay because a transfer only adds."
+
+[meta]
 title = "Working with Peers"
 tags = ["docs"]
-subject = "../../../../docs/book/basics/working-with-peers.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-17" }
-note = "Top-anchored: peers are other participants whose records are fetched and to which records are pushed."
-evidence = [
-  { ref = "agents", select = { heading = "#### Decentralization" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-]
-
-[[claims]]
-id = "what-a-peer-exchanges"
-select = { heading = "## What a Peer Exchanges" }
-note = "Records carry the definition text, dependencies, parents, and how content is restored, with content in separate objects; a transfer only adds and the receiver decides per evidence ID, and the per-ID history is the one the Ledger keeps."
-evidence = [
-  { ref = "agents", select = { heading = "#### Decentralization" } },
-  { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-138" } },
-  { ref = "code.evidence-ledger.fs", select = { lines = "33-56" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "776-814" } },
-  { ref = "code.evidence-ledger.tests.record", select = { lines = "90-131" } },
-]
-
-[[claims]]
-id = "setting-up-a-shared-peer"
-select = { heading = "## Setting Up a Shared Peer" }
-note = "`init --bare` creates a bare peer, `config set --local remote.origin.url` configures it, `push` reports records and object parts sent, and `clone` names the copy, records `origin`, and restores subjects without running."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "186-195" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1685-1709" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "105-147" } },
-]
-
-[[claims]]
-id = "showing-your-peers"
-select = { heading = "## Showing Your Peers" }
-note = "A peer is the configuration entry `remote.NAME.url`, a path or `tls://HOST[:PORT]`, shown by `config list --show-origin` and `config get`; the local layer is ignored by Git, and `clone` stores the canonical absolute path of its origin."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
-  { ref = "code.evidence.layout", select = { lines = "14-19" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
-]
-
-[[claims]]
-id = "adding-a-peer"
-select = { heading = "## Adding a Peer" }
-note = "Any number of `remote.NAME.url` entries may be set; with several, `push` without a name is refused with `choose a remote configured as remote.NAME.url`, while updates fetch from every remote."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "555-566" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "610-661" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
-]
-
-[[claims]]
-id = "pushing-to-a-peer"
-select = { heading = "## Pushing to a Peer" }
-note = "`push` sends the current branch's records the peer lacks with their shared objects, adds nothing when repeated, never overwrites concurrent versions, and lists content that stays local (`Local or unavailable`) with its reason; plaintext follows the dependencies' storage."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "166-521" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-370" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } },
-  { ref = "test.evidence.distributed.worktree", select = { lines = "170-214" } },
-]
-
-[[claims]]
-id = "receiving-changes"
-select = { heading = "## Receiving Changes" }
-note = "Status reads only local records; `update --dry-run` fetches and reports incoming versions without restoring or running; an update for targets fetches only them and their dependencies, and restores accepted versions without running."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "663-705" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1563-1616" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence.update", select = { lines = "321-356" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "260-270" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "149-196" } },
-]
-
-[[claims]]
-id = "working-offline"
-select = { heading = "## Working Offline" }
-note = "Offline update skips fetching remote records. Status and log inspect local state. Branch and resolution operations can look to peers for missing objects."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "326-328" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "303-308" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "310-340" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "342-352" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "555-566" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence.distributed.worktree", select = { lines = "216-470" } },
-]
-
-[[claims]]
-id = "record-your-work-before-you-update"
-select = { heading = "## Record Your Work Before You Update" }
-note = "An unrecorded edit is never replaced, `update --pin` fetches unless `--offline`, and concurrent recorded edits of different lines of a plaintext subject are joined by a `merge` record with both heads as parents and no time or author."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "221-285" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "706-754" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-64" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "452-503" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "505-528" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "483-523" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "781-892" } },
-]
-
-[[claims]]
-id = "renaming-and-removing-peers"
-select = { heading = "## Renaming and Removing Peers" }
-note = "No command renames or removes a remote; `config path` lists the layer files, the remote tables are edited by hand, and records already received stay because a transfer only adds."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "570-592" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "758-840" } },
-]

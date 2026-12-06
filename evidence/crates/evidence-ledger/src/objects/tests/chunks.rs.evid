@@ -1,14 +1,19 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-ledger.objects.unit.chunks"
+subject = "../../../../../../crates/evidence-ledger/src/objects/tests/chunks.rs"
+visibility = "public"
+
+[evidence]
+id = "test-manifest-capacity"
+at = "lines:1-39"
+from = [
+  "spec.ledger#heading:## Identity",
+  "code.evidence-ledger.objects.chunks#lines:1-14",
+  "code.evidence-ledger.objects.chunks#lines:216-252",
+  "code.evidence-ledger.objects.chunks#lines:98-110",
+]
+note = "Checks that a manifest at its 4 MiB limit accepts its last part and rejects the next without storing it."
+
+[meta]
 title = "crates/evidence-ledger/src/objects/tests/chunks.rs"
 tags = ["test"]
-subject = "../../../../../../crates/evidence-ledger/src/objects/tests/chunks.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-manifest-capacity"
-select = { lines = "1-39" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "1-14" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "216-252" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "98-110" } }]
-note = "Checks that a manifest at its 4 MiB limit accepts its last part and rejects the next without storing it."

@@ -1,20 +1,20 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.record"
+subject = "../../../../crates/evidence-ledger/src/record.rs"
+visibility = "public"
+
+[[evidence]]
+id = "encode-decode"
+at = "lines:69-142"
+from = "spec.ledger#heading:## Identity"
+note = "Encodes a record as compact JSON within 4 MiB, and decodes only bytes whose digest is the given identity and that are exactly the canonical encoding (`invalid record hash`, `noncanonical record`)."
+
+[[evidence]]
+id = "portable-path"
+at = "lines:168-174"
+from = "spec.ledger#heading:## Records"
+note = "Checks that a relative record path uses portable components without traversal."
+
+[meta]
 title = "crates/evidence-ledger/src/record.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-ledger/src/record.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "encode-decode"
-select = { lines = "69-142" }
-note = "Encodes a record as compact JSON within 4 MiB, and decodes only bytes whose digest is the given identity and that are exactly the canonical encoding (`invalid record hash`, `noncanonical record`)."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
-
-[[claims]]
-id = "portable-path"
-select = { lines = "168-174" }
-note = "Checks that a relative record path uses portable components without traversal."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Records" } }]

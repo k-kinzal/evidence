@@ -1,10 +1,10 @@
 //! JSON Schemas of the evidence file and configuration formats.
 
 use crate::format::config::Config;
-use crate::format::evid::{EvidenceFile, FORMAT_VERSION};
+use crate::format::evid::{EVID_SCHEMA_URL, EvidenceFile};
 
 /// `$id` of the evidence file schema.
-pub(super) const EVID_SCHEMA_ID: &str = "https://evidence-cli.github.io/schemas/evid.schema.json";
+pub(super) const EVID_SCHEMA_ID: &str = EVID_SCHEMA_URL;
 /// `$id` of the configuration schema.
 pub(super) const CONFIG_SCHEMA_ID: &str =
     "https://evidence-cli.github.io/schemas/config.schema.json";
@@ -15,7 +15,7 @@ pub fn evid_schema() -> serde_json::Value {
         generator().into_root_schema_for::<EvidenceFile>(),
         EVID_SCHEMA_ID,
     );
-    schema["properties"]["version"]["const"] = serde_json::json!(FORMAT_VERSION);
+    schema["properties"]["$schema"]["const"] = serde_json::json!(EVID_SCHEMA_URL);
     schema
 }
 
@@ -31,9 +31,7 @@ fn generator() -> schemars::SchemaGenerator {
     schemars::generate::SchemaSettings::draft2020_12().into_generator()
 }
 
-/// TOML has no `null`: optional fields are simply not required. Removing the `null`
-/// alternatives also lets validators report errors at the offending field instead of at an
-/// enclosing `anyOf`.
+/// TOML has no `null`: optional fields are simply not required.
 fn strip_null(value: &mut serde_json::Value) {
     use serde_json::Value;
     match value {
@@ -80,7 +78,7 @@ fn with_id(schema: schemars::Schema, id: &str) -> serde_json::Value {
 
 #[cfg(test)]
 mod tests {
-    use super::{config_schema, evid_schema, strip_null};
+    use super::{EVID_SCHEMA_ID, config_schema, evid_schema, strip_null};
     use serde_json::json;
 
     #[test]
@@ -109,7 +107,10 @@ mod tests {
             schema["properties"]["selection"],
             json!({ "anyOf": [{ "type": "string" }, { "type": "integer" }] })
         );
-        assert_eq!(evid_schema()["properties"]["version"]["const"], json!(1));
+        assert_eq!(
+            evid_schema()["properties"]["$schema"]["const"],
+            json!(EVID_SCHEMA_ID)
+        );
         assert!(config_schema()["properties"].is_object());
     }
 }

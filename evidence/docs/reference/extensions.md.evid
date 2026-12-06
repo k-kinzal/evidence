@@ -1,38 +1,38 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.extensions"
+subject = "../../../docs/reference/extensions.md"
+visibility = "public"
+
+[[evidence]]
+id = "extensions"
+at = "lines:1-24"
+from = [
+  "spec.interfaces#heading:## The Rust Client",
+  "spec.interfaces#heading:## Extensions",
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "code.evidence-cli.main#lines:14-30",
+  "code.evidence-cli.extensions#lines:15-88",
+  "code.evidence-cli.extensions#lines:90-158",
+  "test.evidence-cli.cli#lines:107-181",
+  "doc.install#lines:1",
+  "doc.reference.evidence-assess#lines:1",
+  "doc.reference.evidence-wiki#lines:1",
+  "doc.reference.evidence-daemon#lines:1",
+  "doc.reference.evidence-reconcile#lines:1",
+  "doc.reference.evidence-completions#lines:1",
+]
+note = "Describe the executable adapter, the options forwarded to it, the extension commands, and the registration API for Rust applications."
+
+[[evidence]]
+id = "see-also"
+at = "heading:## See Also"
+from = [
+  "spec.interfaces#heading:## Extensions",
+  "doc.book.customizing.extensions#lines:1",
+  "doc.reference.setup#heading:## Global Options",
+]
+note = "Navigational links to the book chapter on writing Extensions and the global options."
+
+[meta]
 title = "Extensions"
 tags = ["docs"]
-subject = "../../../docs/reference/extensions.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "extensions"
-select = { lines = "1-24" }
-note = "Describe the executable adapter, the options forwarded to it, the extension commands, and the registration API for Rust applications."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
-  { ref = "doc.install", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-assess", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-wiki", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-daemon", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-reconcile", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-completions", select = { lines = "1" } },
-]
-
-[[claims]]
-id = "see-also"
-select = { heading = "## See Also" }
-note = "Navigational links to the book chapter on writing Extensions and the global options."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "doc.book.customizing.extensions", select = { lines = "1" } },
-  { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
-]

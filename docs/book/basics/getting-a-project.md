@@ -92,28 +92,30 @@ To track this table in Evidence, give it an evidence file:
 
 ```sh
 cat > data/scores.csv.evid <<'EOF'
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "scores"
+
+[meta]
 title = "Team scores"
 EOF
 ```
 
-Only two fields are required:
+Only `"$schema"` is required:
 
-- `version` specifies the evidence file format version and must be `1`.
-- `id` is the name everything else in the project uses to refer to this knowledge. It must
-  be unique within the project, start with a letter or digit, and use only lowercase
-  letters, digits, `.`, `_`, and `-`.
+- `"$schema"` declares the v1 evidence file format (`https://evidence-cli.github.io/schemas/v1/evid.schema.json`) and enables editor validation.
+- `id` is an optional stable alias (lowercase letters, digits, `.`, `_`, and `-`, starting
+  with a letter or digit). When omitted, Ledger issues an opaque `ev_<32hex>` identifier
+  and other evidence files can reference the subject by path.
 
-`title` is one of several optional descriptive fields, alongside `description`, `tags`, and
-`author`. Other tools, such as the [extensions.wiki](../tools/wikis.md), display them, but they never
-affect how the knowledge is updated.
+`[meta]` holds optional descriptive metadata such as `title`, `description`, `tags`, and
+`author`. Other tools, such as the [wiki](../tools/wikis.md), display them, but Core treats
+`[meta]` as opaque and it never affects how the knowledge is updated.
 
 An evidence file doesn't have to sit next to its subject. If you prefer to keep evidence
 files separate, set `subject` to a path relative to the evidence file:
 
 ```toml
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "guide"
 subject = "../docs/guide.md"
 ```
@@ -153,14 +155,17 @@ because it can't tell where written content came from—it might contain somethi
 confidential. Encrypted content never leaves your project. Other people can receive the
 *record* that a version exists, but not the content itself. That's what `local-only` means.
 
-For personal notes, the default is what you want. These scores are meant to be shared, so
-declare that in the evidence file:
+For personal notes, the default is what you want. These scores are meant to be shared
+publicly, so set `visibility = "public"` in the evidence file:
 
 ```sh
-cat >> data/scores.csv.evid <<'EOF'
+cat > data/scores.csv.evid <<'EOF'
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "scores"
+visibility = "public"
 
-[storage]
-encryption = false
+[meta]
+title = "Team scores"
 EOF
 ```
 
@@ -169,10 +174,10 @@ $ evidence status
 Everything is up to date.
 ```
 
-This setting also carries forward: knowledge computed only from plaintext inputs is stored
-as plaintext too. Everything you build on `scores` in this chapter can therefore be shared
-without extra configuration. [Storage Policy](../customizing/storage-policy.md) explains the
-rules and when to choose each option.
+Setting `visibility = "public"` allows this subject's snapshots to be stored as plaintext.
+Everything built solely from public inputs can also be shared publicly. See
+[Storage Policy](../customizing/storage-policy.md) for how `public`, `confidential`, and
+`local` work.
 
 ## Recording the First Version
 
@@ -192,7 +197,7 @@ Evidence has now written its first record. You can inspect it with `evidence log
 
 ```console
 $ evidence log scores
-sha256:71f3ddfdb840 pin  2026-11-28T07:20:20.410325Z    +id +storage.encryption +title +version subject
+sha256:71f3ddfdb840 pin  2026-11-28T07:20:20.410325Z    +$schema +id +meta.title +visibility subject
 ```
 
 The line starts with the version's identifier (a hash of the record), followed by the kind

@@ -1,16 +1,13 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "triage-2026-11-19"
 
-[[claims]]
+[[evidence]]
 id = "affected-services"
-select = { heading = "## Affected services" }
-evidence = ["service-map", "vulns-filtered"]
+at = "heading:## Affected services"
+from = ["service-map", "vulns-filtered"]
 
-[[claims]]
+[[evidence]]
 id = "cve-reachability"
-select = { lines = "40-58" }
-evidence = [{ ref = "vulns-filtered", select = { json_pointer = "/findings/12" }, revision = "sha256:1111111111111111111111111111111111111111111111111111111111111111" }]
+at = "lines:40-58"
+from = [{ ref = "vulns-filtered", revision = "sha256:1111111111111111111111111111111111111111111111111111111111111111", at = "json:/findings/12" }]
 note = "Reachable only through the internal API"
-
-[[primary]]
-select = { heading = "## Background" }

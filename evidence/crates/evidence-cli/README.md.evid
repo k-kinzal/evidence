@@ -1,110 +1,110 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "readme.evidence-cli"
+subject = "../../../crates/evidence-cli/README.md"
+visibility = "public"
+
+[[evidence]]
+id = "commands"
+at = "lines:1-18"
+from = [
+  "spec.interfaces#heading:## The Rust Client",
+  "agents#heading:## Architecture",
+  "spec.interfaces#heading:### Commands",
+  "spec.interfaces#heading:## Extensions",
+  "code.evidence-cli.cli#lines:41-50",
+  "code.evidence-cli.cli#lines:51-57",
+  "code.evidence-cli.cli#lines:58-74",
+  "code.evidence-cli.cli#lines:75-95",
+  "code.evidence-cli.cli#lines:96-97",
+  "code.evidence-cli.cli#lines:98-112",
+  "code.evidence-cli.cli#lines:141-169",
+  "code.evidence-cli.commands#lines:175-184",
+  "code.evidence-cli.extensions#lines:15-88",
+  "manifest.evidence-cli#lines:13-17",
+  "test.evidence-cli.cli#lines:198-221",
+]
+note = "The CLI command table and the Rust client entry point."
+
+[[evidence]]
+id = "update-targets"
+at = "lines:20-24"
+from = [
+  "spec.interfaces#heading:### Targets",
+  "spec.interfaces#heading:### Commands",
+  "spec.updating#heading:## Choosing What Runs",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+  "code.evidence-cli.cli#lines:114-139",
+  "code.evidence-cli.commands#lines:244-258",
+  "code.evidence.update#lines:238-301",
+  "test.evidence-cli.cli#lines:411-478",
+]
+note = "Target selection and the flags that control update, synchronization, and pinning."
+
+[[evidence]]
+id = "global-options"
+at = "lines:26-28"
+from = [
+  "spec.interfaces#heading:### Global Options",
+  "spec.interfaces#heading:## Extensions",
+  "code.evidence-cli.cli#lines:8-28",
+  "code.evidence-cli.cli#lines:30-39",
+  "code.evidence-cli.main#lines:14-30",
+  "code.evidence-cli.main#lines:31-44",
+  "code.evidence-cli.output#lines:35-59",
+  "code.evidence-cli.extensions#lines:15-88",
+  "test.evidence-cli.cli#lines:107-181",
+  "test.evidence-cli.cli#lines:480-535",
+]
+note = "`-C`, `--json`, `--color` and `-v` with `EVIDENCE_LOG`, and that arguments after an extension name pass to the extension unchanged; the global option and extension specifications define this, the clap definition, dispatch and log filter implement it, and the CLI tests check directory and argument passing and logging."
+
+[[evidence]]
+id = "exit-status-and-status-output"
+at = "lines:30-34"
+from = [
+  "spec.interfaces#heading:### Exit Status",
+  "spec.interfaces#heading:### Output",
+  "code.evidence-cli.main#lines:45-61",
+  "code.evidence-cli.commands#lines:377-388",
+  "code.evidence-cli.commands#lines:571-580",
+  "code.evidence-cli.output#lines:70-81",
+  "test.evidence-cli.cli#lines:240-397",
+  "test.evidence-cli.cli#lines:399-409",
+  "test.evidence-cli.cli#lines:694-713",
+]
+note = "Exit statuses and the JSON payload of a completed status inspection."
+
+[[evidence]]
+id = "graph-queries"
+at = "heading:## Graph queries"
+from = [
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.interfaces#heading:### Commands",
+  "code.evidence-graph.lib",
+  "code.evidence-graph.main",
+  "manifest.evidence-client#lines:14",
+  "test.evidence-cli.cli#lines:537-632",
+  "test.evidence-cli.cli#lines:634-692",
+]
+note = "The property graph that `evidence graph` shows and queries: node labels and properties, the HAS_* , INPUT, CITES and MEMBER_OF edges, Unresolved targets, DOT or tab-separated output, and read-only froGQL queries in memory; the knowledge graph of the model and the graph command define it, the graph module and its froGQL dependency implement it, and the CLI graph tests check it."
+
+[[evidence]]
+id = "shell-completion"
+at = "heading:## Shell completion"
+from = [
+  "spec.extensions#heading:## Completions",
+  "code.evidence-completions.main#lines:9-15",
+  "code.evidence-completions.main#lines:17-20",
+  "code.evidence-completions.evidence-bash#lines:15-20",
+  "code.evidence-completions.evidence-bash#lines:29-36",
+  "code.evidence-completions._evidence#lines:17-21",
+  "code.evidence-completions._evidence#lines:29-37",
+  "code.evidence-completions.evidence-fish#lines:23-29",
+  "code.evidence-completions.evidence-fish#lines:38-47",
+  "code.evidence-cli.extensions#lines:90-158",
+  "test.evidence-completions.cli#lines:5-23",
+]
+note = "How to install the completions extension and load its scripts, that the scripts ask `--list-cmds` and `--completion-helper`, and that `_evidence_<name>` functions complete an extension's arguments in each shell's way; the completions specification defines this, the extension, its scripts and the CLI's introspection implement it, and the completions test checks each shell."
+
+[meta]
 title = "evidence-cli"
 tags = ["docs"]
-subject = "../../../crates/evidence-cli/README.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "commands"
-select = { lines = "1-18" }
-note = "The CLI command table and the Rust client entry point."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "agents", select = { heading = "## Architecture" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "41-50" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "96-97" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "141-169" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "175-184" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
-  { ref = "manifest.evidence-cli", select = { lines = "13-17" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "198-221" } },
-]
-
-[[claims]]
-id = "update-targets"
-select = { lines = "20-24" }
-note = "Target selection and the flags that control update, synchronization, and pinning."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "244-258" } },
-  { ref = "code.evidence.update", select = { lines = "238-301" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
-]
-
-[[claims]]
-id = "global-options"
-select = { lines = "26-28" }
-note = "`-C`, `--json`, `--color` and `-v` with `EVIDENCE_LOG`, and that arguments after an extension name pass to the extension unchanged; the global option and extension specifications define this, the clap definition, dispatch and log filter implement it, and the CLI tests check directory and argument passing and logging."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "8-28" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "30-39" } },
-  { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
-  { ref = "code.evidence-cli.main", select = { lines = "31-44" } },
-  { ref = "code.evidence-cli.output", select = { lines = "35-59" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "480-535" } },
-]
-
-[[claims]]
-id = "exit-status-and-status-output"
-select = { lines = "30-34" }
-note = "Exit statuses and the JSON payload of a completed status inspection."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "377-388" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
-  { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "240-397" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "399-409" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "694-713" } },
-]
-
-[[claims]]
-id = "graph-queries"
-select = { heading = "## Graph queries" }
-note = "The property graph that `evidence graph` shows and queries: node labels and properties, the HAS_* , INPUT, CITES and MEMBER_OF edges, Unresolved targets, DOT or tab-separated output, and read-only froGQL queries in memory; the knowledge graph of the model and the graph command define it, the graph module and its froGQL dependency implement it, and the CLI graph tests check it."
-evidence = [
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "code.evidence-graph.main", select = { whole = true } },
-  { ref = "manifest.evidence-client", select = { lines = 14 } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } },
-]
-
-[[claims]]
-id = "shell-completion"
-select = { heading = "## Shell completion" }
-note = "How to install the completions extension and load its scripts, that the scripts ask `--list-cmds` and `--completion-helper`, and that `_evidence_<name>` functions complete an extension's arguments in each shell's way; the completions specification defines this, the extension, its scripts and the CLI's introspection implement it, and the completions test checks each shell."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "9-15" } },
-  { ref = "code.evidence-completions.main", select = { lines = "17-20" } },
-  { ref = "code.evidence-completions.evidence-bash", select = { lines = "15-20" } },
-  { ref = "code.evidence-completions.evidence-bash", select = { lines = "29-36" } },
-  { ref = "code.evidence-completions._evidence", select = { lines = "17-21" } },
-  { ref = "code.evidence-completions._evidence", select = { lines = "29-37" } },
-  { ref = "code.evidence-completions.evidence-fish", select = { lines = "23-29" } },
-  { ref = "code.evidence-completions.evidence-fish", select = { lines = "38-47" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
-  { ref = "test.evidence-completions.cli", select = { lines = "5-23" } },
-]

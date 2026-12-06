@@ -1,53 +1,53 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.server.index"
+subject = "../../../../docs/book/server/index.md"
+visibility = "public"
+
+[[evidence]]
+id = "no-server-needed"
+at = "lines:1-7"
+from = [
+  "agents#heading:#### Decentralization",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence-ledger.transport.mod",
+]
+note = "Any participant can fetch from any other it can reach and keeps the records it has seen, so a server is optional, as the decentralization of AGENTS.md and the Ledger's participants state."
+
+[[evidence]]
+id = "intermediate-bare-peer"
+at = "lines:9-12"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.distributed.mod#lines:38",
+  "code.evidence.distributed.worktree#lines:1540-1549",
+]
+note = "The usual shared peer is a bare peer that holds only records and shared content and has no working files, as `init --bare` creates it."
+
+[[evidence]]
+id = "convenience-not-authority"
+at = "lines:14-18"
+from = [
+  "agents#heading:#### Decentralization",
+  "agents#heading:#### Identity",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.extensions#heading:### What the Daemon Serves",
+  "code.evidence-ledger.record#lines:69-142",
+  "code.evidence.distributed.store#lines:585-608",
+]
+note = "A server is a convenience: records are identified by content and verified on receipt, and the receiver decides what to adopt, as AGENTS.md and the Ledger require and record decoding enforces."
+
+[[evidence]]
+id = "chapter-contents"
+at = "lines:20-27"
+from = [
+  "doc.book.server.protocols#lines:1",
+  "doc.book.server.bare-peers#lines:1",
+  "doc.book.server.daemon#lines:1",
+  "doc.book.basics.working-with-peers#lines:1",
+  "spec.extensions#heading:## The Daemon",
+]
+note = "Navigational: introduces the chapter's three sections and its running example."
+
+[meta]
 title = "Evidence on a Server"
 tags = ["docs"]
-subject = "../../../../docs/book/server/index.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "no-server-needed"
-select = { lines = "1-7" }
-note = "Any participant can fetch from any other it can reach and keeps the records it has seen, so a server is optional, as the decentralization of AGENTS.md and the Ledger's participants state."
-evidence = [
-  { ref = "agents", select = { heading = "#### Decentralization" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-]
-
-[[claims]]
-id = "intermediate-bare-peer"
-select = { lines = "9-12" }
-note = "The usual shared peer is a bare peer that holds only records and shared content and has no working files, as `init --bare` creates it."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1540-1549" } },
-]
-
-[[claims]]
-id = "convenience-not-authority"
-select = { lines = "14-18" }
-note = "A server is a convenience: records are identified by content and verified on receipt, and the receiver decides what to adopt, as AGENTS.md and the Ledger require and record decoding enforces."
-evidence = [
-  { ref = "agents", select = { heading = "#### Decentralization" } },
-  { ref = "agents", select = { heading = "#### Identity" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "69-142" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "585-608" } },
-]
-
-[[claims]]
-id = "chapter-contents"
-select = { lines = "20-27" }
-note = "Navigational: introduces the chapter's three sections and its running example."
-evidence = [
-  { ref = "doc.book.server.protocols", select = { lines = "1" } },
-  { ref = "doc.book.server.bare-peers", select = { lines = "1" } },
-  { ref = "doc.book.server.daemon", select = { lines = "1" } },
-  { ref = "doc.book.basics.working-with-peers", select = { lines = "1" } },
-  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-]

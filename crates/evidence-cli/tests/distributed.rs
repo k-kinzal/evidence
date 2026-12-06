@@ -79,10 +79,12 @@ impl Test {
     }
 }
 
+const SCHEMA: &str = "https://evidence-cli.github.io/schemas/v1/evid.schema.json";
+
 fn public(dir: &Path, id: &str, text: &str) {
     fs::write(
         dir.join(format!("{id}.txt.evid")),
-        format!("version = 1\nid = {id:?}\n[storage]\nencryption = false\n"),
+        format!("\"$schema\" = {SCHEMA:?}\nid = {id:?}\nvisibility = \"public\"\n"),
     )
     .unwrap();
     fs::write(dir.join(format!("{id}.txt")), text).unwrap();
@@ -99,6 +101,22 @@ fn relay_manifest(relay: &Path, version: &Value) -> PathBuf {
         .join(".evidence/objects/public/v1/manifest")
         .join(&hex[..2])
         .join(&hex[2..])
+}
+
+fn copy_tree(src: &Path, dst: &Path) {
+    if !src.exists() {
+        return;
+    }
+    fs::create_dir_all(dst).unwrap();
+    for entry in fs::read_dir(src).unwrap() {
+        let entry = entry.unwrap();
+        let target = dst.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy_tree(&entry.path(), &target);
+        } else {
+            fs::copy(entry.path(), target).unwrap();
+        }
+    }
 }
 
 fn read_head_files(repo: &Path, branch: &str) -> std::collections::BTreeMap<String, Vec<u8>> {
@@ -177,8 +195,13 @@ fn fetch_is_partial_and_dry_run_does_not_restore_subjects() {
     let reader = test.init("reader", false);
     public(&author, "input", "input\n");
     public(&author, "unrelated", "elsewhere\n");
-    fs::write(author.join("report.txt.evid"),
-        "version = 1\nid = \"report\"\n[storage]\nencryption = false\n[[productions]]\nname = \"copy\"\nwrites = [\"subject\"]\ninputs = [\"input\"]\nrun = [\"cp\", \"{input.input}\", \"{output}\"]\n").unwrap();
+    fs::write(
+        author.join("report.txt.evid"),
+        format!(
+            "\"$schema\" = {SCHEMA:?}\nid = \"report\"\nvisibility = \"public\"\n[evidence]\nby = \"copy\"\nfrom = [\"input\"]\n[commands.copy]\nrun = [\"cp\", \"{{input.input}}\", \"{{output}}\"]\n"
+        ),
+    )
+    .unwrap();
     test.run(&author, &["update", "--pin", "input", "unrelated"])
         .success();
     test.run(&author, &["update"]).success();
@@ -298,9 +321,10 @@ fn a_concurrent_deletion_and_edit_require_a_parent_version_to_resolve() {
     test.run(&author, &["update", "--offline"]).success();
     let deletion = test.json(&author, &["log", "notes"])["log"][0]["version"].clone();
     test.run(&author, &["push"]).success();
-    let definition =
-        "version = 1\nid = 'notes'\ntitle = 'Concurrent edit'\n[storage]\nencryption = false\n";
-    fs::write(reader.join("notes.txt.evid"), definition).unwrap();
+    let definition = format!(
+        "\"$schema\" = {SCHEMA:?}\nid = 'notes'\nvisibility = 'public'\n[meta]\ntitle = 'Concurrent edit'\n"
+    );
+    fs::write(reader.join("notes.txt.evid"), &definition).unwrap();
     test.run(&reader, &["update", "--offline"]).success();
     let edit = test.json(&reader, &["log", "notes"])["log"][0]["version"].clone();
     test.run(&reader, &["update", "notes"])
@@ -550,15 +574,16 @@ fn incoming_snapshot_respects_a_missing_subject_owned_by_another_pair() {
     let test = Test::new();
     let author = test.init("author", false);
     let reader = test.init("reader", false);
-    let incoming =
-        "version = 1\nid = 'incoming'\nsubject = 'payload.txt'\n[storage]\nencryption = false\n";
-    fs::write(author.join("incoming.txt.evid"), incoming).unwrap();
+    let incoming = format!(
+        "\"$schema\" = {SCHEMA:?}\nid = 'incoming'\nsubject = 'payload.txt'\nvisibility = 'public'\n"
+    );
+    fs::write(author.join("incoming.txt.evid"), &incoming).unwrap();
     fs::write(author.join("payload.txt"), "published payload\n").unwrap();
     test.run(&author, &["update", "--pin", "incoming"])
         .success();
 
-    let owner = "version = 1\nid = 'owner'\nsubject = 'payload.txt'\n";
-    fs::write(reader.join("owner.txt.evid"), owner).unwrap();
+    let owner = format!("\"$schema\" = {SCHEMA:?}\nid = 'owner'\nsubject = 'payload.txt'\n");
+    fs::write(reader.join("owner.txt.evid"), &owner).unwrap();
     fs::write(reader.join("payload.txt"), "local payload\n").unwrap();
     test.run(&reader, &["update", "--pin", "owner"]).success();
     fs::remove_file(reader.join("payload.txt")).unwrap();
@@ -583,7 +608,11 @@ fn incoming_snapshot_respects_a_missing_subject_owned_by_another_pair() {
         owner.as_bytes()
     );
 
-    fs::write(reader.join("owner.txt.evid"), "version = 1\nid = 'owner'\n").unwrap();
+    fs::write(
+        reader.join("owner.txt.evid"),
+        format!("\"$schema\" = {SCHEMA:?}\nid = 'owner'\n"),
+    )
+    .unwrap();
     fs::write(reader.join("owner.txt"), "local payload\n").unwrap();
     test.run(&reader, &["update", "--offline"]).success();
     assert_eq!(
@@ -624,8 +653,8 @@ fn moving_a_peer_definition_waits_for_an_occupied_destination_to_be_cleared() {
 
     fs::create_dir(reader.join("moved")).unwrap();
     let occupied = reader.join("moved/notes.txt.evid");
-    let existing = "version = 1\nid = 'separate'\n";
-    fs::write(&occupied, existing).unwrap();
+    let existing = format!("\"$schema\" = {SCHEMA:?}\nid = 'separate'\n");
+    fs::write(&occupied, &existing).unwrap();
     fs::write(reader.join("moved/notes.txt"), "local work\n").unwrap();
     let blocked = test.run(&reader, &["--json", "update"]).code(1);
     let results: Value = serde_json::from_slice(&blocked.get_output().stdout).unwrap();
@@ -739,18 +768,20 @@ fn missing_peer_objects_block_dependent_updates_until_the_objects_arrive() {
     public(&author, "notes", contents);
     fs::write(
         author.join("report.txt.evid"),
-        r#"version = 1
+        format!(
+            r#""$schema" = "{SCHEMA}"
 id = "report"
-[storage]
-encryption = false
+visibility = "public"
 
-[[productions]]
-name = "format"
-writes = ["subject"]
-inputs = ["notes"]
-run = ["sed", "s/^/report: /", "{input.notes}"]
+[evidence]
+by = "format"
+from = ["notes"]
+
+[commands.format]
+run = ["sed", "s/^/report: /", "{{input.notes}}"]
 stdout = true
-"#,
+"#
+        ),
     )
     .unwrap();
     test.run(&author, &["update", "--pin", "notes"]).success();
@@ -1114,7 +1145,7 @@ fn switching_branches_restores_private_snapshots_without_exporting_their_bytes()
     let subject = repo.join("notes.txt");
     fs::write(
         repo.join("notes.txt.evid"),
-        "version = 1\nid = 'notes'\n[storage]\ngrant = 'local_only'\n",
+        format!("\"$schema\" = {SCHEMA:?}\nid = 'notes'\nvisibility = 'local'\n"),
     )
     .unwrap();
     fs::write(&subject, "private main\n").unwrap();
@@ -1269,7 +1300,9 @@ fn working_tree_diff_reports_directory_changes_and_nested_snapshot_text() {
     let repo = test.init("directory-diff", false);
     fs::write(
         repo.join("archive.evid"),
-        "version = 1\nid = \"archive\"\nformat = \"directory\"\n[storage]\nencryption = false\n",
+        format!(
+            "\"$schema\" = {SCHEMA:?}\nid = \"archive\"\nformat = \"directory\"\nvisibility = \"public\"\n"
+        ),
     )
     .unwrap();
     let dir = repo.join("archive");
@@ -1357,22 +1390,25 @@ fn diff_reports_changed_and_missing_claim_ranges_against_the_adopted_text() {
     public(&repo, "source", "source text\n");
     fs::write(
         repo.join("notes.md.evid"),
-        r###"version = 1
+        format!(
+            r#""$schema" = "{SCHEMA}"
 id = "notes"
+visibility = "public"
+
+[meta]
 title = "Before"
-[storage]
-encryption = false
 
-[[claims]]
+[[evidence]]
 id = "beginning"
-select = { lines = "1" }
-evidence = ["source"]
+at = "lines:1"
+from = ["source"]
 
-[[claims]]
+[[evidence]]
 id = "extra"
-select = { heading = "## Extra" }
-evidence = ["source"]
-"###,
+at = "heading:## Extra"
+from = ["source"]
+"#
+        ),
     )
     .unwrap();
     let notes = repo.join("notes.md");
@@ -1392,7 +1428,7 @@ evidence = ["source"]
     fs::write(&definition, updated).unwrap();
     fs::write(&notes, "New beginning\n").unwrap();
     let diff = test.json(&repo, &["diff", "notes"]);
-    assert_eq!(diff["diff"]["changes"], json!(["~title", "subject"]));
+    assert_eq!(diff["diff"]["changes"], json!(["~meta.title", "subject"]));
     assert_eq!(
         diff["diff"]["claims"],
         json!([
@@ -1402,7 +1438,7 @@ evidence = ["source"]
     );
     test.run(&repo, &["diff", "notes"])
         .success()
-        .stdout(predicate::str::contains("~title"))
+        .stdout(predicate::str::contains("~meta.title"))
         .stdout(predicate::str::contains("+New beginning"))
         .stdout(predicate::str::contains(
             "extra selection no longer resolves",
@@ -1416,7 +1452,7 @@ fn binary_diff_reports_sizes_without_emitting_binary_bytes() {
     let repo = test.init("binary-diff", false);
     fs::write(
         repo.join("blob.bin.evid"),
-        "version = 1\nid = \"blob\"\n[storage]\nencryption = false\n",
+        format!("\"$schema\" = {SCHEMA:?}\nid = \"blob\"\nvisibility = \"public\"\n"),
     )
     .unwrap();
     fs::write(repo.join("blob.bin"), b"\0a").unwrap();
@@ -1506,7 +1542,9 @@ fn diff_and_revert_select_the_requested_recorded_revision() {
     let first = format!("notes@{first}");
     fs::write(
         repo.join("notes.txt.evid"),
-        "version = 1\nid = \"notes\"\ntitle = \"New title\"\n[storage]\nencryption = false\n",
+        format!(
+            "\"$schema\" = {SCHEMA:?}\nid = \"notes\"\nvisibility = \"public\"\n[meta]\ntitle = \"New title\"\n"
+        ),
     )
     .unwrap();
     fs::write(repo.join("notes.txt"), "revised\n").unwrap();
@@ -1514,21 +1552,21 @@ fn diff_and_revert_select_the_requested_recorded_revision() {
 
     let diff = test.json(&repo, &["diff", &first, "notes"]);
     let diff = &diff["diff"];
-    assert_eq!(diff["changes"], json!(["+title", "subject"]));
+    assert_eq!(diff["changes"], json!(["+meta.title", "subject"]));
     assert!(
         diff["definition"]
             .as_array()
             .unwrap()
-            .contains(&json!("+title"))
+            .contains(&json!("+meta.title"))
     );
     let subject = diff["subject"].as_str().unwrap();
     assert!(subject.contains("-original"), "{subject}");
     assert!(subject.contains("+revised"), "{subject}");
     test.run(&repo, &["diff", &first, "--stat"])
         .success()
-        .stdout("+title\nsubject\n");
+        .stdout("+meta.title\nsubject\n");
     let definition = test.json(&repo, &["diff", &first, "--definition"]);
-    assert_eq!(definition["diff"]["changes"], json!(["+title"]));
+    assert_eq!(definition["diff"]["changes"], json!(["+meta.title"]));
     assert_eq!(definition["diff"]["subject"], Value::Null);
     let text = test.json(&repo, &["diff", &first, "--subject"]);
     assert_eq!(text["diff"]["changes"], json!(["subject"]));
@@ -1537,7 +1575,7 @@ fn diff_and_revert_select_the_requested_recorded_revision() {
     test.run(&repo, &["log", "notes", "--all"])
         .success()
         .stdout(predicate::str::contains(" pin "))
-        .stdout(predicate::str::contains("+title"));
+        .stdout(predicate::str::contains("+meta.title"));
     test.run(&repo, &["diff", &first, "another"])
         .failure()
         .stderr(predicate::str::contains("same evidence ID and path"));
@@ -1611,8 +1649,8 @@ fn overlapping_branch_edits_require_resolution_and_keep_both_parents_in_history(
     let reader_definition = reader.join("notes.txt.evid");
     assert!(!reader_definition.exists());
     assert!(!reader.join("notes.txt").exists());
-    let unrelated = "version = 1\nid = 'different-notes'\n";
-    fs::write(&reader_definition, unrelated).unwrap();
+    let unrelated = format!("\"$schema\" = {SCHEMA:?}\nid = 'different-notes'\n");
+    fs::write(&reader_definition, &unrelated).unwrap();
     test.run(&reader, &["resolve", "notes"])
         .failure()
         .stderr(predicate::str::contains("notes.txt.evid already exists"));
@@ -1707,7 +1745,7 @@ fn definition_conflicts_write_both_alternatives_and_record_manual_resolution() {
     let path = repo.join("notes.txt.evid");
     let original = fs::read_to_string(&path).unwrap();
     let define = |title: &str| {
-        let text = original.replace("[storage]", &format!("title = {title:?}\n[storage]"));
+        let text = format!("{original}[meta]\ntitle = {title:?}\n");
         fs::write(&path, &text).unwrap();
         text
     };
@@ -1722,11 +1760,11 @@ fn definition_conflicts_write_both_alternatives_and_record_manual_resolution() {
     test.run(&repo, &["update", "--pin", "notes"]).success();
     test.run(&repo, &["merge", "proposal"])
         .code(1)
-        .stdout(predicate::str::contains("title"));
+        .stdout(predicate::str::contains("meta.title"));
     let history = test.json(&repo, &["log", "notes"]);
     let conflict = &history["log"][0];
     assert_eq!(conflict["record"]["kind"], "conflict");
-    assert_eq!(conflict["record"]["conflicts"], json!(["title"]));
+    assert_eq!(conflict["record"]["conflicts"], json!(["meta.title"]));
 
     test.run(&repo, &["resolve", "notes"]).success();
     let marked = fs::read_to_string(&path).unwrap();
@@ -1738,7 +1776,7 @@ fn definition_conflicts_write_both_alternatives_and_record_manual_resolution() {
         "unchanged subject\n"
     );
     let expected = define("Reviewed title");
-    test.run(&repo, &["update", "--pin", "notes"]).success();
+    test.run(&repo, &["update"]).success();
     let history = test.json(&repo, &["log", "notes"]);
     let resolved = &history["log"][0]["record"];
     assert_eq!(resolved["kind"], "resolve");
@@ -1765,31 +1803,39 @@ fn reconstructs_the_recorded_source_and_replays_an_encrypted_directory() {
     fs::write(
         author.join("raw.txt.evid"),
         format!(
-            r#"version = 1
+            r#""$schema" = "{SCHEMA}"
 id = "raw"
 
-[[productions]]
-name = "fetch"
-acquisition = true
-writes = ["subject"]
+[evidence]
+by = "fetch"
+
+[commands.fetch]
 run = ["sh", "-c", 'cp "$1/$(cat "$1/latest")" "$2"', "sh", {up:?}, "{{output}}"]
-reconstruct = ["cp", "{up}/{{locator.version}}", "{{output}}"]
-locator.version = ["cat", "{up}/latest"]
+
+[commands.fetch.reproduce]
+run = ["cp", "{up}/{{locate.version}}", "{{output}}"]
+locate.version = ["cat", "{up}/latest"]
 "#
         ),
     )
     .unwrap();
-    fs::write(author.join("derived.evid"), r#"version = 1
+    fs::write(
+        author.join("derived.evid"),
+        format!(
+            r#""$schema" = "{SCHEMA}"
 id = "derived"
-[storage]
-grant = "high_entropy_inputs"
+visibility = "confidential"
 
-[[productions]]
-name = "generate"
-writes = ["subject"]
-inputs = ["raw"]
-run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{output}", "{input.raw}", "{root}/generated.marker"]
-"#).unwrap();
+[evidence]
+by = "generate"
+from = ["raw"]
+
+[commands.generate]
+run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{{output}}", "{{input.raw}}", "{{root}}/generated.marker"]
+"#
+        ),
+    )
+    .unwrap();
     test.run(&author, &["update"]).success();
     test.remote(&author, &hub);
     test.run(&author, &["push"]).success();
@@ -1814,6 +1860,14 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
         "1"
     );
     let derived = test.json(&hub, &["log", "derived"]);
+    assert!(
+        derived["log"][0]["record"]["adoption"]["replay"]["project_key_wrap"].is_string(),
+        "{derived}"
+    );
+    assert!(
+        derived["log"][0]["record"]["adoption"]["replay"]["inputs_wrap"].is_string(),
+        "{derived}"
+    );
     let derived_version = derived["log"][0]["version"].as_str().unwrap();
     let locked = test.json(
         &hub,
@@ -1907,11 +1961,15 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
             "does not match the recorded acquisition",
         ));
     assert!(!unreproduced.join("raw.txt").exists());
-    assert!(!unreproduced.join("derived/item.txt").exists());
+    // With dual-wrap DEK, a project-key holder still restores `derived` via `project_key_wrap`.
+    assert_eq!(
+        fs::read_to_string(unreproduced.join("derived/item.txt")).unwrap(),
+        "a newer source version\n"
+    );
 }
 
 #[test]
-fn merging_replay_results_uses_the_version_decodable_with_current_inputs() {
+fn merging_equivalent_confidential_replay_results_and_restoring_via_inputs_wrap() {
     let test = Test::new();
     let relay = test.init("relay", true);
     let left = test.init("left", false);
@@ -1920,14 +1978,16 @@ fn merging_replay_results_uses_the_version_decodable_with_current_inputs() {
     fs::write(
         left.join("raw.txt.evid"),
         format!(
-            r#"version = 1
+            r#""$schema" = "{SCHEMA}"
 id = "raw"
 
-[[productions]]
-name = "fetch"
-acquisition = true
-writes = ["subject"]
+[evidence]
+by = "fetch"
+
+[commands.fetch]
 run = ["cp", {:?}, "{{output}}"]
+
+[commands.fetch.reproduce]
 "#,
             upstream.to_str().unwrap()
         ),
@@ -1935,18 +1995,20 @@ run = ["cp", {:?}, "{{output}}"]
     .unwrap();
     fs::write(
         left.join("result.txt.evid"),
-        r#"version = 1
+        format!(
+            r#""$schema" = "{SCHEMA}"
 id = "result"
-[storage]
-grant = "high_entropy_inputs"
+visibility = "confidential"
 
-[[productions]]
-name = "render"
-writes = ["subject"]
-inputs = ["raw"]
+[evidence]
+by = "render"
+from = ["raw"]
+
+[commands.render]
 stdout = true
-run = ["sh", "-c", 'printf "%s\n" "$1"; cat "$2"', "sh", "{env.EVIDENCE_TEST_LABEL}", "{input.raw}"]
-"#,
+run = ["sh", "-c", 'printf "%s\n" "$1"; cat "$2"', "sh", "{{env.EVIDENCE_TEST_LABEL}}", "{{input.raw}}"]
+"#
+        ),
     )
     .unwrap();
     let render = |repo: &Path, label: &str| {
@@ -1973,31 +2035,23 @@ run = ["sh", "-c", 'printf "%s\n" "$1"; cat "$2"', "sh", "{env.EVIDENCE_TEST_LAB
         "common render\nfirst input\n"
     );
 
-    let left_version = render(&left, "left result");
+    // Both peers concurrently derive identical output under distinct random DEKs/salts.
+    let left_version = render(&left, "shared render");
     test.run(&left, &["push"]).success();
-    fs::write(upstream, "current input\n").unwrap();
-    test.run(
-        &right,
-        &["update", "--force", "--offline", "--isolated", "raw"],
-    )
-    .success();
-    let right_version = render(&right, "right result");
+    let right_version = render(&right, "shared render");
+    assert_ne!(left_version, right_version);
     test.run(&right, &["push"]).success();
     Command::new(env!("CARGO_BIN_EXE_evidence"))
         .current_dir(&right)
         .env("EVIDENCE_CONFIG_DIR", test.config.path())
-        .env("EVIDENCE_TEST_LABEL", "right result")
+        .env("EVIDENCE_TEST_LABEL", "shared render")
         .arg("update")
         .assert()
         .success();
 
     assert_eq!(
-        fs::read_to_string(right.join("raw.txt")).unwrap(),
-        "current input\n"
-    );
-    assert_eq!(
         fs::read_to_string(right.join("result.txt")).unwrap(),
-        "right result\ncurrent input\n"
+        "shared render\nfirst input\n"
     );
     let history = test.json(&right, &["log", "result"]);
     let merged = &history["log"][0]["record"];
@@ -2006,10 +2060,62 @@ run = ["sh", "-c", 'printf "%s\n" "$1"; cat "$2"', "sh", "{env.EVIDENCE_TEST_LAB
     assert_eq!(parents.len(), 2);
     assert!(parents.contains(&left_version));
     assert!(parents.contains(&right_version));
+
+    // A peer WITHOUT the project key who possesses the exact input snapshot restores via `inputs_wrap`;
+    // a peer with neither the project key nor matching input bytes cannot decrypt it.
+    let copy_peer_state = |dest: &Path| {
+        copy_tree(
+            &left.join(".evidence/distributed"),
+            &dest.join(".evidence/distributed"),
+        );
+        copy_tree(
+            &left.join(".evidence/objects/confidential"),
+            &dest.join(".evidence/objects/confidential"),
+        );
+        fs::copy(left.join("raw.txt.evid"), dest.join("raw.txt.evid")).unwrap();
+        fs::copy(left.join("result.txt.evid"), dest.join("result.txt.evid")).unwrap();
+    };
+
+    let input_holder = test.init("input-holder", false);
+    copy_peer_state(&input_holder);
+    test.run(&input_holder, &["update", "--offline", "--isolated", "raw"])
+        .success();
     assert_eq!(
-        fs::read_to_string(left.join("result.txt")).unwrap(),
-        "left result\nfirst input\n"
+        fs::read_to_string(input_holder.join("raw.txt")).unwrap(),
+        "first input\n"
     );
+    let restored = test.json(&input_holder, &["update", "--offline"]);
+    assert!(
+        restored["update"]["restored"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("result")),
+        "{restored}"
+    );
+    assert_eq!(
+        fs::read_to_string(input_holder.join("result.txt")).unwrap(),
+        "shared render\nfirst input\n"
+    );
+
+    let unauthorized = test.init("unauthorized", false);
+    copy_peer_state(&unauthorized);
+    fs::write(unauthorized.join("raw.txt"), "wrong input bytes\n").unwrap();
+    let locked = test
+        .run(
+            &unauthorized,
+            &["--json", "update", "--offline", "--isolated", "result"],
+        )
+        .code(1);
+    let locked: Value = serde_json::from_slice(&locked.get_output().stdout).unwrap();
+    assert!(
+        locked["update"]["skipped"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["id"] == "result" && s["code"] == "locked-snapshot"),
+        "{locked}"
+    );
+    assert!(!unauthorized.join("result.txt").exists());
 }
 
 #[test]
@@ -2022,14 +2128,16 @@ fn different_replay_results_for_equivalent_inputs_conflict() {
     fs::write(
         alice.join("raw.txt.evid"),
         format!(
-            r#"version = 1
+            r#""$schema" = "{SCHEMA}"
 id = "raw"
 
-[[productions]]
-name = "fetch"
-acquisition = true
-writes = ["subject"]
+[evidence]
+by = "fetch"
+
+[commands.fetch]
 run = ["cp", {:?}, "{{output}}"]
+
+[commands.fetch.reproduce]
 "#,
             source.to_str().unwrap()
         ),
@@ -2037,17 +2145,19 @@ run = ["cp", {:?}, "{{output}}"]
     .unwrap();
     fs::write(
         alice.join("generated.txt.evid"),
-        r#"version = 1
+        format!(
+            r#""$schema" = "{SCHEMA}"
 id = "generated"
-[storage]
-grant = "high_entropy_inputs"
+visibility = "confidential"
 
-[[productions]]
-name = "generate"
-writes = ["subject"]
-inputs = ["raw"]
-run = ["sh", "-c", 'printf "%s\n" "$1" > "$2"', "sh", "{env.EVIDENCE_TEST_VARIANT}", "{output}"]
-"#,
+[evidence]
+by = "generate"
+from = ["raw"]
+
+[commands.generate]
+run = ["sh", "-c", 'printf "%s\n" "$1" > "$2"', "sh", "{{env.EVIDENCE_TEST_VARIANT}}", "{{output}}"]
+"#
+        ),
     )
     .unwrap();
     let update = |dir: &Path, value: &str| {
@@ -2074,30 +2184,10 @@ run = ["sh", "-c", 'printf "%s\n" "$1" > "$2"', "sh", "{env.EVIDENCE_TEST_VARIAN
     }
     chosen.sort_unstable();
 
+    // A peer holding the project key opens both dual-wrapped replay results directly and detects
+    // the conflict without needing to reconstruct `raw` first.
     let reader = test.key_holder("third", &alice, &hub);
-    let unavailable = test.run(&reader, &["--json", "update"]).code(1);
-    let unavailable: Value = serde_json::from_slice(&unavailable.get_output().stdout).unwrap();
-    assert!(
-        unavailable["update"]["distributed"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|i| {
-                i["id"] == "generated"
-                    && i["code"] == "missing-object"
-                    && i["message"]
-                        == "waiting for the inputs needed to compare concurrent replay results"
-            }),
-        "{unavailable}"
-    );
-    assert!(!reader.join("generated.txt").exists());
-    test.run(&reader, &["update", "--isolated", "raw"])
-        .success();
-    assert_eq!(
-        fs::read_to_string(reader.join("raw.txt")).unwrap(),
-        "private but reproducible\n"
-    );
-    test.run(&reader, &["update", "generated"]).code(1);
+    test.run(&reader, &["update"]).code(1);
     assert!(!reader.join("generated.txt").exists());
     let history = test.json(&reader, &["log", "generated"]);
     let conflict = &history["log"][0]["record"];
@@ -2113,17 +2203,20 @@ fn restored_public_production_tracks_the_accepted_input_versions() {
     public(&author, "scores", "16\n");
     fs::write(
         author.join("total.txt.evid"),
-        r#"version = 1
+        format!(
+            r#""$schema" = "{SCHEMA}"
 id = "total"
-[storage]
-encryption = false
-[[productions]]
-name = "sum"
-inputs = ["scores"]
-writes = ["subject"]
-run = ["cat", "{input.scores}"]
+visibility = "public"
+
+[evidence]
+by = "sum"
+from = ["scores"]
+
+[commands.sum]
+run = ["cat", "{{input.scores}}"]
 stdout = true
-"#,
+"#
+        ),
     )
     .unwrap();
     test.run(&author, &["update", "--pin", "scores"]).success();
@@ -2147,7 +2240,7 @@ fn a_confidential_head_leaves_no_plaintext_snapshot_to_restore() {
     fs::write(author.join("notes.txt"), "now confidential\n").unwrap();
     fs::write(
         author.join("notes.txt.evid"),
-        "version = 1\nid = 'notes'\n[storage]\nencryption = true\ngrant = 'local_only'\n",
+        format!("\"$schema\" = {SCHEMA:?}\nid = 'notes'\nvisibility = 'local'\n"),
     )
     .unwrap();
     test.run(&author, &["update", "--offline", "--pin", "notes"])
@@ -2200,16 +2293,21 @@ fn failed_revert_keeps_the_previous_branch_head() {
 fn records_transitive_replay_availability_when_only_the_reason_changes() {
     let test = Test::new();
     let author = test.init("author", false);
-    let acquired = r#"version = 1
+    let acquired = format!(
+        r#""$schema" = "{SCHEMA}"
 id = "source"
-[[productions]]
-name = "fetch"
-acquisition = true
-writes = ["subject"]
-run = ["sh", "-c", 'echo "input" > "$1"', "sh", "{output}"]
-"#;
-    let reconstruction = r#"reconstruct = ["sh", "-c", 'echo "$1" > "$2"', "sh", "{locator.release}", "{output}"]
-locator.release = ["printf", "input"]
+
+[evidence]
+by = "fetch"
+
+[commands.fetch]
+run = ["sh", "-c", 'echo "input" > "$1"', "sh", "{{output}}"]
+
+[commands.fetch.reproduce]
+"#
+    );
+    let reconstruction = r#"run = ["sh", "-c", 'echo "$1" > "$2"', "sh", "{locate.release}", "{output}"]
+locate.release = ["printf", "input"]
 "#;
     let definition = author.join("source.txt.evid");
     fs::write(&definition, format!("{acquired}{reconstruction}")).unwrap();
@@ -2217,14 +2315,15 @@ locator.release = ["printf", "input"]
         fs::write(
             author.join(format!("{id}.txt.evid")),
             format!(
-                r#"version = 1
+                r#""$schema" = "{SCHEMA}"
 id = {id:?}
-[storage]
-grant = "high_entropy_inputs"
-[[productions]]
-name = "derive"
-writes = ["subject"]
-inputs = [{input:?}]
+visibility = "confidential"
+
+[evidence]
+by = "derive"
+from = [{input:?}]
+
+[commands.derive]
 run = ["cp", "{{input.{input}}}", "{{output}}"]
 "#
             ),
@@ -2238,7 +2337,7 @@ run = ["cp", "{{input.{input}}}", "{{output}}"]
     assert!(before["record"]["adoption"]["replay"].is_object());
     assert!(before["record"]["local_only"].is_null());
 
-    fs::write(&definition, acquired).unwrap();
+    fs::write(&definition, &acquired).unwrap();
     let capture = || {
         test.run(&author, &["update", "--offline", "--isolated", "unrelated"])
             .success();
@@ -2310,8 +2409,10 @@ fn project_key_restores_a_private_note_without_exposing_its_definition_to_the_re
     let relay = test.init("relay", true);
     let reader = test.init("reader", false);
     fs::write(origin.join("note.txt"), b"yes\n").unwrap();
-    let definition = "version = 1\nid = 'note'\ntitle = 'Private assessment heading'\n";
-    fs::write(origin.join("note.txt.evid"), definition).unwrap();
+    let definition = format!(
+        "\"$schema\" = {SCHEMA:?}\nid = 'note'\n[meta]\ntitle = 'Private assessment heading'\n"
+    );
+    fs::write(origin.join("note.txt.evid"), &definition).unwrap();
     test.run(&origin, &["update", "--pin", "note"]).success();
     test.remote(&origin, &relay);
     test.run(&origin, &["push", "peer"]).success();
@@ -2360,7 +2461,9 @@ fn a_mirrored_definition_restores_its_project_relative_subject_on_another_peer()
     fs::write(source.join("docs/page.md"), "mirror content\n").unwrap();
     fs::write(
         source.join("evidence/docs/page.md.evid"),
-        "version = 1\nid = 'page'\nsubject = '../../docs/page.md'\n[storage]\nencryption = false\n",
+        format!(
+            "\"$schema\" = {SCHEMA:?}\nid = 'page'\nsubject = '../../docs/page.md'\nvisibility = 'public'\n"
+        ),
     )
     .unwrap();
     test.run(&source, &["update", "--offline"]).success();

@@ -1,44 +1,43 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-gui.model"
+subject = "../../../../experimental/evidence-gui/src/model_tests.rs"
+visibility = "public"
+
+[[evidence]]
+id = "update-and-review-definition-diagnostics"
+at = "lines:90-120"
+from = [
+  "code.evidence-gui.model#lines:591-626",
+  "design.evidence-gui#heading:## Updating and reproducing",
+]
+note = "Checks that an invalid definition needs attention in the plan and update, and remains visible in Review."
+
+[[evidence]]
+id = "workflow"
+from = [
+  "design.evidence-gui#heading:## Reviewing claims and coverage",
+  "design.evidence-gui#heading:## Updating and reproducing",
+  "design.evidence-gui#heading:## History and synchronization",
+]
+
+[[evidence]]
+id = "citation-annotation-boundary"
+at = "lines:160-173"
+from = [
+  "design.evidence-gui#heading:## Reviewing claims and coverage",
+  "code.evidence-gui.model#lines:329-344",
+]
+note = "Checks that the Workbench can show the requirement from assessment alongside Core freshness."
+
+[[evidence]]
+id = "empty-history"
+at = "lines:306-313"
+from = [
+  "code.evidence-gui.model#lines:295-301",
+  "design.evidence-gui#heading:## History and synchronization",
+]
+note = "Checks that a working definition is inspectable before any immutable versions have been recorded."
+
+[meta]
 title = "Workbench integration scenarios"
 tags = ["test", "gui"]
-subject = "../../../../experimental/evidence-gui/src/model_tests.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "update-and-review-definition-diagnostics"
-select = { lines = "90-120" }
-note = "Checks that an invalid definition needs attention in the plan and update, and remains visible in Review."
-evidence = [
-  { ref = "code.evidence-gui.model", select = { lines = "591-626" } },
-  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
-]
-
-[[claims]]
-id = "workflow"
-select = { whole = true }
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
-  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
-  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
-]
-
-[[claims]]
-id = "citation-annotation-boundary"
-select = { lines = "160-173" }
-note = "Checks that the Workbench can show the requirement from assessment alongside Core freshness."
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
-  { ref = "code.evidence-gui.model", select = { lines = "329-344" } },
-]
-
-[[claims]]
-id = "empty-history"
-select = { lines = "306-313" }
-note = "Checks that a working definition is inspectable before any immutable versions have been recorded."
-evidence = [
-  { ref = "code.evidence-gui.model", select = { lines = "295-301" } },
-  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
-]

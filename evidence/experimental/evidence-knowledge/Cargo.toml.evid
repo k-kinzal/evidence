@@ -1,16 +1,15 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "manifest.evidence-knowledge"
+subject = "../../../experimental/evidence-knowledge/Cargo.toml"
+visibility = "public"
+
+[evidence]
+id = "dependencies"
+from = [
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "design.evidence-knowledge#heading:## Record boundaries",
+]
+
+[meta]
 title = "evidence-knowledge/Cargo.toml"
 tags = ["knowledge", "experimental"]
-subject = "../../../experimental/evidence-knowledge/Cargo.toml"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "dependencies"
-select = { whole = true }
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "design.evidence-knowledge", select = { heading = "## Record boundaries" } },
-]

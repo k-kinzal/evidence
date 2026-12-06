@@ -1,50 +1,38 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-completions.evidence-fish"
+subject = "../../../../crates/evidence-completions/src/evidence.fish"
+visibility = "public"
+
+[[evidence]]
+id = "parse-words"
+at = "lines:1-22"
+from = "spec.extensions#heading:## Completions"
+note = "Finds the command and the `config` subcommand, skipping options and the values of `-C`, `--directory`, and `--color`."
+
+[[evidence]]
+id = "extension-hook"
+at = "lines:23-29"
+from = ["spec.extensions#heading:## Completions", "spec.interfaces#heading:## Extensions"]
+note = "A command not listed by `evidence --list-cmds=builtins` is an Extension: `_evidence_NAME` is called if defined and prints the candidates."
+
+[[evidence]]
+id = "option-values"
+at = "lines:30-37"
+from = "spec.extensions#heading:## Completions"
+note = "Directories after `-C` and `--directory`; `auto`, `always`, `never` after `--color`."
+
+[[evidence]]
+id = "ask-the-binary"
+at = "lines:38-47"
+from = ["spec.extensions#heading:## Completions", "spec.interfaces#heading:## Extensions"]
+note = "Options from `--completion-helper`, command names from `--list-cmds`, paths for `init` and `update`."
+
+[[evidence]]
+id = "registration"
+at = "lines:48"
+from = "spec.extensions#heading:## Completions"
+note = "Registers the completion for `evidence` without default file completion."
+
+[meta]
 title = "crates/evidence-completions/src/evidence.fish"
 tags = ["code"]
-subject = "../../../../crates/evidence-completions/src/evidence.fish"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "parse-words"
-select = { lines = "1-22" }
-note = "Finds the command and the `config` subcommand, skipping options and the values of `-C`, `--directory`, and `--color`."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-]
-
-[[claims]]
-id = "extension-hook"
-select = { lines = "23-29" }
-note = "A command not listed by `evidence --list-cmds=builtins` is an Extension: `_evidence_NAME` is called if defined and prints the candidates."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-]
-
-[[claims]]
-id = "option-values"
-select = { lines = "30-37" }
-note = "Directories after `-C` and `--directory`; `auto`, `always`, `never` after `--color`."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-]
-
-[[claims]]
-id = "ask-the-binary"
-select = { lines = "38-47" }
-note = "Options from `--completion-helper`, command names from `--list-cmds`, paths for `init` and `update`."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-]
-
-[[claims]]
-id = "registration"
-select = { lines = "48" }
-note = "Registers the completion for `evidence` without default file completion."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-]

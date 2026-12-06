@@ -1,18 +1,17 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-gui.menus"
+subject = "../../../../experimental/evidence-gui/src/menus.rs"
+visibility = "public"
+
+[evidence]
+id = "desktop-commands"
+from = [
+  "design.evidence-gui#heading:## Desktop workspace",
+  "design.evidence-gui#heading:## History and synchronization",
+  "spec.model#heading:## The Knowledge Graph",
+]
+note = "Connects application and row-scoped menus to inspection, project operations, and exact record comparisons."
+
+[meta]
 title = "evidence-gui/src/menus.rs"
 tags = ["code", "gui"]
-subject = "../../../../experimental/evidence-gui/src/menus.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "desktop-commands"
-select = { whole = true }
-note = "Connects application and row-scoped menus to inspection, project operations, and exact record comparisons."
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
-  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-]

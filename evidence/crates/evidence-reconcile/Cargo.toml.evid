@@ -1,17 +1,17 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "manifest.evidence-reconcile"
+subject = "../../../crates/evidence-reconcile/Cargo.toml"
+visibility = "public"
+
+[evidence]
+id = "package"
+at = "lines:1-22"
+from = [
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "spec.extensions#heading:## Reconciliation",
+]
+note = "Package the controller and its CLI as a Core extension."
+
+[meta]
 title = "evidence-reconcile package"
 tags = ["code", "manifest"]
-subject = "../../../crates/evidence-reconcile/Cargo.toml"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "package"
-select = { lines = "1-22" }
-note = "Package the controller and its CLI as a Core extension."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
-]

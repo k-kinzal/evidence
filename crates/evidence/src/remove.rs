@@ -117,7 +117,7 @@ fn stage_delete(
         now,
         tx,
     )?;
-    lock.stage_remove(layout, tx, &text)?;
+    lock.stage_remove(layout, tx, &pair.id)?;
     tx.stage_delete(&pair.evid_path);
     if let Some(subject) = subject {
         tx.stage_delete(subject);

@@ -25,7 +25,6 @@ impl Project {
         p
     }
 
-    /// `evidence` in the project, isolated from the user's global configuration.
     fn cmd(&self, args: &[&str]) -> Command {
         let mut c = Command::cargo_bin("evidence-assess").unwrap();
         c.current_dir(self.dir.path())
@@ -66,14 +65,24 @@ impl Project {
 
     fn pipeline(&self) {
         self.write("high.json", r#"[{"id":"CVE-1","severity":"high"}]"#);
-        self.write("high.json.evid", "version = 1\nid = \"high\"\n");
+        self.write(
+            "high.json.evid",
+            "\"$schema\" = \"https://evidence-cli.github.io/schemas/v1/evid.schema.json\"\nid = \"high\"\n",
+        );
         self.write(
             "report.md",
             "# Report\n\n## Findings\n\nCVE-1 is high.\n\nUnbacked.\n",
         );
         self.write(
             "report.md.evid",
-            "version = 1\nid = \"report\"\n\n[[claims]]\nid = \"findings\"\nselect = { heading = \"## Findings\" }\nevidence = [\"high\"]\n",
+            concat!(
+                "\"$schema\" = \"https://evidence-cli.github.io/schemas/v1/evid.schema.json\"\n",
+                "id = \"report\"\n\n",
+                "[evidence]\n",
+                "id = \"findings\"\n",
+                "at = \"heading:## Findings\"\n",
+                "from = \"high\"\n",
+            ),
         );
     }
 }
@@ -99,10 +108,10 @@ fn coverage_and_minimum() {
     );
 }
 
-/// A source of 50 numbered lines, a directory subject, and a page whose claims cite them.
+/// A source of 40 numbered lines, a directory subject, and a page whose entries cite them.
 fn usage_project() -> Project {
     let p = Project::new();
-    let source: String = (1..=50).fold(String::new(), |mut s, i| {
+    let source: String = (1..=40).fold(String::new(), |mut s, i| {
         use std::fmt::Write as _;
         let _ = writeln!(s, "line {i}");
         s
@@ -110,13 +119,13 @@ fn usage_project() -> Project {
     p.write("source.txt", &source);
     p.write(
         "source.txt.evid",
-        "version = 1\nid = \"source\"\n\n[[extensions.assess.scope]]\nselect = { lines = \"41-50\" }\nexclude = true\nnote = \"appendix\"\n",
+        "\"$schema\" = \"https://evidence-cli.github.io/schemas/v1/evid.schema.json\"\nid = \"source\"\n",
     );
     p.write("lib/a.txt", "alpha\nbeta\n");
     p.write("lib/b.txt", "gamma\n");
     p.write(
         "lib.evid",
-        "version = 1\nid = \"lib\"\nsubject = \"lib\"\nformat = \"directory\"\n",
+        "\"$schema\" = \"https://evidence-cli.github.io/schemas/v1/evid.schema.json\"\nid = \"lib\"\nsubject = \"lib\"\nformat = \"directory\"\n",
     );
     p.write(
         "page.md",
@@ -125,13 +134,14 @@ fn usage_project() -> Project {
     p.write(
         "page.md.evid",
         concat!(
-            "version = 1\nid = \"page\"\n\n",
-            "[[claims]]\nid = \"one\"\nselect = { heading = \"## One\" }\n",
-            "evidence = [{ ref = \"source\", select = { lines = \"1-10\" } }]\n\n",
-            "[[claims]]\nid = \"two\"\nselect = { heading = \"## Two\" }\n",
-            "evidence = [{ ref = \"lib\", path = \"a.txt\", select = { lines = \"2\" } }]\n\n",
-            "[[claims]]\nid = \"three\"\nselect = { heading = \"## Three\" }\n",
-            "evidence = [\"source\"]\n",
+            "\"$schema\" = \"https://evidence-cli.github.io/schemas/v1/evid.schema.json\"\n",
+            "id = \"page\"\n\n",
+            "[[evidence]]\nid = \"one\"\nat = \"heading:## One\"\n",
+            "from = \"source#lines:1-10\"\n\n",
+            "[[evidence]]\nid = \"two\"\nat = \"heading:## Two\"\n",
+            "from = \"lib:a.txt#lines:2\"\n\n",
+            "[[evidence]]\nid = \"three\"\nat = \"heading:## Three\"\n",
+            "from = \"source\"\n",
         ),
     );
     p.pin(&["page"]);
@@ -139,12 +149,11 @@ fn usage_project() -> Project {
 }
 
 #[test]
-fn usage_coverage_follows_selected_ranges_and_scope() {
+fn usage_coverage_follows_selected_ranges() {
     let p = usage_project();
     let u = &p.json(&["coverage", "--used", "source"])["usage"];
-    // The whole-file reference selects all 40 lines in scope; the appendix is excluded.
+    // The whole-file reference selects all 40 lines.
     assert_eq!(u["counts"]["matched"], 40);
-    assert_eq!(u["counts"]["excluded"], 10);
     assert_eq!(u["ratio"], 1.0);
     // Without the broad whole-file reference only lines 1-10 are used.
     assert_eq!(u["narrow_ratio"], 0.25);
@@ -159,7 +168,7 @@ fn usage_coverage_follows_selected_ranges_and_scope() {
     let u = &p.json(&["coverage", "--used", "lib"])["usage"];
     assert_eq!(u["counts"]["unused"], 2);
 
-    // Only the claims of the given pairs count.
+    // Only the entries of the given pairs count.
     let u = &p.json(&["coverage", "--used", "source", "--from", "lib"])["usage"];
     assert_eq!(u["counts"]["matched"], 0);
     p.cmd(&["coverage", "--used", "source", "--min", "50"])
@@ -168,14 +177,13 @@ fn usage_coverage_follows_selected_ranges_and_scope() {
 }
 
 #[test]
-fn broad_ranges_are_reported_until_acknowledged() {
+fn broad_ranges_are_reported_according_to_config_threshold() {
     let p = usage_project();
     p.cmd(&["coverage", "--broad"])
         .assert()
         .code(1)
         .stdout(predicate::str::contains("page#three"));
     let broad = &p.json(&["coverage", "--broad", "source"])["broad"];
-    assert_eq!(broad["unacknowledged"], 1);
     assert_eq!(broad["broad_share"], 0.5);
     assert_eq!(broad["broad_min_lines"], 40);
     assert_eq!(broad["broad"].as_array().unwrap().len(), 1);
@@ -188,49 +196,22 @@ fn broad_ranges_are_reported_until_acknowledged() {
         "[extensions.assess.coverage]\nbroad_share = 1.0\n",
     );
     p.cmd(&["coverage", "--broad"]).assert().success();
-    p.write(".evidence/config.toml", "");
-    let page = std::fs::read_to_string(p.dir.child("page.md.evid").path()).unwrap();
-    p.write(
-        "page.md.evid",
-        &page.replacen(
-            "evidence = [\"source\"]\n",
-            "evidence = [\"source\"]\nextensions.assess.broad = \"the section is about the whole source\"\n",
-            1,
-        ),
-    );
-    p.cmd(&["coverage", "--broad"])
-        .assert()
-        .success()
-        .stdout(predicate::str::contains("acknowledged"));
 }
 
 #[test]
-fn coverage_uses_the_adopted_text_and_reports_unresolved_annotations() {
+fn coverage_uses_the_adopted_text_for_produced_subjects() {
     let p = Project::new();
-    p.write("original.txt", "Primary line\nAppendix\n");
+    p.write("original.txt", "Line one\nLine two\n");
     p.write(
         "generated.txt.evid",
-        r#"version = 1
+        r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "generated"
 
-[[productions]]
-name = "collect"
-writes = ["subject"]
+[evidence]
+by = "collect"
+
+[commands.collect]
 run = ["cp", "original.txt", "{output}"]
-
-[[primary]]
-select = { lines = "1" }
-
-[[primary]]
-select = { lines = "7" }
-
-[[extensions.assess.scope]]
-select = { lines = "2" }
-exclude = true
-
-[[extensions.assess.scope]]
-select = { lines = "9" }
-exclude = true
 "#,
     );
     let report = evidence::Project::open(p.dir.path())
@@ -242,37 +223,15 @@ exclude = true
         Some(evidence::format::RunStatus::Changed)
     );
     p.write("generated.txt", "Unadopted edit\n");
-    p.cmd(&["coverage", "--lines", "generated", "--min", "100"])
+    p.cmd(&["coverage", "--lines", "generated"])
         .assert()
         .success()
-        .stdout(predicate::str::contains("primary       1 | Primary line"))
-        .stdout(predicate::str::contains("excluded      2 | Appendix"))
-        .stdout(predicate::str::contains("excluded by scope 1"))
-        .stdout(predicate::str::contains("unresolved primary").and(predicate::str::contains("7")))
-        .stdout(predicate::str::contains("unresolved scope").and(predicate::str::contains("9")))
+        .stdout(predicate::str::contains("uncovered     1 | Line one"))
+        .stdout(predicate::str::contains("uncovered     2 | Line two"))
         .stdout(predicate::str::contains("Unadopted edit").not())
         .stderr(predicate::str::contains(
             "coverage is of the adopted version",
         ));
-    p.cmd(&["coverage", "generated"])
-        .assert()
-        .success()
-        .stdout(predicate::str::contains("primary   lines 1"));
-}
-
-#[test]
-fn subject_coverage_honours_scope_and_reports_narrow_share() {
-    let p = usage_project();
-    let page = std::fs::read_to_string(p.dir.child("page.md.evid").path()).unwrap();
-    p.write(
-        "page.md.evid",
-        &format!("{page}\n[[extensions.assess.scope]]\nselect = {{ heading = \"## Three\" }}\nexclude = true\n"),
-    );
-    let c = &p.json(&["coverage", "page"])["coverage"];
-    assert_eq!(c["counts"]["excluded"], 2);
-    // Several targets: one row each and a total.
-    let all = &p.json(&["coverage", "page", "source"])["coverage"];
-    assert_eq!(all["reports"].as_array().unwrap().len(), 2);
 }
 
 #[test]
@@ -298,7 +257,6 @@ fn usage_prints_the_selected_file_and_applies_the_aggregate_minimum() {
     let usage = &p.json(&["coverage", "--used", "lib", "source"])["usage"];
     assert_eq!(usage["counts"]["matched"], 41);
     assert_eq!(usage["counts"]["unused"], 2);
-    assert_eq!(usage["counts"]["excluded"], 10);
     assert_eq!(usage["broad"], 1);
 }
 
@@ -311,7 +269,6 @@ fn subject_totals_count_covered_lines_and_report_skipped_directory_subjects() {
     assert_eq!(report["reports"].as_array().unwrap().len(), 2);
     assert_eq!(report["counts"]["matched"], 6);
     assert_eq!(report["counts"]["uncovered"], 41);
-    assert_eq!(report["counts"]["excluded"], 10);
     assert_eq!(report["ratio"], 6.0 / 47.0);
     assert_eq!(report["skipped"].as_array().unwrap().len(), 1);
     assert_eq!(report["skipped"][0]["id"], "lib");
@@ -328,72 +285,6 @@ fn subject_totals_count_covered_lines_and_report_skipped_directory_subjects() {
 }
 
 #[test]
-fn requirement_reports_distinguish_satisfied_and_uncovered_requirements() {
-    let p = Project::new();
-    p.write("req.md", "MFA is required.\nLogs must be kept.\n");
-    p.write(
-        "req.md.evid",
-        r#"
-version = 1
-id = "req"
-
-[[extensions.assess.requirements]]
-id = "login-mfa"
-select = { lines = "1" }
-
-[[extensions.assess.requirements]]
-id = "audit-logs"
-select = { lines = "2" }
-"#,
-    );
-    p.write("design.md", "Use TOTP at login.\n");
-    p.write(
-        "design.md.evid",
-        r#"
-version = 1
-id = "design"
-
-[[claims]]
-id = "totp"
-select = { whole = true }
-evidence = [{ ref = "req", select = { lines = "1" }, extensions.assess.satisfies = "login-mfa" }]
-"#,
-    );
-    p.pin(&["design"]);
-    let report = &p.json(&["coverage", "--requirements", "req"])["requirements"];
-    assert_eq!(report["id"], "req");
-    assert_eq!(report["ratio"], 0.5);
-    assert_eq!(report["requirements"][0]["state"], "matched");
-    assert_eq!(report["requirements"][0]["claims"][0]["claim"], "totp");
-    assert_eq!(report["requirements"][1]["state"], "none");
-    assert_eq!(
-        report["requirements"][1]["claims"]
-            .as_array()
-            .unwrap()
-            .len(),
-        0
-    );
-    p.cmd(&["coverage", "--requirements", "req", "--min", "50"])
-        .assert()
-        .success()
-        .stdout(predicate::str::contains(
-            "50.0% of 2 requirement(s) matched",
-        ))
-        .stdout(predicate::str::contains("design#totp (matched)"))
-        .stdout(predicate::str::contains("audit-logs"));
-    p.cmd(&["coverage", "--requirements", "req", "--min", "51", "--json"])
-        .assert()
-        .code(1)
-        .stdout(predicate::str::contains("\"requirements\""));
-    p.cmd(&["coverage", "--requirements", "req", "design"])
-        .assert()
-        .failure()
-        .stderr(predicate::str::contains(
-            "--requirements takes exactly one target",
-        ));
-}
-
-#[test]
 fn coverage_totals_mix_claim_states_and_weight_different_subject_sizes() {
     let p = Project::new();
     p.write(
@@ -401,7 +292,7 @@ fn coverage_totals_mix_claim_states_and_weight_different_subject_sizes() {
         "[extensions.assess.coverage]\nbroad_min_lines = 3\nbroad_share = 0.5\n",
     );
     for (id, text) in [
-        ("proof", "one\ntwo\nthree\nfour\nappendix\n"),
+        ("proof", "one\ntwo\nthree\nfour\n"),
         ("changing", "the original result\n"),
         ("removed", "the earlier report\n"),
         ("wide", "first\nsecond\nthird\nfourth\nfifth\nsixth\n"),
@@ -409,44 +300,35 @@ fn coverage_totals_mix_claim_states_and_weight_different_subject_sizes() {
         p.write(&format!("{id}.txt"), text);
         p.write(
             &format!("{id}.txt.evid"),
-            &format!("version = 1\nid = {id:?}\n"),
+            &format!(
+                "\"$schema\" = \"https://evidence-cli.github.io/schemas/v1/evid.schema.json\"\nid = {id:?}\n"
+            ),
         );
     }
     p.write(
-        "proof.txt.evid",
-        "version = 1\nid = 'proof'\n[[extensions.assess.scope]]\nselect = { lines = '5' }\nexclude = true\n",
-    );
-    p.write(
         "first.txt",
-        "primary\nmatched\nstale\nbroken\nexcluded\nuncovered\n",
+        "matched\nstale\nbroken\nuncovered\nuncovered2\n",
     );
     p.write(
         "first.txt.evid",
-        r"version = 1
-id = 'first'
+        r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "first"
 
-[[primary]]
-select = { lines = '1' }
+[[evidence]]
+id = "matched"
+at = "lines:1"
+from = "proof#lines:1"
 
-[[claims]]
-id = 'matched'
-select = { lines = '2' }
-evidence = [{ ref = 'proof', select = { lines = '1' } }]
+[[evidence]]
+id = "stale"
+at = "lines:2"
+from = ["proof#lines:2", "changing"]
 
-[[claims]]
-id = 'stale'
-select = { lines = '3' }
-evidence = [{ ref = 'proof', select = { lines = '2' } }, 'changing']
-
-[[claims]]
-id = 'broken'
-select = { lines = '4' }
-evidence = [{ ref = 'proof', select = { lines = '3' } }, 'removed']
-
-[[extensions.assess.scope]]
-select = { lines = '5' }
-exclude = true
-",
+[[evidence]]
+id = "broken"
+at = "lines:3"
+from = ["proof#lines:3", "removed"]
+"#,
     );
     p.write(
         "second.txt",
@@ -454,13 +336,14 @@ exclude = true
     );
     p.write(
         "second.txt.evid",
-        r"version = 1
-id = 'second'
-[[claims]]
-id = 'wide'
-select = { lines = '1-2' }
-evidence = ['wide']
-",
+        r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "second"
+
+[evidence]
+id = "wide"
+at = "lines:1-2"
+from = "wide"
+"#,
     );
     p.pin(&["first", "second"]);
     p.write("changing.txt", "the revised result\n");
@@ -470,27 +353,25 @@ evidence = ['wide']
     let coverage = &result["coverage"];
     assert_eq!(
         coverage["counts"],
-        serde_json::json!({"matched": 3, "primary": 1, "stale": 1, "broken": 1, "uncovered": 2, "excluded": 1})
+        serde_json::json!({"matched": 3, "stale": 1, "broken": 1, "uncovered": 3})
     );
-    assert_eq!(coverage["ratio"], 0.5);
-    assert_eq!(coverage["evidence_ratio"], 0.375);
-    assert_eq!(coverage["narrow_ratio"], 0.25);
-    assert_eq!(coverage["narrow_evidence_ratio"], 0.125);
+    assert_eq!(coverage["ratio"], 0.375);
+    assert_eq!(coverage["narrow_ratio"], 0.125);
     assert_eq!(coverage["broad"], 1);
     assert_eq!(coverage["skipped"], serde_json::json!([]));
-    p.cmd(&["coverage", "first", "second", "--min", "50"])
+    p.cmd(&["coverage", "first", "second", "--min", "37"])
         .assert()
         .success();
-    p.cmd(&["coverage", "first", "second", "--min", "50.1"])
+    p.cmd(&["coverage", "first", "second", "--min", "38"])
         .assert()
         .code(1)
-        .stdout(predicate::str::contains("50.0%"));
+        .stdout(predicate::str::contains("37.5%"));
 
     let result = p.json(&["coverage", "--used", "proof", "--from", "first"]);
     let usage = &result["usage"];
     assert_eq!(
         usage["counts"],
-        serde_json::json!({"matched": 1, "stale": 1, "broken": 1, "unused": 1, "excluded": 1})
+        serde_json::json!({"matched": 1, "stale": 1, "broken": 1, "unused": 1})
     );
     assert_eq!(usage["ratio"], 0.75);
     assert_eq!(usage["matched_ratio"], 0.25);

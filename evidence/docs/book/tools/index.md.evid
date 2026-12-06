@@ -1,44 +1,45 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.tools.index"
+subject = "../../../../docs/book/tools/index.md"
+visibility = "public"
+
+[[evidence]]
+id = "questions-status-leaves-open"
+at = "lines:1-16"
+from = [
+  "spec.verification#heading:## What Currency Leaves Open",
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.interfaces#heading:### Commands",
+  "doc.book.tools.querying-the-graph#lines:1-8",
+  "doc.book.tools.coverage#lines:1-11",
+  "doc.book.tools.citation-assessment#lines:1-9",
+  "doc.book.tools.wikis#lines:1-9",
+]
+note = "Motivates the chapter with the questions currency leaves open (impact, coverage, support, readers), which the spec names as what verification and the graph add beyond status."
+
+[[evidence]]
+id = "chapter-overview"
+at = "lines:17-25"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.interfaces#heading:## Extensions",
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "doc.book.tools.querying-the-graph#lines:1-8",
+  "doc.book.tools.citation-assessment#heading:## How Assessment Works",
+  "doc.book.tools.wikis#heading:## A Wiki over a Project",
+]
+note = "Navigational overview: `graph` is built in while assess and wiki are Extensions run as `evidence NAME`, as the spec's command table and Extensions chapter define; each sentence summarizes one page of the chapter."
+
+[[evidence]]
+id = "caveat-and-running-example"
+at = "lines:27-32"
+from = [
+  "spec.verification#heading:## What Verification Guarantees",
+  "agents#heading:### Verification of Evidence Correctness",
+  "doc.book.branching.summary#lines:1",
+]
+note = "States that none of the tools proves knowledge true, as the spec's verification guarantees and AGENTS.md say, and continues the score project from the end of the Branching chapter."
+
+[meta]
 title = "Evidence Tools"
 tags = ["docs"]
-subject = "../../../../docs/book/tools/index.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "questions-status-leaves-open"
-select = { lines = "1-16" }
-note = "Motivates the chapter with the questions currency leaves open (impact, coverage, support, readers), which the spec names as what verification and the graph add beyond status."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "doc.book.tools.querying-the-graph", select = { lines = "1-8" } },
-  { ref = "doc.book.tools.coverage", select = { lines = "1-11" } },
-  { ref = "doc.book.tools.citation-assessment", select = { lines = "1-9" } },
-  { ref = "doc.book.tools.wikis", select = { lines = "1-9" } }]
-
-[[claims]]
-id = "chapter-overview"
-select = { lines = "17-25" }
-note = "Navigational overview: `graph` is built in while assess and wiki are Extensions run as `evidence NAME`, as the spec's command table and Extensions chapter define; each sentence summarizes one page of the chapter."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "doc.book.tools.querying-the-graph", select = { lines = "1-8" } },
-  { ref = "doc.book.tools.coverage", select = { heading = "## Three Questions" } },
-  { ref = "doc.book.tools.citation-assessment", select = { heading = "## How Assessment Works" } },
-  { ref = "doc.book.tools.wikis", select = { heading = "## A Wiki over a Project" } }]
-
-[[claims]]
-id = "caveat-and-running-example"
-select = { lines = "27-32" }
-note = "States that none of the tools proves knowledge true, as the spec's verification guarantees and AGENTS.md say, and continues the score project from the end of the Branching chapter."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## What Verification Guarantees" } },
-  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
-  { ref = "doc.book.branching.summary", select = { lines = "1" } },
-]

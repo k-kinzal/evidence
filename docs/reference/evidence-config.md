@@ -30,8 +30,8 @@ Each layer overrides the preceding ones:
 
 The default global configuration uses `$XDG_CONFIG_HOME` when set.
 An environment variable is read only if its first segment names a valid configuration
-section (`USER`, `EXECUTION`, `STORE`, `DISCOVERY`, `COVERAGE`, `REMOTE`, `BRANCH`,
-`DAEMON`, or `GC`), with `__` separating key segments. For example,
+section (`USER`, `EXECUTION`, `STORE`, `DISCOVERY`, `EXTENSIONS`, `REMOTE`, `BRANCH`, or
+`GC`), with `__` separating key segments. For example,
 `EVIDENCE_EXECUTION__JOBS=8` sets `execution.jobs`, and `EVIDENCE_USER__NAME=Ada` sets
 `user.name`. Outside a project, only the global file and the environment are read.
 
@@ -194,7 +194,7 @@ error: configuration: TOML parse error at line 1, column 2
   |
 1 | [foo]
   |  ^^^
-unknown field `foo`, expected one of `user`, `execution`, `store`, `discovery`, `coverage`, `remote`, `branch`, `daemon`, `gc`
+unknown field `foo`, expected one of `user`, `execution`, `store`, `discovery`, `extensions`, `remote`, `branch`, `gc`
 $ evidence config set execution.jobs notanumber
 error: configuration: TOML parse error at line 2, column 8
   |

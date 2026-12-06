@@ -1,33 +1,26 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-completions.main"
+subject = "../../../../crates/evidence-completions/src/main.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-7"
+from = "spec.extensions#heading:## Completions"
+note = "Generates completion scripts that ask the installed binary instead of listing commands."
+
+[[evidence]]
+id = "shell-argument"
+at = "lines:9-15"
+from = "spec.extensions#heading:## Completions"
+note = "Accepts `bash`, `zsh`, or `fish`; any other shell is a usage error with exit status 2."
+
+[[evidence]]
+id = "main"
+at = "lines:17-20"
+from = ["code.evidence-completions.lib#lines:21-36", "spec.extensions#heading:## Completions"]
+note = "Prints the script for the chosen shell."
+
+[meta]
 title = "crates/evidence-completions/src/main.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-completions/src/main.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-7" }
-note = "Generates completion scripts that ask the installed binary instead of listing commands."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-]
-
-[[claims]]
-id = "shell-argument"
-select = { lines = "9-15" }
-note = "Accepts `bash`, `zsh`, or `fish`; any other shell is a usage error with exit status 2."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-]
-
-[[claims]]
-id = "main"
-select = { lines = "17-20" }
-note = "Prints the script for the chosen shell."
-evidence = [
-  { ref = "code.evidence-completions.lib", select = { lines = "21-36" } },
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-]

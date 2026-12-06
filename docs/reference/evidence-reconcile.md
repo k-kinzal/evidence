@@ -48,48 +48,52 @@ working tree. Set an interval for any acquisition whose source can change withou
 corresponding Evidence input changing.
 
 ```toml
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "source"
 
-[[productions]]
-name = "fetch"
-writes = ["subject"]
+[evidence]
+by = "fetch"
+
+[commands.fetch]
 run = ["cat", "../upstream.txt"]
 stdout = true
+
+[commands.fetch.refresh]
 interval = "5m"
 ```
 
 A second definition in `report.txt.evid` names the adopted source as an input.
 
 ```toml
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "report"
 
-[[productions]]
-name = "generate"
-writes = ["subject"]
-inputs = ["source"]
+[evidence]
+from = "source"
+by = "generate"
+
+[commands.generate]
 run = ["wc", "-l"]
-stdin = "{input.source}"
+stdin = "{input}"
 stdout = true
 ```
 
 A generator can be any command, including one that invokes a model. Declare the knowledge
-it reads in `inputs` and pass the supplied copies to the command. The adopted report carries
-its production method and the exact snapshot of `source` that was read. Core runs the
+it reads in `from` and pass the supplied copies to the command. The adopted report carries
+its command method and the exact snapshot of `source` that was read. Core runs the
 generator when the input changes and adopts the result only after its checks pass.
 
 A hand-written `review.md` can use a citation from its `review.md.evid` to record which
 report its conclusion was based on.
 
 ```toml
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "review"
 
-[[claims]]
+[evidence]
 id = "conclusion"
-select = { lines = 1 }
-evidence = ["report"]
+at = "lines:1"
+from = "report"
 ```
 
 Pin the claim after reviewing it with `evidence update --pin review`. When the report

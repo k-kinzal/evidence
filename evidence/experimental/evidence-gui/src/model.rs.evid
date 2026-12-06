@@ -1,37 +1,36 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-gui.model"
+subject = "../../../../experimental/evidence-gui/src/model.rs"
+visibility = "public"
+
+[[evidence]]
+id = "implementation"
+from = [
+  "design.evidence-gui#heading:## Purpose and boundaries",
+  "design.evidence-gui#heading:## Updating and reproducing",
+  "design.evidence-gui#heading:## History and synchronization",
+]
+note = "Maps typed Evidence APIs to workspace and inspector views and dispatches update, record, and assessment operations."
+
+[[evidence]]
+id = "update-diagnostics"
+at = "lines:591-626"
+from = [
+  "code.evidence.update#lines:158-224",
+  "design.evidence-gui#heading:## Updating and reproducing",
+]
+note = "Uses Core's attention result and presents discovery diagnostics in the Workbench plan or update result."
+
+[[evidence]]
+id = "citation-annotations"
+at = "lines:329-344"
+from = [
+  "design.evidence-gui#heading:## Reviewing claims and coverage",
+  "code.evidence.update",
+  "code.evidence.coverage#lines:80-91",
+]
+note = "Builds Workbench citation labels using the assessment extension alongside the Core pair view."
+
+[meta]
 title = "evidence-gui/src/model.rs"
 tags = ["code", "gui"]
-subject = "../../../../experimental/evidence-gui/src/model.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "implementation"
-select = { whole = true }
-note = "Maps typed Evidence APIs to workspace and inspector views and dispatches update, record, and assessment operations."
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Purpose and boundaries" } },
-  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
-  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
-]
-
-[[claims]]
-id = "update-diagnostics"
-select = { lines = "591-626" }
-note = "Uses Core's attention result and presents discovery diagnostics in the Workbench plan or update result."
-evidence = [
-  { ref = "code.evidence.update", select = { lines = "158-224" } },
-  { ref = "design.evidence-gui", select = { heading = "## Updating and reproducing" } },
-]
-
-[[claims]]
-id = "citation-annotations"
-select = { lines = "329-344" }
-note = "Builds Workbench citation labels using the assessment extension alongside the Core pair view."
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
-  { ref = "code.evidence.update", select = { whole = true } },
-  { ref = "code.evidence.coverage", select = { lines = "80-91" } },
-]

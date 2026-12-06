@@ -1,26 +1,20 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.span-select.markup"
+subject = "../../../../crates/span-select/src/markup.rs"
+visibility = "public"
+
+[[evidence]]
+id = "xpath"
+at = "lines:2-116"
+from = ["spec.interfaces#heading:### XML and HTML", "spec.model#heading:## Parts of Knowledge"]
+note = "Evaluates XPath 1.0 against XML and locates the source of a single resulting node."
+
+[[evidence]]
+id = "css"
+at = "lines:119-154"
+from = ["spec.interfaces#heading:### XML and HTML", "spec.model#heading:## Parts of Knowledge"]
+note = "Uses the streaming CSS matcher and requires explicit source bounds for the unique element."
+
+[meta]
 title = "crates/span-select/src/markup.rs"
 tags = ["code"]
-subject = "../../../../crates/span-select/src/markup.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "xpath"
-select = { lines = "2-116" }
-note = "Evaluates XPath 1.0 against XML and locates the source of a single resulting node."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### XML and HTML" } },
-  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
-]
-
-[[claims]]
-id = "css"
-select = { lines = "119-154" }
-note = "Uses the streaming CSS matcher and requires explicit source bounds for the unique element."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### XML and HTML" } },
-  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
-]

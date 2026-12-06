@@ -1,44 +1,41 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.store"
+subject = "../../../../crates/evidence/src/store.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-10"
+from = "spec.ledger#heading:## The Object Store"
+note = "Collection of the local object store. Inconsistent: documented as `evidence store prune`, a command the specification does not define; collection is part of `gc`."
+
+[[evidence]]
+id = "roots-definitions-and-content"
+at = "lines:24-54"
+from = "spec.ledger#heading:## The Object Store"
+note = "Collection roots: fixed revisions written in definitions and the adopted content of every pair."
+
+[[evidence]]
+id = "roots-runs-and-pins"
+at = "lines:55-89"
+from = "spec.ledger#heading:## The Object Store"
+note = "Collection roots: the results and inputs of runs and the versions named by pins."
+
+[[evidence]]
+id = "prune"
+at = "lines:91-103"
+from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Atomicity"]
+note = "Library-only collection under the lock after recovering the journal. Unspecified: `drop_history` can remove snapshots that only the local history names."
+
+[[evidence]]
+id = "prune-locked"
+at = "lines:101-108"
+from = [
+  "spec.ledger#heading:## The Object Store",
+  "spec.verification#heading:## Assessment Records",
+]
+note = "Removes local objects not reached from the roots, the versions retained by opaque derived records and, unless dropped, by the local history, and the local-only content `gc` passes in; called by `gc` once verification found nothing corrupt."
+
+[meta]
 title = "crates/evidence/src/store.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/store.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-10" }
-note = "Collection of the local object store. Inconsistent: documented as `evidence store prune`, a command the specification does not define; collection is part of `gc`."
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
-
-[[claims]]
-id = "roots-definitions-and-content"
-select = { lines = "24-54" }
-note = "Collection roots: fixed revisions written in definitions and the adopted content of every pair."
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
-
-[[claims]]
-id = "roots-runs-and-pins"
-select = { lines = "55-89" }
-note = "Collection roots: the results and inputs of runs and the versions named by pins."
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
-
-[[claims]]
-id = "prune"
-select = { lines = "91-103" }
-note = "Library-only collection under the lock after recovering the journal. Unspecified: `drop_history` can remove snapshots that only the local history names."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-]
-
-[[claims]]
-id = "prune-locked"
-select = { lines = "101-113" }
-note = "Removes local objects not reached from the roots, the versions retained by opaque derived records and, unless dropped, by the local history, and the local-only content `gc` passes in; called by `gc` once verification found nothing corrupt."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-]

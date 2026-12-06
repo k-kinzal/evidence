@@ -15,10 +15,10 @@ use crate::adoption::AdoptedSubjects;
 use crate::format::{self, PlainSnapshot, ReplayState, State};
 use crate::layout::Layout;
 
-pub(crate) fn state_in(layout: &Layout, id: &str, text: &str) -> Result<State, String> {
+pub(crate) fn state_in(layout: &Layout, id: &str) -> Result<State, String> {
     AdoptedSubjects::for_id(layout, id)
         .map_err(|e| e.to_string())?
-        .state(layout, text)
+        .state(layout, id)
 }
 
 pub(crate) fn writable(mut state: State) -> Result<State, String> {
@@ -57,12 +57,8 @@ pub(crate) fn open_state(
     serde_json::from_slice(&plain).map_err(|_| "invalid worktree state".into())
 }
 
-/// Parses the public definition and unlocks locally available metadata for normal readers.
-pub(crate) fn read(
-    layout: &Layout,
-    lock: &AdoptedSubjects,
-    path: &Path,
-) -> (format::Parsed, Option<format::ObjectId>) {
+/// Reads and parses the public evidence definition without attaching Ledger state yet.
+pub(crate) fn read_definition(path: &Path) -> (format::Parsed, Option<format::ObjectId>) {
     let text = match fs::read_to_string(path) {
         Ok(text) => text,
         Err(error) => {
@@ -74,14 +70,24 @@ pub(crate) fn read(
             );
         }
     };
-    let mut parsed = format::parse(&text, path);
+    let parsed = format::parse(&text, path);
+    (parsed, Some(format::ObjectId::of(text.as_bytes())))
+}
+
+/// Attaches locally available Ledger/worktree state for `id` to an already-parsed definition.
+pub(crate) fn attach_state(
+    layout: &Layout,
+    lock: &AdoptedSubjects,
+    id: &str,
+    path: &Path,
+    parsed: &mut format::Parsed,
+) {
     if let Some(file) = &mut parsed.file {
-        match lock.state(layout, &text) {
+        match lock.state(layout, id) {
             Ok(state) => file.state = (!state.is_empty()).then_some(state),
             Err(e) => parsed
                 .diagnostics
                 .push(format::Diagnostic::error("protected-state", e).in_file(path)),
         }
     }
-    (parsed, Some(format::ObjectId::of(text.as_bytes())))
 }

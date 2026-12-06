@@ -1,69 +1,69 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.branching.nutshell"
+subject = "../../../../docs/book/branching/nutshell.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-13"
+from = [
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:### Branches",
+  "code.evidence.distributed.record#lines:1-15",
+  "code.evidence.distributed.record#lines:44-138",
+  "code.evidence-cli.commands#lines:78-135",
+  "test.evidence-cli.distributed#lines:1046-1095",
+]
+note = "Every record names its parents and the branch it was recorded on, every project starts on `main`, and `evidence branch` lists the branches with the current one starred, as the record structure and the listing show."
+
+[[evidence]]
+id = "what-a-branch-is"
+at = "heading:## What a Branch Is"
+from = [
+  "spec.ledger#heading:### Branches",
+  "code.evidence.distributed.worktree#lines:1800-1836",
+  "code.evidence.distributed.worktree#lines:546-553",
+  "code.evidence.distributed.worktree#lines:2141-2171",
+  "code.evidence-cli.commands#lines:78-135",
+  "code.evidence-cli.commands#lines:455-483",
+  "test.evidence-cli.distributed#lines:1046-1095",
+]
+note = "A branch tracks a latest version per ID; `evidence branch NAME` prints nothing, copies nothing, starts from the current version of every ID and does not switch, and `log --branch` shows the shared history, as branch creation and the log command implement."
+
+[[evidence]]
+id = "recording-on-a-branch"
+at = "heading:## Recording on a Branch"
+from = [
+  "spec.ledger#heading:### Branches",
+  "spec.ledger#heading:## History",
+  "code.evidence.distributed.worktree#lines:1412-1456",
+  "code.evidence.distributed.worktree#lines:518-544",
+  "test.evidence-cli.distributed#lines:953-1044",
+]
+note = "After `evidence switch`, every new record carries the current branch and the previous version as parent, so a pin and the runs it triggers diverge only the IDs they touch, as the record builder shows."
+
+[[evidence]]
+id = "switching-rewrites-files"
+at = "heading:## Switching Rewrites Your Files"
+from = [
+  "spec.ledger#heading:### Branches",
+  "code.evidence.distributed.worktree#lines:1888-1912",
+  "code.evidence.distributed.worktree#lines:1914-1980",
+  "test.evidence-cli.distributed#lines:1205-1252",
+  "test.evidence-cli.distributed#lines:1153-1203",
+]
+note = "Switching writes the recorded versions of the target branch without running anything and is refused while an edit is unrecorded, as the switch and the clean check implement and the switching tests verify."
+
+[[evidence]]
+id = "merging-per-part"
+at = "heading:## Merging Is per Knowledge and per Part"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.worktree#lines:2292-2394",
+  "code.evidence.distributed.merge#lines:19-155",
+]
+note = "The receiving worktree merges per evidence ID and field. Record parents preserve the merged histories, and conflicts retain their conflicting parts."
+
+[meta]
 title = "Branches in a Nutshell"
 tags = ["docs"]
-subject = "../../../../docs/book/branching/nutshell.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-13" }
-note = "Every record names its parents and the branch it was recorded on, every project starts on `main`, and `evidence branch` lists the branches with the current one starred, as the record structure and the listing show."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "1-15" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-138" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1046-1095" } },
-]
-
-[[claims]]
-id = "what-a-branch-is"
-select = { heading = "## What a Branch Is" }
-note = "A branch tracks a latest version per ID; `evidence branch NAME` prints nothing, copies nothing, starts from the current version of every ID and does not switch, and `log --branch` shows the shared history, as branch creation and the log command implement."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1800-1836" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "546-553" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2141-2171" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "455-483" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1046-1095" } },
-]
-
-[[claims]]
-id = "recording-on-a-branch"
-select = { heading = "## Recording on a Branch" }
-note = "After `evidence switch`, every new record carries the current branch and the previous version as parent, so a pin and the runs it triggers diverge only the IDs they touch, as the record builder shows."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1412-1456" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "518-544" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
-]
-
-[[claims]]
-id = "switching-rewrites-files"
-select = { heading = "## Switching Rewrites Your Files" }
-note = "Switching writes the recorded versions of the target branch without running anything and is refused while an edit is unrecorded, as the switch and the clean check implement and the switching tests verify."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1888-1912" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1914-1980" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1153-1203" } },
-]
-
-[[claims]]
-id = "merging-per-part"
-select = { heading = "## Merging Is per Knowledge and per Part" }
-note = "The receiving worktree merges per evidence ID and field. Record parents preserve the merged histories, and conflicts retain their conflicting parts."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2292-2394" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-155" } },
-]

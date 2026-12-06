@@ -43,7 +43,7 @@ pub struct Report {
     pub orphans: Vec<PageRef>,
     /// Articles in no category.
     pub uncategorized: Vec<PageRef>,
-    /// Articles in the pages directory with no claims and no primary ranges.
+    /// Articles in the pages directory with no evidence declarations.
     pub uncited: Vec<PageRef>,
 }
 
@@ -359,10 +359,14 @@ pub fn check(wiki: &Wiki) -> Report {
         if !wiki.is_category(i) && !in_category && r.uncategorized.len() < limit {
             r.uncategorized.push(page_ref(wiki, i));
         }
+        let has_producer = wiki
+            .project()
+            .pair(&p.id)
+            .is_some_and(|pair| pair.file.subject_producer().is_some());
         if p.in_pages_dir(&prefix)
             && p.kind != PageKind::Category
             && p.claims == 0
-            && !p.primary
+            && !has_producer
             && r.uncited.len() < limit
         {
             r.uncited.push(page_ref(wiki, i));
@@ -409,7 +413,7 @@ fn actions(r: &Report) -> Vec<Action> {
         "unpaired",
         "evidence-wiki-page",
         r.unpaired.len(),
-        "Markdown files without an evidence file: add one (title, [extensions.wiki], claims)",
+        "Markdown files without an evidence file: add one ([meta], [meta.wiki], [[evidence]])",
     );
     add(
         "wanted_pages",
@@ -463,7 +467,7 @@ fn actions(r: &Report) -> Vec<Action> {
         "uncategorized",
         "evidence-wiki-update-category",
         r.uncategorized.len(),
-        "articles in no category: add `categories` to their [extensions.wiki]",
+        "articles in no category: add `categories` to their [meta.wiki]",
     );
     add(
         "uncited",

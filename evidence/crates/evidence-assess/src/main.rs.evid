@@ -1,64 +1,57 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-assess.main"
+subject = "../../../../crates/evidence-assess/src/main.rs"
+visibility = "public"
+
+[[evidence]]
+id = "imports-and-options"
+at = "lines:1-51"
+from = [
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "spec.verification#heading:## Evaluators and Credentials",
+  "code.evidence-assess.lib#lines:32-63",
+]
+note = "The standalone binary uses the assessment library and parses provider, project, timeout, concurrency, output, and disclosure options."
+
+[[evidence]]
+id = "commands"
+at = "lines:53-80"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Coverage as a Check",
+  "spec.verification#heading:## Replaying a Run",
+  "code.evidence-assess.lib#lines:66-82",
+]
+note = "Expose coverage, citation correctness and replay as subcommands."
+
+[[evidence]]
+id = "exit-status"
+at = "lines:82-91"
+from = "spec.verification#heading:## Exit Statuses"
+note = "Return 0 for success, 1 for an assessment or coverage failure, and 2 when a command cannot run."
+
+[[evidence]]
+id = "dispatch"
+at = "lines:93-152"
+from = [
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "code.evidence-assess.lib#lines:162-249",
+  "code.evidence-assess.coverage#lines:51-81",
+]
+note = "Run coverage on Core or map CLI settings and arguments to an assessment extension call. Render the result for the command line."
+
+[[evidence]]
+id = "print-run"
+at = "lines:154-181"
+from = ["spec.verification#heading:## Assessment Records", "code.evidence-assess.lib#lines:84-93"]
+note = "Print the run ID and individual outcomes, or return the same data as JSON."
+
+[[evidence]]
+id = "output-macros"
+at = "lines:183-199"
+from = "spec.interfaces#heading:### Output"
+note = "Write results to standard output and warnings to standard error."
+
+[meta]
 title = "crates/evidence-assess/src/main.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-assess/src/main.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "imports-and-options"
-select = { lines = "1-51" }
-note = "The standalone binary uses the assessment library and parses provider, project, timeout, concurrency, output, and disclosure options."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "32-63" } },
-]
-
-[[claims]]
-id = "commands"
-select = { lines = "53-80" }
-note = "Expose coverage, citation correctness and replay as subcommands."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "66-82" } },
-]
-
-[[claims]]
-id = "exit-status"
-select = { lines = "82-91" }
-note = "Return 0 for success, 1 for an assessment or coverage failure, and 2 when a command cannot run."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-]
-
-[[claims]]
-id = "dispatch"
-select = { lines = "93-152" }
-note = "Run coverage on Core or map CLI settings and arguments to an assessment extension call. Render the result for the command line."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "162-249" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "51-81" } },
-]
-
-[[claims]]
-id = "print-run"
-select = { lines = "154-181" }
-note = "Print the run ID and individual outcomes, or return the same data as JSON."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "84-93" } },
-]
-
-[[claims]]
-id = "output-macros"
-select = { lines = "183-199" }
-note = "Write results to standard output and warnings to standard error."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-]

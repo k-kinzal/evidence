@@ -14,9 +14,9 @@ pointing at a page even after the page changes. `evidence-wiki` stores nothing o
 
 - **Every pair is a page.** A Markdown subject becomes an article; a table, such as the
   score CSV, becomes a data grid.
-- **The evidence file describes the page.** Its `title`, `description`, and `tags` become
-  the page's metadata, and an optional `[extensions.wiki]` table adds aliases, categories, and the
-  kind of page.
+- **The evidence file describes the page.** Its `[meta]` fields (`title`, `description`,
+  `tags`, and `author`) become the page's metadata, and an optional `[meta.wiki]` table
+  adds aliases, categories, and the kind of page.
 - **Claims become footnotes.** Each claim gets a numbered marker after the text it covers.
   The page ends with the passage quoted from each source, along with when the claim was
   checked—or a notice that its source has changed since.
@@ -73,8 +73,8 @@ next: `evidence-wiki serve`, or `claude -p /evidence-wiki` to let an agent fill 
 
 The new front page is an ordinary editable pair. Because the wiki is meant to be shared
 with the rest of the project, declare it shareable as you did for the score table in
-[Getting an Evidence Project](../basics/getting-a-project.md): add
-`[storage] encryption = false` to `wiki/home.md.evid` and pin it:
+[Getting an Evidence Project](../basics/getting-a-project.md): set `visibility = "public"`
+in `wiki/home.md.evid` and pin it:
 
 ```console
 $ evidence update --pin home
@@ -91,18 +91,20 @@ in the project. Both are displayed, but maintenance treats them differently—a 
 no page uses is something to write about, while a page that nothing links to is an orphan.
 
 Create a page with `evidence wiki new`. It creates the Markdown file (unless it already
-exists) along with an evidence file containing a `[extensions.wiki]` table:
+exists) along with an evidence file containing `[meta]` and `[meta.wiki]`:
 
 ```console
 $ evidence wiki new wiki/season.md --title "Season" --alias "Spring season" --category "Reports" --description "How the spring season went."
 created wiki/season.md (new) and wiki/season.md.evid
 $ cat wiki/season.md.evid
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "season"
+
+[meta]
 title = "Season"
 description = "How the spring season went."
 
-[extensions.wiki]
+[meta.wiki]
 aliases = ["Spring season"]
 categories = ["Reports"]
 ```
@@ -122,17 +124,16 @@ The team scored 36 points in all.
 EOF
 ```
 
-A wiki page is knowledge like any other, so give the statement a claim and make the page
-shareable like the front page:
+A wiki page is knowledge like any other, so give the statement a citation and make the
+page shareable like the front page:
 
 ```toml
-[storage]
-encryption = false
+visibility = "public"
 
-[[claims]]
+[evidence]
 id = "total"
-select = { heading = "## Total" }
-evidence = ["total"]
+at = "heading:## Total"
+from = "total"
 ```
 
 ```console
@@ -193,7 +194,7 @@ $ evidence wiki check
      2  unused_sources       /evidence-wiki-ingest           sources no page uses: summarize them into pages with claims
      2  unlinked_mentions    /evidence-wiki-link             mentions of other pages without a link
      2  orphans              /evidence-wiki-link             pages nothing links to and in no category
-     2  uncategorized        /evidence-wiki-update-category  articles in no category: add `categories` to their [extensions.wiki]
+     2  uncategorized        /evidence-wiki-update-category  articles in no category: add `categories` to their [meta.wiki]
 details: evidence-wiki check --json
 ```
 

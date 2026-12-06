@@ -11,20 +11,20 @@ to the chapter that explains the concept and to related entries.
 
 ## Acquisition
 
-A [production](#production) that writes the subject from external data, which each
-[peer](#peer) must obtain for itself using its own credentials. A subject-writing
-production declares this contract with `acquisition = true`, regardless of its [inputs](#input).
-Another peer receives an acquisition's [record](#record) but can rebuild the content only
-through [reconstruction](#reconstruction); otherwise, the version is
+A command that writes the subject from external data, which each
+[peer](glossary.md#peer) obtains for itself (for example, using its own credentials) by
+declaring `[commands.<name>.reproduce]`. Another peer receives the acquisition's
+[record](#record) and reacquires the content through `reproduce.run` and recorded
+[locator](#locator) values; without `reproduce.run`, the version is
 [local-only](#local-only). See
 [Acquisitions and Reconstruction](../../book/distributed/acquisitions.md).
 
 ## Adoption
 
 Making the result of a run, or a recorded version, the current version of a pair. Adoption
-writes the subject, run record, generated claims, and their pins together through the
-[journal](#journal), so the update happens either completely or not at all. A run that
-fails, or fails [`[verify]`](#verify), adopts nothing.
+writes the subject and run record together through the [journal](#journal), so the update
+happens either completely or not at all. A run that fails, violates `schema`, or fails
+[`[commands.<name>.verify]`](#verify) adopts nothing.
 
 ## Assessment record
 
@@ -41,7 +41,7 @@ nor a proof that knowledge is correct; it is only a record of the assessment. Se
 A [peer](#peer) without a [worktree](#worktree), created with `evidence init --bare`. It
 holds definitions, [records](#record), and transferable [snapshots](#snapshot), but no
 subject files, and it runs no productions. A team typically pushes to a bare peer and
-clones from it, over a filesystem path or through the [extensions.daemon](#daemon). See
+clones from it, over a filesystem path or through the [daemon](#daemon). See
 [Bare Peers](../../book/server/bare-peers.md).
 
 ## Branch
@@ -57,27 +57,19 @@ preserved without changing the worktree until you [switch](../evidence-switch.md
 A claim range or reference selection that covers more than
 [`extensions.assess.coverage.broad_share`](config-file.md#extensionsassesscoveragebroad_share) of a file's non-blank lines
 in a file with at least [`extensions.assess.coverage.broad_min_lines`](config-file.md#extensionsassesscoveragebroad_min_lines)
-non-blank lines. A broad range increases [extensions.assess.coverage](#coverage) without showing which part
-supports what, so it is reported separately and excluded from narrow coverage. A claim
-acknowledges a broad range with `extensions.assess.broad = "…"`. See [Coverage](../../book/tools/coverage.md).
+non-blank lines. A broad range increases [coverage](#coverage) without showing which part
+supports what, so it is reported separately and excluded from narrow coverage. See
+[Coverage](../../book/tools/coverage.md).
 
 ## Claim
 
-A statement in an [evidence file](#evidence-file) that a range of the
-[subject](#subject), named by a [selector](#selector), relates to one or more
-[references](#reference). Claims are written manually in `[[claims]]` or returned in the
-[claims document](#claims-document) of a production with a [namespace](#namespace). For
-written knowledge, the claims are the evidence: they cite the sources on which the text is
-based. A claim is current while its [pin](#pin) matches, [stale](#stale) when something it
-was pinned against changes, and broken when it cannot be resolved. See
-[Citing Knowledge](../../book/basics/citing-knowledge.md).
-
-## Claims document
-
-The JSON document a claims-writing [production](#production) writes to `{claims}`:
-`{"claims": [...]}`, holding the complete set of claims for its [namespace](#namespace).
-It replaces the set from the previous run. See
-[The Claims Document](evid-format.md#the-claims-document).
+A manual citation entry in an [evidence file](#evidence-file) (`[evidence]` or
+`[[evidence]]` without `by`) stating that a range of the [subject](#subject), named by
+`at` (a [selector](#selector), or the whole subject when omitted), rests on one or more
+[references](#reference) in `from`. For written knowledge, citations are the evidence:
+they cite the sources on which the text is based. A claim is current while its [pin](#pin)
+matches, [stale](#stale) when something it was pinned against changes, and broken when it
+cannot be resolved. See [Citing Knowledge](../../book/basics/citing-knowledge.md).
 
 ## Conflict
 
@@ -91,13 +83,11 @@ recorded as well, so neither side is lost. See
 
 ## Coverage
 
-How much of a [subject](#subject) is backed, measured in non-blank lines within its
-[extensions.assess.scope](#scope): lines covered by a matched claim and lines declared as
-[primary information](#primary-information). `evidence assess coverage` also reports usage
-coverage (how much of a source is selected by claim references) and
-[requirement](#requirement) coverage. Coverage measures what is cited, not whether the
-citation supports the text; that is the role of an [assessment](#assessment-record). See
-[Coverage](../../book/tools/coverage.md).
+How much of a [subject](#subject) is backed by matched claims, measured in non-blank lines.
+`evidence assess coverage` also reports usage coverage (`--used`: how much of a source is
+selected by claim references) and broad ranges (`--broad`). Coverage measures what is
+cited, not whether the citation supports the text; that is the role of an
+[assessment](#assessment-record). See [Coverage](../../book/tools/coverage.md).
 
 ## Daemon
 
@@ -138,16 +128,18 @@ claims. Contrast [produced subject](#produced-subject).
 
 ## Evidence file
 
-A TOML file whose name ends in `.evid` that defines one [subject](#subject): where it
-lives, its [productions](#production), its [claims](#claim), and how coverage counts it.
-It is usually a sidecar, `<subject>.evid`. Together with its subject, it forms a
-[pair](#pair). See [Evidence File Format](evid-format.md).
+A TOML file whose name ends in `.evid` that binds one [subject](#subject) to its
+`"$schema"`, optional `id`, `format`, `schema`, `visibility`, `[evidence]` / `[[evidence]]`
+declarations, `[commands.<name>]` lifecycles, and `[meta]`. It is usually a sidecar,
+`<subject>.evid`. Together with its subject, it forms a [pair](#pair). See
+[Evidence File Format](evid-format.md).
 
 ## Evidence ID
 
-The `id` of an evidence file: a stable name of lowercase letters, digits, `.`, `_`, and
-`-`, unique within the project. References, command targets, and histories are keyed by
-it; each evidence ID has its own history of [records](#record).
+The identifier of a pair: either an explicit `id` declared in the evidence file (lowercase
+letters, digits, `.`, `_`, and `-`, unique within the project) or an opaque `ev_<32hex>`
+identifier issued by Ledger when `id` is omitted. References can address a pair by ID or
+by path; each evidence ID has its own history of [records](#record).
 
 ## Extension
 
@@ -173,19 +165,19 @@ health `ok` are not listed. See [Checking Status](../../book/basics/checking-sta
 
 ## Input
 
-A [reference](#reference) in a production's `inputs` naming a pair the command reads. The
-command receives a writable copy of the version captured for the run through
-`{input.NAME}`, and a change to the input's selected part makes the production
-[stale](#stale). Inputs are also dependencies for the subject's [storage
-policy](#storage-policy). See [`inputs`](evid-format.md#inputs).
+A [reference](#reference) in an automated evidence entry's `from` naming a pair the
+command reads. The command receives a read-only copy of the version captured for the run
+through `{input}` (single input) or `{input.NAME}`, and a change to the input's selected
+part makes the command [stale](#stale). Inputs are also dependencies for the subject's
+[storage policy](#storage-policy). See [Automated Entries](evid-format.md#automated-entries-by).
 
 ## Interval
 
-The `interval` of a production: the minimum time between runs by a plain
+The `interval` in `[commands.<name>.refresh]`: the minimum time between runs by a plain
 `evidence update`. Once the interval has elapsed since the last successful run, the pair's
-[health](#health) becomes `due`. Without an interval, a production runs only when
+[health](#health) becomes `due`. Without a refresh interval, a command runs only when
 something it depends on changes or when explicitly requested. See
-[`interval`](evid-format.md#interval).
+[`[commands.<name>.refresh]`](evid-format.md#commandsnamerefresh).
 
 ## Journal
 
@@ -206,18 +198,19 @@ consensus: each receiving peer decides what to adopt. See
 
 ## Local-only
 
-Describes a version whose content other peers cannot restore or rebuild: an acquisition
-without `reconstruct`, or a subject with a `local_only` grant. Its
-record is still transferred with the reason; `evidence status` lists such pairs as
-`local-only`. See [Acquisitions and Reconstruction](../../book/distributed/acquisitions.md).
+Describes a version whose content other peers cannot restore or rebuild: a command with
+`[commands.<name>.reproduce]` but no `reproduce.run`, or a subject with
+`visibility = "local"`. Its record is still transferred with the reason; `evidence status`
+lists such pairs as `local-only`. See
+[Acquisitions and Reconstruction](../../book/distributed/acquisitions.md).
 
 ## Locator
 
-Values recorded after each successful run of a production indicating where its content
-came from, defined in the production's `locator` table as fixed values or commands. When
-the production has a `reconstruct` command, the locator values are published in its
-records and referenced in `reconstruct` as `{locator.KEY}`. See
-[`locator`](evid-format.md#locator).
+Values recorded after each successful run of a command indicating where its content came
+from, defined in `[commands.<name>.reproduce]` under `locate` as fixed values or commands.
+When `reproduce.run` is declared, the locator values are recorded with the adoption and
+referenced in `reproduce.run` as `{locate.KEY}`. See
+[`[commands.<name>.reproduce]`](evid-format.md#commandsnamereproduce).
 
 ## Accepted head
 
@@ -229,13 +222,6 @@ Combining another [branch](#branch), or concurrent versions of the same branch, 
 current line. `evidence merge BRANCH` writes a `merge` record whose parents are both
 sides; changes that cannot be combined become a [conflict](#conflict). See
 [Basic Branching and Merging](../../book/branching/basic-branching-and-merging.md).
-
-## Namespace
-
-The claim-ID prefix owned by a production that writes claims. A production with
-`namespace = "gen"` owns every claim ID starting with `gen.`; each run returns the
-complete set, and claims in `[[claims]]` may not use IDs inside that namespace. See
-[`namespace`](evid-format.md#namespace).
 
 ## Object store
 
@@ -274,29 +260,25 @@ changed, is [stale](#stale). See [Citing Knowledge](../../book/basics/citing-kno
 
 ## Placeholder
 
-A name in braces in a production or `[verify]` command, such as `{output}` or
-`{input.raw}`, expanded when the command runs. Write a literal brace as `{{` or `}}`. See
+A name in braces in a command lifecycle (`run`, `env`, `cwd`, `stdin`, `verify`,
+`reproduce`), such as `{output}`, `{input}`, `{input.raw}`, or `{locate.version}`,
+expanded when the command runs. Write a literal brace as `{{` or `}}`. See
 [Placeholders](evid-format.md#placeholders).
-
-## Primary information
-
-A range declared in `[[primary]]`: content that originates in the subject itself and
-requires no evidence. [Coverage](#coverage) counts it as backed but reports it separately
-from matched claims. See [`[[primary]]`](evid-format.md#primary).
 
 ## Produced subject
 
-A [subject](#subject) written by a [production](#production). Its current version is the
-one the last successful run adopted; editing it by hand makes the pair `modified`, and the
-next update replaces it. Contrast [editable subject](#editable-subject).
+A [subject](#subject) written by an automated command (`evidence.by` referencing
+`[commands.<name>]`). Its current version is the one the last successful run adopted;
+editing it by hand makes the pair `modified`, and the next update replaces it. Contrast
+[editable subject](#editable-subject).
 
 ## Production
 
-A command declared in `[[productions]]` that writes the subject, a set of claims, or both.
-For generated knowledge, the production is the evidence: the command, the versions of its
-inputs, and its locator values are recorded with every run. See
+An automated command lifecycle declared in `[commands.<name>]` and bound to the subject by
+`[evidence] by = "<name>"`. For generated knowledge, the command, its `from` input
+versions, and any `reproduce.locate` values are recorded with every run. See
 [Recording Knowledge](../../book/basics/recording-knowledge.md) and
-[Productions](evid-format.md#productions).
+[Commands](evid-format.md#commands).
 
 ## Project
 
@@ -306,9 +288,9 @@ See [Getting an Evidence Project](../../book/basics/getting-a-project.md).
 
 ## Reconstruction
 
-Rebuilding the published version of an [acquisition](#acquisition) using its `reconstruct`
-command and recorded [locator](#locator) values, rather than fetching the latest content.
-Reconstruction makes an acquisition reproducible on other peers. See
+Reacquiring the recorded version of an [acquisition](#acquisition) using
+`[commands.<name>.reproduce]` (`run` and `locate`) rather than fetching the latest
+content. Reconstruction makes an acquisition reproducible on other peers. See
 [Acquisitions and Reconstruction](../../book/distributed/acquisitions.md).
 
 ## Record
@@ -322,10 +304,9 @@ author are self-reported. See [Records](../../book/internals/records.md).
 
 ## Reference
 
-A pointer from a claim's `evidence` or a production's `inputs` to another pair: an
-evidence ID, or a table with `ref` and optionally `select`, `path`, `revision`, `as`, and
-`satisfies`. A reference follows the current version of its target unless it names a
-[fixed revision](#fixed-revision). See [References](evid-format.md#references).
+A pointer in `evidence.from` to another pair: either a shorthand string
+`<target>[:<path>][@sha256:...][#<selector>]` or a table `{ ref = "...", path = "...", revision = "...", at = ... }`. A reference follows the current version of its target unless
+it names a [fixed revision](#fixed-revision). See [References](evid-format.md#references).
 
 ## Remote
 
@@ -334,34 +315,24 @@ URL. See [`remote.<name>.url`](config-file.md#remotenameurl).
 
 ## Replay
 
-Restoring an accepted confidential snapshot using its stored grant. The default grant uses the project key. The `high_entropy_inputs` grant uses the exact input bytes. See [Replay](../../book/internals/replay.md).
-
-## Requirement
-
-A range of a subject declared in `[[extensions.assess.requirements]]`. A claim elsewhere satisfies it with a
-reference that names it in `satisfies`; requirement coverage reports which requirements
-are matched. See [`[[extensions.assess.requirements]]`](evid-format.md#requirements) and
-[Coverage](../../book/tools/coverage.md).
+Restoring an accepted confidential snapshot by unwrapping its data encryption key (DEK)
+with either the project key or the exact confidential dependency snapshots. See
+[Replay](../../book/internals/replay.md).
 
 ## Run
 
-One execution of a [production](#production) by `evidence update`. A successful run
-records which production ran, the versions of its inputs, and its [locator](#locator)
-values, and is followed by an [adoption](#adoption); a failed run is recorded as a failed
-attempt and changes nothing else. A run whose output matches the adopted version is
-reported as `unchanged`. See [When a Production Runs](evid-format.md#when-a-production-runs).
-
-## Scope
-
-The parts of a subject that [extensions.assess.coverage](#coverage) counts, declared in `[[extensions.assess.scope]]`.
-Without an including entry, the whole subject counts, and entries with `exclude = true`
-remove parts. See [`[[extensions.assess.scope]]`](evid-format.md#scope).
+One execution of a command (`[commands.<name>]`) by `evidence update`. A successful run
+records which command ran, the versions of its inputs, and its [locator](#locator) values,
+and is followed by an [adoption](#adoption); a failed run is recorded as a failed attempt
+and changes nothing else. A run whose output matches the adopted version is reported as
+`unchanged`. See [When a Command Runs](evid-format.md#when-a-command-runs).
 
 ## Selector
 
-A table naming part of a text document independently of byte offsets: `whole`, `lines`,
-`heading`, `json_pointer`, or `marker`. Selectors are used by claims, references, primary
-ranges, requirements, and scope entries. See [Selectors](evid-format.md#selectors).
+A shorthand string (`lines:40-58`, `heading:## Impact`, `json:/a/0`, `jsonl:`, `yaml:`,
+`toml:`, `xpath:`, `css:`, `csv:`, `tsv:`, `text:`, `marker:`) or single-key table naming
+part of a text document independently of byte offsets. Selectors are used in `at` on
+manual evidence entries and on references. See [Selectors](evid-format.md#selectors).
 
 ## Snapshot
 
@@ -382,11 +353,11 @@ stale claims on editable subjects wait for review and a new [pin](#pin). See
 ## Storage policy
 
 How a new snapshot is stored: encrypted or plaintext. It is determined per pair from its
-`[storage]` table and its dependencies (inputs, claim references, and the parent list of a
-member): content derived from encrypted or unknown sources is encrypted, and plaintext is
-used only when every dependency is plaintext. See
+`visibility` field (`"public"`, `"confidential"`, or `"local"`), `store.encryption`, and
+its dependencies: content derived from confidential or unknown sources is encrypted, and
+plaintext is used only when every dependency is plaintext. See
 [Storage Policy](../../book/customizing/storage-policy.md) and
-[`[storage]`](evid-format.md#storage).
+[`visibility`](evid-format.md#visibility).
 
 ## Subject
 
@@ -403,9 +374,9 @@ remote. See [Branch Management](../../book/branching/branch-management.md).
 
 ## Verify
 
-The `[verify]` command of an evidence file, run on every new version of a produced subject
-before [adoption](#adoption). A non-zero exit rejects the version. See
-[`[verify]`](evid-format.md#verify).
+The `[commands.<name>.verify]` check of an evidence file, run on every candidate version
+of a produced subject before [adoption](#adoption). A non-zero exit rejects the version.
+See [`[commands.<name>.verify]`](evid-format.md#commandsnameverify).
 
 ## Version
 

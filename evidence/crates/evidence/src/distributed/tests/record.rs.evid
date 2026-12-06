@@ -1,51 +1,53 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence.distributed.record"
+subject = "../../../../../../crates/evidence/src/distributed/tests/record.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-module-header-and-fixture"
+at = "lines:1-13"
+from = ["spec.ledger#heading:## Records", "code.evidence.distributed.record#lines:140-272"]
+note = "Imports and a fixture record for `notes` on main."
+
+[[evidence]]
+id = "test-canonical-bytes-only"
+at = "lines:15-69"
+from = [
+  "spec.ledger#heading:## Identity",
+  "code.evidence-ledger.record#lines:69-142",
+  "code.evidence.distributed.record#lines:429",
+]
+note = "A record decodes only under its own digest and only from its canonical bytes; a reformatted encoding of the same record is rejected as noncanonical."
+
+[[evidence]]
+id = "test-paths-ids-and-branches-validated"
+at = "lines:71-149"
+from = [
+  "spec.ledger#heading:## Records",
+  "spec.ledger#heading:### Branches",
+  "code.evidence-ledger.record#lines:69-108",
+  "code.evidence.distributed.record#lines:329-334",
+  "code.evidence.distributed.record#lines:335-398",
+  "code.evidence-ledger.record#lines:158-161",
+  "code.evidence.distributed.record#lines:429-438",
+  "code.evidence-ledger.record#lines:168-174",
+]
+note = "Records with non-portable paths, a wrong version or ID, a subject outside the project, or inconsistent branch name and line are refused; a 128-character branch name is accepted."
+
+[[evidence]]
+id = "test-parents-conflicts-and-replay-inputs"
+at = "lines:151-259"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.reproduction#heading:## Replay",
+  "code.evidence-ledger.record#lines:69-108",
+  "code.evidence.distributed.record#lines:329-334",
+  "code.evidence.distributed.record#lines:399-427",
+  "code.evidence-ledger.record#lines:158-161",
+  "code.evidence.distributed.record#lines:429-438",
+]
+note = "A conflict needs sorted unique parents, at least two of them, and conflicting parts; a replay object needs 1 to 256 sorted unique inputs that are dependencies; malformed dependencies are refused."
+
+[meta]
 title = "crates/evidence/src/distributed/tests/record.rs"
 tags = ["test"]
-subject = "../../../../../../crates/evidence/src/distributed/tests/record.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-module-header-and-fixture"
-select = { lines = "1-13" }
-note = "Imports and a fixture record for `notes` on main."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "140-272" } },
-]
-
-[[claims]]
-id = "test-canonical-bytes-only"
-select = { lines = "15-69" }
-note = "A record decodes only under its own digest and only from its canonical bytes; a reformatted encoding of the same record is rejected as noncanonical."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "69-142" } },
-  { ref = "code.evidence.distributed.record", select = { lines = 429 } },
-]
-
-[[claims]]
-id = "test-paths-ids-and-branches-validated"
-select = { lines = "71-149" }
-note = "Records with non-portable paths, a wrong version or ID, a subject outside the project, or inconsistent branch name and line are refused; a 128-character branch name is accepted."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "69-108" } }, { ref = "code.evidence.distributed.record", select = { lines = "329-334" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "335-398" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "158-161" } }, { ref = "code.evidence.distributed.record", select = { lines = "429-438" } }, { ref = "code.evidence-ledger.record", select = { lines = "168-174" } },
-]
-
-[[claims]]
-id = "test-parents-conflicts-and-replay-inputs"
-select = { lines = "151-259" }
-note = "A conflict needs sorted unique parents, at least two of them, and conflicting parts; a replay object needs 1 to 256 sorted unique inputs that are dependencies; malformed dependencies are refused."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "69-108" } }, { ref = "code.evidence.distributed.record", select = { lines = "329-334" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "399-427" } },
-  { ref = "code.evidence-ledger.record", select = { lines = "158-161" } }, { ref = "code.evidence.distributed.record", select = { lines = "429-438" } },
-]

@@ -161,10 +161,20 @@ impl Workbench {
                             .child(subtext(format!("{error:#}"))),
                         Some(Ok(Detail::Pair {
                             pair,
-                            cited_requirements,
+                            description,
+                            author,
+                            tags,
+                            resolved_targets,
                         })) => match self.tab {
-                            Tab::Overview => self.pair_overview(pair, cx),
-                            Tab::Claims => self.claims(pair, cited_requirements, cx),
+                            Tab::Overview => self.pair_overview(
+                                pair,
+                                description.as_deref(),
+                                author.as_deref(),
+                                tags,
+                                resolved_targets,
+                                cx,
+                            ),
+                            Tab::Claims => self.claims(pair, cx),
                             _ => div(),
                         },
                         Some(Ok(Detail::Assessments { pair, file })) => {
@@ -191,20 +201,31 @@ impl Workbench {
             .into_any_element()
     }
 
-    fn pair_overview(&self, pair: &PairView, cx: &Context<Self>) -> Div {
+    fn pair_overview(
+        &self,
+        pair: &PairView,
+        description: Option<&str>,
+        author: Option<&str>,
+        tags: &[String],
+        resolved_targets: &BTreeMap<String, String>,
+        cx: &Context<Self>,
+    ) -> Div {
         let id = pair.id.clone();
         let definition = &pair.definition;
         let state = definition.state.as_ref();
         column()
             .gap_4()
-            .when_some(definition.description.clone(), |body, description| {
-                body.child(subtext(description))
+            .when_some(description, |body, description| {
+                body.child(subtext(description.to_owned()))
             })
-            .when(!definition.tags.is_empty(), |body| {
+            .when_some(author, |body, author| {
+                body.child(subtext(format!("Author {author}")))
+            })
+            .when(!tags.is_empty(), |body| {
                 body.child(
                     row()
                         .flex_wrap()
-                        .children(definition.tags.iter().map(|tag| chip(tag.clone(), DIM))),
+                        .children(tags.iter().map(|tag| chip(tag.clone(), DIM))),
                 )
             })
             .child(
@@ -316,119 +337,112 @@ impl Workbench {
                         ))
                     }),
             )
-            .when(!definition.productions.is_empty(), |body| {
-                body.child(
-                    column().gap_2().child(eyebrow("PRODUCTIONS")).children(
-                        definition
-                            .productions
-                            .iter()
-                            .enumerate()
-                            .map(|(index, production)| {
-                                let command =
-                                    serde_json::to_string(&production.run).unwrap_or_default();
-                                let state = pair
-                                    .status
-                                    .productions
-                                    .iter()
-                                    .find(|state| state.name == production.name);
-                                surface()
-                                    .p_3()
-                                    .gap_2()
-                                    .child(
-                                        row()
-                                            .flex_wrap()
-                                            .child(
-                                                div()
-                                                    .font_weight(FontWeight::SEMIBOLD)
-                                                    .child(production.name.clone()),
-                                            )
-                                            .when(production.is_acquisition(), |bar| {
-                                                bar.child(chip("Acquisition", MINT))
-                                            }),
+            .when_some(
+                definition.subject_producer(),
+                |body, (entry, name, command)| {
+                    let state = pair
+                        .status
+                        .productions
+                        .iter()
+                        .find(|state| state.name == name);
+                    body.child(
+                        column().gap_2().child(eyebrow("COMMAND")).child(
+                            surface()
+                                .p_3()
+                                .gap_2()
+                                .child(
+                                    row()
+                                        .flex_wrap()
+                                        .child(
+                                            div()
+                                                .font_weight(FontWeight::SEMIBOLD)
+                                                .child(name.to_owned()),
+                                        )
+                                        .when(
+                                            command.is_some_and(|cmd| cmd.has_reproduce()),
+                                            |bar| bar.child(chip("Reproducible", MINT)),
+                                        ),
+                                )
+                                .when_some(entry.note.clone(), |card, note| {
+                                    card.child(subtext(note))
+                                })
+                                .when(command.is_none(), |card| {
+                                    card.child(
+                                        subtext("Command definition missing.")
+                                            .text_color(rgb(RED)),
                                     )
-                                    .child(code(command))
-                                    .when_some(production.interval.as_ref(), |card, interval| {
-                                        card.child(subtext(format!("Interval {interval}")))
-                                    })
-                                    .when(!production.reconstruct.is_empty(), |card| {
-                                        card.child(
-                                            column()
-                                                .gap_1()
-                                                .child(eyebrow("RECONSTRUCTION COMMAND"))
-                                                .child(code(
-                                                    serde_json::to_string(&production.reconstruct)
-                                                        .unwrap_or_default(),
-                                                )),
-                                        )
-                                    })
-                                    .when_some(state, |card, state| {
-                                        card.when_some(state.succeeded_at, |item, at| {
-                                            item.child(subtext(format!("Succeeded {at}")))
+                                })
+                                .when_some(command, |card, command| {
+                                    let argv =
+                                        serde_json::to_string(&command.run).unwrap_or_default();
+                                    card.child(code(argv))
+                                        .when_some(command.interval(), |card, interval| {
+                                            card.child(subtext(format!("Interval {interval}")))
                                         })
-                                        .when_some(state.failed_at, |item, at| {
-                                            item.child(
-                                                subtext(format!("Failed {at}"))
-                                                    .text_color(rgb(RED)),
+                                        .when_some(command.verify.as_ref(), |card, verify| {
+                                            card.child(
+                                                column()
+                                                    .gap_1()
+                                                    .child(eyebrow("VERIFY COMMAND"))
+                                                    .child(code(
+                                                        serde_json::to_string(&verify.run)
+                                                            .unwrap_or_default(),
+                                                    )),
                                             )
                                         })
-                                        .children(
-                                            state
-                                                .reasons
-                                                .iter()
-                                                .map(|reason| subtext(reason.message.clone())),
-                                        )
-                                    })
-                                    .children(production.inputs.iter().enumerate().map(
-                                        |(ref_index, input)| {
-                                            self.reference_card(
-                                                input,
-                                                None,
-                                                None,
-                                                index * 1000 + ref_index,
-                                                cx,
-                                            )
-                                        },
-                                    ))
-                            }),
-                    ),
-                )
-            })
-            .when(!definition.primary.is_empty(), |body| {
-                body.child(
-                    column().gap_2().child(eyebrow("PRIMARY RANGES")).children(
-                        definition
-                            .primary
-                            .iter()
-                            .enumerate()
-                            .map(|(index, primary)| {
-                                let selection = primary.select.clone();
-                                let request = Excerpt {
-                                    id: id.clone(),
-                                    revision: None,
-                                    path: None,
-                                    select: Some(selection.clone()),
-                                };
-                                surface()
-                                    .p_3()
-                                    .gap_1()
-                                    .child(code(selector(&selection)))
-                                    .when_some(primary.note.clone(), |card, note| {
-                                        card.child(subtext(note))
-                                    })
-                                    .child(
-                                        button(("primary", index), "Read range", Button::Quiet)
-                                            .on_click(cx.listener(move |view, _, _, cx| {
-                                                view.show_excerpt(
-                                                    request.clone(),
-                                                    "Primary range".into(),
-                                                    cx,
+                                        .when_some(
+                                            command
+                                                .reproduce
+                                                .as_ref()
+                                                .filter(|reproduce| !reproduce.run.is_empty()),
+                                            |card, reproduce| {
+                                                card.child(
+                                                    column()
+                                                        .gap_1()
+                                                        .child(eyebrow("REPRODUCE COMMAND"))
+                                                        .child(code(
+                                                            serde_json::to_string(&reproduce.run)
+                                                                .unwrap_or_default(),
+                                                        )),
                                                 )
-                                            })),
+                                            },
+                                        )
+                                })
+                                .when_some(state, |card, state| {
+                                    card.when_some(state.succeeded_at, |item, at| {
+                                        item.child(subtext(format!("Succeeded {at}")))
+                                    })
+                                    .when_some(state.failed_at, |item, at| {
+                                        item.child(
+                                            subtext(format!("Failed {at}")).text_color(rgb(RED)),
+                                        )
+                                    })
+                                    .children(
+                                        state
+                                            .reasons
+                                            .iter()
+                                            .map(|reason| subtext(reason.message.clone())),
                                     )
-                            }),
-                    ),
-                )
-            })
+                                })
+                                .children(entry.from.refs().into_iter().enumerate().map(
+                                    |(ref_index, input)| {
+                                        let target_id = resolved_targets
+                                            .get(input.target())
+                                            .map(String::as_str)
+                                            .unwrap_or(input.target());
+                                        self.reference_card(
+                                            target_id,
+                                            input,
+                                            None,
+                                            ref_index,
+                                            cx,
+                                        )
+                                    },
+                                )),
+                        ),
+                    )
+                },
+            )
             .when(self.editable(), |body| {
                 body.child(row().child(
                     button("remove-pair", "Remove definition…", Button::Danger).on_click(
@@ -440,12 +454,7 @@ impl Workbench {
             })
     }
 
-    fn claims(
-        &self,
-        pair: &PairView,
-        cited_requirements: &BTreeMap<String, Vec<Option<String>>>,
-        cx: &Context<Self>,
-    ) -> Div {
+    fn claims(&self, pair: &PairView, cx: &Context<Self>) -> Div {
         let id = pair.id.clone();
         column().gap_3()
             .when(self.editable(), |body| body.child(row().flex_wrap()
@@ -460,20 +469,20 @@ impl Workbench {
                         move |view, _, window, cx| view.assess_form(id.clone(), window, cx)
                     }))))))
             .when(pair.status.claims.is_empty(), |body| body.child(subtext(
-                "This pair declares no claims. Primary ranges and production inputs are shown in Overview.")))
+                "This pair declares no claims. Command inputs are shown in Overview.")))
             .children(pair.status.claims.iter().enumerate().map(|(index, claim)| {
                 let target = format!("{id}#{}", claim.id);
-                let authored = claim.generated_by.is_none();
-                let definition = pair.definition.claim(&claim.id).map(|(claim, _)| claim);
+                let definition = pair.definition.citation(&claim.id);
                 let request = definition.map(|definition| Excerpt {
-                    id: id.clone(), revision: None, path: None, select: Some(definition.select.clone()),
+                    id: id.clone(), revision: None, path: None, select: definition.at.clone(),
                 });
                 surface().p_3().gap_2()
                     .child(row().flex_wrap().child(div().font_weight(FontWeight::SEMIBOLD).child(claim.id.clone()))
                         .child(chip(claim.health.as_str(), claim_color(claim.health))))
-                    .when_some(claim.generated_by.clone(), |card, name| card.child(subtext(format!("Generated by {name}"))))
                     .when_some(claim.note.clone(), |card, note| card.child(subtext(note)))
-                    .when_some(definition, |card, definition| card.child(code(selector(&definition.select))))
+                    .when_some(definition, |card, definition| card.child(code(
+                        definition.at.as_ref().map_or_else(|| "Whole subject".into(), selector)
+                    )))
                     .when_some(claim.lines, |card, (first, last)| card.child(subtext(format!("Subject lines {first}–{last}"))))
                     .when_some(claim.pinned_at, |card, time| card.child(subtext(format!(
                         "Pinned {time}{}", claim.pinned_by.as_ref().map_or_else(String::new, |by| format!(" · {by}"))
@@ -484,28 +493,25 @@ impl Workbench {
                         .when_some(request, |bar, request| bar.child(button(("claim-read", index), "Read claim", Button::Quiet)
                             .on_click(cx.listener(move |view, _, _, cx| view.show_excerpt(
                                 request.clone(), "Claim selection".into(), cx)))))
-                        .when(authored && self.editable(), |bar| bar.child(button(("pin-claim", index), "Pin claim…", Button::Neutral)
+                        .when(self.editable(), |bar| bar.child(button(("pin-claim", index), "Pin claim…", Button::Neutral)
                             .on_click(cx.listener(move |view, _, window, cx| view.pin_form(target.clone(), window, cx))))))
                     .children(claim.references.iter().enumerate().map(|(ref_index, citation)| {
                             let reference = &citation.reference;
                             let pinned = citation.pinned_snapshot.map(|id| id.to_string());
-                            let requirement = cited_requirements.get(&claim.id)
-                                .and_then(|requirements| requirements.get(ref_index))
-                                .and_then(Option::as_deref);
-                            self.reference_card(reference, pinned, requirement, index * 1000 + ref_index, cx)
+                            self.reference_card(&citation.id, reference, pinned, index * 1000 + ref_index, cx)
                         }))
             }))
     }
 
     fn reference_card(
         &self,
+        target_id: &str,
         reference: &Reference,
         pinned: Option<String>,
-        requirement: Option<&str>,
         index: usize,
         cx: &Context<Self>,
     ) -> Div {
-        let id = reference.id().to_owned();
+        let id = target_id.to_owned();
         let request = Excerpt {
             id: id.clone(),
             revision: reference.revision().map(|revision| revision.to_string()),
@@ -529,9 +535,6 @@ impl Workbench {
             ))
             .when_some(reference.path(), |card, path| {
                 card.child(code(path.to_owned()))
-            })
-            .when_some(requirement, |card, requirement| {
-                card.child(subtext(format!("Satisfies {requirement}")))
             })
             .when_some(request.revision.clone(), |card, revision| {
                 card.child(code(format!("Fixed · {revision}")))
@@ -821,10 +824,9 @@ impl Workbench {
                         Err(error) => subtext(format!("{error:#}")),
                         Ok(report) => column()
                             .gap_2()
-                            .child(meter("Matched or primary", report.ratio, MINT))
-                            .child(meter("Matched claims", report.evidence_ratio, ACCENT))
+                            .child(meter("Matched claims", report.ratio, MINT))
                             .child(meter(
-                                "Matched or primary, excluding broad claims",
+                                "Matched, excluding broad claims",
                                 report.narrow_ratio,
                                 BLUE,
                             ))
@@ -855,18 +857,11 @@ impl Workbench {
                                             })
                                             .collect::<Vec<_>>()
                                             .join("\n");
-                                        let unresolved = report
-                                            .unresolved_primary
-                                            .iter()
-                                            .chain(&report.unresolved_scope)
-                                            .cloned()
-                                            .collect::<Vec<_>>()
-                                            .join("\n");
                                         let counts = json(
                                             &serde_json::to_value(&report.counts)
                                                 .unwrap_or_default(),
                                         );
-                                        let body = format!("{counts}\n\n{lines}\n{unresolved}");
+                                        let body = format!("{counts}\n\n{lines}");
                                         move |view, _, _, cx| {
                                             view.show_text(
                                                 PanelText {
@@ -924,62 +919,6 @@ impl Workbench {
                                     }),
                                 ),
                             ),
-                    }),
-            )
-            .child(
-                surface()
-                    .p_3()
-                    .gap_2()
-                    .child(eyebrow("REQUIREMENTS"))
-                    .child(match &coverage.requirements {
-                        Err(error) => subtext(format!("{error:#}")),
-                        Ok(report) if report.requirements.is_empty() => {
-                            subtext("No requirements declared.")
-                        }
-                        Ok(report) => column()
-                            .gap_2()
-                            .child(meter("Matched", report.ratio, MINT))
-                            .children(report.requirements.iter().enumerate().map(
-                                |(index, requirement)| {
-                                    column()
-                                        .gap_1()
-                                        .border_t_1()
-                                        .border_color(rgb(BORDER))
-                                        .pt_2()
-                                        .child(
-                                            row()
-                                                .flex_wrap()
-                                                .child(code(requirement.id.clone()))
-                                                .child(chip(requirement.state.as_str(), AMBER)),
-                                        )
-                                        .when_some(requirement.note.clone(), |card, note| {
-                                            card.child(subtext(note))
-                                        })
-                                        .children(requirement.claims.iter().enumerate().map(
-                                            |(ref_index, claim)| {
-                                                let target = claim.id.clone();
-                                                button(
-                                                    ("requirement", index * 1000 + ref_index),
-                                                    format!(
-                                                        "{}#{}{}",
-                                                        claim.id,
-                                                        claim.claim,
-                                                        if claim.same_version {
-                                                            ""
-                                                        } else {
-                                                            " · other version"
-                                                        }
-                                                    ),
-                                                    Button::Quiet,
-                                                )
-                                                .overflow_hidden()
-                                                .on_click(cx.listener(move |view, _, _, cx| {
-                                                    view.select(target.clone(), Tab::Claims, cx);
-                                                }))
-                                            },
-                                        ))
-                                },
-                            )),
                     }),
             )
     }
@@ -1112,7 +1051,7 @@ impl Workbench {
 }
 
 fn selector(selection: &Selector) -> String {
-    serde_json::to_string(selection).unwrap_or_default()
+    selection.to_string()
 }
 
 fn meter(label: &'static str, value: f64, color: u32) -> Div {

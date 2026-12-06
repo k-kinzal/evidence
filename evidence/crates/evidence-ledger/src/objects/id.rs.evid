@@ -1,50 +1,54 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.objects.id"
-title = "crates/evidence-ledger/src/objects/id.rs"
-tags = ["code"]
 subject = "../../../../../crates/evidence-ledger/src/objects/id.rs"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "object-id"
-select = { lines = "1-43" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:1-43"
+from = "spec.ledger#heading:## Identity"
 note = "An identity is the 32-byte SHA-256 digest of the identified bytes, with a lowercase hex and a short form."
 
-[[claims]]
+[[evidence]]
 id = "display"
-select = { lines = "45-55" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:45-55"
+from = "spec.ledger#heading:## Identity"
 note = "Writes an identity as `sha256:` followed by 64 lowercase hexadecimal digits."
 
-[[claims]]
+[[evidence]]
 id = "parse"
-select = { lines = "57-82" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:57-82"
+from = "spec.ledger#heading:## Identity"
 note = "Parses the textual form and rejects anything but `sha256:` with exactly 64 hex digits."
 
-[[claims]]
+[[evidence]]
 id = "serde"
-select = { lines = "84-95" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:84-95"
+from = "spec.ledger#heading:## Identity"
 note = "Serializes an identity in its textual form and validates it when deserializing."
 
-[[claims]]
+[[evidence]]
 id = "hasher"
-select = { lines = "97-127" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:97-127"
+from = "spec.ledger#heading:## Identity"
 note = "Computes an identity incrementally, so that streamed content is identified by the digest of all its bytes."
 
-[[claims]]
+[[evidence]]
 id = "test-known-digest"
-select = { lines = "129-145" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.id", select = { lines = "1-43" } }, { ref = "code.evidence-ledger.objects.id", select = { lines = "45-55" } }]
+at = "lines:129-145"
+from = [
+  "spec.ledger#heading:## Identity",
+  "code.evidence-ledger.objects.id#lines:1-43",
+  "code.evidence-ledger.objects.id#lines:45-55",
+]
 note = "Checks the identity of `hello\\n` against the digest given in the specification, and its short and debug forms."
 
-[[claims]]
+[[evidence]]
 id = "test-parse"
-select = { lines = "147-160" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.id", select = { lines = "57-82" } }]
+at = "lines:147-160"
+from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.objects.id#lines:57-82"]
 note = "Checks that the textual form round-trips and that other algorithms, bad digits, and empty digests are rejected."
+
+[meta]
+title = "crates/evidence-ledger/src/objects/id.rs"
+tags = ["code"]

@@ -1,17 +1,20 @@
-//! Fingerprints of claim and production definitions.
+//! Fingerprints of manual evidence entries and command definitions.
 //!
-//! A fingerprint is SHA-256 over a tag, a newline, and the definition as JSON with sorted
-//! keys. The parsed definition includes every value, including notes. Parsing discards
-//! whitespace and comments, and fingerprinting normalizes short and long references to
-//! the same form. Generated claims and tool-managed state are excluded.
+//! A fingerprint is SHA-256 over a tag, a newline, and the normalized definition as JSON
+//! with sorted keys. Whitespace, comments, and shorthand vs. object reference forms
+//! normalize identically. Schedule/timeout knobs and opaque `[meta]` are excluded.
+
+use std::path::Path;
 
 use evidence_ledger::objects::ObjectId;
 use serde_json::{Value, json};
 
-use crate::format::{Claim, EvidenceFile, Production, Reference};
+use crate::format::{Command, EvidenceEntry, Reference};
+use crate::subject_schema;
+use crate::workspace::Pair;
 
-const CLAIM_TAG: &str = "evidence-claim-v1";
-const PRODUCTION_TAG: &str = "evidence-production-v1";
+const EVIDENCE_TAG: &str = "evidence-entry-v2";
+const COMMAND_TAG: &str = "evidence-command-v2";
 
 fn digest(tag: &str, value: &Value) -> ObjectId {
     // `serde_json::Map` keeps keys sorted, so the text is canonical.
@@ -22,120 +25,162 @@ fn digest(tag: &str, value: &Value) -> ObjectId {
 }
 
 fn reference(r: &Reference) -> Value {
-    let mut detail = r.detail();
-    detail.extensions.clear();
-    serde_json::to_value(detail).unwrap_or(Value::Null)
+    json!({
+        "target": r.target,
+        "path": r.path,
+        "revision": r.revision.map(|id| id.to_string()),
+        "at": r.at.as_ref().map(ToString::to_string),
+    })
 }
 
-/// Fingerprint of a claim's normalized definition.
-pub(crate) fn claim(c: &Claim) -> ObjectId {
+/// Fingerprint of a manual evidence entry's normalized definition.
+pub(crate) fn evidence_entry(entry: &EvidenceEntry) -> ObjectId {
     let value = json!({
-        "id": c.id,
-        "select": serde_json::to_value(&c.select).unwrap_or(Value::Null),
-        "evidence": c.evidence.iter().map(reference).collect::<Vec<_>>(),
-        "note": c.note,
+        "id": entry.id,
+        "at": entry.at.as_ref().map(ToString::to_string),
+        "from": entry.from.refs().into_iter().map(reference).collect::<Vec<_>>(),
+        "note": entry.note,
     });
-    digest(CLAIM_TAG, &value)
+    digest(EVIDENCE_TAG, &value)
 }
 
-/// Fingerprint of a production definition, excluding schedule/timeout knobs.
-pub(crate) fn production(file: &EvidenceFile, p: &Production) -> ObjectId {
+/// Fingerprint of a command definition, excluding schedule/timeout knobs.
+pub(crate) fn command(
+    pair: &Pair,
+    entry: &EvidenceEntry,
+    name: &str,
+    cmd: &Command,
+    project_root: &Path,
+) -> ObjectId {
+    let inputs: Vec<Value> = entry
+        .from
+        .entries()
+        .into_iter()
+        .map(|(alias, r)| {
+            json!({
+                "alias": alias,
+                "ref": reference(r),
+            })
+        })
+        .collect();
+    let verify = cmd.verify.as_ref().map(|v| {
+        json!({
+            "run": v.run,
+            "stdin": v.stdin,
+            "env": v.env,
+            "cwd": v.cwd,
+        })
+    });
+    let reproduce = cmd.reproduce.as_ref().map(|r| {
+        json!({
+            "locate": r.locate,
+            "run": r.run,
+            "stdout": r.stdout,
+            "stdin": r.stdin,
+            "env": r.env,
+            "cwd": r.cwd,
+        })
+    });
     let mut value = json!({
-        "name": p.name,
-        "writes": p.writes,
-        "namespace": p.namespace,
-        "run": p.run,
-        "stdout": p.stdout,
-        "stdin": p.stdin,
-        "env": p.env,
-        "cwd": p.cwd,
-        "inputs": p.inputs.iter().map(reference).collect::<Vec<_>>(),
-        "locator": serde_json::to_value(&p.locator).unwrap_or(Value::Null),
+        "name": name,
+        "run": cmd.run,
+        "stdout": cmd.stdout,
+        "stdin": cmd.stdin,
+        "env": cmd.env,
+        "cwd": cmd.cwd,
+        "inputs": inputs,
+        "verify": verify,
+        "reproduce": reproduce,
+        "schema": subject_schema::command_signature(pair, project_root),
     });
     if let Value::Object(map) = &mut value {
-        if p.acquisition {
-            map.insert("acquisition".into(), Value::Bool(true));
-        }
-        if let Some(input) = &p.marker_input {
-            map.insert("marker_input".into(), json!(input));
-        }
-        if !p.reconstruct.is_empty() {
-            map.insert("reconstruct".into(), json!(p.reconstruct));
-        }
-        if let Some(format) = file.format {
+        if let Some(format) = pair.file.format {
             map.insert("format".into(), json!(format));
         }
-        if let Some(storage) = &file.storage {
-            if let Some(encryption) = storage.encryption {
-                map.insert("storage_encryption".into(), Value::Bool(encryption));
-            }
-            if let Some(grant) = storage.grant {
-                map.insert("storage_grant".into(), json!(grant));
-            }
-        }
-        if p.writes_subject() {
-            let verify = file.verify.as_ref().map(|v| {
-                let mut normalized = v.clone();
-                normalized.timeout = None;
-                normalized
-            });
-            map.insert(
-                "verify".into(),
-                serde_json::to_value(&verify).unwrap_or(Value::Null),
-            );
+        if let Some(visibility) = pair.file.visibility {
+            map.insert("visibility".into(), json!(visibility));
         }
     }
-    digest(PRODUCTION_TAG, &value)
+    digest(COMMAND_TAG, &value)
 }
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+
     use super::*;
+    use crate::format::{EVID_SCHEMA_URL, EvidenceFile};
 
     fn parse(text: &str) -> EvidenceFile {
-        toml::from_str(text).unwrap()
+        toml::from_str(&format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\n{text}")).unwrap()
+    }
+
+    fn dummy_pair(file: EvidenceFile) -> Pair {
+        Pair {
+            id: "x".into(),
+            evid_path: PathBuf::from("/tmp/x.txt.evid"),
+            subject_path: PathBuf::from("/tmp/x.txt"),
+            evid_rel: "x.txt.evid".into(),
+            subject_rel: "x.txt".into(),
+            file,
+            outside_project: false,
+            edges: Vec::new(),
+            resolved_targets: std::collections::BTreeMap::new(),
+        }
     }
 
     #[test]
-    fn claim_fingerprints_ignore_formatting_but_not_values() {
+    fn evidence_entry_fingerprints_normalize_shorthand_and_object_refs() {
         let a = parse(
-            "version = 1\nid = \"x\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"1\" }\nevidence = [\"a\"]\n",
+            "[[evidence]]\nid = \"c\"\nat = \"lines:1\"\nfrom = [\"a\"]\n",
         );
         let b = parse(
-            "version = 1\nid = \"x\"\n# a comment\n[[claims]]\nid   =   \"c\"\nselect = {lines=\"1\"}\nevidence = [{ ref = \"a\" }]\n",
-        );
-        assert_eq!(claim(&a.claims[0]), claim(&b.claims[0]));
-        let noted = parse(
-            "version = 1\nid = \"x\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"1\" }\nevidence = [\"a\"]\nnote = \"n\"\n",
-        );
-        assert_ne!(claim(&a.claims[0]), claim(&noted.claims[0]));
-    }
-
-    #[test]
-    fn production_fingerprints_ignore_interval_and_verify_timeout_but_track_grant_and_format() {
-        let a = parse(
-            "version = 1\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n[verify]\nrun = [\"true\"]\ntimeout = \"10s\"\n",
-        );
-        let b = parse(
-            "version = 1\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\ninterval = \"1h\"\n[verify]\nrun = [\"true\"]\ntimeout = \"60s\"\n",
+            "# comment\n[[evidence]]\nid = \"c\"\nat = { lines = \"1\" }\nfrom = [{ ref = \"a\" }]\n",
         );
         assert_eq!(
-            production(&a, &a.productions[0]),
-            production(&b, &b.productions[0])
+            evidence_entry(&a.evidence.as_slice()[0]),
+            evidence_entry(&b.evidence.as_slice()[0])
         );
-        let c = parse(
-            "version = 1\nid = \"x\"\nformat = \"json\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
-        );
-        assert_ne!(
-            production(&a, &a.productions[0]),
-            production(&c, &c.productions[0])
-        );
-        let d = parse(
-            "version = 1\nid = \"x\"\n[storage]\ngrant = \"local_only\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
+        let noted = parse(
+            "[[evidence]]\nid = \"c\"\nat = \"lines:1\"\nfrom = [\"a\"]\nnote = \"n\"\n",
         );
         assert_ne!(
-            production(&a, &a.productions[0]),
-            production(&d, &d.productions[0])
+            evidence_entry(&a.evidence.as_slice()[0]),
+            evidence_entry(&noted.evidence.as_slice()[0])
+        );
+    }
+
+    #[test]
+    fn command_fingerprints_ignore_refresh_and_timeouts_but_track_visibility_and_format() {
+        let a = dummy_pair(parse(
+            "[evidence]\nby = \"p\"\n[commands.p]\nrun = [\"true\"]\ntimeout = \"5s\"\n[commands.p.verify]\nrun = [\"true\"]\ntimeout = \"10s\"\n",
+        ));
+        let b = dummy_pair(parse(
+            "[evidence]\nby = \"p\"\n[commands.p]\nrun = [\"true\"]\ntimeout = \"30s\"\n[commands.p.verify]\nrun = [\"true\"]\ntimeout = \"60s\"\n[commands.p.refresh]\ninterval = \"1h\"\n",
+        ));
+        let (_, name_a, cmd_a) = a.file.subject_producer().unwrap();
+        let (_, name_b, cmd_b) = b.file.subject_producer().unwrap();
+        assert_eq!(
+            command(&a, &a.file.evidence.as_slice()[0], name_a, cmd_a.unwrap(), Path::new("/tmp")),
+            command(&b, &b.file.evidence.as_slice()[0], name_b, cmd_b.unwrap(), Path::new("/tmp")),
+        );
+
+        let c = dummy_pair(parse(
+            "format = \"json\"\n[evidence]\nby = \"p\"\n[commands.p]\nrun = [\"true\"]\n",
+        ));
+        let (_, name_c, cmd_c) = c.file.subject_producer().unwrap();
+        assert_ne!(
+            command(&a, &a.file.evidence.as_slice()[0], name_a, cmd_a.unwrap(), Path::new("/tmp")),
+            command(&c, &c.file.evidence.as_slice()[0], name_c, cmd_c.unwrap(), Path::new("/tmp")),
+        );
+
+        let d = dummy_pair(parse(
+            "visibility = \"local\"\n[evidence]\nby = \"p\"\n[commands.p]\nrun = [\"true\"]\n",
+        ));
+        let (_, name_d, cmd_d) = d.file.subject_producer().unwrap();
+        assert_ne!(
+            command(&a, &a.file.evidence.as_slice()[0], name_a, cmd_a.unwrap(), Path::new("/tmp")),
+            command(&d, &d.file.evidence.as_slice()[0], name_d, cmd_d.unwrap(), Path::new("/tmp")),
         );
     }
 }

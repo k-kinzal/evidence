@@ -1,129 +1,128 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.evidence-completions"
+subject = "../../../docs/reference/evidence-completions.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-5"
+from = [
+  "spec.extensions#heading:## Completions",
+  "spec.interfaces#heading:## Extensions",
+  "code.evidence-cli.extensions#lines:15-88",
+  "doc.reference.extensions#lines:1",
+]
+note = "Top-anchored: the title and the note that `evidence completions` is the separately installed Extension `evidence-completions`, which the CLI runs as `evidence-NAME`."
+
+[[evidence]]
+id = "name"
+at = "heading:## Name"
+from = ["spec.extensions#heading:## Completions", "code.evidence-completions.main#lines:9-15"]
+note = "The one-line description is the program's clap `about` text."
+
+[[evidence]]
+id = "synopsis"
+at = "heading:## Synopsis"
+from = ["spec.extensions#heading:## Completions", "code.evidence-completions.main#lines:9-15"]
+note = "The one required argument is the shell, `bash`, `zsh`, or `fish`, as the spec and the argument declaration define."
+
+[[evidence]]
+id = "description"
+at = "lines:16-35"
+from = [
+  "spec.extensions#heading:## Completions",
+  "code.evidence-completions.evidence-bash#lines:1-14",
+  "code.evidence-completions.evidence-bash#lines:22-28",
+  "code.evidence-completions.evidence-bash#lines:29-36",
+  "code.evidence-completions._evidence#lines:23-28",
+  "code.evidence-completions._evidence#lines:29-37",
+  "code.evidence-completions.evidence-fish#lines:30-37",
+  "code.evidence-completions.evidence-fish#lines:38-47",
+  "code.evidence-cli.extensions#lines:90-158",
+  "code.evidence-cli.extensions#lines:160-183",
+  "test.evidence-completions.cli#lines:5-23",
+  "test.evidence-cli.cli#lines:107-181",
+  "doc.reference.setup#lines:1",
+]
+note = "The script holds no command list and asks `--list-cmds`, `config --list-cmds`, and `--completion-helper`, completes directories after `-C`/`--directory`, color values after `--color`, and paths for `init` and `update`, skipping global options to find the command; the spec, the three scripts, and the CLI's introspection show this, and the tests check the scripts ask the binary and that the CLI answers `--list-cmds` and `--completion-helper`."
+
+[[evidence]]
+id = "extension-hooks"
+at = "heading:### Extension Hooks"
+from = [
+  "spec.extensions#heading:## Completions",
+  "code.evidence-completions.evidence-bash#lines:15-20",
+  "code.evidence-completions._evidence#lines:17-21",
+  "code.evidence-completions.evidence-fish#lines:23-29",
+]
+note = "A command not listed by `--list-cmds=builtins` is handed to `_evidence_NAME` if defined, which answers through `COMPREPLY`, `compadd`, or printed lines, as the spec's table and each script's hook show."
+
+[[evidence]]
+id = "options"
+at = "heading:## Options"
+from = ["spec.extensions#heading:## Completions", "code.evidence-completions.main#lines:9-15"]
+note = "The shell is a required value enum, and clap's `version` adds `-h`/`-V`."
+
+[[evidence]]
+id = "configuration"
+at = "heading:## Configuration"
+from = [
+  "spec.extensions#heading:## Completions",
+  "code.evidence-completions.main#lines:17-20",
+  "code.evidence-cli.extensions#lines:90-158",
+  "code.evidence-cli.extensions#lines:160-183",
+]
+note = "The program only prints a bundled script and the scripts only ask the binary's introspection, which depends on the command definitions and `PATH`, not on configuration."
+
+[[evidence]]
+id = "output"
+at = "heading:## Output"
+from = [
+  "spec.extensions#heading:## Completions",
+  "code.evidence-completions.main#lines:17-20",
+  "code.evidence-completions.evidence-bash#lines:52",
+  "code.evidence-completions._evidence#lines:1",
+  "code.evidence-completions.evidence-fish#lines:48",
+  "test.evidence-completions.cli#lines:5-23",
+]
+note = "The script is printed verbatim from the bundled file; the registrations `complete -F _evidence_complete`, `#compdef evidence`, and `complete --command evidence` are in the scripts and checked by the test."
+
+[[evidence]]
+id = "exit-status"
+at = "heading:## Exit Status"
+from = [
+  "spec.extensions#heading:## Completions",
+  "code.evidence-completions.main#lines:9-15",
+  "test.evidence-completions.cli#lines:25-38",
+]
+note = "Any other shell is a usage error with status 2, per the spec, the argument parser, and the test."
+
+[[evidence]]
+id = "examples"
+at = "heading:## Examples"
+from = [
+  "spec.extensions#heading:## Completions",
+  "code.evidence-completions.evidence-bash#lines:15-20",
+  "code.evidence-completions.evidence-bash#lines:29-36",
+  "code.evidence-completions.evidence-bash#lines:38-45",
+  "code.evidence-cli.extensions#lines:90-158",
+  "test.evidence-cli.cli#lines:107-181",
+  "test.evidence-completions.cli#lines:5-23",
+]
+note = "Loading each shell's script and an `_evidence_wiki` hook; the candidates shown come from `--list-cmds` (Extensions on PATH included), `--completion-helper`, `config --list-cmds`, the fixed `--color` values, and the hook, as the scripts and the CLI introspection implement and the CLI test checks for `--list-cmds` and `--completion-helper`."
+
+[[evidence]]
+id = "see-also"
+at = "heading:## See Also"
+from = [
+  "spec.extensions#heading:## Completions",
+  "doc.reference.setup#lines:1",
+  "doc.reference.extensions#lines:1",
+  "doc.book.customizing.extensions#lines:1",
+  "doc.book.getting-started.command-line#lines:1",
+]
+note = "Navigational links to the introspection section, the Extensions reference, and the book chapters on writing Extensions and the command line."
+
+[meta]
 title = "evidence completions"
 tags = ["docs"]
-subject = "../../../docs/reference/evidence-completions.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-5" }
-note = "Top-anchored: the title and the note that `evidence completions` is the separately installed Extension `evidence-completions`, which the CLI runs as `evidence-NAME`."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
-  { ref = "doc.reference.extensions", select = { lines = "1" } },
-]
-
-[[claims]]
-id = "name"
-select = { heading = "## Name" }
-note = "The one-line description is the program's clap `about` text."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "9-15" } }]
-
-[[claims]]
-id = "synopsis"
-select = { heading = "## Synopsis" }
-note = "The one required argument is the shell, `bash`, `zsh`, or `fish`, as the spec and the argument declaration define."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "9-15" } }]
-
-[[claims]]
-id = "description"
-select = { lines = "16-35" }
-note = "The script holds no command list and asks `--list-cmds`, `config --list-cmds`, and `--completion-helper`, completes directories after `-C`/`--directory`, color values after `--color`, and paths for `init` and `update`, skipping global options to find the command; the spec, the three scripts, and the CLI's introspection show this, and the tests check the scripts ask the binary and that the CLI answers `--list-cmds` and `--completion-helper`."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.evidence-bash", select = { lines = "1-14" } },
-  { ref = "code.evidence-completions.evidence-bash", select = { lines = "22-28" } },
-  { ref = "code.evidence-completions.evidence-bash", select = { lines = "29-36" } },
-  { ref = "code.evidence-completions._evidence", select = { lines = "23-28" } },
-  { ref = "code.evidence-completions._evidence", select = { lines = "29-37" } },
-  { ref = "code.evidence-completions.evidence-fish", select = { lines = "30-37" } },
-  { ref = "code.evidence-completions.evidence-fish", select = { lines = "38-47" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "160-183" } },
-  { ref = "test.evidence-completions.cli", select = { lines = "5-23" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
-  { ref = "doc.reference.setup", select = { lines = "1" } },
-]
-
-[[claims]]
-id = "extension-hooks"
-select = { heading = "### Extension Hooks" }
-note = "A command not listed by `--list-cmds=builtins` is handed to `_evidence_NAME` if defined, which answers through `COMPREPLY`, `compadd`, or printed lines, as the spec's table and each script's hook show."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.evidence-bash", select = { lines = "15-20" } },
-  { ref = "code.evidence-completions._evidence", select = { lines = "17-21" } },
-  { ref = "code.evidence-completions.evidence-fish", select = { lines = "23-29" } }]
-
-[[claims]]
-id = "options"
-select = { heading = "## Options" }
-note = "The shell is a required value enum, and clap's `version` adds `-h`/`-V`."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "9-15" } }]
-
-[[claims]]
-id = "configuration"
-select = { heading = "## Configuration" }
-note = "The program only prints a bundled script and the scripts only ask the binary's introspection, which depends on the command definitions and `PATH`, not on configuration."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "17-20" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "160-183" } }]
-
-[[claims]]
-id = "output"
-select = { heading = "## Output" }
-note = "The script is printed verbatim from the bundled file; the registrations `complete -F _evidence_complete`, `#compdef evidence`, and `complete --command evidence` are in the scripts and checked by the test."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "17-20" } },
-  { ref = "code.evidence-completions.evidence-bash", select = { lines = "52" } },
-  { ref = "code.evidence-completions._evidence", select = { lines = "1" } },
-  { ref = "code.evidence-completions.evidence-fish", select = { lines = "48" } },
-  { ref = "test.evidence-completions.cli", select = { lines = "5-23" } }]
-
-[[claims]]
-id = "exit-status"
-select = { heading = "## Exit Status" }
-note = "Any other shell is a usage error with status 2, per the spec, the argument parser, and the test."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.main", select = { lines = "9-15" } },
-  { ref = "test.evidence-completions.cli", select = { lines = "25-38" } }]
-
-[[claims]]
-id = "examples"
-select = { heading = "## Examples" }
-note = "Loading each shell's script and an `_evidence_wiki` hook; the candidates shown come from `--list-cmds` (Extensions on PATH included), `--completion-helper`, `config --list-cmds`, the fixed `--color` values, and the hook, as the scripts and the CLI introspection implement and the CLI test checks for `--list-cmds` and `--completion-helper`."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence-completions.evidence-bash", select = { lines = "15-20" } },
-  { ref = "code.evidence-completions.evidence-bash", select = { lines = "29-36" } },
-  { ref = "code.evidence-completions.evidence-bash", select = { lines = "38-45" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "107-181" } },
-  { ref = "test.evidence-completions.cli", select = { lines = "5-23" } }]
-
-[[claims]]
-id = "see-also"
-select = { heading = "## See Also" }
-note = "Navigational links to the introspection section, the Extensions reference, and the book chapters on writing Extensions and the command line."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "doc.reference.setup", select = { lines = "1" } },
-  { ref = "doc.reference.extensions", select = { lines = "1" } },
-  { ref = "doc.book.customizing.extensions", select = { lines = "1" } },
-  { ref = "doc.book.getting-started.command-line", select = { lines = "1" } },
-]

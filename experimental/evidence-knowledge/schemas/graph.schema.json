@@ -3,6 +3,15 @@
   "title": "Graph",
   "type": "object",
   "properties": {
+    "citations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Citation"
+        }
+      }
+    },
     "entities": {
       "type": "object",
       "additionalProperties": {
@@ -33,6 +42,24 @@
     "statements"
   ],
   "$defs": {
+    "Citation": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": "string"
+        },
+        "select": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "input"
+      ]
+    },
     "Class": {
       "type": "object",
       "properties": {

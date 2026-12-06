@@ -51,11 +51,11 @@ An **SBOM** (software bill of materials) is … (one-paragraph definition).
 ```
 
 - The definition comes from a source in the project (a standard, a document, a data
-  field's description). Cover it with a claim. If no source defines it, write what the
-  pages themselves say it means, mark that section `[[primary]]` with `note = "Defined
-  from usage in the wiki"`, and say so in the page ("As used in this wiki, …").
+  field's description). Cover it with an `[[evidence]]` citation. If no source defines it,
+  write what the pages themselves say it means, cite the example pages or say so in the page
+  ("As used in this wiki, …").
 - `## In this wiki`: how the pages in `examples` use the term (links, one line each); this
-  section is `[[primary]]`.
+  navigation section needs no `[[evidence]]` entry.
 - Create the `Glossary` category page with `/evidence-wiki-update-category` if it does not
   exist.
 

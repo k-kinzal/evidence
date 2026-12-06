@@ -1,26 +1,26 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.branching"
+subject = "../../../docs/reference/branching.md"
+visibility = "public"
+
+[evidence]
+id = "commands"
+at = "lines:1-14"
+from = [
+  "spec.ledger#heading:### Branches",
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.interfaces#heading:### Commands",
+  "code.evidence-cli.cli#lines:58-95",
+  "code.evidence.distributed.mod#lines:287-290",
+  "code.evidence.distributed.mod#lines:354-362",
+  "doc.reference.evidence-branch#lines:1",
+  "doc.reference.evidence-switch#lines:1",
+  "doc.reference.evidence-merge#lines:1",
+  "doc.reference.evidence-resolve#lines:1",
+  "doc.reference.evidence-revert#lines:1",
+]
+note = "Navigational: branches start at `main`, and every branch command except listing needs a worktree, as the Ledger's branch rules and its write-operation guard show; the table summarizes the five reference pages."
+
+[meta]
 title = "Branching and Merging"
 tags = ["docs"]
-subject = "../../../docs/reference/branching.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "commands"
-select = { lines = "1-14" }
-note = "Navigational: branches start at `main`, and every branch command except listing needs a worktree, as the Ledger's branch rules and its write-operation guard show; the table summarizes the five reference pages."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "58-95" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "287-290" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "354-362" } },
-  { ref = "doc.reference.evidence-branch", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-switch", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-merge", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-resolve", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-revert", select = { lines = "1" } },
-]

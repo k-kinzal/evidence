@@ -9,24 +9,23 @@ how far the change will reach.
 ## The Graph Model
 
 The graph is built from the current evidence files. It describes definitions, not
-history—versions, pins, and health aren't in it. It has five kinds of nodes:
+history—versions, pins, and health aren't in it. It has four kinds of nodes:
 
 | Label | One for each | Node ID | Properties |
 |---|---|---|---|
-| `Evidence` | Pair | The evidence ID | The fields of the evidence file, plus `evid` (its path), `resolved_subject` (the subject's path), and `content` (`editable` or `produced`) |
-| `Production` | Production | `ID#production:NAME` | The production's fields, such as `name` and `run` |
-| `Claim` | Claim in an evidence file | `ID#claim:CLAIM` | The claim's fields, such as `id`, `select`, and `note` |
-| `Unresolved` | ID that is referenced but doesn't exist | The missing ID | `id` |
+| `Evidence` | Pair | The evidence ID | Core fields of the evidence file (excluding opaque `[meta]`), plus `evid` (its path), `resolved_subject` (the subject's path), and `content` (`editable` or `produced`) |
+| `Production` | Automated command (`[commands.<name>]`) | `ID#production:NAME` | The command's fields, such as `name` and `run` |
+| `Claim` | Manual evidence entry | `ID#claim:KEY` | The entry's fields, such as `id`, `at`, `from`, and `note` |
+| `Unresolved` | Target that is referenced but doesn't exist | The missing target | `id` |
 
 Edges point from the dependent knowledge to the knowledge it depends on:
 
 | Label | From | To | Properties |
 |---|---|---|---|
 | `HAS_PRODUCTION` | `Evidence` | `Production` | |
-| `INPUT` | `Production` | The input's `Evidence` | The reference's fields, such as `select` and `as` |
+| `INPUT` | `Production` | The input's `Evidence` | The reference's fields (`ref`, and optional `path`, `revision`, `at`) |
 | `HAS_CLAIM` | `Evidence` | `Claim` | |
-| `CITES` | `Claim` | The cited `Evidence` | The reference's fields, such as `select`, `revision`, and `satisfies` |
-| `MEMBER_OF` | A member's `Evidence` | Its list's `Evidence` | `key` |
+| `CITES` | `Claim` | The cited `Evidence` | The reference's fields (`ref`, and optional `path`, `revision`, `at`) |
 
 ```mermaid
 flowchart LR
@@ -35,7 +34,7 @@ flowchart LR
     render -->|INPUT| top["Evidence<br/>top"]
     summary["Evidence<br/>summary"] -->|HAS_CLAIM| leader["Claim<br/>summary#claim:leader"]
     leader -->|CITES| top
-    leader -->|"CITES (lines 5)"| scores["Evidence<br/>scores"]
+    leader -->|"CITES (lines:5)"| scores["Evidence<br/>scores"]
 ```
 
 *Figure: Part of the score project's graph. Productions and claims are their own nodes,
@@ -45,9 +44,6 @@ Notice the direction, which is the opposite of the figures in
 [Evidence Basics](../basics/index.md). There, arrows showed how a change flows; here,
 they show what depends on what. In this project, the path from `card` to `scores` takes
 two steps, each through a production.
-
-Claims written by productions aren't part of the graph. They're produced together with
-the subject, so only `evidence status` and the history know about them.
 
 ## Showing the Graph
 
@@ -173,10 +169,10 @@ id
 Edge properties hold the details of a reference, such as which part it selects:
 
 ```console
-$ evidence graph "MATCH (e:Evidence)-[:HAS_CLAIM]->(c:Claim)-[r:CITES]->(s:Evidence) RETURN c.id AS claim, s.id AS source, r.select AS part"
+$ evidence graph "MATCH (e:Evidence)-[:HAS_CLAIM]->(c:Claim)-[r:CITES]->(s:Evidence) RETURN c.id AS claim, s.id AS source, r.at AS part"
 claim	source	part
 "total"	"total"	null
-"leader"	"scores"	{"lines":"5"}
+"leader"	"scores"	"lines:5"
 "leader"	"top"	null
 ```
 
@@ -203,17 +199,18 @@ claim	missing
 
 ### Looking at Definitions
 
-You can query any field of an evidence file:
+You can query any Core field of an evidence file (opaque `[meta]` is excluded from graph
+nodes):
 
 ```console
-$ evidence graph "MATCH (e:Evidence) WHERE e.title = 'Team scores' RETURN e.id AS id, e.evid AS file"
+$ evidence graph "MATCH (e:Evidence) WHERE e.visibility = 'public' RETURN e.id AS id, e.evid AS file"
 id	file
 "scores"	"data/scores.csv.evid"
 $ evidence graph "MATCH (e:Evidence)-[:HAS_PRODUCTION]->(p:Production) RETURN e.id AS id, p.name AS production, p.run AS run ORDER BY id"
 id	production	run
 "card"	"render"	["sh","-c","echo \"$(cat {input.top}) leads with a team total of $(cat {input.total}).\" > {output}"]
 "top"	"rank"	["sh","-c","sort -t, -k2 -nr {input.table} | head -n 1 | cut -d, -f1 > {output}"]
-"total"	"sum"	["awk","-F,","{{ s += $2 }} END {{ print s }}","{input.scores}"]
+"total"	"sum"	["awk","-F,","{{ s += $2 }} END {{ print s }}","{input}"]
 ```
 
 Aggregates work too—for example, `RETURN count(e) AS pairs`.

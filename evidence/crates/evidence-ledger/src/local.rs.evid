@@ -1,28 +1,26 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.local"
+subject = "../../../../crates/evidence-ledger/src/local.rs"
+visibility = "public"
+
+[[evidence]]
+id = "key-directory"
+at = "lines:10-45"
+from = "spec.ledger#heading:## Confidentiality"
+note = "Checks that the key directory is a directory or creates it with owner-only permissions on Unix."
+
+[[evidence]]
+id = "create-key"
+at = "lines:47-67"
+from = "spec.ledger#heading:## Confidentiality"
+note = "Installs 32 random bytes without replacing a concurrent writer's key."
+
+[[evidence]]
+id = "read-key"
+at = "lines:69-94"
+from = "spec.ledger#heading:## Confidentiality"
+note = "Accepts the key only as a 32-byte regular file readable only by its owner."
+
+[meta]
 title = "crates/evidence-ledger/src/local.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-ledger/src/local.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "key-directory"
-select = { lines = "10-45" }
-note = "Checks that the key directory is a directory or creates it with owner-only permissions on Unix."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-]
-
-[[claims]]
-id = "create-key"
-select = { lines = "47-67" }
-note = "Installs 32 random bytes without replacing a concurrent writer's key."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
-
-[[claims]]
-id = "read-key"
-select = { lines = "69-94" }
-note = "Accepts the key only as a 32-byte regular file readable only by its owner."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]

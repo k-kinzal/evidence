@@ -1,26 +1,23 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "manifest.evidence-completions"
+subject = "../../../crates/evidence-completions/Cargo.toml"
+visibility = "public"
+
+[[evidence]]
+id = "package"
+at = "lines:1-9"
+from = ["spec.overview#heading:## Components", "spec.extensions#heading:## Completions"]
+note = "The `evidence-completions` crate is the completions Extension."
+
+[[evidence]]
+id = "dependencies"
+at = "lines:11-13"
+from = [
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "spec.extensions#heading:## Completions",
+]
+note = "clap parses the shell argument and Core supplies the Extension interface."
+
+[meta]
 title = "crates/evidence-completions/Cargo.toml"
 tags = ["manifest"]
-subject = "../../../crates/evidence-completions/Cargo.toml"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "package"
-select = { lines = "1-9" }
-note = "The `evidence-completions` crate is the completions Extension."
-evidence = [
-  { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-]
-
-[[claims]]
-id = "dependencies"
-select = { lines = "11-13" }
-note = "clap parses the shell argument and Core supplies the Extension interface."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-]

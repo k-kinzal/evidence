@@ -8,14 +8,14 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail, ensure};
 use clap::{Args, ValueEnum};
-use evidence::format::{Claim, ObjectId, Output, Reference, SnapshotStorage};
+use evidence::format::{ContentMode, ObjectId, Reference, SnapshotStorage};
 use jiff::civil::Date;
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use span_select::Selector;
 
-use crate::model::{Decision, Entity, Graph, Ontology, Statement, parse_json};
+use crate::model::{Citation, Decision, Entity, Graph, Ontology, Statement, parse_json};
 
 const MAX_INPUT_BYTES: usize = 128 * 1024;
 const MAX_RESPONSE_BYTES: usize = 2 * 1024 * 1024;
@@ -31,10 +31,10 @@ pub enum Provider {
     Codex,
 }
 
-/// An Evidence subject-and-claims production that extracts a graph.
+/// An Evidence subject production that extracts a graph.
 #[derive(Debug, Args)]
 pub struct Generator {
-    /// Core's `{context}` file describing the captured input versions and output paths.
+    /// Core's `{context}` file describing the captured input versions and output path.
     #[arg(long)]
     pub context: PathBuf,
     /// Which CLI to use.
@@ -54,10 +54,8 @@ pub struct Generator {
 #[derive(Debug, Deserialize)]
 struct Context {
     version: u32,
-    writes: Vec<Output>,
-    namespace: String,
+    content: ContentMode,
     output: PathBuf,
-    claims: PathBuf,
     inputs: Vec<Input>,
 }
 
@@ -82,13 +80,6 @@ impl Source<'_> {
             Some(selector) => Ok(selector.extract(&self.text)?),
             None => Ok(&self.text),
         }
-    }
-
-    fn reference(&self, select: Option<Selector>) -> Reference {
-        let mut reference = self.input.reference.detail();
-        reference.alias = None;
-        reference.select = select;
-        Reference::Detailed(reference)
     }
 }
 
@@ -131,12 +122,7 @@ struct SourceQuote {
     quote: String,
 }
 
-#[derive(Serialize)]
-struct Claims {
-    claims: Vec<Claim>,
-}
-
-/// Extract a graph using only the captured public inputs and write both staged outputs.
+/// Extract a graph using only the captured public inputs and write the staged output.
 pub fn generate(options: &Generator) -> Result<()> {
     ensure!(!options.model.trim().is_empty(), "a model ID is required");
     ensure!(
@@ -146,12 +132,12 @@ pub fn generate(options: &Generator) -> Result<()> {
     let context: Context = serde_json::from_reader(File::open(&options.context)?)
         .context("read Evidence run context (input storage and reference metadata are required)")?;
     ensure!(
-        context.version == 1,
+        context.version == 2,
         "unsupported Evidence run context version"
     );
     ensure!(
-        context.writes.contains(&Output::Subject) && context.writes.contains(&Output::Claims),
-        "generation requires a production that writes both subject and claims"
+        context.content == ContentMode::Produced,
+        "generation requires a subject-producing command"
     );
 
     let mut sources = BTreeMap::new();
@@ -214,15 +200,8 @@ pub fn generate(options: &Generator) -> Result<()> {
         json!({"ontology": ontology, "documents": documents})
     );
     let extraction = run_provider(options, &prompt)?;
-    let (graph, claims) = assemble(
-        extraction,
-        ontology,
-        &ontology_source,
-        &sources,
-        &context.namespace,
-    )?;
+    let graph = assemble(extraction, ontology, &ontology_source, &sources)?;
     write_json(&context.output, &graph)?;
-    write_json(&context.claims, &Claims { claims })?;
     Ok(())
 }
 
@@ -231,20 +210,21 @@ fn assemble(
     ontology: Ontology,
     ontology_source: &Source<'_>,
     sources: &BTreeMap<&str, Source<'_>>,
-    namespace: &str,
-) -> Result<(Graph, Vec<Claim>)> {
+) -> Result<Graph> {
     let mut graph = Graph {
         version: 1,
         ontology,
         entities: BTreeMap::new(),
         statements: BTreeMap::new(),
+        citations: BTreeMap::new(),
     };
-    let mut claims = vec![claim(
-        namespace,
-        "ontology",
+    graph.citations.insert(
         "/ontology".into(),
-        vec![ontology_source.reference(None)],
-    )];
+        vec![Citation {
+            input: ontology_source.input.name.clone(),
+            select: None,
+        }],
+    );
     for entity in extraction.entities {
         let id = entity.id;
         ensure!(
@@ -263,12 +243,10 @@ fn assemble(
                 .is_none(),
             "duplicate entity `{id}`"
         );
-        claims.push(claim(
-            namespace,
-            &format!("entities.{id}"),
+        graph.citations.insert(
             format!("/entities/{id}"),
-            references(&entity.sources, sources).with_context(|| format!("entity `{id}`"))?,
-        ));
+            citations(&entity.sources, sources).with_context(|| format!("entity `{id}`"))?,
+        );
     }
     for statement in extraction.statements {
         let id = statement.id;
@@ -289,32 +267,28 @@ fn assemble(
                 .is_none(),
             "duplicate statement `{id}`"
         );
-        claims.push(claim(
-            namespace,
-            &format!("statements.{id}"),
+        graph.citations.insert(
             format!("/statements/{id}"),
-            references(&statement.sources, sources).with_context(|| format!("statement `{id}`"))?,
-        ));
+            citations(&statement.sources, sources).with_context(|| format!("statement `{id}`"))?,
+        );
     }
     ensure!(
         !graph.entities.is_empty(),
         "the model returned no grounded entities"
     );
     graph.validate()?;
-    claims.sort_by(|left, right| left.id.cmp(&right.id));
-    Ok((graph, claims))
+    Ok(graph)
 }
 
-fn references(
+fn citations(
     quotes: &[SourceQuote],
     sources: &BTreeMap<&str, Source<'_>>,
-) -> Result<Vec<Reference>> {
+) -> Result<Vec<Citation>> {
     ensure!(
         !quotes.is_empty(),
         "each item needs at least one source quote"
     );
     let mut seen = BTreeSet::new();
-    let mut references = Vec::new();
     for quote in quotes {
         let source = sources
             .get(quote.input.as_str())
@@ -324,7 +298,7 @@ fn references(
             source.visible()?.contains(&quote.quote),
             "quote does not occur in supplied text"
         );
-        let selector = Selector::TextFragment(format!(
+        let selector = Selector::Text(format!(
             "text={}",
             utf8_percent_encode(&quote.quote, NON_ALPHANUMERIC)
         ));
@@ -332,21 +306,12 @@ fn references(
             selector.resolve(&source.text).is_ok(),
             "quote must occur exactly once in the captured file"
         );
-        let reference = source.reference(Some(selector));
-        if seen.insert(reference.key()) {
-            references.push(reference);
-        }
+        seen.insert(Citation {
+            input: source.input.name.clone(),
+            select: Some(selector.to_string()),
+        });
     }
-    references.sort_by_key(Reference::key);
-    Ok(references)
-}
-
-fn claim(namespace: &str, id: &str, pointer: String, evidence: Vec<Reference>) -> Claim {
-    Claim::new(
-        format!("{namespace}.{id}"),
-        Selector::JsonPointer(pointer),
-        evidence,
-    )
+    Ok(seen.into_iter().collect())
 }
 
 fn run_provider(options: &Generator, prompt: &str) -> Result<Extraction> {

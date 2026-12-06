@@ -1,112 +1,112 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.basics.checking-status"
+subject = "../../../../docs/book/basics/checking-status.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-7"
+from = [
+  "spec.freshness#heading:## The State of a Pair",
+  "spec.interfaces#heading:### Commands",
+  "code.evidence-cli.commands#lines:377-388",
+]
+note = "Top-anchored: `status` answers what is no longer current and why, as the state of a pair defines and the `status` command reports."
+
+[[evidence]]
+id = "what-status-compares"
+at = "heading:## What Status Compares"
+from = [
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.freshness#heading:## The State of a Pair",
+  "code.evidence.status#lines:1-20",
+  "code.evidence.status#lines:333-354",
+  "code.evidence.status#lines:356-387",
+  "code.evidence-cli.commands#lines:412-442",
+  "test.evidence-cli.cli#lines:223-238",
+]
+note = "Status writes nothing and compares the files and evidence files with the records, folding production and claim states into the pair and printing `Everything is up to date.` when nothing needs attention; the read-only test shows it writes nothing."
+
+[[evidence]]
+id = "reading-the-output"
+at = "heading:## Reading the Output"
+from = [
+  "spec.freshness#heading:## The State of a Pair",
+  "spec.interfaces#heading:### Output",
+  "code.evidence.status#lines:22-62",
+  "code.evidence.status#lines:429-480",
+  "code.evidence.status#lines:481-498",
+  "code.evidence.status#lines:521-540",
+  "code.evidence-cli.commands#lines:389-408",
+  "code.evidence-cli.output#lines:61-68",
+  "test.evidence-cli.cli#lines:411-478",
+  "test.evidence.project#lines:1310-1325",
+]
+note = "Each unhealthy pair is printed as its state word, ID, and subject with indented reasons and `#CLAIM` lines; the seven states and their order come from the state of a pair and the `Health` type, and the tests show stale, modified, and missing pairs and how they return to ok."
+
+[[evidence]]
+id = "diagnostics"
+at = "heading:## Diagnostics"
+from = [
+  "spec.interfaces#heading:## Validation",
+  "code.evidence-cli.commands#lines:409-411",
+  "code.evidence.format.diagnostic#lines:27-45",
+  "code.evidence.validate#lines:101-110",
+  "code.evidence.validate#lines:132-154",
+  "code.evidence.workspace#lines:422-457",
+  "code.evidence.workspace#lines:459-528",
+  "code.evidence.format.template#lines:41-70",
+  "test.evidence-cli.cli#lines:240-397",
+  "test.evidence.format#lines:162-184",
+]
+note = "Diagnostics with severity, stable code, file, line, and pointer are printed below the pairs; the example codes (`schema`, `duplicate-id`, `unknown-ref`, `placeholder`, `claim-broken`, `missing-subject`) come from validation, and the published schema `schemas/evid.schema.json` is the one editors use."
+
+[[evidence]]
+id = "sharing-problems"
+at = "heading:## Sharing Problems"
+from = [
+  "spec.ledger#heading:### Structure Without Content",
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence-cli.commands#lines:412-442",
+  "code.evidence.distributed.worktree#lines:1489-1538",
+  "code.evidence.distributed.worktree#lines:1648-1699",
+  "code.evidence.distributed.worktree#lines:1701-1745",
+  "test.evidence.distributed.worktree#lines:170-214",
+  "test.evidence-cli.distributed#lines:262-335",
+]
+note = "After the pairs, status prints the Ledger's `local-only` notices with their reason and `conflict` notices for unresolved concurrent versions, as structure without content and merging define."
+
+[[evidence]]
+id = "what-status-does-not-show"
+at = "heading:## What Status Does Not Show"
+from = [
+  "spec.freshness#heading:## What Is Guaranteed",
+  "spec.verification#heading:## What Currency Leaves Open",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.status#lines:98-128",
+  "code.evidence.status#lines:554-609",
+  "code.evidence.distributed.inspect#lines:72-124",
+  "test.evidence.acceptance#lines:271-385",
+]
+note = "Status judges an editable subject only through the claims and inputs that rest on it, reads only local records, and does not establish correctness; `diff ID` shows the working changes."
+
+[[evidence]]
+id = "status-in-scripts"
+at = "heading:## Status in Scripts"
+from = [
+  "spec.interfaces#heading:### Exit Status",
+  "spec.interfaces#heading:### Output",
+  "code.evidence-cli.commands#lines:377-388",
+  "code.evidence.status#lines:64-96",
+  "code.evidence.status#lines:167-217",
+  "code.evidence.status#lines:236-271",
+  "code.evidence-cli.output#lines:70-81",
+  "code.evidence-cli.commands#lines:197-243",
+  "code.evidence-cli.commands#lines:260-270",
+  "test.evidence-cli.cli#lines:694-713",
+]
+note = "`status` exits 0 whatever it finds and emits one JSON envelope with pairs, diagnostics, distributed issues, and pending adoptions, each reason with a stable code; `update` exits 1 when a run fails or a pin is refused."
+
+[meta]
 title = "Checking Status"
 tags = ["docs"]
-subject = "../../../../docs/book/basics/checking-status.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-7" }
-note = "Top-anchored: `status` answers what is no longer current and why, as the state of a pair defines and the `status` command reports."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "377-388" } },
-]
-
-[[claims]]
-id = "what-status-compares"
-select = { heading = "## What Status Compares" }
-note = "Status writes nothing and compares the files and evidence files with the records, folding production and claim states into the pair and printing `Everything is up to date.` when nothing needs attention; the read-only test shows it writes nothing."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
-  { ref = "code.evidence.status", select = { lines = "1-20" } },
-  { ref = "code.evidence.status", select = { lines = "333-354" } },
-  { ref = "code.evidence.status", select = { lines = "356-387" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "412-442" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
-]
-
-[[claims]]
-id = "reading-the-output"
-select = { heading = "## Reading the Output" }
-note = "Each unhealthy pair is printed as its state word, ID, and subject with indented reasons and `#CLAIM` lines; the seven states and their order come from the state of a pair and the `Health` type, and the tests show stale, modified, and missing pairs and how they return to ok."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence.status", select = { lines = "22-62" } },
-  { ref = "code.evidence.status", select = { lines = "429-480" } },
-  { ref = "code.evidence.status", select = { lines = "481-498" } },
-  { ref = "code.evidence.status", select = { lines = "521-540" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "389-408" } },
-  { ref = "code.evidence-cli.output", select = { lines = "61-68" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "411-478" } },
-  { ref = "test.evidence.project", select = { lines = "1310-1325" } },
-]
-
-[[claims]]
-id = "diagnostics"
-select = { heading = "## Diagnostics" }
-note = "Diagnostics with severity, stable code, file, line, and pointer are printed below the pairs; the example codes (`schema`, `duplicate-id`, `unknown-ref`, `placeholder`, `claim-broken`, `missing-subject`) come from validation, and the published schema `schemas/evid.schema.json` is the one editors use."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "409-411" } },
-  { ref = "code.evidence.format.diagnostic", select = { lines = "27-45" } },
-  { ref = "code.evidence.validate", select = { lines = "101-110" } },
-  { ref = "code.evidence.validate", select = { lines = "132-154" } },
-  { ref = "code.evidence.workspace", select = { lines = "422-457" } },
-  { ref = "code.evidence.workspace", select = { lines = "459-528" } },
-  { ref = "code.evidence.format.template", select = { lines = "41-70" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "240-397" } },
-  { ref = "test.evidence.format", select = { lines = "162-184" } },
-]
-
-[[claims]]
-id = "sharing-problems"
-select = { heading = "## Sharing Problems" }
-note = "After the pairs, status prints the Ledger's `local-only` notices with their reason and `conflict` notices for unresolved concurrent versions, as structure without content and merging define."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "412-442" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1648-1699" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1701-1745" } },
-  { ref = "test.evidence.distributed.worktree", select = { lines = "170-214" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "262-335" } },
-]
-
-[[claims]]
-id = "what-status-does-not-show"
-select = { heading = "## What Status Does Not Show" }
-note = "Status judges an editable subject only through the claims and inputs that rest on it, reads only local records, and does not establish correctness; `diff ID` shows the working changes."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## What Is Guaranteed" } },
-  { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.status", select = { lines = "98-128" } },
-  { ref = "code.evidence.status", select = { lines = "554-609" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "test.evidence.acceptance", select = { lines = "271-385" } },
-]
-
-[[claims]]
-id = "status-in-scripts"
-select = { heading = "## Status in Scripts" }
-note = "`status` exits 0 whatever it finds and emits one JSON envelope with pairs, diagnostics, distributed issues, and pending adoptions, each reason with a stable code; `update` exits 1 when a run fails or a pin is refused."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "377-388" } },
-  { ref = "code.evidence.status", select = { lines = "64-96" } },
-  { ref = "code.evidence.status", select = { lines = "167-217" } },
-  { ref = "code.evidence.status", select = { lines = "236-271" } },
-  { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "260-270" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "694-713" } },
-]

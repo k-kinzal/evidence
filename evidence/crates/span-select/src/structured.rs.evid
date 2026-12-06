@@ -1,26 +1,26 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.span-select.structured"
+subject = "../../../../crates/span-select/src/structured.rs"
+visibility = "public"
+
+[[evidence]]
+id = "toml"
+at = "lines:1-77"
+from = [
+  "spec.interfaces#heading:### Structured Data Pointers",
+  "spec.freshness#heading:## Sameness of Content",
+]
+note = "Navigates TOML values and locates tables whose declarations occupy one continuous source range."
+
+[[evidence]]
+id = "json-lines"
+at = "lines:79-119"
+from = [
+  "spec.interfaces#heading:### Structured Data Pointers",
+  "spec.freshness#heading:## Sameness of Content",
+]
+note = "Addresses nonblank JSON Lines records and nested values without rewriting their source coordinates."
+
+[meta]
 title = "crates/span-select/src/structured.rs"
 tags = ["code"]
-subject = "../../../../crates/span-select/src/structured.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "toml"
-select = { lines = "1-77" }
-note = "Navigates TOML values and locates tables whose declarations occupy one continuous source range."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
-  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
-]
-
-[[claims]]
-id = "json-lines"
-select = { lines = "79-119" }
-note = "Addresses nonblank JSON Lines records and nested values without rewriting their source coordinates."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
-  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
-]

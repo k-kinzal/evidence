@@ -1,38 +1,59 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-ledger.objects.chunks"
-title = "crates/evidence-ledger/tests/chunks.rs"
-tags = ["test"]
 subject = "../../../../crates/evidence-ledger/tests/chunks.rs"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "imports-and-part-path"
-select = { lines = "1-12" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+at = "lines:1-12"
+from = "spec.ledger#heading:## The Object Store"
 note = "Imports, and the path of a part under its kind and its two-level identity."
 
-[[claims]]
+[[evidence]]
 id = "test-full-chunk-and-terminal-bytes"
-select = { lines = "14-60" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "16-60" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "62-96" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "98-110" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "216-273" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "275-326" } }]
+at = "lines:14-60"
+from = [
+  "spec.ledger#heading:## Identity",
+  "code.evidence-ledger.objects.chunks#lines:16-60",
+  "code.evidence-ledger.objects.chunks#lines:62-96",
+  "code.evidence-ledger.objects.chunks#lines:98-110",
+  "code.evidence-ledger.objects.chunks#lines:216-273",
+  "code.evidence-ledger.objects.chunks#lines:275-326",
+]
 note = "Checks that content is split into a 4 MiB part and a terminal part, that the manifest records length and whole digest, and that the stream reassembles exactly."
 
-[[claims]]
+[[evidence]]
 id = "test-corruption-and-partial-replicas"
-select = { lines = "62-107" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "98-110" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "112-152" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "174-191" } }]
+at = "lines:62-107"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## The Object Store",
+  "code.evidence-ledger.objects.chunks#lines:98-110",
+  "code.evidence-ledger.objects.chunks#lines:112-152",
+  "code.evidence-ledger.objects.chunks#lines:174-191",
+]
 note = "Checks that received parts must match their identity and size, that missing parts are tolerated only by partial verification, and that damaged parts are always reported."
 
-[[claims]]
+[[evidence]]
 id = "test-link-is-invalid"
-select = { lines = "109-130" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "174-191" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "112-152" } }]
+at = "lines:109-130"
+from = [
+  "spec.ledger#heading:## Identity",
+  "code.evidence-ledger.objects.chunks#lines:174-191",
+  "code.evidence-ledger.objects.chunks#lines:112-152",
+]
 note = "Checks that a symbolic link in place of a part is rejected even when its target has the right bytes."
 
-[[claims]]
+[[evidence]]
 id = "test-malformed-manifests"
-select = { lines = "132-158" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "62-96" } }, { ref = "code.evidence-ledger.objects.chunks", select = { lines = "275-326" } }]
+at = "lines:132-158"
+from = [
+  "spec.ledger#heading:## Identity",
+  "code.evidence-ledger.objects.chunks#lines:62-96",
+  "code.evidence-ledger.objects.chunks#lines:275-326",
+]
 note = "Checks that malformed manifests are rejected and that a wrong length or whole digest fails the reassembled read."
+
+[meta]
+title = "crates/evidence-ledger/tests/chunks.rs"
+tags = ["test"]

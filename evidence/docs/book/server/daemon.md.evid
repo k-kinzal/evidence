@@ -1,115 +1,115 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.server.daemon"
+subject = "../../../../docs/book/server/daemon.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-13"
+from = [
+  "spec.extensions#heading:## The Daemon",
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "code.evidence-cli.main#lines:14-30",
+  "code.evidence-cli.extensions#lines:15-88",
+  "manifest.evidence-daemon#lines:1-9",
+]
+note = "The daemon is the separate Extension `evidence-daemon`, installable from its crate and invocable as `evidence daemon` because every other command name is passed to an Extension on PATH, as the extension spec, the CLI's dispatch and the daemon's manifest show."
+
+[[evidence]]
+id = "gatekeeper"
+at = "heading:## The Model: A Gatekeeper, Not an Authority"
+from = [
+  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions#heading:### Pushing Records",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence-ledger.record#lines:69-142",
+]
+note = "The daemon serves one project's records and objects, decides only which pushed records it stores, cannot alter a record without breaking its identity, and is read-only unless configured, as the daemon spec and the server's offer handling show."
+
+[[evidence]]
+id = "starting"
+at = "heading:## Starting the Daemon"
+from = [
+  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions#heading:### Pushing Records",
+  "code.evidence-daemon.main#lines:1-18",
+  "code.evidence-daemon.main#lines:20-26",
+  "code.evidence-cli.extensions#lines:15-88",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-daemon.cli#lines:242-273",
+]
+note = "The daemon serves the project of its directory (the CLI's `-C` becomes its working directory) on `127.0.0.1:7467` unless `--listen` is given, runs until interrupted, and reads its configuration once at start, as its options, the extension launcher and `serve` implement and the policy test verifies."
+
+[[evidence]]
+id = "cloning-and-fetching"
+at = "heading:## Cloning and Fetching"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.distributed.mod#lines:38-86",
+  "code.evidence.distributed.mod#lines:26-33",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-daemon.cli#lines:187-213",
+]
+note = "Cloning a `tcp://` address records it as `origin`, so updates fetch from the daemon and fail while it is unreachable unless `--offline` is given, as clone, connecting and the sync options implement and the clone-from-daemon test verifies."
+
+[[evidence]]
+id = "read-only-by-default"
+at = "heading:## Read-Only by Default"
+from = [
+  "spec.extensions#heading:### Pushing Records",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-ledger.transport",
+]
+note = "Without `receive`, an offered record is refused with `this daemon is read-only`, reported by the client as `peer: …`, and nothing is stored, as the server's offer and the client's error replies implement and the refusal test verifies."
+
+[[evidence]]
+id = "allowing-pushes"
+at = "heading:## Allowing Pushes"
+from = [
+  "spec.extensions#heading:### Pushing Records",
+  "code.evidence-daemon.lib",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence-cli.commands#lines:548-569",
+  "test.evidence-ledger.transport",
+  "test.evidence-daemon.cli#lines:215-240",
+  "test.evidence-daemon.cli#lines:132-185",
+]
+note = "`[extensions.daemon] receive` enables pushes, `[extensions.daemon.write]` maps branches to addresses or CIDR networks with `*` as fallback, a push to a branch not allowed is `push to branch NAME from ADDRESS is denied`, and already-held records are only acknowledged, as the write policy and offer checks implement and the daemon and CIDR tests verify."
+
+[[evidence]]
+id = "limiting-what-clients-send"
+at = "heading:## Limiting What Clients Send"
+from = [
+  "spec.extensions#heading:### Resource Limits",
+  "code.evidence-ledger.transport.mod",
+  "doc.reference.guides.config-file#heading:### extensions.daemon.push_bytes",
+  "doc.reference.guides.config-file#heading:### extensions.daemon.peer_bytes",
+]
+note = "The daemon limits uploaded record and object data and persists per-address accounting."
+
+[[evidence]]
+id = "what-the-daemon-checks"
+at = "heading:## What the Daemon Checks"
+from = [
+  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions#heading:### Transport Authentication",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence.distributed.store#lines:585-608",
+  "code.evidence-ledger.fs#lines:33-56",
+  "test.evidence-ledger.transport",
+]
+note = "The daemon authenticates network peers, enforces branch write policy, checks record identities and parent edges, and requests missing objects."
+
+[[evidence]]
+id = "stopping"
+at = "heading:## Stopping the Daemon"
+from = [
+  "spec.extensions#heading:### Pushing Records",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-ledger.transport",
+]
+note = "The daemon serves until interrupted, and a repeated push does not resend records the daemon already holds, as `serve` and the offer of held records implement and the TCP push test verifies."
+
+[meta]
 title = "The Daemon"
 tags = ["docs"]
-subject = "../../../../docs/book/server/daemon.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-13" }
-note = "The daemon is the separate Extension `evidence-daemon`, installable from its crate and invocable as `evidence daemon` because every other command name is passed to an Extension on PATH, as the extension spec, the CLI's dispatch and the daemon's manifest show."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "code.evidence-cli.main", select = { lines = "14-30" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
-  { ref = "manifest.evidence-daemon", select = { lines = "1-9" } },
-]
-
-[[claims]]
-id = "gatekeeper"
-select = { heading = "## The Model: A Gatekeeper, Not an Authority" }
-note = "The daemon serves one project's records and objects, decides only which pushed records it stores, cannot alter a record without breaking its identity, and is read-only unless configured, as the daemon spec and the server's offer handling show."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence-ledger.record", select = { lines = "69-142" } },
-]
-
-[[claims]]
-id = "starting"
-select = { heading = "## Starting the Daemon" }
-note = "The daemon serves the project of its directory (the CLI's `-C` becomes its working directory) on `127.0.0.1:7467` unless `--listen` is given, runs until interrupted, and reads its configuration once at start, as its options, the extension launcher and `serve` implement and the policy test verifies."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "242-273" } },
-]
-
-[[claims]]
-id = "cloning-and-fetching"
-select = { heading = "## Cloning and Fetching" }
-note = "Cloning a `tcp://` address records it as `origin`, so updates fetch from the daemon and fail while it is unreachable unless `--offline` is given, as clone, connecting and the sync options implement and the clone-from-daemon test verifies."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "187-213" } },
-]
-
-[[claims]]
-id = "read-only-by-default"
-select = { heading = "## Read-Only by Default" }
-note = "Without `receive`, an offered record is refused with `this daemon is read-only`, reported by the client as `peer: …`, and nothing is stored, as the server's offer and the client's error replies implement and the refusal test verifies."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-ledger.transport", select = { whole = true } },
-]
-
-[[claims]]
-id = "allowing-pushes"
-select = { heading = "## Allowing Pushes" }
-note = "`[extensions.daemon] receive` enables pushes, `[extensions.daemon.write]` maps branches to addresses or CIDR networks with `*` as fallback, a push to a branch not allowed is `push to branch NAME from ADDRESS is denied`, and already-held records are only acknowledged, as the write policy and offer checks implement and the daemon and CIDR tests verify."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-daemon.lib" },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
-  { ref = "test.evidence-ledger.transport", select = { whole = true } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "132-185" } },
-]
-
-[[claims]]
-id = "limiting-what-clients-send"
-select = { heading = "## Limiting What Clients Send" }
-note = "The daemon limits uploaded record and object data and persists per-address accounting."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "doc.reference.guides.config-file", select = { heading = "### extensions.daemon.push_bytes" } },
-  { ref = "doc.reference.guides.config-file", select = { heading = "### extensions.daemon.peer_bytes" } },
-]
-
-[[claims]]
-id = "what-the-daemon-checks"
-select = { heading = "## What the Daemon Checks" }
-note = "The daemon authenticates network peers, enforces branch write policy, checks record identities and parent edges, and requests missing objects."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "spec.extensions", select = { heading = "### Transport Authentication" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence.distributed.store", select = { lines = "585-608" } },
-  { ref = "code.evidence-ledger.fs", select = { lines = "33-56" } },
-  { ref = "test.evidence-ledger.transport", select = { whole = true } },
-]
-
-[[claims]]
-id = "stopping"
-select = { heading = "## Stopping the Daemon" }
-note = "The daemon serves until interrupted, and a repeated push does not resend records the daemon already holds, as `serve` and the offer of held records implement and the TCP push test verifies."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-ledger.transport", select = { whole = true } },
-]

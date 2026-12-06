@@ -101,21 +101,23 @@ fn concurrent_acquisitions_conflict_even_when_locators_are_ordered() {
     ] {
         let store = evidence_ledger::Ledger::in_memory();
         let definition = format!(
-            r#"version = 1
-id = "source"
-
-[[productions]]
-name = "fetch"
-acquisition = true
-writes = ["subject"]
-run = ["cp", "input.txt", "{{output}}"]
-reconstruct = ["cp", "{{locator.{key}}}", "{{output}}"]
-locator = {{ {key} = "observed" }}
-"#,
+            "\"$schema\" = \"{}\"\n\
+id = \"source\"\n\
+\n\
+[evidence]\n\
+by = \"fetch\"\n\
+\n\
+[commands.fetch]\n\
+run = [\"cp\", \"input.txt\", \"{{output}}\"]\n\
+\n\
+[commands.fetch.reproduce]\n\
+locate = {{ {key} = \"observed\" }}\n\
+run = [\"cp\", \"{{locate.{key}}}\", \"{{output}}\"]\n",
+            format::EVID_SCHEMA_URL,
         );
         let mut ancestor = Record::new("source".into(), "source.txt.evid".into(), definition);
         let version = |value: &str| Acquisition {
-            production: "fetch".into(),
+            command: "fetch".into(),
             locator: BTreeMap::from([(key.to_owned(), value.to_owned())]),
             proof: None,
         };
@@ -142,23 +144,26 @@ locator = {{ {key} = "observed" }}
 }
 
 #[test]
-fn merges_independent_definition_changes_by_claim_id() {
+fn merges_independent_definition_changes_by_evidence_id() {
     let store = evidence_ledger::Ledger::in_memory();
     let mut base = Record::new(
         "notes".into(),
         "notes.md.evid".into(),
-        r#"# Documented notes
-version = 1
-id = "notes"
-title = "Original"
-tags = ["old"]
-
-[[claims]]
-id = "sentence"
-select = { lines = "1" }
-evidence = ["first"]
-"#
-        .into(),
+        format!(
+            "# Documented notes\n\
+\"$schema\" = \"{}\"\n\
+id = \"notes\"\n\
+\n\
+[[evidence]]\n\
+id = \"sentence\"\n\
+at = \"lines:1\"\n\
+from = [\"first\"]\n\
+\n\
+[meta]\n\
+title = \"Original\"\n\
+tags = [\"old\"]\n",
+            format::EVID_SCHEMA_URL
+        ),
     );
     base.dependencies.insert("first".into());
     let ancestor = store.save(&base).unwrap();
@@ -167,17 +172,17 @@ evidence = ["first"]
         definition: base
             .definition
             .replace("Original", "New title")
-            .replace("\"1\"", "\"2\""),
+            .replace("lines:1", "lines:2"),
         dependencies: BTreeSet::from(["first".into()]),
         ..base.clone()
     };
     let right = Record {
         parents: vec![ancestor],
         definition: format!(
-            "{}\n[[claims]]\nid = \"added\"\nselect = {{ lines = \"3\" }}\nevidence = [\"second\"]\n",
+            "{}\n[[evidence]]\nid = \"added\"\nat = \"lines:3\"\nfrom = [\"second\"]\n",
             base.definition
                 .replace("tags = [\"old\"]\n", "")
-                .replace("evidence = [\"first\"]", "evidence = [\"second\"]")
+                .replace("from = [\"first\"]", "from = [\"second\"]")
         ),
         dependencies: BTreeSet::from(["second".into()]),
         ..base
@@ -206,16 +211,16 @@ evidence = ["first"]
     assert!(merged.conflicts.is_empty());
     assert!(merged.definition.starts_with("# Documented notes\n"));
     let definition = document::definition_in(&merged.definition).unwrap();
-    assert_eq!(definition["title"].as_str(), Some("New title"));
-    assert!(!definition.contains_key("tags"));
-    let claims = definition["claims"].as_array().unwrap();
-    assert_eq!(claims.len(), 2);
-    assert_eq!(claims[0]["id"].as_str(), Some("sentence"));
-    assert_eq!(claims[0]["select"]["lines"].as_str(), Some("2"));
-    assert_eq!(claims[0]["evidence"][0].as_str(), Some("second"));
-    assert_eq!(claims[1]["id"].as_str(), Some("added"));
-    assert_eq!(claims[1]["select"]["lines"].as_str(), Some("3"));
-    assert_eq!(claims[1]["evidence"][0].as_str(), Some("second"));
+    assert_eq!(definition["meta"]["title"].as_str(), Some("New title"));
+    assert!(!definition["meta"].as_table().unwrap().contains_key("tags"));
+    let evidence = definition["evidence"].as_array().unwrap();
+    assert_eq!(evidence.len(), 2);
+    assert_eq!(evidence[0]["id"].as_str(), Some("sentence"));
+    assert_eq!(evidence[0]["at"].as_str(), Some("lines:2"));
+    assert_eq!(evidence[0]["from"][0].as_str(), Some("second"));
+    assert_eq!(evidence[1]["id"].as_str(), Some("added"));
+    assert_eq!(evidence[1]["at"].as_str(), Some("lines:3"));
+    assert_eq!(evidence[1]["from"][0].as_str(), Some("second"));
     let id = store.save(&merged).unwrap();
     assert_eq!(store.record(id).unwrap(), Some(merged));
 }
@@ -224,8 +229,12 @@ evidence = ["first"]
 fn merging_a_new_method_discards_conflicting_observations_and_requests_a_run() {
     let ledger = evidence_ledger::Ledger::in_memory();
     let base = Record::new(
-        "value".into(), "value.evid".into(),
-        "version = 1\nid = 'value'\ntitle = 'original'\n[storage]\nencryption = false\n[[productions]]\nname = 'build'\nwrites = ['subject']\nrun = ['echo','old']\nstdout = true\n".into(),
+        "value".into(),
+        "value.evid".into(),
+        format!(
+            "\"$schema\" = \"{}\"\nid = 'value'\nvisibility = 'public'\n[evidence]\nby = 'build'\n[commands.build]\nrun = ['echo','old']\nstdout = true\n[meta]\ntitle = 'original'\n",
+            format::EVID_SCHEMA_URL
+        ),
     );
     let ancestor = ledger.save(&base).unwrap();
     let parents = [("'old'", "'new'"), ("'original'", "'edited'")].map(|(from, to)| {
@@ -261,24 +270,23 @@ fn merging_a_new_method_discards_conflicting_observations_and_requests_a_run() {
 }
 
 #[test]
-fn merging_overlapping_production_namespaces_keeps_a_valid_conflicted_definition() {
+fn merging_two_independent_subject_producers_keeps_a_valid_conflicted_definition() {
     let store = evidence_ledger::Ledger::in_memory();
     let base = Record::new(
         "notes".into(),
         "notes.md.evid".into(),
-        "version = 1\nid = 'notes'\n".into(),
+        format!("\"$schema\" = \"{}\"\nid = 'notes'\n", format::EVID_SCHEMA_URL),
     );
     let ancestor = store.save(&base).unwrap();
-    let parents = [("first", "generated"), ("second", "generated.child")]
-        .map(|(production, namespace)| {
-            let mut side = base.clone();
-            side.parents = vec![ancestor];
-            side.definition.push_str(&format!(
-                "\n[[productions]]\nname = {production:?}\nwrites = ['claims']\nnamespace = {namespace:?}\nrun = ['echo']\n"
-            ));
-            assert!(!format::parse(&side.definition, std::path::Path::new(&side.path)).has_errors());
-            store.save(&side).unwrap()
-        });
+    let parents = [("first", "a"), ("second", "b")].map(|(cmd, arg)| {
+        let mut side = base.clone();
+        side.parents = vec![ancestor];
+        side.definition.push_str(&format!(
+            "\n[[evidence]]\nby = {cmd:?}\n\n[commands.{cmd}]\nrun = ['echo', {arg:?}]\nstdout = true\n"
+        ));
+        assert!(!format::parse(&side.definition, std::path::Path::new(&side.path)).has_errors());
+        store.save(&side).unwrap()
+    });
     let all = store.records().unwrap();
     let merged = combine(
         &all,

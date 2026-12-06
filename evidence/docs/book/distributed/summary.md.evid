@@ -1,29 +1,27 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.distributed.summary"
+subject = "../../../../docs/book/distributed/summary.md"
+visibility = "public"
+
+[[evidence]]
+id = "what-you-can-do"
+at = "lines:1-11"
+from = [
+  "doc.book.distributed.workflows#lines:1",
+  "doc.book.distributed.contributing#heading:## The Model: Concurrent Versions Are Normal",
+  "doc.book.distributed.maintaining#heading:## Controlling Which Peer Moves Main",
+  "doc.book.distributed.acquisitions#heading:## Reconstructing a Published Version",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.reproduction#heading:## Reconstruction",
+]
+note = "Navigational: restates the workflows, the contributor's and maintainer's sides, and why acquired data travels only as locator values."
+
+[[evidence]]
+id = "next-chapter"
+at = "lines:13-15"
+from = ["spec.verification#lines:1-11", "doc.book.tools.index#lines:1"]
+note = "Navigational: points to the chapter on Evidence Tools."
+
+[meta]
 title = "Summary"
 tags = ["docs"]
-subject = "../../../../docs/book/distributed/summary.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "what-you-can-do"
-select = { lines = "1-11" }
-note = "Navigational: restates the workflows, the contributor's and maintainer's sides, and why acquired data travels only as locator values."
-evidence = [
-  { ref = "doc.book.distributed.workflows", select = { lines = "1" } },
-  { ref = "doc.book.distributed.contributing", select = { heading = "## The Model: Concurrent Versions Are Normal" } },
-  { ref = "doc.book.distributed.maintaining", select = { heading = "## Controlling Which Peer Moves Main" } },
-  { ref = "doc.book.distributed.acquisitions", select = { heading = "## Reconstructing a Published Version" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } }]
-
-[[claims]]
-id = "next-chapter"
-select = { lines = "13-15" }
-note = "Navigational: points to the chapter on Evidence Tools."
-evidence = [
-  { ref = "spec.verification", select = { lines = "1-11" } },
-  { ref = "doc.book.tools.index", select = { lines = "1" } },
-]

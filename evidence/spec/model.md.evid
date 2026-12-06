@@ -1,54 +1,67 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "spec.model"
-title = "The Model"
-tags = ["spec"]
 subject = "../../spec/model.md"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "intro"
-select = { lines = "1-47" }
+at = "lines:1-47"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "spec.freshness#heading:## A Running Example",
+]
 note = "Top-anchored: the title and the introduction."
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "spec.freshness", select = { heading = "## A Running Example" } }]
 
-[[claims]]
+[[evidence]]
 id = "pieces-of-knowledge"
-select = { heading = "## Pieces of Knowledge" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### The Foundation Supporting Evidence" } }]
-
-[[claims]]
-id = "versions-and-identity"
-select = { heading = "## Versions and Identity" }
-evidence = [{ ref = "agents", select = { heading = "#### Identity" } }, { ref = "agents", select = { heading = "#### Immutability" } }]
-
-[[claims]]
-id = "two-kinds-of-knowledge"
-select = { heading = "## Two Kinds of Knowledge" }
-evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
-
-[[claims]]
-id = "parts-of-knowledge"
-select = { heading = "## Parts of Knowledge" }
-evidence = [
-  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
-  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
-  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
-  { ref = "agents", select = { heading = "#### Security" } },
+at = "heading:## Pieces of Knowledge"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### The Foundation Supporting Evidence",
 ]
 
-[[claims]]
+[[evidence]]
+id = "versions-and-identity"
+at = "heading:## Versions and Identity"
+from = ["agents#heading:#### Identity", "agents#heading:#### Immutability"]
+
+[[evidence]]
+id = "two-kinds-of-knowledge"
+at = "heading:## Two Kinds of Knowledge"
+from = [
+  "agents#heading:## Vision",
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+]
+
+[[evidence]]
+id = "parts-of-knowledge"
+at = "heading:## Parts of Knowledge"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Verification of Evidence Correctness",
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "agents#heading:#### Security",
+]
+
+[[evidence]]
 id = "claims-and-citations"
-select = { heading = "## Claims and Citations" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+at = "heading:## Claims and Citations"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Verification of Evidence Correctness",
+]
 
-[[claims]]
+[[evidence]]
 id = "the-knowledge-graph"
-select = { heading = "## The Knowledge Graph" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+at = "heading:## The Knowledge Graph"
+from = "agents#heading:### Knowledge Relationships Through Evidence"
 
-[[claims]]
+[[evidence]]
 id = "confidentiality"
-select = { heading = "## Confidentiality" }
-evidence = [{ ref = "agents", select = { heading = "#### Security" } }]
+at = "heading:## Confidentiality"
+from = "agents#heading:#### Security"
+
+[meta]
+title = "The Model"
+tags = ["spec"]

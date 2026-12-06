@@ -1,102 +1,99 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.assessment"
+subject = "../../../../crates/evidence-assess/src/records.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-13"
+from = "spec.verification#heading:## Assessment Records"
+note = "Module documentation, imports and the format version of assessment records and archives."
+
+[[evidence]]
+id = "outcome-and-result"
+at = "lines:16-46"
+from = "spec.verification#heading:## Assessment Records"
+note = "A claim's outcome is a value, a refusal, or a failure with its error, recorded with the request and question it came from."
+
+[[evidence]]
+id = "method-run-file-archive"
+at = "lines:48-102"
+from = "spec.verification#heading:## Assessment Records"
+note = "The kind of evaluation, evaluator and model; a run named by the identity of its archive; the assessment record of one pair as runs in recorded order; and the archive holding all results and the complete exchange."
+
+[[evidence]]
+id = "assessment-file"
+at = "lines:104-133"
+from = "spec.verification#heading:## Assessment Records"
+note = "Assessment record data structures and archive metadata bound to the pair's evidence ID."
+
+[[evidence]]
+id = "check-path"
+at = "lines:224-230"
+from = "spec.verification#heading:## Assessment Records"
+note = "Validates evaluation record inputs and companion data before storing them."
+
+[[evidence]]
+id = "record-validate"
+at = "lines:230"
+from = "spec.verification#heading:## Assessment Records"
+note = "A run with no results is not recorded; every version it names must still be in the object store, and results are grouped by the pair whose claims were evaluated, so cited pairs get no record."
+
+[[evidence]]
+id = "record-write"
+at = "lines:230"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.ledger#heading:## Atomicity",
+]
+note = "Stores the archive first, protected according to the evaluated inputs, under the identity that names the run, then appends the run to the record of every pair in one transaction."
+
+[[evidence]]
+id = "read-archive"
+at = "lines:128-324"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## Replaying a Run",
+]
+note = "Reads an archive back only if it matches its identity and agrees with the record that names it."
+
+[[evidence]]
+id = "core-capture"
+at = "lines:254-269"
+from = ["spec.verification#heading:## Evaluating Citation Correctness", "code.evidence.snapshot"]
+note = "Validates the companion files and sends claim targets to the Core reader."
+
+[[evidence]]
+id = "adopt-evaluation"
+at = "lines:260-324"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## Replaying a Run",
+  "code.evidence.attachments",
+]
+note = "Validates replay bindings, encodes the assessment and submits it with inputs and companion files to Core."
+
+[[evidence]]
+id = "read-public"
+at = "lines:325-366"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.extensions#heading:### Derived Records",
+  "code.evidence.attachments",
+]
+note = "Decodes local and linked assessment records and checks that an archive applies to its owner."
+
+[[evidence]]
+id = "recover"
+at = "lines:260-324"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "agents#heading:#### Security",
+  "code.evidence.attachments",
+]
+note = "Recording an assessment stages its local summary and stores the attachment under its owner and confidentiality policy."
+
+[meta]
 title = "crates/evidence-assess/src/records.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-assess/src/records.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-13" }
-note = "Module documentation, imports and the format version of assessment records and archives."
-evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
-
-[[claims]]
-id = "outcome-and-result"
-select = { lines = "16-46" }
-note = "A claim's outcome is a value, a refusal, or a failure with its error, recorded with the request and question it came from."
-evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
-
-[[claims]]
-id = "method-run-file-archive"
-select = { lines = "48-102" }
-note = "The kind of evaluation, evaluator and model; a run named by the identity of its archive; the assessment record of one pair as runs in recorded order; and the archive holding all results and the complete exchange."
-evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
-
-[[claims]]
-id = "assessment-file"
-select = { lines = "104-133" }
-note = "Assessment record data structures and archive metadata bound to the pair's evidence ID."
-evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
-
-[[claims]]
-id = "check-path"
-select = { lines = "224-230" }
-note = "Validates evaluation record inputs and companion data before storing them."
-evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
-
-[[claims]]
-id = "record-validate"
-select = { lines = 230 }
-note = "A run with no results is not recorded; every version it names must still be in the object store, and results are grouped by the pair whose claims were evaluated, so cited pairs get no record."
-evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
-
-[[claims]]
-id = "record-write"
-select = { lines = 230 }
-note = "Stores the archive first, protected according to the evaluated inputs, under the identity that names the run, then appends the run to the record of every pair in one transaction."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-]
-
-[[claims]]
-id = "read-archive"
-select = { lines = "128-324" }
-note = "Reads an archive back only if it matches its identity and agrees with the record that names it."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-]
-
-[[claims]]
-id = "core-capture"
-select = { lines = "254-269" }
-note = "Validates the companion files and sends claim targets to the Core reader."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence.snapshot", select = { whole = true } },
-]
-
-[[claims]]
-id = "adopt-evaluation"
-select = { lines = "260-324" }
-note = "Validates replay bindings, encodes the assessment and submits it with inputs and companion files to Core."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence.attachments" },
-]
-
-[[claims]]
-id = "read-public"
-select = { lines = "325-366" }
-note = "Decodes local and linked assessment records and checks that an archive applies to its owner."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "spec.extensions", select = { heading = "### Derived Records" } },
-  { ref = "code.evidence.attachments" },
-]
-
-[[claims]]
-id = "recover"
-select = { lines = "260-324" }
-note = "Recording an assessment stages its local summary and stores the attachment under its owner and confidentiality policy."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "agents", select = { heading = "#### Security" } },
-  { ref = "code.evidence.attachments" },
-]

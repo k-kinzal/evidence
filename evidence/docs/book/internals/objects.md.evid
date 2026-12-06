@@ -1,119 +1,117 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.internals.objects"
+subject = "../../../../docs/book/internals/objects.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-4"
+from = ["spec.ledger#heading:## The Object Store", "code.evidence-ledger.objects.lib#lines:1-19"]
+note = "Objects hold the bytes that records name, as The Object Store states."
+
+[[evidence]]
+id = "the-model"
+at = "heading:## Local objects and shared manifests"
+from = [
+  "spec.ledger#heading:## The Object Store",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "spec.ledger#heading:## Identity",
+  "code.evidence-ledger.objects.store#lines:11-48",
+  "code.evidence-ledger.objects.store#lines:179-205",
+  "code.evidence-ledger.objects.chunks#lines:1-14",
+  "code.evidence.layout#lines:395-398",
+  "code.evidence.replay#lines:371-375",
+  "code.evidence.adoption#lines:423-429",
+]
+note = "The local store keeps blobs, trees, and sealed objects for this worktree, the shared plain, replay, and pins stores hold manifests of at most 4 MiB parts for peers and Git, and the identity never depends on the storage."
+
+[[evidence]]
+id = "the-first-snapshot"
+at = "heading:## The First Snapshot"
+from = [
+  "spec.ledger#heading:## The Object Store",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "spec.ledger#heading:## Confidentiality",
+  "code.evidence-ledger.objects.store#lines:237-287",
+  "code.evidence.plain#lines:16-39",
+  "code.evidence-ledger.shared#lines:342-394",
+  "code.evidence.distributed.store#lines:91-94",
+  "code.evidence.layout#lines:308-324",
+  "code.evidence.layout#lines:470-492",
+  "test.evidence-ledger.objects.chunks#lines:14-60",
+]
+note = "After the first pin the blob sits under its two-digit fan-out uncompressed, the shared manifest and part appear in the plain and exchanged stores, the key is created on the first changing operation, and the Git rules and records are written."
+
+[[evidence]]
+id = "productions-and-the-lockfile"
+at = "heading:## Production observations and adoptions"
+from = [
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "code.evidence.adoption#lines:22-70",
+  "code.evidence.adoption#lines:105-134",
+  "code.evidence.plain#lines:45-48",
+  "code.evidence-ledger.shared#lines:340",
+  "test.evidence-cli.cli#lines:1169-1258",
+]
+note = "The accepted Ledger record identifies the shared manifest used to restore a public snapshot."
+
+[[evidence]]
+id = "directories"
+at = "heading:## Directories"
+from = [
+  "spec.ledger#heading:## Identity",
+  "code.evidence-ledger.objects.tree#lines:1-6",
+  "code.evidence-ledger.objects.tree#lines:8-50",
+  "code.evidence-ledger.objects.tree#lines:97-114",
+  "code.evidence-ledger.objects.store#lines:859-899",
+  "code.evidence.adoption#lines:22-70",
+  "test.evidence-ledger.objects.store#lines:17-52",
+  "test.evidence-ledger.objects.store#lines:154-185",
+]
+note = "A tree records sorted names, object IDs, and entry kinds. The executable bit and symbolic link target affect tree identity."
+
+[[evidence]]
+id = "large-files"
+at = "heading:## Large Files"
+from = [
+  "spec.ledger#heading:## Identity",
+  "code.evidence-ledger.objects.chunks#lines:216-252",
+  "code.evidence-ledger.objects.chunks#lines:254-273",
+  "test.evidence-ledger.objects.chunks#lines:14-60",
+  "test.evidence-cli.cli#lines:1169-1258",
+]
+note = "Shared content is split into 4 MiB parts plus a terminal part listed in order in a manifest recording the whole digest, while the local blob stays whole under the file's identity."
+
+[[evidence]]
+id = "encrypted-material"
+at = "heading:## Encrypted Material"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## Confidentiality",
+  "code.evidence-ledger.objects.store#lines:289-332",
+  "code.evidence-ledger.objects.cipher#lines:81-115",
+  "code.evidence.layout#lines:341-362",
+  "code.evidence.replay#lines:141-221",
+  "code.evidence.adoption#lines:423-473",
+  "test.evidence.project#lines:488-611",
+  "test.evidence-ledger.objects.store#lines:499-555",
+]
+note = "An accepted record refers to the shared representation for its grant. Confidential definitions, pins and observations are protected."
+
+[[evidence]]
+id = "verification-and-cleanup"
+at = "heading:## Verification and Cleanup"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## The Object Store",
+  "code.evidence-ledger.objects.store#lines:456-474",
+  "code.evidence-ledger.objects.chunks#lines:154-191",
+  "code.evidence.distributed.inspect#lines:500-530",
+  "test.evidence-ledger.objects.store#lines:297-315",
+  "test.evidence-cli.distributed#lines:1426-1482",
+]
+note = "Objects and parts are checked against their identities on every read, and `evidence gc` verifies the stores and collects unreferenced local objects."
+
+[meta]
 title = "Objects"
 tags = ["docs"]
-subject = "../../../../docs/book/internals/objects.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-4" }
-note = "Objects hold the bytes that records name, as The Object Store states."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence-ledger.objects.lib", select = { lines = "1-19" } },
-]
-
-[[claims]]
-id = "the-model"
-select = { heading = "## Local objects and shared manifests" }
-note = "The local store keeps blobs, trees, and sealed objects for this worktree, the shared plain, replay, and pins stores hold manifests of at most 4 MiB parts for peers and Git, and the identity never depends on the storage."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-ledger.objects.store", select = { lines = "11-48" } },
-  { ref = "code.evidence-ledger.objects.store", select = { lines = "179-205" } },
-  { ref = "code.evidence-ledger.objects.chunks", select = { lines = "1-14" } },
-  { ref = "code.evidence.layout", select = { lines = "395-398" } },
-  { ref = "code.evidence.replay", select = { lines = "371-375" } },
-  { ref = "code.evidence.adoption", select = { lines = "423-429" } },
-]
-
-[[claims]]
-id = "the-first-snapshot"
-select = { heading = "## The First Snapshot" }
-note = "After the first pin the blob sits under its two-digit fan-out uncompressed, the shared manifest and part appear in the plain and exchanged stores, the key is created on the first changing operation, and the Git rules and records are written."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence-ledger.objects.store", select = { lines = "237-287" } },
-  { ref = "code.evidence.plain", select = { lines = "16-39" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "342-394" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "91-94" } },
-  { ref = "code.evidence.layout", select = { lines = "308-324" } },
-  { ref = "code.evidence.layout", select = { lines = "470-492" } },
-  { ref = "test.evidence-ledger.objects.chunks", select = { lines = "14-60" } },
-]
-
-[[claims]]
-id = "productions-and-the-lockfile"
-select = { heading = "## Production observations and adoptions" }
-note = "The accepted Ledger record identifies the shared manifest used to restore a public snapshot."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "code.evidence.adoption", select = { lines = "22-70" } },
-  { ref = "code.evidence.adoption", select = { lines = "105-134" } },
-  { ref = "code.evidence.plain", select = { lines = "45-48" } }, { ref = "code.evidence-ledger.shared", select = { lines = 340 } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1169-1258" } },
-]
-
-[[claims]]
-id = "directories"
-select = { heading = "## Directories"  }
-note = "A tree records sorted names, object IDs, and entry kinds. The executable bit and symbolic link target affect tree identity."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-ledger.objects.tree", select = { lines = "1-6" } },
-  { ref = "code.evidence-ledger.objects.tree", select = { lines = "8-50" } },
-  { ref = "code.evidence-ledger.objects.tree", select = { lines = "97-114" } },
-  { ref = "code.evidence-ledger.objects.store", select = { lines = "859-899" } },
-  { ref = "code.evidence.adoption", select = { lines = "22-70" } },
-  { ref = "test.evidence-ledger.objects.store", select = { lines = "17-52" } },
-  { ref = "test.evidence-ledger.objects.store", select = { lines = "154-185" } },
-]
-
-[[claims]]
-id = "large-files"
-select = { heading = "## Large Files" }
-note = "Shared content is split into 4 MiB parts plus a terminal part listed in order in a manifest recording the whole digest, while the local blob stays whole under the file's identity."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "code.evidence-ledger.objects.chunks", select = { lines = "216-252" } },
-  { ref = "code.evidence-ledger.objects.chunks", select = { lines = "254-273" } },
-  { ref = "test.evidence-ledger.objects.chunks", select = { lines = "14-60" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1169-1258" } },
-]
-
-[[claims]]
-id = "encrypted-material"
-select = { heading = "## Encrypted Material"  }
-note = "An accepted record refers to the shared representation for its grant. Confidential definitions, pins and observations are protected."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence-ledger.objects.store", select = { lines = "289-332" } },
-  { ref = "code.evidence-ledger.objects.cipher", select = { lines = "81-115" } },
-  { ref = "code.evidence.layout", select = { lines = "341-362" } },
-  { ref = "code.evidence.replay", select = { lines = "141-221" } },
-  { ref = "code.evidence.adoption", select = { lines = "423-473" } },
-  { ref = "test.evidence.project", select = { lines = "488-611" } },
-  { ref = "test.evidence-ledger.objects.store", select = { lines = "499-555" } },
-]
-
-[[claims]]
-id = "verification-and-cleanup"
-select = { heading = "## Verification and Cleanup" }
-note = "Objects and parts are checked against their identities on every read, and `evidence gc` verifies the stores and collects unreferenced local objects."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence-ledger.objects.store", select = { lines = "456-474" } },
-  { ref = "code.evidence-ledger.objects.chunks", select = { lines = "154-191" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "500-530" } },
-  { ref = "test.evidence-ledger.objects.store", select = { lines = "297-315" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1426-1482" } },
-]

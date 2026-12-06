@@ -1,9 +1,9 @@
-//! Plans and runs productions and adopts their results for `evidence update`.
+//! Plans and runs automated commands and adopts their results for `evidence update`.
 //!
 //! Each run reads every input from the object store, capturing editable inputs first, and
 //! records the versions the command read. A single journal transaction adopts the new
-//! subject, run record, generated claims, and their pins after a successful run. A failed
-//! run records only the failed attempt.
+//! subject and run record after schema check, optional verification, and locator evaluation.
+//! A failed run records only the failed attempt.
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
@@ -11,30 +11,30 @@ use std::time::Instant;
 
 use evidence_ledger::objects::ObjectId;
 use jiff::Timestamp;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::adoption::AdoptedSubjects;
 use crate::error::{Error, Result};
 use crate::exec::{self, RunContext, RunInput};
 use crate::fingerprint;
 use crate::format::{
-    Claim, ContentMode, ContentRecord, Diagnostic, FailedAttempt, Format, InputVersion, Output,
-    PinRecord, Production, Reference, RunRecord, RunStatus, document,
+    Command, ContentMode, ContentRecord, Diagnostic, EvidenceEntry, FailedAttempt, FromRefs,
+    InputVersion, RunRecord, RunStatus, document,
 };
 use crate::layout::Layout;
-use crate::pin::{self, PinSource};
-use crate::snapshot::{ResolveError, Resolver, Version, capture, disk_snapshot, snapshot_filter};
-use crate::status::production_reasons;
+use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot, snapshot_filter};
+use crate::status::command_reasons;
 use crate::storage_policy;
+use crate::subject_schema;
 use crate::workspace::{Node, Pair, Workspace};
 
 /// Options of [`crate::Project::update`].
 #[derive(Debug, Clone, Default)]
 pub struct UpdateOptions {
-    /// Ids or paths to update. Empty means the whole project (only productions with a reason
+    /// Ids or paths to update. Empty means the whole project (only commands with a reason
     /// to run).
     pub targets: Vec<String>,
-    /// Run every selected production regardless of interval and freshness, using any
+    /// Run every selected command regardless of refresh interval and freshness, using any
     /// fixed input revisions declared in the definition.
     pub force: bool,
     /// Do not re-run dependents outside the selection; only report them.
@@ -45,11 +45,11 @@ pub struct UpdateOptions {
     pub jobs: Option<usize>,
 }
 
-/// A reason to run a production.
+/// A reason to run a command.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct RunReason {
     /// Stable code: `requested`, `forced`, `due`, `never-run`, `production-changed`,
-    /// `input-changed`, `output-missing`, `modified`, `member-changed`.
+    /// `input-changed`, `storage-changed`, `output-missing`, `modified`.
     pub code: String,
     /// Explanation.
     pub message: String,
@@ -76,25 +76,12 @@ pub struct ContentChange {
     pub previous: Option<String>,
 }
 
-/// What a run did to its generated claims.
-#[derive(Debug, Clone, Default, Serialize)]
-pub struct ClaimChanges {
-    /// Claims that did not exist before.
-    pub added: Vec<String>,
-    /// Claims whose definition changed.
-    pub updated: Vec<String>,
-    /// Claims no longer returned (deleted together with their pins).
-    pub removed: Vec<String>,
-    /// Claims returned unchanged.
-    pub unchanged: Vec<String>,
-}
-
 /// An input as a run used it.
 #[derive(Debug, Clone, Serialize)]
 pub struct InputUsed {
     /// Input name.
     pub name: String,
-    /// Evidence id.
+    /// Resolved Ledger evidence id.
     pub id: String,
     /// Snapshot read.
     pub snapshot: String,
@@ -105,15 +92,13 @@ pub struct InputUsed {
     pub fixed: bool,
 }
 
-/// What happened to one production.
+/// What happened to one command run.
 #[derive(Debug, Clone, Serialize)]
 pub struct RunReport {
     /// Evidence id.
     pub id: String,
-    /// Production name.
+    /// Command name.
     pub production: String,
-    /// What the production writes.
-    pub writes: Vec<Output>,
     /// Why it ran.
     pub reasons: Vec<RunReason>,
     /// Result (`None` in a dry run).
@@ -121,15 +106,9 @@ pub struct RunReport {
     /// Run id.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub run: Option<String>,
-    /// Subject result (for productions that write the subject).
+    /// Subject result.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub content: Option<ContentChange>,
-    /// Claim results (for productions that write claims).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub claims: Option<ClaimChanges>,
-    /// Claims pinned automatically (the claims the run returned).
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub pinned: Vec<String>,
     /// Inputs as used.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub inputs: Vec<InputUsed>,
@@ -159,7 +138,7 @@ pub struct UpdateReport {
     /// Runs in execution order.
     pub runs: Vec<RunReport>,
     /// Pairs whose current inputs or references changed in this update but that did not run
-    /// (their claims may need a new pin).
+    /// (their manual evidence entries may need a new pin).
     pub affected: Vec<String>,
     /// Selected pairs that were not run.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -170,7 +149,7 @@ pub struct UpdateReport {
     /// Incoming changes and distributed worktree problems.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub distributed: Vec<crate::distributed::Issue>,
-    /// Accepted encrypted snapshots recovered from their exact inputs during this update.
+    /// Accepted snapshots recovered during this update.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub restored: Vec<String>,
     /// Problems found while discovering and validating definitions in scope.
@@ -222,8 +201,7 @@ pub(crate) fn execute_plan(
     blocked: &BTreeSet<String>,
     work: &mut crate::distributed::Worktree,
 ) -> Result<UpdateReport> {
-    let load_workspace = || Workspace::load(layout);
-    let mut ws = load_workspace()?;
+    let mut ws = Workspace::load(layout)?;
     let mut report = UpdateReport {
         dry_run: opts.dry_run,
         ..UpdateReport::default()
@@ -252,14 +230,14 @@ pub(crate) fn execute_plan(
             };
             for pair in pairs {
                 if selected.insert(pair.id.clone())
-                    && pair.file.productions.is_empty()
+                    && pair.file.subject_producer().is_none()
                     && !locked(pair)
                 {
                     report.skipped.push(Skipped {
                         id: pair.id.clone(),
                         code: "nothing-to-run".into(),
                         message: format!(
-                            "nothing to run: `{}` has no productions (its editable \
+                            "nothing to run: `{}` has no automated command (its editable \
                              subject is maintained separately)",
                             pair.id
                         ),
@@ -323,19 +301,22 @@ pub(crate) fn execute_plan(
             if restored.contains(&pair.id) && !opts.force {
                 continue;
             }
-            let Some(production) = pair.file.production(&node.production) else {
+            let Some((entry, cmd_name, Some(cmd))) = pair.file.subject_producer() else {
                 continue;
             };
+            if cmd_name != node.command {
+                continue;
+            }
             let plan = Plan {
                 selected: &selected,
                 explicit,
                 changed: &changed,
             };
-            let reasons = decide(&ws, &node, pair, production, &plan, opts, now);
+            let reasons = decide(&ws, &node, pair, entry, cmd_name, cmd, &plan, opts, now);
             if reasons.is_empty() {
-                tracing::debug!(id = %pair.id, production = %production.name, "up to date");
+                tracing::debug!(id = %pair.id, command = %cmd_name, "up to date");
             } else {
-                tracing::info!(id = %pair.id, production = %production.name, "planned");
+                tracing::info!(id = %pair.id, command = %cmd_name, "planned");
                 planned.push((
                     node,
                     reasons,
@@ -350,21 +331,13 @@ pub(crate) fn execute_plan(
         }
         if opts.dry_run {
             for (node, reasons, _) in planned {
-                let writes = ws
-                    .get(&node.pair)
-                    .and_then(|p| p.file.production(&node.production))
-                    .map(|p| p.writes.clone())
-                    .unwrap_or_default();
                 report.runs.push(RunReport {
                     id: node.pair.clone(),
-                    production: node.production.clone(),
-                    writes,
+                    production: node.command.clone(),
                     reasons,
                     status: None,
                     run: None,
                     content: None,
-                    claims: None,
-                    pinned: Vec::new(),
                     inputs: Vec::new(),
                     message: None,
                     duration_ms: 0,
@@ -391,15 +364,7 @@ pub(crate) fn execute_plan(
     }
 
     let ran_pairs: HashSet<String> = ran.iter().map(|n| n.pair.clone()).collect();
-    let changed_pairs: HashSet<String> = changed
-        .iter()
-        .filter(|n| {
-            ws.get(&n.pair)
-                .and_then(|p| p.file.production(&n.production))
-                .is_some_and(Production::writes_subject)
-        })
-        .map(|n| n.pair.clone())
-        .collect();
+    let changed_pairs: HashSet<String> = changed.iter().map(|n| n.pair.clone()).collect();
     report.affected = affected(&ws, &changed_pairs, &ran_pairs);
     report.restored = restored.into_iter().collect();
     report.restored.sort();
@@ -424,7 +389,7 @@ pub(crate) fn execute_plan(
                 format!("{} needs its accepted plaintext snapshot", pair.id)
             } else {
                 format!(
-                    "{} needs the exact input versions for its accepted snapshot",
+                    "{} needs the project key or exact input versions for its accepted snapshot",
                     pair.id
                 )
             },
@@ -499,11 +464,14 @@ struct Plan<'a> {
     changed: &'a HashSet<Node>,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn decide(
     ws: &Workspace,
     node: &Node,
     pair: &Pair,
-    production: &Production,
+    entry: &EvidenceEntry,
+    cmd_name: &str,
+    cmd: &Command,
     plan: &Plan<'_>,
     opts: &UpdateOptions,
     now: Timestamp,
@@ -514,14 +482,10 @@ fn decide(
         .into_iter()
         .filter(|d| plan.changed.contains(d))
         .map(|d| {
-            if d.pair == pair.id {
-                RunReason::new("input-changed", "the subject changed in this run")
-            } else {
-                RunReason::new(
-                    "input-changed",
-                    format!("upstream `{}` changed in this run", d.pair),
-                )
-            }
+            RunReason::new(
+                "input-changed",
+                format!("upstream `{}` changed in this run", d.pair),
+            )
         })
         .collect();
     if !plan.explicit || named {
@@ -531,7 +495,7 @@ fn decide(
         if named {
             return vec![RunReason::new("requested", "requested")];
         }
-        let mut reasons: Vec<RunReason> = production_reasons(ws, pair, production, now)
+        let mut reasons: Vec<RunReason> = command_reasons(ws, pair, entry, cmd_name, cmd, now)
             .into_iter()
             .filter(|r| RUN_CODES.contains(&r.code))
             .map(|r| RunReason::new(r.code, r.message))
@@ -553,11 +517,8 @@ struct Staged {
     run: String,
     tmp: PathBuf,
     /// The new subject (in `tmp`) and its snapshot.
-    output: Option<Version>,
-    pinned_editable: Option<Version>,
+    output: Version,
     inputs: BTreeMap<String, InputVersion>,
-    claims: Option<Vec<Claim>>,
-    pins: BTreeMap<String, PinRecord>,
     locator: BTreeMap<String, String>,
     plan: ExecutionPlan,
 }
@@ -646,7 +607,7 @@ fn run_id(node: &Node, now: Timestamp) -> String {
     let seed = format!(
         "{}\n{}\n{}\n{}",
         node.pair,
-        node.production,
+        node.command,
         now.as_nanosecond(),
         std::process::id()
     );
@@ -664,13 +625,13 @@ fn execute(
     let run = run_id(node, now);
     let tmp = layout.tmp_dir().join(&run);
     let mut inputs = BTreeMap::new();
-    tracing::info!(id = %node.pair, production = %node.production, run = %run, "running");
+    tracing::info!(id = %node.pair, command = %node.command, run = %run, "running");
     let result = stage(layout, ws, node, plan, &run, &tmp, &mut inputs);
     match result {
         Ok(staged) => Ok(staged),
         Err(message) => {
             let _ = std::fs::remove_dir_all(&tmp);
-            tracing::warn!(id = %node.pair, production = %node.production, error = %message, "failed");
+            tracing::warn!(id = %node.pair, command = %node.command, error = %message, "failed");
             Err(Failure {
                 run,
                 message,
@@ -686,8 +647,8 @@ fn file_name(pair: &Pair) -> std::ffi::OsString {
         .map_or_else(|| "subject".into(), std::ffi::OsStr::to_os_string)
 }
 
-/// Runs one production in `tmp` and checks everything it returned. Nothing outside `tmp`
-/// and the object store is changed.
+/// Runs one command in `tmp` and checks its output. Nothing outside `tmp` and the object
+/// store is changed.
 #[allow(clippy::too_many_lines)]
 fn stage(
     layout: &Layout,
@@ -701,23 +662,31 @@ fn stage(
     let pair = ws
         .get(&node.pair)
         .ok_or_else(|| format!("unknown evidence `{}`", node.pair))?;
-    let production = pair
-        .file
-        .production(&node.production)
-        .ok_or_else(|| format!("`{}` has no production `{}`", pair.id, node.production))?;
+    let (entry, cmd_name, Some(cmd)) = pair.file.subject_producer().ok_or_else(|| {
+        format!("`{}` has no automated command `{}`", pair.id, node.command)
+    })?
+    else {
+        return Err(format!("`{}` has no command `{}`", pair.id, node.command));
+    };
+    if cmd_name != node.command {
+        return Err(format!("`{}` has no command `{}`", pair.id, node.command));
+    }
     let resolver = Resolver::new(ws);
     let store = ws.store();
     let io = |p: &Path, e: std::io::Error| format!("{}: {e}", p.display());
     std::fs::create_dir_all(tmp.join("out")).map_err(|e| io(tmp, e))?;
     plan.validate(pair)?;
 
+    let prepared_schema =
+        subject_schema::prepare(pair, layout.root()).map_err(|problem| problem.message)?;
+
     // Store each resolved input version, then materialize that version for the command.
     let mut run_inputs = Vec::new();
     let mut versions = BTreeMap::new();
-    for input in &production.inputs {
-        let name = input.name().to_owned();
+    for (alias, input) in entry.from.entries() {
+        let name = FromRefs::input_name(alias, input);
         let version = resolver
-            .version_of(input)
+            .version_of(pair, input)
             .map_err(|e| format!("input `{name}`: {e}"))?;
         let stored = resolver
             .keep(&version)
@@ -727,7 +696,8 @@ fn stage(
         let fragment = resolver
             .fragment(&stored, input.path(), input.selector())
             .map_err(|e| format!("input `{name}`: {e}"))?;
-        let target_name = ws.get(input.id()).map_or_else(|| "input".into(), file_name);
+        let target_pair = ws.resolve_ref(pair, input);
+        let target_name = target_pair.map_or_else(|| "input".into(), file_name);
         let dir = tmp.join("inputs").join(&name);
         std::fs::create_dir_all(&dir).map_err(|e| io(&dir, e))?;
         let path = dir.join(target_name);
@@ -739,11 +709,12 @@ fn stage(
             Some(inner) => path.join(inner),
             None => path,
         };
+        let resolved_id = target_pair.map_or_else(|| input.target.clone(), |p| p.id.clone());
         used.insert(
             name.clone(),
             InputVersion {
                 directory: stored.object().kind == evidence_ledger::objects::ObjectKind::Tree,
-                id: input.id().to_owned(),
+                id: resolved_id.clone(),
                 snapshot,
                 storage,
                 fragment,
@@ -752,7 +723,7 @@ fn stage(
         );
         versions.insert(name.clone(), stored);
         run_inputs.push(RunInput {
-            id: input.id().to_owned(),
+            id: resolved_id,
             name,
             path,
             snapshot: snapshot.to_string(),
@@ -762,67 +733,36 @@ fn stage(
         });
     }
 
-    let supplied_version = |r: &Reference| {
-        production
-            .inputs
-            .iter()
-            .find(|i| i.id() == r.id() && !i.is_fixed())
-            .and_then(|i| versions.get(i.name()))
-    };
-    let replaces_claims = production
-        .writes_claims()
-        .then_some(production.name.as_str());
-    let mut deps = storage_policy::subject_dependencies(pair, replaces_claims, &mut |r| {
-        if let Some(version) = (!r.is_fixed()).then(|| supplied_version(r)).flatten() {
-            return version.storage();
+    let mut deps = storage_policy::subject_dependencies(pair, &mut |r| {
+        if !r.is_fixed()
+            && let Some(target_id) = pair.resolve_target(&r.target)
+            && let Some(found) = used.values().find(|u| u.id == target_id && !u.fixed)
+        {
+            return found.storage;
         }
-        storage_policy::reference_storage(&resolver, r)
+        storage_policy::reference_storage(&resolver, pair, r)
     });
     for input in used.values() {
         deps.add(&input.id, input.storage);
     }
-    if production.writes_subject()
-        && production.uses_previous_subject()
+    if cmd.uses_previous_subject()
         && let Some(content) = pair.file.state.as_ref().and_then(|s| s.content.as_ref())
         && content.storage != crate::format::SnapshotStorage::Plain
     {
         deps.add("previous subject", Some(content.storage));
     }
-    let preliminary_storage = deps.decide(&resolver, pair).map_err(|e| e.to_string())?;
+    let storage = deps.decide(&resolver, pair).map_err(|e| e.to_string())?;
 
     // The current version of the subject, materialized for `{subject}`.
     let subject_dir = tmp.join("subject");
     std::fs::create_dir_all(&subject_dir).map_err(|e| io(&subject_dir, e))?;
     let subject_copy = subject_dir.join(file_name(pair));
-    let current = match match pair.file.content_mode() {
-        ContentMode::Produced => resolver.current(pair),
-        ContentMode::Editable => {
-            capture(&pair.subject_path, &pair.subject_rel, preliminary_storage)
-        }
-    } {
+    let current = match resolver.current(pair) {
         Ok(version) => {
-            match &version {
-                Version::Captured {
-                    bytes: Some(bytes), ..
-                } => {
-                    std::fs::write(&subject_copy, bytes.as_slice())
-                        .map_err(|e| io(&subject_copy, e))?;
-                }
-                Version::Captured { path, .. } => {
-                    let id = store
-                        .put_path_filtered(path, &snapshot_filter)
-                        .map_err(|e| format!("subject: {e}"))?;
-                    store
-                        .materialize(&id, &subject_copy)
-                        .map_err(|e| format!("subject: {e}"))?;
-                }
-                Version::Stored(_, _) | Version::Frozen(_, _) => {
-                    version
-                        .read_store(store)
-                        .materialize_ref(version.object(), &subject_copy)
-                        .map_err(|e| format!("subject: {e}"))?;
-                }
-            }
+            version
+                .read_store(store)
+                .materialize_ref(version.object(), &subject_copy)
+                .map_err(|e| format!("subject: {e}"))?;
             Some(version)
         }
         Err(ResolveError::NeverProduced(_) | ResolveError::SubjectMissing(_)) => None,
@@ -833,28 +773,25 @@ fn stage(
     let cache = layout.cache_dir(&pair.id);
     std::fs::create_dir_all(&cache).map_err(|e| io(&cache, e))?;
     let output = tmp.join("out").join(file_name(pair));
-    let claims_path = tmp.join("claims.json");
-    let reconstruction =
-        if state.runs.contains_key(&production.name) || production.reconstruct.is_empty() {
-            None
-        } else {
-            AdoptedSubjects::for_id(layout, &pair.id)
-                .map_err(|e| e.to_string())?
-                .entry(&pair.id)
-                .acquisition
-                .filter(|a| a.production == production.name)
-        };
+    let reconstruction = if state.runs.contains_key(cmd_name) || !cmd.can_reacquire() {
+        None
+    } else {
+        AdoptedSubjects::for_id(layout, &pair.id)
+            .map_err(|e| e.to_string())?
+            .entry(&pair.id)
+            .acquisition
+            .filter(|a| a.command == cmd_name)
+    };
     let ctx = RunContext {
         id: pair.id.clone(),
         root: layout.root().to_path_buf(),
         dir: pair.evid_dir().to_path_buf(),
-        subject: subject_copy.clone(),
+        subject: subject_copy,
         output: output.clone(),
-        claims: claims_path.clone(),
         cache,
         context_file: tmp.join("context.json"),
         inputs: run_inputs,
-        reconstruction: reconstruction
+        locators: reconstruction
             .as_ref()
             .map(|source| source.locator.clone())
             .unwrap_or_default(),
@@ -862,80 +799,69 @@ fn stage(
     write_context(
         &ctx,
         pair,
-        production,
+        cmd_name,
         run,
         current.as_ref().map(Version::snapshot),
         &state,
     )?;
     let timeout = layout.config().config.execution.timeout.map(|t| t.0);
-    let mut action = production.action();
-    if reconstruction.is_some() {
-        action.run.clone_from(&production.reconstruct);
-    }
-    let stdout_to = if production.writes_subject() {
-        &output
+    let exec_spec = if reconstruction.is_some()
+        && let Some(repro) = &cmd.reproduce
+    {
+        repro.exec_spec(cmd)
     } else {
-        &claims_path
+        cmd.exec_spec()
     };
-    exec::run_action(&ctx, &action, Some(stdout_to), timeout)?;
+    exec::run_spec(&ctx, exec_spec, Some(&output), timeout)?;
 
-    if let Some(name) = &production.marker_input {
-        let input = production
-            .inputs
-            .iter()
-            .find(|input| input.name() == name)
-            .ok_or_else(|| format!("unknown marker input `{name}`"))?;
-        let version = versions
-            .get(name)
-            .ok_or_else(|| format!("missing captured marker input `{name}`"))?;
-        let source = resolver
-            .text(version, input.path())
-            .map_err(|e| format!("marker input `{name}`: {e}"))?;
-        finish_command_markers(&output, &source)?;
+    let meta = std::fs::symlink_metadata(&output).map_err(|_| {
+        format!(
+            "`{}` succeeded but did not write {{output}} (use `stdout = true` to capture its output)",
+            cmd.program()
+        )
+    })?;
+    if meta.is_symlink() {
+        return Err("command output must not be a symbolic link".into());
+    }
+    check_output_tree(&output)?;
+    let snapshot_fn = || {
+        evidence_ledger::objects::hash_path_filtered(&output, &snapshot_filter)
+            .map_err(|e| e.to_string())
+    };
+    if let Err(problem) = subject_schema::well_formed(&output, pair.format()) {
+        return Err(format!("output is not well-formed: {problem}"));
+    }
+    if let Some(schema) = &prepared_schema {
+        let violations = schema.check_path(&output);
+        if !violations.is_empty() {
+            return Err(format!(
+                "output violates declared schema: {}",
+                violations.join("; ")
+            ));
+        }
+    }
+    let before_verify = snapshot_fn()?;
+    if let Some(verify) = &cmd.verify {
+        exec::run_spec(&ctx, verify.exec_spec(), None, timeout)
+            .map_err(|e| format!("verification failed: {e}"))?;
+    }
+    let output_snapshot = snapshot_fn()?;
+    if output_snapshot != before_verify {
+        return Err("output changed during verification".into());
     }
 
-    let output_snapshot = if production.writes_subject() {
-        let meta = std::fs::symlink_metadata(&output).map_err(|_| {
-            format!(
-                "`{}` succeeded but did not write {{output}} (use `stdout = true` to capture its output)",
-                production.program()
-            )
-        })?;
-        if meta.is_symlink() {
-            return Err("production output must not be a symbolic link".into());
-        }
-        check_output_tree(&output)?;
-        let snapshot = || {
-            evidence_ledger::objects::hash_path_filtered(&output, &snapshot_filter)
-                .map_err(|e| e.to_string())
-        };
-        if let Err(problem) = well_formed(&output, pair.format()) {
-            return Err(format!("output is not well-formed: {problem}"));
-        }
-        let before_verify = snapshot()?;
-        if let Some(verify) = &pair.file.verify {
-            exec::run_action(&ctx, verify, None, timeout)
-                .map_err(|e| format!("verification failed: {e}"))?;
-        }
-        let after = snapshot()?;
-        if after != before_verify {
-            return Err("output changed during validation".into());
-        }
-        Some(after)
-    } else {
-        None
-    };
     let reacquired = reconstruction.is_some();
     let locator = match reconstruction {
         Some(source) => {
-            let snapshot = output_snapshot.ok_or("reconstruction did not produce a subject")?;
-            let proof = source.proof.ok_or("the recorded acquisition has no content identity to verify; update it at the source")?;
+            let proof = source.proof.ok_or(
+                "the recorded acquisition has no content identity to verify; update it at the source",
+            )?;
             if !proof
                 .verifies(
                     layout,
                     &pair.id,
                     evidence_ledger::objects::ObjectRef {
-                        digest: snapshot,
+                        digest: output_snapshot,
                         kind: if output.is_dir() {
                             evidence_ledger::objects::ObjectKind::Tree
                         } else {
@@ -945,163 +871,40 @@ fn stage(
                 )
                 .map_err(|error| error.to_string())?
             {
-                return Err("reconstructed content does not match the recorded acquisition".into());
+                return Err(
+                    "reacquired content does not match the recorded acquisition".into(),
+                );
             }
             source.locator
         }
-        None => exec::locator(&ctx, &action, timeout)?,
+        None => match &cmd.reproduce {
+            Some(repro) if !repro.locate.is_empty() => exec::locate(&ctx, cmd, repro, timeout)?,
+            _ => BTreeMap::new(),
+        },
     };
 
-    let claims = if production.writes_claims() {
-        let returned = read_claims(&claims_path, production)?;
-        check_claims(pair, production, &returned)?;
-        Some(returned)
-    } else {
-        None
-    };
-    let other_version = |r: &Reference| {
-        if r.is_fixed() {
-            resolver.version_of(r)
-        } else {
-            supplied_version(r)
-                .cloned()
-                .ok_or_else(|| ResolveError::UnknownEvidence(r.id().to_owned()))
-        }
-    };
-    let mut claim_versions = BTreeMap::new();
-    for reference in claims.iter().flatten().flat_map(|claim| &claim.evidence) {
-        if reference.id() != pair.id || reference.is_fixed() {
-            let version = claim_versions
-                .entry((reference.id(), reference.version()))
-                .or_insert_with(|| other_version(reference));
-            deps.add(
-                reference.id(),
-                version.as_ref().ok().and_then(Version::storage),
-            );
-        }
-    }
-    let storage = deps.decide(&resolver, pair).map_err(|e| e.to_string())?;
-    let new_subject = output_snapshot.map(|snapshot| Version::Captured {
-        snapshot,
+    let new_subject = Version::Captured {
+        snapshot: output_snapshot,
         path: output,
         bytes: None,
         storage,
-    });
-    let mut pinned_editable = None;
-    let mut pins = BTreeMap::new();
-    if let Some(returned) = &claims {
-        let subject_version = new_subject
-            .clone()
-            .or(current)
-            .ok_or_else(|| "claims need a subject, and it does not exist".to_owned())?;
-        let subject_version = match subject_version {
-            Version::Captured {
-                snapshot, bytes, ..
-            } if new_subject.is_none() => {
-                let captured = Version::Captured {
-                    snapshot,
-                    path: subject_copy,
-                    bytes,
-                    storage,
-                };
-                pinned_editable = Some(captured.clone());
-                captured
-            }
-            Version::Frozen(snapshot, _) if new_subject.is_none() => {
-                let captured = Version::Frozen(snapshot, storage);
-                pinned_editable = Some(captured.clone());
-                captured
-            }
-            v => v,
-        };
-        let text = resolver
-            .text(&subject_version, None)
-            .map_err(|e| format!("claims: subject: {e}"))?;
-        let by = format!("production:{}", production.name);
-        let source = PinSource {
-            at: Timestamp::now(),
-            by: Some(&by),
-            run: Some(run),
-        };
-        let mut problems = Vec::new();
-        for claim in returned {
-            let version_of = |r: &Reference| -> std::result::Result<Version, ResolveError> {
-                if r.id() == pair.id && !r.is_fixed() {
-                    return Ok(subject_version.clone());
-                }
-                claim_versions
-                    .get(&(r.id(), r.version()))
-                    .cloned()
-                    .ok_or_else(|| ResolveError::UnknownEvidence(r.id().to_owned()))?
-            };
-            match pin::build(
-                &resolver,
-                claim,
-                &subject_version,
-                &text,
-                &version_of,
-                &source,
-            ) {
-                Ok(record) => {
-                    pins.insert(claim.id.clone(), record);
-                }
-                Err(e) => problems.push(format!("claim `{}`: {}", claim.id, e.join("; "))),
-            }
-        }
-        if !problems.is_empty() {
-            return Err(format!(
-                "claims contract violated (nothing adopted): {}",
-                problems.join("; ")
-            ));
-        }
-    }
+    };
     Ok(Staged {
         reacquired,
         run: run.to_owned(),
         tmp: tmp.to_path_buf(),
         output: new_subject,
-        pinned_editable,
         inputs: used.clone(),
-        claims,
-        pins,
         locator,
         plan: plan.clone(),
     })
-}
-
-fn well_formed(path: &Path, format: Format) -> Result<(), String> {
-    if path.is_dir() || !matches!(format, Format::Json | Format::Jsonl | Format::Toml) {
-        return Ok(());
-    }
-    let text = std::fs::read_to_string(path)
-        .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
-    match format {
-        Format::Json => {
-            serde_json::from_str::<serde_json::Value>(&text)
-                .map_err(|error| format!("invalid JSON: {error}"))?;
-        }
-        Format::Jsonl => {
-            for (index, line) in text.lines().enumerate() {
-                if !line.trim().is_empty() {
-                    serde_json::from_str::<serde_json::Value>(line)
-                        .map_err(|error| format!("line {}: invalid JSON: {error}", index + 1))?;
-                }
-            }
-        }
-        Format::Toml => {
-            toml::from_str::<toml::Value>(&text)
-                .map_err(|error| format!("invalid TOML: {error}"))?;
-        }
-        _ => {}
-    }
-    Ok(())
 }
 
 fn check_output_tree(path: &Path) -> Result<(), String> {
     let meta = std::fs::symlink_metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
     if meta.is_symlink() {
         return Err(format!(
-            "production output contains a symbolic link at {}",
+            "command output contains a symbolic link at {}",
             path.display()
         ));
     }
@@ -1112,105 +915,6 @@ fn check_output_tree(path: &Path) -> Result<(), String> {
         }
     }
     Ok(())
-}
-
-/// Replaces the command's range list with the marked document before it can be adopted.
-fn finish_command_markers(output: &Path, source: &str) -> Result<(), String> {
-    if !std::fs::symlink_metadata(output).is_ok_and(|meta| meta.is_file()) {
-        return Err("command markers: expected a JSON range list in {output}".into());
-    }
-    let ranges = std::fs::read_to_string(output)
-        .map_err(|e| format!("command markers: cannot read {{output}}: {e}"))?;
-    let marked = span_select::with_command_markers(source, &ranges).map_err(|e| e.to_string())?;
-    // Remove the command's file before writing so even a hard-linked output is left intact
-    // at its other paths.
-    std::fs::remove_file(output).map_err(|e| format!("command markers: {e}"))?;
-    std::fs::write(output, marked).map_err(|e| format!("command markers: {e}"))
-}
-
-/// The JSON a claims-writing production returns.
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct ClaimsOutput {
-    claims: Vec<Claim>,
-}
-
-fn read_claims(path: &Path, production: &Production) -> Result<Vec<Claim>, String> {
-    let text = std::fs::read_to_string(path).map_err(|_| {
-        format!(
-            "`{}` succeeded but did not write {{claims}} (an empty set is `{{\"claims\": []}}`)",
-            production.program()
-        )
-    })?;
-    let parsed: ClaimsOutput = serde_json::from_str(&text)
-        .map_err(|e| format!("claims contract violated: {{claims}} is not valid: {e}"))?;
-    Ok(parsed.claims)
-}
-
-/// Checks that generated claims belong to the production's namespace and that claim IDs
-/// remain unique after replacing the previous set. Generated claims may reference the
-/// subject, the production's inputs, and fixed revisions.
-fn check_claims(pair: &Pair, production: &Production, claims: &[Claim]) -> Result<(), String> {
-    let mut problems = Vec::new();
-    let mut seen = HashSet::new();
-    let state = pair.file.state();
-    for claim in claims {
-        if !production.owns(&claim.id) {
-            problems.push(format!(
-                "`{}` is outside the namespace `{}`",
-                claim.id,
-                production.namespace.as_deref().unwrap_or_default()
-            ));
-        }
-        if !seen.insert(claim.id.as_str()) {
-            problems.push(format!("`{}` is returned twice", claim.id));
-        }
-        if pair.file.claims.iter().any(|c| c.id == claim.id)
-            || state
-                .generated
-                .iter()
-                .any(|(p, cs)| *p != production.name && cs.iter().any(|c| c.id == claim.id))
-        {
-            problems.push(format!("`{}` collides with another claim", claim.id));
-        }
-        if claim.evidence.is_empty() {
-            problems.push(format!("`{}` has no evidence", claim.id));
-        }
-        for r in &claim.evidence {
-            if r.detail().alias.is_some() {
-                problems.push(format!("`{}`: `as` is only for inputs", claim.id));
-            }
-            let allowed = r.is_fixed()
-                || r.id() == pair.id
-                || production
-                    .inputs
-                    .iter()
-                    .any(|i| i.id() == r.id() && !i.is_fixed());
-            if !allowed {
-                problems.push(format!(
-                    "`{}` references `{}`, which is neither the subject, an input of `{}`, nor a \
-                     fixed revision (input-contract)",
-                    claim.id,
-                    r.key(),
-                    production.name
-                ));
-            }
-            if r.is_fixed() && r.revision().is_none() {
-                problems.push(format!(
-                    "`{}`: a fixed reference needs an explicit revision",
-                    claim.id
-                ));
-            }
-        }
-    }
-    if problems.is_empty() {
-        Ok(())
-    } else {
-        Err(format!(
-            "claims contract violated (nothing adopted): {}",
-            problems.join("; ")
-        ))
-    }
 }
 
 /// Adopts a staged run, or records a failed attempt, and reports it.
@@ -1226,20 +930,13 @@ fn adopt(
     now: Timestamp,
 ) -> RunReport {
     let pair = ws.get(&node.pair);
-    let writes = pair
-        .and_then(|p| p.file.production(&node.production))
-        .map(|p| p.writes.clone())
-        .unwrap_or_default();
     let mut report = RunReport {
         id: node.pair.clone(),
-        production: node.production.clone(),
-        writes,
+        production: node.command.clone(),
         reasons,
         status: Some(RunStatus::Failed),
         run: None,
         content: None,
-        claims: None,
-        pinned: Vec::new(),
         inputs: Vec::new(),
         message: None,
         duration_ms: 0,
@@ -1269,8 +966,6 @@ fn adopt(
         Err(message) => {
             report.status = Some(RunStatus::Failed);
             report.content = None;
-            report.claims = None;
-            report.pinned.clear();
             report.message = Some(message.clone());
             if let Err(e) =
                 record_failure(layout, ws, pair, node, report.run.as_deref(), &message, now)
@@ -1307,134 +1002,93 @@ fn adopt_staged(
     report: &mut RunReport,
 ) -> Result<RunStatus, String> {
     let text = staged.plan.validate(pair)?;
-    let production = pair
+    let (entry, cmd_name, Some(cmd)) = pair
         .file
-        .production(&node.production)
-        .ok_or("the production disappeared during the run")?;
+        .subject_producer()
+        .ok_or("the command disappeared during the run")?
+    else {
+        return Err("the command disappeared during the run".into());
+    };
+    if cmd_name != node.command {
+        return Err("the command changed during the run".into());
+    }
     let mut lock = AdoptedSubjects::for_id(layout, &pair.id).map_err(|e| e.to_string())?;
     let mut state = lock
-        .state(layout, &text)
+        .state(layout, &pair.id)
         .and_then(crate::protection::writable)
         .map_err(|e| format!("{}: {e}", pair.evid_rel))?;
-    if state.pins_locked && !staged.pins.is_empty() {
-        return Err(
-            "the existing shared pins are encrypted; open them before replacing them".into(),
-        );
-    }
-    let previous = lock.shared(&text).map_err(|e| e.to_string())?;
+    let previous = lock.shared(&pair.id);
     let previous_state = state.clone();
-    let mut changed = false;
     let resolver = Resolver::new(ws);
 
-    let mut published_subject = staged
-        .pinned_editable
-        .as_ref()
-        .map(|v| (v.object(), v.storage()));
     let mut tx = layout.journal().begin("run").map_err(|e| e.to_string())?;
     let layout = &layout.staging(&mut tx).map_err(|e| e.to_string())?;
-    if let Some(
-        version @ Version::Captured {
-            path: output,
-            snapshot,
-            storage,
-            ..
-        },
-    ) = &staged.output
+    let Version::Captured {
+        path: output,
+        snapshot,
+        storage,
+        ..
+    } = &staged.output
+    else {
+        return Err("invalid staged output".into());
+    };
+    let stored = resolver.keep(&staged.output).map_err(|e| e.to_string())?;
+    if stored.snapshot() != *snapshot {
+        return Err("the staged output changed during the run".into());
+    }
+    let published_subject = (stored.object(), stored.storage());
+    let directory = stored.object().kind == evidence_ledger::objects::ObjectKind::Tree;
+    let prev_snapshot = state.content.as_ref().map(|c| c.snapshot);
+    let content_changed = prev_snapshot != Some(*snapshot)
+        || state
+            .content
+            .as_ref()
+            .is_some_and(|c| c.directory != directory);
+    let changed = content_changed || state.content.as_ref().map(|c| c.storage) != Some(*storage);
+    if disk_snapshot(&pair.subject_path) != Some(*snapshot)
+        || pair.subject_path.is_dir() != directory
     {
-        let stored = resolver.keep(version).map_err(|e| e.to_string())?;
-        if stored.snapshot() != *snapshot {
-            return Err("the staged output changed during the run".into());
-        }
-        published_subject = Some((stored.object(), stored.storage()));
-        let directory = stored.object().kind == evidence_ledger::objects::ObjectKind::Tree;
-        let previous = state.content.as_ref().map(|c| c.snapshot);
-        let content_changed = previous != Some(*snapshot)
-            || state
-                .content
-                .as_ref()
-                .is_some_and(|c| c.directory != directory);
-        changed |= content_changed || state.content.as_ref().map(|c| c.storage) != Some(*storage);
-        if disk_snapshot(&pair.subject_path) != Some(*snapshot)
-            || pair.subject_path.is_dir() != directory
-        {
-            tx.stage_path(&pair.subject_path, output)
-                .map_err(|e| e.to_string())?;
-        }
-        state.content = Some(ContentRecord {
-            directory,
-            snapshot: *snapshot,
-            storage: *storage,
-            updated_at: if content_changed {
-                now
-            } else {
-                state.content.as_ref().map_or(now, |c| c.updated_at)
-            },
-            production: Some(production.name.clone()),
-            run: Some(staged.run.clone()),
-        });
-        state.shared_baseline = None;
-        report.content = Some(ContentChange {
-            changed: content_changed,
-            snapshot: snapshot.to_string(),
-            previous: previous.map(|p| p.to_string()),
-        });
+        tx.stage_path(&pair.subject_path, output)
+            .map_err(|e| e.to_string())?;
     }
-    if let Some(version) = &staged.pinned_editable {
-        resolver.keep(version).map_err(|e| e.to_string())?;
-        state.shared_baseline = None;
-    }
-    if let Some(claims) = &staged.claims {
-        let old = state.generated.remove(&production.name).unwrap_or_default();
-        let mut changes = ClaimChanges::default();
-        for c in claims {
-            match old.iter().find(|o| o.id == c.id) {
-                None => changes.added.push(c.id.clone()),
-                Some(o) if fingerprint::claim(o) != fingerprint::claim(c) => {
-                    changes.updated.push(c.id.clone());
-                }
-                Some(_) => changes.unchanged.push(c.id.clone()),
-            }
-        }
-        for o in &old {
-            if !claims.iter().any(|c| c.id == o.id) {
-                changes.removed.push(o.id.clone());
-                state.pins.remove(&o.id);
-            }
-        }
-        changed |=
-            !changes.added.is_empty() || !changes.updated.is_empty() || !changes.removed.is_empty();
-        for (id, record) in &staged.pins {
-            state.pins.insert(id.clone(), record.clone());
-        }
-        report.pinned = staged.pins.keys().cloned().collect();
-        if !claims.is_empty() {
-            state
-                .generated
-                .insert(production.name.clone(), claims.clone());
-        }
-        report.claims = Some(changes);
-    }
-    let fingerprint = fingerprint::production(&pair.file, production);
-    if let Some((output, _)) = published_subject
-        && staged.output.is_some()
-        && production.writes_subject()
+    state.content = Some(ContentRecord {
+        directory,
+        snapshot: *snapshot,
+        storage: *storage,
+        updated_at: if content_changed {
+            now
+        } else {
+            state.content.as_ref().map_or(now, |c| c.updated_at)
+        },
+        command: Some(cmd_name.to_owned()),
+        run: Some(staged.run.clone()),
+    });
+    state.shared_baseline = None;
+    report.content = Some(ContentChange {
+        changed: content_changed,
+        snapshot: snapshot.to_string(),
+        previous: prev_snapshot.map(|p| p.to_string()),
+    });
+
+    let fp = fingerprint::command(pair, entry, cmd_name, cmd, ws.root());
     {
         use crate::format::SubjectObservation;
-        let previous = previous_state
+        let prev_run = previous_state
             .runs
-            .get(&production.name)
-            .filter(|run| run.fingerprint == fingerprint && run.inputs == staged.inputs)
+            .get(cmd_name)
+            .filter(|run| run.fingerprint == fp && run.inputs == staged.inputs)
             .and_then(|run| {
                 previous_state
                     .content
                     .as_ref()
                     .filter(|c| run.subject == Some(c.snapshot))
             });
-        state.observation = Some(match previous {
+        state.observation = Some(match prev_run {
             _ if staged.reacquired => SubjectObservation::Reacquired,
             Some(old) => {
-                if old.snapshot == output.digest
-                    && old.directory == (output.kind == evidence_ledger::objects::ObjectKind::Tree)
+                if old.snapshot == published_subject.0.digest
+                    && old.directory
+                        == (published_subject.0.kind == evidence_ledger::objects::ObjectKind::Tree)
                 {
                     SubjectObservation::RerunMatched
                 } else {
@@ -1445,33 +1099,19 @@ fn adopt_staged(
         });
     }
     state.runs.insert(
-        production.name.clone(),
+        cmd_name.to_owned(),
         RunRecord {
             run: Some(staged.run.clone()),
             at: now,
-            fingerprint,
-            subject: staged.output.as_ref().map(Version::snapshot),
-            subject_storage: staged.output.as_ref().and_then(Version::storage),
+            fingerprint: fp,
+            subject: Some(*snapshot),
+            subject_storage: Some(*storage),
             inputs: staged.inputs.clone(),
-            claims: staged
-                .claims
-                .as_ref()
-                .map(|cs| cs.iter().map(|c| c.id.clone()).collect()),
-            namespace: production.namespace.clone(),
             locator: staged.locator.clone(),
         },
     );
-    state.failures.remove(&production.name);
-    let version = if let Some(subject) = published_subject {
-        Some(subject)
-    } else if let Some(content) = &state.content {
-        resolver
-            .stored(content.snapshot, Some(content.storage), content.directory)
-            .ok()
-            .map(|v| (v.object(), v.storage()))
-    } else {
-        None
-    };
+    state.failures.remove(cmd_name);
+    let version = Some(published_subject);
     let replay = crate::replay::publish(
         layout,
         &resolver,
@@ -1484,25 +1124,17 @@ fn adopt_staged(
             .map(|replay| (replay, &previous_state)),
     )
     .map_err(|e| e.to_string())?;
-    let plain = if let Some(subject) = published_subject {
-        crate::plain::publish(layout, ws.store(), pair, subject).map_err(|e| e.to_string())?
-    } else {
-        previous.plain
-    };
-    let acquisition = if production.is_acquisition() && !production.reconstruct.is_empty() {
-        let snapshot = state
-            .content
-            .as_ref()
-            .ok_or("acquisition did not produce a subject")?
-            .snapshot;
+    let plain =
+        crate::plain::publish(layout, ws.store(), pair, published_subject).map_err(|e| e.to_string())?;
+    let acquisition = if cmd.can_reacquire() {
         let previous_proof = previous
             .acquisition
-            .filter(|old| old.production == production.name && old.locator == staged.locator)
+            .filter(|old| old.command == cmd_name && old.locator == staged.locator)
             .and_then(|old| old.proof);
         let proof = match previous_proof {
             Some(proof)
                 if previous_state.content.as_ref().is_none_or(|c| {
-                    c.snapshot == snapshot
+                    c.snapshot == *snapshot
                         && state.content.as_ref().is_some_and(|new| {
                             new.storage == c.storage && new.directory == c.directory
                         })
@@ -1513,27 +1145,25 @@ fn adopt_staged(
             _ => crate::replay::AcquisitionProof::new(
                 layout,
                 pair,
-                published_subject.ok_or("missing acquired subject")?.0,
+                published_subject.0,
                 state.content.as_ref().map(|c| c.storage),
             )
             .map_err(|error| error.to_string())?,
         };
         Some(crate::distributed::Acquisition {
-            production: production.name.clone(),
+            command: cmd_name.to_owned(),
             locator: staged.locator.clone(),
             proof: Some(proof),
         })
-    } else if production.writes_subject() {
-        None
     } else {
-        previous.acquisition
+        None
     };
     let shared = crate::protection::SharedSnapshots {
         replay,
         plain,
         acquisition,
     };
-    lock.stage_state(layout, &mut tx, &text, &state, shared)
+    lock.stage_state(layout, &mut tx, &pair.id, &text, &state, shared)
         .map_err(|e| format!("{}: {e}", pair.evid_rel))?;
     let status = if changed {
         RunStatus::Changed
@@ -1545,8 +1175,8 @@ fn adopt_staged(
             pair,
             &text,
             state.content.as_ref().map(|c| c.snapshot),
-            version.map(|(object, _)| object),
-            lock.entry(&crate::adoption::identity(&text).map_err(|e| e.to_string())?),
+            Some(published_subject.0),
+            lock.entry(&pair.id),
             crate::distributed::RecordKind::Run,
             now,
             &mut tx,
@@ -1557,7 +1187,7 @@ fn adopt_staged(
     Ok(status)
 }
 
-/// Records a failed attempt. Adopted content, run records, claims, and pins stay as they were.
+/// Records a failed attempt. Adopted content, run records, and pins stay as they were.
 #[allow(clippy::too_many_arguments)]
 fn record_failure(
     layout: &Layout,
@@ -1581,29 +1211,28 @@ fn record_failure(
     }
     let mut lock = AdoptedSubjects::for_id(layout, &pair.id)?;
     let mut state = lock
-        .state(layout, &text)
+        .state(layout, &pair.id)
         .and_then(crate::protection::writable)
         .map_err(Error::Invalid)?;
     state.failures.insert(
-        node.production.clone(),
+        node.command.clone(),
         FailedAttempt {
             at: now,
             run: run.map(str::to_owned),
             message: message.to_owned(),
         },
     );
-    let shared = lock.shared(&text)?;
+    let shared = lock.shared(&pair.id);
     let mut tx = layout.journal().begin("failed-run")?;
-    lock.stage_state(layout, &mut tx, &text, &state, shared)?;
+    lock.stage_state(layout, &mut tx, &pair.id, &text, &state, shared)?;
     Ok(tx.commit()?)
 }
 
-/// Writes the `{context}` file with what a command (e.g. an AI agent) needs to know
-/// about the run.
+/// Writes the `{context}` file with what a command needs to know about the run.
 fn write_context(
     ctx: &RunContext,
     pair: &Pair,
-    production: &Production,
+    cmd_name: &str,
     run: &str,
     current: Option<ObjectId>,
     state: &crate::format::State,
@@ -1614,19 +1243,14 @@ fn write_context(
         snapshot: Option<String>,
         #[serde(skip_serializing_if = "Option::is_none")]
         locator: Option<&'a BTreeMap<String, String>>,
-        #[serde(skip_serializing_if = "Option::is_none")]
-        claims: Option<&'a Vec<Claim>>,
     }
     #[derive(Serialize)]
     struct ContextFile<'a> {
         version: u32,
         id: &'a str,
         run: &'a str,
-        production: &'a str,
-        writes: &'a [Output],
-        #[serde(skip_serializing_if = "Option::is_none")]
-        namespace: Option<&'a str>,
-        content: crate::format::ContentMode,
+        command: &'a str,
+        content: ContentMode,
         #[serde(skip_serializing_if = "Option::is_none")]
         title: Option<&'a str>,
         subject: &'a Path,
@@ -1634,29 +1258,25 @@ fn write_context(
         subject_snapshot: Option<String>,
         evidence_file: &'a Path,
         output: &'a Path,
-        claims: &'a Path,
         inputs: &'a [RunInput],
         previous: Previous<'a>,
     }
+    let title = pair.file.meta.get("title").and_then(serde_json::Value::as_str);
     let file = ContextFile {
-        version: 1,
+        version: 2,
         id: &pair.id,
         run,
-        production: &production.name,
-        writes: &production.writes,
-        namespace: production.namespace.as_deref(),
+        command: cmd_name,
         content: pair.file.content_mode(),
-        title: pair.file.title.as_deref(),
+        title,
         subject: &ctx.subject,
         subject_snapshot: current.map(|c| c.to_string()),
         evidence_file: &pair.evid_path,
         output: &ctx.output,
-        claims: &ctx.claims,
         inputs: &ctx.inputs,
         previous: Previous {
             snapshot: state.content.as_ref().map(|c| c.snapshot.to_string()),
-            locator: state.runs.get(&production.name).map(|r| &r.locator),
-            claims: state.generated.get(&production.name),
+            locator: state.runs.get(cmd_name).map(|r| &r.locator),
         },
     };
     let text = serde_json::to_string_pretty(&file).map_err(|e| e.to_string())?;
@@ -1665,13 +1285,9 @@ fn write_context(
 }
 
 impl Workspace {
-    /// Re-reads one pair's evidence file (after an adoption changed its state).
+    /// Re-reads one pair's evidence state (after an adoption changed its state).
     pub(crate) fn reload_pair(&mut self, layout: &Layout, id: &str) {
-        let Some(pair) = self.get(id) else { return };
-        let Ok(text) = std::fs::read_to_string(&pair.evid_path) else {
-            return;
-        };
-        let Ok(state) = crate::protection::state_in(layout, id, &text) else {
+        let Ok(state) = crate::protection::state_in(layout, id) else {
             return;
         };
         if let Some(pair) = self.get_mut(id) {

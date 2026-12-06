@@ -36,68 +36,70 @@ Each piece of knowledge is defined in an evidence file next to its subject—for
 Generate a subject with a command, refreshing it at most once every six hours:
 
 ```toml
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "raw"
 
-[[productions]]
-name = "fetch"
-writes = ["subject"]
-interval = "6h"
+[evidence]
+by = "fetch"
+
+[commands.fetch]
 run = ["curl", "-fsS", "https://example.com/findings.json", "-o", "{output}"]
+
+[commands.fetch.refresh]
+interval = "6h"
 ```
 
 Generate a subject from another pair:
 
 ```toml
-[[productions]]
-name = "summarize"
-writes = ["subject"]
-inputs = ["raw"]
-run = ["summarize", "{input.raw}", "{output}"]
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+
+[evidence]
+from = "findings/raw.json"
+by = "summarize"
+
+[commands.summarize]
+run = ["summarize", "{input}", "{output}"]
 ```
 
 Cite a source from a section of an editable document:
 
 ```toml
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "triage"
 
-[[claims]]
+[[evidence]]
 id = "findings"
-select = { heading = "## Findings" }
-evidence = ["raw"]
+at = "heading:## Findings"
+from = "raw"
 ```
 
 Cite a specific part of a source so only changes to that part trigger staleness:
 
 ```toml
-evidence = [{ ref = "raw", select = { json_pointer = "/findings/0" } }]
+from = "raw#json:/findings/0"
 ```
 
 Cite a fixed snapshot that never moves:
 
 ```toml
-evidence = [{ ref = "raw", revision = "sha256:73b327e226a6342e25d414f68ac3cd59d9260d9f0dc199c5908c9efb291b6c22" }]
-```
-
-Mark content as primary information that needs no external evidence:
-
-```toml
-[[primary]]
-select = { whole = true }
+from = "raw@sha256:73b327e226a6342e25d414f68ac3cd59d9260d9f0dc199c5908c9efb291b6c22"
 ```
 
 ## Ways to Select Part of a Document
 
-Anywhere a key accepts a selector (`select`), you can use any of these forms:
+Anywhere a key accepts a selector (`at`, or after `#` in a reference), you can use
+shorthand strings or single-key tables (omit `at` to select the entire document):
 
-| Selector | Selects |
-|---|---|
-| `{ whole = true }` | The entire document |
-| `{ lines = "40-58" }` | Lines 40 through 58 (`{ lines = 12 }` for a single line) |
-| `{ heading = "## Impact" }` | A Markdown section, including its subsections |
-| `{ json_pointer = "/findings/3" }` | A single JSON value |
-| `{ marker = "intro" }` | Lines between `span:intro` and `/span:intro` |
+| Shorthand | Object form | Selects |
+|---|---|---|
+| `"lines:40-58"` | `{ lines = "40-58" }` | Lines 40 through 58 (`"lines:12"` or `{ lines = 12 }` for one line) |
+| `"heading:## Impact"` | `{ heading = "## Impact" }` | A Markdown section, including its subsections |
+| `"json:/findings/3"` | `{ json = "/findings/3" }` | A single JSON value (`jsonl:`, `yaml:`, `toml:` work similarly) |
+| `"xpath://item[@id='3']"` | `{ xpath = "//item[@id='3']" }` | A single XML node (`css:` selects an HTML element) |
+| `"csv:row=2-4"` | `{ csv = "row=2-4" }` | Records or cells in CSV/TSV (`cell=2,3`) |
+| `"text:Release%20notes"` | `{ text = "Release%20notes" }` | A unique source text excerpt |
+| `"marker:intro"` | `{ marker = "intro" }` | Lines between `span:intro` and `/span:intro` |
 
 ## Ways to Refer to Evidence
 
@@ -356,7 +358,7 @@ See [evidence daemon](reference/evidence-daemon.md).
 
 ## Measure and Assess
 
-Show which lines of a document are backed by citations or primary declarations:
+Show which lines of a document are backed by citations:
 
 ```sh
 evidence assess coverage triage --lines
@@ -368,10 +370,9 @@ Check how much of a source is actually cited by claims:
 evidence assess coverage --used raw --from triage
 ```
 
-Check requirement coverage and list broad citation ranges:
+List broad citation ranges:
 
 ```sh
-evidence assess coverage --requirements policy
 evidence assess coverage --broad
 ```
 

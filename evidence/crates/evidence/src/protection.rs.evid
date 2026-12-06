@@ -1,71 +1,65 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.protection"
+subject = "../../../../crates/evidence/src/protection.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-7"
+from = "spec.ledger#heading:## Confidentiality"
+note = "The project key and the private state it seals."
+
+[[evidence]]
+id = "state-imports"
+at = "lines:14-16"
+from = ["spec.ledger#heading:## Confidentiality", "code.evidence.protection#lines:18-87"]
+note = "Imports for reading the private state of pairs from the selected Ledger record and local index."
+
+[[evidence]]
+id = "state-in"
+at = "lines:17-21"
+from = [
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "spec.ledger#heading:## Confidentiality",
+]
+note = "The private state of the pair a definition text names, from the selected Ledger record and local index."
+
+[[evidence]]
+id = "writable-state"
+at = "lines:23-38"
+from = [
+  "spec.reproduction#heading:## Waiting for Content",
+  "spec.reproduction#heading:## How a Recipient Obtains Content",
+]
+note = "Refuses to replace an accepted version that is not yet restored: a plaintext one until its chunks are restored, an encrypted one until its exact input versions are present."
+
+[[evidence]]
+id = "shared-snapshots"
+at = "lines:40-45"
+from = [
+  "spec.reproduction#heading:## What a Record Offers",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+]
+note = "The shared forms an accepted version can have: a replay object or a plaintext snapshot."
+
+[[evidence]]
+id = "open-state"
+at = "lines:47-56"
+from = "spec.ledger#heading:## Confidentiality"
+note = "Opens private state sealed with the project key, distinguishing malformed ciphertext, failed authentication, and invalid content."
+
+[[evidence]]
+id = "read-definition-with-state"
+at = "lines:60-87"
+from = ["spec.ledger#heading:## Confidentiality", "spec.model#heading:## Confidentiality"]
+note = "Parses a public definition and attaches the private state this participant can unlock, reporting a diagnostic when it cannot."
+
+[[evidence]]
+id = "unit-tests-module"
+at = "lines:9-11"
+from = "spec.ledger#heading:## Confidentiality"
+note = "Includes the unit tests kept in `tests/protection.rs`."
+
+[meta]
 title = "crates/evidence/src/protection.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/protection.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-7" }
-note = "The project key and the private state it seals."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
-
-[[claims]]
-id = "state-imports"
-select = { lines = "14-16" }
-note = "Imports for reading the private state of pairs from the selected Ledger record and local index."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.protection", select = { lines = "18-87" } },
-]
-
-[[claims]]
-id = "state-in"
-select = { lines = "17-21" }
-note = "The private state of the pair a definition text names, from the selected Ledger record and local index."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-]
-
-[[claims]]
-id = "writable-state"
-select = { lines = "23-38" }
-note = "Refuses to replace an accepted version that is not yet restored: a plaintext one until its chunks are restored, an encrypted one until its exact input versions are present."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
-  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
-]
-
-[[claims]]
-id = "shared-snapshots"
-select = { lines = "40-45" }
-note = "The shared forms an accepted version can have: a replay object or a plaintext snapshot."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-]
-
-[[claims]]
-id = "open-state"
-select = { lines = "47-56" }
-note = "Opens private state sealed with the project key, distinguishing malformed ciphertext, failed authentication, and invalid content."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
-
-[[claims]]
-id = "read-definition-with-state"
-select = { lines = "60-87" }
-note = "Parses a public definition and attaches the private state this participant can unlock, reporting a diagnostic when it cannot."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "spec.model", select = { heading = "## Confidentiality" } },
-]
-
-[[claims]]
-id = "unit-tests-module"
-select = { lines = "9-11" }
-note = "Includes the unit tests kept in `tests/protection.rs`."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]

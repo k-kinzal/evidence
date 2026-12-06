@@ -278,7 +278,7 @@ impl<'a> Worktree<'a> {
                 .adoption
                 .replay
                 .as_ref()
-                .is_some_and(|r| r.grant == crate::format::ReplayGrant::ProjectKey)
+                .is_some_and(|r| r.project_key_wrap.is_some())
             || (record.local_only.is_some()
                 && record.adoption.plain.is_none()
                 && record.adoption.replay.is_none());
@@ -463,12 +463,7 @@ impl<'a> Worktree<'a> {
             }
         }
         if deleted {
-            tx.stage_index(
-                &self.layout.index(),
-                "state",
-                &crate::adoption::identity(text)?,
-                None,
-            )?;
+            tx.stage_index(&self.layout.index(), "state", id, None)?;
         }
         let transition = self.stage_transition(record, disk, None, tx)?;
         self.accept(transition);
@@ -663,17 +658,15 @@ impl<'a> Worktree<'a> {
                     let parsed = format::parse(&record.definition, Path::new(&record.path));
                     let names = parsed
                         .file
-                        .iter()
-                        .flat_map(|f| &f.productions)
-                        .map(|p| p.name.as_str())
-                        .collect::<Vec<_>>()
-                        .join(", ");
+                        .as_ref()
+                        .and_then(format::EvidenceFile::subject_producer)
+                        .map_or("", |(_, name, _)| name);
                     let message = if record.deleted {
                         "would remove definition".to_owned()
                     } else if names.is_empty() {
                         "would adopt definition".to_owned()
                     } else {
-                        format!("would adopt definition with productions {names}")
+                        format!("would adopt definition with command {names}")
                     };
                     issue(&mut issues, &id, "incoming", &message);
                 }
@@ -843,8 +836,9 @@ impl<'a> Worktree<'a> {
         if parsed
             .file
             .as_ref()
-            .and_then(format::EvidenceFile::subject_writer)
-            .is_none_or(format::Production::is_acquisition)
+            .and_then(format::EvidenceFile::subject_producer)
+            .and_then(|(_, _, cmd)| cmd)
+            .is_none_or(format::Command::has_reproduce)
             || parents.iter().any(|id| {
                 let candidate = &self.records[id];
                 candidate.deleted
@@ -1168,7 +1162,7 @@ impl<'a> Worktree<'a> {
             return Err(dirty());
         }
 
-        let lock_id = crate::adoption::identity(&entry.definition)?;
+        let lock_id = entry.id.clone();
         let prev = locks.entry(&lock_id);
         let subject_changed = old.is_none_or(|old| {
             old.adoption.plain != entry.adoption.plain
@@ -1292,12 +1286,14 @@ impl<'a> Worktree<'a> {
                 state
             } else {
                 locks
-                    .state(self.layout, &entry.definition)
+                    .state(self.layout, &entry.id)
                     .map_err(Error::Invalid)?
             };
             if entry.adoption.replay.is_none() {
                 let file = format::parse(&entry.definition, &next_path).file;
-                if let Some(writer) = file.as_ref().and_then(format::EvidenceFile::subject_writer) {
+                if let Some((_, cmd_name, _)) =
+                    file.as_ref().and_then(format::EvidenceFile::subject_producer)
+                {
                     state.content = Some(format::ContentRecord {
                         directory: version.snapshot.kind == ObjectKind::Tree,
                         snapshot: version.snapshot.digest,
@@ -1307,12 +1303,12 @@ impl<'a> Worktree<'a> {
                             .public_run
                             .as_ref()
                             .map_or(jiff::Timestamp::UNIX_EPOCH, |run| run.at),
-                        production: Some(writer.name.clone()),
+                        command: Some(cmd_name.to_owned()),
                         run: None,
                     });
-                    state.runs.remove(&writer.name);
+                    state.runs.remove(cmd_name);
                     if let Some(run) = &entry.adoption.public_run {
-                        state.runs.insert(writer.name.clone(), run.clone());
+                        state.runs.insert(cmd_name.to_owned(), run.clone());
                     }
                 }
                 if entry.adoption.plain.is_some() {
@@ -1321,7 +1317,7 @@ impl<'a> Worktree<'a> {
                 state.shared_baseline = entry.adoption.plain.map(|plain| plain.definition);
             }
             state.pending = None;
-            locks.stage_restored_state(self.layout, tx, &entry.definition, &state)?;
+            locks.stage_restored_state(self.layout, tx, &entry.id, &state)?;
         }
         let applied = Applied {
             record: hash,
@@ -1340,8 +1336,9 @@ impl<'a> Worktree<'a> {
     }
 
     /// Incorporate definitions edited with an ordinary text editor before integration.
-    pub(super) fn discover_edits(&mut self, now: Timestamp, skip: &BTreeSet<String>) -> Result<()> {
-        let ws = Workspace::load(self.layout)?;
+    pub(crate) fn discover_edits(&mut self, now: Timestamp, skip: &BTreeSet<String>) -> Result<()> {
+        let mut ws = Workspace::load(self.layout)?;
+        ws.issue_untracked_ids()?;
         let mut subjects = AdoptedSubjects::load(self.layout)?;
         let mut tx = self.layout.journal().begin("definition-edits")?;
         if self.stage_edits(
@@ -1422,19 +1419,22 @@ impl<'a> Worktree<'a> {
                     continue;
                 }
             }
-            let key = crate::adoption::identity(&text)?;
+            let key = pair.id.clone();
             let mut adoption = subjects.entry(&key);
-            let writer = pair.file.subject_writer();
+            let producer = pair.file.subject_producer();
+            let has_reproduce = producer
+                .and_then(|(_, _, cmd)| cmd)
+                .is_some_and(format::Command::has_reproduce);
             if adoption
                 .acquisition
                 .as_ref()
-                .is_some_and(|a| !a.matches(writer))
-                || writer.is_some_and(format::Production::is_acquisition)
-                    && (adoption.plain.is_some() || adoption.replay.is_some())
+                .is_some_and(|a| !a.matches(producer))
+                || has_reproduce && (adoption.plain.is_some() || adoption.replay.is_some())
             {
                 subjects.stage_state(
                     self.layout,
                     tx,
+                    &key,
                     &text,
                     &pair.file.state(),
                     crate::protection::SharedSnapshots::default(),
@@ -1445,11 +1445,17 @@ impl<'a> Worktree<'a> {
                 && pair.subject_path.exists()
                 && pair.file.state().pending.is_none()
             {
-                let allowed = if let Some(writer) = pair.file.subject_writer() {
-                    crate::status::production_reasons(ws, pair, writer, now)
+                let allowed = if let Some((entry, cmd_name, Some(cmd))) = producer {
+                    crate::status::command_reasons(ws, pair, entry, cmd_name, cmd, now)
                         .iter()
                         .all(|r| r.code != "storage-changed")
-                        && pair.file.storage.as_ref().and_then(|s| s.encryption) != Some(true)
+                        && !matches!(
+                            pair.file.visibility,
+                            Some(
+                                format::VisibilityPolicy::Confidential
+                                    | format::VisibilityPolicy::Local
+                            )
+                        )
                 } else {
                     crate::storage_policy::editable(&resolver, pair)
                         == Ok(format::SnapshotStorage::Plain)
@@ -1458,6 +1464,7 @@ impl<'a> Worktree<'a> {
                     subjects.stage_state(
                         self.layout,
                         tx,
+                        &key,
                         &text,
                         &pair.file.state(),
                         crate::protection::SharedSnapshots::default(),
@@ -1602,22 +1609,22 @@ impl<'a> Worktree<'a> {
         if pair.outside_project {
             return Some(record::EXTERNAL_SUBJECT.into());
         }
-        if let Some(writer) = pair.file.subject_writer().filter(|p| p.is_acquisition()) {
-            return writer
-                .reconstruct
-                .is_empty()
-                .then(|| "the acquisition has no reconstruction command".into());
+        if let Some((_, _, Some(cmd))) = pair.file.subject_producer()
+            && cmd.has_reproduce()
+        {
+            return (!cmd.can_reacquire())
+                .then(|| "the command has no `reproduce.run` command".into());
         }
         if lock.plain.is_some() || lock.replay.is_some() {
             return None;
         }
-        if pair.file.grant() == format::Grant::LocalOnly {
-            return Some("the storage grant keeps this subject on its worktree".into());
+        if pair.file.is_local_only() {
+            return Some("`visibility = \"local\"` keeps this subject on its worktree".into());
         }
         if encryption
             && pair.file.content_mode() == ContentMode::Editable
             && pair.dependencies().is_empty()
-            && pair.file.storage.as_ref().and_then(|s| s.encryption) != Some(false)
+            && pair.file.visibility != Some(format::VisibilityPolicy::Public)
             && pair
                 .file
                 .state
@@ -2299,7 +2306,7 @@ impl Worktree<'_> {
                     )));
                 }
                 tx.stage_delete(&path);
-                locks.stage_remove(self.layout, &mut tx, &record.definition)?;
+                locks.stage_remove(self.layout, &mut tx, &id)?;
                 self.view.applied.remove(&id);
             }
 

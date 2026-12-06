@@ -1,17 +1,16 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "prompt.evidence-knowledge.extract"
+subject = "../../../../experimental/evidence-knowledge/src/extract.md"
+visibility = "public"
+
+[evidence]
+id = "grounding"
+from = [
+  "design.evidence-knowledge#heading:## Research",
+  "design.evidence-knowledge#heading:## Execution and publication",
+  "spec.model#heading:## Claims and Citations",
+]
+
+[meta]
 title = "evidence-knowledge/src/extract.md"
 tags = ["knowledge", "experimental"]
-subject = "../../../../experimental/evidence-knowledge/src/extract.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "grounding"
-select = { whole = true }
-evidence = [
-  { ref = "design.evidence-knowledge", select = { heading = "## Research" } },
-  { ref = "design.evidence-knowledge", select = { heading = "## Execution and publication" } },
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-]

@@ -1,21 +1,21 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.getting-started.index"
+subject = "../../../../docs/book/getting-started/index.md"
+visibility = "public"
+
+[evidence]
+id = "chapter-overview"
+at = "heading:# Getting Started"
+from = [
+  "doc.book.getting-started.about-version-control#lines:1",
+  "doc.book.getting-started.what-is-evidence#lines:1",
+  "doc.book.getting-started.installing#lines:1",
+  "doc.book.getting-started.first-time-setup#lines:1",
+  "spec.overview#heading:## The Problem",
+  "doc.book.basics.index#lines:1",
+]
+note = "Navigational: introduces the chapter's sections and points to the next chapter, so it rests on the pages it summarizes and on the overview of the specification."
+
+[meta]
 title = "Getting Started"
 tags = ["docs"]
-subject = "../../../../docs/book/getting-started/index.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "chapter-overview"
-select = { heading = "# Getting Started" }
-note = "Navigational: introduces the chapter's sections and points to the next chapter, so it rests on the pages it summarizes and on the overview of the specification."
-evidence = [
-  { ref = "doc.book.getting-started.about-version-control", select = { lines = 1 } },
-  { ref = "doc.book.getting-started.what-is-evidence", select = { lines = 1 } },
-  { ref = "doc.book.getting-started.installing", select = { lines = 1 } },
-  { ref = "doc.book.getting-started.first-time-setup", select = { lines = 1 } },
-  { ref = "spec.overview", select = { heading = "## The Problem" } },
-  { ref = "doc.book.basics.index", select = { lines = 1 } },
-]

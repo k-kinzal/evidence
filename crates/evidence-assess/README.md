@@ -46,15 +46,13 @@ Coverage reads the local project. It does not require a Decision API.
 ```sh
 evidence assess coverage report --lines
 evidence assess coverage --used source --from report
-evidence assess coverage --requirements design
 evidence assess coverage --broad
 ```
 
-`--used` counts the parts of a source selected by claim references. A target can be
-a pair, a directory of pairs, or a file inside a directory subject. `--requirements`
-reports which requirements claims satisfy. `--broad` finds ranges that cross the
-threshold configured in `[extensions.assess.coverage]`. Use `--min PERCENT` with the coverage reports to
-set a threshold for exit code 1.
+`--used` counts the parts of a source selected by citation references. A target can be
+a pair, a directory of pairs, or a file inside a directory subject. `--broad` finds ranges
+that cross the threshold configured in `[extensions.assess.coverage]`. Use `--min PERCENT`
+with the coverage reports to set a threshold for exit code 1.
 
 ## Decision API adapters
 

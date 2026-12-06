@@ -1,24 +1,24 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.inspection"
+subject = "../../../docs/reference/inspection.md"
+visibility = "public"
+
+[evidence]
+id = "commands"
+at = "lines:1-11"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.ledger#heading:## History",
+  "code.evidence-cli.cli#lines:75-95",
+  "code.evidence.distributed.inspect#lines:42-70",
+  "code.evidence.distributed.inspect#lines:72-124",
+  "code.evidence-graph.lib",
+  "doc.reference.evidence-log#lines:1",
+  "doc.reference.evidence-diff#lines:1",
+  "doc.reference.evidence-graph#lines:1",
+]
+note = "Navigational: `log`, `diff`, and `graph` read local records and definitions only, as their Core implementations show; the table summarizes their reference pages."
+
+[meta]
 title = "Inspection and Comparison"
 tags = ["docs"]
-subject = "../../../docs/reference/inspection.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "commands"
-select = { lines = "1-11" }
-note = "Navigational: `log`, `diff`, and `graph` read local records and definitions only, as their Core implementations show; the table summarizes their reference pages."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "doc.reference.evidence-log", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-diff", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-graph", select = { lines = "1" } },
-]

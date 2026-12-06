@@ -76,8 +76,8 @@ flowchart RL
 
 The fetched records already tell you what kind of change Carol made. The log line for
 `d3640ea149b7` shows a `pin` whose only change is `subject`: she edited the table, not its
-evidence file. A change to the definition would be listed key by key, like the `+id
-+storage.encryption …` entries of the first version. To inspect the new table itself,
+evidence file. A change to the definition would be listed key by key, like the `+$schema
++id +visibility …` entries of the first version. To inspect the new table itself,
 merge the branch and look at the result before publishing it.
 
 ## Merging

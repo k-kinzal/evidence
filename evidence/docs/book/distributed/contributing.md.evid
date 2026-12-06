@@ -1,127 +1,126 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.distributed.contributing"
+subject = "../../../../docs/book/distributed/contributing.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-7"
+from = "spec.ledger#heading:### Merging and Conflicts"
+note = "Introduces concurrent edits in the centralized workflow, integrated by a merge or a conflict, which the Ledger's merging rules define."
+
+[[evidence]]
+id = "concurrent-versions"
+at = "heading:## The Model: Concurrent Versions Are Normal"
+from = [
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.worktree#lines:518-544",
+  "code.evidence.distributed.worktree#lines:706-754",
+  "code.evidence.distributed.worktree#lines:755-772",
+  "code.evidence.distributed.worktree#lines:815-841",
+  "test.evidence-cli.distributed#lines:781-892",
+]
+note = "Two versions from the same parent are two heads; whoever updates next joins them with a `merge` or a `conflict` record, a conflict holds back its ID and its dependents, and the joining record is shared like any other, as heads, integration and waiting implement."
+
+[[evidence]]
+id = "the-project"
+at = "heading:## The Project"
+from = [
+  "spec.ledger#heading:## Confidentiality",
+  "spec.interfaces#heading:### Claims and Citations",
+  "code.evidence.storage_policy#lines:26-56",
+  "code.evidence.distributed.mod#lines:38-86",
+  "code.evidence-cli.commands#lines:260-320",
+  "test.evidence-cli.distributed#lines:82-89",
+]
+note = "The example's evidence files request plaintext storage so that the content can be shared, and `clone` reports the received records and restored pairs, as the storage policy and clone implement and the public-pair harness uses."
+
+[[evidence]]
+id = "two-edits-at-once"
+at = "heading:## Two Edits at Once"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.distributed.mod#lines:221-285",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence.distributed.inspect#lines:42-70",
+  "test.evidence-cli.distributed#lines:781-892",
+]
+note = "Pins of the same table by two participants are both pushed without refusal, leaving two heads on the peer, while each participant's log shows only its own versions, as pin, push and the peer's offer handling implement."
+
+[[evidence]]
+id = "integrating-a-merge"
+at = "heading:## Integrating: A Merge"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.mod#lines:96-219",
+  "code.evidence.distributed.worktree#lines:706-754",
+  "code.evidence.distributed.merge#lines:452-503",
+  "code.evidence.distributed.merge#lines:505-528",
+  "test.evidence-cli.distributed#lines:781-892",
+  "test.evidence.distributed.merge#lines:307-332",
+]
+note = "The update fetches the other head, merges edits of different lines into a `merge` record with both heads as parents, and restores the merged table, as fetch, integration and the line merge implement and the merge-heads test verifies."
+
+[[evidence]]
+id = "dependent-knowledge"
+at = "heading:## Knowledge That Depends on the Change"
+from = [
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.status#lines:801-822",
+  "code.evidence-cli.commands#lines:389-408",
+  "code.evidence.distributed.worktree#lines:776-814",
+  "test.evidence-cli.distributed#lines:781-892",
+]
+note = "A claim citing the merged table is stale until it is revised and pinned, and a participant whose version the merge already joins simply adopts it, as claim status and adoption of descending versions implement."
+
+[[evidence]]
+id = "integrating-a-conflict"
+at = "heading:## Integrating: A Conflict"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.worktree#lines:706-754",
+  "code.evidence.distributed.worktree#lines:755-772",
+  "code.evidence.distributed.worktree#lines:815-841",
+  "code.evidence.distributed.worktree#lines:1701-1745",
+  "code.evidence.distributed.merge#lines:123-155",
+  "code.evidence-cli.commands#lines:260-270",
+  "test.evidence-cli.distributed#lines:1550-1647",
+  "test.evidence-cli.distributed#lines:894-951",
+]
+note = "Different edits of the same line make the update record a `conflict` with both versions as parents, print `conflict  ID  unresolved subject`, exit 1 and keep the working file, while status lists the conflict and dependents are held back, as integration, conflict handling and status implement and the overlapping-edits test verifies."
+
+[[evidence]]
+id = "resolving-the-conflict"
+at = "heading:## Resolving the Conflict"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.mod#lines:310-340",
+  "code.evidence.distributed.worktree#lines:2182-2317",
+  "code.evidence.distributed.mod#lines:221-285",
+  "code.evidence.distributed.worktree#lines:1828-1834",
+  "code.evidence-ledger.shared#lines:166-521",
+  "test.evidence-cli.distributed#lines:894-951",
+  "test.evidence-cli.distributed#lines:1550-1647",
+]
+note = "`resolve --take` records a side at once, `resolve` writes each whole version between markers, a pin is refused while markers remain and otherwise records a `resolve` on the conflict, and a push sends no parts the peer already holds, as resolve, marker writing, pinning and object transfer implement."
+
+[[evidence]]
+id = "projects-that-review"
+at = "heading:## Contributing to a Project That Reviews Changes"
+from = [
+  "spec.extensions#heading:### Pushing Records",
+  "spec.ledger#heading:### Branches",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+  "code.evidence.distributed.store#lines:758-794",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-daemon.cli#lines:215-240",
+]
+note = "A push includes the ancestors of the branch's records, so a contributor allowed only topic branches must branch before recording, or the daemon refuses the new `main` record with `push to branch main from … is denied`, as push and the write policy implement and the denied-push test verifies."
+
+[meta]
 title = "Contributing to a Project"
 tags = ["docs"]
-subject = "../../../../docs/book/distributed/contributing.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-7" }
-note = "Introduces concurrent edits in the centralized workflow, integrated by a merge or a conflict, which the Ledger's merging rules define."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-]
-
-[[claims]]
-id = "concurrent-versions"
-select = { heading = "## The Model: Concurrent Versions Are Normal" }
-note = "Two versions from the same parent are two heads; whoever updates next joins them with a `merge` or a `conflict` record, a conflict holds back its ID and its dependents, and the joining record is shared like any other, as heads, integration and waiting implement."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "518-544" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "706-754" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "755-772" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "815-841" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "781-892" } },
-]
-
-[[claims]]
-id = "the-project"
-select = { heading = "## The Project" }
-note = "The example's evidence files request plaintext storage so that the content can be shared, and `clone` reports the received records and restored pairs, as the storage policy and clone implement and the public-pair harness uses."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "code.evidence.storage_policy", select = { lines = "26-56" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "260-320" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "82-89" } },
-]
-
-[[claims]]
-id = "two-edits-at-once"
-select = { heading = "## Two Edits at Once" }
-note = "Pins of the same table by two participants are both pushed without refusal, leaving two heads on the peer, while each participant's log shows only its own versions, as pin, push and the peer's offer handling implement."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "221-285" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "781-892" } },
-]
-
-[[claims]]
-id = "integrating-a-merge"
-select = { heading = "## Integrating: A Merge" }
-note = "The update fetches the other head, merges edits of different lines into a `merge` record with both heads as parents, and restores the merged table, as fetch, integration and the line merge implement and the merge-heads test verifies."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "96-219" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "706-754" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "452-503" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "505-528" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "781-892" } },
-  { ref = "test.evidence.distributed.merge", select = { lines = "307-332" } },
-]
-
-[[claims]]
-id = "dependent-knowledge"
-select = { heading = "## Knowledge That Depends on the Change" }
-note = "A claim citing the merged table is stale until it is revised and pinned, and a participant whose version the merge already joins simply adopts it, as claim status and adoption of descending versions implement."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.status", select = { lines = "801-822" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "389-408" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "776-814" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "781-892" } },
-]
-
-[[claims]]
-id = "integrating-a-conflict"
-select = { heading = "## Integrating: A Conflict" }
-note = "Different edits of the same line make the update record a `conflict` with both versions as parents, print `conflict  ID  unresolved subject`, exit 1 and keep the working file, while status lists the conflict and dependents are held back, as integration, conflict handling and status implement and the overlapping-edits test verifies."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "706-754" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "755-772" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "815-841" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1701-1745" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "123-155" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "260-270" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1550-1647" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "894-951" } },
-]
-
-[[claims]]
-id = "resolving-the-conflict"
-select = { heading = "## Resolving the Conflict" }
-note = "`resolve --take` records a side at once, `resolve` writes each whole version between markers, a pin is refused while markers remain and otherwise records a `resolve` on the conflict, and a push sends no parts the peer already holds, as resolve, marker writing, pinning and object transfer implement."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "310-340" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2182-2317" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "221-285" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1828-1834" } },
-  { ref = "code.evidence-ledger.shared", select = { lines = "166-521" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "894-951" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1550-1647" } },
-]
-
-[[claims]]
-id = "projects-that-review"
-select = { heading = "## Contributing to a Project That Reviews Changes" }
-note = "A push includes the ancestors of the branch's records, so a contributor allowed only topic branches must branch before recording, or the daemon refuses the new `main` record with `push to branch main from … is denied`, as push and the write policy implement and the denied-push test verifies."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "758-794" } }, { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } },
-]

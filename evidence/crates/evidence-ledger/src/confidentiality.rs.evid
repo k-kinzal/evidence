@@ -1,17 +1,13 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.confidentiality"
+subject = "../../../../crates/evidence-ledger/src/confidentiality.rs"
+visibility = "public"
+
+[evidence]
+id = "confidentiality-primitives"
+from = ["agents#heading:#### Security", "spec.ledger#heading:## Confidentiality"]
+note = "Implements content-key wrapping, Argon2id possession-based derivation, encrypted object envelopes, and production KDF parameters."
+
+[meta]
 title = "crates/evidence-ledger/src/confidentiality.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-ledger/src/confidentiality.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "confidentiality-primitives"
-select = { whole = true }
-note = "Implements content-key wrapping, Argon2id possession-based derivation, encrypted object envelopes, and production KDF parameters."
-evidence = [
-  { ref = "agents", select = { heading = "#### Security" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-]

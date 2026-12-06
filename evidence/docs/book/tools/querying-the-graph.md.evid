@@ -1,119 +1,115 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.tools.querying-the-graph"
+subject = "../../../../docs/book/tools/querying-the-graph.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-8"
+from = [
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.interfaces#heading:### Commands",
+  "code.evidence-graph.lib",
+  "code.evidence.workspace#lines:40-72",
+]
+note = "Inputs and citations are the edges of the knowledge graph that status follows, and `evidence graph` exposes that graph read-only, as the command table and the graph module define."
+
+[[evidence]]
+id = "the-graph-model"
+at = "heading:## The Graph Model"
+from = [
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.model#heading:## Claims and Citations",
+  "code.evidence-graph.lib",
+  "test.evidence-cli.cli#lines:537-632",
+  "test.evidence-cli.cli#lines:842-919",
+]
+note = "The node labels, IDs, properties, and edge labels in the tables are exactly what `Graph::load` and the reference builder create, and the CLI tests check requirement nodes, the shared Unresolved node, citation properties, and membership edges."
+
+[[evidence]]
+id = "showing-the-graph"
+at = "heading:## Showing the Graph"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "code.evidence-graph.lib",
+  "code.evidence-graph.main",
+  "test.evidence-cli.cli#lines:537-632",
+  "test.evidence-cli.cli#lines:223-238",
+]
+note = "Without a query the whole graph is printed as DOT with `Label: id` node labels and labelled edges, which the graph test pins byte for byte."
+
+[[evidence]]
+id = "asking-questions"
+at = "lines:92-121"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.interfaces#heading:### Exit Status",
+  "code.evidence-graph.lib",
+  "code.evidence-graph.main",
+  "code.evidence-cli.main#lines:45-61",
+  "manifest.evidence-client#lines:14",
+  "test.evidence-cli.cli#lines:634-692",
+]
+note = "A query is compiled by froGQL read-only, results print as tab-separated JSON values with columns from aliases (a bare variable keeps its name, other unnamed items become colN), and a compile error ends in exit status 2."
+
+[[evidence]]
+id = "what-depends-on-this"
+at = "heading:### What Depends on This?"
+from = [
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.updating#heading:## Propagation",
+  "code.evidence-graph.lib",
+]
+note = "Dependency questions are path patterns over the INPUT and CITES edges between Evidence nodes, each pair-to-pair hop passing through a Production or Claim node, as `Graph::load` builds them."
+
+[[evidence]]
+id = "which-claims-cite-what"
+at = "heading:### Which Claims Cite What?"
+from = [
+  "spec.model#heading:## Claims and Citations",
+  "code.evidence-graph.lib",
+  "test.evidence-cli.cli#lines:537-632",
+]
+note = "A CITES edge carries the reference's own fields such as `select`, and Evidence nodes carry `content`, so queries can filter on both; the graph test checks citation edge properties."
+
+[[evidence]]
+id = "finding-mistakes"
+at = "heading:### Finding Mistakes"
+from = [
+  "spec.model#heading:## Claims and Citations",
+  "code.evidence-graph.lib",
+  "code.evidence.workspace#lines:422-457",
+  "test.evidence-cli.cli#lines:537-632",
+]
+note = "A reference to an ID no pair defines becomes one shared `Unresolved` node, which the graph test verifies, so broken references can be queried."
+
+[[evidence]]
+id = "looking-at-definitions"
+at = "heading:### Looking at Definitions"
+from = [
+  "spec.interfaces#heading:### Keys by Concept",
+  "spec.interfaces#heading:### Productions",
+  "code.evidence-graph.lib",
+]
+note = "Evidence and Production nodes carry the serialized fields of the evidence file (title, evid, name, run), and projected values become JSON, so any definition field can be queried."
+
+[[evidence]]
+id = "printing-part-of-the-graph"
+at = "heading:## Printing Part of the Graph"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-graph.lib", "code.evidence-graph.main"]
+note = "A query that returns paths or nothing selects the matched nodes and edges with their endpoints, and `run` prints that selection as DOT."
+
+[[evidence]]
+id = "queries-in-scripts"
+at = "heading:## Queries in Scripts"
+from = [
+  "spec.interfaces#heading:### Output",
+  "code.evidence-graph.main",
+  "code.evidence-cli.output#lines:70-81",
+  "test.evidence-cli.cli#lines:634-692",
+]
+note = "With `--json` the selection and result table are one `graph` payload in the versioned envelope, as the output spec defines and the typed-values test checks."
+
+[meta]
 title = "Querying the Graph"
 tags = ["docs"]
-subject = "../../../../docs/book/tools/querying-the-graph.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-8" }
-note = "Inputs and citations are the edges of the knowledge graph that status follows, and `evidence graph` exposes that graph read-only, as the command table and the graph module define."
-evidence = [
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "code.evidence.workspace", select = { lines = "40-72" } },
-]
-
-[[claims]]
-id = "the-graph-model"
-select = { heading = "## The Graph Model" }
-note = "The node labels, IDs, properties, and edge labels in the tables are exactly what `Graph::load` and the reference builder create, and the CLI tests check requirement nodes, the shared Unresolved node, citation properties, and membership edges."
-evidence = [
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "842-919" } },
-]
-
-[[claims]]
-id = "showing-the-graph"
-select = { heading = "## Showing the Graph" }
-note = "Without a query the whole graph is printed as DOT with `Label: id` node labels and labelled edges, which the graph test pins byte for byte."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "code.evidence-graph.main", select = { whole = true } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "223-238" } },
-]
-
-[[claims]]
-id = "asking-questions"
-select = { lines = "92-121" }
-note = "A query is compiled by froGQL read-only, results print as tab-separated JSON values with columns from aliases (a bare variable keeps its name, other unnamed items become colN), and a compile error ends in exit status 2."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "code.evidence-graph.main", select = { whole = true } },
-  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "manifest.evidence-client", select = { lines = 14 } },
-  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } },
-]
-
-[[claims]]
-id = "what-depends-on-this"
-select = { heading = "### What Depends on This?" }
-note = "Dependency questions are path patterns over the INPUT and CITES edges between Evidence nodes, each pair-to-pair hop passing through a Production or Claim node, as `Graph::load` builds them."
-evidence = [
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-]
-
-[[claims]]
-id = "which-claims-cite-what"
-select = { heading = "### Which Claims Cite What?" }
-note = "A CITES edge carries the reference's own fields such as `select`, and Evidence nodes carry `content`, so queries can filter on both; the graph test checks citation edge properties."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
-]
-
-[[claims]]
-id = "finding-mistakes"
-select = { heading = "### Finding Mistakes" }
-note = "A reference to an ID no pair defines becomes one shared `Unresolved` node, which the graph test verifies, so broken references can be queried."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "code.evidence.workspace", select = { lines = "422-457" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
-]
-
-[[claims]]
-id = "looking-at-definitions"
-select = { heading = "### Looking at Definitions" }
-note = "Evidence and Production nodes carry the serialized fields of the evidence file (title, evid, name, run), and projected values become JSON, so any definition field can be queried."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-]
-
-[[claims]]
-id = "printing-part-of-the-graph"
-select = { heading = "## Printing Part of the Graph" }
-note = "A query that returns paths or nothing selects the matched nodes and edges with their endpoints, and `run` prints that selection as DOT."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "code.evidence-graph.main", select = { whole = true } },
-]
-
-[[claims]]
-id = "queries-in-scripts"
-select = { heading = "## Queries in Scripts" }
-note = "With `--json` the selection and result table are one `graph` payload in the versioned envelope, as the output spec defines and the typed-values test checks."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-graph.main", select = { whole = true } },
-  { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } },
-]

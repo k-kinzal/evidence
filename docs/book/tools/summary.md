@@ -8,10 +8,9 @@ about it. Use it to check what depends on something before you change it, what s
 rests on, and where references point to nothing.
 
 `evidence assess coverage` counts lines. Claim coverage shows how much of a document is
-backed by current claims or declared primary; usage coverage shows how much of a source
-citations select; and requirement coverage shows which requirements claims satisfy. With
-`--min`, any of them can fail a CI job, while `--broad` keeps whole-document claims from
-inflating the numbers.
+backed by current claims, and usage coverage (`--used`) shows how much of a source
+citations select. With `--min`, either can fail a CI job, while `--broad` flags
+whole-document claims or references that inflate the numbers.
 
 `evidence assess citation-correctness` asks a decision API whether each claim's citations
 support it, writing the answer to an assessment record and archiving the complete run for

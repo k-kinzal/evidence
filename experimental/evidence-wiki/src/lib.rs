@@ -1,10 +1,10 @@
 //! A wiki over an Evidence project.
 //!
 //! The wiki treats each included pair as a page: Markdown subjects are articles, CSV/JSON/TOML
-//! subjects are tables, images are images. The evidence file gives the title, description,
-//! and tags; `[extensions.wiki]` adds aliases, categories, and the kind of page (`article`, `category`,
-//! `term`). Pages link with `[[Name]]`, and every statement can be traced to its sources
-//! through the evidence file's claims.
+//! subjects are tables, images are images. `[meta]` in the evidence file gives the title,
+//! description, tags, and author; `[meta.wiki]` adds aliases, categories, and the kind of page
+//! (`article`, `category`, `term`). Pages link with `[[Name]]`, and every statement can be traced
+//! to its sources through the evidence file's citations.
 //!
 //! - [`Wiki`]: pages, name resolution, links, backlinks, categories, tags.
 //! - [`search`]: ranked search and grep; [`check`]: what the wiki lacks, and the skill that

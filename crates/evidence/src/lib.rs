@@ -18,7 +18,7 @@
 //! # let _ = report; Ok(()) }
 //! ```
 //!
-//! Evidence runs the commands declared in evidence files (`[[productions]]`, `[verify]`)
+//! Evidence runs the commands declared in evidence files (`[commands.<name>]`)
 //! and uses the object store and immutable ledger records to track versions and changes.
 //!
 //! The file formats themselves are in [`mod@format`].
@@ -51,6 +51,7 @@ mod snapshot;
 mod status;
 mod storage_policy;
 mod store;
+mod subject_schema;
 mod update;
 mod validate;
 mod workspace;
@@ -70,8 +71,7 @@ pub use status::{
     ReferenceStatus,
 };
 pub use update::{
-    ClaimChanges, ContentChange, InputUsed, RunReason, RunReport, Skipped, UpdateOptions,
-    UpdateReport,
+    ContentChange, InputUsed, RunReason, RunReport, Skipped, UpdateOptions, UpdateReport,
 };
 pub use workspace::{Edge, Pair, Relation};
 

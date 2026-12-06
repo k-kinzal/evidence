@@ -96,14 +96,14 @@ fn periodic_passes_capture_acquisitions_and_regenerate_in_dependency_order() {
     fs::write(
         root.join("source.txt.evid"),
         r#"
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "source"
-[[productions]]
-name = "fetch"
-acquisition = true
-writes = ["subject"]
+[evidence]
+by = "fetch"
+[commands.fetch]
 run = ["cat", "../upstream.txt"]
 stdout = true
+[commands.fetch.refresh]
 interval = "1s"
 "#,
     )
@@ -111,12 +111,12 @@ interval = "1s"
     fs::write(
         root.join("derived.txt.evid"),
         r#"
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "derived"
-[[productions]]
-name = "generate"
-writes = ["subject"]
-inputs = ["source"]
+[evidence]
+by = "generate"
+from = "source"
+[commands.generate]
 run = ["tr", "[:lower:]", "[:upper:]"]
 stdin = "{input.source}"
 stdout = true
@@ -127,23 +127,23 @@ stdout = true
     fs::write(
         root.join("review.txt.evid"),
         r#"
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "review"
-[[claims]]
+[evidence]
 id = "result"
-select = { lines = 1 }
-evidence = ["derived"]
+at = "lines:1"
+from = "derived"
 "#,
     )
     .unwrap();
     fs::write(
         failing.join("failed.txt.evid"),
         r#"
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "failed"
-[[productions]]
-name = "fail"
-writes = ["subject"]
+[evidence]
+by = "fail"
+[commands.fail]
 run = ["false"]
 stdout = true
 "#,
@@ -250,11 +250,11 @@ fn controls_a_single_daemon_with_a_persistent_registry() {
     fs::write(
         root.join("fresh.txt.evid"),
         r#"
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "fresh"
-[[productions]]
-name = "generate"
-writes = ["subject"]
+[evidence]
+by = "generate"
+[commands.generate]
 run = ["printf", "made"]
 stdout = true
 "#,
@@ -292,10 +292,9 @@ fn peer_fetch_requires_sync_registration() {
     fs::write(
         author.join("public.txt.evid"),
         r#"
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "public"
-[storage]
-encryption = false
+visibility = "public"
 "#,
     )
     .unwrap();
@@ -347,12 +346,11 @@ fn passes_report_definition_issues_and_rejected_production_results() {
     fs::write(root.join("notes.md"), "# Draft\n").unwrap();
     fs::write(
         root.join("notes.md.evid"),
-        r#"version = 1
+        r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "notes"
-[[claims]]
+[evidence]
 id = "c"
-select = { whole = true }
-evidence = ["missing"]
+from = "missing"
 "#,
     )
     .unwrap();
@@ -366,18 +364,22 @@ evidence = ["missing"]
         "# Draft\n"
     );
 
-    fs::write(root.join("notes.md.evid"), "version = 1\nid = \"notes\"\n").unwrap();
+    fs::write(
+        root.join("notes.md.evid"),
+        "\"$schema\" = \"https://evidence-cli.github.io/schemas/v1/evid.schema.json\"\nid = \"notes\"\n",
+    )
+    .unwrap();
     fixture.control("trigger", Some(&root));
     wait_for(|| fixture.status(&root)["last"]["outcome"] == "current");
 
     fs::write(root.join("incoming.txt"), "{not json").unwrap();
     fs::write(
         root.join("data.json.evid"),
-        r#"version = 1
+        r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "data"
-[[productions]]
-name = "fetch"
-writes = ["subject"]
+[evidence]
+by = "fetch"
+[commands.fetch]
 run = ["cat", "incoming.txt"]
 stdout = true
 "#,

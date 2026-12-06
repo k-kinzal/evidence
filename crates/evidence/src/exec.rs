@@ -11,9 +11,10 @@ use std::process::{Child, ExitStatus, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use crate::format::template::{self, Placeholder};
-use crate::format::{Action, LocatorValue, Reference, SnapshotStorage};
 use serde::Serialize;
+
+use crate::format::template::{self, Placeholder};
+use crate::format::{Command, ExecSpec, LocatorValue, Reference, ReproduceCommand, SnapshotStorage};
 
 /// An input made available to a command: a materialized copy of the version used.
 #[derive(Debug, Clone, Serialize)]
@@ -24,7 +25,7 @@ pub(crate) struct RunInput {
     pub snapshot: String,
     /// The class of the captured snapshot, when known.
     pub storage: Option<SnapshotStorage>,
-    /// The production input as declared, including any file or range selection.
+    /// The input reference as declared, including any file or range selection.
     pub reference: Reference,
     /// The reference names a fixed revision.
     pub fixed: bool,
@@ -38,22 +39,29 @@ pub(crate) struct RunContext {
     pub dir: PathBuf,
     /// A materialized copy of the current version of the subject (may not exist).
     pub subject: PathBuf,
-    /// Where a subject-writing production writes the new subject.
+    /// Where a command writes the new subject.
     pub output: PathBuf,
-    /// Where a claims-writing production writes its claims.
-    pub claims: PathBuf,
     pub cache: PathBuf,
     pub context_file: PathBuf,
     pub inputs: Vec<RunInput>,
-    pub(crate) reconstruction: BTreeMap<String, String>,
+    pub(crate) locators: BTreeMap<String, String>,
 }
 
 impl RunContext {
+    fn single_input(&self) -> Result<&RunInput, String> {
+        match self.inputs.as_slice() {
+            [only] => Ok(only),
+            [] => Err("`{input}` requires an input in `evidence.from`".into()),
+            _ => Err("`{input}` is ambiguous with multiple inputs; use `{input.NAME}`".into()),
+        }
+    }
+
     fn input(&self, name: &str) -> Option<&RunInput> {
         self.inputs
             .iter()
             .find(|i| i.name == name)
             .or_else(|| self.inputs.iter().find(|i| i.id == name))
+            .or_else(|| self.inputs.iter().find(|i| i.reference.target == name))
     }
 
     fn lookup(&self, p: Placeholder<'_>, allow_env: bool) -> Result<String, String> {
@@ -61,15 +69,16 @@ impl RunContext {
         match p {
             Placeholder::Simple(name) => Ok(match name {
                 "output" => path(&self.output),
-                "claims" => path(&self.claims),
                 "subject" => path(&self.subject),
                 "root" => path(&self.root),
                 "dir" => path(&self.dir),
                 "id" => self.id.clone(),
                 "cache" => path(&self.cache),
                 "context" => path(&self.context_file),
+                "input" => path(&self.single_input()?.path),
                 other => return Err(format!("unknown placeholder `{{{other}}}`")),
             }),
+            Placeholder::SingleInputSnapshot => self.single_input().map(|i| i.snapshot.clone()),
             Placeholder::Input(n) => self
                 .input(n)
                 .map(|i| path(&i.path))
@@ -78,13 +87,13 @@ impl RunContext {
                 .input(n)
                 .map(|i| i.snapshot.clone())
                 .ok_or_else(|| format!("`{{input.{n}.snapshot}}` does not name an input")),
-            Placeholder::Locator(key) if allow_env => self
-                .reconstruction
+            Placeholder::Locate(key) if allow_env => self
+                .locators
                 .get(key)
                 .cloned()
-                .ok_or_else(|| format!("missing reconstruction value `{key}`")),
-            Placeholder::Locator(_) => {
-                Err("reconstruction placeholders are unavailable in locator values".into())
+                .ok_or_else(|| format!("missing locator value `{key}`")),
+            Placeholder::Locate(_) => {
+                Err("`{locate.KEY}` placeholders are unavailable while evaluating `locate`".into())
             }
             Placeholder::Env(var) if allow_env => {
                 std::env::var(var).map_err(|_| format!("environment variable `{var}` is not set"))
@@ -109,7 +118,6 @@ impl RunContext {
             ("EVIDENCE_ROOT", self.root.clone().into_os_string()),
             ("EVIDENCE_SUBJECT", self.subject.clone().into_os_string()),
             ("EVIDENCE_OUTPUT", self.output.clone().into_os_string()),
-            ("EVIDENCE_CLAIMS", self.claims.clone().into_os_string()),
             ("EVIDENCE_CACHE", self.cache.clone().into_os_string()),
             (
                 "EVIDENCE_CONTEXT",
@@ -122,10 +130,10 @@ impl RunContext {
     }
 }
 
-/// Builds the process for `run` (program + arguments) of `action`.
+/// Builds the process for `run` (program + arguments) of `spec`.
 fn command(
     ctx: &RunContext,
-    action: &Action,
+    spec: ExecSpec<'_>,
     run: &[String],
     timeout: Option<Duration>,
     allow_env: bool,
@@ -140,7 +148,7 @@ fn command(
     let Some((program, args)) = run.split_first() else {
         return Err("`run` is empty".into());
     };
-    let cwd = match &action.cwd {
+    let cwd = match spec.cwd {
         Some(cwd) => ctx.dir.join(expand(cwd)?),
         None => ctx.dir.clone(),
     };
@@ -156,33 +164,33 @@ fn command(
         program: program.into_os_string(),
         cwd: Some(cwd),
         env: ctx.env(),
-        timeout: action.timeout.map(|t| t.0).or(timeout),
+        timeout: spec.timeout.map(|t| t.0).or(timeout),
         ..Process::default()
     };
     for arg in args {
         process.args.push(expand(arg)?.into());
     }
     if allow_env {
-        for (k, v) in &action.env {
+        for (k, v) in spec.env {
             process.env.push((k.into(), ctx.expand(v)?.into()));
         }
     }
     Ok(process)
 }
 
-/// Runs the main command of `action`. With `stdout_to`, `stdout = true` sends the program's
-/// output to that file (`{output}` or `{claims}`).
-pub(crate) fn run_action(
+/// Runs the command described by `spec`. With `stdout_to`, `stdout = true` sends standard
+/// output directly to that file (`{output}`).
+pub(crate) fn run_spec(
     ctx: &RunContext,
-    action: &Action,
+    spec: ExecSpec<'_>,
     stdout_to: Option<&Path>,
     timeout: Option<Duration>,
 ) -> Result<(), String> {
-    let mut process = command(ctx, action, &action.run, timeout, true)?;
-    if let Some(stdin) = &action.stdin {
+    let mut process = command(ctx, spec, spec.run, timeout, true)?;
+    if let Some(stdin) = spec.stdin {
         process.stdin_from = Some(ctx.dir.join(ctx.expand(stdin)?));
     }
-    if action.stdout
+    if spec.stdout
         && let Some(to) = stdout_to
     {
         process.stdout_to = Some(to.to_path_buf());
@@ -191,23 +199,25 @@ pub(crate) fn run_action(
     if out.success() {
         Ok(())
     } else {
-        Err(out.failure(&action.run[0]))
+        Err(out.failure(&spec.run[0]))
     }
 }
 
-/// Evaluates the `locator` table after a successful run.
-pub(crate) fn locator(
+/// Evaluates `reproduce.locate` after a successful run.
+pub(crate) fn locate(
     ctx: &RunContext,
-    action: &Action,
+    parent: &Command,
+    reproduce: &ReproduceCommand,
     timeout: Option<Duration>,
 ) -> Result<BTreeMap<String, String>, String> {
+    let spec = reproduce.exec_spec(parent);
     let mut out = BTreeMap::new();
-    for (key, value) in &action.locator {
+    for (key, value) in &reproduce.locate {
         let value = match value {
             LocatorValue::Text(text) => template::expand(text, |p| ctx.lookup(p, false))
                 .map_err(|e| format!("locator `{key}`: {e}"))?,
             LocatorValue::Command(run) => {
-                let output = command(ctx, action, run, timeout, false)
+                let output = command(ctx, spec, run, timeout, false)
                     .and_then(|p| p.run())
                     .map_err(|e| format!("locator `{key}`: {e}"))?;
                 if !output.success() {
@@ -409,13 +419,12 @@ mod tests {
 
     fn ctx(dir: &Path) -> RunContext {
         RunContext {
-            reconstruction: BTreeMap::new(),
+            locators: BTreeMap::new(),
             id: "x".into(),
             root: dir.into(),
             dir: dir.into(),
             subject: dir.join("x.txt"),
             output: dir.join("out.txt"),
-            claims: dir.join("claims.json"),
             cache: dir.join("cache"),
             context_file: dir.join("context.json"),
             inputs: vec![RunInput {
@@ -424,21 +433,23 @@ mod tests {
                 path: dir.join("raw.json"),
                 snapshot: "sha256:00".into(),
                 storage: Some(SnapshotStorage::Plain),
-                reference: Reference::Id("raw".into()),
+                reference: Reference::to("raw"),
                 fixed: false,
             }],
         }
     }
 
-    fn action(run: &[&str]) -> Action {
-        Action {
+    fn cmd(run: &[&str]) -> Command {
+        Command {
             run: run.iter().map(|s| (*s).to_owned()).collect(),
             stdout: false,
             stdin: None,
             env: BTreeMap::new(),
             cwd: None,
             timeout: None,
-            locator: BTreeMap::new(),
+            verify: None,
+            reproduce: None,
+            refresh: None,
         }
     }
 
@@ -446,14 +457,30 @@ mod tests {
     fn captures_stdout_and_reports_failures() {
         let dir = tempfile::tempdir().unwrap();
         let ctx = ctx(dir.path());
-        let mut a = action(&["printf", "%s|%s", "{id}", "{input.r.snapshot}"]);
-        a.stdout = true;
-        run_action(&ctx, &a, Some(&ctx.output), None).unwrap();
-        assert_eq!(std::fs::read_to_string(&ctx.output).unwrap(), "x|sha256:00");
+        let mut c = cmd(&[
+            "printf",
+            "%s|%s|%s",
+            "{id}",
+            "{input.r.snapshot}",
+            "{input.snapshot}",
+        ]);
+        c.stdout = true;
+        run_spec(&ctx, c.exec_spec(), Some(&ctx.output), None).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&ctx.output).unwrap(),
+            "x|sha256:00|sha256:00"
+        );
 
-        let err = run_action(&ctx, &action(&["ls", "/no/such/path"]), None, None).unwrap_err();
+        let err = run_spec(&ctx, cmd(&["ls", "/no/such/path"]).exec_spec(), None, None)
+            .unwrap_err();
         assert!(err.contains("`ls` exited with code"), "{err}");
-        let err = run_action(&ctx, &action(&["no-such-program-xyz"]), None, None).unwrap_err();
+        let err = run_spec(
+            &ctx,
+            cmd(&["no-such-program-xyz"]).exec_spec(),
+            None,
+            None,
+        )
+        .unwrap_err();
         assert!(err.contains("cannot run `no-such-program-xyz`"), "{err}");
     }
 
@@ -462,19 +489,19 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let ctx = ctx(dir.path());
         std::fs::write(dir.path().join("query.sql"), "select 1").unwrap();
-        let mut a = action(&["cat"]);
-        a.stdout = true;
-        a.stdin = Some("query.sql".into());
-        run_action(&ctx, &a, Some(&ctx.output), None).unwrap();
+        let mut c = cmd(&["cat"]);
+        c.stdout = true;
+        c.stdin = Some("query.sql".into());
+        run_spec(&ctx, c.exec_spec(), Some(&ctx.output), None).unwrap();
         assert_eq!(std::fs::read_to_string(&ctx.output).unwrap(), "select 1");
     }
 
     #[test]
     fn times_out() {
         let dir = tempfile::tempdir().unwrap();
-        let err = run_action(
+        let err = run_spec(
             &ctx(dir.path()),
-            &action(&["sleep", "5"]),
+            cmd(&["sleep", "5"]).exec_spec(),
             None,
             Some(Duration::from_millis(100)),
         )
@@ -486,22 +513,36 @@ mod tests {
     fn evaluates_locators_without_secrets() {
         let dir = tempfile::tempdir().unwrap();
         let ctx = ctx(dir.path());
-        let mut a = action(&["true"]);
-        a.locator.insert(
+        let parent = cmd(&["true"]);
+        let mut repro = ReproduceCommand {
+            locate: BTreeMap::new(),
+            run: Vec::new(),
+            stdout: false,
+            stdin: None,
+            env: BTreeMap::new(),
+            cwd: None,
+            timeout: None,
+        };
+        repro.locate.insert(
             "remote".into(),
             LocatorValue::Text("https://example.com/{id}".into()),
         );
-        a.locator.insert(
+        repro.locate.insert(
             "commit".into(),
-            LocatorValue::Command(vec!["printf".into(), "  abc123\\n".into()]),
+            LocatorValue::Command(vec!["printf".into(), "  abc123\n".into()]),
         );
-        let loc = locator(&ctx, &a, None).unwrap();
+        let loc = locate(&ctx, &parent, &repro, None).unwrap();
         assert_eq!(loc["remote"], "https://example.com/x");
         assert_eq!(loc["commit"], "abc123");
 
-        a.locator
+        repro
+            .locate
             .insert("token".into(), LocatorValue::Text("{env.HOME}".into()));
-        assert!(locator(&ctx, &a, None).unwrap_err().contains("not allowed"));
+        assert!(
+            locate(&ctx, &parent, &repro, None)
+                .unwrap_err()
+                .contains("not allowed")
+        );
     }
 
     #[test]

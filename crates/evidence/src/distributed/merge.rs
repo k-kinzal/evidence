@@ -3,6 +3,8 @@ use std::io::Read as _;
 use std::path::Path;
 
 use evidence_ledger::objects::ObjectId;
+use evidence_ledger::{History, SharedObjects, Visibility};
+use serde_json::json;
 use toml::{Table, Value};
 use toml_edit::{ArrayOfTables, DocumentMut, Item, Table as EditTable};
 
@@ -10,7 +12,6 @@ use super::record::{Record, RecordKind};
 use crate::adoption::{AcceptedSubject, Pins};
 use crate::format::{self, PlainSnapshot, document};
 use crate::{Error, Result};
-use evidence_ledger::{History, SharedObjects, Visibility};
 
 #[cfg(test)]
 #[path = "tests/merge.rs"]
@@ -78,17 +79,13 @@ pub(super) fn combine(
         .iter()
         .flat_map(|r| r.dependencies.iter().cloned())
         .collect();
-    // A change in the identified production method invalidates prior adopted results.
-    let method = |file: &format::EvidenceFile| {
-        file.subject_writer()
-            .map(|writer| crate::fingerprint::production(file, writer))
-    };
-    let needs_run = parsed.file.as_ref().and_then(method).is_some_and(|merged| {
+    // A change in the identified command method invalidates prior adopted results.
+    let needs_run = parsed.file.as_ref().and_then(method_digest).is_some_and(|merged| {
         sides.iter().any(|side| {
             format::parse(&side.definition, Path::new(&side.path))
                 .file
                 .as_ref()
-                .and_then(method)
+                .and_then(method_digest)
                 != Some(merged)
         })
     });
@@ -122,8 +119,9 @@ pub(super) fn combine(
         if parsed
             .file
             .as_ref()
-            .and_then(format::EvidenceFile::subject_writer)
-            .is_some_and(format::Production::is_acquisition)
+            .and_then(format::EvidenceFile::subject_producer)
+            .and_then(|(_, _, cmd)| cmd)
+            .is_some_and(format::Command::has_reproduce)
         {
             result.adoption.plain = None;
             result.adoption.public_run = None;
@@ -141,6 +139,45 @@ pub(super) fn combine(
         result.kind = RecordKind::Conflict;
     }
     Ok(result)
+}
+
+/// Pure structural digest of the automated subject-producing command (no disk access).
+fn method_digest(file: &format::EvidenceFile) -> Option<ObjectId> {
+    let (entry, cmd_name, cmd) = file.subject_producer()?;
+    let cmd = cmd?;
+    let verify = cmd.verify.as_ref().map(|v| {
+        json!({
+            "run": v.run,
+            "stdin": v.stdin,
+            "env": v.env,
+            "cwd": v.cwd,
+        })
+    });
+    let reproduce = cmd.reproduce.as_ref().map(|r| {
+        json!({
+            "locate": r.locate,
+            "run": r.run,
+            "stdout": r.stdout,
+            "stdin": r.stdin,
+            "env": r.env,
+            "cwd": r.cwd,
+        })
+    });
+    let value = json!({
+        "name": cmd_name,
+        "from": entry.from,
+        "run": cmd.run,
+        "stdout": cmd.stdout,
+        "stdin": cmd.stdin,
+        "env": cmd.env,
+        "cwd": cmd.cwd,
+        "verify": verify,
+        "reproduce": reproduce,
+        "schema": file.schema,
+        "format": file.format,
+        "visibility": file.visibility,
+    });
+    Some(ObjectId::of(value.to_string().as_bytes()))
 }
 
 fn choose<T: Clone + PartialEq>(
@@ -219,19 +256,17 @@ fn merge_toml(
         let table = merge_tables(path, ancestor.and_then(Value::as_table), &tables, conflicts);
         return Some(Value::Table(table));
     }
-    if matches!(
-        path.rsplit('.').next(),
-        Some("claims" | "productions" | "inputs")
-    ) && let Some(tables) = sides
-        .iter()
-        .map(|v| named(path, v.as_ref()))
-        .collect::<Option<Vec<_>>>()
-        && let Some(ancestor) = named(path, ancestor)
+    if path == "evidence"
+        && let Some(tables) = sides
+            .iter()
+            .map(|v| named(path, v.as_ref()))
+            .collect::<Option<Vec<_>>>()
+        && let Some(ancestor_table) = named(path, ancestor)
     {
-        let merged = merge_tables(path, Some(&ancestor), &tables, conflicts);
+        let merged = merge_tables(path, Some(&ancestor_table), &tables, conflicts);
         let mut order = Vec::new();
         let mut seen = BTreeSet::new();
-        for name in std::iter::once(&ancestor)
+        for name in std::iter::once(&ancestor_table)
             .chain(&tables)
             .flat_map(|table| table.keys())
         {
@@ -239,12 +274,17 @@ fn merge_toml(
                 order.push(name);
             }
         }
-        return Some(Value::Array(
-            order
-                .into_iter()
-                .filter_map(|name| merged.get(name).cloned())
-                .collect(),
-        ));
+        let items: Vec<Value> = order
+            .into_iter()
+            .filter_map(|name| merged.get(name).cloned())
+            .collect();
+        if items.len() == 1
+            && sides.iter().any(|s| matches!(s, Some(Value::Table(_))))
+            && !sides.iter().any(|s| matches!(s, Some(Value::Array(_))))
+        {
+            return items.into_iter().next();
+        }
+        return Some(Value::Array(items));
     }
     conflicts.push(path.to_owned());
     sides.first().cloned().flatten()
@@ -280,11 +320,15 @@ fn merge_tables(
 pub(super) fn name(path: &str, item: &Value) -> Option<String> {
     let get = |key| item.get(key).and_then(Value::as_str).map(str::to_owned);
     match path.rsplit('.').next()? {
-        "claims" => get("id"),
-        "productions" => get("name"),
-        "inputs" => get("as")
-            .or_else(|| get("ref"))
-            .or_else(|| item.as_str().map(str::to_owned)),
+        "evidence" => get("id")
+            .or_else(|| get("by").map(|cmd| format!("by:{cmd}")))
+            .or_else(|| {
+                item.get("at").map(|at| match at {
+                    Value::String(s) => s.clone(),
+                    other => other.to_string(),
+                })
+            })
+            .or_else(|| Some("whole".into())),
         _ => None,
     }
 }
@@ -294,12 +338,21 @@ fn named(path: &str, value: Option<&Value>) -> Option<Table> {
         return Some(Table::new());
     };
     let mut table = Table::new();
-    for item in value.as_array()? {
-        if table.insert(name(path, item)?, item.clone()).is_some() {
-            return None;
+    match value {
+        Value::Array(items) => {
+            for item in items {
+                if table.insert(name(path, item)?, item.clone()).is_some() {
+                    return None;
+                }
+            }
+            Some(table)
         }
+        Value::Table(_) if path == "evidence" => {
+            table.insert(name(path, value)?, value.clone());
+            Some(table)
+        }
+        _ => None,
     }
-    Some(table)
 }
 
 fn overlay(current: &mut EditTable, canonical: &EditTable) {
@@ -311,14 +364,19 @@ fn overlay(current: &mut EditTable, canonical: &EditTable) {
         };
         match (previous, replacement) {
             (Item::Table(old), Item::Table(new)) => overlay(old, new),
-            (Item::ArrayOfTables(old), Item::ArrayOfTables(new))
-                if matches!(key, "claims" | "productions") =>
-            {
+            (Item::ArrayOfTables(old), Item::ArrayOfTables(new)) if key == "evidence" => {
                 let identity = |table: &EditTable| {
                     table
-                        .get(if key == "claims" { "id" } else { "name" })
+                        .get("id")
                         .and_then(Item::as_str)
                         .map(str::to_owned)
+                        .or_else(|| {
+                            table
+                                .get("by")
+                                .and_then(Item::as_str)
+                                .map(|c| format!("by:{c}"))
+                        })
+                        .or_else(|| table.get("at").map(ToString::to_string))
                 };
                 let mut items = ArrayOfTables::new();
                 for table in new {
@@ -426,7 +484,7 @@ fn merge_lock(
         &runs,
     )
     .unwrap_or_else(|()| {
-        conflicts.push("production inputs".into());
+        conflicts.push("command inputs".into());
         None
     });
     Ok(AcceptedSubject {
@@ -462,7 +520,7 @@ fn merge_plain(
     let Some(file) = format::parse(definition, Path::new(&sides[0].path)).file else {
         return Ok(None);
     };
-    if file.subject_writer().is_some() {
+    if file.subject_producer().is_some() {
         return Ok(None);
     }
     let Some(ancestor) = ancestor.and_then(read) else {

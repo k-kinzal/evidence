@@ -1,0 +1,355 @@
+//! Tool-managed state for an evidence declaration.
+//!
+//! Records adopted content, successful runs, failed attempts, and evidence pins.
+
+use std::collections::BTreeMap;
+use std::fmt;
+
+use evidence_ledger::objects::ObjectId;
+use jiff::Timestamp;
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+/// Local observation about how the adopted subject was obtained.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SubjectObservation {
+    /// Materialized and verified the public snapshot.
+    RestoredPlain,
+    /// Authenticated a subject with the project key.
+    RestoredProjectKey,
+    /// Authenticated a subject by possessing its exact confidential dependency snapshots.
+    RestoredFromInputs,
+    /// Reacquired the recorded source and verified its content.
+    Reacquired,
+    /// Executed the command without a comparable earlier observation.
+    Executed,
+    /// Executed the same declared method and inputs and observed the same typed output.
+    RerunMatched,
+    /// Executed the same declared method and inputs and observed a different typed output.
+    RerunDiffered,
+}
+
+/// State recorded by the tool after runs and pins.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct State {
+    /// Last local observation of the adopted subject.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observation: Option<SubjectObservation>,
+    /// Shared snapshot awaiting restoration in this worktree.
+    #[serde(skip)]
+    pub pending: Option<PendingSnapshot>,
+    /// Only the publicly shared snapshot was recovered; local execution metadata is unavailable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Option<SnapshotIdSchema>")]
+    pub shared_baseline: Option<ObjectId>,
+    /// Produced subjects: the version adopted by the last successful run that wrote it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content: Option<ContentRecord>,
+    /// The last successful run of each command, by command name.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub runs: BTreeMap<String, RunRecord>,
+    /// The last failed attempt of each command (kept apart from its run record).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub failures: BTreeMap<String, FailedAttempt>,
+    /// The pin of each manual evidence entry, by entry key.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub pins: BTreeMap<String, PinRecord>,
+    /// Whether the shared pin record cannot yet be opened in this worktree.
+    #[serde(skip)]
+    #[schemars(skip)]
+    pub pins_locked: bool,
+}
+
+/// A lock entry whose snapshot has yet to be restored locally.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PendingSnapshot {
+    /// Worktree state identity derived from the evidence ID and lock entry.
+    pub lock_revision: ObjectId,
+    /// Optional protected revision recoverable with project key or exact inputs.
+    pub replay: Option<ReplayState>,
+    /// The public manifest of a shareable plaintext snapshot.
+    pub plain: Option<PlainSnapshot>,
+    /// Input versions used to produce a public snapshot.
+    pub public_run: Option<RunRecord>,
+}
+
+/// A shared plaintext snapshot, with the kind needed to reconstruct it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PlainSnapshot {
+    /// Digest of the root chunk manifest.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub object: ObjectId,
+    /// Digest of the public declaration that adopted the snapshot.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub definition: ObjectId,
+    /// The snapshot is a Merkle directory tree.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub directory: bool,
+}
+
+/// A confidential snapshot encrypted under a random DEK, wrapped for both project-key
+/// holders and holders of the exact confidential dependency snapshots.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ReplayState {
+    /// SHA-256 of the encrypted replay manifest (encrypted under a random DEK).
+    #[schemars(with = "SnapshotIdSchema")]
+    pub object: ObjectId,
+    /// DEK wrapped under the project key (`ScopedKey::grant_body`), hex-encoded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub project_key_wrap: Option<String>,
+    /// Salt + DEK wrapped under `dependency_key(salt, inputs)`, hex-encoded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inputs_wrap: Option<String>,
+    /// Evidence IDs whose exact snapshots unlock `inputs_wrap` (sorted, unique).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inputs: Vec<String>,
+}
+
+impl ReplayState {
+    pub(crate) fn valid(&self) -> bool {
+        let has_wrap = self.project_key_wrap.is_some() || self.inputs_wrap.is_some();
+        let inputs_ok = match &self.inputs_wrap {
+            Some(_) => {
+                !self.inputs.is_empty()
+                    && self.inputs.len() <= 256
+                    && self.inputs.windows(2).all(|p| p[0] < p[1])
+            }
+            None => self.inputs.is_empty(),
+        };
+        has_wrap && inputs_ok
+    }
+}
+
+impl State {
+    /// Whether nothing has been recorded yet.
+    pub fn is_empty(&self) -> bool {
+        self == &Self::default()
+    }
+}
+
+/// The storage class of a recorded version.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SnapshotStorage {
+    /// A plaintext snapshot.
+    Plain,
+    /// A snapshot encrypted by the local store.
+    Encrypted,
+}
+
+impl From<SnapshotStorage> for evidence_ledger::objects::Storage {
+    fn from(storage: SnapshotStorage) -> Self {
+        match storage {
+            SnapshotStorage::Plain => Self::Plain,
+            SnapshotStorage::Encrypted => Self::Encrypted,
+        }
+    }
+}
+
+/// The adopted version of a produced subject.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ContentRecord {
+    /// Snapshot of the adopted content.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub snapshot: ObjectId,
+    /// Whether the adopted snapshot is a Merkle directory tree.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub directory: bool,
+    /// Storage class of this snapshot.
+    pub storage: SnapshotStorage,
+    /// When the adopted content last changed.
+    #[schemars(with = "TimestampSchema")]
+    pub updated_at: Timestamp,
+    /// The command that wrote it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub command: Option<String>,
+    /// The run id that wrote it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub run: Option<String>,
+}
+
+/// The last successful run of a command.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RunRecord {
+    /// Run id.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub run: Option<String>,
+    /// When the run finished (the last successful check, even if nothing changed).
+    #[schemars(with = "TimestampSchema")]
+    pub at: Timestamp,
+    /// Fingerprint of the command definition the run used.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub fingerprint: ObjectId,
+    /// The subject version the run wrote.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Option<SnapshotIdSchema>")]
+    pub subject: Option<ObjectId>,
+    /// Storage class of the subject version written by the run, when recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject_storage: Option<SnapshotStorage>,
+    /// The version of each input actually used, by input name.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub inputs: BTreeMap<String, InputVersion>,
+    /// Where the content came from (the evaluated `reproduce.locate` table).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub locator: BTreeMap<String, String>,
+}
+
+/// The version of an input used by a run.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct InputVersion {
+    /// Whether the captured subject is a Merkle directory tree.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub directory: bool,
+    /// Resolved Ledger evidence id.
+    pub id: String,
+    /// Snapshot used.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub snapshot: ObjectId,
+    /// Storage class of this input snapshot (`None` means conservative/unknown).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub storage: Option<SnapshotStorage>,
+    /// Hash of the selected part, when the input selects one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Option<SnapshotIdSchema>")]
+    pub fragment: Option<ObjectId>,
+    /// The input names a fixed revision.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub fixed: bool,
+}
+
+/// A failed attempt of a command.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct FailedAttempt {
+    /// When the attempt finished.
+    #[schemars(with = "TimestampSchema")]
+    pub at: Timestamp,
+    /// Run id.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub run: Option<String>,
+    /// What went wrong.
+    pub message: String,
+}
+
+/// The pin of a manual evidence entry: the versions it was confirmed against.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PinRecord {
+    /// When the pin was recorded.
+    #[schemars(with = "TimestampSchema")]
+    pub recorded_at: Timestamp,
+    /// Who recorded it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recorded_by: Option<String>,
+    /// Run id, if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub run: Option<String>,
+    /// Fingerprint of the normalized evidence entry declaration.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub definition: ObjectId,
+    /// The subject version and the hash of the covered range.
+    pub content: PinnedContent,
+    /// The covered text, as a hint for re-anchoring suggestions (short ranges only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub anchor: Option<String>,
+    /// The version of each referenced ground.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub evidence: Vec<PinnedReference>,
+}
+
+/// The subject side of a pin.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PinnedContent {
+    /// Whether the captured subject is a Merkle directory tree.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub directory: bool,
+    /// Snapshot of the subject.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub snapshot: ObjectId,
+    /// Storage class of the subject snapshot (`None` means conservative/unknown).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub storage: Option<SnapshotStorage>,
+    /// Hash of the covered range.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub fragment: ObjectId,
+}
+
+/// One pinned reference.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PinnedReference {
+    /// Whether the captured subject is a Merkle directory tree.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub directory: bool,
+    /// Canonical reference key (`target[:path][@revision][#selector]`).
+    pub key: String,
+    /// Resolved Ledger evidence id of the referenced subject (when known).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_id: Option<String>,
+    /// Snapshot of the referenced subject.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub snapshot: ObjectId,
+    /// Storage class of this referenced snapshot (`None` means conservative/unknown).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub storage: Option<SnapshotStorage>,
+    /// Hash of the selected part (when the reference has a selector or path).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Option<SnapshotIdSchema>")]
+    pub fragment: Option<ObjectId>,
+}
+
+/// Result of a run.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum RunStatus {
+    /// The run succeeded and adopted a new subject version.
+    Changed,
+    /// The run succeeded; the subject did not change.
+    Unchanged,
+    /// The run, a check, or adoption failed; previous records were kept.
+    Failed,
+}
+
+impl RunStatus {
+    /// Lowercase name.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Changed => "changed",
+            Self::Unchanged => "unchanged",
+            Self::Failed => "failed",
+        }
+    }
+}
+
+impl fmt::Display for RunStatus {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// JSON Schema for snapshot ids.
+#[derive(JsonSchema)]
+#[schemars(
+    description = "Content id: `sha256:` followed by 64 lowercase hex characters.",
+    extend("pattern" = "^sha256:[0-9a-f]{64}$")
+)]
+#[allow(dead_code)]
+pub(crate) struct SnapshotIdSchema(String);
+
+/// JSON Schema for timestamps.
+#[derive(JsonSchema)]
+#[schemars(
+    description = "RFC 3339 timestamp in UTC.",
+    extend("format" = "date-time")
+)]
+#[allow(dead_code)]
+pub(crate) struct TimestampSchema(String);

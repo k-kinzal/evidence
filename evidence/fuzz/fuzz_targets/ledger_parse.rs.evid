@@ -1,19 +1,18 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "fuzz.ledger_parse"
+subject = "../../../fuzz/fuzz_targets/ledger_parse.rs"
+visibility = "public"
+
+[evidence]
+id = "fuzz-ledger-parsers"
+from = [
+  "spec.ledger#heading:## Records",
+  "spec.ledger#heading:## Confidentiality",
+  "code.evidence-ledger.record",
+  "code.evidence-ledger.confidentiality",
+]
+note = "Fuzzes `ObjectId`, `Record`, and `EncryptedObject` parsing against untrusted byte inputs."
+
+[meta]
 title = "fuzz/fuzz_targets/ledger_parse.rs"
 tags = ["fuzz"]
-subject = "../../../fuzz/fuzz_targets/ledger_parse.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "fuzz-ledger-parsers"
-select = { whole = true }
-note = "Fuzzes `ObjectId`, `Record`, and `EncryptedObject` parsing against untrusted byte inputs."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence-ledger.record", select = { whole = true } },
-  { ref = "code.evidence-ledger.confidentiality", select = { whole = true } },
-]

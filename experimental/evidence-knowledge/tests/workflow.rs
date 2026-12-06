@@ -9,6 +9,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use evidence::Extension as _;
+use evidence::format::EVID_SCHEMA_URL;
 use evidence_knowledge::{Knowledge, Read, Request};
 use evidence_reconcile::{Outcome, Reconcile, Request as Control, Response};
 use serde_json::{Value, json};
@@ -40,7 +41,7 @@ impl Fixture {
         for (id, name) in [("ontology", "ontology.json"), ("source", "notes.txt")] {
             fs::write(
                 root.join(format!("{name}.evid")),
-                format!("version = 1\nid = \"{id}\"\n"),
+                format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = \"{id}\"\n"),
             )
             .unwrap();
         }
@@ -56,20 +57,24 @@ impl Fixture {
         .unwrap();
         let executable = serde_json::to_string(env!("CARGO_BIN_EXE_evidence-knowledge")).unwrap();
         fs::write(root.join("graph.json.evid"), format!(r#"
-version = 1
+"$schema" = "{EVID_SCHEMA_URL}"
 id = "{GRAPH}"
-[verify]
-run = [{executable}, "verify", "{{output}}"]
-[[productions]]
-name = "extract"
-writes = ["subject", "claims"]
-namespace = "graph"
-inputs = ["ontology", {{ ref = "source", select = {{ lines = 1 }} }}]
+schema = "graph.schema.json"
+
+[evidence]
+by = "extract"
+from = {{ ontology = "ontology", source = "source#lines:1" }}
+
+[commands.extract]
 run = [{executable}, "generate", "--context", "{{context}}", "--provider", "{provider}", "--model", "fixture-model"]
 timeout = "10s"
-[productions.env]
+
+[commands.extract.env]
 PATH = "{}:{{env.PATH}}"
 FIXTURE_ROOT = "{}"
+
+[commands.extract.verify]
+run = [{executable}, "verify", "{{output}}"]
 "#, bin.display(), tmp.path().display())).unwrap();
         let provider_body = if provider == "codex" {
             r#"
@@ -258,7 +263,11 @@ fn reconcile_regenerates_and_keeps_the_previous_graph_on_rejection() {
     assert!(matches!(rejected.outcome, Outcome::Failed), "{rejected:?}");
     let preserved = fixture.context("graph", "2026-11-30");
     assert_eq!(preserved["snapshot"], new_graph["snapshot"]);
-    assert_eq!(preserved["health"], "broken");
+    assert_eq!(preserved["health"], "failed");
+    assert_eq!(
+        preserved["result"]["statements"][0]["evidence"][0]["health"],
+        "broken"
+    );
     assert_eq!(
         preserved["result"]["statements"][0]["evidence"][0]["sources"][0]["excerpt"]["text"],
         changed
@@ -303,12 +312,13 @@ fn confidential_graphs_require_explicit_local_access() {
         fixture.root.join("graph.json.evid"),
         format!(
             r#"
-version = 1
+"$schema" = "{EVID_SCHEMA_URL}"
 id = "{GRAPH}"
-[[claims]]
+
+[[evidence]]
 id = "ontology"
-select = {{ json_pointer = "/ontology" }}
-evidence = ["ontology"]
+at = "json:/ontology"
+from = ["ontology"]
 "#
         ),
     )

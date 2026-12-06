@@ -22,7 +22,7 @@ proptest! {
     fn json_pointer_matches_serde(value in arb_json()) {
         let text = serde_json::to_string_pretty(&value).unwrap();
         for (pointer, expected) in pointers(&value, "") {
-            let got = Selector::JsonPointer(pointer.clone()).extract(&text).unwrap();
+            let got = Selector::Json(pointer.clone()).extract(&text).unwrap();
             let parsed: serde_json::Value = serde_json::from_str(got).unwrap();
             prop_assert_eq!(&parsed, &expected, "pointer {}", pointer);
         }

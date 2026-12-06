@@ -1,86 +1,71 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.validate"
+subject = "../../../../crates/evidence/src/validate.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-10"
+from = "spec.interfaces#heading:## Validation"
+note = "Module documentation and imports of project-wide diagnostics."
+
+[[evidence]]
+id = "validate"
+at = "lines:12-55"
+from = ["spec.interfaces#heading:## Validation", "spec.interfaces#heading:### Strict Validation"]
+note = "Collects the configuration diagnostics, the diagnostics found while reading evidence files, and the project rules of each pair, optionally only for chosen pairs."
+
+[[evidence]]
+id = "validate-config"
+at = "lines:57-85"
+from = "spec.interfaces#heading:### Strict Validation"
+note = "Validates every configuration layer against the configuration schema and reports problems as diagnostics."
+
+[[evidence]]
+id = "validate-pair-programs"
+at = "lines:87-99"
+from = ["spec.interfaces#heading:## Validation", "code.evidence.validate#lines:165-188"]
+note = "Checks the programs of every production and of [verify], with the JSON Pointer of the offending table."
+
+[[evidence]]
+id = "missing-subject"
+at = "lines:101-110"
+from = "spec.interfaces#heading:## Validation"
+note = "A hand-written subject that does not exist yet is a warning."
+
+[[evidence]]
+id = "subject-schema"
+at = "lines:111-115"
+from = ["spec.interfaces#heading:## Validation", "spec.updating#heading:## Conditions for Adoption"]
+note = "Checks the schema definition and any present subject through the same schema compiler used during update."
+
+[[evidence]]
+id = "snapshot-missing"
+at = "lines:115-131"
+from = ["spec.freshness#heading:## The Present Version", "spec.ledger#heading:## The Object Store"]
+note = "Warns when the adopted version of a pair is not in the object store. This diagnostic is not described in the specification."
+
+[[evidence]]
+id = "broken-claims-and-orphans"
+at = "lines:132-154"
+from = "spec.interfaces#heading:## Validation"
+note = "Claims that cannot be resolved are reported as claim-broken, and generated claims without an owning production as errors."
+
+[[evidence]]
+id = "input-not-ready"
+at = "lines:155-172"
+from = [
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## When a Run Fails",
+]
+note = "Warns when an input is generated knowledge that has not been produced yet. This diagnostic is not described in the specification."
+
+[[evidence]]
+id = "check-programs"
+at = "lines:165-188"
+from = "spec.interfaces#heading:## Validation"
+note = "A program of a command or locator command that is not found on PATH is a warning, since it may exist only on the machine that runs updates."
+
+[meta]
 title = "crates/evidence/src/validate.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/validate.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-10" }
-note = "Module documentation and imports of project-wide diagnostics."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
-
-[[claims]]
-id = "validate"
-select = { lines = "12-55" }
-note = "Collects the configuration diagnostics, the diagnostics found while reading evidence files, and the project rules of each pair, optionally only for chosen pairs."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-]
-
-[[claims]]
-id = "validate-config"
-select = { lines = "57-85" }
-note = "Validates every configuration layer against the configuration schema and reports problems as diagnostics."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Strict Validation" } }]
-
-[[claims]]
-id = "validate-pair-programs"
-select = { lines = "87-99" }
-note = "Checks the programs of every production and of [verify], with the JSON Pointer of the offending table."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.validate", select = { lines = "165-188" } },
-]
-
-[[claims]]
-id = "missing-subject"
-select = { lines = "101-110" }
-note = "A hand-written subject that does not exist yet is a warning."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
-
-[[claims]]
-id = "subject-schema"
-select = { lines = "111-115" }
-note = "Checks the schema definition and any present subject through the same schema compiler used during update."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-]
-
-[[claims]]
-id = "snapshot-missing"
-select = { lines = "115-131" }
-note = "Warns when the adopted version of a pair is not in the object store. This diagnostic is not described in the specification."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-]
-
-[[claims]]
-id = "broken-claims-and-orphans"
-select = { lines = "132-154" }
-note = "Claims that cannot be resolved are reported as claim-broken, and generated claims without an owning production as errors."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
-]
-
-[[claims]]
-id = "input-not-ready"
-select = { lines = "155-172" }
-note = "Warns when an input is generated knowledge that has not been produced yet. This diagnostic is not described in the specification."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-]
-
-[[claims]]
-id = "check-programs"
-select = { lines = "165-188" }
-note = "A program of a command or locator command that is not found on PATH is a warning, since it may exist only on the machine that runs updates."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]

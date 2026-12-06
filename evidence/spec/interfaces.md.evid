@@ -1,105 +1,95 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "spec.interfaces"
+subject = "../../spec/interfaces.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-38"
+from = "agents#heading:## Architecture"
+note = "Top-anchored: the title and the introduction."
+
+[[evidence]]
+id = "the-evidence-file"
+at = "heading:## The Evidence File"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "spec.model#heading:## Pieces of Knowledge",
+]
+
+[[evidence]]
+id = "selectors"
+at = "heading:## Selectors"
+from = "spec.model#heading:## Parts of Knowledge"
+
+[[evidence]]
+id = "validation"
+at = "heading:## Validation"
+from = ["agents#heading:## Architecture", "spec.model#heading:## Pieces of Knowledge"]
+
+[[evidence]]
+id = "configuration"
+at = "heading:## Configuration"
+from = ["agents#heading:#### Decentralization", "agents#heading:#### Security"]
+
+[[evidence]]
+id = "the-command-line"
+at = "heading:## The Command Line"
+from = "agents#heading:## Architecture"
+
+[[evidence]]
+id = "extensions"
+at = "heading:## Extensions"
+from = "agents#heading:## Architecture"
+
+[[evidence]]
+id = "rust-client"
+at = "heading:## The Rust Client"
+from = ["agents#heading:## Architecture", "spec.extensions#heading:### Boundary of the Core"]
+note = "Programs use the Rust client to open a project, inspect typed reports, and call registered extensions."
+
+[[evidence]]
+id = "structured-pointers"
+at = "heading:### Structured Data Pointers"
+from = [
+  "spec.model#heading:## Parts of Knowledge",
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+]
+note = "Each explicit parser resolves RFC 6901 tokens on the cited version and returns original source coordinates."
+
+[[evidence]]
+id = "markup-selectors"
+at = "heading:### XML and HTML"
+from = [
+  "spec.model#heading:## Parts of Knowledge",
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+]
+note = "XPath and CSS resolve single source-backed nodes and elements."
+
+[[evidence]]
+id = "delimited-records"
+at = "heading:### Delimited Records"
+from = [
+  "spec.model#heading:## Parts of Knowledge",
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+]
+note = "CSV and TSV use logical rows and cells with contiguous source ranges."
+
+[[evidence]]
+id = "text-fragments"
+at = "heading:### Text Fragments"
+from = [
+  "spec.model#heading:## Parts of Knowledge",
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+]
+note = "Text directives locate unique excerpts in the source bytes."
+
+[[evidence]]
+id = "acquisition-locators"
+at = "heading:### Acquisitions"
+from = "spec.reproduction#heading:## Reconstruction"
+
+[meta]
 title = "Interfaces"
 tags = ["spec"]
-subject = "../../spec/interfaces.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-38" }
-note = "Top-anchored: the title and the introduction."
-evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
-
-[[claims]]
-id = "the-evidence-file"
-select = { heading = "## The Evidence File" }
-extensions.assess.broad = "The evidence file is one format; every subsection is the written form of the same model concepts, so citing them one by one would name no narrower source."
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]
-
-[[claims]]
-id = "selectors"
-select = { heading = "## Selectors" }
-evidence = [{ ref = "spec.model", select = { heading = "## Parts of Knowledge" } }]
-
-[[claims]]
-id = "command-markers"
-select = { heading = "### Command Markers" }
-evidence = [
-  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
-  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
-]
-
-[[claims]]
-id = "validation"
-select = { heading = "## Validation" }
-evidence = [{ ref = "agents", select = { heading = "## Architecture" } }, { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]
-
-[[claims]]
-id = "configuration"
-select = { heading = "## Configuration" }
-evidence = [{ ref = "agents", select = { heading = "#### Decentralization" } }, { ref = "agents", select = { heading = "#### Security" } }]
-
-[[claims]]
-id = "the-command-line"
-select = { heading = "## The Command Line" }
-evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
-
-[[claims]]
-id = "extensions"
-select = { heading = "## Extensions" }
-evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]
-
-[[claims]]
-id = "rust-client"
-select = { heading = "## The Rust Client" }
-note = "Programs use the Rust client to open a project, inspect typed reports, and call registered extensions."
-evidence = [
-  { ref = "agents", select = { heading = "## Architecture" } },
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-]
-
-[[claims]]
-id = "structured-pointers"
-select = { heading = "### Structured Data Pointers" }
-note = "Each explicit parser resolves RFC 6901 tokens on the cited version and returns original source coordinates."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
-  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
-]
-
-[[claims]]
-id = "markup-selectors"
-select = { heading = "### XML and HTML" }
-note = "XPath and CSS resolve single source-backed nodes and elements."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
-  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
-]
-
-[[claims]]
-id = "delimited-records"
-select = { heading = "### Delimited Records" }
-note = "CSV and TSV use logical rows and cells with contiguous source ranges."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
-  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
-]
-
-[[claims]]
-id = "text-fragments"
-select = { heading = "### Text Fragments" }
-note = "Text directives locate unique excerpts in the source bytes."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Parts of Knowledge" } },
-  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
-]
-
-[[claims]]
-id = "acquisition-locators"
-select = { heading = "### Acquisitions" }
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
-]

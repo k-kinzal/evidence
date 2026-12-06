@@ -11,54 +11,74 @@ An adoption identifies the chosen definition and the available representation of
 
 ## Reconstruction
 
-A production declares acquisition explicitly with `acquisition = true`. Its number of inputs
-has no bearing on this choice. An acquisition can publish a reconstruction method and the
-locator values observed during the run. Each recipient must obtain the source independently.
-A missing reconstruction method or unavailable credentials can leave the subject local.
-Receiving a locator is not evidence of having recovered the corresponding bytes.
+A command that acquires data from outside the project declares `[commands.<name>.reproduce]`.
+Its number of inputs has no bearing on this choice. The reproduction section can declare
+`locate` values observed after each successful run and an optional `run` command that reacquires
+a recorded version using `{locate.KEY}` placeholders. Each recipient must obtain the external
+source independently. A missing `reproduce.run` command or unavailable credentials can leave the
+subject local. Receiving a locator is not evidence of having recovered the corresponding bytes.
 
 ## How a Recipient Obtains Content
 
-For other subjects the following decisions apply to each adoption.
+For subjects without `[commands.<name>.reproduce]`, the following decisions apply to each
+adoption based on `visibility` and dependency confidentiality.
 
 | Distribution | Author's policy | Recipient action |
 |---|---|---|
-| Public | Explicit plaintext on the pair or a public project, with all dependencies eligible for publication | Fetch the manifest and its parts and check the typed snapshot |
-| Project key | Default for confidential content | Authenticate the encrypted body with the matching project key and check the recovered snapshot |
-| Input possession | Explicit `[storage] grant = "high_entropy_inputs"` | Obtain the precise input versions required by the grant and authenticate the replay body |
-| Local only | Explicit `[storage] grant = "local_only"`, or no usable portable representation | Preserve the record and its reason for unavailable content |
+| Public | `visibility = "public"` (or a public project with `visibility` omitted), with all dependencies public | Fetch the plaintext manifest and its parts and check the typed snapshot |
+| Confidential (DEK dual-wrap) | `visibility = "confidential"` or inherited confidentiality | Unwrap the data encryption key (DEK) with the matching project key, or derive the dependency-possession key from the exact dependency snapshots, decrypt the replay body, and check the recovered snapshot |
+| Local only | `visibility = "local"`, or no usable portable representation | Preserve the record and its reason for unavailable content; never transfer content bytes |
 
 ## Replay
 
-Replay restores the accepted bytes from a shared payload. For an input-possession grant, every declared input version must be available before the recipient can open it.
+Replay restores the accepted bytes from a shared encrypted payload. Each confidential snapshot
+(other than `visibility = "local"` and commands declaring `[commands.<name>.reproduce]`) is
+encrypted once under a fresh random DEK. That DEK is wrapped in up to two independent ways:
 
-Use the project key for guessable inputs such as booleans, short notes and small enumerations.
-An input-possession grant deliberately lets a recipient test whether a proposed input set opens
-the payload. Its cost function cannot make a small input domain secret. The project-key mode
-does not require a dependency, so it also works for a private hand-written root.
+- **Project-key wrap (`project_key_wrap`)**: wrapped under a scoped key derived from the project
+  key, available whenever the author holds the project key. It does not require any dependencies,
+  so it also works for private hand-written roots and for subjects whose inputs are guessable
+  (such as booleans, short notes, or small enumerations).
+- **Dependency-possession wrap (`inputs_wrap`)**: when the subject has between 1 and 256
+  dependencies, at least one of which is confidential, and neither reads its own previous
+  `{subject}` nor holds a fixed self-citation, the same DEK is also wrapped under a key derived
+  with a fresh random salt from the exact streams of all dependency snapshots.
+
+When opening a replay payload, a recipient tries the project-key wrap first if a project key is
+present, and otherwise derives the dependency-possession key from the exact local dependency
+snapshots. Every declared dependency version must match before the dependency-possession wrap
+can open the payload. Because an input-possession wrap inherently lets a recipient test whether a
+candidate input set opens the payload, its key derivation cannot hide a low-entropy input domain.
 
 ## Reproduction and Confidentiality
 
 Subject protection and definition protection apply separately. A confidential definition
-places its text, selectors, notes and acquisition metadata in an authenticated envelope.
-The public header identifies the evidence ID, definition path, branch, parents, dependency
-IDs and the shared objects required for transfer. File and directory names are visible to peers and relays. Use non-sensitive relative paths when recording confidential subjects.
-Project-key provisioning happens outside synchronization. A relay can retain sealed records
-without reading their payloads.
+places its text, selectors, notes, and acquisition metadata in an authenticated envelope.
+The public header identifies the Ledger evidence ID, definition path, branch, parents,
+dependency IDs, and the shared objects required for transfer. File and directory names are
+visible to peers and relays. Use non-sensitive relative paths when recording confidential
+subjects. Project-key provisioning happens outside synchronization. A relay can retain sealed
+records without reading their payloads.
 
 ## What It Is to Reproduce a Version
 
 * **Snapshot restoration** materializes accepted bytes from plain or authenticated storage.
   A successful check covers the content and kind. A restored run record describes the
   producer's observation.
-* **Source reacquisition** invokes the declared reconstruction command using the accepted
-  locator. The output must match the saved verification value before adoption. Changing
-  source data, unavailable credentials and transient failures leave the prior adoption intact.
-* **Independent execution** runs the identified production against the identified inputs and
-  compares its typed output with a previous observation. Record the actual comparison and
-  its result. A successful restore or a production run with different inputs provides no
-  independent comparison. Executables, environment and remote services outside the declared
-  input contract are unpinned runtime dependencies.
+* **Source reacquisition** invokes `[commands.<name>.reproduce].run` using the accepted
+  `locate` values (`{locate.KEY}`). The output must match the saved acquisition proof before
+  adoption. Changing source data, unavailable credentials, and transient failures leave the
+  prior adoption intact.
+* **Independent execution** runs the declared command (`[commands.<name>].run`, or
+  `reproduce.run` with recorded locators) against the recorded input snapshots in an isolated
+  scratch workspace and compares the resulting content identity against the adopted snapshot.
+  `evidence reproduce` performs this check without mutating the project and reports each pair as
+  `reproduced` (matching content identity), `mismatch` (different content identity), or
+  `non_reproducible` (for editable subjects, unrecorded snapshots, commands declaring
+  `reproduce` without `reproduce.run`, missing inputs, or failed execution). A successful
+  restore or a command run with different inputs provides no independent comparison. Executables,
+  environment, and remote services outside the declared input contract are unpinned runtime
+  dependencies.
 
 Selection and materialization use the same frozen snapshot for the lifetime of an inspection
 or run. For a directory this includes every entry and its kind. Equal digests in the blob
@@ -66,23 +86,32 @@ and tree namespaces designate different subjects.
 
 The `observation` field of pair status reports the last local observation. Its values are
 `restored_plain`, `restored_project_key`, `restored_from_inputs`, `reacquired`, `executed`,
-`rerun_matched` and `rerun_differed`. An absent field means this participant has no observation.
+`rerun_matched`, and `rerun_differed`. An absent field means this participant has no observation.
 Portable replay state omits it so receiving another participant's result cannot create a local
 execution comparison.
 
-
 ## Waiting for Content
 
-A partial replica can hold an adoption before its objects arrive. An update retries restoration when the required objects, key or exact input versions become available. A failed restoration leaves the working subject and accepted version intact.
+A partial replica can hold an adoption before its objects arrive. An update retries restoration when the required objects, project key, or exact input versions become available. A failed restoration leaves the working subject and accepted version intact.
 
 ## Knowledge That Cannot Be Reproduced
 
-An acquisition without a reconstruction command or an explicitly local subject can have a known version without a transferable representation. The record gives the reason, so a recipient can distinguish this case from an object that has yet to arrive.
+A command with `[commands.<name>.reproduce]` that omits `reproduce.run`, an explicitly local
+subject (`visibility = "local"`), or a hand-written subject has no transferable or re-executable
+reproduction path. The record preserves its existence and structure (and, for non-local
+acquisitions, its locators), so a recipient can distinguish non-reproducible knowledge from an
+object that has yet to arrive.
 
 ## A Worked Example
 
-A report cites a private source file and publishes a project-key replay. A colleague with the project key restores the report bytes and verifies the accepted digest. To compare independent executions, the colleague must also obtain the declared source version, run the identified method and compare its result.
+A report cites a confidential source file and publishes a dual-wrapped replay payload. A
+colleague with the project key unwraps the DEK via `project_key_wrap`, restores the report bytes,
+and verifies the accepted digest. Another collaborator who does not hold the project key but
+independently holds the exact confidential source snapshot unwraps the same DEK via
+`inputs_wrap` and restores the report bytes. To verify independent execution of a generated
+subject, either participant runs `evidence reproduce` against the recorded input snapshots and
+compares the produced content identity with the adopted snapshot.
 
 ## What Is Guaranteed
 
-A successful identity check binds the recovered bytes and kind to an adoption. The participant records separate observations for restoration, reacquisition and re-execution.
+A successful identity check binds the recovered bytes and kind to an adoption. The participant records separate observations for restoration, reacquisition, and re-execution.

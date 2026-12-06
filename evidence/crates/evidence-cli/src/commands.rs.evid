@@ -1,275 +1,245 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-cli.commands"
+subject = "../../../../crates/evidence-cli/src/commands.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-16"
+from = [
+  "spec.interfaces#heading:## The Rust Client",
+  "spec.interfaces#heading:## The Command Line",
+  "spec.overview#heading:## Components",
+]
+note = "The CLI uses the client and the public Core types it re-exports."
+
+[[evidence]]
+id = "context"
+at = "lines:17-23"
+from = ["spec.interfaces#heading:### Exit Status", "spec.interfaces#heading:### Global Options"]
+note = "The CLI context holds the client and output configuration."
+
+[[evidence]]
+id = "run-working-directory"
+at = "lines:25-49"
+from = "spec.interfaces#heading:### Global Options"
+note = "`-C DIR` becomes the working directory from which the project is found; a directory that cannot be used is an error."
+
+[[evidence]]
+id = "run-init-clone-push"
+at = "lines:50-77"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:### Structure Without Content",
+  "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
+  "spec.interfaces#heading:### Output",
+]
+note = "Dispatches `init`, runs `clone` and shows its update, and runs `push`, reporting what was sent and every evidence ID whose content stays local."
+
+[[evidence]]
+id = "run-branch-switch-merge-resolve"
+at = "lines:78-135"
+from = [
+  "spec.ledger#heading:### Branches",
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.interfaces#heading:### Exit Status",
+]
+note = "Lists, creates, or deletes branches, switches branch, merges another branch (exit 1 when conflicts remain), and resolves a conflict by taking a side or writing markers."
+
+[[evidence]]
+id = "run-revert-log-diff"
+at = "lines:136-158"
+from = ["spec.ledger#heading:## Immutability", "spec.ledger#heading:## History"]
+note = "Splits `ID@VERSION` for `revert`, which records a new version, and dispatches `log` and `diff`."
+
+[[evidence]]
+id = "run-gc"
+at = "lines:159-174"
+from = ["spec.ledger#heading:## The Object Store", "spec.interfaces#heading:### Exit Status"]
+note = "Runs `gc` and prints what was checked and removed and each corrupt object, exiting 1 when one was found."
+
+[[evidence]]
+id = "run-remaining-commands"
+at = "lines:175-184"
+from = [
+  "code.evidence-client.lib#lines:95-101",
+  "spec.interfaces#heading:### Commands",
+  "spec.interfaces#heading:## Extensions",
+  "code.evidence-cli.main#lines:14-41",
+]
+note = "The remaining command arms dispatch the built-in update, status, graph, and config commands. Extension routing occurs in main."
+
+[[evidence]]
+id = "init"
+at = "lines:186-195"
+from = [
+  "code.evidence-client.lib#lines:42-51",
+  "spec.interfaces#heading:### Commands",
+  "spec.ledger#heading:## Participants and Synchronization",
+]
+note = "Creates `.evidence/` in PATH, or a bare peer with `--bare`."
+
+[[evidence]]
+id = "update-pin"
+at = "lines:197-243"
+from = [
+  "spec.updating#heading:## Updating and Pinning",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.interfaces#heading:### Exit Status",
+]
+note = "`update --pin` pins the targets instead of running anything, reports each pair pinned or refused, and exits 1 when a pin was refused."
+
+[[evidence]]
+id = "update-run"
+at = "lines:244-258"
+from = [
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.interfaces#heading:### Targets",
+]
+note = "Passes targets, `--force`, `--isolated`, `--dry-run`, `--jobs`, `--offline`, and `--branch` to the update with synchronization."
+
+[[evidence]]
+id = "show-update-header"
+at = "lines:260-278"
+from = [
+  "spec.interfaces#heading:### Exit Status",
+  "spec.interfaces#heading:### Output",
+  "spec.updating#heading:### Definition Diagnostics",
+  "code.evidence.update#lines:158-224",
+  "spec.ledger#heading:## Participants and Synchronization",
+]
+note = "Uses Core's attention result as the exit status, includes diagnostics in JSON, and prints definition and schema diagnostics in human-readable output."
+
+[[evidence]]
+id = "show-update-notes-and-restored"
+at = "lines:300-320"
+from = [
+  "spec.updating#heading:## Choosing What Runs",
+  "spec.updating#heading:### Definition Diagnostics",
+  "spec.updating#heading:## The Boundary with Reproduction",
+  "spec.interfaces#heading:### Output",
+]
+note = "Prints skipped and restored pairs. The up-to-date message requires an empty report, including diagnostics."
+
+[[evidence]]
+id = "show-update-runs"
+at = "lines:321-361"
+from = [
+  "spec.updating#heading:## Choosing What Runs",
+  "spec.updating#heading:## When a Run Fails",
+  "spec.interfaces#heading:### Output",
+]
+note = "One line per run with its fixed-width status word, the subject and claim changes, and the reasons it ran; a failed run shows its message."
+
+[[evidence]]
+id = "show-update-affected"
+at = "lines:362-370"
+from = "spec.updating#heading:## Propagation"
+note = "Reports the pairs downstream of what changed that did not run as affected."
+
+[[evidence]]
+id = "short-id"
+at = "lines:372-375"
+from = ["spec.interfaces#heading:### Output", "code.evidence-cli.commands#lines:260-370"]
+note = "Shortens snapshot IDs for human-readable update lines."
+
+[[evidence]]
+id = "show-status-collect"
+at = "lines:377-388"
+from = [
+  "code.evidence-client.lib#lines:61-93",
+  "spec.interfaces#heading:### Commands",
+  "spec.interfaces#heading:### Strict Validation",
+  "spec.freshness#heading:## The State of a Pair",
+  "spec.interfaces#heading:### Exit Status",
+  "spec.interfaces#heading:### Output",
+]
+note = "Use the typed client status report and render it as JSON or terminal output. The command exits 0 after a completed inspection."
+
+[[evidence]]
+id = "show-status-pairs"
+at = "lines:389-408"
+from = [
+  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.interfaces#heading:### Output",
+]
+note = "Prints each pair with its state word and reasons, and the reasons of every claim that is not matched."
+
+[[evidence]]
+id = "show-status-diagnostics"
+at = "lines:409-411"
+from = ["spec.interfaces#heading:## Validation", "spec.interfaces#heading:### Output"]
+note = "Prints each diagnostic with its severity, code, file, line, JSON Pointer, and message."
+
+[[evidence]]
+id = "show-status-notices"
+at = "lines:412-442"
+from = [
+  "spec.ledger#heading:## Atomicity",
+  "spec.ledger#heading:### Structure Without Content",
+  "spec.interfaces#heading:### Commands",
+]
+note = "Prints Ledger notices such as local-only content and conflicts, and the number of interrupted adoptions the next update will complete."
+
+[[evidence]]
+id = "show-issues"
+at = "lines:444-453"
+from = [
+  "spec.interfaces#heading:### Output",
+  "spec.ledger#heading:## Participants and Synchronization",
+]
+note = "Prints the Ledger's notices for a command, or emits them as the command's JSON payload."
+
+[[evidence]]
+id = "show-log"
+at = "lines:455-483"
+from = ["spec.ledger#heading:## History", "spec.ledger#heading:## Records"]
+note = "`log` lists the versions of an ID from the newest with their kind, self-reported time and author, changes, and parents."
+
+[[evidence]]
+id = "show-diff"
+at = "lines:485-533"
+from = "spec.ledger#heading:## History"
+note = "`diff` compares two versions, or a version and the working files, for the definition, the subject, and claims; `--definition`, `--subject`, and `--stat` narrow the output (options the spec does not describe)."
+
+[[evidence]]
+id = "config-load"
+at = "lines:535-547"
+from = [
+  "spec.interfaces#heading:### Layers and Precedence",
+  "spec.interfaces#heading:### Global Options",
+]
+note = "`config` works outside a project with the global layer and otherwise uses the project's layered configuration."
+
+[[evidence]]
+id = "config-list"
+at = "lines:549-570"
+from = "spec.interfaces#heading:### Layers and Precedence"
+note = "`config list` prints every effective value, with `--show-origin` the layer it comes from."
+
+[[evidence]]
+id = "config-get"
+at = "lines:571-580"
+from = [
+  "spec.interfaces#heading:### Layers and Precedence",
+  "spec.interfaces#heading:### Exit Status",
+]
+note = "`config get` prints one value and exits 1 when the key is not set."
+
+[[evidence]]
+id = "config-set"
+at = "lines:548-569"
+from = "spec.interfaces#heading:### Writing Configuration"
+note = "`config set` writes to the project layer, or the local or global one; outside a project only `--global` is allowed."
+
+[[evidence]]
+id = "config-path"
+at = "lines:570-580"
+from = "spec.interfaces#heading:### Layers and Precedence"
+note = "`config path` lists the files of the layers and whether each exists."
+
+[meta]
 title = "crates/evidence-cli/src/commands.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-cli/src/commands.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-16" }
-note = "The CLI uses the client and the public Core types it re-exports."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "spec.interfaces", select = { heading = "## The Command Line" } },
-  { ref = "spec.overview", select = { heading = "## Components" } },
-]
-
-[[claims]]
-id = "context"
-select = { lines = "17-23" }
-note = "The CLI context holds the client and output configuration."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-]
-
-[[claims]]
-id = "run-working-directory"
-select = { lines = "25-49" }
-note = "`-C DIR` becomes the working directory from which the project is found; a directory that cannot be used is an error."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-]
-
-[[claims]]
-id = "run-init-clone-push"
-select = { lines = "50-77" }
-note = "Dispatches `init`, runs `clone` and shows its update, and runs `push`, reporting what was sent and every evidence ID whose content stays local."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-]
-
-[[claims]]
-id = "run-branch-switch-merge-resolve"
-select = { lines = "78-135" }
-note = "Lists, creates, or deletes branches, switches branch, merges another branch (exit 1 when conflicts remain), and resolves a conflict by taking a side or writing markers."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-]
-
-[[claims]]
-id = "run-revert-log-diff"
-select = { lines = "136-158" }
-note = "Splits `ID@VERSION` for `revert`, which records a new version, and dispatches `log` and `diff`."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-]
-
-[[claims]]
-id = "run-gc"
-select = { lines = "159-174" }
-note = "Runs `gc` and prints what was checked and removed and each corrupt object, exiting 1 when one was found."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-]
-
-[[claims]]
-id = "run-remaining-commands"
-select = { lines = "175-184" }
-note = "The remaining command arms dispatch the built-in update, status, graph, and config commands. Extension routing occurs in main."
-evidence = [
-  { ref = "code.evidence-client.lib", select = { lines = "95-101" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.main", select = { lines = "14-41" } },
-]
-
-[[claims]]
-id = "init"
-select = { lines = "186-195" }
-note = "Creates `.evidence/` in PATH, or a bare peer with `--bare`."
-evidence = [
-  { ref = "code.evidence-client.lib", select = { lines = "42-51" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-]
-
-[[claims]]
-id = "update-pin"
-select = { lines = "197-243" }
-note = "`update --pin` pins the targets instead of running anything, reports each pair pinned or refused, and exits 1 when a pin was refused."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
-  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-]
-
-[[claims]]
-id = "update-run"
-select = { lines = "244-258" }
-note = "Passes targets, `--force`, `--isolated`, `--dry-run`, `--jobs`, `--offline`, and `--branch` to the update with synchronization."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.interfaces", select = { heading = "### Targets" } },
-]
-
-[[claims]]
-id = "show-update-header"
-select = { lines = "260-278" }
-note = "Uses Core's attention result as the exit status, includes diagnostics in JSON, and prints definition and schema diagnostics in human-readable output."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
-  { ref = "code.evidence.update", select = { lines = "158-224" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-]
-
-[[claims]]
-id = "show-update-notes-and-restored"
-select = { lines = "300-320" }
-note = "Prints skipped and restored pairs. The up-to-date message requires an empty report, including diagnostics."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "spec.updating", select = { heading = "### Definition Diagnostics" } },
-  { ref = "spec.updating", select = { heading = "## The Boundary with Reproduction" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-]
-
-[[claims]]
-id = "show-update-runs"
-select = { lines = "321-361" }
-note = "One line per run with its fixed-width status word, the subject and claim changes, and the reasons it ran; a failed run shows its message."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-]
-
-[[claims]]
-id = "show-update-affected"
-select = { lines = "362-370" }
-note = "Reports the pairs downstream of what changed that did not run as affected."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Propagation" } },
-]
-
-[[claims]]
-id = "short-id"
-select = { lines = "372-375" }
-note = "Shortens snapshot IDs for human-readable update lines."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "260-370" } },
-]
-
-[[claims]]
-id = "show-status-collect"
-select = { lines = "377-388" }
-note = "Use the typed client status report and render it as JSON or terminal output. The command exits 0 after a completed inspection."
-evidence = [
-  { ref = "code.evidence-client.lib", select = { lines = "61-93" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-]
-
-[[claims]]
-id = "show-status-pairs"
-select = { lines = "389-408" }
-note = "Prints each pair with its state word and reasons, and the reasons of every claim that is not matched."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-]
-
-[[claims]]
-id = "show-status-diagnostics"
-select = { lines = "409-411" }
-note = "Prints each diagnostic with its severity, code, file, line, JSON Pointer, and message."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-]
-
-[[claims]]
-id = "show-status-notices"
-select = { lines = "412-442" }
-note = "Prints Ledger notices such as local-only content and conflicts, and the number of interrupted adoptions the next update will complete."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-]
-
-[[claims]]
-id = "show-issues"
-select = { lines = "444-453" }
-note = "Prints the Ledger's notices for a command, or emits them as the command's JSON payload."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-]
-
-[[claims]]
-id = "show-log"
-select = { lines = "455-483" }
-note = "`log` lists the versions of an ID from the newest with their kind, self-reported time and author, changes, and parents."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "spec.ledger", select = { heading = "## Records" } },
-]
-
-[[claims]]
-id = "show-diff"
-select = { lines = "485-533" }
-note = "`diff` compares two versions, or a version and the working files, for the definition, the subject, and claims; `--definition`, `--subject`, and `--stat` narrow the output (options the spec does not describe)."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## History" } },
-]
-
-[[claims]]
-id = "config-load"
-select = { lines = "535-547" }
-note = "`config` works outside a project with the global layer and otherwise uses the project's layered configuration."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-]
-
-[[claims]]
-id = "config-list"
-select = { lines = "549-570" }
-note = "`config list` prints every effective value, with `--show-origin` the layer it comes from."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-]
-
-[[claims]]
-id = "config-get"
-select = { lines = "571-584" }
-note = "`config get` prints one value and exits 1 when the key is not set."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-]
-
-[[claims]]
-id = "config-set"
-select = { lines = "548-569" }
-note = "`config set` writes to the project layer, or the local or global one; outside a project only `--global` is allowed."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-]
-
-[[claims]]
-id = "config-path"
-select = { lines = "570-592" }
-note = "`config path` lists the files of the layers and whether each exists."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-]

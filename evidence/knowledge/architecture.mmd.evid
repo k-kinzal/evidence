@@ -1,23 +1,17 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "knowledge.architecture"
-title = "Evidence component diagram"
-tags = ["knowledge", "architecture"]
 format = "text"
+visibility = "public"
 
-[storage]
-encryption = false
+[evidence]
+by = "extract-mermaid"
+from = "agents#heading:## Architecture"
 
-[[productions]]
-name = "extract-mermaid"
-writes = ["subject"]
-inputs = [{ ref = "agents", select = { heading = "## Architecture" } }]
+[commands.extract-mermaid]
+run = ["awk", "/^## Architecture$/ {{ architecture = 1; next }}\n/^## / {{ architecture = 0 }}\narchitecture && /^```mermaid$/ {{ diagram = 1; next }}\ndiagram && /^```$/ {{ complete = 1; exit }}\ndiagram {{ print }}\nEND {{ if (!complete) exit 1 }}\n", "{input.agents}"]
 stdout = true
 env = { LC_ALL = "C" }
-run = ["awk", '''
-/^## Architecture$/ {{ architecture = 1; next }}
-/^## / {{ architecture = 0 }}
-architecture && /^```mermaid$/ {{ diagram = 1; next }}
-diagram && /^```$/ {{ complete = 1; exit }}
-diagram {{ print }}
-END {{ if (!complete) exit 1 }}
-''', "{input.agents}"]
+
+[meta]
+title = "Evidence component diagram"
+tags = ["knowledge", "architecture"]

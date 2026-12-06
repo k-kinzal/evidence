@@ -1,19 +1,17 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-assess.coverage-acceptance"
+subject = "../../../../crates/evidence-assess/tests/coverage_acceptance.rs"
+visibility = "public"
+
+[evidence]
+id = "workflow"
+from = [
+  "spec.verification#heading:## Usage Coverage",
+  "spec.extensions#heading:### Boundary of the Core",
+  "code.evidence.coverage",
+]
+note = "Exercises the linked evidence contract with projects and versioned inputs."
+
+[meta]
 title = "crates/evidence-assess/tests/coverage_acceptance.rs"
 tags = ["test"]
-subject = "../../../../crates/evidence-assess/tests/coverage_acceptance.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "workflow"
-select = { whole = true }
-note = "Exercises the linked evidence contract with projects and versioned inputs."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-  { ref = "code.evidence.coverage" },
-]

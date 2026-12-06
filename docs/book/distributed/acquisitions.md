@@ -35,9 +35,13 @@ flowchart LR
 *Figure: Records travel between peers; acquired bytes do not. Each peer runs the
 acquisition against the source itself.*
 
-## Which Productions Are Acquisitions
+## Which Commands Are Acquisitions
 
-Set `acquisition = true` on a production that obtains an external source. A production with no inputs can also compute a value locally. Its declared contract determines how another participant recovers the result.
+Declare `[commands.<name>.reproduce]` on a command that obtains an external source.
+Commands without a `reproduce` section share their adopted snapshots normally (in
+plaintext when `visibility = "public"`, or encrypted under a dual-wrapped DEK when
+confidential). Commands with a `reproduce` section never copy acquired bytes between
+peers; instead, each peer reacquires the source itself.
 
 ## Each Peer Runs Its Own Acquisitions
 
@@ -46,13 +50,17 @@ latest report to the path given as its last argument, with the report's version 
 first line:
 
 ```toml
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "rates"
 
-[[productions]]
-name = "fetch"
-writes = ["subject"]
+[evidence]
+by = "fetch"
+
+[commands.fetch]
 run = ["fetch-report", "--latest", "{output}"]
+
+[commands.fetch.reproduce]
+locate = {}
 ```
 
 Ana runs `evidence update` and gets the current report. When Ben clones the project, the
@@ -66,32 +74,36 @@ version.
 
 ## Reconstructing a Published Version
 
-To let peers retrieve the same version, give the acquisition a `locator` and a
-`reconstruct` command:
+To let peers retrieve the same version, populate `locate` and `run` under
+`[commands.<name>.reproduce]`:
 
 ```toml
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "rates"
 
-[[productions]]
-name = "fetch"
-writes = ["subject"]
+[evidence]
+by = "fetch"
+
+[commands.fetch]
 run = ["fetch-report", "--latest", "{output}"]
-reconstruct = ["fetch-report", "--version", "{locator.version}", "{output}"]
-locator.version = ["sh", "-c", "sed -n 's/^version=//p' {output}"]
+
+[commands.fetch.reproduce]
+locate.version = ["sh", "-c", "sed -n 's/^version=//p' {output}"]
+run = ["fetch-report", "--version", "{locate.version}", "{output}"]
 ```
 
-`locator` entries describe where the content came from. They're evaluated after each
-successful run: a string is used as-is after placeholder expansion, while a list is a
-command whose trimmed standard output becomes the value. Here, the locator reads the
-version from the first line of the result.
+`locate` entries describe where the content came from. They're evaluated after each
+successful `run`: a string is used as-is after placeholder expansion (excluding
+`{env.NAME}`), while a list is a command whose trimmed standard output becomes the value.
+Here, the locator reads the version from the first line of the result.
 
-`reconstruct` is a second command that retrieves a specific version. It runs with the same
-settings and output placeholders as `run`, and it can also use `{locator.KEY}`.
+`reproduce.run` is the command that retrieves a specific version. It inherits the parent
+command's settings (`stdout`, `stdin`, `env`, `cwd`, `timeout`) unless overridden, and can
+use `{locate.KEY}` placeholders.
 
-When `reconstruct` is defined, each run record carries the locator values. A peer that
-receives the record runs `reconstruct` with those values instead of `run`. Ana runs the
-acquisition:
+When `reproduce.run` and `reproduce.locate` are defined, each run record carries the
+locator values. A peer that receives the record runs `reproduce.run` with those values
+instead of `run`. Ana runs the acquisition:
 
 ```console
 ana$ evidence update
@@ -114,34 +126,39 @@ version=v2
 rate=1.12
 ben$ evidence -C work log rates
 sha256:ef32d6d45e4e run  2026-11-28T06:45:38.92153Z    acquisition  sha256:721c6da473d8
-sha256:721c6da473d8 define  2026-11-28T06:45:38.92153Z    +id +productions.fetch.locator.version +productions.fetch.name +productions.fetch.reconstruct +productions.fetch.run +productions.fetch.writes +version
+sha256:721c6da473d8 define  2026-11-28T06:45:38.92153Z    +$schema +commands.fetch.reproduce.locate.version +commands.fetch.reproduce.run +commands.fetch.run +evidence.by +id
 ```
 
 The `changed` line shows that Ben's project ran the retrieval itself, and the snapshot ID
 (`sha256:5dfd06109ddf`) confirms that it received the exact same bytes. The `acquisition`
 entry in Ana's `run` record is what carried the locator.
 
-Be careful what you put in a locator: its values are published in the record in plain
-text to every peer. Store public version numbers or time ranges there, never tokens,
-credentials, or private queries.
+Be careful what you put in a locator: for public definitions, its values are published in
+the record in plain text to every peer (for confidential definitions, they are sealed with
+the project key). Store version numbers or time ranges there, never tokens, credentials,
+or private queries.
 
 ## Acquisitions Peers Cannot Rebuild
 
-An acquisition without `reconstruct` gives peers no way
-to retrieve the version it recorded. Its subject stays local to the project that ran it,
-and both `evidence status` and `evidence push` flag it:
+A `[commands.<name>.reproduce]` table without `reproduce.run` (or without `locate`) gives
+peers no way to retrieve the version it recorded. Its subject stays local to the project
+that ran it, and both `evidence status` and `evidence push` flag it:
 
 ```text
-local-only  feed  the acquisition has no reconstruction command
+local-only  feed  the command has no `reproduce.run` command
 ```
 
 The record still travels, so peers know the version exists. If they need the same data,
-add a `reconstruct` command; if they don't, the warning is a reminder that their copy will
-be their own retrieval.
+add `reproduce.locate` and `reproduce.run`; if they don't, the warning is a reminder that
+their copy will be their own retrieval.
 
 ## Acquired Data and Encryption
 
-Acquired inputs may contain confidential material. A project-key grant permits key holders to open a derived snapshot. With an explicit input-possession grant, a successful reconstruction of the exact source bytes can also unlock a derived result.
+Acquired inputs may contain confidential material. Derived confidential snapshots are
+encrypted under a fresh random DEK dual-wrapped for both project-key holders and holders
+of the exact confidential dependency snapshots. When another peer reacquires the exact
+source bytes (matching the recorded snapshot ID), those bytes can unlock downstream
+confidential snapshots via the dependency-possession wrap even without the project key.
 
 ## Acquisitions and Git
 

@@ -44,11 +44,10 @@ evidence graph "MATCH (e:Evidence) RETURN e.id AS id ORDER BY id"
 
 - `Evidence` nodes expose the definition fields, the `.evid` path (`evid`), the resolved
   subject path (`resolved_subject`), and its content mode (`content`).
-- `HAS_PRODUCTION`, `HAS_CLAIM`, and `HAS_REQUIREMENT` connect evidence to its declarations.
+- `HAS_PRODUCTION` and `HAS_CLAIM` connect evidence to its declarations.
   `INPUT` connects a production to an evidence node. `CITES` connects a claim to its source.
-  Reference edges carry the declared fields such as `ref`, `select`, and `revision`.
+  Reference edges carry the declared fields such as `ref`, `at`, `path`, and `revision`.
   A missing target has the label `Unresolved`.
-- `MEMBER_OF` connects a member to the parent list and carries the member's `key`.
   Snapshots and history live outside the graph.
 
 The full graph and matched subgraphs render as Graphviz DOT. A `MATCH` without

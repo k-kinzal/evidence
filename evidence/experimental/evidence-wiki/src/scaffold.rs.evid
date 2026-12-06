@@ -1,68 +1,75 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.scaffold"
+subject = "../../../../experimental/evidence-wiki/src/scaffold.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-9"
+from = "spec.extensions#heading:#### Setting Up a Wiki"
+note = "Header and imports of init, new, and skill installation."
+
+[[evidence]]
+id = "embedded-skills"
+at = "lines:11-45"
+from = "spec.extensions#heading:#### Skills"
+note = "The skills compiled into the binary, the dispatcher with its shared conventions and one skill per kind of finding."
+
+[[evidence]]
+id = "write-new"
+at = "lines:47-74"
+from = ["spec.extensions#heading:#### Setting Up a Wiki", "spec.extensions#heading:#### Skills"]
+note = "Writes a file unless it exists (or replacing is asked for), recording what was written and what was kept."
+
+[[evidence]]
+id = "install-skills"
+at = "lines:76-83"
+from = "spec.extensions#heading:#### Skills"
+note = "Installs the embedded skills into a directory, keeping existing files unless asked to replace them."
+
+[[evidence]]
+id = "init"
+at = "lines:85-158"
+from = [
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions#heading:#### The Scheduler",
+]
+note = "Creates the project if there is none, then writes the configuration, a home page whose whole text is declared primary, the version-control exclusion of agent records and logs, and the skills, keeping files that exist."
+
+[[evidence]]
+id = "new-page-types"
+at = "lines:160-194"
+from = "spec.extensions#heading:### Pages"
+note = "Options of `new` and what it reports."
+
+[[evidence]]
+id = "id-from-path"
+at = "lines:196-222"
+from = "spec.extensions#heading:### Pages"
+note = "Derives an evidence ID from the path below the pages directory and validates IDs."
+
+[[evidence]]
+id = "evid-text"
+at = "lines:224-278"
+from = "spec.extensions#heading:### Pages"
+note = "Writes the evidence file of a new page: id, title, description, tags, author, and the `[wiki]` table with kind, aliases, and categories."
+
+[[evidence]]
+id = "new-page"
+at = "lines:280-352"
+from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Categories"]
+note = "Creates the Markdown page (unless it exists) and its evidence file together in the project, refusing a path outside it, an existing evidence file, or a taken ID; a category page starts with a Pages section."
+
+[[evidence]]
+id = "tests"
+at = "lines:354-389"
+from = [
+  "spec.extensions#heading:### Pages",
+  "code.evidence-wiki.scaffold#lines:196-222",
+  "code.evidence-wiki.scaffold#lines:224-278",
+]
+note = "Unit tests: IDs are derived from paths, and the written evidence file parses with its `[wiki]` table."
+
+[meta]
 title = "experimental/evidence-wiki/src/scaffold.rs"
 tags = ["code"]
-subject = "../../../../experimental/evidence-wiki/src/scaffold.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-9" }
-note = "Header and imports of init, new, and skill installation."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }]
-
-[[claims]]
-id = "embedded-skills"
-select = { lines = "11-45" }
-note = "The skills compiled into the binary, the dispatcher with its shared conventions and one skill per kind of finding."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Skills" } }]
-
-[[claims]]
-id = "write-new"
-select = { lines = "47-74" }
-note = "Writes a file unless it exists (or replacing is asked for), recording what was written and what was kept."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "#### Skills" } }]
-
-[[claims]]
-id = "install-skills"
-select = { lines = "76-83" }
-note = "Installs the embedded skills into a directory, keeping existing files unless asked to replace them."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Skills" } }]
-
-[[claims]]
-id = "init"
-select = { lines = "85-158" }
-note = "Creates the project if there is none, then writes the configuration, a home page whose whole text is declared primary, the version-control exclusion of agent records and logs, and the skills, keeping files that exist."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
-
-[[claims]]
-id = "new-page-types"
-select = { lines = "160-194" }
-note = "Options of `new` and what it reports."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "id-from-path"
-select = { lines = "196-222" }
-note = "Derives an evidence ID from the path below the pages directory and validates IDs."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "evid-text"
-select = { lines = "224-278" }
-note = "Writes the evidence file of a new page: id, title, description, tags, author, and the `[wiki]` table with kind, aliases, and categories."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "new-page"
-select = { lines = "280-352" }
-note = "Creates the Markdown page (unless it exists) and its evidence file together in the project, refusing a path outside it, an existing evidence file, or a taken ID; a category page starts with a Pages section."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "spec.extensions", select = { heading = "### Categories" } }]
-
-[[claims]]
-id = "tests"
-select = { lines = "354-389" }
-note = "Unit tests: IDs are derived from paths, and the written evidence file parses with its `[wiki]` table."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }, { ref = "code.evidence-wiki.scaffold", select = { lines = "196-222" } }, { ref = "code.evidence-wiki.scaffold", select = { lines = "224-278" } }]

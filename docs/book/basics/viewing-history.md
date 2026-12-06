@@ -40,7 +40,7 @@ sha256:3dc24f610960 pin  2026-11-28T07:20:42.57927Z    subject  sha256:26b8937a4
 sha256:26b8937a4cbb pin  2026-11-28T07:20:33.424998Z    subject  sha256:58c5d59c9905
 sha256:58c5d59c9905 pin  2026-11-28T07:20:25.665822Z    subject  sha256:ab2f8758bc56
 sha256:ab2f8758bc56 pin  2026-11-28T07:20:23.531993Z    subject  sha256:71f3ddfdb840
-sha256:71f3ddfdb840 pin  2026-11-28T07:20:20.410325Z    +id +storage.encryption +title +version subject
+sha256:71f3ddfdb840 pin  2026-11-28T07:20:20.410325Z    +$schema +id +meta.title +visibility subject
 ```
 
 Each line has six columns:
@@ -70,7 +70,7 @@ sha256:7cc74bde99ef run  2026-11-28T07:20:33.844567Z    subject  sha256:c58c0899
 sha256:c58c08995848 run  2026-11-28T07:20:26.528761Z    subject  sha256:878a7d965c5c
 sha256:878a7d965c5c run  2026-11-28T07:20:22.930302Z    subject  sha256:2bf4f29e73cc
 sha256:2bf4f29e73cc run  2026-11-28T07:20:21.979014Z    subject  sha256:c0f9ed56cdc1
-sha256:c0f9ed56cdc1 define  2026-11-28T07:20:21.979014Z    +id +productions.sum.inputs.scores +productions.sum.name +productions.sum.run +productions.sum.stdout +productions.sum.writes +version
+sha256:c0f9ed56cdc1 define  2026-11-28T07:20:21.979014Z    +$schema +commands.sum.run +commands.sum.stdout +evidence.by +evidence.from +id
 ```
 
 There's one `define` record for the evidence file, plus a `run` record for each adopted
@@ -82,9 +82,9 @@ The summary's history shows claims:
 
 ```console
 $ evidence log summary
-sha256:9c103c63f921 pin  2026-11-28T07:20:52.42044Z    ~claims.leader.select.heading subject pin:leader pin:total  sha256:719eae45e593
-sha256:719eae45e593 pin  2026-11-28T07:20:49.709494Z    ~claims.leader.evidence ~claims.leader.note subject pin:leader pin:total  sha256:89f859f54408
-sha256:89f859f54408 pin  2026-11-28T07:20:40.903529Z    +claims.leader.evidence +claims.leader.id +claims.leader.note +claims.leader.select.heading +claims.total.evidence +claims.total.id +claims.total.select.heading +id +version subject pin:leader pin:total
+sha256:9c103c63f921 pin  2026-11-28T07:20:52.42044Z    ~evidence.leader.at subject pin:leader pin:total  sha256:719eae45e593
+sha256:719eae45e593 pin  2026-11-28T07:20:49.709494Z    ~evidence.leader.from ~evidence.leader.note subject pin:leader pin:total  sha256:89f859f54408
+sha256:89f859f54408 pin  2026-11-28T07:20:40.903529Z    +$schema +evidence.leader.at +evidence.leader.from +evidence.leader.id +evidence.leader.note +evidence.total.at +evidence.total.from +evidence.total.id +id subject pin:leader pin:total
 ```
 
 `pin:leader` and `pin:total` show that those claims were pinned in that version. The field
@@ -124,7 +124,7 @@ $ evidence log scores --json
       "record": {
         "at": "2026-11-28T07:20:42.57927Z",
         "branch": "main",
-        "definition": "version = 1\nid = \"scores\"\ntitle = \"Team scores\"\n\n[storage]\nencryption = false\n",
+        "definition": "\"$schema\" = \"https://evidence-cli.github.io/schemas/v1/evid.schema.json\"\nid = \"scores\"\nvisibility = \"public\"\n\n[meta]\ntitle = \"Team scores\"\n",
         "dependencies": [],
         "id": "scores",
         "kind": "pin",
@@ -211,10 +211,10 @@ first two versions of the summary:
 
 ```console
 $ evidence diff summary@89f859f54408 summary@719eae45e593
-~claims.leader.evidence
-    - ["top", { ref = "scores", select = { lines = 1 } }]
-    + ["top", { ref = "scores", select = { lines = 2 } }]
-~claims.leader.note
+~evidence.leader.from
+    - ["top", "scores#lines:1"]
+    + ["top", "scores#lines:2"]
+~evidence.leader.note
     - "Line 1 of the scores is Alice's row."
     + "Line 2 of the scores is Bob's row."
 --- a/reports/summary.md.evid
@@ -244,9 +244,9 @@ the subject and selections, and `--stat` lists only the names of what changed:
 
 ```console
 $ evidence diff summary@89f859f54408 --stat
-~claims.leader.evidence
-~claims.leader.note
-~claims.leader.select.heading
+~evidence.leader.at
+~evidence.leader.from
+~evidence.leader.note
 subject
 pin:leader
 pin:total

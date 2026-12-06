@@ -1,17 +1,13 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-gui.bundle-info"
+subject = "../../../../experimental/evidence-gui/macos/Info.plist"
+visibility = "public"
+
+[evidence]
+id = "application-identity"
+from = ["code.evidence-gui.main", "manifest.evidence-gui"]
+note = "Declares the executable and the application identity shared with the desktop entry point."
+
+[meta]
 title = "Evidence Workbench macOS bundle metadata"
 tags = ["code", "gui", "macos"]
-subject = "../../../../experimental/evidence-gui/macos/Info.plist"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "application-identity"
-select = { whole = true }
-note = "Declares the executable and the application identity shared with the desktop entry point."
-evidence = [
-  { ref = "code.evidence-gui.main" },
-  { ref = "manifest.evidence-gui" },
-]

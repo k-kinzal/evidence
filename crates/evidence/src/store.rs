@@ -24,19 +24,12 @@ fn kind(directory: bool) -> ObjectKind {
 fn referenced_snapshots(ws: &Workspace) -> HashSet<Root> {
     let mut out = HashSet::new();
     for pair in ws.pairs() {
-        for production in &pair.file.productions {
+        for entry in &pair.file.evidence {
             out.extend(
-                production
-                    .inputs
-                    .iter()
-                    .filter_map(|r| r.revision().map(|id| (id, None, None))),
-            );
-        }
-        for (claim, _) in pair.file.all_claims() {
-            out.extend(
-                claim
-                    .evidence
-                    .iter()
+                entry
+                    .from
+                    .refs()
+                    .into_iter()
                     .filter_map(|r| r.revision().map(|id| (id, None, None))),
             );
         }

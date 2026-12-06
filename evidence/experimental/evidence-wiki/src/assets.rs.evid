@@ -1,56 +1,62 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.assets"
+subject = "../../../../experimental/evidence-wiki/src/assets.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-5"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "The files pages load are compiled into the binary and served by the wiki itself, never from another origin."
+
+[[evidence]]
+id = "asset-type"
+at = "lines:7-35"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "An embedded file with its content type and whether its versioned path lets it be cached for good, and the macro that compiles a file into the binary."
+
+[[evidence]]
+id = "vendor-paths"
+at = "lines:37-48"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "The paths of the drawing and mathematics libraries, which name their versions; the Vega interpreter avoids the need for unsafe-eval in the Content Security Policy."
+
+[[evidence]]
+id = "own-assets"
+at = "lines:50-52"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "The wiki's own stylesheet and script, served from the wiki."
+
+[[evidence]]
+id = "diagram-libraries"
+at = "lines:53-63"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "Mermaid, Graphviz, and Vega-Lite libraries bundled under versioned paths."
+
+[[evidence]]
+id = "math-library"
+at = "lines:64-166"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "KaTeX and its fonts bundled under versioned paths."
+
+[[evidence]]
+id = "lookup-and-needs"
+at = "lines:168-198"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "Looks up an asset by path, and chooses the scripts and stylesheets a page loads from what it uses, so libraries are served only on pages that use them."
+
+[[evidence]]
+id = "test-every-referenced-file-is-bundled"
+at = "lines:200-225"
+from = [
+  "spec.extensions#heading:### Rendering and Safety",
+  "code.evidence-wiki.assets#lines:168-198",
+  "code.evidence-wiki.assets#lines:50-52",
+  "code.evidence-wiki.assets#lines:53-63",
+  "code.evidence-wiki.assets#lines:64-166",
+]
+note = "Unit test: every script, stylesheet, and font a page can load is compiled into the binary, so nothing has to be fetched from another origin."
+
+[meta]
 title = "experimental/evidence-wiki/src/assets.rs"
 tags = ["code"]
-subject = "../../../../experimental/evidence-wiki/src/assets.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-5" }
-note = "The files pages load are compiled into the binary and served by the wiki itself, never from another origin."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "asset-type"
-select = { lines = "7-35" }
-note = "An embedded file with its content type and whether its versioned path lets it be cached for good, and the macro that compiles a file into the binary."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "vendor-paths"
-select = { lines = "37-48" }
-note = "The paths of the drawing and mathematics libraries, which name their versions; the Vega interpreter avoids the need for unsafe-eval in the Content Security Policy."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "own-assets"
-select = { lines = "50-52" }
-note = "The wiki's own stylesheet and script, served from the wiki."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "diagram-libraries"
-select = { lines = "53-63" }
-note = "Mermaid, Graphviz, and Vega-Lite libraries bundled under versioned paths."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "math-library"
-select = { lines = "64-166" }
-note = "KaTeX and its fonts bundled under versioned paths."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "lookup-and-needs"
-select = { lines = "168-198" }
-note = "Looks up an asset by path, and chooses the scripts and stylesheets a page loads from what it uses, so libraries are served only on pages that use them."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "test-every-referenced-file-is-bundled"
-select = { lines = "200-225" }
-note = "Unit test: every script, stylesheet, and font a page can load is compiled into the binary, so nothing has to be fetched from another origin."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }, { ref = "code.evidence-wiki.assets", select = { lines = "168-198" } }, { ref = "code.evidence-wiki.assets", select = { lines = "50-52" } }, { ref = "code.evidence-wiki.assets", select = { lines = "53-63" } }, { ref = "code.evidence-wiki.assets", select = { lines = "64-166" } }]

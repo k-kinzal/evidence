@@ -1,87 +1,87 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-assess.adapter"
+subject = "../../../../crates/evidence-assess/src/adapter.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-9"
+from = "spec.verification#heading:## Evaluators and Credentials"
+note = "Imports for the HTTP client with rustls and the system's trust roots, and the Core's outcome type."
+
+[[evidence]]
+id = "labels"
+at = "lines:11-28"
+from = "spec.verification#heading:## Evaluating Citation Correctness"
+note = "The four labels supported, partial, insufficient and contradicted with the criteria the evaluator is given for each."
+
+[[evidence]]
+id = "provider-and-protocol"
+at = "lines:30-51"
+from = [
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "spec.verification#heading:## Evaluators and Credentials",
+]
+note = "Expose ten providers as settings of the assessment extension and map them to three internal protocols."
+
+[[evidence]]
+id = "provider-defaults"
+at = "lines:53-94"
+from = "spec.verification#heading:## Evaluators and Credentials"
+note = "Each provider's default endpoint and model, its protocol, and the environment variable and header of its credential; local providers have no required credential."
+
+[[evidence]]
+id = "connection-and-exchange"
+at = "lines:96-141"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## Evaluators and Credentials",
+]
+note = "The connection recorded with a run, the adapter holding the credential header, and the archived exchange of one request: request, response, response and request IDs, model, HTTP status, and error."
+
+[[evidence]]
+id = "connect"
+at = "lines:143-212"
+from = [
+  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.verification#heading:## Exit Statuses",
+]
+note = "Accepts only an HTTP or HTTPS endpoint without user information or query, requires a model, reads the credential from the environment into a sensitive header, follows no redirects, and verifies HTTPS against the system's trust roots."
+
+[[evidence]]
+id = "build-request"
+at = "lines:214-260"
+from = "spec.verification#heading:## Evaluating Citation Correctness"
+note = "Puts claims and citations in separate fields, one question per claim naming it by position and telling the evaluator to treat both as quoted data, in the native shape of each protocol. The instruction about tests calling commands is not in the specification."
+
+[[evidence]]
+id = "send-and-receive"
+at = "lines:262-319"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## Evaluators and Credentials",
+]
+note = "Sends one request with the credential only in its header and keeps the status, request ID, response body or its text, and any error in the exchange, so a failed request is recorded with its error and response."
+
+[[evidence]]
+id = "read-outcome"
+at = "lines:321-378"
+from = "spec.verification#heading:## Evaluating Citation Correctness"
+note = "Reads the answer to one question: a failure when the request failed or the answer, label or probabilities are missing or invalid, a refusal, or the label with all four probabilities and a confidence kept only between 0 and 1."
+
+[[evidence]]
+id = "validate-distribution"
+at = "lines:380-416"
+from = "spec.verification#heading:## Evaluating Citation Correctness"
+note = "Accepts exactly the four labels, each between 0 and 1, none above the chosen one, summing to 1 within 0.02."
+
+[[evidence]]
+id = "failed-outcome"
+at = "lines:418-420"
+from = "spec.verification#heading:## Evaluating Citation Correctness"
+note = "A failed outcome with its error."
+
+[meta]
 title = "crates/evidence-assess/src/adapter.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-assess/src/adapter.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-9" }
-note = "Imports for the HTTP client with rustls and the system's trust roots, and the Core's outcome type."
-evidence = [{ ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } }]
-
-[[claims]]
-id = "labels"
-select = { lines = "11-28" }
-note = "The four labels supported, partial, insufficient and contradicted with the criteria the evaluator is given for each."
-evidence = [{ ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } }]
-
-[[claims]]
-id = "provider-and-protocol"
-select = { lines = "30-51" }
-note = "Expose ten providers as settings of the assessment extension and map them to three internal protocols."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-]
-
-[[claims]]
-id = "provider-defaults"
-select = { lines = "53-94" }
-note = "Each provider's default endpoint and model, its protocol, and the environment variable and header of its credential; local providers have no required credential."
-evidence = [{ ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } }]
-
-[[claims]]
-id = "connection-and-exchange"
-select = { lines = "96-141" }
-note = "The connection recorded with a run, the adapter holding the credential header, and the archived exchange of one request: request, response, response and request IDs, model, HTTP status, and error."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-]
-
-[[claims]]
-id = "connect"
-select = { lines = "143-212" }
-note = "Accepts only an HTTP or HTTPS endpoint without user information or query, requires a model, reads the credential from the environment into a sensitive header, follows no redirects, and verifies HTTPS against the system's trust roots."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-]
-
-[[claims]]
-id = "build-request"
-select = { lines = "214-260" }
-note = "Puts claims and citations in separate fields, one question per claim naming it by position and telling the evaluator to treat both as quoted data, in the native shape of each protocol. The instruction about tests calling commands is not in the specification."
-evidence = [{ ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } }]
-
-[[claims]]
-id = "send-and-receive"
-select = { lines = "262-319" }
-note = "Sends one request with the credential only in its header and keeps the status, request ID, response body or its text, and any error in the exchange, so a failed request is recorded with its error and response."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-]
-
-[[claims]]
-id = "read-outcome"
-select = { lines = "321-378" }
-note = "Reads the answer to one question: a failure when the request failed or the answer, label or probabilities are missing or invalid, a refusal, or the label with all four probabilities and a confidence kept only between 0 and 1."
-evidence = [{ ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } }]
-
-[[claims]]
-id = "validate-distribution"
-select = { lines = "380-416" }
-note = "Accepts exactly the four labels, each between 0 and 1, none above the chosen one, summing to 1 within 0.02."
-evidence = [{ ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } }]
-
-[[claims]]
-id = "failed-outcome"
-select = { lines = "418-420" }
-note = "A failed outcome with its error."
-evidence = [{ ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } }]

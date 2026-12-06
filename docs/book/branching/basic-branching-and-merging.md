@@ -195,10 +195,10 @@ EOF
 Erin's row is line 5 of the table, so update the `leader` claim's citation and note:
 
 ```toml
-[[claims]]
+[[evidence]]
 id = "leader"
-select = { heading = "## Leader" }
-evidence = ["top", { ref = "scores", select = { lines = 5 } }]
+at = "heading:## Leader"
+from = ["top", "scores#lines:5"]
 note = "Line 5 of the scores is Erin's row."
 ```
 

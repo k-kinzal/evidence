@@ -1,19 +1,18 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-gui.graph"
+subject = "../../../../experimental/evidence-gui/src/graph.rs"
+visibility = "public"
+
+[evidence]
+id = "implementation"
+from = [
+  "design.evidence-gui#heading:## Desktop workspace",
+  "code.evidence-gui.model#lines:163-169",
+  "code.evidence-gui.menus",
+  "design.evidence-gui#heading:## Browsing the evidence graph",
+]
+note = "Draws and navigates Core pair links, including fixed revisions and unavailable sources."
+
+[meta]
 title = "evidence-gui/src/graph.rs"
 tags = ["code", "gui"]
-subject = "../../../../experimental/evidence-gui/src/graph.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "implementation"
-select = { whole = true }
-note = "Draws and navigates Core pair links, including fixed revisions and unavailable sources."
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
-  { ref = "code.evidence-gui.model", select = { lines = "163-169" } },
-  { ref = "code.evidence-gui.menus" },
-  { ref = "design.evidence-gui", select = { heading = "## Browsing the evidence graph" } },
-]

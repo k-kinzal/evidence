@@ -54,34 +54,28 @@ fn graph_projects_evidence_and_shared_unresolved_references() {
     p.write("spec.md", "Peer signoff is required.\n");
     p.write(
         "spec.md.evid",
-        r#"version = 1
+        r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "spec"
 
-[[extensions.assess.requirements]]
-id = "signoff"
-select = { lines = "1" }
-note = "Peer signoff"
-
-[extensions.wiki]
+[meta.wiki]
 kind = "category"
 "#,
     );
     p.write("review.md", "Reviewer approved.\nFollow-up requested.\n");
     p.write(
         "review.md.evid",
-        r#"version = 1
+        r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "review"
 
-[[claims]]
+[[evidence]]
 id = "first"
-select = { lines = "1" }
-evidence = [{ ref = "spec", select = { lines = "1" }, extensions = { assess = { satisfies = "signoff" } } }, "pending"]
-extensions = { assess = { broad = "A namespaced explanation." } }
+at = "lines:1"
+from = ["spec#lines:1", "pending"]
 
-[[claims]]
+[[evidence]]
 id = "second"
-select = { lines = "2" }
-evidence = ["pending"]
+at = "lines:2"
+from = "pending"
 "#,
     );
 
@@ -94,22 +88,15 @@ evidence = ["pending"]
     assert_eq!(pending.len(), 1, "{nodes:?}");
     assert_eq!(pending[0]["labels"], json!(["Unresolved"]));
     assert_eq!(pending[0]["props"], json!({"id": "pending"}));
-    assert!(
-        nodes
-            .iter()
-            .all(|node| node["id"] != "spec#requirement:signoff")
-    );
     let spec = nodes.iter().find(|node| node["id"] == "spec").unwrap();
-    for key in ["requirements", "extensions", "wiki"] {
+    for key in ["meta", "wiki"] {
         assert!(spec["props"].get(key).is_none(), "{spec:?}");
     }
     let claim = nodes
         .iter()
         .find(|node| node["id"] == "review#claim:first")
         .unwrap();
-    for key in ["broad", "extensions"] {
-        assert!(claim["props"].get(key).is_none(), "{claim:?}");
-    }
+    assert_eq!(claim["props"]["at"], json!("lines:1"));
     let edges = graph["edges"].as_array().unwrap();
     let citation = edges
         .iter()
@@ -119,7 +106,7 @@ evidence = ["pending"]
     assert_eq!(citation["directionality"], "->");
     assert_eq!(
         citation["props"],
-        json!({"ref": "spec", "select": {"lines": "1"}})
+        json!({"ref": "spec", "at": "lines:1"})
     );
     let pending_from: Vec<_> = edges
         .iter()
@@ -150,10 +137,13 @@ fn graph_projects_typed_values_and_keeps_columns_with_no_matches() {
     p.write("note.md", "# Note\n");
     p.write(
         "note.md.evid",
-        "version = 1\nid = 'note'\n[[claims]]\nid = 'citation'\nselect = { whole = true }\nevidence = ['source']\n",
+        "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = 'note'\n[evidence]\nid = 'citation'\nfrom = 'source'\n",
     );
     p.write("source.txt", "A recorded source.\n");
-    p.write("source.txt.evid", "version = 1\nid = 'source'\n");
+    p.write(
+        "source.txt.evid",
+        "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = 'source'\n",
+    );
 
     let query = concat!(
         "MATCH (n:Evidence {id: 'note'}) ",
@@ -208,15 +198,18 @@ fn graph_projects_typed_values_and_keeps_columns_with_no_matches() {
 #[test]
 fn graph_queries_productions_claims_and_rejects_mutations() {
     let p = GraphFixture::new();
-    p.write("raw.json.evid", "version = 1\nid = 'raw'\n");
+    p.write(
+        "raw.json.evid",
+        "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = 'raw'\n",
+    );
     p.write(
         "high.json.evid",
-        "version = 1\nid = 'high'\n[[productions]]\nname = 'transform'\nwrites = ['subject']\ninputs = ['raw']\nrun = ['true']\n",
+        "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = 'high'\n[evidence]\nby = 'transform'\nfrom = 'raw'\n[commands.transform]\nrun = ['true']\n",
     );
     p.write("report.md", "Findings.\n");
     p.write(
         "report.md.evid",
-        "version = 1\nid = 'report'\n[[claims]]\nid = 'findings'\nselect = { lines = '1' }\nevidence = ['high']\n",
+        "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = 'report'\n[evidence]\nid = 'findings'\nat = 'lines:1'\nfrom = 'high'\n",
     );
 
     let subgraph = p.json(&[

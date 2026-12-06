@@ -1,50 +1,42 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.format.schema"
+subject = "../../../../../crates/evidence/src/format/schema.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-10"
+from = ["spec.interfaces#heading:## Validation", "spec.overview#heading:## Components"]
+note = "The JSON Schemas of the evidence file and configuration formats and their identifiers."
+
+[[evidence]]
+id = "evid-schema"
+at = "lines:12-58"
+from = "spec.interfaces#heading:## Validation"
+note = "The evidence file schema: a full definition, or a member file holding `version`, `member_of`, and `member`, which may not set `state`, `id`, `subject`, or `members`."
+
+[[evidence]]
+id = "generated-schemas"
+at = "lines:60-80"
+from = [
+  "spec.interfaces#heading:## Validation",
+  "spec.overview#heading:## Components",
+  "spec.interfaces#heading:### Strict Validation",
+]
+note = "Schemas generated from the types the Core reads: a complete definition, with the format version fixed, and configuration."
+
+[[evidence]]
+id = "strip-null"
+at = "lines:34-79"
+from = "spec.interfaces#heading:## Validation"
+note = "Removes `null` alternatives, which TOML cannot express, so validators report errors at the offending field."
+
+[[evidence]]
+id = "test-strip-null"
+at = "lines:81-115"
+from = ["spec.interfaces#heading:## Validation", "code.evidence.format.schema#lines:34-79"]
+note = "Tests that optional alternatives are normalized and that the result still accepts and rejects the right values."
+
+[meta]
 title = "crates/evidence/src/format/schema.rs"
 tags = ["code"]
-subject = "../../../../../crates/evidence/src/format/schema.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-10" }
-note = "The JSON Schemas of the evidence file and configuration formats and their identifiers."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.overview", select = { heading = "## Components" } },
-]
-
-[[claims]]
-id = "evid-schema"
-select = { lines = "12-58" }
-note = "The evidence file schema: a full definition, or a member file holding `version`, `member_of`, and `member`, which may not set `state`, `id`, `subject`, or `members`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-]
-
-[[claims]]
-id = "generated-schemas"
-select = { lines = "60-80" }
-note = "Schemas generated from the types the Core reads: a complete definition, with the format version fixed, and configuration."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-]
-
-[[claims]]
-id = "strip-null"
-select = { lines = "34-79" }
-note = "Removes `null` alternatives, which TOML cannot express, so validators report errors at the offending field."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
-
-[[claims]]
-id = "test-strip-null"
-select = { lines = "81-115" }
-note = "Tests that optional alternatives are normalized and that the result still accepts and rejects the right values."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.format.schema", select = { lines = "34-79" } },
-]

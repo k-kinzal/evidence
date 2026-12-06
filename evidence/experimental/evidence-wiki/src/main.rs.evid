@@ -1,98 +1,118 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.main"
+subject = "../../../../experimental/evidence-wiki/src/main.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-19"
+from = [
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "spec.interfaces#heading:## Extensions",
+]
+note = "The executable uses Core and the wiki library, including the extension that opens the selected wiki."
+
+[[evidence]]
+id = "cli-and-kind"
+at = "lines:21-50"
+from = ["spec.interfaces#heading:## Extensions", "spec.extensions#heading:### Pages"]
+note = "The command line with -C for the project directory, and the kinds of page a new page may declare."
+
+[[evidence]]
+id = "commands-init-serve-build-check"
+at = "lines:52-86"
+from = [
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions#heading:#### The Maintenance Report",
+]
+note = "The init, serve, build, and check commands with their options, including check --json and --strict."
+
+[[evidence]]
+id = "commands-search-grep"
+at = "lines:87-124"
+from = "spec.extensions#heading:### Search and Grep"
+note = "The search command with category, tag, and path filters, and the grep command for literal or regular-expression lines."
+
+[[evidence]]
+id = "commands-show-new"
+at = "lines:125-167"
+from = ["spec.extensions#heading:#### Tools for Agents", "spec.extensions#heading:### Pages"]
+note = "The show command, which reads a page like read_page, and the new command, which writes a page with its evidence file and `[wiki]` table."
+
+[[evidence]]
+id = "commands-agents-skills-mcp-tool"
+at = "lines:168-220"
+from = [
+  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions#heading:#### Skills",
+  "spec.extensions#heading:#### Tools for Agents",
+]
+note = "The agents list/run, skills list/install, mcp over stdio, and tool commands."
+
+[[evidence]]
+id = "output-and-exit"
+at = "lines:222-244"
+from = "spec.extensions#heading:#### Setting Up a Wiki"
+note = "Writes output, and exits with 2 when the command cannot run."
+
+[[evidence]]
+id = "run-init-serve-build"
+at = "lines:246-290"
+from = [
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions#heading:### Static Site and Server",
+]
+note = "Runs init, serve (with or without agents), and build into an output directory."
+
+[[evidence]]
+id = "run-check"
+at = "lines:291-315"
+from = [
+  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions#heading:#### Setting Up a Wiki",
+]
+note = "Prints the summary and actions of the maintenance report, or the full document with --json, and exits with 1 under --strict when there is any finding."
+
+[[evidence]]
+id = "run-search-grep"
+at = "lines:316-374"
+from = "spec.extensions#heading:### Search and Grep"
+note = "Prints ranked search hits with snippets, and grep lines with their path and line number."
+
+[[evidence]]
+id = "run-show-new"
+at = "lines:375-424"
+from = ["spec.extensions#heading:#### Tools for Agents", "spec.extensions#heading:### Pages"]
+note = "Shows a page through the read_page tool, and creates a page and its evidence file."
+
+[[evidence]]
+id = "run-agents"
+at = "lines:426-477"
+from = [
+  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions#heading:#### Setting Up a Wiki",
+]
+note = "Lists the agents with their last runs, or runs one in the foreground and exits with 1 when the run fails."
+
+[[evidence]]
+id = "run-skills"
+at = "lines:478-506"
+from = "spec.extensions#heading:#### Skills"
+note = "Lists the embedded skills, or installs them into .claude/skills, keeping existing files unless --force."
+
+[[evidence]]
+id = "run-mcp-and-tool"
+at = "lines:507-523"
+from = "spec.extensions#heading:#### Tools for Agents"
+note = "Serves MCP over stdio, lists the tools, or runs one tool with JSON arguments from the shell."
+
+[[evidence]]
+id = "mcp-stdio"
+at = "lines:525-552"
+from = "spec.extensions#heading:#### Tools for Agents"
+note = "MCP over standard input and output, one JSON-RPC message per line, re-reading changed files before each message."
+
+[meta]
 title = "experimental/evidence-wiki/src/main.rs"
 tags = ["code"]
-subject = "../../../../experimental/evidence-wiki/src/main.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-19" }
-note = "The executable uses Core and the wiki library, including the extension that opens the selected wiki."
-evidence = [{ ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } }, { ref = "spec.interfaces", select = { heading = "## Extensions" } }]
-
-[[claims]]
-id = "cli-and-kind"
-select = { lines = "21-50" }
-note = "The command line with -C for the project directory, and the kinds of page a new page may declare."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Extensions" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "commands-init-serve-build-check"
-select = { lines = "52-86" }
-note = "The init, serve, build, and check commands with their options, including check --json and --strict."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "### Static Site and Server" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "commands-search-grep"
-select = { lines = "87-124" }
-note = "The search command with category, tag, and path filters, and the grep command for literal or regular-expression lines."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Search and Grep" } }]
-
-[[claims]]
-id = "commands-show-new"
-select = { lines = "125-167" }
-note = "The show command, which reads a page like read_page, and the new command, which writes a page with its evidence file and `[wiki]` table."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "commands-agents-skills-mcp-tool"
-select = { lines = "168-220" }
-note = "The agents list/run, skills list/install, mcp over stdio, and tool commands."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }, { ref = "spec.extensions", select = { heading = "#### Skills" } }, { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
-
-[[claims]]
-id = "output-and-exit"
-select = { lines = "222-244" }
-note = "Writes output, and exits with 2 when the command cannot run."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }]
-
-[[claims]]
-id = "run-init-serve-build"
-select = { lines = "246-290" }
-note = "Runs init, serve (with or without agents), and build into an output directory."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
-
-[[claims]]
-id = "run-check"
-select = { lines = "291-315" }
-note = "Prints the summary and actions of the maintenance report, or the full document with --json, and exits with 1 under --strict when there is any finding."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }]
-
-[[claims]]
-id = "run-search-grep"
-select = { lines = "316-374" }
-note = "Prints ranked search hits with snippets, and grep lines with their path and line number."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Search and Grep" } }]
-
-[[claims]]
-id = "run-show-new"
-select = { lines = "375-424" }
-note = "Shows a page through the read_page tool, and creates a page and its evidence file."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "run-agents"
-select = { lines = "426-477" }
-note = "Lists the agents with their last runs, or runs one in the foreground and exits with 1 when the run fails."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }, { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }]
-
-[[claims]]
-id = "run-skills"
-select = { lines = "478-506" }
-note = "Lists the embedded skills, or installs them into .claude/skills, keeping existing files unless --force."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Skills" } }]
-
-[[claims]]
-id = "run-mcp-and-tool"
-select = { lines = "507-523" }
-note = "Serves MCP over stdio, lists the tools, or runs one tool with JSON arguments from the shell."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
-
-[[claims]]
-id = "mcp-stdio"
-select = { lines = "525-552" }
-note = "MCP over standard input and output, one JSON-RPC message per line, re-reading changed files before each message."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]

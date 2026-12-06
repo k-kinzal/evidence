@@ -1,18 +1,17 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.reproduce"
+subject = "../../../../crates/evidence/src/reproduce.rs"
+visibility = "public"
+
+[evidence]
+id = "reproduction"
+from = [
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
+]
+note = "Re-executes recorded productions in an isolated workspace against recorded input snapshots and verifies content identity."
+
+[meta]
 title = "crates/evidence/src/reproduce.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/reproduce.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "reproduction"
-select = { whole = true }
-note = "Re-executes recorded productions in an isolated workspace against recorded input snapshots and verifies content identity."
-evidence = [
-  { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } },
-  { ref = "spec.reproduction", select = { heading = "## What It Is to Reproduce a Version" } },
-  { ref = "spec.reproduction", select = { heading = "## Knowledge That Cannot Be Reproduced" } },
-]

@@ -164,10 +164,11 @@ Read by `evidence update` and by `evidence clone`, which runs an update in the n
 ### execution.timeout
 
 [Duration](evid-format.md#durations), no default. The time limit for a single command:
-a production's `run`, a locator command, or a `[verify]` check. A production's or
-`[verify]`'s own `timeout` overrides it. A command that exceeds the limit is terminated and
-the run is recorded as failed (`` `python3` did not finish within 1s ``). Without this
-setting and without a `timeout` in the evidence file, commands have no time limit.
+a command's `run`, a `reproduce.locate` command, `reproduce.run`, or a `verify` check.
+A command's or `verify`'s own `timeout` overrides it. A command that exceeds the limit is
+terminated and the run is recorded as failed (`` `python3` did not finish within 1s ``).
+Without this setting and without a `timeout` in the evidence file, commands have no time
+limit.
 
 Read by `evidence update` and `evidence clone`.
 
@@ -183,12 +184,13 @@ Read by every command that reads or writes snapshots: `update`, `status`, `log`,
 
 Boolean, defaults to `true`. Controls whether newly written snapshots and managed metadata
 are encrypted. When `true`, each subject's storage follows its
-[`[storage]`](evid-format.md#storage) policy and its dependencies: private and
+[`visibility`](evid-format.md#visibility) policy and its dependencies: confidential and
 unknown-origin content is encrypted, and plaintext is used only when every dependency
 allows it. When `false`, every new snapshot is stored unencrypted in the local object
-store, including state and history, and the `[storage]` tables of evidence files are
-ignored. This setting applies only to new writes. Disable it only for projects without
-confidential content. See [Storage Policy](../../book/customizing/storage-policy.md) and
+store, including state and history, and requesting `visibility = "confidential"` or
+depending on a confidential or unknown source fails before adoption. This setting applies
+only to new writes. Disable it only for projects without confidential content. See
+[Storage Policy](../../book/customizing/storage-policy.md) and
 [Snapshot Encryption](../../book/internals/encryption.md).
 
 Read by every command that writes snapshots, state, or history: `update`, `revert`, `merge`, `resolve`, `clone`, and `evidence assess` for its request archive.
@@ -211,16 +213,11 @@ Read by every command that loads the project's evidence files, including `update
 
 ### extensions.assess.coverage.broad_share
 
-Use `extensions.assess.coverage` for new configuration and `extensions.daemon` for
-listener settings. Core merges those namespaces as ordinary configuration values.
-Each Extension validates the settings in its own namespace.
-
 Number from `0.0` to `1.0`, defaults to `0.5`. A claim range or reference selection that
 covers more than this share of a file's non-blank lines is *broad*. A single claim backing
 a whole document, or a single reference citing a whole document, increases coverage
 without showing which part supports what; broad ranges are therefore reported separately
-and excluded from *narrow* coverage. A claim acknowledges its broad ranges with
-`extensions.assess.broad = "…"`; see [`broad`](evid-format.md#broad).
+and excluded from *narrow* coverage.
 
 Read by `evidence assess coverage`, which reports broad ranges and narrow coverage.
 
@@ -235,7 +232,7 @@ $ evidence assess coverage --broad
 broad: a range over 50% of the counted lines of a file of at least 5 lines
   broad r#all  r#1-8  8/10 lines (80%)
   broad r#all  src#1-10  10/10 lines (100%)
-2 broad range(s), 2 not acknowledged
+2 broad range(s)
 ```
 
 See [Coverage](../../book/tools/coverage.md) and [evidence assess](../evidence-assess.md).

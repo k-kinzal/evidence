@@ -11,9 +11,7 @@ fn coverage_statuses_have_the_same_labels_in_plain_and_colored_output() {
         color: true,
     };
     for (status, label, color) in [
-        (LineStatus::Excluded, "excluded ", 2),
         (LineStatus::Uncovered, "uncovered", 35),
-        (LineStatus::Primary, "primary  ", 36),
         (LineStatus::Matched, "matched  ", 32),
         (LineStatus::Stale, "stale    ", 33),
         (LineStatus::Broken, "broken   ", 31),
@@ -25,7 +23,6 @@ fn coverage_statuses_have_the_same_labels_in_plain_and_colored_output() {
         );
     }
     for (status, label, color) in [
-        (UsageStatus::Excluded, "excluded ", 2),
         (UsageStatus::Unused, "unused   ", 35),
         (UsageStatus::Matched, "matched  ", 32),
         (UsageStatus::Stale, "stale    ", 33),

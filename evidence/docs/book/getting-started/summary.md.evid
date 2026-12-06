@@ -1,20 +1,20 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.getting-started.summary"
+subject = "../../../../docs/book/getting-started/summary.md"
+visibility = "public"
+
+[evidence]
+id = "summary"
+at = "heading:# Summary"
+from = [
+  "doc.book.getting-started.what-is-evidence#lines:1",
+  "doc.book.getting-started.installing#lines:1",
+  "doc.book.getting-started.first-time-setup#lines:1",
+  "spec.overview#heading:## Three Purposes",
+  "doc.book.basics.index#lines:1",
+]
+note = "Navigational: restates the chapter's pages and points to Evidence Basics, so it rests on those pages and on the overview of the specification."
+
+[meta]
 title = "Summary"
 tags = ["docs"]
-subject = "../../../../docs/book/getting-started/summary.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "summary"
-select = { heading = "# Summary" }
-note = "Navigational: restates the chapter's pages and points to Evidence Basics, so it rests on those pages and on the overview of the specification."
-evidence = [
-  { ref = "doc.book.getting-started.what-is-evidence", select = { lines = 1 } },
-  { ref = "doc.book.getting-started.installing", select = { lines = 1 } },
-  { ref = "doc.book.getting-started.first-time-setup", select = { lines = 1 } },
-  { ref = "spec.overview", select = { heading = "## Three Purposes" } },
-  { ref = "doc.book.basics.index", select = { lines = 1 } },
-]

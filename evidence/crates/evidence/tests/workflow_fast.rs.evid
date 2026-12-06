@@ -1,19 +1,18 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence.workflow_fast"
+subject = "../../../../crates/evidence/tests/workflow_fast.rs"
+visibility = "public"
+
+[evidence]
+id = "fast-workflow-integration"
+from = [
+  "agents#heading:## Vision",
+  "spec.updating#heading:## Propagation",
+  "spec.ledger#heading:## Confidentiality",
+  "spec.reproduction#heading:## Reproduction and Confidentiality",
+]
+note = "Fast in-process integration test covering Core update, pinning, conflict resolution, reproduction, and possession-based confidential sync."
+
+[meta]
 title = "crates/evidence/tests/workflow_fast.rs"
 tags = ["test"]
-subject = "../../../../crates/evidence/tests/workflow_fast.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "fast-workflow-integration"
-select = { whole = true }
-note = "Fast in-process integration test covering Core update, pinning, conflict resolution, reproduction, and possession-based confidential sync."
-evidence = [
-  { ref = "agents", select = { heading = "## Vision" } },
-  { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "spec.reproduction", select = { heading = "## Reproduction and Confidentiality" } },
-]

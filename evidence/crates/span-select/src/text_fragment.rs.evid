@@ -1,17 +1,17 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.span-select.text_fragment"
+subject = "../../../../crates/span-select/src/text_fragment.rs"
+visibility = "public"
+
+[evidence]
+id = "text-directive"
+at = "lines:1-67"
+from = [
+  "spec.interfaces#heading:### Text Fragments",
+  "spec.freshness#heading:## Sameness of Content",
+]
+note = "Decodes a text directive and rejects any selection without a unique exact source match."
+
+[meta]
 title = "crates/span-select/src/text_fragment.rs"
 tags = ["code"]
-subject = "../../../../crates/span-select/src/text_fragment.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "text-directive"
-select = { lines = "1-67" }
-note = "Decodes a text directive and rejects any selection without a unique exact source match."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Text Fragments" } },
-  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
-]

@@ -255,7 +255,7 @@ fn select(project: &Project, targets: &[String]) -> Result<Vec<(String, String)>
         if let Some((pair, claim)) = target.split_once('#') {
             let pair = project.find(pair)?;
             ensure!(
-                pair.file.claim(claim).is_some(),
+                pair.file.citation(claim).is_some(),
                 "unknown claim {}#{claim}",
                 pair.id
             );
@@ -264,9 +264,9 @@ fn select(project: &Project, targets: &[String]) -> Result<Vec<(String, String)>
             for pair in project.select(std::slice::from_ref(target))? {
                 claims.extend(
                     pair.file
-                        .all_claims()
+                        .citations()
                         .into_iter()
-                        .map(|(claim, _)| (pair.id.clone(), claim.id.clone())),
+                        .map(|claim| (pair.id.clone(), claim.key())),
                 );
             }
         }

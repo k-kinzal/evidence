@@ -120,11 +120,19 @@ impl<'a> Inspection<'a> {
             .iter()
             .map(|reference| {
                 let confirmed = self.pinned_excerpt(reference, public_only);
-                let current = self
-                    .resolver
-                    .version_of(&reference.reference)
-                    .map_err(|e| Error::Invalid(e.to_string()))
-                    .and_then(|version| self.excerpt(reference, version, public_only));
+                let current = match reference.reference.version() {
+                    RefVersion::Current => self
+                        .resolver
+                        .ws
+                        .get(&reference.id)
+                        .ok_or_else(|| ResolveError::UnknownEvidence(reference.id.clone()))
+                        .and_then(|p| self.resolver.current(p)),
+                    RefVersion::Revision(rev) => self
+                        .resolver
+                        .fixed(self.resolver.ws.get(&reference.id), rev),
+                }
+                .map_err(|e| Error::Invalid(e.to_string()))
+                .and_then(|version| self.excerpt(reference, version, public_only));
                 CitationView {
                     reference,
                     confirmed,

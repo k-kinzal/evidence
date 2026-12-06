@@ -22,9 +22,8 @@ evidence-wiki check --json
 
 The Markdown exists; only the evidence file is missing. `evidence-wiki new <path> --title
 "<the file's # heading>" …` writes it next to the file and keeps the Markdown. Then add
-categories, aliases, and claims for what the text states (step 4). If the text cites
-nothing you can find, mark it as primary with a note saying it is unsourced, and say so in
-your summary.
+categories, aliases, and `[[evidence]]` citations for what the text states (step 4). If the
+text cites nothing you can find, note in your summary that it is unsourced.
 
 ## 3. Wanted pages: research first
 
@@ -35,8 +34,9 @@ your summary.
    - the name is another page under a different name: add it as an `alias` of that page;
    - the link is wrong: fix it in the linking page (`/evidence-wiki-link`);
    - or leave it and report "no source for <name>".
-   If the task allows fetching a new source, write its `.evid` definition with a
-   `[[productions]]` entry that writes the subject. Run `evidence update <source-id>`.
+   If the task allows fetching a new source, write its `.evid` definition with an
+   `[evidence]` entry (`by = "fetch"`) and `[commands.fetch]` that writes the subject. Run
+   `evidence update <source-id>`.
 
 ## 4. Write
 
@@ -49,16 +49,16 @@ Use the exact name the links use as the title, or add it as `--alias`. Then writ
 Markdown: a standalone summary paragraph, `##` sections, links to related pages
 (`[[…]]`), and a diagram or embedded table (`![[table page]]`) where it helps.
 
-Add one claim per factual section in the evidence file:
+Add one `[[evidence]]` entry per factual section in the evidence file:
 
 ```toml
-[[claims]]
+[[evidence]]
 id = "impact"
-select = { heading = "## Impact" }
-evidence = [{ ref = "advisories.raw", select = { json_pointer = "/items/0/impact" } }]
+at = "heading:## Impact"
+from = ["advisories.raw#json:/items/0/impact"]
 ```
 
-Mark navigation-only sections (`## See also`) as `[[primary]]`.
+Navigation-only sections (`## See also`) do not need an `[[evidence]]` entry.
 
 ## 5. Check
 

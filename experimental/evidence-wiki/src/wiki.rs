@@ -1,14 +1,15 @@
 //! The wiki over an Evidence project: each included pair is a page.
 //!
-//! A page's title, description, and tags come from its evidence file; `[extensions.wiki]` adds aliases,
-//! categories, and the kind of page. Names (`[[Name]]`, categories) resolve by id, title,
-//! alias, then subject path, ignoring case, `_` versus space, and repeated spaces.
+//! A page's title, description, tags, and author come from `[meta]` of its evidence file;
+//! `[meta.wiki]` adds aliases, categories, and the kind of page. Names (`[[Name]]`, categories)
+//! resolve by id, title, alias, then subject path, ignoring case, `_` versus space, and repeated
+//! spaces.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 use std::path::PathBuf;
 
-use crate::metadata::{PageKind, WikiPage};
+use crate::metadata::{PageKind, PageMeta};
 use anyhow::{Context, Result};
 use evidence::Project;
 use evidence::format::Format;
@@ -76,10 +77,8 @@ pub struct Page {
     pub bytes: Option<u64>,
     /// Last modification of the subject.
     pub modified: Option<String>,
-    /// Hand-written and generated claims.
+    /// Manual citation entries.
     pub claims: usize,
-    /// Whether some range is declared primary.
-    pub primary: bool,
     /// Headings (Markdown).
     pub headings: Vec<Heading>,
     /// One line: the description or the first paragraph.
@@ -111,7 +110,7 @@ pub struct Link {
     pub written: String,
     /// The part after `#`.
     pub anchor: Option<String>,
-    /// `[[extensions.wiki]]` link or relative Markdown link.
+    /// `[[wiki]]` link or relative Markdown link.
     pub wiki: bool,
     /// 1-based line in the source.
     pub line: usize,
@@ -692,7 +691,8 @@ fn read_companion(root: &std::path::Path, rel: &str) -> Option<Vec<u8>> {
 
 fn load_page(project: &evidence::Project, pair: &evidence::Pair, withheld: bool) -> Result<Page> {
     let f = &pair.file;
-    let wiki = WikiPage::read(f).with_context(|| format!("{}: wiki metadata", pair.evid_rel))?;
+    let page_meta = PageMeta::read(f).with_context(|| format!("{}: metadata", pair.evid_rel))?;
+    let wiki = page_meta.wiki;
     let meta = (!withheld)
         .then(|| std::fs::metadata(&pair.subject_path).ok())
         .flatten();
@@ -741,7 +741,7 @@ fn load_page(project: &evidence::Project, pair: &evidence::Pair, withheld: bool)
         }
         _ => Default::default(),
     };
-    let title = f
+    let title = page_meta
         .title
         .clone()
         .filter(|t| !t.trim().is_empty())
@@ -752,7 +752,7 @@ fn load_page(project: &evidence::Project, pair: &evidence::Pair, withheld: bool)
                 .map(|h| h.text.clone())
         })
         .unwrap_or_else(|| file_name(&path).to_owned());
-    let summary = f
+    let summary = page_meta
         .description
         .clone()
         .unwrap_or(first)
@@ -771,20 +771,19 @@ fn load_page(project: &evidence::Project, pair: &evidence::Pair, withheld: bool)
         kind: wiki.kind.unwrap_or(PageKind::Article),
         aliases: wiki.aliases,
         categories: wiki.categories,
-        tags: f.tags.clone(),
-        description: f.description.clone(),
+        tags: page_meta.tags,
+        description: page_meta.description,
         path,
         evid: pair.evid_rel.clone(),
         view,
         hidden: wiki.hidden,
-        author: f.author.clone(),
+        author: page_meta.author,
         bytes: meta
             .as_ref()
             .filter(|m| m.is_file())
             .map(std::fs::Metadata::len),
         modified,
-        claims: f.all_claims().len(),
-        primary: !f.primary.is_empty(),
+        claims: f.citations().len(),
         headings,
         summary,
         text,
@@ -835,13 +834,19 @@ mod tests {
         std::fs::write(root.join("at-limit.txt"), &text)?;
         std::fs::write(
             root.join("at-limit.txt.evid"),
-            "version = 1\nid = \"at-limit\"\n",
+            format!(
+                "\"$schema\" = \"{}\"\nid = \"at-limit\"\n",
+                evidence::format::EVID_SCHEMA_URL
+            ),
         )?;
         text.push('b');
         std::fs::write(root.join("over-limit.txt"), &text)?;
         std::fs::write(
             root.join("over-limit.txt.evid"),
-            "version = 1\nid = \"over-limit\"\n",
+            format!(
+                "\"$schema\" = \"{}\"\nid = \"over-limit\"\n",
+                evidence::format::EVID_SCHEMA_URL
+            ),
         )?;
         text.pop();
 

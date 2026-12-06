@@ -205,19 +205,24 @@ fn fields(
         }
         return;
     }
-    if matches!(
-        path.rsplit('.').next(),
-        Some("claims" | "productions" | "inputs")
-    ) {
+    if path == "evidence" {
         let named = |value: Option<&toml::Value>| -> Option<BTreeMap<String, toml::Value>> {
             let mut named = BTreeMap::new();
-            if let Some(value) = value {
-                for element in value.as_array()? {
-                    let name = merge::name(path, element)?;
-                    if named.insert(name, element.clone()).is_some() {
-                        return None;
+            match value {
+                None => {}
+                Some(toml::Value::Array(items)) => {
+                    for element in items {
+                        let name = merge::name(path, element)?;
+                        if named.insert(name, element.clone()).is_some() {
+                            return None;
+                        }
                     }
                 }
+                Some(v @ toml::Value::Table(_)) => {
+                    let name = merge::name(path, v)?;
+                    named.insert(name, v.clone());
+                }
+                Some(_) => return None,
             }
             Some(named)
         };
@@ -442,17 +447,23 @@ fn claim_changes(record: &Record, old: &str, new: &str) -> Vec<String> {
     parsed
         .file
         .iter()
-        .flat_map(|f| &f.claims)
-        .filter_map(|claim| {
-            let a = claim.select.resolve(old).ok();
-            let b = claim.select.resolve(new).ok();
-            if a.is_some() && b.is_none() {
-                return Some(format!("{} selection no longer resolves", claim.id));
+        .flat_map(format::EvidenceFile::citations)
+        .filter_map(|entry| {
+            let key = entry.key();
+            match &entry.at {
+                Some(selector) => {
+                    let a = selector.resolve(old).ok();
+                    let b = selector.resolve(new).ok();
+                    if a.is_some() && b.is_none() {
+                        return Some(format!("{key} selection no longer resolves"));
+                    }
+                    if a != b || a.is_some_and(|p| old.get(p.bytes.clone()) != new.get(p.bytes)) {
+                        return Some(format!("{key} selection changed"));
+                    }
+                    None
+                }
+                None => (old != new).then(|| format!("{key} selection changed")),
             }
-            if a != b || a.is_some_and(|p| old.get(p.bytes.clone()) != new.get(p.bytes)) {
-                return Some(format!("{} selection changed", claim.id));
-            }
-            None
         })
         .collect()
 }

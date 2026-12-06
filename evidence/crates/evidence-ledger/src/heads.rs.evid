@@ -1,14 +1,13 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.heads"
+subject = "../../../../crates/evidence-ledger/src/heads.rs"
+visibility = "public"
+
+[evidence]
+id = "responsibility"
+from = "spec.ledger#heading:## Sharing Through Git and Peers"
+note = "Each branch selects one immutable record per evidence identifier. An adoption publishes the pointer with the worktree transaction."
+
+[meta]
 title = "crates/evidence-ledger/src/heads.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-ledger/src/heads.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "responsibility"
-select = { whole = true }
-note = "Each branch selects one immutable record per evidence identifier. An adoption publishes the pointer with the worktree transaction."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]

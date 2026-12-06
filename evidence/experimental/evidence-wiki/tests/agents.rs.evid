@@ -1,58 +1,52 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-wiki.agents"
+subject = "../../../../experimental/evidence-wiki/tests/agents.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-module-header"
+at = "lines:1-8"
+from = ["spec.extensions#heading:#### The Scheduler", "code.evidence-wiki.agents#lines:1-24"]
+note = "Module attributes and imports of the scheduler tests: the scheduler, run records, logs, and agent definitions."
+
+[[evidence]]
+id = "agent-fixture"
+at = "lines:10-20"
+from = ["spec.extensions#heading:#### The Scheduler", "code.evidence-wiki.config#lines:102-122"]
+note = "The fixture configures an explicit shell command with an interval and timeout. The scheduler starts the supplied executable directly."
+
+[[evidence]]
+id = "test-timeout-kills-logs-and-prunes-oldest"
+at = "lines:22-70"
+from = [
+  "spec.extensions#heading:#### The Scheduler",
+  "code.evidence-wiki.agents#lines:72-78",
+  "code.evidence-wiki.agents#lines:93-175",
+  "code.evidence-wiki.agents#lines:181-195",
+  "code.evidence-wiki.agents#lines:197-203",
+]
+note = "Verifies that a run is killed after its timeout, the record and log say so, and only the oldest logs beyond the latest 20 are removed while other files are kept."
+
+[[evidence]]
+id = "test-scheduler-serializes-runs-and-drops-removed-agents"
+at = "lines:72-135"
+from = [
+  "spec.extensions#heading:#### The Scheduler",
+  "code.evidence-wiki.agents#lines:222-366",
+  "code.evidence-wiki.agents#lines:375-381",
+]
+note = "Verifies that agents run one at a time, a start-up run precedes queued manual requests, duplicate requests are merged, and a changed list of agents takes effect without a restart."
+
+[[evidence]]
+id = "test-startup-respects-recent-runs"
+at = "lines:137-198"
+from = [
+  "spec.extensions#heading:#### The Scheduler",
+  "code.evidence-wiki.agents#lines:72-91",
+  "code.evidence-wiki.agents#lines:222-366",
+]
+note = "Verifies that `at_start` runs only agents that never ran, are overdue, or have no interval, using the times kept in `.evidence/wiki/agents.json`, and that an already queued agent is not queued twice."
+
+[meta]
 title = "experimental/evidence-wiki/tests/agents.rs"
 tags = ["test"]
-subject = "../../../../experimental/evidence-wiki/tests/agents.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-module-header"
-select = { lines = "1-8" }
-note = "Module attributes and imports of the scheduler tests: the scheduler, run records, logs, and agent definitions."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "1-24" } },
-]
-
-[[claims]]
-id = "agent-fixture"
-select = { lines = "10-20" }
-note = "The fixture configures an explicit shell command with an interval and timeout. The scheduler starts the supplied executable directly."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "code.evidence-wiki.config", select = { lines = "102-122" } },
-]
-
-[[claims]]
-id = "test-timeout-kills-logs-and-prunes-oldest"
-select = { lines = "22-70" }
-note = "Verifies that a run is killed after its timeout, the record and log say so, and only the oldest logs beyond the latest 20 are removed while other files are kept."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "72-78" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "93-175" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "181-195" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "197-203" } },
-]
-
-[[claims]]
-id = "test-scheduler-serializes-runs-and-drops-removed-agents"
-select = { lines = "72-135" }
-note = "Verifies that agents run one at a time, a start-up run precedes queued manual requests, duplicate requests are merged, and a changed list of agents takes effect without a restart."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "222-366" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "375-381" } },
-]
-
-[[claims]]
-id = "test-startup-respects-recent-runs"
-select = { lines = "137-198" }
-note = "Verifies that `at_start` runs only agents that never ran, are overdue, or have no interval, using the times kept in `.evidence/wiki/agents.json`, and that an already queued agent is not queued twice."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "72-91" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "222-366" } },
-]

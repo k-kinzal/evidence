@@ -39,8 +39,9 @@ Take up to 2 sources per run (arguments override). Skip sources that are `failed
 ## 4. Write
 
 - A summary of what the source is, where it comes from, and how fresh it is.
-- The findings that matter, each section backed by a claim that selects the exact part of
-  the source (`json_pointer` for JSON entries, `heading` / `lines` for text).
+- The findings that matter, each section backed by an `[[evidence]]` citation that selects
+  the exact part of the source (`json:/...` for JSON entries, `heading:...` / `lines:...` for
+  text).
 - For tables: embed the table (`![[<source id>]]`) and/or a chart:
 
   ````markdown

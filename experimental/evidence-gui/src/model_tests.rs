@@ -1,9 +1,11 @@
 use std::fs;
 use std::path::Path;
 
-use evidence_client::{ClaimHealth, Client, Health, Relation, Selector};
+use evidence_client::{ClaimHealth, Client, Health, Relation};
 
 use super::{Detail, Excerpt, Operation, Preview, Tab, Workspace, detail, excerpt, preview};
+
+const SCHEMA: &str = "https://evidence-cli.github.io/schemas/v1/evid.schema.json";
 
 fn write(dir: &Path, path: &str, text: &str) {
     fs::write(dir.join(path), text).unwrap();
@@ -28,46 +30,58 @@ fn fixture() -> tempfile::TempDir {
     write(
         root,
         "source.txt.evid",
-        r#"
-version = 1
+        &format!(
+            r#"
+"$schema" = "{SCHEMA}"
 id = "source"
-title = "Measured rainfall"
-[[primary]]
-select = { whole = true }
 
-[[extensions.assess.requirements]]
-id = "measurement"
-select = { lines = 1 }
-"#,
+[meta]
+title = "Measured rainfall"
+"#
+        ),
     );
     write(root, "brief.md", "Rainfall was 18 mm in 2026.\n");
     write(
         root,
         "brief.md.evid",
-        r#"
-version = 1
+        &format!(
+            r#"
+"$schema" = "{SCHEMA}"
 id = "brief"
-title = "Rainfall summary"
-[[claims]]
+
+[[evidence]]
 id = "rainfall"
-select = { lines = 1 }
-evidence = [{ ref = "source", select = { lines = 1 }, extensions = { assess = { satisfies = "measurement" } } }]
-"#,
+at = "lines:1"
+from = ["source#lines:1"]
+
+[meta]
+title = "Rainfall summary"
+description = "Annual rainfall summary"
+tags = ["weather"]
+author = "analyst"
+"#
+        ),
     );
     write(
         root,
         "total.txt.evid",
-        r#"
-version = 1
+        &format!(
+            r#"
+"$schema" = "{SCHEMA}"
 id = "total"
-title = "Rainfall total"
-[[productions]]
-name = "calculate"
-run = ["cat", "{input.source}"]
+
+[evidence]
+from = ["source"]
+by = "calculate"
+
+[commands.calculate]
+run = ["cat", "{{input.source}}"]
 stdout = true
-writes = ["subject"]
-inputs = ["source"]
-"#,
+
+[meta]
+title = "Rainfall total"
+"#
+        ),
     );
     directory
 }
@@ -91,14 +105,18 @@ fn an_invalid_definition_needs_attention_in_update_and_review() {
     write(
         root,
         "broken.txt.evid",
-        r#"version = 1
+        &format!(
+            r#""$schema" = "{SCHEMA}"
 id = "broken"
-[[productions]]
-name = "build"
-run = ["cat", "{wrong}"]
+
+[evidence]
+by = "build"
+
+[commands.build]
+run = ["cat", "{{wrong}}"]
 stdout = true
-writes = ["subject"]
-"#,
+"#
+        ),
     );
     for dry_run in [true, false] {
         let outcome = update(None, dry_run).run(root).unwrap();
@@ -153,21 +171,26 @@ fn browse_preview_update_pin_and_review_a_changed_citation() {
     assert!(!pin.run(root).unwrap().needs_attention);
     write(root, "source.txt", "2026: 21\n");
     let workspace = Workspace::load(root).unwrap();
+    assert_eq!(workspace.rows["brief"].title, "Rainfall summary");
+    assert_eq!(workspace.rows["brief"].tags, vec!["weather"]);
     assert_eq!(workspace.rows["brief"].health, Some(Health::Stale));
     let Detail::Pair {
         pair,
-        cited_requirements,
+        description,
+        author,
+        tags,
+        resolved_targets,
     } = detail(root, "brief", Tab::Claims, false).unwrap()
     else {
         panic!("expected a pair");
     };
+    assert_eq!(description.as_deref(), Some("Annual rainfall summary"));
+    assert_eq!(author.as_deref(), Some("analyst"));
+    assert_eq!(tags, vec!["weather"]);
     assert_eq!(pair.status.claims[0].health, ClaimHealth::Stale);
-    let (claim, _) = pair.definition.claim("rainfall").unwrap();
-    assert!(claim.evidence[0].extension("assess").is_none());
-    assert_eq!(
-        cited_requirements["rainfall"][0].as_deref(),
-        Some("measurement")
-    );
+    let citation = pair.definition.citation("rainfall").unwrap();
+    let refs = citation.from.refs();
+    assert_eq!(resolved_targets[refs[0].target()], "source");
     let pin = &pair.definition.state().pins["rainfall"];
     let current = pair.status.claims[0].references[0]
         .snapshot
@@ -176,14 +199,26 @@ fn browse_preview_update_pin_and_review_a_changed_citation() {
     let pinned = pin.evidence[0].snapshot.to_string();
     assert_ne!(current, pinned);
     let mut request = Excerpt {
-        id: "source".into(),
+        id: resolved_targets[refs[0].target()].clone(),
         revision: None,
         path: None,
-        select: claim.evidence[0].selector().cloned(),
+        select: refs[0].selector().cloned(),
     };
     assert_eq!(excerpt(root, request.clone()).unwrap().trim(), "2026: 21");
     request.revision = Some(pinned);
     assert_eq!(excerpt(root, request).unwrap().trim(), "2026: 18");
+    let Detail::Pair {
+        pair: total_pair,
+        resolved_targets: total_targets,
+        ..
+    } = detail(root, "total", Tab::Overview, false).unwrap()
+    else {
+        panic!("expected total pair");
+    };
+    let (producer, cmd_name, cmd) = total_pair.definition.subject_producer().unwrap();
+    assert_eq!(cmd_name, "calculate");
+    assert!(cmd.is_some());
+    assert_eq!(total_targets[producer.from.refs()[0].target()], "source");
     let Detail::Coverage(coverage) = detail(root, "brief", Tab::Coverage, false).unwrap() else {
         panic!("expected coverage");
     };
@@ -205,12 +240,12 @@ fn an_unavailable_fixed_source_stays_in_the_graph() {
         "brief.md.evid",
         &format!(
             r#"
-version = 1
+"$schema" = "{SCHEMA}"
 id = "brief"
-[[claims]]
+
+[[evidence]]
 id = "claim"
-select = {{ whole = true }}
-evidence = [{{ ref = "not-here", revision = "{missing}", select = {{ whole = true }} }}]
+from = ["not-here@{missing}"]
 "#
         ),
     );
@@ -226,7 +261,7 @@ evidence = [{{ ref = "not-here", revision = "{missing}", select = {{ whole = tru
             id: "not-here".into(),
             revision: Some(missing.into()),
             path: None,
-            select: Some(Selector::Whole(true)),
+            select: None,
         },
     )
     .unwrap_err();

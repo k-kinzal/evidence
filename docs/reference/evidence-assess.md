@@ -13,7 +13,6 @@ evidence-assess - Measure Evidence coverage and assess citation support
 evidence assess [<options>] coverage [--lines] [--min <PERCENT>] [<target>...]
 evidence assess [<options>] coverage --used [--from <target>]... [--files] [--lines]
                 [--min <PERCENT>] [<target>...]
-evidence assess [<options>] coverage --requirements [--revision <SNAPSHOT>] [--min <PERCENT>] <target>
 evidence assess [<options>] coverage --broad [<target>...]
 evidence assess [<options>] citation-correctness [--questions-per-request <N>] <target>...
 evidence assess [<options>] replay <target> <RUN>
@@ -30,9 +29,9 @@ where `<options>` are `-C <DIRECTORY>`, `--provider <PROVIDER>`, `--endpoint <UR
 `evidence assess` answers two questions about a project's claims.
 
 *Coverage* (`coverage`) measures locally how much of a subject is backed by claims, how
-much of a source is selected by claims in other documents, and which requirements are
-satisfied by claims. It reads evidence files, pins, and snapshots; it writes nothing and
-never contacts a peer or a decision API.
+much of a source is selected by claims in other documents, and which ranges are broad.
+It reads evidence files, pins, and snapshots; it writes nothing and never contacts a peer
+or a decision API.
 
 *Citation assessment* (`citation-correctness`, `replay`) sends the text selected by each
 claim, together with the text selected by its references, to an external decision API and
@@ -48,9 +47,6 @@ Each counted line of a text subject receives one status:
 `matched`
 : Inside a claim whose health is `matched`: its pin is current.
 
-`primary`
-: Inside a `[[primary]]` range only: content that needs no source.
-
 `stale`
 : Inside a claim that is stale or has never been pinned.
 
@@ -58,16 +54,12 @@ Each counted line of a text subject receives one status:
 : Inside a claim whose selector or references cannot be resolved.
 
 `uncovered`
-: Outside all claims and primary ranges.
+: Outside all claims.
 
-`excluded`
-: Outside the scope declared with `[[extensions.assess.scope]]`. Excluded lines are not counted.
-
-Blank lines are not counted. The *backed* share is the ratio of matched plus primary lines
-to counted lines; the *by-claims* share counts matched lines only; and the *narrow* shares
-repeat both calculations excluding broad claims (see `--broad`). For a produced subject,
-coverage is computed on the adopted version; if the working file differs, a note is
-printed to standard error.
+Blank lines are not counted. The *backed* share is the ratio of matched lines to counted
+lines; the *narrow* share repeats the calculation excluding broad claims (see `--broad`).
+For a produced subject, coverage is computed on the adopted version; if the working file
+differs, a note is printed to standard error.
 
 With no target, every pair in the project is reported—one row each plus a total row. A
 target that selects exactly one pair prints a detailed report for that pair. Pairs without
@@ -80,19 +72,14 @@ single file and reports a warning when there are several.
 
 `--used` reverses the question: for each target, it measures which lines are selected by
 claim references. Each line is `matched`, `stale`, or `broken` according to the health of
-the selecting claim, `unused` if no reference selects it, or `excluded`. A target may also
-be a file or directory inside a directory subject. References fixed to another `revision`
-of the target are excluded from the count and reported on a `note` line.
-
-For a single target's `[[extensions.assess.requirements]]`, `--requirements` reports whether each
-requirement is satisfied by a claim (`extensions.assess.satisfies = "ID"` on a reference). Each requirement
-has one of five states: `matched`, `stale`, `broken`, `other-revision` (satisfied only by
-claims fixed to another revision), or `none`.
+the selecting claim, or `unused` if no reference selects it. A target may also be a file
+or directory inside a directory subject. References fixed to another `revision` of the
+target are excluded from the count and reported on a `note` line.
 
 `--broad` lists claim ranges and references that select too much of a file to serve as
-precise evidence: more than `extensions.assess.coverage.broad_share` of the counted lines in a file with at
-least `extensions.assess.coverage.broad_min_lines` counted lines. A broad range is accepted once its claim
-carries `extensions.assess.broad = "REASON"`; until then, the command exits with status `1`.
+precise evidence: more than `extensions.assess.coverage.broad_share` of the counted lines
+in a file with at least `extensions.assess.coverage.broad_min_lines` counted lines. If any
+broad range exists, the command exits with status `1`.
 
 ### citation-correctness
 
@@ -246,16 +233,14 @@ against the system's trusted root certificates.
 `--lines`
 : With a single pair, print every line of the subject with its status after the summary
   instead of collapsing into ranges. With `--used`, print the lines of the target, which
-  must be a single file. Cannot be combined with `--requirements`.
+  must be a single file.
 
 `--min <PERCENT>`
-: Exit with status `1` if the reported share is below `PERCENT`: the backed share (matched
-  plus primary) for claim coverage, the used share for `--used`, or the matched share for
-  `--requirements`. For a table, the total row is compared.
+: Exit with status `1` if the matched share is below `PERCENT`. For a table, the total
+  row is compared.
 
 `--used`
-: Report usage coverage of the targets. Cannot be combined with `--requirements` or
-  `--broad`.
+: Report usage coverage of the targets. Cannot be combined with `--broad`.
 
 `--from <target>`
 : With `--used`, count only claims from these pairs (IDs or paths). Repeat to include
@@ -265,18 +250,9 @@ against the system's trusted root certificates.
 : With `--used`, add one row per file of a directory subject. A target inside a directory
   subject that spans multiple files includes these rows automatically.
 
-`--requirements`
-: Report requirement coverage for a single target: the pair that declares the
-  requirements.
-
-`--revision <SNAPSHOT>`
-: With `--requirements`, inspect the requirements in this revision (`sha256:...`) of the
-  target instead of its current version.
-
 `--broad`
 : List broad claim ranges of the targets and broad references to them, exiting with status
-  `1` if any range is unacknowledged. Cannot be combined with `--used` or
-  `--requirements`.
+  `1` if any broad range exists. Cannot be combined with `--used`.
 
 ### citation-correctness
 
@@ -312,8 +288,8 @@ against the system's trusted root certificates.
   captured inputs of the run.
 
 These settings are read from the configuration layers described in
-[evidence config](evidence-config.md), including `EVIDENCE_COVERAGE__BROAD_SHARE` and
-equivalent environment variables.
+[evidence config](evidence-config.md), including
+`EVIDENCE_EXTENSIONS__ASSESS__COVERAGE__BROAD_SHARE` and equivalent environment variables.
 
 ## Environment
 
@@ -333,35 +309,29 @@ equivalent environment variables.
 The `coverage` table has one row per pair and a `total` row:
 
 ```text
-backed   by-claims  narrow   lines  broad  pair
+backed   narrow   lines  broad  pair
 ```
 
-`backed` and `by-claims` are the shares defined above, `narrow` is the backed share
-excluding broad claims, `lines` is the number of counted lines, and `broad` is the number
-of broad ranges.
+`backed` is the matched share, `narrow` is the matched share excluding broad claims,
+`lines` is the number of counted lines, and `broad` is the number of broad ranges.
 
-The detailed report for a single pair starts with `SUBJECT SNAPSHOT  X% backed (Y% by
-matched claims, rest primary); without broad claims X% (Y%)`, followed by the line counts
-per status, then either a `STATUS lines RANGE CLAIMS` line per contiguous range or (with
+The detailed report for a single pair starts with `SUBJECT SNAPSHOT  X% backed; without
+broad claims Y%`, followed by the line counts per status (`matched`, `stale`, `broken`,
+`uncovered`), then either a `STATUS lines RANGE CLAIMS` line per contiguous range or (with
 `--lines`) `STATUS NUMBER | TEXT` for every line, and finally one `claim HEALTH ID lines
 RANGE REASONS` line per claim, with a `hint:` line whenever Evidence can suggest a fix.
 
 The `--used` table has the columns:
 
 ```text
-used     matched  narrow   in-scope  excluded  broad  target
+used     matched  narrow   lines  broad  target
 ```
 
 where `used` counts lines selected by any claim, `matched` counts lines selected by
 matched claims, and `narrow` counts lines selected by non-broad claims.
 
-`--requirements` prints `ID SNAPSHOT  X% of N requirement(s) matched`, followed by one
-line per requirement showing its state, ID, lines, and satisfying claims as
-`ID#CLAIM (HEALTH)`.
-
 `--broad` prints the threshold, one `broad CLAIM  TARGET#FIRST-LAST  SELECTED/TOTAL lines
-(SHARE)` line per range (showing `broad (acknowledged)` followed by the reason once
-acknowledged), and a count of unacknowledged ranges.
+(SHARE)` line per range, and the total count of broad ranges.
 
 `citation-correctness` and `replay` print `Assessment RUN`, followed by one line per
 claim: `ID#CLAIM  LABEL  P(supported)=P`, `ID#CLAIM  refused`, or
@@ -370,16 +340,14 @@ claim: `ID#CLAIM  LABEL  P(supported)=P`, `ID#CLAIM  refused`, or
 ### JSON
 
 With `--json`, `coverage` prints `{"version": 1, KEY: REPORT}`, where `KEY` is `coverage`
-(claim coverage), `usage` (`--used`), `requirements`, or `broad`. A table of pairs
-contains `reports`, `skipped`, `counts`, `ratio`, `evidence_ratio`, `narrow_ratio`,
-`narrow_evidence_ratio`, and `broad`. A single pair contains `id`, `subject`, `snapshot`,
-`content`, `counts`, the four ratios, `lines` (one status per line), `segments`, and
-`claims`. The `usage` report contains `reports`, `skipped`, `counts`, `ratio`,
-`matched_ratio`, `narrow_ratio`, and `broad`. The `requirements` report contains `id`,
-`snapshot`, `ratio`, and `requirements` (each with `id`, `lines`, `state`, and `claims`).
-The `broad` report contains `broad_share`, `broad_min_lines`, `broad` (each range with
-`claim`, `target`, `lines`, `selected`, `total`, `share`, and `acknowledged`), and
-`unacknowledged`. All ratios are between `0` and `1`.
+(claim coverage), `usage` (`--used`), or `broad`. A table of pairs contains `reports`,
+`skipped`, `counts`, `ratio`, `narrow_ratio`, and `broad` (plus `errors` when non-empty).
+A single pair contains `id`, `subject`, `snapshot`, `content`, `counts`, `ratio`,
+`narrow_ratio`, `lines` (one status per line), `segments`, `claims`, and `broad`. The
+`usage` report contains `reports`, `skipped`, `counts`, `ratio`, `matched_ratio`,
+`narrow_ratio`, and `broad`. The `broad` report contains `broad_share`, `broad_min_lines`,
+and `broad` (each range with `claim`, `target`, `lines`, `selected`, `total`, and
+`share`). All ratios are between `0` and `1`.
 
 `citation-correctness` and `replay` print `{"id": RUN, "results": [...]}`, where each
 result contains `target` (the claim and exact inputs), `request`, `question`, `status`,
@@ -391,8 +359,8 @@ and—depending on the status—the assessed value or `error`.
 : Success.
 
 `1`
-: A `--min` threshold was not met, a broad range is unacknowledged, or at least one claim
-  was refused, failed, or received a malformed probability distribution. The run is
+: A `--min` threshold was not met, a broad range was found with `--broad`, or at least one
+  claim was refused, failed, or received a malformed probability distribution. The run is
   recorded first.
 
 `2`
@@ -409,20 +377,20 @@ adapter.
 
 ## Examples
 
-These examples use a project with a requirements document `req`, a design document
-`design` whose claim satisfies one requirement, a 60-line source `source`, and a page
-`page` whose claim cites all of `source`.
+These examples use a project with a specification `spec`, a design document `design` whose
+claim cites part of `spec`, a 60-line source `source`, and a page `page` whose claim cites
+all of `source`.
 
 Claim coverage of the entire project:
 
 ```console
 $ evidence assess coverage
-backed   by-claims  narrow   lines  broad  pair
-100.0%   100.0%    100.0%       4      0  design
-100.0%   100.0%    100.0%       2      0  page
-  0.0%     0.0%      0.0%       2      0  req
-  0.0%     0.0%      0.0%      60      0  source
-  8.8%     8.8%      8.8%      68      0  total (4 pairs)
+backed   narrow   lines  broad  pair
+100.0%   100.0%       4      0  design
+100.0%   100.0%       2      0  page
+  0.0%     0.0%       2      0  spec
+  0.0%     0.0%      60      0  source
+  8.8%     8.8%      68      0  total (4 pairs)
 ```
 
 The two documents with claims are fully backed; the sources have no claims of their own,
@@ -432,66 +400,45 @@ Detailed report for a single document:
 
 ```console
 $ evidence assess coverage design
-design.md sha256:7d11ca0692cf  100.0% backed (100.0% by matched claims, rest primary); without broad claims 100.0% (100.0%)
-  matched 4  primary 0  stale 0  broken 0  uncovered 0  (non-blank lines)
+design.md sha256:7d11ca0692cf  100.0% backed; without broad claims 100.0%
+  matched 4  stale 0  broken 0  uncovered 0  (non-blank lines)
   matched   lines 1-7       totp
   claim matched  totp                     lines 1-7
 ```
 
-The heading selector `# Design` extends to the end of the file, so the single claim covers
-all four counted lines.
+The heading selector `heading:# Design` extends to the end of the file, so the single
+claim covers all four counted lines.
 
-Requirement coverage with a threshold for CI:
+Line-by-line usage coverage of a source, with a threshold for CI:
 
 ```console
-$ evidence assess coverage --requirements req --min 60
-req sha256:4e430f6d4654  50.0% of 2 requirement(s) matched
-  matched        login-mfa            lines 1-1      design#totp (matched)
-  none           audit-logs           lines 2-2
+$ evidence assess coverage --used spec --lines --min 60
+used     matched  narrow   lines  broad  target
+ 50.0%    50.0%    50.0%       2      0  spec
+matched       1 | MFA is required.
+unused        2 | Logs must be kept.
 $ echo $?
 1
 ```
 
-`login-mfa` is satisfied by `design#totp`, while nothing satisfies `audit-logs`, so the
-matched share of 50% falls below the 60% threshold.
-
-Line-by-line usage coverage of a source:
-
-```console
-$ evidence assess coverage --used req --lines
-used     matched  narrow   in-scope  excluded  broad  target
- 50.0%    50.0%    50.0%         2         0      0  req
-matched       1 | MFA is required.
-unused        2 | Logs must be kept.
-```
-
-Broad citations before and after acknowledgment:
+Broad citations:
 
 ```console
 $ evidence assess coverage --broad
 broad: a range over 50% of the counted lines of a file of at least 40 lines
   broad page#all  source#1-60  60/60 lines (100%)
-1 broad range(s), 1 not acknowledged
+1 broad range(s)
 $ echo $?
 1
 ```
 
-After adding `extensions.assess.broad = "the page summarizes the whole source"` to claim `all`:
+The threshold comes from `[extensions.assess.coverage]` in configuration; with
+`broad_share` set to `1.0`, no range is flagged as broad:
 
 ```console
-$ evidence assess coverage --broad
-broad: a range over 50% of the counted lines of a file of at least 40 lines
-  broad (acknowledged) page#all  source#1-60  60/60 lines (100%)  — the page summarizes the whole source
-1 broad range(s), 0 not acknowledged
-```
-
-The threshold comes from configuration; with `broad_share` set to `1.0`, no range is
-flagged as broad:
-
-```console
-$ EVIDENCE_COVERAGE__BROAD_SHARE=1.0 evidence assess coverage --broad
+$ EVIDENCE_EXTENSIONS__ASSESS__COVERAGE__BROAD_SHARE=1.0 evidence assess coverage --broad
 broad: a range over 100% of the counted lines of a file of at least 40 lines
-0 broad range(s), 0 not acknowledged
+0 broad range(s)
 ```
 
 Assess one claim against a local vLLM server (here, an endpoint where nothing is

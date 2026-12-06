@@ -1,44 +1,44 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-reconcile.service"
+subject = "../../../../crates/evidence-reconcile/tests/service.rs"
+visibility = "public"
+
+[[evidence]]
+id = "fixture"
+at = "lines:1-87"
+from = "spec.extensions#heading:## Reconciliation"
+note = "Run the real control and service binaries in an isolated registry and working trees."
+
+[[evidence]]
+id = "knowledge-provenance"
+at = "lines:88-211"
+from = [
+  "spec.extensions#heading:### Decisions and Records",
+  "spec.updating#heading:## Order and Parallelism",
+  "spec.freshness#heading:## The State of a Claim",
+]
+note = "Check periodic acquisition, dependency-order regeneration and its recorded input snapshot, and stale citations that leave the author's subject intact."
+
+[[evidence]]
+id = "registry-and-scheduling"
+at = "lines:213-278"
+from = "spec.extensions#heading:## Reconciliation"
+note = "Check project registration, exclusion of bare peers and unregistered trees, singleton and restart behavior, early updates, and removal."
+
+[[evidence]]
+id = "peer-sync"
+at = "lines:280-335"
+from = "spec.extensions#heading:### Local Control"
+note = "Verify that an explicitly enabled peer sync adopts published evidence, with local-only mode as the default."
+
+[[evidence]]
+id = "subject-schema-findings"
+at = "lines:343-398"
+from = [
+  "spec.extensions#heading:### Decisions and Records",
+  "spec.updating#heading:## Conditions for Adoption",
+]
+
+[meta]
 title = "Reconciliation end-to-end tests"
 tags = ["code", "test"]
-subject = "../../../../crates/evidence-reconcile/tests/service.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "fixture"
-select = { lines = "1-87" }
-note = "Run the real control and service binaries in an isolated registry and working trees."
-evidence = [{ ref = "spec.extensions", select = { heading = "## Reconciliation" } }]
-
-[[claims]]
-id = "knowledge-provenance"
-select = { lines = "88-211" }
-note = "Check periodic acquisition, dependency-order regeneration and its recorded input snapshot, and stale citations that leave the author's subject intact."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
-  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-]
-
-[[claims]]
-id = "registry-and-scheduling"
-select = { lines = "213-278" }
-note = "Check project registration, exclusion of bare peers and unregistered trees, singleton and restart behavior, early updates, and removal."
-evidence = [{ ref = "spec.extensions", select = { heading = "## Reconciliation" } }]
-
-[[claims]]
-id = "peer-sync"
-select = { lines = "280-335" }
-note = "Verify that an explicitly enabled peer sync adopts published evidence, with local-only mode as the default."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Local Control" } }]
-
-[[claims]]
-id = "subject-schema-findings"
-select = { lines = "343-398" }
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Decisions and Records" } },
-  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-]

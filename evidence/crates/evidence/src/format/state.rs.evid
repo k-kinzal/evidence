@@ -1,138 +1,122 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.format.state"
+subject = "../../../../../crates/evidence/src/format/state.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-15"
+from = ["spec.model#heading:## Pieces of Knowledge", "spec.model#heading:## Pieces of Knowledge"]
+note = "What is recorded about a pair apart from its definition: adopted content, runs, failed attempts, pins, and generated claims."
+
+[[evidence]]
+id = "state"
+at = "lines:36-72"
+from = [
+  "spec.model#heading:## Pieces of Knowledge",
+  "spec.freshness#heading:## The Present Version",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+]
+note = "The state of a pair: the adopted content, the last run and failure of each production, generated claims, the pin of each claim, the member's entry, and what a shared snapshot still needs locally."
+
+[[evidence]]
+id = "pending-snapshot"
+at = "lines:74-85"
+from = [
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "spec.reproduction#heading:## Replay",
+]
+note = "An adopted revision whose content has yet to be restored in this worktree, as plaintext or as a replay object."
+
+[[evidence]]
+id = "plain-snapshot"
+at = "lines:87-100"
+from = ["spec.ledger#heading:## Sharing Through Git and Peers", "spec.ledger#heading:## Identity"]
+note = "A shared plaintext snapshot: its manifest, the identity of the definition it was accepted with, and whether it is a tree."
+
+[[evidence]]
+id = "replay-state"
+at = "lines:99-134"
+from = ["spec.reproduction#heading:## Replay", "spec.ledger#heading:## Confidentiality"]
+note = "A replay object, its recovery grant, and the evidence IDs whose exact content opens it."
+
+[[evidence]]
+id = "state-is-empty"
+at = "lines:136-141"
+from = "spec.model#heading:## Pieces of Knowledge"
+note = "Whether nothing has been recorded for a pair."
+
+[[evidence]]
+id = "snapshot-storage"
+at = "lines:143-160"
+from = "spec.ledger#heading:## Confidentiality"
+note = "Whether a recorded version is plaintext or encrypted."
+
+[[evidence]]
+id = "content-record"
+at = "lines:162-183"
+from = "spec.freshness#heading:## The Present Version"
+note = "The adopted version of generated knowledge and the run that produced it."
+
+[[evidence]]
+id = "run-record"
+at = "lines:185-217"
+from = [
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.interfaces#heading:### Productions",
+]
+note = "The last successful run: the identity of the method, the subject it wrote or read, the version of every input, generated claim IDs and namespace, and the recorded locator values."
+
+[[evidence]]
+id = "input-version"
+at = "lines:219-241"
+from = "spec.freshness#heading:## The Currency of Generated Knowledge"
+note = "The version of an input a run read, the identity of its selected part, and whether it was fixed."
+
+[[evidence]]
+id = "failed-attempt"
+at = "lines:243-255"
+from = [
+  "spec.updating#heading:## When a Run Fails",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+]
+note = "The last failed attempt of a production, kept apart from its last successful run."
+
+[[evidence]]
+id = "pin-record"
+at = "lines:257-281"
+from = [
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.freshness#heading:## The State of a Claim",
+]
+note = "A pin: the identity of the claim's definition, the subject version and claimed part, each citation's version, who and when, and the claimed text for suggesting where moved text went."
+
+[[evidence]]
+id = "pinned-content"
+at = "lines:283-299"
+from = "spec.freshness#heading:## Remembering a Judgment"
+note = "The subject side of a pin: its version and the identity of the claimed part."
+
+[[evidence]]
+id = "pinned-reference"
+at = "lines:301-320"
+from = "spec.freshness#heading:## Remembering a Judgment"
+note = "One citation of a pin: its key, the version it resolved to, and the identity of the cited part."
+
+[[evidence]]
+id = "run-status"
+at = "lines:322-349"
+from = ["spec.updating#heading:## The Life of a Run", "spec.updating#heading:## When a Run Fails"]
+note = "The outcome of a run: changed, unchanged, or failed with the adopted version kept."
+
+[[evidence]]
+id = "id-and-time-schemas"
+at = "lines:351-355"
+from = ["spec.ledger#heading:## Identity", "spec.interfaces#heading:## Validation"]
+note = "Schemas for snapshot identities, `sha256:` and 64 lowercase hexadecimal digits, and for timestamps."
+
+[meta]
 title = "crates/evidence/src/format/state.rs"
 tags = ["code"]
-subject = "../../../../../crates/evidence/src/format/state.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-15" }
-note = "What is recorded about a pair apart from its definition: adopted content, runs, failed attempts, pins, and generated claims."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-]
-
-[[claims]]
-id = "state"
-select = { lines = "36-72" }
-note = "The state of a pair: the adopted content, the last run and failure of each production, generated claims, the pin of each claim, the member's entry, and what a shared snapshot still needs locally."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-]
-
-[[claims]]
-id = "pending-snapshot"
-select = { lines = "74-85" }
-note = "An adopted revision whose content has yet to be restored in this worktree, as plaintext or as a replay object."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-]
-
-[[claims]]
-id = "plain-snapshot"
-select = { lines = "87-100" }
-note = "A shared plaintext snapshot: its manifest, the identity of the definition it was accepted with, and whether it is a tree."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-]
-
-[[claims]]
-id = "replay-state"
-select = { lines = "99-134" }
-note = "A replay object, its recovery grant, and the evidence IDs whose exact content opens it."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-]
-
-[[claims]]
-id = "state-is-empty"
-select = { lines = "136-141" }
-note = "Whether nothing has been recorded for a pair."
-evidence = [{ ref = "spec.model", select = { heading = "## Pieces of Knowledge" } }]
-
-[[claims]]
-id = "snapshot-storage"
-select = { lines = "143-160" }
-note = "Whether a recorded version is plaintext or encrypted."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
-
-[[claims]]
-id = "content-record"
-select = { lines = "162-183" }
-note = "The adopted version of generated knowledge and the run that produced it."
-evidence = [{ ref = "spec.freshness", select = { heading = "## The Present Version" } }]
-
-[[claims]]
-id = "run-record"
-select = { lines = "185-217" }
-note = "The last successful run: the identity of the method, the subject it wrote or read, the version of every input, generated claim IDs and namespace, and the recorded locator values."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "spec.interfaces", select = { heading = "### Namespaces of Generated Claims" } },
-]
-
-[[claims]]
-id = "input-version"
-select = { lines = "219-241" }
-note = "The version of an input a run read, the identity of its selected part, and whether it was fixed."
-evidence = [{ ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } }]
-
-[[claims]]
-id = "failed-attempt"
-select = { lines = "243-255" }
-note = "The last failed attempt of a production, kept apart from its last successful run."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-]
-
-[[claims]]
-id = "pin-record"
-select = { lines = "257-281" }
-note = "A pin: the identity of the claim's definition, the subject version and claimed part, each citation's version, who and when, and the claimed text for suggesting where moved text went."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-]
-
-[[claims]]
-id = "pinned-content"
-select = { lines = "283-299" }
-note = "The subject side of a pin: its version and the identity of the claimed part."
-evidence = [{ ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } }]
-
-[[claims]]
-id = "pinned-reference"
-select = { lines = "301-320" }
-note = "One citation of a pin: its key, the version it resolved to, and the identity of the cited part."
-evidence = [{ ref = "spec.freshness", select = { heading = "## Remembering a Judgment" } }]
-
-[[claims]]
-id = "run-status"
-select = { lines = "322-349" }
-note = "The outcome of a run: changed, unchanged, or failed with the adopted version kept."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## The Life of a Run" } },
-  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-]
-
-[[claims]]
-id = "id-and-time-schemas"
-select = { lines = "351-367" }
-note = "Schemas for snapshot identities, `sha256:` and 64 lowercase hexadecimal digits, and for timestamps."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-]

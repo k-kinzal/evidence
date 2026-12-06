@@ -4,7 +4,7 @@
 
 ```
 wiki/terms/sbom.md        # the page (Markdown)
-wiki/terms/sbom.md.evid   # its evidence file: title, [extensions.wiki], claims
+wiki/terms/sbom.md.evid   # its evidence file: [meta], [meta.wiki], [[evidence]]
 ```
 
 Create both with the CLI, then write the Markdown:
@@ -33,37 +33,36 @@ or translate) and keep the real title in `--title`.
 ## The evidence file
 
 ```toml
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "terms.sbom"
+
+[[evidence]]
+id = "definition"
+at = "heading:## Definition"                 # the part of this page the citation covers
+from = ["ntia-minimum-elements#heading:## Definition"]
+note = "Paraphrased from the NTIA document."
+
+[meta]
 title = "SBOM"
 description = "A list of the components a piece of software is built from."
 tags = ["supply-chain"]
 author = "ai:claude"
 
-[extensions.wiki]
+[meta.wiki]
 kind = "term"                                # article (default) | category | term
 aliases = ["Software Bill of Materials"]     # other names; [[alias]] links here
 categories = ["Supply chain"]                # category pages, by title, alias, or id
 # hidden = true                              # retire a page without deleting it
-
-[[claims]]
-id = "definition"
-select = { heading = "## Definition" }       # the part of this page the claim covers
-evidence = [{ ref = "ntia-minimum-elements", select = { heading = "## Definition" } }]
-note = "Paraphrased from the NTIA document."
-
-[[primary]]                                  # parts that need no source (overviews, navigation)
-select = { heading = "## See also" }
 ```
 
-- `select` on a page: `{ heading = "## Name" }` (the section up to the next heading of the
-  same level), `{ lines = "12-18" }`, `{ marker = "name" }` (between `<!-- span:name -->` and
-  `<!-- /span:name -->`), or `{ whole = true }`. Prefer headings: they survive edits.
-- `evidence` references other pairs by id, optionally narrowed: `select = { json_pointer =
-  "/findings/3" }` for JSON, `{ heading = … }` for Markdown, `{ lines = … }` for text,
-  `path = "file"` inside a directory source.
-- Every factual section is covered by a claim citing the source it comes from. Sections
-  that only connect pages (overviews, lists, "See also") are `[[primary]]`.
+- `at` on a page: `"heading:## Name"` (the section up to the next heading of the same level),
+  `"lines:12-18"`, `"marker:name"` (between `<!-- span:name -->` and `<!-- /span:name -->`),
+  or omitted for the whole subject. Prefer headings: they survive edits.
+- `from` references other pairs by path or id, optionally narrowed with shorthand
+  (`"source#json:/findings/3"`, `"source#heading:## Section"`, `"source:file#lines:10-20"`) or
+  object form (`{ ref = "source", path = "file", at = "json:/findings/3" }`).
+- Every factual section is covered by an `[[evidence]]` entry citing the source it comes from.
+  Sections that only connect pages (overviews, lists, "See also") need no `[[evidence]]` entry.
 - Never write `[state]`; it is managed by `evidence`.
 
 After writing, always:

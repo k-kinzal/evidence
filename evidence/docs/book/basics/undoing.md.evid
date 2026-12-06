@@ -1,108 +1,106 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.basics.undoing"
+subject = "../../../../docs/book/basics/undoing.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-6"
+from = "spec.ledger#heading:## Immutability"
+note = "Top-anchored: taking back unrecorded edits and recorded versions, which immutability expresses by adding records."
+
+[[evidence]]
+id = "nothing-is-erased"
+at = "heading:## Nothing Is Erased"
+from = [
+  "agents#heading:#### Immutability",
+  "spec.ledger#heading:## Immutability",
+  "code.evidence.distributed.worktree#lines:2065-2106",
+  "test.evidence-cli.distributed#lines:198-260",
+]
+note = "No command removes or rewinds versions; a revert is a new record repeating an earlier version's content with the replaced version as parent, and it is transferred like any record."
+
+[[evidence]]
+id = "discarding-edits-you-have-not-recorded"
+at = "heading:## Discarding Edits You Have Not Recorded"
+from = [
+  "spec.reproduction#heading:## How a Recipient Obtains Content",
+  "code.evidence.distributed.inspect#lines:72-124",
+  "code.evidence.update#lines:321-356",
+  "code.evidence.distributed.worktree#lines:1685-1709",
+  "code.evidence-cli.commands#lines:300-320",
+  "code.evidence.status#lines:291-331",
+  "code.evidence.status#lines:727-762",
+]
+note = "`diff ID` shows the unrecorded edit, and deleting a pinned subject lets `update` restore the recorded plaintext version (`restored`), the subject being missing and its citations broken meanwhile."
+
+[[evidence]]
+id = "going-back-to-an-earlier-version"
+at = "lines:64-113"
+from = [
+  "spec.ledger#heading:## Immutability",
+  "spec.freshness#heading:## Sameness of Content",
+  "code.evidence.distributed.mod#lines:342-352",
+  "code.evidence.distributed.worktree#lines:2041-2063",
+  "code.evidence.distributed.worktree#lines:2065-2106",
+  "code.evidence-cli.commands#lines:136-158",
+  "code.evidence-cli.commands#lines:321-361",
+  "code.evidence-cli.commands#lines:362-370",
+  "code.evidence.status#lines:554-609",
+  "test.evidence-cli.distributed#lines:953-1044",
+]
+note = "`revert ID` takes back the version before the current one, prints `Recorded … for ID.`, restores the files, and its dependents become stale; rebuilding yields the same snapshot IDs because identity follows content."
+
+[[evidence]]
+id = "reverting-to-a-specific-version"
+at = "heading:### Reverting to a Specific Version"
+from = [
+  "spec.ledger#heading:## Immutability",
+  "code.evidence.distributed.worktree#lines:2041-2063",
+  "code.evidence.distributed.worktree#lines:2065-2106",
+  "code.evidence.distributed.worktree#lines:2108-2129",
+  "code.evidence.status#lines:801-822",
+  "test.evidence-cli.distributed#lines:1484-1548",
+]
+note = "`revert ID@VERSION` restores a named version, its subject, evidence file, and pins together, so the claims match again."
+
+[[evidence]]
+id = "reverting-produced-knowledge"
+at = "heading:## Reverting Produced Knowledge"
+from = [
+  "spec.ledger#heading:## Immutability",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "code.evidence.distributed.worktree#lines:2041-2063",
+  "code.evidence.status#lines:554-609",
+  "code.evidence.status#lines:801-822",
+]
+note = "Reverting a produced pair restores an old result while its inputs stay, so the pair is stale by input change and its dependents stale too."
+
+[[evidence]]
+id = "removing-knowledge"
+at = "heading:## Removing Knowledge"
+from = [
+  "spec.ledger#heading:## Immutability",
+  "code.evidence.distributed.worktree#lines:1580-1607",
+  "code.evidence.distributed.inspect#lines:183-244",
+  "code.evidence.workspace#lines:422-457",
+  "code.evidence.status#lines:429-480",
+  "test.evidence-cli.distributed#lines:198-260",
+]
+note = "Deleting an evidence file records a `define` marked deleted with the last version as parent and leaves the subject; references to the removed ID become broken, and a restored evidence file is a new version."
+
+[[evidence]]
+id = "when-a-revert-is-refused"
+at = "heading:## When a Revert Is Refused"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.distributed.worktree#lines:1888-1912",
+  "code.evidence.distributed.worktree#lines:2041-2063",
+  "code.evidence.distributed.worktree#lines:1914-1980",
+  "test.evidence-cli.distributed#lines:1205-1252",
+]
+note = "`revert` and `switch` refuse while a working file holds an unrecorded edit, with the message `record or preserve local edits in …`."
+
+[meta]
 title = "Undoing Things"
 tags = ["docs"]
-subject = "../../../../docs/book/basics/undoing.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-6" }
-note = "Top-anchored: taking back unrecorded edits and recorded versions, which immutability expresses by adding records."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-]
-
-[[claims]]
-id = "nothing-is-erased"
-select = { heading = "## Nothing Is Erased" }
-note = "No command removes or rewinds versions; a revert is a new record repeating an earlier version's content with the replaced version as parent, and it is transferred like any record."
-evidence = [
-  { ref = "agents", select = { heading = "#### Immutability" } },
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2065-2106" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "198-260" } },
-]
-
-[[claims]]
-id = "discarding-edits-you-have-not-recorded"
-select = { heading = "## Discarding Edits You Have Not Recorded" }
-note = "`diff ID` shows the unrecorded edit, and deleting a pinned subject lets `update` restore the recorded plaintext version (`restored`), the subject being missing and its citations broken meanwhile."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## How a Recipient Obtains Content" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence.update", select = { lines = "321-356" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1685-1709" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "300-320" } },
-  { ref = "code.evidence.status", select = { lines = "291-331" } },
-  { ref = "code.evidence.status", select = { lines = "727-762" } },
-]
-
-[[claims]]
-id = "going-back-to-an-earlier-version"
-select = { lines = "64-113" }
-note = "`revert ID` takes back the version before the current one, prints `Recorded … for ID.`, restores the files, and its dependents become stale; rebuilding yields the same snapshot IDs because identity follows content."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "342-352" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2041-2063" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2065-2106" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "136-158" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "321-361" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "362-370" } },
-  { ref = "code.evidence.status", select = { lines = "554-609" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
-]
-
-[[claims]]
-id = "reverting-to-a-specific-version"
-select = { heading = "### Reverting to a Specific Version" }
-note = "`revert ID@VERSION` restores a named version, its subject, evidence file, and pins together, so the claims match again."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2041-2063" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2065-2106" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2108-2129" } },
-  { ref = "code.evidence.status", select = { lines = "801-822" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } },
-]
-
-[[claims]]
-id = "reverting-produced-knowledge"
-select = { heading = "## Reverting Produced Knowledge" }
-note = "Reverting a produced pair restores an old result while its inputs stay, so the pair is stale by input change and its dependents stale too."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2041-2063" } },
-  { ref = "code.evidence.status", select = { lines = "554-609" } },
-  { ref = "code.evidence.status", select = { lines = "801-822" } },
-]
-
-[[claims]]
-id = "removing-knowledge"
-select = { heading = "## Removing Knowledge" }
-note = "Deleting an evidence file records a `define` marked deleted with the last version as parent and leaves the subject; references to the removed ID become broken, and a restored evidence file is a new version."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1580-1607" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "183-244" } },
-  { ref = "code.evidence.workspace", select = { lines = "422-457" } },
-  { ref = "code.evidence.status", select = { lines = "429-480" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "198-260" } },
-]
-
-[[claims]]
-id = "when-a-revert-is-refused"
-select = { heading = "## When a Revert Is Refused" }
-note = "`revert` and `switch` refuse while a working file holds an unrecorded edit, with the message `record or preserve local edits in …`."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1888-1912" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2041-2063" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1914-1980" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } },
-]

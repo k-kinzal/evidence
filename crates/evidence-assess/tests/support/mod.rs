@@ -68,29 +68,35 @@ impl Fixture {
         );
         self.write(
             "data/raw.json.evid",
-            r#"version = 1
+            r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "raw"
 
-[[productions]]
-name = "fetch"
-writes = ["subject"]
-run = ["cp", "../upstream/vulns.json", "{output}"]
-interval = "1h"
-locator = { path = "upstream/vulns.json" }
+[evidence]
+by = "fetch"
 
-[verify]
+[commands.fetch]
+run = ["cp", "../upstream/vulns.json", "{output}"]
+
+[commands.fetch.verify]
 run = ["jq", "-e", "length > 0", "{output}"]
+
+[commands.fetch.reproduce]
+locate = { path = "upstream/vulns.json" }
+
+[commands.fetch.refresh]
+interval = "1h"
 "#,
         );
         self.write(
             "data/high.json.evid",
-            r#"version = 1
+            r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "high"
 
-[[productions]]
-name = "filter"
-writes = ["subject"]
-inputs = ["raw"]
+[evidence]
+by = "filter"
+from = "raw"
+
+[commands.filter]
 run = ["jq", "[.[] | select(.severity == \"high\")]", "{input.raw}"]
 stdout = true
 "#,
@@ -101,17 +107,14 @@ stdout = true
         );
         self.write(
             "reports/triage.md.evid",
-            r###"version = 1
+            r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "triage"
 
-[[claims]]
+[evidence]
 id = "findings"
-select = { heading = "## Findings" }
-evidence = [{ ref = "high", select = { json_pointer = "/0" } }]
-
-[[primary]]
-select = { lines = "9-10" }
-"###,
+at = "heading:## Findings"
+from = "high#json:/0"
+"#,
         );
     }
 }

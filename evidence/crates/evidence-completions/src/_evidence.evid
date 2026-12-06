@@ -1,51 +1,38 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-completions._evidence"
+subject = "../../../../crates/evidence-completions/src/_evidence"
+visibility = "public"
+
+[[evidence]]
+id = "registration"
+at = "lines:1"
+from = "spec.extensions#heading:## Completions"
+note = "Declares the zsh completion function for `evidence`."
+
+[[evidence]]
+id = "parse-words"
+at = "lines:3-16"
+from = ["spec.interfaces#heading:### Global Options", "spec.extensions#heading:## Completions"]
+note = "The Zsh completion function skips leading options and the values of the three named options as it identifies the command and config subcommand."
+
+[[evidence]]
+id = "extension-hook"
+at = "lines:17-21"
+from = ["spec.extensions#heading:## Completions", "spec.interfaces#heading:## Extensions"]
+note = "A command not listed by `evidence --list-cmds=builtins` is an Extension: `_evidence_NAME` is called if defined."
+
+[[evidence]]
+id = "option-values"
+at = "lines:23-28"
+from = "spec.extensions#heading:## Completions"
+note = "Directories after `-C` and `--directory`; `auto`, `always`, `never` after `--color`."
+
+[[evidence]]
+id = "ask-the-binary"
+at = "lines:29-37"
+from = ["spec.extensions#heading:## Completions", "spec.interfaces#heading:## Extensions"]
+note = "Options from `--completion-helper`, command names from `--list-cmds`, paths for `init` and `update`."
+
+[meta]
 title = "crates/evidence-completions/src/_evidence"
 tags = ["code"]
-subject = "../../../../crates/evidence-completions/src/_evidence"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "registration"
-select = { lines = "1" }
-note = "Declares the zsh completion function for `evidence`."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-]
-
-[[claims]]
-id = "parse-words"
-select = { lines = "3-16" }
-note = "The Zsh completion function skips leading options and the values of the three named options as it identifies the command and config subcommand."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-]
-
-[[claims]]
-id = "extension-hook"
-select = { lines = "17-21" }
-note = "A command not listed by `evidence --list-cmds=builtins` is an Extension: `_evidence_NAME` is called if defined."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-]
-
-[[claims]]
-id = "option-values"
-select = { lines = "23-28" }
-note = "Directories after `-C` and `--directory`; `auto`, `always`, `never` after `--color`."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-]
-
-[[claims]]
-id = "ask-the-binary"
-select = { lines = "29-37" }
-note = "Options from `--completion-helper`, command names from `--list-cmds`, paths for `init` and `update`."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-]

@@ -57,11 +57,12 @@ entailment, SHACL execution, and vector indexing are outside this implementation
 ## Execution and publication
 
 The generator reads the captured public versions identified by Core's run context, and
-limits model input to the declared source selections. Graph and claim outputs go to the
-production staging area. A successful result still passes Core's schema and adoption
-checks. Use the active production definition and its input snapshots to trace the
-generation method. Record explicit model and CLI versions when they matter to the
-experiment.
+limits model input to the declared source selections. The generated graph (including
+item-level citations referencing the command's declared inputs) is written to `{output}`
+in the production staging area. A successful result still passes Core's schema,
+verification, and adoption checks. Use the active command definition and its recorded
+input snapshots to trace the generation method. Record explicit model and CLI versions
+when they matter to the experiment.
 
 Retrieval serves the current public graph selected by Core. Status states whether its
 citations resolve and still agree with their pins. Source excerpts come from pinned

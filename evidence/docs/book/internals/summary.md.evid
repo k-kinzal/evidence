@@ -1,34 +1,34 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.internals.summary"
+subject = "../../../../docs/book/internals/summary.md"
+visibility = "public"
+
+[[evidence]]
+id = "recap"
+at = "lines:1-9"
+from = [
+  "doc.book.internals.ledger#heading:## Records Are Identified by Their Content",
+  "doc.book.internals.ledger#heading:## History Belongs to Each Evidence ID",
+  "doc.book.internals.objects#heading:## Local objects and shared manifests",
+  "doc.book.internals.journal#heading:## The Model: Stage, Commit, Apply",
+  "doc.book.internals.encryption#heading:## The Model: Confidentiality Flows Downstream",
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## History",
+]
+note = "Restates the chapter: SHA-256 identified records with per-ID histories, content-addressed and chunked objects, the journal, graph-driven encryption, and replay without the key."
+
+[[evidence]]
+id = "guarantees-and-next"
+at = "lines:11-14"
+from = [
+  "agents#heading:#### Decentralization",
+  "agents#heading:#### History",
+  "agents#heading:#### Security",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "doc.reference.setup#lines:1",
+]
+note = "Lists the Ledger guarantees AGENTS.md requires (transfers only add, tampering detected, receiver decides, structure public) and points to the Reference."
+
+[meta]
 title = "Summary"
 tags = ["docs"]
-subject = "../../../../docs/book/internals/summary.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "recap"
-select = { lines = "1-9" }
-note = "Restates the chapter: SHA-256 identified records with per-ID histories, content-addressed and chunked objects, the journal, graph-driven encryption, and replay without the key."
-evidence = [
-  { ref = "doc.book.internals.ledger", select = { heading = "## Records Are Identified by Their Content" } },
-  { ref = "doc.book.internals.ledger", select = { heading = "## History Belongs to Each Evidence ID" } },
-  { ref = "doc.book.internals.objects", select = { heading = "## Local objects and shared manifests" } },
-  { ref = "doc.book.internals.journal", select = { heading = "## The Model: Stage, Commit, Apply" } },
-  { ref = "doc.book.internals.encryption", select = { heading = "## The Model: Confidentiality Flows Downstream" } },
-  { ref = "doc.book.internals.replay", select = { heading = "## Recovery grants" } },
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "spec.ledger", select = { heading = "## History" } }]
-
-[[claims]]
-id = "guarantees-and-next"
-select = { lines = "11-14" }
-note = "Lists the Ledger guarantees AGENTS.md requires (transfers only add, tampering detected, receiver decides, structure public) and points to the Reference."
-evidence = [
-  { ref = "agents", select = { heading = "#### Decentralization" } },
-  { ref = "agents", select = { heading = "#### History" } },
-  { ref = "agents", select = { heading = "#### Security" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "doc.reference.setup", select = { lines = "1" } },
-]

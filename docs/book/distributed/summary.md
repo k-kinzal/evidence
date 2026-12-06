@@ -7,8 +7,9 @@ are never rejected for being concurrent, that the next update integrates them wi
 or a conflict record, and that a changed source flags the knowledge that cites it. As a
 maintainer, you can receive a branch, review and merge it, publish `main`, and use
 `[extensions.daemon.write]` and `branch.main.remote` so that the main line changes only through
-review. You also know why acquired data never travels between peers, and how `locator` and
-`reconstruct` let everyone retrieve the same version anyway.
+review. You also know why acquired data never travels between peers, and how
+`[commands.<name>.reproduce]` (`locate` and `run`) lets everyone retrieve the same version
+anyway.
 
 The next chapter, [Evidence Tools](../tools/index.md), shifts from moving knowledge around
 to examining it: querying the graph, measuring how much of a document its claims cover,

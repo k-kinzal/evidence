@@ -1,75 +1,73 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.branching.basic-branching-and-merging"
+subject = "../../../../docs/book/branching/basic-branching-and-merging.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-9"
+from = "spec.ledger#heading:### Branches"
+note = "Motivates working on a branch so that `main` stays usable until a change is ready to merge, which is what branches are for in the Ledger."
+
+[[evidence]]
+id = "working-on-a-branch"
+at = "heading:## Working on a Branch"
+from = [
+  "spec.ledger#heading:### Branches",
+  "spec.freshness#heading:## The State of a Claim",
+  "code.evidence-cli.commands#lines:78-135",
+  "code.evidence-cli.commands#lines:197-243",
+  "code.evidence-cli.commands#lines:321-370",
+  "code.evidence-cli.commands#lines:389-408",
+  "code.evidence.distributed.worktree#lines:1914-1980",
+  "code.evidence.status#lines:801-822",
+  "test.evidence-cli.distributed#lines:953-1044",
+]
+note = "`evidence switch` prints `Switched to NAME.`, the listing stars the current branch, and pins and updates on the branch rebuild and stale downstream knowledge exactly as on main, as the switch, pin and update output and the status of claims show."
+
+[[evidence]]
+id = "switching-back"
+at = "heading:## Switching Back"
+from = [
+  "spec.ledger#heading:### Branches",
+  "spec.interfaces#heading:### Exit Status",
+  "code.evidence.distributed.worktree#lines:1888-1912",
+  "code.evidence.distributed.worktree#lines:1914-1980",
+  "code.evidence-cli.main#lines:45-61",
+  "test.evidence-cli.distributed#lines:1205-1252",
+]
+note = "Switching back writes main's recorded versions without running productions, and is refused with `record or preserve local edits in …` (exit status 2) while an edit is unrecorded, as the switch and clean check implement and the disjoint-edits test verifies."
+
+[[evidence]]
+id = "merging"
+at = "heading:## Merging"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.ledger#heading:## History",
+  "code.evidence-cli.commands#lines:78-135",
+  "code.evidence-cli.commands#lines:444-483",
+  "code.evidence.distributed.worktree#lines:1981-2047",
+  "code.evidence.distributed.merge#lines:19-64",
+  "code.evidence.distributed.record#lines:44-138",
+  "test.evidence-cli.distributed#lines:1205-1252",
+  "test.evidence-cli.distributed#lines:953-1044",
+]
+note = "`evidence merge NAME` merges into the current branch, prints nothing and exits 0 when clean, takes each ID from the side that changed it, brings adopted results without rebuilding, and records a `merge` whose parents are both heads, as the merge and log code show and the merge tests verify."
+
+[[evidence]]
+id = "finishing-the-merge"
+at = "heading:## Finishing the Merge"
+from = [
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.ledger#heading:### Branches",
+  "code.evidence.status#lines:801-822",
+  "code.evidence-cli.commands#lines:197-243",
+  "code.evidence-cli.commands#lines:412-442",
+  "code.evidence.distributed.worktree#lines:1838-1845",
+  "test.evidence-cli.distributed#lines:1046-1095",
+]
+note = "Claims citing merged knowledge are stale until a person revises and pins them, and `evidence branch -d` removes the merged branch from the list, as claim status, pinning and branch deletion implement."
+
+[meta]
 title = "Basic Branching and Merging"
 tags = ["docs"]
-subject = "../../../../docs/book/branching/basic-branching-and-merging.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-9" }
-note = "Motivates working on a branch so that `main` stays usable until a change is ready to merge, which is what branches are for in the Ledger."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-]
-
-[[claims]]
-id = "working-on-a-branch"
-select = { heading = "## Working on a Branch" }
-note = "`evidence switch` prints `Switched to NAME.`, the listing stars the current branch, and pins and updates on the branch rebuild and stale downstream knowledge exactly as on main, as the switch, pin and update output and the status of claims show."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "321-370" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "389-408" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1914-1980" } },
-  { ref = "code.evidence.status", select = { lines = "801-822" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
-]
-
-[[claims]]
-id = "switching-back"
-select = { heading = "## Switching Back" }
-note = "Switching back writes main's recorded versions without running productions, and is refused with `record or preserve local edits in …` (exit status 2) while an edit is unrecorded, as the switch and clean check implement and the disjoint-edits test verifies."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1888-1912" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1914-1980" } },
-  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } },
-]
-
-[[claims]]
-id = "merging"
-select = { heading = "## Merging" }
-note = "`evidence merge NAME` merges into the current branch, prints nothing and exits 0 when clean, takes each ID from the side that changed it, brings adopted results without rebuilding, and records a `merge` whose parents are both heads, as the merge and log code show and the merge tests verify."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "444-483" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1981-2047" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-64" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-138" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
-]
-
-[[claims]]
-id = "finishing-the-merge"
-select = { heading = "## Finishing the Merge" }
-note = "Claims citing merged knowledge are stale until a person revises and pins them, and `evidence branch -d` removes the merged branch from the list, as claim status, pinning and branch deletion implement."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.status", select = { lines = "801-822" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "412-442" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1838-1845" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1046-1095" } },
-]

@@ -24,7 +24,12 @@ Shared manifests describe ordered chunks and the digest of the reconstructed fil
 
 ## Encrypted Material
 
-The default grant seals a confidential snapshot for the project key. The explicit `high_entropy_inputs` grant permits recovery from exact input bytes. A `local_only` grant retains the subject on its originating worktree. Public headers identify the path, evidence ID and graph edges. Confidential definition text and acquisition details are sealed.
+Confidential snapshots (unless `visibility = "local"` or managed via
+`[commands.<name>.reproduce]`) are encrypted once under a fresh random DEK, dual-wrapped
+for both project-key holders and holders of the exact confidential dependency snapshots.
+`visibility = "local"` retains the subject on its originating worktree. Public headers
+identify the path, evidence ID and graph edges. Confidential definition text and
+acquisition details are sealed.
 
 ## Verification and Cleanup
 

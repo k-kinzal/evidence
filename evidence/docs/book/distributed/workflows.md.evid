@@ -1,66 +1,66 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.distributed.workflows"
+subject = "../../../../docs/book/distributed/workflows.md"
+visibility = "public"
+
+[[evidence]]
+id = "building-blocks"
+at = "lines:1-19"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.extensions#heading:### Pushing Records",
+  "code.evidence.distributed.worktree#lines:555-566",
+  "code.evidence.distributed.worktree#lines:501-516",
+  "code.evidence.distributed.worktree#lines:1894-1954",
+]
+note = "Remotes exchange records and objects. Bare peers have no worktree, and the receiving worktree and daemon apply their respective branch policies."
+
+[[evidence]]
+id = "centralized"
+at = "heading:## Centralized Workflow"
+from = [
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.distributed.worktree#lines:518-544",
+  "code.evidence.distributed.worktree#lines:706-754",
+  "test.evidence-cli.distributed#lines:781-892",
+]
+note = "A push is never refused for being concurrent: the peer keeps both versions and whoever updates next joins them with a `merge` or `conflict` record that travels like any other, as the Ledger's heads and the update's integration implement and the divergence test verifies."
+
+[[evidence]]
+id = "integration-manager"
+at = "heading:## Integration-Manager Workflow"
+from = [
+  "spec.extensions#heading:### Pushing Records",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence.distributed.mod#lines:26-33",
+  "test.evidence-daemon.cli#lines:215-273",
+]
+note = "A daemon that refuses `main` but accepts other branches from the team's network lets contributors push topic branches while the maintainer merges and pushes `main` by path, where the daemon's rules do not apply, as the write policy and the local offer implement."
+
+[[evidence]]
+id = "peer-to-peer"
+at = "heading:## Peer-to-Peer Workflow"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence.distributed.worktree#lines:610-661",
+  "code.evidence.distributed.worktree#lines:501-516",
+  "code.evidence-cli.commands#lines:548-569",
+  "test.evidence-cli.distributed#lines:337-398",
+]
+note = "Any project directory can be a remote, every update fetches from all remotes, and `branch.main.remote` keeps records from other remotes stored but unable to advance `main` until they arrive through the named one, as the remotes, the branch-remote restriction and the upstream test show."
+
+[[evidence]]
+id = "choosing"
+at = "heading:## Choosing"
+from = [
+  "agents#heading:#### Decentralization",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence-ledger.fs#lines:33-56",
+]
+note = "Whatever the workflow, no push destroys records and no project adopts a version it has not decided to, as AGENTS.md's decentralization and the Ledger's transfer rules guarantee."
+
+[meta]
 title = "Distributed Workflows"
 tags = ["docs"]
-subject = "../../../../docs/book/distributed/workflows.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "building-blocks"
-select = { lines = "1-19" }
-note = "Remotes exchange records and objects. Bare peers have no worktree, and the receiving worktree and daemon apply their respective branch policies."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "555-566" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "501-516" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1894-1954" } },
-]
-
-[[claims]]
-id = "centralized"
-select = { heading = "## Centralized Workflow" }
-note = "A push is never refused for being concurrent: the peer keeps both versions and whoever updates next joins them with a `merge` or `conflict` record that travels like any other, as the Ledger's heads and the update's integration implement and the divergence test verifies."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "518-544" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "706-754" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "781-892" } },
-]
-
-[[claims]]
-id = "integration-manager"
-select = { heading = "## Integration-Manager Workflow" }
-note = "A daemon that refuses `main` but accepts other branches from the team's network lets contributors push topic branches while the maintainer merges and pushes `main` by path, where the daemon's rules do not apply, as the write policy and the local offer implement."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "215-273" } },
-]
-
-[[claims]]
-id = "peer-to-peer"
-select = { heading = "## Peer-to-Peer Workflow" }
-note = "Any project directory can be a remote, every update fetches from all remotes, and `branch.main.remote` keeps records from other remotes stored but unable to advance `main` until they arrive through the named one, as the remotes, the branch-remote restriction and the upstream test show."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "610-661" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "501-516" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
-]
-
-[[claims]]
-id = "choosing"
-select = { heading = "## Choosing" }
-note = "Whatever the workflow, no push destroys records and no project adopts a version it has not decided to, as AGENTS.md's decentralization and the Ledger's transfer rules guarantee."
-evidence = [
-  { ref = "agents", select = { heading = "#### Decentralization" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-ledger.fs", select = { lines = "33-56" } },
-]

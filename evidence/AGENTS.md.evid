@@ -1,13 +1,9 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "agents"
+subject = "../AGENTS.md"
+visibility = "public"
+
+[meta]
 title = "AGENTS.md"
 description = "The primary source for the vision, philosophy, and architecture of Evidence."
 tags = ["primary"]
-subject = "../AGENTS.md"
-
-[storage]
-encryption = false
-
-[[primary]]
-select = { whole = true }
-note = "Hand-written primary source. It depends on nothing."

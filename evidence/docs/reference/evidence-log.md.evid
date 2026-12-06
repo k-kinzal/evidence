@@ -1,130 +1,133 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.evidence-log"
+subject = "../../../docs/reference/evidence-log.md"
+visibility = "public"
+
+[[evidence]]
+id = "title"
+at = "lines:1-2"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-95"]
+note = "The page title names the built-in `log` command."
+
+[[evidence]]
+id = "name"
+at = "heading:## Name"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.ledger#heading:## History",
+  "code.evidence-cli.cli#lines:75-95",
+]
+note = "`log` shows the version history of an evidence ID, as the command table and its clap declaration say."
+
+[[evidence]]
+id = "synopsis"
+at = "heading:## Synopsis"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-95"]
+note = "`log` takes one ID and either `--branch BRANCH` or `--all`, which clap declares as conflicting."
+
+[[evidence]]
+id = "description"
+at = "heading:## Description"
+from = [
+  "spec.ledger#heading:## Records",
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:### Branches",
+  "code.evidence.distributed.record#lines:17-35",
+  "code.evidence.distributed.worktree#lines:518-553",
+  "code.evidence.distributed.worktree#lines:2141-2171",
+  "code.evidence.distributed.inspect#lines:42-70",
+  "test.evidence-cli.distributed#lines:400-481",
+]
+note = "The seven record kinds, the per-ID history reached from the branch's heads (or the versions a branch started from) by parent links, the local-only reading, and the newest-first parent order come from the Records, History, and Branches sections and the Core's log ordering."
+
+[[evidence]]
+id = "options"
+at = "heading:## Options"
+from = [
+  "spec.interfaces#heading:### Targets",
+  "spec.ledger#heading:### Branches",
+  "code.evidence-cli.cli#lines:75-95",
+  "code.evidence.distributed.worktree#lines:1722-1791",
+  "code.evidence.distributed.worktree#lines:2141-2171",
+  "test.evidence-cli.distributed#lines:400-481",
+  "test.evidence-cli.distributed#lines:1484-1548",
+]
+note = "The ID is an evidence ID only, `--branch` resolves a branch name and refuses one that belongs to several lines, and `--all` lists every stored version of the ID and conflicts with `--branch`, as the clap declaration and the Core's branch and log resolution implement and the tests exercise."
+
+[[evidence]]
+id = "configuration"
+at = "heading:## Configuration"
+from = [
+  "spec.interfaces#heading:### What Belongs in Configuration",
+  "spec.ledger#heading:## History",
+  "code.evidence.format.config#lines:44-51",
+  "code.evidence.format.config#lines:94-108",
+  "code.evidence.distributed.worktree#lines:501-516",
+  "code.evidence.distributed.worktree#lines:518-544",
+  "test.evidence-cli.distributed#lines:337-398",
+]
+note = "`branch.NAME.remote` restricts which records advance a branch's heads and so where the default history starts, and `user.name` is the self-reported author recorded with each version, per the configuration types and the heads code; the upstream-policy test compares logs under that restriction."
+
+[[evidence]]
+id = "output"
+at = "heading:## Output"
+from = [
+  "spec.ledger#heading:## Records",
+  "spec.ledger#heading:## History",
+  "spec.interfaces#heading:### Output",
+  "code.evidence-cli.commands#lines:455-483",
+  "code.evidence.distributed.inspect#lines:18-40",
+  "code.evidence.distributed.inspect#lines:42-70",
+  "code.evidence.distributed.inspect#lines:136-181",
+  "code.evidence.distributed.inspect#lines:183-244",
+  "code.evidence.distributed.record#lines:44-138",
+  "code.evidence.distributed.worktree#lines:2108-2129",
+  "test.evidence-cli.distributed#lines:198-260",
+  "test.evidence-cli.distributed#lines:262-335",
+  "test.evidence-cli.distributed#lines:1484-1548",
+]
+note = "Describes the record table, changes, and the log JSON array. Record times and authors appear only when present."
+
+[[evidence]]
+id = "exit-status"
+at = "heading:## Exit Status"
+from = [
+  "spec.interfaces#heading:### Exit Status",
+  "code.evidence-cli.main#lines:45-61",
+  "code.evidence.distributed.worktree#lines:1722-1791",
+  "code.evidence.distributed.worktree#lines:2141-2171",
+]
+note = "An ID without versions on the branch or an unknown branch is an error, which the CLI maps to exit status 2."
+
+[[evidence]]
+id = "examples"
+at = "heading:## Examples"
+from = [
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence-cli.commands#lines:455-483",
+  "code.evidence.distributed.worktree#lines:2141-2171",
+  "test.evidence-cli.distributed#lines:400-481",
+  "test.evidence-cli.distributed#lines:894-951",
+  "test.evidence-cli.distributed#lines:953-1044",
+  "test.evidence-cli.distributed#lines:1484-1548",
+]
+note = "The transcripts show `define`, `run`, `pin`, `merge`, `revert`, `conflict`, and `resolve` lines, a merge and conflict without time or author, a branch's version visible only with `--branch` and `--all`, and the JSON record, behavior the distributed tests exercise."
+
+[[evidence]]
+id = "see-also"
+at = "heading:## See Also"
+from = [
+  "spec.ledger#heading:## History",
+  "doc.reference.evidence-diff#lines:1",
+  "doc.reference.evidence-revert#lines:1",
+  "doc.reference.evidence-branch#lines:1",
+  "doc.book.basics.viewing-history#lines:1",
+  "doc.book.internals.records#lines:1",
+  "doc.book.internals.ledger#lines:1",
+]
+note = "Navigational links to the diff, revert, and branch references and the history and internals chapters."
+
+[meta]
 title = "evidence log"
 tags = ["docs"]
-subject = "../../../docs/reference/evidence-log.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "title"
-select = { lines = "1-2" }
-note = "The page title names the built-in `log` command."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } }]
-
-[[claims]]
-id = "name"
-select = { heading = "## Name" }
-note = "`log` shows the version history of an evidence ID, as the command table and its clap declaration say."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } }]
-
-[[claims]]
-id = "synopsis"
-select = { heading = "## Synopsis" }
-note = "`log` takes one ID and either `--branch BRANCH` or `--all`, which clap declares as conflicting."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } }]
-
-[[claims]]
-id = "description"
-select = { heading = "## Description" }
-note = "The seven record kinds, the per-ID history reached from the branch's heads (or the versions a branch started from) by parent links, the local-only reading, and the newest-first parent order come from the Records, History, and Branches sections and the Core's log ordering."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "17-35" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "518-553" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2141-2171" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "400-481" } }]
-
-[[claims]]
-id = "options"
-select = { heading = "## Options" }
-note = "The ID is an evidence ID only, `--branch` resolves a branch name and refuses one that belongs to several lines, and `--all` lists every stored version of the ID and conflicts with `--branch`, as the clap declaration and the Core's branch and log resolution implement and the tests exercise."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1722-1791" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2141-2171" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "400-481" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } }]
-
-[[claims]]
-id = "configuration"
-select = { heading = "## Configuration" }
-note = "`branch.NAME.remote` restricts which records advance a branch's heads and so where the default history starts, and `user.name` is the self-reported author recorded with each version, per the configuration types and the heads code; the upstream-policy test compares logs under that restriction."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.format.config", select = { lines = "44-51" } },
-  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "501-516" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "518-544" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } }]
-
-[[claims]]
-id = "output"
-select = { heading = "## Output" }
-note = "Describes the record table, changes, and the log JSON array. Record times and authors appear only when present."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "455-483" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "18-40" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "136-181" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "183-244" } },
-  { ref = "code.evidence.distributed.record", select = { lines = "44-138" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2108-2129" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "198-260" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "262-335" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } }]
-
-[[claims]]
-id = "exit-status"
-select = { heading = "## Exit Status" }
-note = "An ID without versions on the branch or an unknown branch is an error, which the CLI maps to exit status 2."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1722-1791" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2141-2171" } }]
-
-[[claims]]
-id = "examples"
-select = { heading = "## Examples" }
-note = "The transcripts show `define`, `run`, `pin`, `merge`, `revert`, `conflict`, and `resolve` lines, a merge and conflict without time or author, a branch's version visible only with `--branch` and `--all`, and the JSON record, behavior the distributed tests exercise."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "455-483" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2141-2171" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "400-481" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "894-951" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } }]
-
-[[claims]]
-id = "see-also"
-select = { heading = "## See Also" }
-note = "Navigational links to the diff, revert, and branch references and the history and internals chapters."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "doc.reference.evidence-diff", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-revert", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-branch", select = { lines = "1" } },
-  { ref = "doc.book.basics.viewing-history", select = { lines = "1" } },
-  { ref = "doc.book.internals.records", select = { lines = "1" } },
-  { ref = "doc.book.internals.ledger", select = { lines = "1" } },
-]

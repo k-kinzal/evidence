@@ -1,18 +1,18 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.error"
+subject = "../../../../crates/evidence-ledger/src/error.rs"
+visibility = "public"
+
+[evidence]
+id = "ledger-errors"
+at = "lines:3-44"
+from = [
+  "spec.ledger#heading:## Records",
+  "spec.ledger#heading:## Atomicity",
+  "spec.ledger#heading:## The Object Store",
+]
+note = "Ledger operations report I/O paths, invariant and configuration errors, lock contention, and underlying object errors."
+
+[meta]
 title = "crates/evidence-ledger/src/error.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-ledger/src/error.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "ledger-errors"
-select = { lines = "3-44" }
-note = "Ledger operations report I/O paths, invariant and configuration errors, lock contention, and underlying object errors."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Records" } },
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-]

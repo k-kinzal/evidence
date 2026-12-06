@@ -1,18 +1,17 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-schema.main"
+subject = "../../../../crates/evidence-schema/src/main.rs"
+visibility = "public"
+
+[evidence]
+id = "schema-generator"
+from = [
+  "spec.overview#heading:## Components",
+  "spec.interfaces#heading:## Validation",
+  "code.evidence.format.schema",
+]
+note = "Writes or checks the published JSON Schemas in `schemas/` from the Core schema generators without modifying files under `--check`."
+
+[meta]
 title = "crates/evidence-schema/src/main.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-schema/src/main.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "schema-generator"
-select = { whole = true }
-note = "Writes or checks the published JSON Schemas in `schemas/` from the Core schema generators without modifying files under `--check`."
-evidence = [
-  { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.format.schema", select = { whole = true } },
-]

@@ -1,11 +1,7 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "knowledge.evidence-decisions"
+visibility = "public"
+
+[meta]
 title = "Evidence repository decision dates"
 tags = ["knowledge", "history", "experimental"]
-
-[storage]
-encryption = false
-
-[[primary]]
-select = { whole = true }
-note = "Git author dates and subjects transcribed from the identified commits in the Evidence repository."

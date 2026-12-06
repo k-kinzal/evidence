@@ -1,17 +1,13 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "manifest.evidence-graph"
+subject = "../../../crates/evidence-graph/Cargo.toml"
+visibility = "public"
+
+[evidence]
+id = "manifest"
+from = ["agents#heading:## Architecture", "spec.extensions#heading:### Boundary of the Core"]
+note = "Standalone Extension crate implementing property-graph inspection and GQL queries over Evidence Core."
+
+[meta]
 title = "crates/evidence-graph/Cargo.toml"
 tags = ["manifest"]
-subject = "../../../crates/evidence-graph/Cargo.toml"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "manifest"
-select = { whole = true }
-note = "Standalone Extension crate implementing property-graph inspection and GQL queries over Evidence Core."
-evidence = [
-  { ref = "agents", select = { heading = "## Architecture" } },
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-]

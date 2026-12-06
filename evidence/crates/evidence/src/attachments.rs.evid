@@ -1,55 +1,46 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.attachments"
+subject = "../../../../crates/evidence/src/attachments.rs"
+visibility = "public"
+
+[[evidence]]
+id = "index"
+at = "lines:17-67"
+from = ["spec.extensions#heading:### Derived Records", "spec.ledger#heading:## The Object Store"]
+note = "Keeps a local record of the payload and input identities for garbage collection."
+
+[[evidence]]
+id = "public-links"
+at = "lines:69-127"
+from = [
+  "spec.extensions#heading:### Derived Records",
+  "agents#heading:#### Identity",
+  "agents#heading:#### Security",
+]
+note = "Publishes verified public bytes and checks the content address on reads."
+
+[[evidence]]
+id = "store"
+at = "lines:187-273"
+from = [
+  "spec.extensions#heading:### Derived Records",
+  "agents#heading:#### Security",
+  "spec.model#heading:## Confidentiality",
+]
+note = "Stores the payload using the most restrictive input class and preserves existing confidentiality on recovery."
+
+[[evidence]]
+id = "adoption"
+at = "lines:275-332"
+from = ["spec.extensions#heading:### Derived Records", "spec.ledger#heading:## Atomicity"]
+note = "Adopts the registrations and companion files under one writer lock and journal."
+
+[[evidence]]
+id = "local-metadata"
+at = "lines:334-373"
+from = ["spec.extensions#heading:### Derived Records", "agents#heading:#### Security"]
+note = "Seals and authenticates local metadata under the project key and caller context."
+
+[meta]
 title = "crates/evidence/src/attachments.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/attachments.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "index"
-select = { lines = "17-67" }
-note = "Keeps a local record of the payload and input identities for garbage collection."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Derived Records" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-]
-
-[[claims]]
-id = "public-links"
-select = { lines = "69-127" }
-note = "Publishes verified public bytes and checks the content address on reads."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Derived Records" } },
-  { ref = "agents", select = { heading = "#### Identity" } },
-  { ref = "agents", select = { heading = "#### Security" } },
-]
-
-[[claims]]
-id = "store"
-select = { lines = "187-273" }
-note = "Stores the payload using the most restrictive input class and preserves existing confidentiality on recovery."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Derived Records" } },
-  { ref = "agents", select = { heading = "#### Security" } },
-  { ref = "spec.model", select = { heading = "## Confidentiality" } },
-]
-
-[[claims]]
-id = "adoption"
-select = { lines = "275-332" }
-note = "Adopts the registrations and companion files under one writer lock and journal."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Derived Records" } },
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-]
-
-[[claims]]
-id = "local-metadata"
-select = { lines = "334-373" }
-note = "Seals and authenticates local metadata under the project key and caller context."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Derived Records" } },
-  { ref = "agents", select = { heading = "#### Security" } },
-]

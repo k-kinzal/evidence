@@ -1,49 +1,46 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.git.index"
+subject = "../../../../docs/book/git/index.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-7"
+from = [
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "code.evidence.distributed.worktree#lines:1685-1709",
+  "code.evidence.adoption#lines:1-20",
+  "test.evidence-cli.cli#lines:1169-1258",
+]
+note = "A checkout can restore shareable versions using the committed heads, immutable records, definitions and shared objects."
+
+[[evidence]]
+id = "different-questions"
+at = "lines:9-13"
+from = ["agents#heading:## Vision", "spec.model#heading:## The Knowledge Graph"]
+note = "Evidence tracks knowledge through dependency relations on its grounds rather than through files and commits, as the vision of AGENTS.md and the model's knowledge graph describe."
+
+[[evidence]]
+id = "git-is-not-a-peer"
+at = "lines:15-18"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "code.evidence.layout#lines:14-19",
+  "code.evidence.layout#lines:308-324",
+  "code.evidence.distributed.worktree#lines:1311-1341",
+]
+note = "Peers exchange records under the Ledger's rules, acquired bytes never travel between them, and local private state is kept out of Git by the ignore rules Evidence writes, as the Ledger and the Git rules implement."
+
+[[evidence]]
+id = "chapter-contents"
+at = "lines:20-22"
+from = [
+  "doc.book.git.evidence-in-git#lines:1",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+]
+note = "Navigational: introduces the chapter's one section."
+
+[meta]
 title = "Evidence and Git"
 tags = ["docs"]
-subject = "../../../../docs/book/git/index.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-7" }
-note = "A checkout can restore shareable versions using the committed heads, immutable records, definitions and shared objects."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1685-1709" } },
-  { ref = "code.evidence.adoption", select = { lines = "1-20" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "1169-1258" } },
-]
-
-[[claims]]
-id = "different-questions"
-select = { lines = "9-13" }
-note = "Evidence tracks knowledge through dependency relations on its grounds rather than through files and commits, as the vision of AGENTS.md and the model's knowledge graph describe."
-evidence = [
-  { ref = "agents", select = { heading = "## Vision" } },
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-]
-
-[[claims]]
-id = "git-is-not-a-peer"
-select = { lines = "15-18" }
-note = "Peers exchange records under the Ledger's rules, acquired bytes never travel between them, and local private state is kept out of Git by the ignore rules Evidence writes, as the Ledger and the Git rules implement."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "code.evidence.layout", select = { lines = "14-19" } },
-  { ref = "code.evidence.layout", select = { lines = "308-324" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1311-1341" } },
-]
-
-[[claims]]
-id = "chapter-contents"
-select = { lines = "20-22" }
-note = "Navigational: introduces the chapter's one section."
-evidence = [
-  { ref = "doc.book.git.evidence-in-git", select = { lines = "1" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-]

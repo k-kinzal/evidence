@@ -8,7 +8,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use evidence::distributed::SyncOptions;
-use evidence::format::RefVersion;
+use evidence::format::{EVID_SCHEMA_URL, RefVersion};
 use evidence::{Health, PinOptions, Project, ReproductionOutcome, UpdateOptions};
 
 struct Repo {
@@ -61,47 +61,48 @@ fn copy_dir_recursive(src: &std::path::Path, dst: &std::path::Path) {
 
 #[test]
 fn end_to_end_graph_freshness_update_pin_branch_merge_and_confidential_sync() {
-    // 1. Editable source + produced derivative + authored document with claim citations
+    // 1. Editable source + produced derivative + authored document with manual citations
     let author = Repo::new();
     author.write("source.txt", "alpha\n");
     author.write(
         "source.txt.evid",
-        "version = 1\nid = \"source\"\n[storage]\nencryption = false\n",
+        &format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = \"source\"\nvisibility = \"public\"\n"),
     );
     author.write(
         "derived.txt.evid",
-        r#"version = 1
-id = "derived"
-[storage]
-encryption = false
-
-[[productions]]
-name = "copy"
-writes = ["subject"]
-inputs = ["source"]
-run = ["cp", "{input.source}", "{output}"]
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"derived\"\n\
+visibility = \"public\"\n\
+\n\
+[evidence]\n\
+from = [\"source\"]\n\
+by = \"copy\"\n\
+\n\
+[commands.copy]\n\
+run = [\"cp\", \"{{input.source}}\", \"{{output}}\"]\n"
+        ),
     );
     author.write("note.md", "# Summary\nBased on alpha.\n");
     author.write(
         "note.md.evid",
-        r#"version = 1
-id = "note"
-[storage]
-encryption = false
-
-[[claims]]
-id = "c1"
-select = { lines = "2" }
-evidence = ["derived"]
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"note\"\n\
+visibility = \"public\"\n\
+\n\
+[[evidence]]\n\
+id = \"c1\"\n\
+at = \"lines:2\"\n\
+from = [\"derived\"]\n"
+        ),
     );
 
     let report = author.open().update(&UpdateOptions::default()).unwrap();
     assert!(!report.has_failures(), "{report:?}");
     assert_eq!(author.read("derived.txt"), "alpha\n");
 
-    // Claim is unpinned -> stale; after pinning -> ok
+    // Manual entry is unpinned -> stale; after pinning -> ok
     let p = author.open();
     assert_eq!(p.status(p.pair("note").unwrap()).health, Health::Stale);
     author
@@ -125,7 +126,7 @@ evidence = ["derived"]
     let p = author.open();
     assert_eq!(p.status(p.pair("note").unwrap()).health, Health::Stale);
 
-    // 2b. Knowledge Reproducibility: re-execute derived production in isolation & verify content ID
+    // 2b. Knowledge Reproducibility: re-execute derived command in isolation & verify content ID
     let empty_report = evidence::ReproductionReport::default();
     assert!(!empty_report.has_mismatches());
     assert!(!empty_report.all_reproduced());
@@ -191,7 +192,7 @@ evidence = ["derived"]
     assert!(resolved.is_some());
     assert_eq!(author.read("source.txt"), "topic-edit\n");
 
-    // 4. Confidential propagation & possession-based sharing across peers
+    // 4. Confidential propagation & dual-wrap envelope encryption across peers
     let secret_bytes = "classified-high-entropy-input-material-0123456789\n";
     let upstream = tempfile::tempdir().unwrap();
     let upstream_secret = upstream.path().join("secret.txt");
@@ -199,33 +200,34 @@ evidence = ["derived"]
     author.write(
         "secret.txt.evid",
         &format!(
-            r#"version = 1
-id = "secret"
-[storage]
-encryption = true
-
-[[productions]]
-name = "fetch"
-acquisition = true
-writes = ["subject"]
-run = ["cp", {:?}, "{{output}}"]
-"#,
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"secret\"\n\
+visibility = \"confidential\"\n\
+\n\
+[evidence]\n\
+by = \"fetch\"\n\
+\n\
+[commands.fetch]\n\
+run = [\"cp\", {:?}, \"{{output}}\"]\n\
+\n\
+[commands.fetch.reproduce]\n\
+locate = {{}}\n",
             upstream_secret.to_str().unwrap()
         ),
     );
     author.write(
         "report.txt.evid",
-        r#"version = 1
-id = "report"
-[storage]
-grant = "high_entropy_inputs"
-
-[[productions]]
-name = "summarize"
-writes = ["subject"]
-inputs = ["secret"]
-run = ["sh", "-c", "cp \"$1\" \"$2\" && touch \"$3\"", "sh", "{input.secret}", "{output}", "{root}/report-ran"]
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"report\"\n\
+\n\
+[evidence]\n\
+from = [\"secret\"]\n\
+by = \"summarize\"\n\
+\n\
+[commands.summarize]\n\
+run = [\"sh\", \"-c\", \"cp \\\"$1\\\" \\\"$2\\\" && touch \\\"$3\\\"\", \"sh\", \"{{input.secret}}\", \"{{output}}\", \"{{root}}/report-ran\"]\n"
+        ),
     );
     let report = author.open().update(&UpdateOptions::default()).unwrap();
     assert!(!report.has_failures(), "{report:?}");
@@ -240,9 +242,9 @@ run = ["sh", "-c", "cp \"$1\" \"$2\" && touch \"$3\"", "sh", "{input.secret}", "
         .open()
         .record(|tx| {
             let note = tx.pair("note").unwrap();
-            let claim = &note.file.claims[0];
+            let entry = note.file.citations()[0];
             let (span, text) =
-                tx.select_span("note", RefVersion::Current, None, Some(&claim.select))?;
+                tx.select_span("note", RefVersion::Current, None, entry.at.as_ref())?;
             assert!(text.contains("Based on alpha"));
             let inputs = vec![span.version()];
             tx.record_evaluation("eval-fast", owners.clone(), eval_bytes, inputs)
@@ -255,8 +257,8 @@ run = ["sh", "-c", "cp \"$1\" \"$2\" && touch \"$3\"", "sh", "{input.secret}", "
 
     // 6. Sync to a peer without copying author's private key:
     //    (a) public pair restores cleanly over remote sync;
-    //    (b) possession-granted confidential `report` restores in a keyless replica once
-    //        the replica acquires `secret` independently (without re-running `report`).
+    //    (b) confidential `report` restores in a replica with a different project key once
+    //        the replica acquires `secret` independently (via `inputs_wrap`, without re-running `report`).
     let peer = Repo::new();
     let url = toml::Value::String(author.root.to_str().unwrap().to_owned());
     peer.write(
@@ -276,7 +278,6 @@ run = ["sh", "-c", "cp \"$1\" \"$2\" && touch \"$3\"", "sh", "{input.secret}", "
     assert!(!sync.has_failures(), "{sync:?}");
     assert_eq!(peer.read("source.txt"), "topic-edit\n");
 
-    // Keyless replica holding only shareable ledger records/chunks + definitions (no private key)
     let replica = Repo::new();
     copy_dir_recursive(
         &author.root.join(".evidence/distributed"),
@@ -311,7 +312,7 @@ run = ["sh", "-c", "cp \"$1\" \"$2\" && touch \"$3\"", "sh", "{input.secret}", "
     );
     assert!(
         !replica.root.join("report-ran").exists(),
-        "report should restore via possession grant rather than re-running production"
+        "report should restore via dependency-possession DEK wrap rather than re-running"
     );
 }
 
@@ -321,16 +322,17 @@ fn core_invariants_reproduce_mismatch_symlink_rejection_env_locator_and_readonly
     repo.write("external.txt", "original\n");
     repo.write(
         "fetched.txt.evid",
-        r#"version = 1
-id = "fetched"
-[storage]
-encryption = false
-
-[[productions]]
-name = "fetch"
-writes = ["subject"]
-run = ["cp", "external.txt", "{output}"]
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"fetched\"\n\
+visibility = \"public\"\n\
+\n\
+[evidence]\n\
+by = \"fetch\"\n\
+\n\
+[commands.fetch]\n\
+run = [\"cp\", \"external.txt\", \"{{output}}\"]\n"
+        ),
     );
     let first = repo.open().update(&UpdateOptions::default()).unwrap();
     assert!(!first.has_failures(), "{first:?}");
@@ -358,23 +360,25 @@ run = ["cp", "external.txt", "{output}"]
     ));
     assert_eq!(repo.read("fetched.txt"), "original\n");
 
-    // 1b. Acquisition reproduction uses recorded locator and rejects symlink outputs.
+    // 1b. Reproduction lifecycle uses recorded locator and rejects symlink outputs.
     repo.write("acq_src.txt", "acquired-v1\n");
     repo.write(
         "acq.txt.evid",
-        r#"version = 1
-id = "acq"
-[storage]
-encryption = false
-
-[[productions]]
-name = "pull"
-acquisition = true
-writes = ["subject"]
-run = ["cp", "acq_src.txt", "{output}"]
-locator = { src = "acq_src.txt" }
-reconstruct = ["cp", "{locator.src}", "{output}"]
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"acq\"\n\
+visibility = \"public\"\n\
+\n\
+[evidence]\n\
+by = \"pull\"\n\
+\n\
+[commands.pull]\n\
+run = [\"cp\", \"acq_src.txt\", \"{{output}}\"]\n\
+\n\
+[commands.pull.reproduce]\n\
+locate = {{ src = \"acq_src.txt\" }}\n\
+run = [\"cp\", \"{{locate.src}}\", \"{{output}}\"]\n"
+        ),
     );
     let acq_up = repo
         .open()
@@ -389,19 +393,21 @@ reconstruct = ["cp", "{locator.src}", "{output}"]
 
     repo.write(
         "acq_sym.txt.evid",
-        r#"version = 1
-id = "acq_sym"
-[storage]
-encryption = false
-
-[[productions]]
-name = "pull"
-acquisition = true
-writes = ["subject"]
-run = ["cp", "acq_src.txt", "{output}"]
-locator = { src = "acq_src.txt" }
-reconstruct = ["ln", "-s", "{root}/acq_src.txt", "{output}"]
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"acq_sym\"\n\
+visibility = \"public\"\n\
+\n\
+[evidence]\n\
+by = \"pull\"\n\
+\n\
+[commands.pull]\n\
+run = [\"cp\", \"acq_src.txt\", \"{{output}}\"]\n\
+\n\
+[commands.pull.reproduce]\n\
+locate = {{ src = \"acq_src.txt\" }}\n\
+run = [\"ln\", \"-s\", \"{{root}}/acq_src.txt\", \"{{output}}\"]\n"
+        ),
     );
     let sym_up = repo
         .open()
@@ -423,14 +429,16 @@ reconstruct = ["ln", "-s", "{root}/acq_src.txt", "{output}"]
     // 2. Symlink output is rejected before adoption.
     repo.write(
         "linkout.txt.evid",
-        r#"version = 1
-id = "linkout"
-
-[[productions]]
-name = "make"
-writes = ["subject"]
-run = ["ln", "-s", "external.txt", "{output}"]
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"linkout\"\n\
+\n\
+[evidence]\n\
+by = \"make\"\n\
+\n\
+[commands.make]\n\
+run = [\"ln\", \"-s\", \"external.txt\", \"{{output}}\"]\n"
+        ),
     );
     let sym = repo
         .open()
@@ -452,15 +460,17 @@ run = ["ln", "-s", "external.txt", "{output}"]
 
     // 3. {env.NAME} in LocatorValue::Command is rejected at parse/validation time.
     let parsed = evidence::format::parse(
-        r#"version = 1
-id = "envloc"
-[[productions]]
-name = "fetch"
-writes = ["subject"]
-run = ["printf", "x"]
-stdout = true
-locator = { secret = ["printf", "{env.SECRET}"] }
-"#,
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"envloc\"\n\
+[evidence]\n\
+by = \"fetch\"\n\
+[commands.fetch]\n\
+run = [\"printf\", \"x\"]\n\
+stdout = true\n\
+[commands.fetch.reproduce]\n\
+locate = {{ secret = [\"printf\", \"{{env.SECRET}}\"] }}\n"
+        ),
         std::path::Path::new("envloc.txt.evid"),
     );
     assert!(
@@ -498,6 +508,128 @@ locator = { secret = ["printf", "{env.SECRET}"] }
     collect_paths(&repo.root.join(".evidence"), &mut meta_after);
     meta_after.sort();
     assert_eq!(meta_before, meta_after);
+}
+
+#[test]
+fn subject_schema_contract_gates_automated_and_manual_subjects() {
+    let repo = Repo::new();
+    repo.write(
+        "item.schema.json",
+        r#"{"type":"object","required":["count"],"properties":{"count":{"type":"integer"}}}"#,
+    );
+    // Automated command producing invalid JSON against declared schema is rejected before adoption.
+    repo.write(
+        "data.json.evid",
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"data\"\n\
+schema = \"item.schema.json\"\n\
+visibility = \"public\"\n\
+[evidence]\n\
+by = \"gen\"\n\
+[commands.gen]\n\
+run = [\"printf\", \"{{{{\\\"count\\\": \\\"bad\\\"}}}}\"]\n\
+stdout = true\n"
+        ),
+    );
+    let bad = repo.open().update(&UpdateOptions::default()).unwrap();
+    assert!(bad.has_failures(), "{bad:?}");
+    assert!(
+        bad.runs[0]
+            .message
+            .as_deref()
+            .unwrap_or_default()
+            .contains("schema"),
+        "{bad:?}"
+    );
+    assert!(!repo.root.join("data.json").exists());
+
+    // Valid output passes schema and is adopted.
+    repo.write(
+        "data.json.evid",
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+id = \"data\"\n\
+schema = \"item.schema.json\"\n\
+visibility = \"public\"\n\
+[evidence]\n\
+by = \"gen\"\n\
+[commands.gen]\n\
+run = [\"printf\", \"{{{{\\\"count\\\": 42}}}}\"]\n\
+stdout = true\n"
+        ),
+    );
+    let ok = repo.open().update(&UpdateOptions::default()).unwrap();
+    assert!(!ok.has_failures(), "{ok:?}");
+    let p = repo.open();
+    assert_eq!(p.status(p.pair("data").unwrap()).health, Health::Ok);
+
+    // Manual subject violating inline schema is reported as Broken in status.
+    repo.write("manual.json", r#"{"count":"wrong"}"#);
+    repo.write(
+        "manual.json.evid",
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+visibility = \"public\"\n\
+[schema]\n\
+type = \"object\"\n\
+required = [\"count\"]\n\
+[schema.properties.count]\n\
+type = \"integer\"\n"
+        ),
+    );
+    let p = repo.open();
+    let manual = p.find("manual.json").unwrap();
+    assert_eq!(p.status(manual).health, Health::Broken);
+}
+
+#[test]
+fn omitted_ids_use_path_references_and_preserve_ledger_id_across_move() {
+    let repo = Repo::new();
+    repo.write("raw.txt", "hello\n");
+    repo.write(
+        "raw.txt.evid",
+        &format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nvisibility = \"public\"\n"),
+    );
+    repo.write("summary.md", "Summary of hello\n");
+    repo.write(
+        "summary.md.evid",
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n\
+visibility = \"public\"\n\
+[evidence]\n\
+from = \"./raw.txt\"\n"
+        ),
+    );
+    // Read-only status works without writing to `.evidence/`.
+    let p = repo.open();
+    let raw = p.find("raw.txt").unwrap();
+    let summary = p.find("summary.md").unwrap();
+    assert_eq!(summary.edges().len(), 1);
+    assert_eq!(summary.edges()[0].id, raw.id);
+
+    // First write issues permanent opaque Ledger IDs.
+    repo.open()
+        .pin(&PinOptions {
+            targets: vec!["summary.md".into()],
+            ..Default::default()
+        })
+        .unwrap();
+    let p = repo.open();
+    let raw_id = p.find("raw.txt").unwrap().id.clone();
+    assert!(raw_id.starts_with("ev_") && !raw_id.starts_with("ev_new_"), "{raw_id}");
+
+    // Moving `raw.txt` + `raw.txt.evid` into a subdirectory preserves its Ledger ID!
+    fs::create_dir_all(repo.root.join("archive")).unwrap();
+    fs::rename(repo.root.join("raw.txt"), repo.root.join("archive/raw.txt")).unwrap();
+    fs::rename(
+        repo.root.join("raw.txt.evid"),
+        repo.root.join("archive/raw.txt.evid"),
+    )
+    .unwrap();
+    let p = repo.open();
+    let moved = p.find("archive/raw.txt").unwrap();
+    assert_eq!(moved.id, raw_id);
 }
 
 fn collect_paths(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {

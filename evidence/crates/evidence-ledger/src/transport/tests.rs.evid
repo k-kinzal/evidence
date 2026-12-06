@@ -1,19 +1,18 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-ledger.transport"
+subject = "../../../../../crates/evidence-ledger/src/transport/tests.rs"
+visibility = "public"
+
+[evidence]
+id = "transport-tests"
+from = [
+  "code.evidence-ledger.transport.mod",
+  "code.evidence-ledger.transport.tls",
+  "spec.ledger#heading:## Peer transport",
+  "spec.extensions#heading:### Transport Authentication",
+]
+note = "Verifies in-memory, filesystem, and TLS/mTLS peer synchronization, object transfer, ACLs, resource limits, and certificate fingerprint enforcement."
+
+[meta]
 title = "crates/evidence-ledger/src/transport/tests.rs"
 tags = ["test"]
-subject = "../../../../../crates/evidence-ledger/src/transport/tests.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "transport-tests"
-select = { whole = true }
-note = "Verifies in-memory, filesystem, and TLS/mTLS peer synchronization, object transfer, ACLs, resource limits, and certificate fingerprint enforcement."
-evidence = [
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence-ledger.transport.tls", select = { whole = true } },
-  { ref = "spec.ledger", select = { heading = "## Peer transport" } },
-  { ref = "spec.extensions", select = { heading = "### Transport Authentication" } },
-]

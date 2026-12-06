@@ -1,18 +1,17 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-knowledge.generation"
+subject = "../../../../experimental/evidence-knowledge/src/generation.rs"
+visibility = "public"
+
+[evidence]
+id = "production"
+from = [
+  "design.evidence-knowledge#heading:## Execution and publication",
+  "spec.updating#heading:## What a Run Sees",
+  "spec.updating#heading:## Collecting the Result",
+  "spec.ledger#heading:## Confidentiality",
+]
+
+[meta]
 title = "evidence-knowledge/src/generation.rs"
 tags = ["knowledge", "experimental"]
-subject = "../../../../experimental/evidence-knowledge/src/generation.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "production"
-select = { whole = true }
-evidence = [
-  { ref = "design.evidence-knowledge", select = { heading = "## Execution and publication" } },
-  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-]

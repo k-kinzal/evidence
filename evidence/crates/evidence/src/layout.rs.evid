@@ -1,181 +1,161 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.layout"
+subject = "../../../../crates/evidence/src/layout.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-12"
+from = ["spec.interfaces#heading:## Configuration", "spec.interfaces#heading:### Global Options"]
+note = "Project discovery, initialization, configuration, and locking."
+
+[[evidence]]
+id = "git-rules"
+at = "lines:14-19"
+from = "spec.ledger#heading:## Sharing Through Git and Peers"
+note = "The `.evidence` directory name and the Git ignore and attribute rules for local and shared parts of it."
+
+[[evidence]]
+id = "layers-and-loaded-config"
+at = "lines:27-45"
+from = "spec.interfaces#heading:### Layers and Precedence"
+note = "The configuration layers in order of precedence and the merged configuration with its files."
+
+[[evidence]]
+id = "load-config"
+at = "lines:38-80"
+from = [
+  "spec.interfaces#heading:### Layers and Precedence",
+  "spec.interfaces#heading:### Strict Validation",
+]
+note = "Merges built-in defaults, the global, project, and local files, and environment variables whose first segment names a section, then extracts strictly."
+
+[[evidence]]
+id = "layer-paths-and-defaults"
+at = "lines:82-100"
+from = [
+  "spec.interfaces#heading:### Layers and Precedence",
+  "spec.interfaces#heading:### Strict Validation",
+]
+note = "The files of the layers, and a configuration of built-in defaults for inspecting a project whose configuration is invalid."
+
+[[evidence]]
+id = "set-and-paths"
+at = "lines:102-124"
+from = ["spec.interfaces#heading:### Writing Configuration", "spec.interfaces#heading:### Commands"]
+note = "Writes one key to the file of a layer, and reports the files of the layers."
+
+[[evidence]]
+id = "entries-and-origin"
+at = "lines:126-185"
+from = ["spec.interfaces#heading:### Layers and Precedence", "spec.interfaces#heading:### Commands"]
+note = "Lists every effective value with the layer it came from, and looks up one dotted key."
+
+[[evidence]]
+id = "global-config-path"
+at = "lines:187-198"
+from = "spec.interfaces#heading:### Layers and Precedence"
+note = "The global layer: `$EVIDENCE_CONFIG_DIR`, `$XDG_CONFIG_HOME/evidence`, or `~/.config/evidence`."
+
+[[evidence]]
+id = "set-config-value"
+at = "lines:200-250"
+from = "spec.interfaces#heading:### Writing Configuration"
+note = "Sets a value, read as TOML when it parses and as a string otherwise, keeping the file's formatting, and validates the result before writing it."
+
+[[evidence]]
+id = "layout-type"
+at = "lines:252-258"
+from = "spec.overview#heading:## Components"
+note = "A project: its root, configuration, and project key."
+
+[[evidence]]
+id = "discover"
+at = "lines:260-269"
+from = "spec.interfaces#heading:### Global Options"
+note = "The project is the nearest directory upward that contains `.evidence/`."
+
+[[evidence]]
+id = "open"
+at = "lines:271-288"
+from = [
+  "spec.interfaces#heading:### Global Options",
+  "spec.interfaces#heading:### Strict Validation",
+  "spec.ledger#heading:## Confidentiality",
+]
+note = "Opens a project with its configuration, or with built-in defaults, and loads the project key if one exists."
+
+[[evidence]]
+id = "create"
+at = "lines:290-306"
+from = "spec.interfaces#heading:### Commands"
+note = "Creates `.evidence/`, refusing a directory that already is a project."
+
+[[evidence]]
+id = "writable"
+at = "lines:308-324"
+from = [
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "spec.ledger#heading:## Confidentiality",
+]
+note = "Before a changing operation: appends the Git rules to `.evidence/.gitignore` and `.gitattributes` and creates the project key when encryption is on."
+
+[[evidence]]
+id = "root-accessors"
+at = "lines:326-339"
+from = "spec.overview#heading:## Components"
+note = "The root, the `.evidence` directory, and the configuration."
+
+[[evidence]]
+id = "object-store"
+at = "lines:341-362"
+from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Confidentiality"]
+note = "The object store in `.evidence/objects` or `store.path`, with encryption and its private index of encrypted objects."
+
+[[evidence]]
+id = "local-directories"
+at = "lines:364-386"
+from = [
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "spec.interfaces#heading:### Placeholders",
+]
+note = "The local history, the per-pair `{cache}` directory, scratch space, and root-relative paths."
+
+[[evidence]]
+id = "project-lock"
+at = "lines:460-468"
+from = ["spec.ledger#heading:## Atomicity", "code.evidence.journal#lines:308-363"]
+note = "Takes the exclusive write lock through the Ledger journal and releases it when the guard is dropped."
+
+[[evidence]]
+id = "project-key"
+at = "lines:470-494"
+from = ["spec.ledger#heading:## Confidentiality", "code.evidence-ledger.local#lines:10-94"]
+note = "Reuses the project key and refuses to replace a missing key when encrypted snapshots exist."
+
+[[evidence]]
+id = "install-git-rules"
+at = "lines:496-537"
+from = "spec.ledger#heading:## Sharing Through Git and Peers"
+note = "Appends Git rules to existing files, recognizing existing rules with CRLF endings."
+
+[[evidence]]
+id = "test-encrypted-store-rejects-file-in-path"
+at = "lines:415-445"
+from = [
+  "spec.ledger#heading:## The Object Store",
+  "spec.interfaces#heading:### What Belongs in Configuration",
+  "code.evidence.layout#lines:308-324",
+  "code.evidence.layout#lines:341-362",
+]
+note = "Tests that a writable layout with encryption opens the store at `store.path`, and that opening it fails with an I/O error naming the store path, leaving the file in place, when a file occupies a parent of that path."
+
+[[evidence]]
+id = "plain-store"
+at = "lines:395-398"
+from = "spec.ledger#heading:## Sharing Through Git and Peers"
+note = "Shared snapshots and recovery objects are kept under `objects/public/v1/` and `objects/confidential/v1/`."
+
+[meta]
 title = "crates/evidence/src/layout.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/layout.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-12" }
-note = "Project discovery, initialization, configuration, and locking."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Configuration" } },
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-]
-
-[[claims]]
-id = "git-rules"
-select = { lines = "14-19" }
-note = "The `.evidence` directory name and the Git ignore and attribute rules for local and shared parts of it."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]
-
-[[claims]]
-id = "layers-and-loaded-config"
-select = { lines = "27-45" }
-note = "The configuration layers in order of precedence and the merged configuration with its files."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } }]
-
-[[claims]]
-id = "load-config"
-select = { lines = "38-80" }
-note = "Merges built-in defaults, the global, project, and local files, and environment variables whose first segment names a section, then extracts strictly."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-]
-
-[[claims]]
-id = "layer-paths-and-defaults"
-select = { lines = "82-100" }
-note = "The files of the layers, and a configuration of built-in defaults for inspecting a project whose configuration is invalid."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-]
-
-[[claims]]
-id = "set-and-paths"
-select = { lines = "102-124" }
-note = "Writes one key to the file of a layer, and reports the files of the layers."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-]
-
-[[claims]]
-id = "entries-and-origin"
-select = { lines = "126-185" }
-note = "Lists every effective value with the layer it came from, and looks up one dotted key."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-]
-
-[[claims]]
-id = "global-config-path"
-select = { lines = "187-198" }
-note = "The global layer: `$EVIDENCE_CONFIG_DIR`, `$XDG_CONFIG_HOME/evidence`, or `~/.config/evidence`."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } }]
-
-[[claims]]
-id = "set-config-value"
-select = { lines = "200-250" }
-note = "Sets a value, read as TOML when it parses and as a string otherwise, keeping the file's formatting, and validates the result before writing it."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Writing Configuration" } }]
-
-[[claims]]
-id = "layout-type"
-select = { lines = "252-258" }
-note = "A project: its root, configuration, and project key."
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
-
-[[claims]]
-id = "discover"
-select = { lines = "260-269" }
-note = "The project is the nearest directory upward that contains `.evidence/`."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Global Options" } }]
-
-[[claims]]
-id = "open"
-select = { lines = "271-288" }
-note = "Opens a project with its configuration, or with built-in defaults, and loads the project key if one exists."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "spec.interfaces", select = { heading = "### Strict Validation" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-]
-
-[[claims]]
-id = "create"
-select = { lines = "290-306" }
-note = "Creates `.evidence/`, refusing a directory that already is a project."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Commands" } }]
-
-[[claims]]
-id = "writable"
-select = { lines = "308-324" }
-note = "Before a changing operation: appends the Git rules to `.evidence/.gitignore` and `.gitattributes` and creates the project key when encryption is on."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-]
-
-[[claims]]
-id = "root-accessors"
-select = { lines = "326-339" }
-note = "The root, the `.evidence` directory, and the configuration."
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
-
-[[claims]]
-id = "object-store"
-select = { lines = "341-362" }
-note = "The object store in `.evidence/objects` or `store.path`, with encryption and its private index of encrypted objects."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-]
-
-[[claims]]
-id = "local-directories"
-select = { lines = "364-386" }
-note = "The local history, the per-pair `{cache}` directory, scratch space, and root-relative paths."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
-]
-
-[[claims]]
-id = "project-lock"
-select = { lines = "460-468" }
-note = "Takes the exclusive write lock through the Ledger journal and releases it when the guard is dropped."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.journal", select = { lines = "308-363" } },
-]
-
-[[claims]]
-id = "project-key"
-select = { lines = "470-494" }
-note = "Reuses the project key and refuses to replace a missing key when encrypted snapshots exist."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence-ledger.local", select = { lines = "10-94" } },
-]
-
-[[claims]]
-id = "install-git-rules"
-select = { lines = "496-537" }
-note = "Appends Git rules to existing files, recognizing existing rules with CRLF endings."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-]
-
-[[claims]]
-id = "test-encrypted-store-rejects-file-in-path"
-select = { lines = "415-445" }
-note = "Tests that a writable layout with encryption opens the store at `store.path`, and that opening it fails with an I/O error naming the store path, leaving the file in place, when a file occupies a parent of that path."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.layout", select = { lines = "308-324" } },
-  { ref = "code.evidence.layout", select = { lines = "341-362" } },
-]
-
-[[claims]]
-id = "plain-store"
-select = { lines = "395-398" }
-note = "Shared snapshots and recovery objects are kept under `objects/public/v1/` and `objects/confidential/v1/`."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]

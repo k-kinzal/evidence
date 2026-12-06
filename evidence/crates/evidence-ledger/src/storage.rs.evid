@@ -1,17 +1,13 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.storage"
+subject = "../../../../crates/evidence-ledger/src/storage.rs"
+visibility = "public"
+
+[evidence]
+id = "fact-storage"
+from = ["agents#heading:### The Foundation Supporting Evidence", "spec.ledger#heading:## Records"]
+note = "Defines the replaceable `FactStorage` trait with filesystem (`FsFactStorage`) and in-memory (`MemoryFactStorage`) backends for immutable ledger facts."
+
+[meta]
 title = "crates/evidence-ledger/src/storage.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-ledger/src/storage.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "fact-storage"
-select = { whole = true }
-note = "Defines the replaceable `FactStorage` trait with filesystem (`FsFactStorage`) and in-memory (`MemoryFactStorage`) backends for immutable ledger facts."
-evidence = [
-  { ref = "agents", select = { heading = "### The Foundation Supporting Evidence" } },
-  { ref = "spec.ledger", select = { heading = "## Records" } },
-]

@@ -1,17 +1,24 @@
 # Raw findings from BigQuery
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "vulns-raw"
-title = "Raw vulnerability findings"
-tags = ["vuln", "raw"]
 
-[[productions]]
-name = "fetch"
-writes = ["subject"]
+[evidence]
+by = "fetch"
+
+[commands.fetch]
 run = ["bq", "query", "--format=json", "--nouse_legacy_sql"]   # any program
 stdin = "queries/vulns.sql"
 stdout = true
-interval = "6h"
-locator = { project = "sec-prod", query = "queries/vulns.sql" }
 
-[verify]
+[commands.fetch.verify]
 run = ["jq", "-e", "length > 0", "{output}"]
+
+[commands.fetch.reproduce]
+locate = { project = "sec-prod", query = "queries/vulns.sql" }
+
+[commands.fetch.refresh]
+interval = "6h"
+
+[meta]
+title = "Raw vulnerability findings"
+tags = ["vuln", "raw"]

@@ -1,9 +1,9 @@
 //! Reproducing automatically generated knowledge from its recorded evidence.
 //!
 //! For automatically generated knowledge, the evidence is the generation method itself
-//! (`[[productions]]`) and the recorded input versions. Re-executing that method in an
-//! isolated workspace and comparing the resulting content ID against the original verifies
-//! reproducibility without mutating the project.
+//! (`[commands.<name>]`) and the recorded input versions (or `reproduce.locate` values).
+//! Re-executing that method in an isolated workspace and comparing the resulting content ID
+//! against the original verifies reproducibility without mutating the project.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -13,7 +13,7 @@ use serde::Serialize;
 
 use crate::error::{Error, Result};
 use crate::exec::{self, RunContext, RunInput};
-use crate::format::ContentMode;
+use crate::format::{ContentMode, FromRefs};
 use crate::layout::Layout;
 use crate::snapshot::{Resolver, snapshot_filter};
 use crate::workspace::{Pair, Workspace};
@@ -35,7 +35,7 @@ pub enum ReproductionOutcome {
         actual: ObjectId,
     },
     /// Knowledge cannot be reproduced (e.g., manual/editable subject, missing inputs,
-    /// acquisition without reconstruction command, or failed execution).
+    /// reproduce lifecycle without `reproduce.run`, or failed execution).
     NonReproducible {
         /// Why reproduction could not complete.
         reason: String,
@@ -47,7 +47,7 @@ pub enum ReproductionOutcome {
 pub struct PairReproduction {
     /// Evidence id.
     pub id: String,
-    /// Production name, when applicable.
+    /// Command name, when applicable.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub production: Option<String>,
     /// Reproduction outcome.
@@ -63,7 +63,7 @@ pub struct ReproductionReport {
 }
 
 impl ReproductionReport {
-    /// Whether any pair produced a content mismatch or failed reproduction unexpectedly.
+    /// Whether any pair produced a content mismatch.
     pub fn has_mismatches(&self) -> bool {
         self.results
             .iter()
@@ -111,13 +111,13 @@ fn reproduce_pair(
             "editable subject has no automated generation method".into(),
         ));
     }
-    let Some(production) = pair.file.subject_writer() else {
+    let Some((entry, cmd_name, Some(cmd))) = pair.file.subject_producer() else {
         return Ok(non_reproducible(
             None,
-            "no production writes this subject".into(),
+            "no command produces this subject".into(),
         ));
     };
-    let prod_name = Some(production.name.clone());
+    let prod_name = Some(cmd_name.to_owned());
     let state = pair.file.state();
     let Some(content) = &state.content else {
         return Ok(non_reproducible(
@@ -126,33 +126,34 @@ fn reproduce_pair(
         ));
     };
     let expected = content.snapshot;
-    let run_record = state.runs.get(&production.name);
+    let run_record = state.runs.get(cmd_name);
 
-    let mut action = production.action();
-    let mut reconstruction = BTreeMap::new();
-    if production.is_acquisition() {
-        if production.reconstruct.is_empty() {
+    let mut locators = BTreeMap::new();
+    let spec = if let Some(repro) = &cmd.reproduce {
+        if repro.run.is_empty() {
             return Ok(non_reproducible(
                 prod_name,
-                "acquisition has no `reconstruct` command".into(),
+                "command has no `reproduce.run` command".into(),
             ));
         }
         let locator = run_record.map(|r| &r.locator).filter(|l| !l.is_empty());
         let Some(locator) = locator else {
             return Ok(non_reproducible(
                 prod_name,
-                "recorded acquisition has no locator values for reconstruction".into(),
+                "recorded run has no locator values for reproduction".into(),
             ));
         };
-        action.run.clone_from(&production.reconstruct);
-        reconstruction.clone_from(locator);
-    }
+        locators.clone_from(locator);
+        repro.exec_spec(cmd)
+    } else {
+        cmd.exec_spec()
+    };
 
     let tmp = tempfile::tempdir().map_err(|e| Error::io("reproduce scratch", e))?;
     let store = ws.store();
     let mut run_inputs = Vec::new();
-    for input in &production.inputs {
-        let name = input.name().to_owned();
+    for (alias, input) in entry.from.entries() {
+        let name = FromRefs::input_name(alias, input);
         let version = if let Some(recorded) = run_record.and_then(|r| r.inputs.get(&name)) {
             match resolver.stored(recorded.snapshot, recorded.storage, recorded.directory) {
                 Ok(v) => v,
@@ -167,7 +168,7 @@ fn reproduce_pair(
                 }
             }
         } else {
-            match resolver.version_of(input) {
+            match resolver.version_of(pair, input) {
                 Ok(v) => v,
                 Err(e) => {
                     return Ok(non_reproducible(
@@ -177,8 +178,8 @@ fn reproduce_pair(
                 }
             }
         };
-        let target_name = ws
-            .get(input.id())
+        let target_pair = ws.resolve_ref(pair, input);
+        let target_name = target_pair
             .and_then(|p| p.subject_path.file_name())
             .map_or_else(|| "input".to_owned(), |n| n.to_string_lossy().into_owned());
         let dir = tmp.path().join("inputs").join(&name);
@@ -197,8 +198,9 @@ fn reproduce_pair(
             Some(inner) => materialized.join(inner),
             None => materialized,
         };
+        let resolved_id = target_pair.map_or_else(|| input.target.clone(), |p| p.id.clone());
         run_inputs.push(RunInput {
-            id: input.id().to_owned(),
+            id: resolved_id,
             name,
             path,
             snapshot: version.snapshot().to_string(),
@@ -221,15 +223,14 @@ fn reproduce_pair(
         dir: pair.evid_dir().to_path_buf(),
         subject: tmp.path().join("subject"),
         output: output.clone(),
-        claims: tmp.path().join("claims.json"),
         cache: layout.cache_dir(&pair.id),
         context_file: tmp.path().join("context.json"),
         inputs: run_inputs,
-        reconstruction,
+        locators,
     };
     let context_body = serde_json::json!({
         "id": pair.id,
-        "production": production.name,
+        "command": cmd_name,
         "reproduce": true,
         "inputs": ctx.inputs,
     });
@@ -238,7 +239,7 @@ fn reproduce_pair(
     }
 
     let timeout = layout.config().config.execution.timeout.map(|t| t.0);
-    if let Err(err) = exec::run_action(&ctx, &action, Some(&output), timeout) {
+    if let Err(err) = exec::run_spec(&ctx, spec, Some(&output), timeout) {
         return Ok(non_reproducible(
             prod_name,
             format!("re-execution failed: {err}"),

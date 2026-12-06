@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 use evidence_ledger::Visibility;
 use evidence_ledger::confidentiality::{DependencyVisibility, propagate};
 
-use crate::format::{ClaimSource, ContentMode, Reference, SnapshotStorage};
+use crate::format::{ContentMode, Reference, SnapshotStorage, VisibilityPolicy};
 use crate::snapshot::{ResolveError, Resolver};
 use crate::workspace::Pair;
 
@@ -30,18 +30,10 @@ impl Dependencies {
         resolver: &Resolver<'_>,
         pair: &Pair,
     ) -> Result<SnapshotStorage, ResolveError> {
-        let requested = pair
-            .file
-            .storage
-            .as_ref()
-            .and_then(|s| s.encryption)
-            .map(|encrypt| {
-                if encrypt {
-                    Visibility::Confidential
-                } else {
-                    Visibility::Public
-                }
-            });
+        let requested = pair.file.visibility.map(|vis| match vis {
+            VisibilityPolicy::Public => Visibility::Public,
+            VisibilityPolicy::Confidential | VisibilityPolicy::Local => Visibility::Confidential,
+        });
         let default_encrypted = resolver.ws.encryption_enabled();
         let deps = self.entries.iter().map(|(id, vis)| (id.as_str(), *vis));
         match propagate(requested, default_encrypted, deps) {
@@ -50,7 +42,7 @@ impl Dependencies {
             Err(conflict) => {
                 if default_encrypted {
                     Err(ResolveError::StorageConflict(format!(
-                        "`{}` requests plaintext snapshots ([storage] encryption = false), but {}",
+                        "`{}` requests public snapshots (visibility = \"public\"), but {}",
                         pair.id,
                         conflict.reason()
                     )))
@@ -72,52 +64,16 @@ impl Dependencies {
 
 pub(crate) fn subject_dependencies(
     pair: &Pair,
-    replacing_claims: Option<&str>,
     reference_storage: &mut impl FnMut(&Reference) -> Option<SnapshotStorage>,
 ) -> Dependencies {
     let mut deps = Dependencies::default();
-    if pair
-        .file
-        .state
-        .as_ref()
-        .is_some_and(|s| s.pending.is_some())
-        && pair
-            .file
-            .productions
-            .iter()
-            .any(|p| p.writes_claims() && Some(p.name.as_str()) != replacing_claims)
-    {
-        deps.add("previous evidence state", None);
-    }
-    for (claim, source) in pair.file.all_claims() {
-        if let ClaimSource::Generated(production) = source {
-            if Some(production) == replacing_claims {
-                continue;
-            }
-            if let Some(state) = &pair.file.state {
-                if let Some(run) = state.runs.get(production) {
-                    for input in run.inputs.values() {
-                        deps.add(&input.id, input.storage);
-                    }
-                }
-                if let Some(pin) = state.pins.get(&claim.id) {
-                    for (index, reference) in claim.evidence.iter().enumerate() {
-                        if reference.id() != pair.id || reference.is_fixed() {
-                            let storage = pin
-                                .evidence
-                                .get(index)
-                                .filter(|p| p.key == reference.key())
-                                .and_then(|p| p.storage);
-                            deps.add(reference.id(), storage);
-                        }
-                    }
-                    continue;
-                }
-            }
-        }
-        for reference in &claim.evidence {
-            if reference.id() != pair.id || reference.is_fixed() {
-                deps.add(reference.id(), reference_storage(reference));
+    for entry in pair.file.citations() {
+        for reference in entry.from.refs() {
+            let target_id = pair
+                .resolve_target(&reference.target)
+                .unwrap_or(&reference.target);
+            if target_id != pair.id || reference.is_fixed() {
+                deps.add(target_id, reference_storage(reference));
             }
         }
     }
@@ -126,9 +82,10 @@ pub(crate) fn subject_dependencies(
 
 pub(crate) fn reference_storage(
     resolver: &Resolver<'_>,
+    from_pair: &Pair,
     reference: &Reference,
 ) -> Option<SnapshotStorage> {
-    match target(resolver, reference) {
+    match target(resolver, from_pair, reference) {
         Target::Known(class) => class,
         Target::Editable(pair) => class_of(resolver, pair),
     }
@@ -139,8 +96,8 @@ pub(crate) fn editable(
     pair: &Pair,
 ) -> Result<SnapshotStorage, ResolveError> {
     settle_from(resolver, pair);
-    subject_dependencies(pair, None, &mut |reference| {
-        reference_storage(resolver, reference)
+    subject_dependencies(pair, &mut |reference| {
+        reference_storage(resolver, pair, reference)
     })
     .decide(resolver, pair)
 }
@@ -152,8 +109,20 @@ enum Target<'a> {
     Editable(&'a Pair),
 }
 
-fn target<'a>(resolver: &Resolver<'a>, reference: &Reference) -> Target<'a> {
-    let Some(pair) = resolver.ws.get(reference.id()) else {
+fn target<'a>(
+    resolver: &Resolver<'a>,
+    from_pair: &Pair,
+    reference: &Reference,
+) -> Target<'a> {
+    let Some(pair) = resolver.ws.resolve_ref(from_pair, reference) else {
+        if let Some(rev) = reference.revision() {
+            return Target::Known(
+                resolver
+                    .fixed(None, rev)
+                    .ok()
+                    .and_then(|version| version.storage()),
+            );
+        }
         return Target::Known(None);
     };
     if reference.is_fixed() {
@@ -185,9 +154,7 @@ fn class_of(resolver: &Resolver<'_>, pair: &Pair) -> Option<SnapshotStorage> {
 
 /// Decides the class of every hand-written subject reachable from `pair` that is not decided
 /// yet. Citations may form cycles, so the subjects are taken one strongly connected component
-/// at a time, dependencies first (Tarjan). Within a component every member starts as
-/// plaintext and becomes encrypted once something it rests on is not plaintext; a member only
-/// ever moves away from plaintext, so this ends after at most one round per member.
+/// at a time, dependencies first (Tarjan).
 fn settle_from<'a: 'p, 'p>(resolver: &Resolver<'a>, pair: &'p Pair) {
     if resolver.storage_classes.borrow().contains_key(&pair.id) {
         return;
@@ -220,8 +187,8 @@ impl<'a: 'p, 'p> Tarjan<'_, 'a, 'p> {
         self.on_stack.insert(pair.id.clone());
 
         let mut next: Vec<&'p Pair> = Vec::new();
-        subject_dependencies(pair, None, &mut |reference| {
-            if let Target::Editable(dep) = target(resolver, reference) {
+        subject_dependencies(pair, &mut |reference| {
+            if let Target::Editable(dep) = target(resolver, pair, reference) {
                 next.push(dep);
             }
             None
@@ -263,8 +230,8 @@ fn settle(resolver: &Resolver<'_>, component: &[&Pair]) {
     loop {
         let mut changed = false;
         for member in component {
-            let class = subject_dependencies(member, None, &mut |reference| match target(
-                resolver, reference,
+            let class = subject_dependencies(member, &mut |reference| match target(
+                resolver, member, reference,
             ) {
                 Target::Known(class) => class,
                 Target::Editable(dep) => match assumed.get(&dep.id) {

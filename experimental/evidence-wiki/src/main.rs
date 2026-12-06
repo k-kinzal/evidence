@@ -133,7 +133,7 @@ enum Command {
         #[arg(long)]
         outline: bool,
     },
-    /// Create a page: the Markdown file (unless it exists) and its evidence file with `[extensions.wiki]`.
+    /// Create a page: the Markdown file (unless it exists) and its evidence file with `[meta.wiki]`.
     New {
         /// Markdown file, e.g. wiki/terms/sbom.md.
         path: PathBuf,

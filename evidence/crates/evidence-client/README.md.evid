@@ -1,49 +1,46 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "readme.evidence-client"
+subject = "../../../crates/evidence-client/README.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-5"
+from = ["spec.overview#heading:## Components", "manifest.evidence-client#lines:1-9"]
+note = "The Cargo client and independently installed Rust extensions provide programmatic access."
+
+[[evidence]]
+id = "work-with-a-project"
+at = "lines:7-24"
+from = [
+  "spec.interfaces#heading:## The Rust Client",
+  "code.evidence-client.lib#lines:24-101",
+  "code.evidence.project#lines:437-446",
+]
+note = "Open the project and perform a typed update. The client also offers initialization, cloning, status and graph reports."
+
+[[evidence]]
+id = "register-and-call"
+at = "lines:26-55"
+from = [
+  "spec.interfaces#heading:## The Rust Client",
+  "code.evidence.extension#lines:9-19",
+  "code.evidence-client.extensions#lines:56-90",
+  "test.evidence-client.client#lines:29-68",
+]
+note = "Implement, register, and call a custom extension using its Rust types and the client directory."
+
+[[evidence]]
+id = "shipped-extensions"
+at = "lines:53-60"
+from = [
+  "code.evidence-assess.lib#lines:66-94",
+  "code.evidence-wiki.lib#lines:37-49",
+  "code.evidence-daemon.lib#lines:9-39",
+  "code.evidence-completions.lib#lines:9-36",
+]
+note = "The shipped extensions expose assessment, wiki, daemon, and shell completion through the same Core interface."
+
+[meta]
 title = "evidence-client"
 tags = ["docs"]
-subject = "../../../crates/evidence-client/README.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-5" }
-note = "The Cargo client and independently installed Rust extensions provide programmatic access."
-evidence = [
-  { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "manifest.evidence-client", select = { lines = "1-9" } },
-]
-
-[[claims]]
-id = "work-with-a-project"
-select = { lines = "7-24" }
-note = "Open the project and perform a typed update. The client also offers initialization, cloning, status and graph reports."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "code.evidence-client.lib", select = { lines = "24-101" } },
-  { ref = "code.evidence.project", select = { lines = "437-446" } },
-]
-
-[[claims]]
-id = "register-and-call"
-select = { lines = "26-55" }
-note = "Implement, register, and call a custom extension using its Rust types and the client directory."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "code.evidence.extension", select = { lines = "9-19" } },
-  { ref = "code.evidence-client.extensions", select = { lines = "56-90" } },
-  { ref = "test.evidence-client.client", select = { lines = "29-68" } },
-]
-
-[[claims]]
-id = "shipped-extensions"
-select = { lines = "53-60" }
-note = "The shipped extensions expose assessment, wiki, daemon, and shell completion through the same Core interface."
-evidence = [
-  { ref = "code.evidence-assess.lib", select = { lines = "66-94" } },
-  { ref = "code.evidence-wiki.lib", select = { lines = "37-49" } },
-  { ref = "code.evidence-daemon.lib", select = { lines = "9-39" } },
-  { ref = "code.evidence-completions.lib", select = { lines = "9-36" } },
-]

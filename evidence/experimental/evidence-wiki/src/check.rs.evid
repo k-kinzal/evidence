@@ -1,116 +1,132 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.check"
+subject = "../../../../experimental/evidence-wiki/src/check.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-13"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "The maintenance report: every finding names the skill that fixes it, and the report is the same for the same files so an agent can compare it before and after its work."
+
+[[evidence]]
+id = "report"
+at = "lines:15-48"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "The report: a summary, the actions, and one list per kind of finding."
+
+[[evidence]]
+id = "summary-and-action"
+at = "lines:50-78"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "Counts of pages by kind, and an action naming a finding, the skill that handles it, how many, and what it means."
+
+[[evidence]]
+id = "finding-types"
+at = "lines:80-177"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "The entries of each finding: evidence-file problems, wanted and ambiguous names, stale pages with state and reasons, outdated categories, term candidates, and unlinked mentions, with page references."
+
+[[evidence]]
+id = "check-summary-and-problems"
+at = "lines:179-209"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "Counts the visible pages by kind and reports the evidence files the Core cannot read."
+
+[[evidence]]
+id = "check-wanted-and-ambiguous"
+at = "lines:211-247"
+from = [
+  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions#heading:### Names and Links",
+]
+note = "Links whose name matches no page (and are not attachments) become wanted pages with the pages linking to them; wiki links not by ID whose name matches several pages equally well are reported as ambiguous."
+
+[[evidence]]
+id = "check-stale"
+at = "lines:249-282"
+from = [
+  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.freshness#heading:## The State of a Pair",
+  "spec.extensions#heading:### Evidence on a Page",
+]
+note = "Visible pages whose state, as the Core reports it, is worse than due, with their first reasons, most severe first."
+
+[[evidence]]
+id = "check-unpaired-and-categories"
+at = "lines:284-322"
+from = [
+  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions#heading:### Categories",
+]
+note = "Unpaired Markdown files, wanted categories with their members, and category pages whose text does not link to every visible member."
+
+[[evidence]]
+id = "check-unused-terms-mentions"
+at = "lines:324-347"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "Pages outside the pages directory that nothing links to, reads, or cites, and the term-candidate and unlinked-mention findings with their thresholds."
+
+[[evidence]]
+id = "check-orphans-uncategorized-uncited"
+at = "lines:349-375"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "Markdown pages other than the home page that nothing links to and in no category; articles in no category; articles in the pages directory with neither claims nor primary parts; then the actions and their total."
+
+[[evidence]]
+id = "sorted-wanted"
+at = "lines:377-382"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "Orders wanted names by how many pages name them, then by name, keeping at most the limit."
+
+[[evidence]]
+id = "actions"
+at = "lines:384-475"
+from = [
+  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions#heading:#### Skills",
+]
+note = "One action per kind of finding present, most important first, each naming the skill that handles it."
+
+[[evidence]]
+id = "unpaired"
+at = "lines:477-511"
+from = ["spec.extensions#heading:#### The Maintenance Report", "spec.extensions#heading:### Pages"]
+note = "Markdown files in the pages directory without an evidence file."
+
+[[evidence]]
+id = "term-patterns"
+at = "lines:513-526"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "Patterns that make a word look like a term: acronym, capitalized phrase, run of katakana or kanji."
+
+[[evidence]]
+id = "term-candidates"
+at = "lines:528-593"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "Words emphasized as strong or matching the term patterns that occur on at least term_pages visible Markdown pages and resolve to no page, ranked by signal and number of pages."
+
+[[evidence]]
+id = "unlinked-mentions"
+at = "lines:595-650"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "Titles and aliases of at least mention_chars characters that occur in another visible Markdown page without a link to their page, with the first line."
+
+[[evidence]]
+id = "word-bounded"
+at = "lines:652-661"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "A Latin name counts as a mention only where it does not continue into a longer word; other scripts have no word boundaries."
+
+[[evidence]]
+id = "tests"
+at = "lines:663-673"
+from = [
+  "spec.extensions#heading:#### The Maintenance Report",
+  "code.evidence-wiki.check#lines:652-661",
+]
+note = "Unit test: word boundaries for Latin and non-Latin text."
+
+[meta]
 title = "experimental/evidence-wiki/src/check.rs"
 tags = ["code"]
-subject = "../../../../experimental/evidence-wiki/src/check.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-13" }
-note = "The maintenance report: every finding names the skill that fixes it, and the report is the same for the same files so an agent can compare it before and after its work."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "report"
-select = { lines = "15-48" }
-note = "The report: a summary, the actions, and one list per kind of finding."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "summary-and-action"
-select = { lines = "50-78" }
-note = "Counts of pages by kind, and an action naming a finding, the skill that handles it, how many, and what it means."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "finding-types"
-select = { lines = "80-177" }
-note = "The entries of each finding: evidence-file problems, wanted and ambiguous names, stale pages with state and reasons, outdated categories, term candidates, and unlinked mentions, with page references."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "check-summary-and-problems"
-select = { lines = "179-209" }
-note = "Counts the visible pages by kind and reports the evidence files the Core cannot read."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "check-wanted-and-ambiguous"
-select = { lines = "211-247" }
-note = "Links whose name matches no page (and are not attachments) become wanted pages with the pages linking to them; wiki links not by ID whose name matches several pages equally well are reported as ambiguous."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }]
-
-[[claims]]
-id = "check-stale"
-select = { lines = "249-282" }
-note = "Visible pages whose state, as the Core reports it, is worse than due, with their first reasons, most severe first."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.freshness", select = { heading = "## The State of a Pair" } }, { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
-
-[[claims]]
-id = "check-unpaired-and-categories"
-select = { lines = "284-322" }
-note = "Unpaired Markdown files, wanted categories with their members, and category pages whose text does not link to every visible member."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "### Categories" } }]
-
-[[claims]]
-id = "check-unused-terms-mentions"
-select = { lines = "324-347" }
-note = "Pages outside the pages directory that nothing links to, reads, or cites, and the term-candidate and unlinked-mention findings with their thresholds."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "check-orphans-uncategorized-uncited"
-select = { lines = "349-375" }
-note = "Markdown pages other than the home page that nothing links to and in no category; articles in no category; articles in the pages directory with neither claims nor primary parts; then the actions and their total."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "sorted-wanted"
-select = { lines = "377-382" }
-note = "Orders wanted names by how many pages name them, then by name, keeping at most the limit."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "actions"
-select = { lines = "384-475" }
-note = "One action per kind of finding present, most important first, each naming the skill that handles it."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "#### Skills" } }]
-
-[[claims]]
-id = "unpaired"
-select = { lines = "477-511" }
-note = "Markdown files in the pages directory without an evidence file."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "term-patterns"
-select = { lines = "513-526" }
-note = "Patterns that make a word look like a term: acronym, capitalized phrase, run of katakana or kanji."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "term-candidates"
-select = { lines = "528-593" }
-note = "Words emphasized as strong or matching the term patterns that occur on at least term_pages visible Markdown pages and resolve to no page, ranked by signal and number of pages."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "unlinked-mentions"
-select = { lines = "595-650" }
-note = "Titles and aliases of at least mention_chars characters that occur in another visible Markdown page without a link to their page, with the first line."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "word-bounded"
-select = { lines = "652-661" }
-note = "A Latin name counts as a mention only where it does not continue into a longer word; other scripts have no word boundaries."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "tests"
-select = { lines = "663-673" }
-note = "Unit test: word boundaries for Latin and non-Latin text."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }, { ref = "code.evidence-wiki.check", select = { lines = "652-661" } }]

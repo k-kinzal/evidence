@@ -1,28 +1,28 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-daemon.lib"
+subject = "../../../../crates/evidence-daemon/src/lib.rs"
+visibility = "public"
+
+[[evidence]]
+id = "serve"
+at = "lines:1-39"
+from = [
+  "spec.extensions#heading:## The Daemon",
+  "code.evidence.extension#lines:9-19",
+  "code.evidence.distributed.mod#lines:35-44",
+]
+note = "Resolve the caller directory and use Core to serve the project Ledger in the foreground on the requested address."
+
+[[evidence]]
+id = "listener-policy"
+at = "lines:14-53"
+from = [
+  "spec.extensions#heading:### Boundary of the Core",
+  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions#heading:### Resource Limits",
+]
+note = "Reads the daemon configuration and chooses the Ledger transport policy."
+
+[meta]
 title = "crates/evidence-daemon/src/lib.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-daemon/src/lib.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "serve"
-select = { lines = "1-39" }
-note = "Resolve the caller directory and use Core to serve the project Ledger in the foreground on the requested address."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "code.evidence.extension", select = { lines = "9-19" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "35-44" } },
-]
-
-[[claims]]
-id = "listener-policy"
-select = { lines = "14-53" }
-note = "Reads the daemon configuration and chooses the Ledger transport policy."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-]

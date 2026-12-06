@@ -1,14 +1,14 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "api-reference"
 
-[[productions]]
-name = "render"
-writes = ["subject", "claims"]
-namespace = "api"
-run = ["render-api", "--spec", "{input.spec}", "--out", "{output}", "--claims", "{claims}"]
-inputs = [{ ref = "openapi", as = "spec" }]
+[[evidence]]
+from = { spec = "openapi" }
+by = "render"
 
-[[claims]]
+[[evidence]]
 id = "intro"
-select = { heading = "## Introduction" }
-evidence = ["openapi"]
+at = "heading:## Introduction"
+from = ["openapi"]
+
+[commands.render]
+run = ["render-api", "--spec", "{input.spec}", "--out", "{output}"]

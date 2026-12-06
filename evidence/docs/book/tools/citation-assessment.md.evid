@@ -1,85 +1,85 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.tools.citation-assessment"
+subject = "../../../../docs/book/tools/citation-assessment.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-9"
+from = [
+  "spec.verification#heading:## What Currency Leaves Open",
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "code.evidence-assess.main#lines:1-14",
+]
+note = "Pins, coverage, and the graph leave open whether citations support claims, which is the question the one evaluation kind of `evidence assess` asks and records."
+
+[[evidence]]
+id = "how-assessment-works"
+at = "heading:## How Assessment Works"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Evaluators and Credentials",
+  "code.evidence.assessment#lines:230",
+  "code.evidence-assess.adapter#lines:214-260",
+  "code.evidence-assess.lib#lines:162-249",
+  "code.evidence-assess.main#lines:154-181",
+]
+note = "The evaluator receives captured excerpts as data with four outcome labels. Confidential excerpts require authorization for a non-loopback endpoint."
+
+[[evidence]]
+id = "running-an-assessment"
+at = "heading:## Running an Assessment"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Evaluators and Credentials",
+  "code.evidence-assess.main#lines:16-51",
+  "code.evidence-assess.main#lines:53-80",
+  "code.evidence-assess.lib#lines:117-160",
+  "code.evidence-assess.lib#lines:251-275",
+  "code.evidence-assess.lib#lines:277-309",
+  "code.evidence-assess.adapter#lines:31-51",
+  "code.evidence-assess.adapter#lines:53-94",
+  "code.evidence-assess.adapter#lines:143-212",
+  "test.evidence-assess.unit.adapter#lines:17-58",
+  "test.evidence-assess.cli#lines:628-677",
+]
+note = "Targets with `#CLAIM`, the provider list with `jev` as default, the `ASSESS_*` variables, `--api-key-env`, grouping by identical citations, and the defaults 16, 4, and 120 are the options and adapter defaults of the Extension."
+
+[[evidence]]
+id = "assessment-records"
+at = "heading:## Assessment Records"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "code.evidence.assessment#lines:128-366",
+  "code.evidence.assessment#lines:373-375",
+]
+note = "The sidecar gives the pair-specific results. The shared run ID identifies the full exchange. Input confidentiality determines archive storage and whether it can be shared."
+
+[[evidence]]
+id = "replaying-a-run"
+at = "heading:## Replaying a Run"
+from = [
+  "spec.verification#heading:## Replaying a Run",
+  "code.evidence-assess.main#lines:53-80",
+  "code.evidence-assess.lib#lines:311-369",
+  "test.evidence-assess.cli#lines:402-437",
+  "test.evidence-assess.cli#lines:439-479",
+]
+note = "`replay TARGET RUN` resends the archived requests with the recorded provider, model, and endpoint and appends a new run, answering whether the same request gets the same answer, as Replaying a Run specifies and the replay tests check."
+
+[[evidence]]
+id = "exit-status"
+at = "heading:## Exit Status"
+from = [
+  "spec.verification#heading:## Exit Statuses",
+  "code.evidence-assess.main#lines:82-91",
+  "code.evidence-assess.adapter#lines:329-378",
+  "test.evidence-assess.cli#lines:320-400",
+  "test.evidence-assess.cli#lines:803-845",
+  "test.evidence-assess.cli#lines:185-246",
+]
+note = "Refused or failed claims exit 1 after the run is recorded with its response, and input, configuration, or recording problems exit 2, as the Exit Statuses table and `main` define."
+
+[meta]
 title = "Citation Assessment"
 tags = ["docs"]
-subject = "../../../../docs/book/tools/citation-assessment.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-9" }
-note = "Pins, coverage, and the graph leave open whether citations support claims, which is the question the one evaluation kind of `evidence assess` asks and records."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.main", select = { lines = "1-14" } },
-]
-
-[[claims]]
-id = "how-assessment-works"
-select = { heading = "## How Assessment Works" }
-note = "The evaluator receives captured excerpts as data with four outcome labels. Confidential excerpts require authorization for a non-loopback endpoint."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence.assessment", select = { lines = 230 } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "214-260" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "162-249" } },
-  { ref = "code.evidence-assess.main", select = { lines = "154-181" } },
-]
-
-[[claims]]
-id = "running-an-assessment"
-select = { heading = "## Running an Assessment" }
-note = "Targets with `#CLAIM`, the provider list with `jev` as default, the `ASSESS_*` variables, `--api-key-env`, grouping by identical citations, and the defaults 16, 4, and 120 are the options and adapter defaults of the Extension."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.main", select = { lines = "16-51" } },
-  { ref = "code.evidence-assess.main", select = { lines = "53-80" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "117-160" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "251-275" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "277-309" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "31-51" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "53-94" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "143-212" } },
-  { ref = "test.evidence-assess.unit.adapter", select = { lines = "17-58" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "628-677" } },
-]
-
-[[claims]]
-id = "assessment-records"
-select = { heading = "## Assessment Records" }
-note = "The sidecar gives the pair-specific results. The shared run ID identifies the full exchange. Input confidentiality determines archive storage and whether it can be shared."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence.assessment", select = { lines = "128-366" } },
-  { ref = "code.evidence.assessment", select = { lines = "373-375" } },
-]
-
-[[claims]]
-id = "replaying-a-run"
-select = { heading = "## Replaying a Run" }
-note = "`replay TARGET RUN` resends the archived requests with the recorded provider, model, and endpoint and appends a new run, answering whether the same request gets the same answer, as Replaying a Run specifies and the replay tests check."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence-assess.main", select = { lines = "53-80" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "311-369" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "402-437" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "439-479" } },
-]
-
-[[claims]]
-id = "exit-status"
-select = { heading = "## Exit Status" }
-note = "Refused or failed claims exit 1 after the run is recorded with its response, and input, configuration, or recording problems exit 2, as the Exit Statuses table and `main` define."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Exit Statuses" } },
-  { ref = "code.evidence-assess.main", select = { lines = "82-91" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "329-378" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "320-400" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "803-845" } },
-  { ref = "test.evidence-assess.cli", select = { lines = "185-246" } },
-]

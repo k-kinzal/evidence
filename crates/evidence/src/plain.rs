@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use evidence_ledger::objects::{ObjectId, ObjectKind, Storage, Store};
 
 use crate::format::{
-    ContentMode, ContentRecord, PendingSnapshot, PlainSnapshot, SnapshotStorage, State,
+    Command, ContentMode, ContentRecord, PendingSnapshot, PlainSnapshot, SnapshotStorage, State,
 };
 use crate::layout::Layout;
 use crate::replay;
@@ -22,7 +22,18 @@ pub(crate) fn publish(
     let (snapshot, Some(SnapshotStorage::Plain)) = version else {
         return Ok(None);
     };
-    if pair.outside_project || !replay::safe_subject(layout.root(), &pair.subject_path) {
+    if pair.outside_project
+        || pair.file.is_local_only()
+        || !replay::safe_subject(layout.root(), &pair.subject_path)
+    {
+        return Ok(None);
+    }
+    if pair
+        .file
+        .subject_producer()
+        .and_then(|(_, _, cmd)| cmd)
+        .is_some_and(Command::has_reproduce)
+    {
         return Ok(None);
     }
     let store = store.scoped(Storage::Plain);
@@ -97,10 +108,8 @@ pub(crate) fn restore_available(
         let pending = if let Some(value) = local.pending.as_ref() {
             value.clone()
         } else {
-            let text = std::fs::read_to_string(&pair.evid_path)
-                .map_err(|e| Error::io(&pair.evid_path, e))?;
             let Some(value) =
-                crate::adoption::AdoptedSubjects::for_id(layout, &pair.id)?.pending(&text)?
+                crate::adoption::AdoptedSubjects::for_id(layout, &pair.id)?.pending(&pair.id)?
             else {
                 continue;
             };
@@ -157,13 +166,13 @@ fn recovered_state(
 ) -> Result<State> {
     local.observation = Some(crate::format::SubjectObservation::RestoredPlain);
     if local.pending.as_ref() == Some(pending) {
-        let writer = pair.file.subject_writer();
+        let producer = pair.file.subject_producer();
         let mut runs = std::collections::BTreeMap::new();
-        if let (Some(writer), Some(run)) = (writer, &pending.public_run) {
+        if let (Some((_, cmd_name, _)), Some(run)) = (producer, &pending.public_run) {
             if run.subject != Some(snapshot) {
                 return Err(invalid());
             }
-            runs.insert(writer.name.clone(), run.clone());
+            runs.insert(cmd_name.to_owned(), run.clone());
         }
         return Ok(State {
             observation: local.observation,
@@ -176,7 +185,7 @@ fn recovered_state(
                 snapshot,
                 storage: SnapshotStorage::Plain,
                 updated_at: jiff::Timestamp::UNIX_EPOCH,
-                production: pair.file.subject_writer().map(|p| p.name.clone()),
+                command: producer.map(|(_, name, _)| name.to_owned()),
                 run: None,
             }),
             ..State::default()

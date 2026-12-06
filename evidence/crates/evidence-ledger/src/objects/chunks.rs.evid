@@ -1,80 +1,80 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.objects.chunks"
-title = "crates/evidence-ledger/src/objects/chunks.rs"
-tags = ["code"]
 subject = "../../../../../crates/evidence-ledger/src/objects/chunks.rs"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "module-header"
-select = { lines = "1-14" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+at = "lines:1-14"
+from = ["spec.ledger#heading:## Identity", "spec.ledger#heading:## The Object Store"]
 note = "Shared content is split into parts of at most 4 MiB listed in a manifest whose header records the length and the digest of the whole."
 
-[[claims]]
+[[evidence]]
 id = "chunk-store"
-select = { lines = "16-60" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:16-60"
+from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Identity"]
 note = "A store of manifests and parts with a staging directory for atomic writes; storing a stream returns its manifest."
 
-[[claims]]
+[[evidence]]
 id = "open-manifest"
-select = { lines = "62-96" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:62-96"
+from = "spec.ledger#heading:## Identity"
 note = "Reads a manifest only after checking it against its identity and its structure, including that the part count matches the declared length."
 
-[[claims]]
+[[evidence]]
 id = "read-and-import-parts"
-select = { lines = "98-110" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:98-110"
+from = "spec.ledger#heading:## Identity"
 note = "Reads a part or manifest by its address, and installs a received one only when it is at most 4 MiB and matches its identity."
 
-[[claims]]
+[[evidence]]
 id = "verify"
-select = { lines = "112-152" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:112-152"
+from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Identity"]
 note = "Verifies every manifest with its reassembled stream and every part; a partial replica may lack parts but never hold damaged ones."
 
-[[claims]]
+[[evidence]]
 id = "addressed-reads"
-select = { lines = "154-191" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }, { ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:154-191"
+from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Identity"]
 note = "Addresses parts by the first two hex digits and the rest, and rejects anything that is not a regular file of at most 4 MiB matching its identity."
 
-[[claims]]
+[[evidence]]
 id = "save"
-select = { lines = "193-210" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## The Object Store" } }]
+at = "lines:193-210"
+from = "spec.ledger#heading:## The Object Store"
 note = "Writes a part to a temporary file and renames it into place; writing a part that exists only checks it."
 
-[[claims]]
+[[evidence]]
 id = "invalid"
-select = { lines = "212-214" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:212-214"
+from = "spec.ledger#heading:## Identity"
 note = "The error for a part or manifest whose content fails its check."
 
-[[claims]]
+[[evidence]]
 id = "chunk-writer"
-select = { lines = "216-252" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:216-252"
+from = "spec.ledger#heading:## Identity"
 note = "Saves each full 4 MiB part and, on finish, the manifest with the length, the digest of the whole, and the ordered part identities."
 
-[[claims]]
+[[evidence]]
 id = "chunk-writer-stream"
-select = { lines = "254-273" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:254-273"
+from = "spec.ledger#heading:## Identity"
 note = "Splits written bytes into parts of exactly 4 MiB while hashing the whole stream."
 
-[[claims]]
+[[evidence]]
 id = "chunk-reader"
-select = { lines = "275-326" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:275-326"
+from = "spec.ledger#heading:## Identity"
 note = "Reassembles a stream from its parts, checking each part and its length, and fails at the end when the whole does not match the manifest digest. Unspecified: the bytes before the final digest check are already delivered, so the caller must discard them on error."
 
-[[claims]]
+[[evidence]]
 id = "tests-module"
-select = { lines = "328-330" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:328-330"
+from = "spec.ledger#heading:## Identity"
 note = "Declares the unit tests of the chunk store, kept in tests/chunks.rs."
+
+[meta]
+title = "crates/evidence-ledger/src/objects/chunks.rs"
+tags = ["code"]

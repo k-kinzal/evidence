@@ -1,17 +1,13 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-schema.unit.schemas"
+subject = "../../../../../crates/evidence-schema/src/tests/schemas.rs"
+visibility = "public"
+
+[evidence]
+id = "unit-tests"
+from = ["code.evidence-schema.main", "spec.interfaces#heading:## Validation"]
+note = "Verifies writing, checking, and removing orphaned schema files in temporary directories."
+
+[meta]
 title = "crates/evidence-schema/src/tests/schemas.rs"
 tags = ["test"]
-subject = "../../../../../crates/evidence-schema/src/tests/schemas.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "unit-tests"
-select = { whole = true }
-note = "Verifies writing, checking, and removing orphaned schema files in temporary directories."
-evidence = [
-  { ref = "code.evidence-schema.main", select = { whole = true } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-]

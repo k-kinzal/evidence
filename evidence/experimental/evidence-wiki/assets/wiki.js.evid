@@ -1,133 +1,133 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.assets.wiki-js"
+subject = "../../../../experimental/evidence-wiki/assets/wiki.js"
+visibility = "public"
+
+[[evidence]]
+id = "client-header-and-helpers"
+at = "lines:1-35"
+from = [
+  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions#heading:### Rendering and Safety",
+  "doc.reference.evidence-wiki#heading:## HTTP routes",
+]
+note = "The browser script uses the root and live-mode data attributes and posts JSON from the server pages. Bundled scripts can load under the page policy."
+
+[[evidence]]
+id = "search-terms"
+at = "lines:37-47"
+from = "spec.extensions#heading:### Search and Grep"
+note = "Splits a query into lower-cased terms at whitespace while keeping \"quoted phrases\" together."
+
+[[evidence]]
+id = "local-search"
+at = "lines:48-89"
+from = [
+  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions#heading:### Static Site and Server",
+]
+note = "Searches the index written with the static site: a page must contain every term; a title or ID equal to the whole query ranks first, then such an alias, then terms weigh more in the title than in an alias, tag, category, description, heading, path, and text; each hit carries a snippet around the first match."
+
+[[evidence]]
+id = "search-page"
+at = "lines:90-133"
+from = [
+  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions#heading:### Names and Links",
+]
+note = "Fills the search page: asks the server's full-text search and falls back to the browser's index, says whether a page has exactly the queried name (normalized as names are), and lists results with highlighted terms, snippets, and categories. A missing link leads here."
+
+[[evidence]]
+id = "search-suggestions"
+at = "lines:134-182"
+from = [
+  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions#heading:### Names and Links",
+]
+note = "Suggests pages while a query is typed, matching normalized titles and aliases, and jumps straight to a page whose name is the query. Type-ahead suggestions themselves are not described by the spec."
+
+[[evidence]]
+id = "sortable-tables-and-filters"
+at = "lines:184-228"
+from = "spec.extensions#heading:### Pages"
+note = "Value comparison shared by tables, and sorting and filtering of rendered tables, part of showing data that can be sorted and filtered."
+
+[[evidence]]
+id = "grid-filters-csv-and-column-kinds"
+at = "lines:230-264"
+from = "spec.extensions#heading:### Pages"
+note = "Helpers of the data grid: column filters (text, comparisons, regular expressions), CSV download of the rows shown, and right-aligning numeric columns."
+
+[[evidence]]
+id = "grid-toolbar-and-sql"
+at = "lines:265-313"
+from = [
+  "spec.extensions#heading:### Pages",
+  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions#heading:### The Server's Security Model",
+]
+note = "Builds a table page's grid from the rows embedded in the page, with a row filter, column filters, CSV download, and, only when served, a read-only SQL panel that posts JSON to the server."
+
+[[evidence]]
+id = "grid-view-and-render"
+at = "lines:314-362"
+from = [
+  "spec.extensions#heading:### Pages",
+  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions#heading:### Rendering and Safety",
+]
+note = "Applies the filters and sort to the rows and renders them page by page, saying when only part of a large table is embedded; URL cells become external links without a referrer."
+
+[[evidence]]
+id = "diagram-palette-and-mermaid"
+at = "lines:364-405"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "Draws fenced mermaid diagrams in the browser with the bundled library in strict security mode, in the colors of the page's stylesheet."
+
+[[evidence]]
+id = "graphviz-and-vega"
+at = "lines:406-462"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "Draws dot/graphviz blocks with the bundled Graphviz (WebAssembly) and Vega-Lite charts with the bundled Vega, evaluating chart expressions with the interpreter instead of `new Function`, as the Content Security Policy requires."
+
+[[evidence]]
+id = "draw-diagrams-and-math"
+at = "lines:463-473"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "Draws all diagrams, redraws them when the system theme changes, and typesets `$…$` mathematics with the bundled KaTeX."
+
+[[evidence]]
+id = "live-reload"
+at = "lines:511-522"
+from = "spec.extensions#heading:### Static Site and Server"
+note = "Only when served: polls the server's version and reloads an open page when the files changed, unless the reader is typing."
+
+[[evidence]]
+id = "agents-page"
+at = "lines:523-567"
+from = [
+  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions#heading:### Static Site and Server",
+]
+note = "Only when served: the agents page lists the configured agents with their interval, next and last run, and starts one on request with a JSON POST, the only kind of request that executes."
+
+[[evidence]]
+id = "evidence-previews"
+at = "lines:569-598"
+from = "spec.extensions#heading:### Evidence on a Page"
+note = "Shows the evidence entry of a claim marker beside the marker while it is pointed at or focused, so that what a statement rests on can be read without leaving the text."
+
+[[evidence]]
+id = "startup"
+at = "lines:600-606"
+from = [
+  "spec.extensions#heading:### Rendering and Safety",
+  "spec.extensions#heading:### Static Site and Server",
+]
+note = "Starts every feature on load; diagrams last, because the bundled libraries are deferred scripts loaded only on pages that use them."
+
+[meta]
 title = "experimental/evidence-wiki/assets/wiki.js"
 tags = ["code"]
-subject = "../../../../experimental/evidence-wiki/assets/wiki.js"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "client-header-and-helpers"
-select = { lines = "1-35" }
-note = "The browser script uses the root and live-mode data attributes and posts JSON from the server pages. Bundled scripts can load under the page policy."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
-  { ref = "doc.reference.evidence-wiki", select = { heading = "## HTTP routes" } },
-]
-
-[[claims]]
-id = "search-terms"
-select = { lines = "37-47" }
-note = "Splits a query into lower-cased terms at whitespace while keeping \"quoted phrases\" together."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Search and Grep" } }]
-
-[[claims]]
-id = "local-search"
-select = { lines = "48-89" }
-note = "Searches the index written with the static site: a page must contain every term; a title or ID equal to the whole query ranks first, then such an alias, then terms weigh more in the title than in an alias, tag, category, description, heading, path, and text; each hit carries a snippet around the first match."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-]
-
-[[claims]]
-id = "search-page"
-select = { lines = "90-133" }
-note = "Fills the search page: asks the server's full-text search and falls back to the browser's index, says whether a page has exactly the queried name (normalized as names are), and lists results with highlighted terms, snippets, and categories. A missing link leads here."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "spec.extensions", select = { heading = "### Names and Links" } },
-]
-
-[[claims]]
-id = "search-suggestions"
-select = { lines = "134-182" }
-note = "Suggests pages while a query is typed, matching normalized titles and aliases, and jumps straight to a page whose name is the query. Type-ahead suggestions themselves are not described by the spec."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
-  { ref = "spec.extensions", select = { heading = "### Names and Links" } },
-]
-
-[[claims]]
-id = "sortable-tables-and-filters"
-select = { lines = "184-228" }
-note = "Value comparison shared by tables, and sorting and filtering of rendered tables, part of showing data that can be sorted and filtered."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "grid-filters-csv-and-column-kinds"
-select = { lines = "230-264" }
-note = "Helpers of the data grid: column filters (text, comparisons, regular expressions), CSV download of the rows shown, and right-aligning numeric columns."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "grid-toolbar-and-sql"
-select = { lines = "265-313" }
-note = "Builds a table page's grid from the rows embedded in the page, with a row filter, column filters, CSV download, and, only when served, a read-only SQL panel that posts JSON to the server."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
-]
-
-[[claims]]
-id = "grid-view-and-render"
-select = { lines = "314-362" }
-note = "Applies the filters and sort to the rows and renders them page by page, saying when only part of a large table is embedded; URL cells become external links without a referrer."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
-]
-
-[[claims]]
-id = "diagram-palette-and-mermaid"
-select = { lines = "364-405" }
-note = "Draws fenced mermaid diagrams in the browser with the bundled library in strict security mode, in the colors of the page's stylesheet."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "graphviz-and-vega"
-select = { lines = "406-462" }
-note = "Draws dot/graphviz blocks with the bundled Graphviz (WebAssembly) and Vega-Lite charts with the bundled Vega, evaluating chart expressions with the interpreter instead of `new Function`, as the Content Security Policy requires."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "draw-diagrams-and-math"
-select = { lines = "463-473" }
-note = "Draws all diagrams, redraws them when the system theme changes, and typesets `$…$` mathematics with the bundled KaTeX."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "live-reload"
-select = { lines = "511-522" }
-note = "Only when served: polls the server's version and reloads an open page when the files changed, unless the reader is typing."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
-
-[[claims]]
-id = "agents-page"
-select = { lines = "523-567" }
-note = "Only when served: the agents page lists the configured agents with their interval, next and last run, and starts one on request with a JSON POST, the only kind of request that executes."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-]
-
-[[claims]]
-id = "evidence-previews"
-select = { lines = "569-598" }
-note = "Shows the evidence entry of a claim marker beside the marker while it is pointed at or focused, so that what a statement rests on can be read without leaving the text."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
-
-[[claims]]
-id = "startup"
-select = { lines = "600-606" }
-note = "Starts every feature on load; diagrams last, because the bundled libraries are deferred scripts loaded only on pages that use them."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-]

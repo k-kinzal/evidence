@@ -163,27 +163,27 @@ fn core(bench: &mut Bench, root: &Path) -> Result {
     }
     let text = source_text();
     fs::write(dir.join("source.txt"), &text)?;
+    let schema_line = format!("\"$schema\" = \"{}\"\n", evidence::format::EVID_SCHEMA_URL);
     fs::write(
         dir.join("source.txt.evid"),
-        "version = 1\nid = 'source'\n[storage]\nencryption = false\n\
-         [[primary]]\nselect = { whole = true }\n",
+        format!("{schema_line}id = 'source'\nvisibility = 'public'\n"),
     )?;
     for index in 0..bench.pairs {
         let group = dir.join(format!("notes/{}", index / 32));
         fs::create_dir_all(&group)?;
-        let mut definition = format!("version = 1\nid = 'note-{index}'\n");
+        let mut definition = format!("{schema_line}id = 'note-{index}'\n");
         for line in 1..=4 {
             writeln!(
                 definition,
-                "[[claims]]\nid = 'claim-{line}'\nselect = {{ lines = {line} }}\n\
-                 evidence = [{{ ref = 'source', select = {{ lines = '{line}-8' }} }}]"
+                "[[evidence]]\nid = 'claim-{line}'\nat = 'lines:{line}'\n\
+                 from = ['source#lines:{line}-8']"
             )?;
         }
         if let Some(previous) = index.checked_sub(1) {
             writeln!(
                 definition,
-                "[[claims]]\nid = 'previous'\nselect = {{ lines = 1 }}\n\
-                 evidence = ['note-{previous}']"
+                "[[evidence]]\nid = 'previous'\nat = 'lines:1'\n\
+                 from = ['note-{previous}']"
             )?;
         }
         fs::write(
@@ -194,9 +194,11 @@ fn core(bench: &mut Bench, root: &Path) -> Result {
     }
     fs::write(
         dir.join("result.txt.evid"),
-        "version = 1\nid = 'result'\n[storage]\nencryption = false\n\
-         [[productions]]\nname = 'copy'\nwrites = ['subject']\ninputs = ['source']\n\
-         run = ['cp', '{input.source}', '{output}']\n",
+        format!(
+            "{schema_line}id = 'result'\nvisibility = 'public'\n\
+             [evidence]\nfrom = ['source']\nby = 'copy'\n\
+             [commands.copy]\nrun = ['cp', '{{input.source}}', '{{output}}']\n"
+        ),
     )?;
     let count = bench.pairs + 2;
     project_reads(bench, "core", &dir, Some("source"))?;

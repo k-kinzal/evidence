@@ -108,15 +108,14 @@ fn line_selectors_preserve_boundaries_on_crlf_and_without_a_final_newline() {
     assert_eq!(Span::from_bytes(text, 4..4).lines, 2..=2);
     assert_eq!(Span::from_bytes(text, 0..4).lines, 1..=1);
     assert_eq!(Span::from_bytes("", 0..0).lines, 1..=1);
-    assert_eq!(Selector::Whole(true).extract(text).unwrap(), text);
     for (selector, printed) in [
-        (Selector::Whole(true), "whole"),
-        (Selector::Lines(range), "lines=2-3"),
-        (Selector::Heading("## Fruit".into()), "heading=## Fruit"),
-        (Selector::JsonPointer("/0".into()), "json_pointer=/0"),
-        (Selector::Marker("fruit".into()), "marker=fruit"),
+        (Selector::Lines(range), "lines:2-3"),
+        (Selector::Heading("## Fruit".into()), "heading:## Fruit"),
+        (Selector::Json("/0".into()), "json:/0"),
+        (Selector::Marker("fruit".into()), "marker:fruit"),
     ] {
         assert_eq!(selector.to_string(), printed);
+        assert_eq!(printed.parse::<Selector>().unwrap(), selector);
     }
 }
 
@@ -160,7 +159,7 @@ fn json_selection_advances_through_whitespace_escapes_and_numeric_exponents() {
     let (finished, result) = std::sync::mpsc::channel();
     let parser = std::thread::spawn(move || {
         finished
-            .send(Selector::JsonPointer("/price$".into()).resolve(document))
+            .send(Selector::Json("/price$".into()).resolve(document))
             .unwrap();
     });
     let completed = result.recv_timeout(std::time::Duration::from_secs(5));
@@ -237,7 +236,7 @@ fn json_pointer_decodes_member_names_without_rewriting_the_selected_bytes() {
         ("/", "\"empty key\""),
     ] {
         assert_eq!(
-            Selector::JsonPointer(pointer.into())
+            Selector::Json(pointer.into())
                 .extract(document)
                 .unwrap(),
             expected
@@ -251,11 +250,11 @@ fn json_pointer_decodes_member_names_without_rewriting_the_selected_bytes() {
         ("[1]", "/01"),
         ("null", "/child"),
     ] {
-        let result = Selector::JsonPointer(pointer.into()).resolve(document);
+        let result = Selector::Json(pointer.into()).resolve(document);
         assert_eq!(result, Err(SelectError::PointerNotFound(pointer.into())));
     }
     for pointer in ["x", "/~", "/~2"] {
-        let result = Selector::JsonPointer(pointer.into()).resolve(document);
+        let result = Selector::Json(pointer.into()).resolve(document);
         assert_eq!(result, Err(SelectError::InvalidPointer(pointer.into())));
     }
 }
@@ -278,7 +277,7 @@ fn json_pointer_errors_identify_the_invalid_token() {
         (r#"{"a": 1 "b": 2}"#, "", "expected `,` or `}`"),
         (r#"{"a" 1}"#, "/a", "expected `:`"),
     ] {
-        let error = Selector::JsonPointer(pointer.into())
+        let error = Selector::Json(pointer.into())
             .resolve(document)
             .unwrap_err();
         assert!(
@@ -289,7 +288,7 @@ fn json_pointer_errors_identify_the_invalid_token() {
 }
 
 #[test]
-fn markdown_outline_delimited_records_and_command_marker_display() {
+fn markdown_outline_and_delimited_records() {
     use span_select::{delimited_records, markdown_outline};
 
     let md = "# Title\n\n```md\n## Ignored\n```\n\n## Section\n### Sub\n";
@@ -298,11 +297,4 @@ fn markdown_outline_delimited_records_and_command_marker_display() {
     let rows = delimited_records("a,b\n\"x,y\",z\n", b',').unwrap();
     assert_eq!(rows, vec![vec!["a", "b"], vec!["x,y", "z"]]);
     assert!(delimited_records("a;b\n", b';').is_err());
-
-    assert_eq!(
-        Selector::CommandMarker("part-1".into()).to_string(),
-        "command_marker=part-1"
-    );
-    assert_eq!(Selector::Whole(true).extract("hello\n").unwrap(), "hello\n");
-    assert_eq!(Selector::Whole(false).to_string(), "whole");
 }

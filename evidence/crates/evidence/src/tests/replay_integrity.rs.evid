@@ -1,47 +1,44 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence.unit.replay_integrity"
+subject = "../../../../../crates/evidence/src/tests/replay_integrity.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-module-header"
+at = "lines:1-3"
+from = ["spec.reproduction#heading:## Replay", "code.evidence.replay#lines:1-20"]
+note = "Imports the replay module under test."
+
+[[evidence]]
+id = "test-absent-or-truncated-replay"
+at = "lines:5-39"
+from = [
+  "spec.reproduction#heading:## Replay",
+  "spec.reproduction#heading:## Waiting for Content",
+  "code.evidence.replay#lines:554-634",
+]
+note = "An absent replay object does not open and the version keeps waiting; a truncated one is rejected."
+
+[[evidence]]
+id = "test-key-from-exact-inputs"
+at = "lines:41-66"
+from = [
+  "spec.reproduction#heading:## Replay",
+  "code.evidence.replay#lines:273-369",
+  "code.evidence.replay#lines:490-522",
+]
+note = "Derives the replay key bound to the ID and inputs from the exact input bytes, and encrypts test frames, with a length-prefixed state header, under it."
+
+[[evidence]]
+id = "test-authenticated-invalid-frames"
+at = "lines:67-81"
+from = [
+  "spec.reproduction#heading:## Replay",
+  "spec.reproduction#heading:## What Is Guaranteed",
+  "code.evidence.replay#lines:635-681",
+]
+note = "A replay object that authenticates but carries an invalid type, an oversized or malformed state, or a state whose inputs are not the replay inputs is rejected, and nothing is written to the working files."
+
+[meta]
 title = "crates/evidence/src/tests/replay_integrity.rs"
 tags = ["test"]
-subject = "../../../../../crates/evidence/src/tests/replay_integrity.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-module-header"
-select = { lines = "1-3" }
-note = "Imports the replay module under test."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay", select = { lines = "1-20" } },
-]
-
-[[claims]]
-id = "test-absent-or-truncated-replay"
-select = { lines = "5-39" }
-note = "An absent replay object does not open and the version keeps waiting; a truncated one is rejected."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "spec.reproduction", select = { heading = "## Waiting for Content" } },
-  { ref = "code.evidence.replay", select = { lines = "554-634" } },
-]
-
-[[claims]]
-id = "test-key-from-exact-inputs"
-select = { lines = "41-66" }
-note = "Derives the replay key bound to the ID and inputs from the exact input bytes, and encrypts test frames, with a length-prefixed state header, under it."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "code.evidence.replay", select = { lines = "273-369" } },
-  { ref = "code.evidence.replay", select = { lines = "490-522" } },
-]
-
-[[claims]]
-id = "test-authenticated-invalid-frames"
-select = { lines = "67-81" }
-note = "A replay object that authenticates but carries an invalid type, an oversized or malformed state, or a state whose inputs are not the replay inputs is rejected, and nothing is written to the working files."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "spec.reproduction", select = { heading = "## What Is Guaranteed" } },
-  { ref = "code.evidence.replay", select = { lines = "635-681" } },
-]

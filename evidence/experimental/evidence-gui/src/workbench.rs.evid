@@ -1,19 +1,18 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-gui.workbench"
+subject = "../../../../experimental/evidence-gui/src/workbench.rs"
+visibility = "public"
+
+[evidence]
+id = "implementation"
+from = [
+  "design.evidence-gui#heading:## Desktop workspace",
+  "design.evidence-gui#heading:## Purpose and boundaries",
+  "design.evidence-gui#heading:## Browsing the evidence graph",
+  "design.evidence-gui#heading:## Settings and tooling",
+]
+note = "Coordinates navigation, background inspection, operations, and session results."
+
+[meta]
 title = "evidence-gui/src/workbench.rs"
 tags = ["code", "gui"]
-subject = "../../../../experimental/evidence-gui/src/workbench.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "implementation"
-select = { whole = true }
-note = "Coordinates navigation, background inspection, operations, and session results."
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
-  { ref = "design.evidence-gui", select = { heading = "## Purpose and boundaries" } },
-  { ref = "design.evidence-gui", select = { heading = "## Browsing the evidence graph" } },
-  { ref = "design.evidence-gui", select = { heading = "## Settings and tooling" } },
-]

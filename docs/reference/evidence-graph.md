@@ -22,10 +22,10 @@ for health and [evidence log](evidence-log.md) for history.
 
 | Label | Node ID | Properties |
 |-------|---------|------------|
-| `Evidence` | the evidence ID | Core definition fields such as `id`, `version`, `title`, `subject`, and `storage`, plus `evid` (the path of the evidence file), `resolved_subject` (the subject path), and `content` (`editable` or `produced`) |
-| `Production` | `ID#production:NAME` | the fields of the production: `name`, `writes`, `inputs`, `run`, `interval`, ... |
-| `Claim` | `ID#claim:CLAIM` | the fields of the claim: `id`, `select`, `evidence`, ... |
-| `Unresolved` | the referenced ID | `id`; created for a reference whose target evidence ID does not exist |
+| `Evidence` | the evidence ID | Core definition fields (`$schema`, `id`, `subject`, `format`, `schema`, `visibility`, `evidence`, `commands`; opaque `[meta]` is stripped), plus `evid` (the path of the evidence file), `resolved_subject` (the subject path), and `content` (`editable` or `produced`) |
+| `Production` | `ID#production:NAME` | the fields of `[commands.NAME]` (`name`, `run`, `stdout`, `verify`, `reproduce`, `refresh`, ...) |
+| `Claim` | `ID#claim:KEY` | the fields of the manual evidence entry (`id`, `at`, `from`, `note`) |
+| `Unresolved` | the referenced target | `id`; created for a reference whose target does not exist |
 
 Paths are relative to the project root. `subject` is always set; when the evidence file
 does not declare it, `subject` holds the derived subject path.
@@ -36,12 +36,10 @@ does not declare it, `subject` holds the derived subject path.
 |-------|------|----|------------|
 | `HAS_PRODUCTION` | `Evidence` | its `Production` | none |
 | `HAS_CLAIM` | `Evidence` | its `Claim` | none |
-| `INPUT` | `Production` | `Evidence` or `Unresolved` node it reads | Core reference fields such as `ref`, `select`, `path`, `revision`, and `as` |
-| `CITES` | `Claim` | `Evidence` or `Unresolved` node it cites | Core reference fields |
-| `MEMBER_OF` | member `Evidence` | parent `Evidence` | `key`, the member's key in the list |
+| `INPUT` | `Production` | `Evidence` or `Unresolved` node it reads | Reference fields: `ref`, and optional `path`, `revision`, `at` |
+| `CITES` | `Claim` | `Evidence` or `Unresolved` node it cites | Reference fields: `ref`, and optional `path`, `revision`, `at` |
 
-All edges are directed. Graph properties expose the evidence model. Extension annotations
-are available in the original evidence definitions.
+All edges are directed. Graph properties expose the evidence model without opaque `[meta]`.
 
 ### Queries
 
@@ -175,12 +173,12 @@ $ evidence --json graph "MATCH (e:Evidence) WHERE e.id='notes'"
           "Evidence"
         ],
         "props": {
+          "$schema": "https://evidence-cli.github.io/schemas/v1/evid.schema.json",
           "content": "editable",
           "evid": "notes.md.evid",
           "id": "notes",
           "resolved_subject": "notes.md",
-          "subject": "notes.md",
-          "version": 1
+          "subject": "notes.md"
         }
       }
     ],

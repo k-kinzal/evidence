@@ -4,10 +4,47 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-/// How a subject appears in a wiki (`[extensions.wiki]`).
+/// Page metadata read from `[meta]` of an evidence file.
 ///
-/// Every pair is a page of the wiki. This table only adds what the evidence file does not say
-/// already: the title, description, and tags are the evidence file's own.
+/// Unknown fields under `[meta]` are ignored so other tools and extensions can store their own
+/// metadata alongside wiki fields.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub(crate) struct PageMeta {
+    /// Human-readable title.
+    #[serde(default)]
+    pub(crate) title: Option<String>,
+    /// One-line description.
+    #[serde(default)]
+    pub(crate) description: Option<String>,
+    /// Free-form tags.
+    #[serde(default)]
+    pub(crate) tags: Vec<String>,
+    /// Author, e.g. `ai:claude` or `human`.
+    #[serde(default)]
+    pub(crate) author: Option<String>,
+    /// Wiki-specific presentation metadata (`[meta.wiki]`).
+    #[serde(default)]
+    pub(crate) wiki: WikiPage,
+}
+
+impl PageMeta {
+    pub(crate) fn read(file: &evidence::format::EvidenceFile) -> serde_json::Result<Self> {
+        if file.meta.is_empty() {
+            return Ok(Self::default());
+        }
+        let map: serde_json::Map<String, serde_json::Value> = file
+            .meta
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        Self::deserialize(serde_json::Value::Object(map))
+    }
+}
+
+/// How a subject appears in a wiki (`[meta.wiki]`).
+///
+/// Every pair is a page of the wiki. This table adds wiki-specific settings alongside the
+/// title, description, tags, and author in `[meta]`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct WikiPage {
@@ -56,8 +93,9 @@ impl fmt::Display for PageKind {
 }
 
 impl WikiPage {
+    #[cfg(test)]
     pub(crate) fn read(file: &evidence::format::EvidenceFile) -> serde_json::Result<Self> {
-        file.extensions
+        file.meta
             .get("wiki")
             .map(Self::deserialize)
             .transpose()

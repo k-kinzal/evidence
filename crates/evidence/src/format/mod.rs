@@ -1,8 +1,8 @@
 //! The file formats: evidence files (`<subject>.evid`) and configuration files.
 //!
-//! An [`EvidenceFile`] contains a human/AI-written *definition* and separately loaded [`State`].
-//! [`parse`] validates a file's syntax, structure, and semantic rules (ids, placeholders,
-//! namespaces, …) and reports [`Diagnostic`]s.
+//! An [`EvidenceFile`] contains a declarative evidence specification and separately loaded
+//! [`State`]. [`parse`] validates syntax, structure, and file-local rules and reports
+//! [`Diagnostic`]s.
 
 mod config;
 mod diagnostic;
@@ -18,18 +18,20 @@ pub use config::{
 };
 pub use diagnostic::{Diagnostic, Severity};
 pub use document::{Parsed, evid_path, parse, render, subject_path};
+pub(crate) use evid::ExecSpec;
 pub use evid::{
-    Action, Claim, ClaimSource, ContentMode, EvidenceFile, Format, Grant, Interval, LocatorValue,
-    Output, Primary, Production, RefVersion, Reference, ReferenceDetail, StoragePolicy,
+    Command, ContentMode, EVID_SCHEMA_URL, EvidenceEntry, EvidenceFile, EvidenceSet, Format,
+    FromRefs, Interval, LocatorValue, MetaData, RefVersion, Reference, RefreshPolicy,
+    ReproduceCommand, SubjectSchema, VerifyCommand, VisibilityPolicy,
 };
 pub use evidence_ledger::objects::ObjectId;
 pub use schema::{config_schema, evid_schema};
 pub use span_select::{LineRange, Selector};
 pub use state::{
     ContentRecord, FailedAttempt, InputVersion, PendingSnapshot, PinRecord, PinnedContent,
-    PinnedReference, PlainSnapshot, ReplayGrant, ReplayState, RunRecord, RunStatus,
-    SnapshotStorage, State, SubjectObservation,
+    PinnedReference, PlainSnapshot, ReplayState, RunRecord, RunStatus, SnapshotStorage, State,
+    SubjectObservation,
 };
 
-/// Namespaced values carried by Core and interpreted by their owning extensions.
+/// Namespaced values in configuration files, interpreted by their owning extensions.
 pub type ExtensionData = std::collections::BTreeMap<String, serde_json::Value>;

@@ -1,23 +1,20 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-reconcile.registry"
+subject = "../../../../crates/evidence-reconcile/src/registry.rs"
+visibility = "public"
+
+[[evidence]]
+id = "local-state-and-locks"
+at = "lines:12-114"
+from = ["spec.extensions#heading:## Reconciliation", "spec.extensions#heading:### Local Control"]
+note = "Use a private state directory with separate controller and registry locks."
+
+[[evidence]]
+id = "persistent-gating"
+at = "lines:116-176"
+from = "spec.extensions#heading:## Reconciliation"
+note = "Atomically persist changes to registrations and queued passes, and give replacement registrations distinct revisions."
+
+[meta]
 title = "Local reconciliation registry"
 tags = ["code"]
-subject = "../../../../crates/evidence-reconcile/src/registry.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "local-state-and-locks"
-select = { lines = "12-114" }
-note = "Use a private state directory with separate controller and registry locks."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## Reconciliation" } },
-  { ref = "spec.extensions", select = { heading = "### Local Control" } },
-]
-
-[[claims]]
-id = "persistent-gating"
-select = { lines = "116-176" }
-note = "Atomically persist changes to registrations and queued passes, and give replacement registrations distinct revisions."
-evidence = [{ ref = "spec.extensions", select = { heading = "## Reconciliation" } }]

@@ -1,6 +1,6 @@
 //! Git-shared pins and snapshot references, with worktree-private execution state.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
@@ -11,7 +11,7 @@ use evidence_ledger::objects::ObjectId;
 use serde::{Deserialize, Serialize};
 
 use crate::format::{
-    self, PendingSnapshot, PinRecord, PlainSnapshot, ReplayState, SnapshotStorage, State, document,
+    self, PendingSnapshot, PinRecord, PlainSnapshot, ReplayState, SnapshotStorage, State,
 };
 use crate::layout::Layout;
 use crate::protection::{self, SharedSnapshots};
@@ -19,9 +19,21 @@ use crate::{Error, Result};
 
 const STATE_ENC_PREFIX: &[u8] = b"EVENC1";
 
+/// Active head metadata used for Ledger ID resolution and move tracking.
+#[derive(Clone, Debug)]
+pub(crate) struct HeadMeta {
+    pub(crate) id: String,
+    pub(crate) path: String,
+    pub(crate) definition_hash: Option<ObjectId>,
+    pub(crate) explicit_id: Option<String>,
+}
+
 #[derive(Default, Debug)]
 pub(crate) struct AdoptedSubjects {
     entries: BTreeMap<String, AcceptedSubject>,
+    heads: Vec<HeadMeta>,
+    by_path: BTreeMap<String, String>,
+    by_explicit: BTreeMap<String, String>,
     pub(crate) staged_public: BTreeMap<String, ObjectId>,
 }
 
@@ -69,6 +81,36 @@ impl AcceptedSubject {
 }
 
 impl AdoptedSubjects {
+    pub(crate) fn id_for_path(&self, rel: &str) -> Option<&str> {
+        self.by_path.get(rel).map(String::as_str)
+    }
+
+    pub(crate) fn id_for_explicit(&self, explicit_id: &str) -> Option<&str> {
+        self.by_explicit.get(explicit_id).map(String::as_str)
+    }
+
+    /// Finds an active head whose previous `.evid` path disappeared from disk and whose
+    /// definition digest (or explicit alias `id`) matches the newly located file.
+    pub(crate) fn match_moved(
+        &self,
+        definition_hash: ObjectId,
+        explicit_id: Option<&str>,
+        active_paths: &HashSet<String>,
+        claimed_ids: &HashSet<String>,
+    ) -> Option<String> {
+        let mut matches = self.heads.iter().filter(|meta| {
+            !active_paths.contains(&meta.path)
+                && !claimed_ids.contains(&meta.id)
+                && (meta.definition_hash == Some(definition_hash)
+                    || explicit_id.is_some() && meta.explicit_id.as_deref() == explicit_id)
+        });
+        let first = matches.next()?;
+        if matches.next().is_some() {
+            return None;
+        }
+        Some(first.id.clone())
+    }
+
     pub(crate) fn entry(&self, id: &str) -> AcceptedSubject {
         self.entries.get(id).cloned().unwrap_or_default()
     }
@@ -113,6 +155,24 @@ impl AdoptedSubjects {
             }
             if !record.deleted {
                 let record = record.opened(layout)?.unwrap_or(record);
+                let definition_hash = record.definition_revision();
+                let explicit_id = if definition_hash.is_some() {
+                    format::document::definition_in(&record.definition)
+                        .and_then(|doc| doc.get("id")?.as_str().map(str::to_owned))
+                } else {
+                    None
+                };
+                subjects.by_path.insert(record.path.clone(), id.clone());
+                if let Some(alias) = &explicit_id {
+                    subjects.by_explicit.insert(alias.clone(), id.clone());
+                }
+                subjects.by_explicit.entry(id.clone()).or_insert_with(|| id.clone());
+                subjects.heads.push(HeadMeta {
+                    id: id.clone(),
+                    path: record.path.clone(),
+                    definition_hash,
+                    explicit_id,
+                });
                 if record.adoption != AcceptedSubject::default() {
                     subjects.entries.insert(id, record.adoption);
                 }
@@ -121,15 +181,14 @@ impl AdoptedSubjects {
         Ok(subjects)
     }
 
-    pub(crate) fn state(&self, layout: &Layout, text: &str) -> Result<State, String> {
-        let id = identity(text).map_err(|e| e.to_string())?;
-        let entry = self.entries.get(&id);
-        let auth = context(&id, entry).map_err(|e| e.to_string())?;
-        if let Some(mut state) = read_local(layout, &id, &auth)? {
+    pub(crate) fn state(&self, layout: &Layout, id: &str) -> Result<State, String> {
+        let entry = self.entries.get(id);
+        let auth = context(id, entry).map_err(|e| e.to_string())?;
+        if let Some(mut state) = read_local(layout, id, &auth)? {
             // The lock is authoritative even if a worktree has a cached baseline.
             if let Some(Pins::Plain { claims }) = entry.and_then(|e| e.pins.as_ref()) {
-                for (id, pin) in claims {
-                    state.pins.entry(id.clone()).or_insert_with(|| pin.clone());
+                for (key, pin) in claims {
+                    state.pins.entry(key.clone()).or_insert_with(|| pin.clone());
                 }
             }
             if let Some(entry) = entry {
@@ -178,23 +237,21 @@ impl AdoptedSubjects {
         Ok(state)
     }
 
-    pub(crate) fn pending(&self, text: &str) -> Result<Option<PendingSnapshot>> {
-        let id = identity(text)?;
-        let Some(entry) = self.entries.get(&id) else {
+    pub(crate) fn pending(&self, id: &str) -> Result<Option<PendingSnapshot>> {
+        let Some(entry) = self.entries.get(id) else {
             return Ok(None);
         };
-        Ok(entry.pending(&context(&id, Some(entry))?))
+        Ok(entry.pending(&context(id, Some(entry))?))
     }
 
-    pub(crate) fn shared(&self, text: &str) -> Result<SharedSnapshots> {
-        Ok(self
-            .entries
-            .get(&identity(text)?)
+    pub(crate) fn shared(&self, id: &str) -> SharedSnapshots {
+        self.entries
+            .get(id)
             .map_or_else(SharedSnapshots::default, |entry| SharedSnapshots {
                 plain: entry.plain,
                 replay: entry.replay.clone(),
                 acquisition: entry.acquisition.clone(),
-            }))
+            })
     }
 
     /// Stages the private state and updates the in-memory lock in a single transaction.
@@ -202,13 +259,14 @@ impl AdoptedSubjects {
         &mut self,
         layout: &Layout,
         tx: &mut Transaction,
+        id: &str,
         text: &str,
         state: &State,
         shared: SharedSnapshots,
     ) -> Result<()> {
-        let id = identity(text)?;
-        let prior = self.state(layout, text).map_err(Error::Invalid)?;
-        let previous = self.entries.get(&id);
+        let prior = self.state(layout, id).map_err(Error::Invalid)?;
+        let previous = self.entries.get(id);
+        let parsed = format::parse(text, Path::new("definition.evid")).file;
         let pins = if let Some(previous) = previous
             && (state.pins_locked
                 || prior.pins == state.pins
@@ -218,41 +276,52 @@ impl AdoptedSubjects {
             previous.pins.clone()
         } else {
             let mut checked = BTreeMap::new();
-            publish_pins(layout, &id, text, &state.pins, |name, snapshot| {
-                if self.staged_public.get(name) == Some(&snapshot) {
-                    return true;
-                }
-                let digest = checked.entry(name.to_owned()).or_insert_with(|| {
-                    let plain = if name == id {
-                        shared.plain
-                    } else {
-                        self.entries
-                            .get(name)
-                            .and_then(|entry| entry.plain)
-                            .or_else(|| Self::for_id(layout, name).ok()?.entry(name).plain)
-                    }?;
-                    crate::plain::snapshot_id(layout, plain).ok()
-                });
-                *digest == Some(snapshot)
-            })?
+            publish_pins(
+                layout,
+                id,
+                parsed.as_ref(),
+                &state.pins,
+                |target_id, snapshot| {
+                    if self.staged_public.get(target_id) == Some(&snapshot) {
+                        return true;
+                    }
+                    let digest = checked.entry(target_id.to_owned()).or_insert_with(|| {
+                        let plain = if target_id == id {
+                            shared.plain
+                        } else {
+                            self.entries
+                                .get(target_id)
+                                .and_then(|entry| entry.plain)
+                                .or_else(|| {
+                                    Self::for_id(layout, target_id)
+                                        .ok()?
+                                        .entry(target_id)
+                                        .plain
+                                })
+                        }?;
+                        crate::plain::snapshot_id(layout, plain).ok()
+                    });
+                    *digest == Some(snapshot)
+                },
+            )?
         };
         let public_run = shared.plain.and_then(|_| {
-            let file = format::parse(text, Path::new("definition.evid")).file?;
-            let writer = file.subject_writer()?;
-            let mut run = state.runs.get(&writer.name)?.clone();
+            let file = parsed.as_ref()?;
+            let (_, cmd_name, cmd) = file.subject_producer()?;
+            let cmd = cmd?;
+            let mut run = state.runs.get(cmd_name)?.clone();
             if state.content.as_ref()?.snapshot != run.subject?
                 || run.subject_storage != Some(SnapshotStorage::Plain)
                 || run
                     .inputs
                     .values()
                     .any(|input| input.storage != Some(SnapshotStorage::Plain))
-                || writer.is_acquisition()
+                || cmd.has_reproduce()
             {
                 return None;
             }
             run.run = None;
             run.locator.clear();
-            run.claims = None;
             Some(run)
         });
         let mut entry = AcceptedSubject {
@@ -262,20 +331,16 @@ impl AdoptedSubjects {
             pins,
             acquisition: shared.acquisition,
         };
-        // Enforce mutual exclusion: confidential replay or acquisition clears public snapshot.
-        if entry.replay.is_some()
-            || entry.acquisition.is_some()
-            || format::document::definition_in(text)
-                .and_then(|doc| doc.get("productions")?.as_array().cloned())
-                .is_some_and(|productions| {
-                    productions
-                        .iter()
-                        .any(|p| p.get("acquisition").and_then(toml::Value::as_bool) == Some(true))
-                })
-        {
+        let has_reproduce = parsed
+            .as_ref()
+            .and_then(format::EvidenceFile::subject_producer)
+            .and_then(|(_, _, cmd)| cmd)
+            .is_some_and(format::Command::has_reproduce);
+        // Enforce mutual exclusion: confidential replay or reproduction lifecycle clears public snapshot.
+        if entry.replay.is_some() || entry.acquisition.is_some() || has_reproduce {
             entry.plain = None;
             entry.public_run = None;
-            if entry.acquisition.is_some() {
+            if entry.acquisition.is_some() || has_reproduce {
                 entry.replay = None;
             }
             if matches!(entry.pins, Some(Pins::Plain { .. })) {
@@ -285,16 +350,16 @@ impl AdoptedSubjects {
         let next = (entry != AcceptedSubject::default()).then_some(entry);
         if previous != next.as_ref() {
             if let Some(entry) = next {
-                self.entries.insert(id.clone(), entry);
+                self.entries.insert(id.to_owned(), entry);
             } else {
-                self.entries.remove(&id);
+                self.entries.remove(id);
             }
         }
         stage_private_state(
             layout,
             tx,
-            &id,
-            &context(&id, self.entries.get(&id))?,
+            id,
+            &context(id, self.entries.get(id))?,
             state,
         )
     }
@@ -304,15 +369,14 @@ impl AdoptedSubjects {
         &self,
         layout: &Layout,
         tx: &mut Transaction,
-        text: &str,
+        id: &str,
         state: &State,
     ) -> Result<()> {
-        let id = identity(text)?;
         stage_private_state(
             layout,
             tx,
-            &id,
-            &context(&id, self.entries.get(&id))?,
+            id,
+            &context(id, self.entries.get(id))?,
             state,
         )
     }
@@ -321,11 +385,10 @@ impl AdoptedSubjects {
         &mut self,
         layout: &Layout,
         tx: &mut Transaction,
-        text: &str,
+        id: &str,
     ) -> Result<()> {
-        let id = identity(text)?;
-        tx.stage_index(&layout.index(), "state", &id, None)?;
-        self.entries.remove(&id);
+        tx.stage_index(&layout.index(), "state", id, None)?;
+        self.entries.remove(id);
         Ok(())
     }
 }
@@ -355,16 +418,6 @@ impl AcceptedSubject {
 
 fn path(layout: &Layout) -> PathBuf {
     layout.ledger().root().join("heads")
-}
-
-pub(crate) fn identity(text: &str) -> Result<String> {
-    let definition = document::definition_in(text)
-        .ok_or_else(|| Error::Invalid("invalid evidence identity".into()))?;
-    definition
-        .get("id")
-        .and_then(toml::Value::as_str)
-        .map(str::to_owned)
-        .ok_or_else(|| Error::Invalid("missing evidence identity".into()))
 }
 
 fn context(id: &str, entry: Option<&AcceptedSubject>) -> Result<Vec<u8>> {
@@ -423,28 +476,28 @@ fn read_local(layout: &Layout, id: &str, auth: &[u8]) -> Result<Option<State>, S
 fn publish_pins(
     layout: &Layout,
     subject: &str,
-    text: &str,
+    file: Option<&format::EvidenceFile>,
     pins: &BTreeMap<String, PinRecord>,
     mut published: impl FnMut(&str, ObjectId) -> bool,
 ) -> Result<Option<Pins>> {
     if pins.is_empty() {
         return Ok(None);
     }
-    let file = format::parse(text, Path::new("definition.evid")).file;
-    let written: BTreeSet<_> = file
+    let written: BTreeSet<String> = file
         .iter()
-        .flat_map(|f| f.claims.iter().map(|c| c.id.as_str()))
+        .flat_map(|f| f.citations())
+        .map(crate::format::EvidenceEntry::key)
         .collect();
-    let public = pins.iter().all(|(id, pin)| {
-        written.contains(id.as_str())
+    let public = pins.iter().all(|(key, pin)| {
+        written.contains(key)
             && pin.content.storage == Some(SnapshotStorage::Plain)
             && published(subject, pin.content.snapshot)
             && pin.evidence.iter().all(|reference| {
                 reference.storage == Some(SnapshotStorage::Plain)
                     && reference
-                        .key
-                        .split([':', '#', '@'])
-                        .next()
+                        .target_id
+                        .as_deref()
+                        .or_else(|| reference.key.split([':', '#', '@']).next())
                         .is_some_and(|id| published(id, reference.snapshot))
             })
     });

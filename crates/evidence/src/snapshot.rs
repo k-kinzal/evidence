@@ -440,23 +440,31 @@ impl<'a> Resolver<'a> {
         self.stored(id, storage, directory)
     }
 
-    /// The version a reference resolves to.
-    pub(crate) fn version_of(&self, reference: &Reference) -> Result<Version, ResolveError> {
+    /// The version a reference declared in `from_pair` resolves to.
+    pub(crate) fn version_of(
+        &self,
+        from_pair: &Pair,
+        reference: &Reference,
+    ) -> Result<Version, ResolveError> {
         match reference.version() {
             RefVersion::Current => {
                 let pair = self
                     .ws
-                    .get(reference.id())
-                    .ok_or_else(|| ResolveError::UnknownEvidence(reference.id().to_owned()))?;
+                    .resolve_ref(from_pair, reference)
+                    .ok_or_else(|| ResolveError::UnknownEvidence(reference.target.clone()))?;
                 self.current(pair)
             }
-            RefVersion::Revision(v) => self.fixed(self.ws.get(reference.id()), v),
+            RefVersion::Revision(v) => self.fixed(self.ws.resolve_ref(from_pair, reference), v),
         }
     }
 
-    /// Resolves a reference: its version and the hash of the selected part.
-    pub(crate) fn resolve(&self, reference: &Reference) -> Result<Resolved, ResolveError> {
-        let version = self.version_of(reference)?;
+    /// Resolves a reference declared in `from_pair`: its version and the hash of the selected part.
+    pub(crate) fn resolve(
+        &self,
+        from_pair: &Pair,
+        reference: &Reference,
+    ) -> Result<Resolved, ResolveError> {
+        let version = self.version_of(from_pair, reference)?;
         let fragment = self.fragment(&version, reference.path(), reference.selector())?;
         Ok(Resolved { version, fragment })
     }

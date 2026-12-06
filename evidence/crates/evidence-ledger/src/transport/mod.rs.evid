@@ -1,20 +1,19 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.transport.mod"
+subject = "../../../../../crates/evidence-ledger/src/transport/mod.rs"
+visibility = "public"
+
+[evidence]
+id = "peer-transport"
+from = [
+  "agents#heading:#### Decentralization",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## Peer transport",
+  "spec.extensions#heading:## The Daemon",
+  "spec.extensions#heading:### Resource Limits",
+]
+note = "Implements Ledger peer transports (filesystem, in-memory, and length-prefixed TLS/TCP protocol), range-based record sync, object exchange, and server limits."
+
+[meta]
 title = "crates/evidence-ledger/src/transport/mod.rs"
 tags = ["code"]
-subject = "../../../../../crates/evidence-ledger/src/transport/mod.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "peer-transport"
-select = { whole = true }
-note = "Implements Ledger peer transports (filesystem, in-memory, and length-prefixed TLS/TCP protocol), range-based record sync, object exchange, and server limits."
-evidence = [
-  { ref = "agents", select = { heading = "#### Decentralization" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.ledger", select = { heading = "## Peer transport" } },
-  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-]

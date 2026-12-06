@@ -1,25 +1,23 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.span-select.yaml"
+subject = "../../../../crates/span-select/src/yaml.rs"
+visibility = "public"
+
+[[evidence]]
+id = "yaml-projection"
+at = "lines:1-184"
+from = "spec.interfaces#heading:### Structured Data Pointers"
+note = "Reads YAML as a JSON-compatible tree and preserves UTF-8 source coordinates for its nodes."
+
+[[evidence]]
+id = "yaml-selection"
+at = "lines:186-211"
+from = [
+  "spec.interfaces#heading:### Structured Data Pointers",
+  "spec.freshness#heading:## Sameness of Content",
+]
+note = "Selects one YAML value by its RFC 6901 pointer and produces compact JSON for comparison."
+
+[meta]
 title = "crates/span-select/src/yaml.rs"
 tags = ["code"]
-subject = "../../../../crates/span-select/src/yaml.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "yaml-projection"
-select = { lines = "1-184" }
-note = "Reads YAML as a JSON-compatible tree and preserves UTF-8 source coordinates for its nodes."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
-]
-
-[[claims]]
-id = "yaml-selection"
-select = { lines = "186-211" }
-note = "Selects one YAML value by its RFC 6901 pointer and produces compact JSON for comparison."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
-  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
-]

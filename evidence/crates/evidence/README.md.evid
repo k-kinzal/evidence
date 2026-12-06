@@ -1,177 +1,140 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "readme.evidence"
+subject = "../../../crates/evidence/README.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-15"
+from = [
+  "spec.interfaces#heading:## The Rust Client",
+  "agents#heading:## Architecture",
+  "spec.overview#heading:## Components",
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "code.evidence.lib#lines:1-26",
+  "code.evidence.project#lines:1-25",
+  "code.evidence.project#lines:27-38",
+  "manifest.evidence#lines:1-10",
+]
+note = "Core exposes the project API used by the client and extensions."
+
+[[evidence]]
+id = "extension-contract"
+at = "lines:21"
+from = ["spec.interfaces#heading:## The Rust Client", "code.evidence.extension#lines:9-19"]
+note = "The Core trait defines the typed extension contract used for client registration."
+
+[[evidence]]
+id = "inspection-and-portable-definitions"
+at = "lines:23-31"
+from = [
+  "spec.extensions#heading:### Boundary of the Core",
+  "code.evidence.update",
+  "test.evidence.format",
+]
+note = "Core exposes structured inspection results and renders the portable definition with its annotations."
+
+[[evidence]]
+id = "interface-example"
+at = "lines:37-65"
+from = [
+  "spec.interfaces#heading:### Keys by Concept",
+  "spec.updating#heading:## Updating and Pinning",
+  "spec.verification#heading:## Claim Coverage",
+  "code.evidence.lib#lines:78-81",
+  "code.evidence.project#lines:71-80",
+  "code.evidence.project#lines:97-114",
+  "code.evidence.project#lines:177-202",
+  "code.evidence.project#lines:204-228",
+  "code.evidence.project#lines:314-316",
+  "code.evidence.project#lines:366-371",
+  "code.evidence.project#lines:371",
+  "code.evidence.format.evid#lines:523-531",
+  "test.evidence.project#lines:1021-1126",
+]
+note = "A compiled doctest that initializes a project, writes a hand-written subject with a whole `[[primary]]` part, updates, pins an explicit target, lists statuses and checks full coverage; the README is included as a doctest, and the Project methods it calls are those of the project module."
+
+[[evidence]]
+id = "interface-methods"
+at = "lines:67-80"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.interfaces#heading:### Output",
+  "spec.ledger#heading:## Immutability",
+  "spec.ledger#heading:## The Object Store",
+  "code.evidence.project#lines:97-114",
+  "code.evidence.project#lines:162-175",
+  "code.evidence.project#lines:314-318",
+  "code.evidence.project#lines:326-335",
+  "code.evidence.project#lines:337-352",
+  "code.evidence.project#lines:354-364",
+  "code.evidence.project#lines:371-450",
+  "code.evidence.project#lines:451-464",
+  "code.evidence.project#lines:466-526",
+  "code.evidence.project#lines:559-568",
+  "code.evidence.project#lines:570-601",
+  "code.evidence.update#lines:548-555",
+  "code.evidence.update",
+]
+note = "Lists the Core project methods for inspection, updates, history, and store management. Worktree updates hold the project lock."
+
+[[evidence]]
+id = "format-module"
+at = "lines:82-86"
+from = [
+  "spec.interfaces#heading:## Validation",
+  "code.evidence.format.mod#lines:1-6",
+  "code.evidence.format.mod#lines:15-32",
+  "code.evidence.format.schema#lines:12-58",
+  "code.evidence.format.schema#lines:60-80",
+  "test.evidence.format#lines:162-242",
+  "test.evidence.format",
+]
+note = "The public `format` module: the file format types, parsing with schema and semantic diagnostics, and the two schema generators; the validation layers of the specification define what parsing checks, and the format module exports these items."
+
+[[evidence]]
+id = "inside"
+at = "heading:## Inside"
+from = [
+  "agents#heading:## Architecture",
+  "code.evidence.lib#lines:28-60",
+  "code.evidence.lib#lines:58-75",
+  "code.evidence.project#lines:1-25",
+  "code.evidence.layout#lines:1-12",
+  "code.evidence.workspace#lines:1-16",
+  "code.evidence.update#lines:1-32",
+  "code.evidence.status#lines:1-20",
+  "code.evidence.coverage#lines:1-186",
+  "code.evidence.pin#lines:1-26",
+  "code.evidence.distributed.store",
+  "code.evidence.store#lines:1-10",
+  "code.evidence.validate#lines:1-10",
+  "code.evidence.format.mod#lines:1-6",
+]
+note = "The crate exports the format and distributed modules and groups its internal modules by responsibility."
+
+[[evidence]]
+id = "tests"
+at = "heading:## Tests"
+from = [
+  "spec.readme#lines:30-37",
+  "test.evidence.acceptance#lines:1-11",
+  "test.evidence.project#lines:1-49",
+  "test.evidence.project#lines:1021-1126",
+  "test.evidence.project#lines:1196-1233",
+  "test.evidence.project#lines:1235-1281",
+  "test.evidence.project#lines:1283-1331",
+  "test.evidence.project#lines:1370-1444",
+  "test.evidence.project#lines:2134-2203",
+  "test.evidence.format#lines:1-9",
+  "test.evidence.format",
+  "code.evidence.graph_props#lines:65-90",
+  "test.evidence.unit.journal_recovery#lines:1-3",
+  "test.evidence.unit.journal_recovery#lines:69-81",
+  "manifest.workspace#lines:53-96",
+]
+note = "Describes the test suites (acceptance workflows, end-to-end Project tests, format diagnostics and schemas, unit and property tests of planning and journal recovery) and that they run real programs on Unix; the test files' headers and the cited tests show this, though the list omits tests/add.rs."
+
+[meta]
 title = "evidence"
 tags = ["docs"]
-subject = "../../../crates/evidence/README.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-15" }
-note = "Core exposes the project API used by the client and extensions."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "agents", select = { heading = "## Architecture" } },
-  { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "code.evidence.lib", select = { lines = "1-26" } },
-  { ref = "code.evidence.project", select = { lines = "1-25" } },
-  { ref = "code.evidence.project", select = { lines = "27-38" } },
-  { ref = "manifest.evidence", select = { lines = "1-10" } },
-]
-
-[[claims]]
-id = "extension-contract"
-select = { lines = 21 }
-note = "The Core trait defines the typed extension contract used for client registration."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "code.evidence.extension", select = { lines = "9-19" } },
-]
-
-[[claims]]
-id = "inspection-and-portable-definitions"
-select = { lines = "23-31" }
-note = "Core exposes structured inspection results and renders the portable definition with its annotations."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-  { ref = "code.evidence.update", select = { whole = true } },
-  { ref = "test.evidence.format", select = { lines = "509-573" } },
-]
-
-[[claims]]
-id = "interface-example"
-select = { lines = "37-65" }
-note = "A compiled doctest that initializes a project, writes a hand-written subject with a whole `[[primary]]` part, updates, pins an explicit target, lists statuses and checks full coverage; the README is included as a doctest, and the Project methods it calls are those of the project module."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence.lib", select = { lines = "78-81" } },
-  { ref = "code.evidence.project", select = { lines = "71-80" } },
-  { ref = "code.evidence.project", select = { lines = "97-114" } },
-  { ref = "code.evidence.project", select = { lines = "177-202" } },
-  { ref = "code.evidence.project", select = { lines = "204-228" } },
-  { ref = "code.evidence.project", select = { lines = "314-316" } },
-  { ref = "code.evidence.project", select = { lines = "366-371" } },
-  { ref = "code.evidence.project", select = { lines = 371 } },
-  { ref = "code.evidence.format.evid", select = { lines = "523-531" } },
-  { ref = "test.evidence.project", select = { lines = "1021-1126" } },
-]
-
-[[claims]]
-id = "interface-methods"
-select = { lines = "67-80" }
-note = "Lists the Core project methods for inspection, updates, history, and store management. Worktree updates hold the project lock."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence.project", select = { lines = "97-114" } },
-  { ref = "code.evidence.project", select = { lines = "162-175" } },
-  { ref = "code.evidence.project", select = { lines = "314-318" } },
-  { ref = "code.evidence.project", select = { lines = "326-335" } },
-  { ref = "code.evidence.project", select = { lines = "337-352" } },
-  { ref = "code.evidence.project", select = { lines = "354-364" } },
-  { ref = "code.evidence.project", select = { lines = "371-450" } },
-  { ref = "code.evidence.project", select = { lines = "451-464" } },
-  { ref = "code.evidence.project", select = { lines = "466-526" } },
-  { ref = "code.evidence.project", select = { lines = "559-568" } },
-  { ref = "code.evidence.project", select = { lines = "570-601" } },
-  { ref = "code.evidence.update", select = { lines = "548-555" } },
-  { ref = "code.evidence.update", select = { whole = true } },
-]
-
-[[claims]]
-id = "format-module"
-select = { lines = "82-86" }
-note = "The public `format` module: the file format types, parsing with schema and semantic diagnostics, and the two schema generators; the validation layers of the specification define what parsing checks, and the format module exports these items."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.format.mod", select = { lines = "1-6" } },
-  { ref = "code.evidence.format.mod", select = { lines = "15-32" } },
-  { ref = "code.evidence.format.schema", select = { lines = "12-58" } },
-  { ref = "code.evidence.format.schema", select = { lines = "60-80" } },
-  { ref = "test.evidence.format", select = { lines = "162-242" } },
-  { ref = "test.evidence.format", select = { lines = "572-596" } },
-]
-
-[[claims]]
-id = "update-steps"
-select = { heading = "## What update does for one production" }
-note = "The six steps of an update (plan in topological order with parallel levels, materialize the exact input versions, run without a shell under a timeout, check form, schema, namespaces and `[verify]`, adopt everything atomically through the journal or keep the old result, propagate) as the Updating chapter defines them; the update, exec and journal code implement them and the acceptance tests check adoption, failure and pinning rules."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
-  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
-  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-  { ref = "spec.updating", select = { heading = "## When a Run Fails" } },
-  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
-  { ref = "spec.updating", select = { heading = "## Propagation" } },
-  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
-  { ref = "code.evidence.update", select = { lines = "614-691" } },
-  { ref = "code.evidence.update", select = { lines = "746-786" } },
-  { ref = "code.evidence.update", select = { lines = "832-927" } },
-  { ref = "code.evidence.update", select = { lines = "1001-1062" } },
-  { ref = "code.evidence.update", select = { lines = "1064-1092" } },
-  { ref = "code.evidence.update", select = { lines = "1273-1337" } },
-  { ref = "code.evidence.update", select = { lines = "1339-1424" } },
-  { ref = "code.evidence.update", select = { lines = "1456-1490" } },
-  { ref = "code.evidence.update", select = { lines = "588-612" } },
-  { ref = "code.evidence.exec", select = { lines = "117-153" } },
-  { ref = "code.evidence.exec", select = { lines = "314-343" } },
-  { ref = "code.evidence.journal", select = { lines = "1-20" } },
-  { ref = "test.evidence.acceptance", select = { lines = "230-247" } },
-  { ref = "test.evidence.acceptance", select = { lines = "582-642" } },
-  { ref = "test.evidence.acceptance", select = { lines = "708-726" } },
-  { ref = "test.evidence.acceptance", select = { lines = "728-755" } },
-  { ref = "test.evidence.acceptance", select = { lines = "921-960" } },
-  { ref = "test.evidence.project", select = { lines = "1283-1331" } },
-]
-
-[[claims]]
-id = "inside"
-select = { heading = "## Inside" }
-note = "The crate exports the format and distributed modules and groups its internal modules by responsibility."
-evidence = [
-  { ref = "agents", select = { heading = "## Architecture" } },
-  { ref = "code.evidence.lib", select = { lines = "28-60" } },
-  { ref = "code.evidence.lib", select = { lines = "58-75" } },
-  { ref = "code.evidence.project", select = { lines = "1-25" } },
-  { ref = "code.evidence.layout", select = { lines = "1-12" } },
-  { ref = "code.evidence.workspace", select = { lines = "1-16" } },
-  { ref = "code.evidence.update", select = { lines = "1-32" } },
-  { ref = "code.evidence.status", select = { lines = "1-20" } },
-  { ref = "code.evidence.coverage", select = { lines = "1-186" } },
-  { ref = "code.evidence.pin", select = { lines = "1-26" } },
-  { ref = "code.evidence.distributed.store", select = { whole = true } },
-  { ref = "code.evidence.store", select = { lines = "1-10" } },
-  { ref = "code.evidence.validate", select = { lines = "1-10" } },
-  { ref = "code.evidence.format.mod", select = { lines = "1-6" } },
-]
-
-[[claims]]
-id = "tests"
-select = { heading = "## Tests" }
-note = "Describes the test suites (acceptance workflows, end-to-end Project tests, format diagnostics and schemas, unit and property tests of planning and journal recovery) and that they run real programs on Unix; the test files' headers and the cited tests show this, though the list omits tests/add.rs."
-evidence = [
-  { ref = "spec.readme", select = { lines = "30-37" } },
-  { ref = "test.evidence.acceptance", select = { lines = "1-11" } },
-  { ref = "test.evidence.project", select = { lines = "1-49" } },
-  { ref = "test.evidence.project", select = { lines = "1021-1126" } },
-  { ref = "test.evidence.project", select = { lines = "1196-1233" } },
-  { ref = "test.evidence.project", select = { lines = "1235-1281" } },
-  { ref = "test.evidence.project", select = { lines = "1283-1331" } },
-  { ref = "test.evidence.project", select = { lines = "1370-1444" } },
-  { ref = "test.evidence.project", select = { lines = "2134-2203" } },
-  { ref = "test.evidence.format", select = { lines = "1-9" } },
-  { ref = "test.evidence.format", select = { lines = "572-596" } },
-  { ref = "code.evidence.graph_props", select = { lines = "65-90" } },
-  { ref = "test.evidence.unit.journal_recovery", select = { lines = "1-3" } },
-  { ref = "test.evidence.unit.journal_recovery", select = { lines = "69-81" } },
-  { ref = "manifest.workspace", select = { lines = "53-96" } },
-]

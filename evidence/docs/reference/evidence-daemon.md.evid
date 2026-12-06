@@ -1,133 +1,137 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.evidence-daemon"
+subject = "../../../docs/reference/evidence-daemon.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-5"
+from = [
+  "spec.extensions#heading:## The Daemon",
+  "spec.interfaces#heading:## Extensions",
+  "code.evidence-cli.extensions#lines:15-88",
+  "doc.reference.extensions#lines:1",
+]
+note = "Top-anchored: the title and the note that `evidence daemon` is the separately installed Extension `evidence-daemon`, which the CLI runs as `evidence-NAME`."
+
+[[evidence]]
+id = "name"
+at = "heading:## Name"
+from = ["spec.extensions#heading:## The Daemon", "code.evidence-daemon.main#lines:1-18"]
+note = "The daemon is a TCP peer for the Ledger's records and their content, as the spec and the program's header say."
+
+[[evidence]]
+id = "synopsis"
+at = "heading:## Synopsis"
+from = [
+  "spec.extensions#heading:### What the Daemon Serves",
+  "code.evidence-daemon.main#lines:1-18",
+]
+note = "`-C`/`--directory` and `--listen` are the daemon's only options."
+
+[[evidence]]
+id = "description-serving"
+at = "lines:16-39"
+from = [
+  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions#heading:### Fetching Records",
+  "spec.extensions#heading:### Transport Authentication",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-daemon.cli#lines:132-185",
+]
+note = "The daemon serves Ledger records and shared objects. Network connections use mutual TLS. Pushes require an allowed branch and source address."
+
+[[evidence]]
+id = "description-push-checks-and-limits"
+at = "lines:42-59"
+from = [
+  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions#heading:### Resource Limits",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence-daemon.main#lines:20-26",
+  "test.evidence-daemon.cli#lines:215-240",
+  "test.evidence-daemon.cli#lines:242-273",
+]
+note = "The order of checks on an offered record, the acknowledgment of a held record on a branch the client may not write, reading the records at the first request and configuration once at start, the 32-session, 30-second idle and 16 MiB limits, and the `warn` default of `EVIDENCE_LOG` follow the spec and the server code; the tests show a denied push and the policy read at start."
+
+[[evidence]]
+id = "options"
+at = "heading:## Options"
+from = [
+  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.interfaces#heading:## Extensions",
+  "code.evidence-daemon.main#lines:1-18",
+  "code.evidence-cli.extensions#lines:15-88",
+]
+note = "`-C`/`--directory` defaults to `.`, `--listen` defaults to `127.0.0.1:7467`, and `evidence -C DIR daemon` works because the CLI runs Extensions in the `-C` directory."
+
+[[evidence]]
+id = "configuration"
+at = "heading:## Configuration"
+from = [
+  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions#heading:### Resource Limits",
+  "spec.interfaces#heading:## Configuration",
+  "code.evidence-daemon.lib",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-ledger.transport",
+  "test.evidence-daemon.cli#lines:84-130",
+]
+note = "`extensions.daemon.receive`, `extensions.daemon.write.BRANCH` with `*` as fallback only for branches without an entry and address-family-specific CIDR rules, `push_bytes` (256 MiB) and `peer_bytes` (4 GiB, persisted under `local/daemon`), and refusal to start on an invalid address or branch follow the spec, the configuration type, and the write policy; the unit tests check the rules and limits."
+
+[[evidence]]
+id = "output"
+at = "heading:## Output"
+from = [
+  "spec.interfaces#heading:### Output",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence-cli.main#lines:45-61",
+]
+note = "The daemon prints nothing on success; a session error is sent to the client, which reports it prefixed with `peer:`."
+
+[[evidence]]
+id = "exit-status"
+at = "heading:## Exit Status"
+from = [
+  "spec.extensions#heading:### Resource Limits",
+  "code.evidence-daemon.main#lines:20-26",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-daemon.cli#lines:58-82",
+]
+note = "A missing directory, a directory outside a project, invalid configuration, or an address in use ends the daemon with a non-zero status (1), per the spec and the startup test."
+
+[[evidence]]
+id = "examples"
+at = "heading:## Examples"
+from = [
+  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions#heading:### Resource Limits",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence-cli.commands#lines:50-77",
+  "code.evidence.distributed.mod#lines:38-86",
+  "test.evidence-daemon.cli#lines:132-185",
+  "test.evidence-daemon.cli#lines:187-213",
+  "test.evidence-daemon.cli#lines:215-240",
+  "test.evidence-ledger.transport",
+]
+note = "Serving a bare peer or worktree, cloning from it as `origin`, and pushes refused as read-only, denied for the branch or address family, or over `push_bytes`, then accepted with nothing left to send on repetition, as the daemon CLI tests and the transport tests show."
+
+[[evidence]]
+id = "see-also"
+at = "heading:## See Also"
+from = [
+  "spec.extensions#heading:## The Daemon",
+  "doc.book.server.daemon#lines:1",
+  "doc.book.server.protocols#lines:1",
+  "doc.book.server.bare-peers#lines:1",
+  "doc.book.internals.ledger#lines:1",
+  "doc.reference.evidence-push#lines:1",
+  "doc.reference.evidence-clone#lines:1",
+  "doc.reference.evidence-update#lines:1",
+  "doc.reference.evidence-config#lines:1",
+]
+note = "Navigational links to the book's server and internals chapters and the push, clone, update, and config references."
+
+[meta]
 title = "evidence daemon"
 tags = ["docs"]
-subject = "../../../docs/reference/evidence-daemon.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-5" }
-note = "Top-anchored: the title and the note that `evidence daemon` is the separately installed Extension `evidence-daemon`, which the CLI runs as `evidence-NAME`."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
-  { ref = "doc.reference.extensions", select = { lines = "1" } },
-]
-
-[[claims]]
-id = "name"
-select = { heading = "## Name" }
-note = "The daemon is a TCP peer for the Ledger's records and their content, as the spec and the program's header say."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "1-18" } }]
-
-[[claims]]
-id = "synopsis"
-select = { heading = "## Synopsis" }
-note = "`-C`/`--directory` and `--listen` are the daemon's only options."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "1-18" } }]
-
-[[claims]]
-id = "description-serving"
-select = { lines = "16-39" }
-note = "The daemon serves Ledger records and shared objects. Network connections use mutual TLS. Pushes require an allowed branch and source address."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
-  { ref = "spec.extensions", select = { heading = "### Transport Authentication" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "132-185" } }]
-
-[[claims]]
-id = "description-push-checks-and-limits"
-select = { lines = "42-59" }
-note = "The order of checks on an offered record, the acknowledgment of a held record on a branch the client may not write, reading the records at the first request and configuration once at start, the 32-session, 30-second idle and 16 MiB limits, and the `warn` default of `EVIDENCE_LOG` follow the spec and the server code; the tests show a denied push and the policy read at start."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "242-273" } }]
-
-[[claims]]
-id = "options"
-select = { heading = "## Options" }
-note = "`-C`/`--directory` defaults to `.`, `--listen` defaults to `127.0.0.1:7467`, and `evidence -C DIR daemon` works because the CLI runs Extensions in the `-C` directory."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } }]
-
-[[claims]]
-id = "configuration"
-select = { heading = "## Configuration" }
-note = "`extensions.daemon.receive`, `extensions.daemon.write.BRANCH` with `*` as fallback only for branches without an entry and address-family-specific CIDR rules, `push_bytes` (256 MiB) and `peer_bytes` (4 GiB, persisted under `local/daemon`), and refusal to start on an invalid address or branch follow the spec, the configuration type, and the write policy; the unit tests check the rules and limits."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "spec.interfaces", select = { heading = "## Configuration" } },
-  { ref = "code.evidence-daemon.lib" },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-ledger.transport", select = { whole = true } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "84-130" } }]
-
-[[claims]]
-id = "output"
-select = { heading = "## Output" }
-note = "The daemon prints nothing on success; a session error is sent to the client, which reports it prefixed with `peer:`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence-cli.main", select = { lines = "45-61" } }]
-
-[[claims]]
-id = "exit-status"
-select = { heading = "## Exit Status" }
-note = "A missing directory, a directory outside a project, invalid configuration, or an address in use ends the daemon with a non-zero status (1), per the spec and the startup test."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "58-82" } }]
-
-[[claims]]
-id = "examples"
-select = { heading = "## Examples" }
-note = "Serving a bare peer or worktree, cloning from it as `origin`, and pushes refused as read-only, denied for the branch or address family, or over `push_bytes`, then accepted with nothing left to send on repetition, as the daemon CLI tests and the transport tests show."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "132-185" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "187-213" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } },
-  { ref = "test.evidence-ledger.transport", select = { whole = true } },
-]
-
-
-[[claims]]
-id = "see-also"
-select = { heading = "## See Also" }
-note = "Navigational links to the book's server and internals chapters and the push, clone, update, and config references."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "doc.book.server.daemon", select = { lines = "1" } },
-  { ref = "doc.book.server.protocols", select = { lines = "1" } },
-  { ref = "doc.book.server.bare-peers", select = { lines = "1" } },
-  { ref = "doc.book.internals.ledger", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-push", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-clone", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-update", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-config", select = { lines = "1" } },
-]

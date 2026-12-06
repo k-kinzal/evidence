@@ -1,45 +1,36 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-cli.main"
+subject = "../../../../crates/evidence-cli/src/main.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-12"
+from = ["spec.interfaces#heading:## The Command Line", "spec.overview#heading:## Components"]
+note = "The `evidence` binary of the CLI component and the modules that make up its command line."
+
+[[evidence]]
+id = "extension-dispatch"
+at = "lines:14-30"
+from = [
+  "spec.interfaces#heading:## Extensions",
+  "code.evidence-cli.extensions#lines:15-88",
+  "code.evidence-cli.extensions#lines:90-158",
+]
+note = "Answer introspection flags first and use the client-backed process adapter for an external command."
+
+[[evidence]]
+id = "log-filter"
+at = "lines:31-44"
+from = ["spec.interfaces#heading:### Global Options", "spec.interfaces#heading:### Output"]
+note = "`-v` raises the log level step by step and `EVIDENCE_LOG` sets the filter directly; logging is written to standard error."
+
+[[evidence]]
+id = "exit-status-and-error-envelope"
+at = "lines:45-61"
+from = ["spec.interfaces#heading:### Exit Status", "spec.interfaces#heading:### Output"]
+note = "Maps the command's result to its exit status and reports a failure as `error: …`, or as the JSON error envelope on standard error with `--json`, exiting 2."
+
+[meta]
 title = "crates/evidence-cli/src/main.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-cli/src/main.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-12" }
-note = "The `evidence` binary of the CLI component and the modules that make up its command line."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## The Command Line" } },
-  { ref = "spec.overview", select = { heading = "## Components" } },
-]
-
-[[claims]]
-id = "extension-dispatch"
-select = { lines = "14-30" }
-note = "Answer introspection flags first and use the client-backed process adapter for an external command."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "15-88" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
-]
-
-[[claims]]
-id = "log-filter"
-select = { lines = "31-44" }
-note = "`-v` raises the log level step by step and `EVIDENCE_LOG` sets the filter directly; logging is written to standard error."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-]
-
-[[claims]]
-id = "exit-status-and-error-envelope"
-select = { lines = "45-61" }
-note = "Maps the command's result to its exit status and reports a failure as `error: …`, or as the JSON error envelope on standard error with `--json`, exiting 2."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-]

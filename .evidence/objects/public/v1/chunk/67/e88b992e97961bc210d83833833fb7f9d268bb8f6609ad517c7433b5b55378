@@ -1,0 +1,627 @@
+{
+  "$defs": {
+    "Command": {
+      "additionalProperties": false,
+      "description": "Command lifecycle definition (`[commands.<name>]`).",
+      "properties": {
+        "cwd": {
+          "description": "Working directory, relative to the `.evid` directory. Defaults to its directory.",
+          "type": "string"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Extra environment variables for the program.",
+          "type": "object"
+        },
+        "refresh": {
+          "$ref": "#/$defs/RefreshPolicy",
+          "description": "Optional refresh schedule (excluded from the method fingerprint)."
+        },
+        "reproduce": {
+          "$ref": "#/$defs/ReproduceCommand",
+          "description": "Optional reproduction lifecycle: record version locators and reacquire specific versions."
+        },
+        "run": {
+          "description": "Program and arguments (executed without a shell).",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "stdin": {
+          "description": "File fed to the program's standard input (relative to the `.evid` directory).",
+          "type": "string"
+        },
+        "stdout": {
+          "description": "Capture standard output directly to `{output}`.",
+          "type": "boolean"
+        },
+        "timeout": {
+          "$ref": "#/$defs/Interval",
+          "description": "Kill the program after this long (default: `execution.timeout` from config)."
+        },
+        "verify": {
+          "$ref": "#/$defs/VerifyCommand",
+          "description": "Optional procedural check run on every candidate subject before adoption."
+        }
+      },
+      "required": [
+        "run"
+      ],
+      "type": "object"
+    },
+    "EvidenceEntry": {
+      "additionalProperties": false,
+      "description": "One evidence declaration: manual citation (`from`) or automated production/acquisition (`by`).",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Selector",
+          "description": "Range of the subject this evidence applies to. Omitted means the whole subject."
+        },
+        "by": {
+          "description": "Name of the `[commands.<name>]` lifecycle that produces or acquires the subject.",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "type": "string"
+        },
+        "from": {
+          "$ref": "#/$defs/FromRefs",
+          "description": "Knowledge this entry rests on: citations for manual entries, inputs for automated ones."
+        },
+        "id": {
+          "description": "Optional explicit identifier for this entry.",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "note": {
+          "description": "Free-form note explaining the grounds.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "EvidenceSet": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EvidenceEntry"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/EvidenceEntry"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "Single `[evidence]` declaration or array of `[[evidence]]` declarations."
+    },
+    "Format": {
+      "description": "Subject format.",
+      "oneOf": [
+        {
+          "const": "json",
+          "description": "JSON document.",
+          "type": "string"
+        },
+        {
+          "const": "jsonl",
+          "description": "JSON Lines (one JSON value per line); schemas apply to each line.",
+          "type": "string"
+        },
+        {
+          "const": "toml",
+          "description": "TOML document.",
+          "type": "string"
+        },
+        {
+          "const": "yaml",
+          "description": "YAML document.",
+          "type": "string"
+        },
+        {
+          "const": "xml",
+          "description": "XML document.",
+          "type": "string"
+        },
+        {
+          "const": "html",
+          "description": "HTML document.",
+          "type": "string"
+        },
+        {
+          "const": "csv",
+          "description": "Comma-separated records.",
+          "type": "string"
+        },
+        {
+          "const": "tsv",
+          "description": "Tab-separated records.",
+          "type": "string"
+        },
+        {
+          "const": "markdown",
+          "description": "Markdown text.",
+          "type": "string"
+        },
+        {
+          "const": "text",
+          "description": "Plain text.",
+          "type": "string"
+        },
+        {
+          "const": "directory",
+          "description": "A directory.",
+          "type": "string"
+        },
+        {
+          "const": "binary",
+          "description": "Opaque binary data.",
+          "type": "string"
+        }
+      ]
+    },
+    "FromRefs": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Reference"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/Reference"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/Reference"
+          },
+          "type": "object"
+        }
+      ],
+      "description": "One reference, a list of references, or a map of named references (for automated commands)."
+    },
+    "Interval": {
+      "description": "Duration such as `30m`, `6h`, `1d`, `2weeks`.",
+      "pattern": "^\\s*[0-9]+\\s*[a-zA-Z]+(\\s*[0-9]+\\s*[a-zA-Z]+)*\\s*$",
+      "type": "string"
+    },
+    "LineRange": {
+      "anyOf": [
+        {
+          "pattern": "^\\s*[1-9][0-9]*\\s*(-\\s*[1-9][0-9]*\\s*)?$",
+          "type": "string"
+        },
+        {
+          "minimum": 1,
+          "type": "integer"
+        }
+      ],
+      "description": "1-based inclusive line range: `N` or `START-END`."
+    },
+    "LocatorValue": {
+      "anyOf": [
+        {
+          "description": "A fixed value; placeholders except `{env.NAME}` are expanded.",
+          "type": "string"
+        },
+        {
+          "description": "A command (no shell) whose trimmed standard output is the value.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "A locator entry: a value or a command printing the value."
+    },
+    "Reference": {
+      "anyOf": [
+        {
+          "description": "Shorthand reference (`target[:path][@sha256:<64hex>][#<selector>]`).",
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/ReferenceObject"
+        }
+      ],
+      "description": "Reference to another piece of knowledge: shorthand string (`target[:path][@sha256:...][#selector]`) or full object."
+    },
+    "ReferenceObject": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Selector",
+          "description": "Part of the referenced subject; only changes of this part count."
+        },
+        "path": {
+          "description": "For directory subjects: path of the file inside the directory.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "ref": {
+          "description": "Target path or explicit alias ID.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "revision": {
+          "$ref": "#/$defs/SnapshotIdSchema",
+          "description": "Fixed version (`sha256:...`). Without it, follows the current version."
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "type": "object"
+    },
+    "RefreshPolicy": {
+      "additionalProperties": false,
+      "description": "Refresh policy (`[commands.<name>.refresh]`).",
+      "properties": {
+        "interval": {
+          "$ref": "#/$defs/Interval",
+          "description": "Minimum time between runs on a plain `evidence update`."
+        }
+      },
+      "required": [
+        "interval"
+      ],
+      "type": "object"
+    },
+    "ReproduceCommand": {
+      "additionalProperties": false,
+      "description": "Reproduction phase (`[commands.<name>.reproduce]`): locate observed versions and reacquire them.",
+      "properties": {
+        "cwd": {
+          "description": "Working directory during reacquisition.",
+          "type": "string"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Extra environment variables during reacquisition.",
+          "type": "object"
+        },
+        "locate": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LocatorValue"
+          },
+          "description": "Version locators evaluated after each successful `run`: fixed strings or commands.",
+          "type": "object"
+        },
+        "run": {
+          "description": "Command that reacquires a previously recorded version using `{locate.KEY}` placeholders.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "stdin": {
+          "description": "File fed to standard input during reacquisition.",
+          "type": "string"
+        },
+        "stdout": {
+          "description": "Capture standard output to `{output}` during reacquisition.",
+          "type": "boolean"
+        },
+        "timeout": {
+          "$ref": "#/$defs/Interval",
+          "description": "Timeout for reacquisition."
+        }
+      },
+      "type": "object"
+    },
+    "Selector": {
+      "anyOf": [
+        {
+          "description": "Shorthand selector (`lines:10-20`, `heading:## Title`, `json:/a/0`, `marker:name`, …).",
+          "pattern": "^(lines:\\s*[1-9][0-9]*\\s*(-\\s*[1-9][0-9]*\\s*)?|(heading|xpath|css|csv|tsv|text|marker):.+|(json|jsonl|yaml|toml):.*)$",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/SelectorObject"
+        }
+      ],
+      "description": "Names a part of a document: shorthand `<kind>:<value>` string or single-key object."
+    },
+    "SelectorObject": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A 1-based inclusive line range.",
+          "properties": {
+            "lines": {
+              "$ref": "#/$defs/LineRange"
+            }
+          },
+          "required": [
+            "lines"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A Markdown section by heading text. Leading `#`s, if given, also constrain the level.",
+          "properties": {
+            "heading": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "heading"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 JSON Pointer.",
+          "properties": {
+            "json": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "json"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into JSON Lines, treated as an array of nonblank records.",
+          "properties": {
+            "jsonl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "jsonl"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into a JSON-compatible YAML document.",
+          "properties": {
+            "yaml": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "yaml"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into a TOML document.",
+          "properties": {
+            "toml": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "toml"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An `XPath` 1.0 expression selecting one XML node with a source range.",
+          "properties": {
+            "xpath": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "xpath"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A CSS selector matching one source-backed HTML element.",
+          "properties": {
+            "css": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "css"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A CSV fragment: `row=2`, `row=2-4`, or `cell=2,3`.",
+          "properties": {
+            "csv": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "csv"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A TSV fragment with the same coordinates as CSV and tab-separated fields.",
+          "properties": {
+            "tsv": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tsv"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A percent-encoded text directive matching one excerpt of the source.",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Lines between a `span:NAME` marker line and a `/span:NAME` marker line.",
+          "properties": {
+            "marker": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "marker"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "SnapshotIdSchema": {
+      "description": "Content id: `sha256:` followed by 64 lowercase hex characters.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "SubjectSchema": {
+      "anyOf": [
+        {
+          "description": "Path to a JSON Schema file (relative to the `.evid` directory, or project root).",
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "additionalProperties": true,
+          "description": "Inline JSON Schema object written as TOML.",
+          "type": "object"
+        },
+        {
+          "description": "Boolean JSON Schema (`true` accepts every value, `false` rejects every value).",
+          "type": "boolean"
+        }
+      ],
+      "description": "Subject structural schema contract (`schema`)."
+    },
+    "VerifyCommand": {
+      "additionalProperties": false,
+      "description": "Optional verification step (`[commands.<name>.verify]`).",
+      "properties": {
+        "cwd": {
+          "description": "Working directory, relative to the `.evid` directory.",
+          "type": "string"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Extra environment variables.",
+          "type": "object"
+        },
+        "run": {
+          "description": "Program and arguments. `{output}` names the candidate subject.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "stdin": {
+          "description": "File fed to standard input (relative to the `.evid` directory).",
+          "type": "string"
+        },
+        "timeout": {
+          "$ref": "#/$defs/Interval",
+          "description": "Timeout for verification."
+        }
+      },
+      "required": [
+        "run"
+      ],
+      "type": "object"
+    },
+    "VisibilityPolicy": {
+      "description": "Confidentiality and distribution boundary declared in an evidence file.",
+      "oneOf": [
+        {
+          "const": "public",
+          "description": "Public plaintext snapshots (requires all dependencies to be public).",
+          "type": "string"
+        },
+        {
+          "const": "confidential",
+          "description": "Encrypted confidential snapshots, unlocked by the project key or exact dependency possession.",
+          "type": "string"
+        },
+        {
+          "const": "local",
+          "description": "Keep accepted snapshots on the originating worktree; never transfer content bytes.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$id": "https://evidence-cli.github.io/schemas/v1/evid.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Declarative evidence file binding a subject to its schema contract, confidentiality boundary, evidence declarations, and command lifecycles.",
+  "properties": {
+    "$schema": {
+      "const": "https://evidence-cli.github.io/schemas/v1/evid.schema.json",
+      "description": "Schema URL declaring the `.evid` format version.",
+      "type": "string"
+    },
+    "commands": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Command"
+      },
+      "description": "Command lifecycle definitions referenced by `evidence[].by`.",
+      "type": "object"
+    },
+    "evidence": {
+      "$ref": "#/$defs/EvidenceSet",
+      "description": "Evidence declarations: single `[evidence]` or multiple `[[evidence]]`."
+    },
+    "format": {
+      "$ref": "#/$defs/Format",
+      "description": "Subject format. Inferred from the subject's path when omitted."
+    },
+    "id": {
+      "description": "Optional explicit identifier or alias. When omitted, Ledger issues an opaque ID and\nreferences address the subject by path.",
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "description": "Generic metadata opaque to Core.",
+      "type": "object"
+    },
+    "schema": {
+      "$ref": "#/$defs/SubjectSchema",
+      "description": "Structural schema contract the subject must satisfy (file path or inline JSON Schema)."
+    },
+    "subject": {
+      "description": "Where the subject lives: a path relative to this evidence file's directory, or\nabsolute. Defaults to this file's own path without `.evid` (the sidecar layout).",
+      "minLength": 1,
+      "type": "string"
+    },
+    "visibility": {
+      "$ref": "#/$defs/VisibilityPolicy",
+      "description": "Confidentiality and distribution boundary for snapshots of this subject.\nOmitted inherits from dependencies and project defaults."
+    }
+  },
+  "required": [
+    "$schema"
+  ],
+  "title": "Evidence file",
+  "type": "object"
+}

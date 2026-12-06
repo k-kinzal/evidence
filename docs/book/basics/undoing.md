@@ -177,7 +177,7 @@ $ rm reports/card.txt.evid
 $ evidence update
 Everything is up to date.
 $ evidence log card
-sha256:6f51438ec7d0 define  2026-11-28T07:35:38.007507Z    -id -productions.render.inputs.top -productions.render.inputs.total -productions.render.name -productions.render.run -productions.render.writes -version subject  sha256:ddd3561bf0a9
+sha256:6f51438ec7d0 define  2026-11-28T07:35:38.007507Z    -$schema -commands.render.run -evidence.by -evidence.from -id subject  sha256:ddd3561bf0a9
 ```
 
 Evidence doesn't delete the subject, `reports/card.txt`—it simply becomes an ordinary

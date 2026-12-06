@@ -1,63 +1,86 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "spec.freshness"
-title = "The Currency of Knowledge"
-tags = ["spec"]
 subject = "../../spec/freshness.md"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "intro"
-select = { lines = "1-7" }
+at = "lines:1-7"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Verification of Evidence Correctness",
+]
 note = "Top-anchored: the title and the introduction."
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
 
-[[claims]]
+[[evidence]]
 id = "a-running-example"
-select = { heading = "## A Running Example" }
-evidence = [{ ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } }, { ref = "spec.model", select = { heading = "## Claims and Citations" } }]
-
-[[claims]]
-id = "judgments-and-what-they-depend-on"
-select = { heading = "## Judgments and What They Depend On" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
-
-[[claims]]
-id = "sameness-of-content"
-select = { heading = "## Sameness of Content" }
-evidence = [
-  { ref = "agents", select = { heading = "#### Identity" } },
-  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
-  { ref = "spec.interfaces", select = { heading = "## Selectors" } },
+at = "heading:## A Running Example"
+from = [
+  "spec.model#heading:## Two Kinds of Knowledge",
+  "spec.model#heading:## Claims and Citations",
 ]
 
-[[claims]]
+[[evidence]]
+id = "judgments-and-what-they-depend-on"
+at = "heading:## Judgments and What They Depend On"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Verification of Evidence Correctness",
+]
+
+[[evidence]]
+id = "sameness-of-content"
+at = "heading:## Sameness of Content"
+from = [
+  "agents#heading:#### Identity",
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "spec.interfaces#heading:## Selectors",
+]
+
+[[evidence]]
 id = "the-present-version"
-select = { heading = "## The Present Version" }
-evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+at = "heading:## The Present Version"
+from = ["agents#heading:## Vision", "agents#heading:### Knowledge Relationships Through Evidence"]
 
-[[claims]]
+[[evidence]]
 id = "remembering-a-judgment"
-select = { heading = "## Remembering a Judgment" }
-evidence = [{ ref = "agents", select = { heading = "#### Identity" } }, { ref = "agents", select = { heading = "#### Immutability" } }, { ref = "agents", select = { heading = "#### History" } }, { ref = "agents", select = { heading = "#### Atomicity" } }]
+at = "heading:## Remembering a Judgment"
+from = [
+  "agents#heading:#### Identity",
+  "agents#heading:#### Immutability",
+  "agents#heading:#### History",
+  "agents#heading:#### Atomicity",
+]
 
-[[claims]]
+[[evidence]]
 id = "the-state-of-a-claim"
-select = { heading = "## The State of a Claim" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+at = "heading:## The State of a Claim"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Verification of Evidence Correctness",
+]
 
-[[claims]]
+[[evidence]]
 id = "the-currency-of-generated-knowledge"
-select = { heading = "## The Currency of Generated Knowledge" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+at = "heading:## The Currency of Generated Knowledge"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+]
 
-[[claims]]
+[[evidence]]
 id = "the-state-of-a-pair"
-select = { heading = "## The State of a Pair" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }]
+at = "heading:## The State of a Pair"
+from = "agents#heading:### Knowledge Relationships Through Evidence"
 
-[[claims]]
+[[evidence]]
 id = "what-is-guaranteed"
-select = { heading = "## What Is Guaranteed" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } }, { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } }]
+at = "heading:## What Is Guaranteed"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Verification of Evidence Correctness",
+]
+
+[meta]
+title = "The Currency of Knowledge"
+tags = ["spec"]

@@ -1,144 +1,141 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.distributed.merge"
+subject = "../../../../../crates/evidence/src/distributed/merge.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-12"
+from = "spec.ledger#heading:### Merging and Conflicts"
+note = "Imports of the three-way combination of concurrent records."
+
+[[evidence]]
+id = "combine-start-and-deletion"
+at = "lines:19-64"
+from = ["spec.ledger#heading:### Merging and Conflicts", "spec.ledger#heading:## History"]
+note = "Starts a merge record with all heads as sorted parents, the branch's name and line, the base, and no time or author; a deletion on one side against a changed pair on the other is a conflict on `deleted`."
+
+[[evidence]]
+id = "combine-parts"
+at = "lines:65-122"
+from = "spec.ledger#heading:### Merging and Conflicts"
+note = "Decides each part of the record on its own: path, definition, dependencies (the union), availability, and content; a definition that does not parse after combining is a conflict on `definition`."
+
+[[evidence]]
+id = "combine-conflict-record"
+at = "lines:123-155"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.reproduction#heading:## What a Record Offers",
+]
+note = "With any disagreement the record becomes a `conflict` that lists the disagreeing parts and keeps the content of the base, without snapshot or replay offers for an acquisition; a combination that cannot be encoded is a conflict on `definition`."
+
+[[evidence]]
+id = "three-way-choice"
+at = "lines:157-184"
+from = "spec.ledger#heading:### Merging and Conflicts"
+note = "The three-way rule for one part: unchanged on every side keeps the base, changed on one side or identically on several takes that value, changed differently is a disagreement recorded under the part's name."
+
+[[evidence]]
+id = "merge-definition-text"
+at = "lines:186-213"
+from = "spec.ledger#heading:### Merging and Conflicts"
+note = "Combines definitions that changed differently value by value, and writes the result into the first side's text so that both changes are contained."
+
+[[evidence]]
+id = "merge-toml-value"
+at = "lines:215-262"
+from = "spec.ledger#heading:### Merging and Conflicts"
+note = "Combines one value of a definition: tables key by key, arrays of claims, productions and inputs entry by entry by their names, and anything else changed differently is a conflict naming that value."
+
+[[evidence]]
+id = "merge-toml-tables"
+at = "lines:264-289"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.merge#lines:215-262",
+]
+note = "Combines tables key by key, naming each key by its dotted path."
+
+[[evidence]]
+id = "named-entries"
+at = "lines:291-314"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.merge#lines:215-262",
+]
+note = "Identifies claims by `id`, productions by `name`, and inputs by `name`, `ref`, or their text, so that different entries changed on both sides are not a conflict."
+
+[[evidence]]
+id = "overlay-definition-text"
+at = "lines:316-358"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.merge#lines:186-213",
+]
+note = "Writes the combined values into an existing definition text, keeping its layout and comments where values are unchanged."
+
+[[evidence]]
+id = "merge-subject-content"
+at = "lines:360-382"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.ledger#heading:## Participants and Synchronization",
+]
+note = "Content changed on one side is taken; plaintext text subjects are combined line by line; for concurrent results the receiver's preferred version (the one it can open) is kept; otherwise the subject is a conflict."
+
+[[evidence]]
+id = "merge-acquisition-locator"
+at = "lines:386-390"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.reproduction#heading:## Reconstruction",
+]
+note = "Different concurrent acquisition locators produce a conflict and keep the common ancestor's acquisition."
+
+[[evidence]]
+id = "merge-pins"
+at = "lines:391-450"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:## Confidentiality",
+]
+note = "Combines concurrent plaintext pins per claim. Different changes to the same claim produce a conflict, and sealed pins can follow a preferred record."
+
+[[evidence]]
+id = "merge-plain-text-subject"
+at = "lines:452-503"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+]
+note = "Combines a hand-written plaintext text subject (up to 256 KiB, no NUL) line by line against the base into a new plaintext snapshot. Deviates: concurrent plaintext generated results without dependencies are not a conflict; the first side is taken."
+
+[[evidence]]
+id = "merge-lines"
+at = "lines:505-528"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.merge#lines:452-503",
+]
+note = "Applies the line edits of every side to the base; edits of different lines combine, identical edits count once, and overlapping different edits are a disagreement."
+
+[[evidence]]
+id = "line-edits"
+at = "lines:531-557"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.merge#lines:505-528",
+]
+note = "Derives the line edits between two texts from a longest common subsequence, refusing texts whose matrix exceeds four million cells."
+
+[[evidence]]
+id = "unit-tests-module"
+at = "lines:15-17"
+from = "spec.ledger#heading:### Merging and Conflicts"
+note = "Includes the unit tests kept in `tests/merge.rs`."
+
+[meta]
 title = "crates/evidence/src/distributed/merge.rs"
 tags = ["code"]
-subject = "../../../../../crates/evidence/src/distributed/merge.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-12" }
-note = "Imports of the three-way combination of concurrent records."
-evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
-
-[[claims]]
-id = "combine-start-and-deletion"
-select = { lines = "19-64" }
-note = "Starts a merge record with all heads as sorted parents, the branch's name and line, the base, and no time or author; a deletion on one side against a changed pair on the other is a conflict on `deleted`."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-]
-
-[[claims]]
-id = "combine-parts"
-select = { lines = "65-122" }
-note = "Decides each part of the record on its own: path, definition, dependencies (the union), availability, and content; a definition that does not parse after combining is a conflict on `definition`."
-evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
-
-[[claims]]
-id = "combine-conflict-record"
-select = { lines = "123-155" }
-note = "With any disagreement the record becomes a `conflict` that lists the disagreeing parts and keeps the content of the base, without snapshot or replay offers for an acquisition; a combination that cannot be encoded is a conflict on `definition`."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
-]
-
-[[claims]]
-id = "three-way-choice"
-select = { lines = "157-184" }
-note = "The three-way rule for one part: unchanged on every side keeps the base, changed on one side or identically on several takes that value, changed differently is a disagreement recorded under the part's name."
-evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
-
-[[claims]]
-id = "merge-definition-text"
-select = { lines = "186-213" }
-note = "Combines definitions that changed differently value by value, and writes the result into the first side's text so that both changes are contained."
-evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
-
-[[claims]]
-id = "merge-toml-value"
-select = { lines = "215-262" }
-note = "Combines one value of a definition: tables key by key, arrays of claims, productions and inputs entry by entry by their names, and anything else changed differently is a conflict naming that value."
-evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]
-
-[[claims]]
-id = "merge-toml-tables"
-select = { lines = "264-289" }
-note = "Combines tables key by key, naming each key by its dotted path."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "215-262" } },
-]
-
-[[claims]]
-id = "named-entries"
-select = { lines = "291-314" }
-note = "Identifies claims by `id`, productions by `name`, and inputs by `name`, `ref`, or their text, so that different entries changed on both sides are not a conflict."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "215-262" } },
-]
-
-[[claims]]
-id = "overlay-definition-text"
-select = { lines = "316-358" }
-note = "Writes the combined values into an existing definition text, keeping its layout and comments where values are unchanged."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "186-213" } },
-]
-
-[[claims]]
-id = "merge-subject-content"
-select = { lines = "360-382" }
-note = "Content changed on one side is taken; plaintext text subjects are combined line by line; for concurrent results the receiver's preferred version (the one it can open) is kept; otherwise the subject is a conflict."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-]
-
-[[claims]]
-id = "merge-acquisition-locator"
-select = { lines = "386-390" }
-note = "Different concurrent acquisition locators produce a conflict and keep the common ancestor's acquisition."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.reproduction", select = { heading = "## Reconstruction" } },
-]
-
-[[claims]]
-id = "merge-pins"
-select = { lines = "391-450" }
-note = "Combines concurrent plaintext pins per claim. Different changes to the same claim produce a conflict, and sealed pins can follow a preferred record."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-]
-
-[[claims]]
-id = "merge-plain-text-subject"
-select = { lines = "452-503" }
-note = "Combines a hand-written plaintext text subject (up to 256 KiB, no NUL) line by line against the base into a new plaintext snapshot. Deviates: concurrent plaintext generated results without dependencies are not a conflict; the first side is taken."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-]
-
-[[claims]]
-id = "merge-lines"
-select = { lines = "505-528" }
-note = "Applies the line edits of every side to the base; edits of different lines combine, identical edits count once, and overlapping different edits are a disagreement."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "452-503" } },
-]
-
-[[claims]]
-id = "line-edits"
-select = { lines = "531-557" }
-note = "Derives the line edits between two texts from a longest common subsequence, refusing texts whose matrix exceeds four million cells."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "505-528" } },
-]
-
-[[claims]]
-id = "unit-tests-module"
-select = { lines = "15-17" }
-note = "Includes the unit tests kept in `tests/merge.rs`."
-evidence = [{ ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } }]

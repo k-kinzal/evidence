@@ -1,4 +1,4 @@
-//! Types of the evidence file (`*.evid`) definition part.
+//! Types of the evidence file (`*.evid`) declaration.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -10,99 +10,85 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use span_select::Selector;
 
-use crate::format::ExtensionData;
 use crate::format::state::{SnapshotIdSchema, State};
 
-/// Format version written by this version of Evidence.
-pub(crate) const FORMAT_VERSION: u32 = 1;
+/// Canonical `$schema` URL and format version for `.evid` files.
+pub const EVID_SCHEMA_URL: &str = "https://evidence-cli.github.io/schemas/v1/evid.schema.json";
 
-/// A complete evidence file: definition plus tool-managed state.
+/// Generic metadata opaque to Evidence Core.
+pub type MetaData = BTreeMap<String, serde_json::Value>;
+
+/// A complete evidence file: declaration plus tool-managed state.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 #[schemars(
     title = "Evidence file",
-    description = "Evidence file defining a subject, how it is produced, and its claims. Usually a sidecar `<subject>.evid` next to the subject; `subject` places the subject elsewhere."
+    description = "Declarative evidence file binding a subject to its schema contract, confidentiality boundary, evidence declarations, and command lifecycles."
 )]
 pub struct EvidenceFile {
-    /// File format version.
-    pub version: u32,
-    /// Stable identifier, unique within the project.
+    /// Schema URL declaring the `.evid` format version.
+    #[serde(rename = "$schema")]
+    pub schema_url: String,
+    /// Optional explicit identifier or alias. When omitted, Ledger issues an opaque ID and
+    /// references address the subject by path.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(length(max = 128), regex(pattern = r"^[a-z0-9][a-z0-9._-]*$"))]
-    pub id: String,
-    /// Short human-readable title.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub title: Option<String>,
-    /// Longer description (Markdown).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    /// Free-form tags for search and grouping.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub tags: Vec<String>,
-    /// Who writes the subject, e.g. `human` or `ai:claude`. Descriptive only: it changes
-    /// nothing about how the subject is updated or pinned.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub author: Option<String>,
+    pub id: Option<String>,
     /// Where the subject lives: a path relative to this evidence file's directory, or
-    /// absolute. Defaults to this file's own path without `.evid` (the sidecar layout). A
-    /// subject outside the project works, but draws a `subject-outside-project` warning.
+    /// absolute. Defaults to this file's own path without `.evid` (the sidecar layout).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(length(min = 1))]
     pub subject: Option<String>,
-    /// Subject format. Inferred from the subject's extension when omitted.
+    /// Subject format. Inferred from the subject's path when omitted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub format: Option<Format>,
-    /// Storage policy for new snapshots of this subject.
+    /// Structural schema contract the subject must satisfy (file path or inline JSON Schema).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub storage: Option<StoragePolicy>,
-
-    /// Commands that produce the subject and/or claims. Without a production that writes
-    /// the subject, the subject is edited directly (editable).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub productions: Vec<Production>,
-    /// Optional check run on every new version of the subject before it is adopted.
+    pub schema: Option<SubjectSchema>,
+    /// Confidentiality and distribution boundary for snapshots of this subject.
+    /// Omitted inherits from dependencies and project defaults.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub verify: Option<Action>,
-
-    /// Hand-written claims: ranges of the subject and the references they relate to.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub claims: Vec<Claim>,
-    /// Ranges of the subject declared as primary information (no evidence required).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub primary: Vec<Primary>,
-    /// Opaque metadata keyed by its owning extension.
+    pub visibility: Option<VisibilityPolicy>,
+    /// Evidence declarations: single `[evidence]` or multiple `[[evidence]]`.
+    #[serde(default, skip_serializing_if = "EvidenceSet::is_empty")]
+    pub evidence: EvidenceSet,
+    /// Command lifecycle definitions referenced by `evidence[].by`.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub extensions: ExtensionData,
+    pub commands: BTreeMap<String, Command>,
+    /// Generic metadata opaque to Core.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub meta: MetaData,
 
-    /// Tool-managed state loaded separately from the definition.
+    /// Tool-managed state loaded separately from the declaration.
     #[serde(skip)]
     pub state: Option<State>,
 }
 
-/// Per-evidence snapshot encryption policy. An omitted setting inherits from dependencies.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct StoragePolicy {
-    /// `true` encrypts the subject. `false` permits plaintext with plaintext dependencies.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub encryption: Option<bool>,
-    /// Recovery permission, independent of the citations. Defaults to the project key.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub grant: Option<Grant>,
-}
-
-/// Who may recover a confidential snapshot.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+/// Confidentiality and distribution boundary declared in an evidence file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
-pub enum Grant {
-    /// Participants holding the project key.
-    ProjectKey,
-    /// Explicitly grants holders of high-entropy inputs access by possession.
-    HighEntropyInputs,
-    /// Keep accepted content on this worktree.
-    LocalOnly,
+pub enum VisibilityPolicy {
+    /// Public plaintext snapshots (requires all dependencies to be public).
+    Public,
+    /// Encrypted confidential snapshots, unlocked by the project key or exact dependency possession.
+    Confidential,
+    /// Keep accepted snapshots on the originating worktree; never transfer content bytes.
+    Local,
 }
 
-/// Whether a subject is edited directly or written by a production.
+/// Subject structural schema contract (`schema`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum SubjectSchema {
+    /// Path to a JSON Schema file (relative to the `.evid` directory, or project root).
+    File(#[schemars(length(min = 1))] String),
+    /// Inline JSON Schema object written as TOML.
+    Inline(BTreeMap<String, serde_json::Value>),
+    /// Boolean JSON Schema (`true` accepts every value, `false` rejects every value).
+    Boolean(bool),
+}
+
+/// Whether a subject is edited directly or produced by a command.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
 )]
@@ -110,8 +96,7 @@ pub enum Grant {
 pub enum ContentMode {
     /// Edited directly: its current version is what the file holds.
     Editable,
-    /// Written by a production: its current version is the one the last successful run
-    /// adopted.
+    /// Written by a command: its current version is the one the last successful run adopted.
     Produced,
 }
 
@@ -131,117 +116,389 @@ impl fmt::Display for ContentMode {
     }
 }
 
-/// Where a claim definition comes from.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum ClaimSource<'a> {
-    /// Written in the evidence file.
-    Written,
-    /// Returned by a production (the namespace's owner).
-    Generated(&'a str),
+/// Single `[evidence]` or multiple `[[evidence]]` declarations.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct EvidenceSet(pub Vec<EvidenceEntry>);
+
+impl EvidenceSet {
+    /// Whether no evidence entries are declared.
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// Number of evidence entries.
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    /// Iterates over every evidence entry.
+    pub fn iter(&self) -> std::slice::Iter<'_, EvidenceEntry> {
+        self.0.iter()
+    }
+
+    /// Mutable iterator over every evidence entry.
+    pub fn iter_mut(&mut self) -> std::slice::IterMut<'_, EvidenceEntry> {
+        self.0.iter_mut()
+    }
+
+    /// Underlying slice of evidence entries.
+    pub fn as_slice(&self) -> &[EvidenceEntry] {
+        &self.0
+    }
+}
+
+impl<'a> IntoIterator for &'a EvidenceSet {
+    type Item = &'a EvidenceEntry;
+    type IntoIter = std::slice::Iter<'a, EvidenceEntry>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
+    }
+}
+
+impl<'a> IntoIterator for &'a mut EvidenceSet {
+    type Item = &'a mut EvidenceEntry;
+    type IntoIter = std::slice::IterMut<'a, EvidenceEntry>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter_mut()
+    }
+}
+
+impl Serialize for EvidenceSet {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.0.len() == 1 {
+            self.0[0].serialize(serializer)
+        } else {
+            self.0.serialize(serializer)
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for EvidenceSet {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct EvidenceSetVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for EvidenceSetVisitor {
+            type Value = EvidenceSet;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("an `[evidence]` table or `[[evidence]]` array of tables")
+            }
+
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                map: A,
+            ) -> Result<Self::Value, A::Error> {
+                let entry = EvidenceEntry::deserialize(
+                    serde::de::value::MapAccessDeserializer::new(map),
+                )?;
+                Ok(EvidenceSet(vec![entry]))
+            }
+
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(
+                self,
+                seq: A,
+            ) -> Result<Self::Value, A::Error> {
+                let entries = Vec::<EvidenceEntry>::deserialize(
+                    serde::de::value::SeqAccessDeserializer::new(seq),
+                )?;
+                Ok(EvidenceSet(entries))
+            }
+        }
+
+        deserializer.deserialize_any(EvidenceSetVisitor)
+    }
+}
+
+impl JsonSchema for EvidenceSet {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "EvidenceSet".into()
+    }
+
+    fn json_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        let entry = generator.subschema_for::<EvidenceEntry>();
+        schemars::json_schema!({
+            "description": "Single `[evidence]` declaration or array of `[[evidence]]` declarations.",
+            "anyOf": [
+                entry,
+                {
+                    "type": "array",
+                    "items": entry
+                }
+            ]
+        })
+    }
+}
+
+/// One evidence declaration: manual citation (`from`) or automated production/acquisition (`by`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct EvidenceEntry {
+    /// Optional explicit identifier for this entry.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(max = 128), regex(pattern = r"^[A-Za-z0-9][A-Za-z0-9._-]*$"))]
+    pub id: Option<String>,
+    /// Range of the subject this evidence applies to. Omitted means the whole subject.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<Selector>,
+    /// Knowledge this entry rests on: citations for manual entries, inputs for automated ones.
+    #[serde(default, skip_serializing_if = "FromRefs::is_empty")]
+    pub from: FromRefs,
+    /// Name of the `[commands.<name>]` lifecycle that produces or acquires the subject.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(regex(pattern = r"^[a-z0-9][a-z0-9._-]*$"))]
+    pub by: Option<String>,
+    /// Free-form note explaining the grounds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+impl EvidenceEntry {
+    /// Whether this entry declares automated generation/acquisition via `[commands.<name>]`.
+    pub fn is_automated(&self) -> bool {
+        self.by.is_some()
+    }
+
+    /// Whether this entry declares manual citations.
+    pub fn is_citation(&self) -> bool {
+        self.by.is_none()
+    }
+
+    /// Stable key identifying this entry within its file: explicit `id`, else `by:<name>`
+    /// for automated entries, else the normalized `at` selector or `"whole"`.
+    pub fn key(&self) -> String {
+        if let Some(id) = &self.id {
+            return id.clone();
+        }
+        if let Some(cmd) = &self.by {
+            return format!("by:{cmd}");
+        }
+        self.at
+            .as_ref()
+            .map_or_else(|| "whole".to_owned(), ToString::to_string)
+    }
+}
+
+/// Grounds referenced by `from`: a single reference, a list, or a named map (for commands).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum FromRefs {
+    /// No references.
+    #[default]
+    Empty,
+    /// Single reference.
+    One(Reference),
+    /// Multiple positional references.
+    List(Vec<Reference>),
+    /// Named references mapping placeholder names to references (automated commands only).
+    Named(BTreeMap<String, Reference>),
+}
+
+impl FromRefs {
+    /// Whether no references are present.
+    pub fn is_empty(&self) -> bool {
+        match self {
+            Self::Empty => true,
+            Self::One(_) => false,
+            Self::List(v) => v.is_empty(),
+            Self::Named(m) => m.is_empty(),
+        }
+    }
+
+    /// Number of references.
+    pub fn len(&self) -> usize {
+        match self {
+            Self::Empty => 0,
+            Self::One(_) => 1,
+            Self::List(v) => v.len(),
+            Self::Named(m) => m.len(),
+        }
+    }
+
+    /// Returns `(optional_alias, reference)` pairs in deterministic order.
+    pub fn entries(&self) -> Vec<(Option<&str>, &Reference)> {
+        match self {
+            Self::Empty => Vec::new(),
+            Self::One(r) => vec![(None, r)],
+            Self::List(v) => v.iter().map(|r| (None, r)).collect(),
+            Self::Named(m) => m.iter().map(|(k, r)| (Some(k.as_str()), r)).collect(),
+        }
+    }
+
+    /// Returns all referenced [`Reference`]s.
+    pub fn refs(&self) -> Vec<&Reference> {
+        match self {
+            Self::Empty => Vec::new(),
+            Self::One(r) => vec![r],
+            Self::List(v) => v.iter().collect(),
+            Self::Named(m) => m.values().collect(),
+        }
+    }
+
+    /// Whether this `from` value uses the named map form (`{ name = "ref" }`).
+    pub fn is_named(&self) -> bool {
+        matches!(self, Self::Named(_))
+    }
+
+    /// Placeholder name for an input `(alias, reference)`: explicit alias if named, else
+    /// the target string (when it contains no `/`) or its file stem.
+    pub fn input_name(alias: Option<&str>, reference: &Reference) -> String {
+        if let Some(name) = alias {
+            return name.to_owned();
+        }
+        if !reference.target.contains('/') && !reference.target.contains('.') {
+            return reference.target.clone();
+        }
+        std::path::Path::new(&reference.target)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .and_then(|n| n.split('.').next())
+            .filter(|s| !s.is_empty())
+            .map_or_else(|| reference.target.clone(), str::to_owned)
+    }
+}
+
+impl Serialize for FromRefs {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Empty => Vec::<Reference>::new().serialize(serializer),
+            Self::One(r) => r.serialize(serializer),
+            Self::List(v) => v.serialize(serializer),
+            Self::Named(m) => m.serialize(serializer),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for FromRefs {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct FromRefsVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for FromRefsVisitor {
+            type Value = FromRefs;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a reference, an array of references, or a named map of references")
+            }
+
+            fn visit_str<E: serde::de::Error>(self, value: &str) -> Result<Self::Value, E> {
+                value.parse().map(FromRefs::One).map_err(E::custom)
+            }
+
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(
+                self,
+                seq: A,
+            ) -> Result<Self::Value, A::Error> {
+                let items = Vec::<Reference>::deserialize(
+                    serde::de::value::SeqAccessDeserializer::new(seq),
+                )?;
+                if items.is_empty() {
+                    Ok(FromRefs::Empty)
+                } else {
+                    Ok(FromRefs::List(items))
+                }
+            }
+
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                map: A,
+            ) -> Result<Self::Value, A::Error> {
+                let raw = BTreeMap::<String, serde_json::Value>::deserialize(
+                    serde::de::value::MapAccessDeserializer::new(map),
+                )?;
+                if raw.is_empty() {
+                    return Ok(FromRefs::Empty);
+                }
+                let is_ref_object = raw.contains_key("ref")
+                    && raw
+                        .keys()
+                        .all(|k| matches!(k.as_str(), "ref" | "path" | "revision" | "at"))
+                    && raw.get("ref").is_some_and(serde_json::Value::is_string);
+                if is_ref_object {
+                    let obj = serde_json::Value::Object(raw.into_iter().collect());
+                    let reference: Reference =
+                        serde_json::from_value(obj).map_err(serde::de::Error::custom)?;
+                    return Ok(FromRefs::One(reference));
+                }
+                let mut named = BTreeMap::new();
+                for (k, v) in raw {
+                    let reference: Reference =
+                        serde_json::from_value(v).map_err(serde::de::Error::custom)?;
+                    named.insert(k, reference);
+                }
+                Ok(FromRefs::Named(named))
+            }
+        }
+
+        deserializer.deserialize_any(FromRefsVisitor)
+    }
+}
+
+impl JsonSchema for FromRefs {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "FromRefs".into()
+    }
+
+    fn json_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        let reference = generator.subschema_for::<Reference>();
+        schemars::json_schema!({
+            "description": "One reference, a list of references, or a map of named references (for automated commands).",
+            "anyOf": [
+                reference,
+                {
+                    "type": "array",
+                    "items": reference
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": reference
+                }
+            ]
+        })
+    }
 }
 
 impl EvidenceFile {
-    pub(crate) fn grant(&self) -> Grant {
-        self.storage
-            .as_ref()
-            .and_then(|p| p.grant)
-            .unwrap_or(Grant::ProjectKey)
-    }
-
-    /// The definition and loaded state as understood by Core, for graph inspection.
-    ///
-    /// Use the original file with [`super::render`] to preserve opaque annotations.
+    /// Returns the declaration with opaque `[meta]` cleared, for Core graph inspection.
     #[must_use]
     pub fn evidence_definition(&self) -> Self {
         let mut file = self.clone();
-        file.extensions.clear();
-        for input in file.productions.iter_mut().flat_map(|p| &mut p.inputs) {
-            input.clear_annotations();
-        }
-        for claim in file.claims.iter_mut().chain(
-            file.state
-                .iter_mut()
-                .flat_map(|state| state.generated.values_mut().flatten()),
-        ) {
-            claim.extensions.clear();
-            for reference in &mut claim.evidence {
-                reference.clear_annotations();
-            }
-        }
+        file.meta.clear();
         file
     }
 
-    /// Whether the subject is editable or produced.
+    /// Whether the subject is editable or produced by a command.
     pub fn content_mode(&self) -> ContentMode {
-        if self.subject_writer().is_some() {
+        if self.subject_producer().is_some() {
             ContentMode::Produced
         } else {
             ContentMode::Editable
         }
     }
 
-    /// The production that writes the subject, if any.
-    pub fn subject_writer(&self) -> Option<&Production> {
-        self.productions.iter().find(|p| p.writes_subject())
+    /// The automated evidence entry that produces/acquires the subject, its command name,
+    /// and the resolved [`Command`] definition (if present).
+    pub fn subject_producer(&self) -> Option<(&EvidenceEntry, &str, Option<&Command>)> {
+        self.evidence.iter().find_map(|entry| {
+            let name = entry.by.as_deref()?;
+            Some((entry, name, self.commands.get(name)))
+        })
     }
 
-    /// The production named `name`.
-    pub fn production(&self, name: &str) -> Option<&Production> {
-        self.productions.iter().find(|p| p.name == name)
+    /// Manual citation entries (entries without `by`).
+    pub fn citations(&self) -> Vec<&EvidenceEntry> {
+        self.evidence.iter().filter(|e| e.is_citation()).collect()
     }
 
-    /// Every claim: hand-written ones first, then those generated by productions (from the
-    /// state), with where each comes from.
-    pub fn all_claims(&self) -> Vec<(&Claim, ClaimSource<'_>)> {
-        let mut out: Vec<(&Claim, ClaimSource<'_>)> = self
-            .claims
+    /// Finds a manual citation entry by its key (explicit `id` or derived selector key).
+    pub fn citation(&self, key: &str) -> Option<&EvidenceEntry> {
+        self.evidence
             .iter()
-            .map(|c| (c, ClaimSource::Written))
-            .collect();
-        if let Some(state) = &self.state {
-            for (production, claims) in &state.generated {
-                out.extend(
-                    claims
-                        .iter()
-                        .map(|c| (c, ClaimSource::Generated(production.as_str()))),
-                );
-            }
-        }
-        out
+            .find(|e| e.is_citation() && e.key() == key)
     }
 
-    /// The claim with this id (hand-written or generated).
-    pub fn claim(&self, id: &str) -> Option<(&Claim, ClaimSource<'_>)> {
-        self.all_claims().into_iter().find(|(c, _)| c.id == id)
-    }
-
-    /// Ids of evidence the productions read at their current version (inputs without a
-    /// fixed revision), deduplicated, in first-seen order. May include this file's own id.
-    pub fn input_ids(&self) -> Vec<&str> {
-        let mut out: Vec<&str> = Vec::new();
-        for input in self.productions.iter().flat_map(|p| &p.inputs) {
-            if input.revision().is_none() && !out.contains(&input.id()) {
-                out.push(input.id());
-            }
-        }
-        out
-    }
-
-    /// Ids referenced by claims (hand-written and generated), deduplicated. With `current_only`,
-    /// references with a fixed revision are left out.
-    pub fn claim_ref_ids(&self, current_only: bool) -> Vec<&str> {
-        let mut out: Vec<&str> = Vec::new();
-        for (claim, _) in self.all_claims() {
-            for r in &claim.evidence {
-                if current_only && r.is_fixed() {
-                    continue;
-                }
-                if !out.contains(&r.id()) {
-                    out.push(r.id());
-                }
-            }
-        }
-        out
+    /// Whether this subject's snapshots are restricted to the local worktree.
+    pub fn is_local_only(&self) -> bool {
+        self.visibility == Some(VisibilityPolicy::Local)
     }
 
     /// The state, or an empty default.
@@ -250,114 +507,78 @@ impl EvidenceFile {
     }
 }
 
-/// What a production writes.
-#[derive(
-    Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum Output {
-    /// The subject (`{output}`).
-    Subject,
-    /// The complete set of claims of the production's namespace (`{claims}`).
-    Claims,
-}
-
-/// A production: a command that writes the subject, claims, or both (`[[productions]]`).
-///
-/// Evidence runs commands; it has no built-in knowledge of any data source. The program runs
-/// without a shell; placeholders such as `{output}`, `{claims}`, and `{input.NAME}` are
-/// expanded in `run`, `env`, `cwd`, `stdin`, and `locator`.
+/// Command lifecycle definition (`[commands.<name>]`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-pub struct Production {
-    /// Stable name, unique within the file. Records are kept per name.
-    #[schemars(regex(pattern = r"^[a-z0-9][a-z0-9._-]*$"))]
-    pub name: String,
-    /// What the production writes: `["subject"]`, `["claims"]`, or both.
-    #[schemars(length(min = 1))]
-    pub writes: Vec<Output>,
-    /// Claim namespace (required when `writes` has `claims`): the production owns every
-    /// claim id starting with `<namespace>.`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[schemars(regex(pattern = r"^[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)*$"))]
-    pub namespace: Option<String>,
-    /// Program and arguments, e.g. `["curl", "-sSfo", "{output}", "https://…"]`.
+pub struct Command {
+    /// Program and arguments (executed without a shell).
     #[schemars(length(min = 1))]
     pub run: Vec<String>,
-    /// Write the program's standard output to the main output: `{output}` when the
-    /// production writes the subject, else `{claims}`.
+    /// Capture standard output directly to `{output}`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stdout: bool,
-    /// Input file to annotate with named byte ranges returned by this production. The
-    /// command writes a JSON marker index to `{output}` (or stdout).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[schemars(length(min = 1))]
-    pub marker_input: Option<String>,
-    /// File fed to the program's standard input (relative to the evidence file).
+    /// File fed to the program's standard input (relative to the `.evid` directory).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stdin: Option<String>,
     /// Extra environment variables for the program.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub env: BTreeMap<String, String>,
-    /// Working directory, relative to the evidence file. Defaults to its directory.
+    /// Working directory, relative to the `.evid` directory. Defaults to its directory.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
-    /// Kill the program after this long (default: `execution.timeout` from the config).
+    /// Kill the program after this long (default: `execution.timeout` from config).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timeout: Option<Interval>,
-    /// Minimum time between runs by a plain `evidence update`. Without it, the production
-    /// runs only when something changed or when requested.
+    /// Optional procedural check run on every candidate subject before adoption.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub interval: Option<Interval>,
-    /// Evidence the command reads. A change of an input's selected content is a reason to
-    /// re-run the production.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub inputs: Vec<Reference>,
-    /// Where the content came from, recorded after each successful run: a fixed value
-    /// (placeholders expanded) or a command whose trimmed standard output is the value.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub locator: BTreeMap<String, LocatorValue>,
-    /// Whether this subject writer retrieves external data. Defaults to true for inputless
-    /// subject writers. Set false for jobs that generate original content.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub acquisition: bool,
-    /// Optional acquisition command for rebuilding a published version. Uses the same execution
-    /// settings as `run` and can expand `{locator.KEY}` in its arguments.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub reconstruct: Vec<String>,
+    pub verify: Option<VerifyCommand>,
+    /// Optional reproduction lifecycle: record version locators and reacquire specific versions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reproduce: Option<ReproduceCommand>,
+    /// Optional refresh schedule (excluded from the method fingerprint).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refresh: Option<RefreshPolicy>,
 }
 
-impl Production {
-    /// Whether the writer acquires data that peers have to obtain individually.
-    pub fn is_acquisition(&self) -> bool {
-        self.writes_subject() && self.acquisition
-    }
-
-    /// Whether the production writes the subject.
-    pub fn writes_subject(&self) -> bool {
-        self.writes.contains(&Output::Subject)
-    }
-
-    /// Whether the production writes claims.
-    pub fn writes_claims(&self) -> bool {
-        self.writes.contains(&Output::Claims)
-    }
-
+impl Command {
     /// The program (first element of `run`).
     pub fn program(&self) -> &str {
         self.run.first().map_or("", String::as_str)
     }
 
+    /// Whether this command declares an external reproduction lifecycle (locators / reacquisition).
+    pub fn has_reproduce(&self) -> bool {
+        self.reproduce.is_some()
+    }
+
+    /// Whether this command can reacquire recorded versions via `reproduce.run`.
+    pub fn can_reacquire(&self) -> bool {
+        self.reproduce
+            .as_ref()
+            .is_some_and(|r| !r.run.is_empty() && !r.locate.is_empty())
+    }
+
+    /// Refresh interval, if declared.
+    pub fn interval(&self) -> Option<Interval> {
+        self.refresh.as_ref().map(|r| r.interval)
+    }
+
+    /// Whether the command reads `{subject}`, its own previous adopted result.
     pub(crate) fn uses_previous_subject(&self) -> bool {
+        let locate_values = self
+            .reproduce
+            .iter()
+            .flat_map(|r| r.locate.values())
+            .flat_map(|v| match v {
+                LocatorValue::Text(s) => std::slice::from_ref(s),
+                LocatorValue::Command(args) => args.as_slice(),
+            });
         self.run
             .iter()
             .chain(self.env.values())
             .chain(&self.stdin)
             .chain(&self.cwd)
-            .chain(self.locator.values().flat_map(|locator| match locator {
-                LocatorValue::Text(value) => std::slice::from_ref(value),
-                LocatorValue::Command(args) => args.as_slice(),
-            }))
+            .chain(locate_values)
             .any(|value| {
                 super::template::placeholders(value).is_ok_and(|items| {
                     items.contains(&super::template::Placeholder::Simple("subject"))
@@ -365,70 +586,119 @@ impl Production {
             })
     }
 
-    /// The command part, as an [`Action`].
-    pub fn action(&self) -> Action {
-        Action {
-            run: self.run.clone(),
+    /// Process execution settings for the main `run` step.
+    pub(crate) fn exec_spec(&self) -> ExecSpec<'_> {
+        ExecSpec {
+            run: &self.run,
             stdout: self.stdout,
-            stdin: self.stdin.clone(),
-            env: self.env.clone(),
-            cwd: self.cwd.clone(),
+            stdin: self.stdin.as_deref(),
+            env: &self.env,
+            cwd: self.cwd.as_deref(),
             timeout: self.timeout,
-            locator: self.locator.clone(),
         }
     }
-
-    /// Whether claim `id` lies in this production's namespace.
-    pub fn owns(&self, id: &str) -> bool {
-        self.namespace
-            .as_deref()
-            .is_some_and(|ns| in_namespace(ns, id))
-    }
 }
 
-/// Whether claim `id` lies in namespace `ns` (starts with `ns.`).
-pub(crate) fn in_namespace(ns: &str, id: &str) -> bool {
-    id.strip_prefix(ns)
-        .is_some_and(|rest| rest.starts_with('.'))
-}
-
-/// Whether two namespaces overlap (one is the other or inside it).
-pub(crate) fn namespaces_overlap(a: &str, b: &str) -> bool {
-    a == b || in_namespace(a, b) || in_namespace(b, a)
-}
-
-/// A command: `[verify]`, and the command part of a production.
+/// Optional verification step (`[commands.<name>.verify]`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-pub struct Action {
-    /// Program and arguments.
+pub struct VerifyCommand {
+    /// Program and arguments. `{output}` names the candidate subject.
     #[schemars(length(min = 1))]
     pub run: Vec<String>,
-    /// Write the program's standard output to the main output.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub stdout: bool,
-    /// File fed to the program's standard input (relative to the evidence file).
+    /// File fed to standard input (relative to the `.evid` directory).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stdin: Option<String>,
-    /// Extra environment variables for the program.
+    /// Extra environment variables.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub env: BTreeMap<String, String>,
-    /// Working directory, relative to the evidence file. Defaults to its directory.
+    /// Working directory, relative to the `.evid` directory.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
-    /// Kill the program after this long (default: `execution.timeout` from the config).
+    /// Timeout for verification.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timeout: Option<Interval>,
-    /// Locator entries (not allowed in `[verify]`).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub locator: BTreeMap<String, LocatorValue>,
 }
 
-impl Action {
+impl VerifyCommand {
     /// The program (first element of `run`).
     pub fn program(&self) -> &str {
         self.run.first().map_or("", String::as_str)
     }
+
+    pub(crate) fn exec_spec(&self) -> ExecSpec<'_> {
+        ExecSpec {
+            run: &self.run,
+            stdout: false,
+            stdin: self.stdin.as_deref(),
+            env: &self.env,
+            cwd: self.cwd.as_deref(),
+            timeout: self.timeout,
+        }
+    }
+}
+
+/// Reproduction phase (`[commands.<name>.reproduce]`): locate observed versions and reacquire them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ReproduceCommand {
+    /// Version locators evaluated after each successful `run`: fixed strings or commands.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub locate: BTreeMap<String, LocatorValue>,
+    /// Command that reacquires a previously recorded version using `{locate.KEY}` placeholders.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub run: Vec<String>,
+    /// Capture standard output to `{output}` during reacquisition.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stdout: bool,
+    /// File fed to standard input during reacquisition.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stdin: Option<String>,
+    /// Extra environment variables during reacquisition.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub env: BTreeMap<String, String>,
+    /// Working directory during reacquisition.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cwd: Option<String>,
+    /// Timeout for reacquisition.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timeout: Option<Interval>,
+}
+
+impl ReproduceCommand {
+    pub(crate) fn exec_spec<'a>(&'a self, parent: &'a Command) -> ExecSpec<'a> {
+        ExecSpec {
+            run: &self.run,
+            stdout: self.stdout || parent.stdout,
+            stdin: self.stdin.as_deref().or(parent.stdin.as_deref()),
+            env: if self.env.is_empty() {
+                &parent.env
+            } else {
+                &self.env
+            },
+            cwd: self.cwd.as_deref().or(parent.cwd.as_deref()),
+            timeout: self.timeout.or(parent.timeout),
+        }
+    }
+}
+
+/// Refresh policy (`[commands.<name>.refresh]`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RefreshPolicy {
+    /// Minimum time between runs on a plain `evidence update`.
+    pub interval: Interval,
+}
+
+/// Borrowed execution specification shared by `exec`.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct ExecSpec<'a> {
+    pub(crate) run: &'a [String],
+    pub(crate) stdout: bool,
+    pub(crate) stdin: Option<&'a str>,
+    pub(crate) env: &'a BTreeMap<String, String>,
+    pub(crate) cwd: Option<&'a str>,
+    pub(crate) timeout: Option<Interval>,
 }
 
 /// A locator entry: a value or a command printing the value.
@@ -441,84 +711,234 @@ pub enum LocatorValue {
     Command(Vec<String>),
 }
 
-/// A claim: a range of the subject and the references it relates to.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Claim {
-    /// Identifier, unique within the file.
-    #[schemars(regex(pattern = r"^[A-Za-z0-9][A-Za-z0-9._-]*$"))]
-    pub id: String,
-    /// The range of the subject this claim is about.
-    pub select: Selector,
-    /// References the range relates to (at least one).
-    #[schemars(length(min = 1))]
-    pub evidence: Vec<Reference>,
-    /// Free-form note (reasoning, caveats). Part of the definition.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub note: Option<String>,
-    /// Opaque metadata keyed by its owning extension.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub extensions: ExtensionData,
+/// A reference to another piece of knowledge (`from`).
+///
+/// Accepts either shorthand `<target>[:<path>][@sha256:<hex>][#<selector>]` strings or
+/// full object notation `{ ref = "...", path = "...", revision = "sha256:...", at = ... }`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Reference {
+    /// Target path (project-relative or `./`/`../`-relative to `.evid`) or explicit alias ID.
+    pub target: String,
+    /// Optional file path inside a directory subject.
+    pub path: Option<String>,
+    /// Optional fixed snapshot revision (`sha256:...`).
+    pub revision: Option<ObjectId>,
+    /// Optional selector narrowing the referenced subject.
+    pub at: Option<Selector>,
 }
 
-impl Claim {
-    /// Creates a claim over the given range and evidence.
-    pub fn new(id: String, select: Selector, evidence: Vec<Reference>) -> Self {
+/// Error parsing a shorthand [`Reference`] string.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("invalid reference `{0}`: {1}")]
+pub struct ParseReferenceError(String, String);
+
+impl FromStr for Reference {
+    type Err = ParseReferenceError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let err = |msg: &str| ParseReferenceError(s.to_owned(), msg.to_owned());
+        if s.trim().is_empty() {
+            return Err(err("reference cannot be empty"));
+        }
+        let (left, at) = match s.split_once('#') {
+            Some((l, r)) => {
+                let sel = r
+                    .parse::<Selector>()
+                    .map_err(|e| ParseReferenceError(s.to_owned(), e.to_string()))?;
+                (l, Some(sel))
+            }
+            None => (s, None),
+        };
+        let (left, revision) = if let Some((before, rev)) = left.rsplit_once('@') {
+            let oid = rev
+                .parse::<ObjectId>()
+                .map_err(|_| err("invalid revision; expected `sha256:` followed by 64 hex chars"))?;
+            (before, Some(oid))
+        } else {
+            (left, None)
+        };
+        let (target, path) = match left.split_once(':') {
+            Some((t, p)) => {
+                if p.is_empty() {
+                    return Err(err("directory inner path after `:` cannot be empty"));
+                }
+                (t, Some(p.to_owned()))
+            }
+            None => (left, None),
+        };
+        if target.is_empty() {
+            return Err(err("reference target cannot be empty"));
+        }
+        Ok(Self {
+            target: target.to_owned(),
+            path,
+            revision,
+            at,
+        })
+    }
+}
+
+impl fmt::Display for Reference {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.target)?;
+        if let Some(path) = &self.path {
+            write!(f, ":{path}")?;
+        }
+        if let Some(rev) = self.revision {
+            write!(f, "@{rev}")?;
+        }
+        if let Some(at) = &self.at {
+            write!(f, "#{at}")?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct ReferenceObject {
+    /// Target path or explicit alias ID.
+    #[serde(rename = "ref")]
+    #[schemars(length(min = 1))]
+    target: String,
+    /// For directory subjects: path of the file inside the directory.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(min = 1))]
+    path: Option<String>,
+    /// Fixed version (`sha256:...`). Without it, follows the current version.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Option<SnapshotIdSchema>")]
+    revision: Option<ObjectId>,
+    /// Part of the referenced subject; only changes of this part count.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    at: Option<Selector>,
+}
+
+impl Reference {
+    /// Creates a reference to the whole current version of `target`.
+    pub fn to(target: impl Into<String>) -> Self {
         Self {
-            id,
-            select,
-            evidence,
-            note: None,
-            extensions: ExtensionData::new(),
+            target: target.into(),
+            path: None,
+            revision: None,
+            at: None,
+        }
+    }
+
+    /// Target string as declared (path or alias ID).
+    pub fn target(&self) -> &str {
+        &self.target
+    }
+
+    /// Path inside a directory subject.
+    pub fn path(&self) -> Option<&str> {
+        self.path.as_deref()
+    }
+
+    /// Selector narrowing the referenced subject.
+    pub fn selector(&self) -> Option<&Selector> {
+        self.at.as_ref()
+    }
+
+    /// Fixed revision, if declared.
+    pub fn revision(&self) -> Option<ObjectId> {
+        self.revision
+    }
+
+    /// The version this reference resolves to.
+    pub fn version(&self) -> RefVersion {
+        self.revision
+            .map_or(RefVersion::Current, RefVersion::Revision)
+    }
+
+    /// Whether this reference is fixed to a snapshot revision.
+    pub fn is_fixed(&self) -> bool {
+        self.revision.is_some()
+    }
+
+    /// Canonical textual key: `<target>[:<path>][@<revision>][#<selector>]`.
+    pub fn key(&self) -> String {
+        self.to_string()
+    }
+
+    fn can_serialize_shorthand(&self) -> bool {
+        let ok = |s: &str| !s.contains([':', '@', '#']);
+        ok(&self.target) && self.path.as_deref().is_none_or(ok)
+    }
+}
+
+impl Serialize for Reference {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.can_serialize_shorthand() {
+            serializer.collect_str(self)
+        } else {
+            ReferenceObject {
+                target: self.target.clone(),
+                path: self.path.clone(),
+                revision: self.revision,
+                at: self.at.clone(),
+            }
+            .serialize(serializer)
         }
     }
 }
 
-/// A range declared as primary information (`[[primary]]`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Primary {
-    /// The range (`{ whole = true }` for the whole subject).
-    pub select: Selector,
-    /// Free-form note.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub note: Option<String>,
+impl<'de> Deserialize<'de> for Reference {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct ReferenceVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for ReferenceVisitor {
+            type Value = Reference;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str(
+                    "a reference string (`target[:path][@sha256:...][#selector]`) or reference table",
+                )
+            }
+
+            fn visit_str<E: serde::de::Error>(self, value: &str) -> Result<Self::Value, E> {
+                value.parse().map_err(E::custom)
+            }
+
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                map: A,
+            ) -> Result<Self::Value, A::Error> {
+                let obj = ReferenceObject::deserialize(
+                    serde::de::value::MapAccessDeserializer::new(map),
+                )?;
+                Ok(Reference {
+                    target: obj.target,
+                    path: obj.path,
+                    revision: obj.revision,
+                    at: obj.at,
+                })
+            }
+        }
+
+        deserializer.deserialize_any(ReferenceVisitor)
+    }
 }
 
-/// A reference to evidence: in a claim's `evidence`, or a production's `inputs`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(untagged)]
-pub enum Reference {
-    /// Evidence id (the whole subject, current version).
-    Id(String),
-    /// Evidence id with a range, a version, or options.
-    Detailed(ReferenceDetail),
-}
+impl JsonSchema for Reference {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "Reference".into()
+    }
 
-/// Detailed reference.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct ReferenceDetail {
-    /// Evidence id.
-    #[serde(rename = "ref")]
-    #[schemars(regex(pattern = r"^[a-z0-9][a-z0-9._-]*$"))]
-    pub reference: String,
-    /// Part of the referenced subject; only changes of this part count.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub select: Option<Selector>,
-    /// For directory subjects: path of the file inside the directory.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub path: Option<String>,
-    /// A fixed version (`sha256:…`). Without it, the reference follows the current version.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[schemars(with = "Option<SnapshotIdSchema>")]
-    pub revision: Option<ObjectId>,
-    /// Inputs only: name used in placeholders (`{input.<name>}`); defaults to the id.
-    #[serde(default, rename = "as", skip_serializing_if = "Option::is_none")]
-    pub alias: Option<String>,
-    /// Opaque metadata keyed by its owning extension.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub extensions: ExtensionData,
+    fn json_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        let object = generator.subschema_for::<ReferenceObject>();
+        schemars::json_schema!({
+            "description": "Reference to another piece of knowledge: shorthand string (`target[:path][@sha256:...][#selector]`) or full object.",
+            "anyOf": [
+                {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Shorthand reference (`target[:path][@sha256:<64hex>][#<selector>]`)."
+                },
+                object
+            ]
+        })
+    }
 }
 
 /// The version a reference resolves to.
@@ -529,105 +949,6 @@ pub enum RefVersion {
     Current,
     /// A fixed version.
     Revision(ObjectId),
-}
-
-impl Reference {
-    /// A reference to the whole current version of `id`.
-    pub fn to_id(id: impl Into<String>) -> Self {
-        Self::Id(id.into())
-    }
-
-    /// Referenced evidence id.
-    pub fn id(&self) -> &str {
-        match self {
-            Self::Id(id) => id,
-            Self::Detailed(d) => &d.reference,
-        }
-    }
-
-    /// The detailed form (a bare id becomes `{ ref = id }`).
-    pub fn detail(&self) -> ReferenceDetail {
-        match self {
-            Self::Id(id) => ReferenceDetail {
-                reference: id.clone(),
-                ..ReferenceDetail::default()
-            },
-            Self::Detailed(d) => d.clone(),
-        }
-    }
-
-    fn detailed(&self) -> Option<&ReferenceDetail> {
-        match self {
-            Self::Id(_) => None,
-            Self::Detailed(d) => Some(d),
-        }
-    }
-
-    fn clear_annotations(&mut self) {
-        if let Self::Detailed(detail) = self {
-            detail.extensions.clear();
-        }
-    }
-
-    /// Selector into the referenced subject.
-    pub fn selector(&self) -> Option<&Selector> {
-        self.detailed().and_then(|d| d.select.as_ref())
-    }
-
-    /// Path inside a directory subject.
-    pub fn path(&self) -> Option<&str> {
-        self.detailed().and_then(|d| d.path.as_deref())
-    }
-
-    /// The fixed revision, if the reference names one.
-    pub fn revision(&self) -> Option<ObjectId> {
-        self.detailed().and_then(|d| d.revision)
-    }
-
-    /// The version this reference resolves to.
-    pub fn version(&self) -> RefVersion {
-        self.revision()
-            .map_or(RefVersion::Current, RefVersion::Revision)
-    }
-
-    /// Whether the reference is fixed to a revision.
-    pub fn is_fixed(&self) -> bool {
-        matches!(self.version(), RefVersion::Revision(_))
-    }
-
-    /// Placeholder name (inputs).
-    pub fn name(&self) -> &str {
-        match self {
-            Self::Id(id) => id,
-            Self::Detailed(d) => d.alias.as_deref().unwrap_or(&d.reference),
-        }
-    }
-
-    /// Opaque metadata owned by the named extension.
-    pub fn extension(&self, name: &str) -> Option<&serde_json::Value> {
-        self.detailed()?.extensions.get(name)
-    }
-
-    /// A stable textual key: `id`, then `:path`, `#selector`, and `@revision` when present.
-    pub fn key(&self) -> String {
-        let mut key = self.id().to_owned();
-        if let Some(path) = self.path() {
-            key.push(':');
-            key.push_str(path);
-        }
-        if let Some(sel) = self.selector() {
-            key.push('#');
-            key.push_str(&sel.to_string());
-        }
-        match self.version() {
-            RefVersion::Current => {}
-            RefVersion::Revision(r) => {
-                key.push('@');
-                key.push_str(&r.to_string());
-            }
-        }
-        key
-    }
 }
 
 /// Subject format.
@@ -698,7 +1019,6 @@ pub struct Interval(pub Duration);
 
 impl fmt::Display for Interval {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        // Friendly format, e.g. `6h`, `1h 30m`.
         match jiff::SignedDuration::try_from(self.0) {
             Ok(d) => write!(f, "{d:#}"),
             Err(_) => write!(f, "{}s", self.0.as_secs()),
@@ -712,7 +1032,6 @@ impl FromStr for Interval {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let invalid = |why: &dyn fmt::Display| format!("invalid interval `{s}`: {why}");
         let span: jiff::Span = s.trim().parse().map_err(|e: jiff::Error| invalid(&e))?;
-        // Days and weeks count as 24 hours and 7 days; months and years have no fixed length.
         let signed = span
             .to_duration(jiff::SpanRelativeTo::days_are_24_hours())
             .map_err(|_| invalid(&"use fixed units (s, m, h, d, w), not months or years"))?;
@@ -785,33 +1104,14 @@ mod tests {
     }
 
     #[test]
-    fn namespaces() {
-        assert!(in_namespace("gen", "gen.a"));
-        assert!(!in_namespace("gen", "gen"));
-        assert!(!in_namespace("gen", "general"));
-        assert!(namespaces_overlap("gen", "gen.sub"));
-        assert!(namespaces_overlap("gen", "gen"));
-        assert!(!namespaces_overlap("gen", "general"));
-    }
-
-    #[test]
-    fn reference_keys_and_versions() {
-        let fixed: ObjectId = ObjectId::of(b"x");
-        let r = Reference::Detailed(ReferenceDetail {
-            reference: "req".into(),
-            select: Some(Selector::Heading("## Login MFA".into())),
-            revision: Some(fixed),
-            ..ReferenceDetail::default()
-        });
-        assert_eq!(r.version(), RefVersion::Revision(fixed));
-        assert_eq!(r.key(), format!("req#heading=## Login MFA@{fixed}"));
-        assert_eq!(Reference::to_id("a").version(), RefVersion::Current);
-        assert_eq!(
-            Reference::to_id("a").detail(),
-            ReferenceDetail {
-                reference: "a".into(),
-                ..ReferenceDetail::default()
-            }
-        );
+    fn reference_shorthand_round_trips() {
+        let fixed = ObjectId::of(b"x");
+        let text = format!("src/docs:guide/install.md@{fixed}#xpath://a[@id='1']");
+        let r: Reference = text.parse().unwrap();
+        assert_eq!(r.target, "src/docs");
+        assert_eq!(r.path.as_deref(), Some("guide/install.md"));
+        assert_eq!(r.revision, Some(fixed));
+        assert_eq!(r.at, Some(Selector::XPath("//a[@id='1']".into())));
+        assert_eq!(r.to_string(), text);
     }
 }

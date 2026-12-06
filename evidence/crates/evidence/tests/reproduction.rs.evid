@@ -1,19 +1,18 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence.reproduction"
+subject = "../../../../crates/evidence/tests/reproduction.rs"
+visibility = "public"
+
+[evidence]
+id = "reproduction-and-parallel-update-spec-tests"
+from = [
+  "code.evidence.reproduce",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "spec.updating#heading:## Order and Parallelism",
+  "spec.ledger#heading:## Atomicity",
+]
+note = "Verifies reproduction edge cases (unproduced, acquisition, encrypted inputs, stdout, directory, failed re-exec), parallel `jobs = 2` execution, and read/recovery journal handling."
+
+[meta]
 title = "crates/evidence/tests/reproduction.rs"
 tags = ["test"]
-subject = "../../../../crates/evidence/tests/reproduction.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "reproduction-and-parallel-update-spec-tests"
-select = { whole = true }
-note = "Verifies reproduction edge cases (unproduced, acquisition, encrypted inputs, stdout, directory, failed re-exec), parallel `jobs = 2` execution, and read/recovery journal handling."
-evidence = [
-  { ref = "code.evidence.reproduce", select = { whole = true } },
-  { ref = "spec.reproduction", select = { heading = "## What It Is to Reproduce a Version" } },
-  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-]

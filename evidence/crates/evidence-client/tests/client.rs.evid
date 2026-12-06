@@ -1,27 +1,24 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-client.client"
+subject = "../../../../crates/evidence-client/tests/client.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-implementations"
+at = "lines:1-28"
+from = ["code.evidence.extension#lines:9-19", "code.evidence.project#lines:49-55"]
+note = "Typed test extensions implement the Core contract. Root resolves a project from the supplied directory."
+
+[[evidence]]
+id = "registration-and-dispatch"
+at = "lines:29-68"
+from = [
+  "spec.interfaces#heading:## The Rust Client",
+  "code.evidence-client.extensions#lines:56-90",
+  "code.evidence-client.lib#lines:25-47",
+]
+note = "Exercise directory-relative invocation, client isolation, name validation, duplicate rejection, type checks, and propagation of extension errors."
+
+[meta]
 title = "crates/evidence-client/tests/client.rs"
 tags = ["test"]
-subject = "../../../../crates/evidence-client/tests/client.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-implementations"
-select = { lines = "1-28" }
-note = "Typed test extensions implement the Core contract. Root resolves a project from the supplied directory."
-evidence = [
-  { ref = "code.evidence.extension", select = { lines = "9-19" } },
-  { ref = "code.evidence.project", select = { lines = "49-55" } },
-]
-
-[[claims]]
-id = "registration-and-dispatch"
-select = { lines = "29-68" }
-note = "Exercise directory-relative invocation, client isolation, name validation, duplicate rejection, type checks, and propagation of extension errors."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## The Rust Client" } },
-  { ref = "code.evidence-client.extensions", select = { lines = "56-90" } },
-  { ref = "code.evidence-client.lib", select = { lines = "25-47" } },
-]

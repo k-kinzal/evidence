@@ -17,62 +17,64 @@ flowchart LR
     scores["scores<br/><i>scores.csv, written by hand</i>"]
     total["total<br/><i>total.txt, generated</i>"]
     summary["summary<br/><i>summary.md, written by hand</i>"]
-    scores -- "input of the method" --> total
-    total -- "cited by claim <b>total</b>" --> summary
-    scores -- "line 3 cited by claim <b>alice</b>" --> summary
+    scores -- "input of the command" --> total
+    total -- "cited by evidence <b>total</b>" --> summary
+    scores -- "line 3 cited by evidence <b>alice</b>" --> summary
 ```
 
 ```toml
-# total.txt.evid: the total is whatever this method yields from the scores.
-version = 1
+# total.txt.evid: the total is whatever this command yields from the scores.
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "total"
 
-[[productions]]
-name = "sum"
-writes = ["subject"]
-inputs = ["scores"]
+[evidence]
+from = "./scores.csv"
+by = "sum"
+
+[commands.sum]
+run = ["awk", "-F,", "NR > 1 {{ s += $2 }} END {{ print s }}", "{input}"]
 stdout = true
-run = ["awk", "-F,", "NR > 1 {{ s += $2 }} END {{ print s }}", "{input.scores}"]
 ```
 
 ```toml
 # summary.md.evid: two sections of the report and what each rests on.
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "summary"
 
-[[claims]]
+[[evidence]]
 id = "total"
-select = { heading = "## Total" }
-evidence = ["total"]
+at = "heading:## Total"
+from = "./total.txt"
 note = "The section states the generated total."
 
-[[claims]]
+[[evidence]]
 id = "alice"
-select = { heading = "## Alice" }
-evidence = [{ ref = "scores", select = { lines = 3 } }]
+at = "heading:## Alice"
+from = "./scores.csv#lines:3"
 note = "Alice's score is the third line of the table."
 ```
 
 ## Judgments and What They Depend On
 
-Knowledge rests on other knowledge through claims. A claim states that a part of one subject,
-the claimed part, is based on parts of other knowledge, the cited parts. Whether the cited
+Knowledge rests on other knowledge through evidence entries. A manual evidence entry (a **claim**)
+states that a part of one subject, the claimed part (`at`, or the whole subject when `at` is
+omitted), is based on parts of other knowledge, the cited parts (`from`). Whether the cited
 parts actually support the claimed part is not something evidence can know. It is a
 judgment, and it is made outside the system: by a person who reads both and is satisfied,
-or, for generated knowledge, by the method of generation itself, since generated knowledge is
+or, for generated knowledge, by the command of generation itself, since generated knowledge is
 by definition whatever its method yields from its inputs.
 
 What evidence can know is whether a judgment still applies. A judgment was made about
 particular content: the claimed part as it read at that moment, each cited part as it read at
-that moment, and the claim as it was then defined, including the note in which its author
+that moment, and the evidence entry as it was then defined, including the note in which its author
 recorded the reasoning. If all of these are still what they were, the judgment applies to the
 present as it applied then, whatever it was worth. If any of them is different, the judgment
 was not made about the present, and someone has to judge again.
 
 ```mermaid
 flowchart LR
-    subgraph judged["what a judgment of claim alice depends on"]
-        def["the claim's definition<br/><i>selector, citations, note</i>"]
+    subgraph judged["what a judgment of entry alice depends on"]
+        def["the entry's definition<br/><i>id, at, from, note</i>"]
         claimed["the claimed part<br/><i>summary, section ## Alice</i>"]
         cited["the cited part<br/><i>scores, line 3</i>"]
     end
@@ -91,7 +93,7 @@ versions of a part are the same when their content is the same, regardless of wh
 lies in its subject and regardless of anything outside the part. A change to a subject
 therefore affects exactly the judgments that depend on a part it touches. In the example,
 correcting Bob's score on line 2 gives the table a new version, but line 3 is unchanged, so
-the judgment of claim `alice` still applies.
+the judgment of entry `alice` still applies.
 
 What counts as the content of a part is fixed by this specification rather than left to the
 bytes, because a change that alters no meaning must not demand a new judgment. Otherwise the
@@ -100,34 +102,29 @@ property, which depends on how the part is addressed.
 
 | Addressed by | Content of the part | Found after the part moves |
 |---|---|---|
-| the whole subject | the whole subject | always |
-| a range of lines | the lines' text, without trailing whitespace | no |
-| a heading | the section's text, without trailing whitespace | yes |
-| a marker | the text between the markers, without trailing whitespace | yes |
-| a command marker | the text at the named range in the adopted version, without trailing whitespace | yes, while the name is present |
-| an RFC 6901 pointer | the parsed JSON, JSON Lines, YAML, or TOML value | yes, while the pointer holds |
-| a CSV or TSV row or cell | the ordered rows of decoded field strings, or the single decoded field string | no, coordinates stay at their positions |
-| an XPath, CSS, or text fragment selector | the exact bytes of the selected source range | yes, while the query still matches uniquely |
+| the whole subject (`at` omitted) | the whole subject | always |
+| a range of lines (`lines`) | the lines' text, without trailing whitespace | no |
+| a heading (`heading`) | the section's text, without trailing whitespace | yes |
+| a marker (`marker`) | the text between the markers, without trailing whitespace | yes |
+| an RFC 6901 pointer (`json`, `jsonl`, `yaml`, `toml`) | the parsed JSON, JSON Lines, YAML, or TOML value | yes, while the pointer holds |
+| a CSV or TSV row or cell (`csv`, `tsv`) | the ordered rows of decoded field strings, or the single decoded field string | no, coordinates stay at their positions |
+| an XPath, CSS, or text fragment selector (`xpath`, `css`, `text`) | the exact bytes of the selected source range | yes, while the query still matches uniquely |
 
 Trailing whitespace is excluded so that a section does not change merely because it has
 become, or has ceased to be, the last section of its document. Pointer comparisons use
 a canonical value representation, with map keys sorted and array order preserved.
 JSON, JSON Lines, and YAML use compact JSON. TOML uses compact TOML values, including
-TOML date and time types. The recorded comparison for an existing JSON Pointer keeps
-its original behavior of comparing trimmed source when the selected JSON value cannot
-be represented by the JSON decoder. CSV and TSV compare decoded field strings so a
-change to quoting alone leaves a judgment current. Source snippets and coverage still
-use original byte and line ranges. Full snapshot identities continue to use all original
-bytes. For XPath, CSS, and text fragments, a change in the selected source bytes changes
-the part even if a renderer would show the same content.
-
-Regenerating command markers can move a range without changing the selected text. A
-citation follows the adopted marked subject and compares the selected text by content.
-If the marker disappears, the citation is broken.
+TOML date and time types. The recorded comparison for an existing JSON Pointer falls back
+to comparing trimmed source when the selected JSON value cannot be represented by the JSON
+decoder. CSV and TSV compare decoded field strings so a change to quoting alone leaves a
+judgment current. Source snippets and coverage still use original byte and line ranges. Full
+snapshot identities continue to use all original bytes. For XPath, CSS, and text fragments,
+a change in the selected source bytes changes the part even if a renderer would show the same
+content.
 
 A citation of a whole subject depends on the whole subject. It is affected by every change
 anywhere in it, which is why a citation of a large whole is reported as broad: it records
-less about what the judgment rested on than a narrow citation would. Claim `total` in the
+less about what the judgment rested on than a narrow citation would. Entry `total` in the
 example cites a whole subject, but that subject is a single number, which is the case where a
 whole citation is exactly right.
 
@@ -139,9 +136,9 @@ depends on the kind of knowledge.
 | Knowledge | Its present version |
 |---|---|
 | written by hand | its content as it stands now |
-| generated | the version its method last produced and that was adopted |
-| a citation fixed to a revision | that revision, permanently |
-| another part of the claim's own subject | the same version as the claimed part |
+| generated | the version its command last produced and that was adopted |
+| a reference fixed to a revision | that revision, permanently |
+| another part of the entry's own subject | the same version as the claimed part |
 
 A pin is made from one reading of each subject. Whatever the pin records about a subject comes
 from the same version, and a pin is not recorded if the subject changes while the pin is being
@@ -155,7 +152,7 @@ knowledge is defined by its method, so content that the method did not produce i
 knowledge, even if it is stored where the knowledge is kept. This definition determines the
 order in which change travels. When an input of generated knowledge changes, the generated
 knowledge is out of date. Its present version, however, has not changed yet, and claims that
-cite it still apply to that present version. They become affected only when the method has
+cite it still apply to that present version. They become affected only when the command has
 run and a new version has been adopted. In the example, a correction to the scores travels to
 the report like this:
 
@@ -168,7 +165,7 @@ sequenceDiagram
     P->>S: corrects Bob's score (line 2)
     Note over T: out of date: its input changed<br/>present version: still the old total
     Note over R: claim total: still matched,<br/>with notice "total is waiting to be generated again"<br/>claim alice: still matched (line 3 unchanged)
-    P->>T: update runs the method
+    P->>T: update runs the command
     Note over T: new total adopted, current
     Note over R: claim total: stale (cited part changed)
     P->>R: reviews the section and pins claim total
@@ -179,10 +176,10 @@ Change thus propagates one dependency at a time, in the order of the graph, and 
 does knowledge depend on a result that does not yet exist. The intermediate state is
 reported, but it does not make the citing claim out of date.
 
-A citation fixed to a revision never follows the knowledge it names, so it can never be
+A reference fixed to a revision never follows the knowledge it names, so it can never be
 affected by a change to that knowledge. When the present version differs, the report says
 whether the cited part is changed, unchanged, or absent there, so that whoever relies on the
-fixed citation can decide whether to move it forward.
+fixed reference can decide whether to move it forward.
 
 ## Remembering a Judgment
 
@@ -192,37 +189,38 @@ judgment itself.
 
 | A pin records | Why |
 |---|---|
-| the identity of the claim's definition | a changed definition is a different claim |
+| the identity of the normalized entry definition (`id`, `at`, `from`, `note`) | a changed definition is a different claim |
 | the version of the subject | names the content that was judged |
 | the identity of the claimed part | detects a change of the claimed text |
-| for each citation, the version it resolved to | names the content that was cited |
-| for each citation of a part, the identity of the part | detects a change of exactly what was cited |
+| for each reference, the resolved Ledger ID and version it resolved to | names the content that was cited |
+| for each reference of a part, the identity of the part | detects a change of exactly what was cited |
 | who pinned it and when | self-reported; never the basis for any decision |
 
+Shorthand and object forms of `at` and `from` normalize identically, so changing between
+shorthand and object notation without changing meaning leaves the entry fingerprint unchanged.
 Every identity in a pin is derived from content, so a pin cannot later come to refer to
 anything else. Records are immutable, so a pin cannot be changed either; a new judgment is a
 new pin.
 
-A pin has to describe a state that actually existed. A request that pins several claims is
-recorded entirely or not at all, so that no claim is left pinned against a state the others
+A pin has to describe a state that actually existed. A request that pins several entries is
+recorded entirely or not at all, so that no entry is left pinned against a state the others
 were not pinned against. If anything a pin depends on changes while the pin is being made,
 nothing is recorded. A pin can be made against generated knowledge only when the version being
-looked at is its adopted version. A pin against content the method did not produce would
+looked at is its adopted version. A pin against content the command did not produce would
 remember a judgment about something that is not the knowledge.
 
 Pinning is the only way a person's judgment enters the record, and nothing in the system
-makes such a judgment on a person's behalf: updating generated knowledge never pins a claim
-that a person wrote. Claims returned by a method of generation are the one exception, and it
-follows from the definition of generated knowledge. They are pinned by the run that produced
-them, against what that run read, because that run is their judgment.
+makes such a judgment on a person's behalf: updating generated knowledge never pins a manual
+evidence entry.
 
-A source on which no claims are made, such as AGENTS.md itself, has no judgments to remember.
-Pinning it records its present content as a version, which gives the claims that cite it
-something definite to be pinned against.
+A source with no manual evidence entries, such as `AGENTS.md` itself, has no judgments to
+remember. Pinning it records its present content as a version, which gives the entries that
+cite it something definite to be pinned against.
 
 ## The State of a Claim
 
-The definition of currency gives every claim exactly one of three states, decided as follows.
+The definition of currency gives every manual evidence entry (claim) exactly one of three
+states, decided as follows.
 
 ```mermaid
 flowchart TD
@@ -236,14 +234,14 @@ flowchart TD
 ```
 
 A claim is **broken** when the question cannot be asked at all, because the knowledge it names
-does not exist, a fixed revision is not available, or a part cannot be located. A broken claim
-is neither current nor out of date, and it has to be repaired before anything can be said about
-it.
+does not exist, a fixed revision is not available, a part cannot be located, or its shared
+encrypted pin record is unavailable in this worktree (`pin-locked`). A broken claim is neither
+current nor out of date, and it has to be repaired before anything can be said about it.
 
 A **stale** claim always names what differs. When the claimed part differs only because its
 text has moved, and the pinned text can still be found in exactly one place, exactly or apart from
-the whitespace around its lines, that
-place is offered as a suggestion. It is never applied automatically, because only a person can
+the whitespace around its lines, that place is offered as a suggestion (using `at = "lines:A-B"`
+or a heading/marker selector). It is never applied automatically, because only a person can
 tell whether the text that moved is the text that was meant.
 
 A **matched** claim is one whose judgment applies to the present. It does not mean that the
@@ -253,8 +251,8 @@ claim.
 
 | Change in the example | Claim `total` | Claim `alice` |
 |---|---|---|
-| Bob's score corrected, method not yet run | matched, with a notice | matched |
-| the method runs and adopts a new total | stale: the cited part changed | matched |
+| Bob's score corrected, command not yet run | matched, with a notice | matched |
+| the command runs and adopts a new total | stale: the cited part changed | matched |
 | Alice's score corrected | matched, with a notice | stale: the cited part changed |
 | the `## Alice` section reworded | matched | stale: the claimed part changed |
 | a new section added above `## Total` | matched | matched |
@@ -263,25 +261,26 @@ claim.
 
 ## The Currency of Generated Knowledge
 
-Generated knowledge rests on its method, and the judgment it carries is its last successful
-run. A run remembers the identity of the method and of every input it read, in the same way a
-pin does. Generated knowledge is therefore out of date when the method or any input differs
-from what the run remembers.
+Generated knowledge rests on its command lifecycle, and the judgment it carries is its last
+successful run. A run remembers the identity of the method and of every input it read, in the
+same way a pin does. Generated knowledge is therefore out of date when the method or any input
+differs from what the run remembers.
 
-The method comprises everything that determines what a run yields:
+The method fingerprint comprises everything that determines what a run yields:
 
-- the command and its environment,
-- the inputs and how they are presented,
-- how the result is collected,
-- what is recorded about where external content came from and how it can be fetched again,
-- the protection requested for the subject in its evidence file,
-- the conditions a result must meet before it is adopted, including the declared subject
-  schema, the bytes of the local schema files it reads, and the format and decoding rules
-  used to validate the subject.
+- the command name, `run` program and arguments, `stdout`, `stdin`, `env`, and `cwd`,
+- the `from` inputs, their aliases, and their normalized references,
+- the `[commands.<name>.verify]` command (`run`, `stdin`, `env`, `cwd`),
+- the `[commands.<name>.reproduce]` lifecycle (`locate`, `run`, `stdout`, `stdin`, `env`, `cwd`),
+- the subject `format` and `visibility` declared in the evidence file,
+- the declared subject `schema`, including the bytes of local schema files and local `$ref`
+  targets it reads, and the format used to validate the subject.
 
-It does not comprise when or how often the method runs, because that changes when a result is
-produced, not what it is. An input changes when it resolves to different content than the run
-read; for an input that cites a part, this is measured by the identity of that part. An input
+It excludes `timeout` settings (on the command, `verify`, and `reproduce`),
+`[commands.<name>.refresh].interval`, and opaque `[meta]`, because those change when or how
+long a command runs or carry non-Core metadata rather than changing what the command produces.
+An input changes when it resolves to different content than the run read; for an input that
+selects a part or directory entry, this is measured by the identity of that part. An input
 that has not been generated yet does not put the knowledge that reads it out of date. The
 pending knowledge is the input itself.
 
@@ -290,38 +289,38 @@ each is distinguished as its own state.
 
 | State | When | Response |
 |---|---|---|
-| due | the interval at which it is renewed has passed | the next update runs it; this keeps knowledge fetched from outside the project fresh |
-| stale | its method or an input changed, or it has never run | the next update runs it |
-| modified | the content where it is kept is not its adopted version | someone edited generated content; the next update restores it |
-| failed | its most recent attempt did not succeed | fix the cause; the adopted version stays in place |
-| missing | its content is gone | the next update restores or produces it |
+| `due` | `[commands.<name>.refresh].interval` has elapsed since the last run | the next update runs it; this keeps knowledge fetched from outside the project fresh |
+| `stale` | its method or an input changed, or it has never run | the next update runs it |
+| `modified` | the content where it is kept is not its adopted version | someone edited generated content; the next update replaces it |
+| `failed` | its most recent attempt did not succeed | fix the cause; the adopted version stays in place |
+| `missing` | its content is gone, or it is waiting for a locked accepted version | the next update restores or produces it |
 
-Generated knowledge kept in plaintext also becomes stale when its dependencies no longer allow
-plaintext, so that its next version is protected as the confidentiality rules require.
+Generated knowledge kept in plaintext also becomes `stale` (`storage-changed`) when its
+visibility policy or dependencies no longer allow plaintext, so that its next version is
+protected as the confidentiality rules require.
 
 ## The State of a Pair
 
-A pair is as current as the least current of its claims and of the methods that generate it.
-Problems of the pair itself also count: knowledge it reads that does not exist, a subject that
-should exist and does not, claims left behind by a method that no longer generates them, or
-membership in a list that no longer lists it. The pair's state is the most severe of all
-these, in this order:
+A pair is as current as the least current of its manual evidence entries and of the command
+that generates it. Problems of the pair itself also count: knowledge it reads that does not
+exist (`unknown-ref`), a subject that should exist and does not (`subject-missing`), or a
+working subject that violates its declared `schema` (`subject-schema`, which marks the pair
+`broken`). The pair's state is the most severe of all these, in this order:
 
 ```mermaid
 flowchart LR
     ok --> due --> stale --> modified --> failed --> missing --> broken
 ```
 
-The order expresses what has to be dealt with first. Knowledge that cannot be evaluated has to
-be repaired before its currency means anything, and knowledge that is merely due will be
-renewed by the next update.
+The order expresses what has to be dealt with first. Knowledge that cannot be evaluated or
+violates its schema contract has to be repaired before its currency means anything, and
+knowledge that is merely due will be renewed by the next update.
 
 Some findings explain a situation without asking for an action, and they do not change any
-state:
+state (reported as **notices**):
 
 - a cited piece of knowledge is waiting to be generated again,
-- a fixed citation no longer names the present version,
-- a part declared primary cannot be found, and so covers nothing.
+- a fixed reference no longer names the present version.
 
 Deciding currency changes nothing. It depends only on definitions, on the record, and on the
 present content, so it gives the same answer whenever it is asked. The decision of what an
@@ -330,11 +329,11 @@ update has to do is made from the same facts that are reported as the state of t
 ## What Is Guaranteed
 
 These definitions give one guarantee in each direction. Whenever a claimed part, a cited part,
-or the definition of a claim changes, the claim is no longer matched. Whenever the method or an
-input of generated knowledge changes, that knowledge is no longer current. No change to
-anything a judgment depends on can go unnoticed. Conversely, a change confined to content that
-no judgment depends on leaves every judgment in place, so every report of a change is a report
-of something that has to be judged again.
+or the definition of a manual evidence entry changes, the claim is no longer matched. Whenever
+the method or an input of generated knowledge changes, that knowledge is no longer current. No
+change to anything a judgment depends on can go unnoticed. Conversely, a change confined to
+content that no judgment depends on leaves every judgment in place, so every report of a change
+is a report of something that has to be judged again.
 
 Nothing beyond that is guaranteed. That knowledge is current says that it rests on exactly what
 was judged, not that the judgment was right.

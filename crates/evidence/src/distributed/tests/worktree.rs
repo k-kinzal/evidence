@@ -6,7 +6,10 @@ fn definition(title: &str) -> Record {
     Record::new(
         "notes".into(),
         "notes.md.evid".into(),
-        format!("version = 1\nid = 'notes'\ntitle = {title:?}\n"),
+        format!(
+            "\"$schema\" = \"{}\"\nid = 'notes'\n[meta]\ntitle = {title:?}\n",
+            format::EVID_SCHEMA_URL
+        ),
     )
 }
 
@@ -21,7 +24,7 @@ fn conflict(worktree: &mut Worktree<'_>, parents: Vec<ObjectId>) -> ObjectId {
     )
     .unwrap();
     assert_eq!(record.kind, RecordKind::Conflict);
-    assert_eq!(record.conflicts, ["title"]);
+    assert_eq!(record.conflicts, ["meta.title"]);
     worktree.author(record).unwrap()
 }
 
@@ -67,17 +70,24 @@ fn a_conflict_covering_more_concurrent_edits_supersedes_an_earlier_conflict() {
 
 #[cfg(unix)]
 #[test]
-fn a_replay_ancestor_needs_exact_inputs_without_an_applied_record() {
+fn a_replay_ancestor_unlocks_by_project_key_and_by_exact_inputs() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     crate::Project::init(root).unwrap();
-    fs::write(root.join("raw.txt.evid"), "version = 1\nid = 'raw'\n").unwrap();
+    fs::write(
+        root.join("raw.txt.evid"),
+        format!("\"$schema\" = \"{}\"\nid = 'raw'\n", format::EVID_SCHEMA_URL),
+    )
+    .unwrap();
     let input = root.join("raw.txt");
     let original = b"private source material\n";
     fs::write(&input, original).unwrap();
     fs::write(
         root.join("report.txt.evid"),
-        "version = 1\nid = 'report'\n[storage]\ngrant = 'high_entropy_inputs'\n\n[[productions]]\nname = 'copy'\nwrites = ['subject']\ninputs = ['raw']\nrun = ['cp', '{input.raw}', '{output}']\n",
+        format!(
+            "\"$schema\" = \"{}\"\nid = 'report'\n[evidence]\nfrom = ['raw']\nby = 'copy'\n[commands.copy]\nrun = ['cp', '{{input.raw}}', '{{output}}']\n",
+            format::EVID_SCHEMA_URL
+        ),
     )
     .unwrap();
     let mut project = crate::Project::open(root).unwrap();
@@ -92,8 +102,28 @@ fn a_replay_ancestor_needs_exact_inputs_without_an_applied_record() {
         .adoption
         .replay
         .as_ref()
-        .unwrap();
+        .unwrap()
+        .clone();
     assert_eq!(replay.inputs, ["raw"]);
+    assert!(replay.project_key_wrap.is_some());
+    assert!(replay.inputs_wrap.is_some());
+
+    // Without the project key wrap, exact dependency possession still restores the snapshot.
+    let mut inputs_only = replay.clone();
+    inputs_only.project_key_wrap = None;
+    let ws = Workspace::load(&layout).unwrap();
+    assert_eq!(
+        crate::replay::open_snapshot(&layout, &ws, "report", &inputs_only).unwrap(),
+        Some(expected)
+    );
+
+    // Changing the input breaks inputs-only recovery, while the project key still opens it.
+    fs::write(&input, b"different local bytes\n").unwrap();
+    assert!(
+        crate::replay::open_snapshot(&layout, &ws, "report", &inputs_only)
+            .unwrap()
+            .is_none()
+    );
     worktree.view.applied.remove("report").unwrap();
     fs::remove_file(root.join("report.txt")).unwrap();
     assert_eq!(
@@ -109,10 +139,6 @@ fn a_replay_ancestor_needs_exact_inputs_without_an_applied_record() {
             format::SnapshotStorage::Encrypted
         ))
     );
-
-    fs::write(&input, b"different local bytes\n").unwrap();
-    assert!(worktree.read_version(ancestor).unwrap().is_none());
-    assert!(!root.join("report.txt").exists());
 }
 
 #[test]
@@ -221,8 +247,8 @@ fn garbage_collection_preserves_private_versions_that_can_still_be_restored() {
     fs::write(
         root.join("notes.md.evid"),
         format!(
-            "{}\n[storage]\ngrant = 'local_only'\n",
-            definition("Private notes").definition
+            "\"$schema\" = \"{}\"\nid = 'notes'\nvisibility = 'local'\n[meta]\ntitle = \"Private notes\"\n",
+            format::EVID_SCHEMA_URL
         ),
     )
     .unwrap();
@@ -351,7 +377,10 @@ fn worktree_reads_a_two_mebibyte_branch_index_entry() {
     fs::write(root.join("notes.txt"), "the branch starts here\n").unwrap();
     fs::write(
         root.join("notes.txt.evid"),
-        "version = 1\nid = 'notes'\n[storage]\nencryption = false\n",
+        format!(
+            "\"$schema\" = \"{}\"\nid = 'notes'\nvisibility = 'public'\n",
+            format::EVID_SCHEMA_URL
+        ),
     )
     .unwrap();
     project

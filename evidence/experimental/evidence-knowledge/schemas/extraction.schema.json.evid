@@ -1,16 +1,12 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "schema.evidence-knowledge.extraction"
+subject = "../../../../experimental/evidence-knowledge/schemas/extraction.schema.json"
+visibility = "public"
+
+[evidence]
+id = "response-shape"
+from = ["prompt.evidence-knowledge.extract", "code.evidence-knowledge.model"]
+
+[meta]
 title = "evidence-knowledge/schemas/extraction.schema.json"
 tags = ["knowledge", "experimental"]
-subject = "../../../../experimental/evidence-knowledge/schemas/extraction.schema.json"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "response-shape"
-select = { whole = true }
-evidence = [
-  { ref = "prompt.evidence-knowledge.extract" },
-  { ref = "code.evidence-knowledge.model" },
-]

@@ -30,7 +30,7 @@ fn encrypted_state_rows_in_worktree_index_carry_evenc1_header_and_hide_snapshot_
     std::fs::write(root.join("article.md"), secret).unwrap();
     std::fs::write(
         root.join("article.md.evid"),
-        "version = 1\nid = 'article'\n",
+        format!("\"$schema\" = \"{}\"\nid = 'article'\n", crate::format::EVID_SCHEMA_URL),
     )
     .unwrap();
     project
@@ -58,20 +58,21 @@ fn pending_snapshot_locks_refuse_replacement_until_their_data_is_restored() {
     use evidence_ledger::objects::ObjectId;
 
     use crate::adoption::AcceptedSubject;
-    use crate::format::{PlainSnapshot, ReplayGrant, ReplayState};
+    use crate::format::{EVID_SCHEMA_URL, PlainSnapshot, ReplayState};
 
     let dir = tempfile::tempdir().unwrap();
     crate::Project::init(dir.path()).unwrap();
     let layout = Layout::open(dir.path()).unwrap();
-    let definition = "version = 1\nid = 'snapshot'\n";
+    let definition = format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = 'snapshot'\n");
     let plain = PlainSnapshot {
         object: ObjectId::of(b"plaintext manifest held by the peer"),
         definition: ObjectId::of(definition.as_bytes()),
         directory: false,
     };
     let replay = ReplayState {
-        grant: ReplayGrant::HighEntropyInputs,
         object: ObjectId::of(b"authenticated replay manifest held by the peer"),
+        project_key_wrap: None,
+        inputs_wrap: Some("deadbeef".into()),
         inputs: vec!["source".into()],
     };
     for (entry, reason) in [
@@ -92,7 +93,7 @@ fn pending_snapshot_locks_refuse_replacement_until_their_data_is_restored() {
     ] {
         let mut lock = AdoptedSubjects::load(&layout).unwrap();
         lock.replace("snapshot", entry.clone());
-        let state = lock.state(&layout, definition).unwrap();
+        let state = lock.state(&layout, "snapshot").unwrap();
         let pending = state.pending.as_ref().unwrap();
         assert_eq!(pending.plain, entry.plain);
         assert_eq!(pending.replay, entry.replay);

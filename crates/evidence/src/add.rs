@@ -1,11 +1,13 @@
 //! `evidence add`: scaffolding a new evidence file.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use crate::format::document::{self, valid_id};
 use serde::Serialize;
 
 use crate::error::{Error, Result};
+use crate::format::EVID_SCHEMA_URL;
+use crate::format::document::{self, valid_id};
 use crate::layout::Layout;
 use crate::workspace::{Workspace, inside, normalize};
 
@@ -13,12 +15,12 @@ use crate::workspace::{Workspace, inside, normalize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Template {
-    /// A production `fetch` that writes the subject (no inputs).
+    /// A command `fetch` with a reproduction lifecycle (`[commands.fetch.reproduce]`).
     Source,
-    /// A production `transform` that writes the subject from inputs.
+    /// A command `transform` that derives the subject from inputs.
     Derived,
-    /// An editable subject with commented example claims (with `run`: a production
-    /// `generate` that writes the subject).
+    /// An editable subject with commented example evidence (with `run`: a command
+    /// `generate` that produces the subject).
     #[default]
     Authored,
 }
@@ -45,19 +47,19 @@ pub struct AddOptions {
     pub evid: Option<PathBuf>,
     /// Template.
     pub template: Template,
-    /// Id (defaults to one derived from the file name).
+    /// Optional explicit id / alias (when omitted, Ledger issues an opaque ID).
     pub id: Option<String>,
-    /// Title.
+    /// Title (written under `[meta]`).
     pub title: Option<String>,
-    /// Command (program and arguments) of the production.
+    /// Command (program and arguments).
     pub run: Vec<String>,
     /// Capture the command's standard output as the subject.
     pub stdout: bool,
-    /// Inputs of the production.
+    /// Inputs of the command.
     pub inputs: Vec<String>,
-    /// Refresh interval of the production.
+    /// Refresh interval of the command.
     pub interval: Option<String>,
-    /// Tags.
+    /// Tags (written under `[meta]`).
     pub tags: Vec<String>,
 }
 
@@ -95,42 +97,43 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
     }
     let declared_subject = (document::subject_path(&evid).as_ref() != Some(&subject))
         .then(|| subject_entry(layout, &evid, &subject));
-    let id = match &opts.id {
-        Some(id) => id.clone(),
-        None => derive_id(&subject),
-    };
-    if !valid_id(&id) {
-        return Err(Error::Invalid(format!("invalid id `{id}`")));
-    }
+
     let ws = Workspace::load(layout)?;
-    if let Some(existing) = ws.get(&id) {
-        return Err(Error::Invalid(format!(
-            "id `{id}` is already used by {}",
-            existing.evid_rel
-        )));
-    }
+    let ledger_id = match &opts.id {
+        Some(explicit) => {
+            if !valid_id(explicit) {
+                return Err(Error::Invalid(format!("invalid id `{explicit}`")));
+            }
+            if let Some(existing) = ws.get(explicit) {
+                return Err(Error::Invalid(format!(
+                    "id `{explicit}` is already used by {}",
+                    existing.evid_rel
+                )));
+            }
+            explicit.clone()
+        }
+        None => evidence_ledger::issue_id()?,
+    };
 
     let q = |s: &str| toml_edit::Value::from(s).to_string();
     let mut text = String::new();
-    text.push_str("version = 1\n");
-    text.push_str(&format!("id = {}\n", q(&id)));
-    if let Some(t) = &opts.title {
-        text.push_str(&format!("title = {}\n", q(t)));
+    text.push_str(&format!("\"$schema\" = {}\n", q(EVID_SCHEMA_URL)));
+    if let Some(explicit) = &opts.id {
+        text.push_str(&format!("id = {}\n", q(explicit)));
     }
     if let Some(s) = &declared_subject {
         text.push_str(&format!("subject = {}\n", q(s)));
     }
-    if !opts.tags.is_empty() {
-        let tags: Vec<String> = opts.tags.iter().map(|t| q(t)).collect();
-        text.push_str(&format!("tags = [{}]\n", tags.join(", ")));
-    }
-    let production = |text: &mut String, name: &str| {
-        text.push_str(&format!(
-            "\n[[productions]]\nname = \"{name}\"\nwrites = [\"subject\"]\n"
-        ));
-        if matches!(opts.template, Template::Source) {
-            text.push_str("acquisition = true\n");
+    let emit_command = |text: &mut String, name: &str| {
+        text.push_str("\n[evidence]\n");
+        if opts.inputs.len() == 1 {
+            text.push_str(&format!("from = {}\n", q(&opts.inputs[0])));
+        } else if !opts.inputs.is_empty() {
+            let inputs: Vec<String> = opts.inputs.iter().map(|t| q(t)).collect();
+            text.push_str(&format!("from = [{}]\n", inputs.join(", ")));
         }
+        text.push_str(&format!("by = {}\n", q(name)));
+        text.push_str(&format!("\n[commands.{name}]\n"));
         if opts.run.is_empty() {
             text.push_str(
                 "run = [\"program\", \"--write-to\", \"{output}\"]   # TODO: the command\n",
@@ -142,53 +145,58 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
         if opts.stdout {
             text.push_str("stdout = true\n");
         }
-        if !opts.inputs.is_empty() {
-            let inputs: Vec<String> = opts.inputs.iter().map(|t| q(t)).collect();
-            text.push_str(&format!("inputs = [{}]\n", inputs.join(", ")));
+        if matches!(opts.template, Template::Source) {
+            text.push_str(&format!("\n[commands.{name}.reproduce]\nlocate = {{}}\n"));
         }
         if let Some(i) = &opts.interval {
-            text.push_str(&format!("interval = {}\n", q(i)));
+            text.push_str(&format!("\n[commands.{name}.refresh]\ninterval = {}\n", q(i)));
         }
     };
     match opts.template {
-        Template::Source => production(&mut text, "fetch"),
-        Template::Derived => production(&mut text, "transform"),
+        Template::Source => emit_command(&mut text, "fetch"),
+        Template::Derived => emit_command(&mut text, "transform"),
         Template::Authored => {
             if !opts.run.is_empty() || !opts.inputs.is_empty() {
-                production(&mut text, "generate");
+                emit_command(&mut text, "generate");
             }
             text.push_str(
-                "\n# Map ranges of the subject to the evidence they are based on, then pin them\n\
-                 # in its evidence definition:\n\
-                 # [[claims]]\n\
-                 # id = \"summary\"\n\
-                 # select = { heading = \"## Summary\" }   # or { lines = \"10-20\" }, { marker = \"name\" }\n\
-                 # evidence = [\"other-evidence-id\"]     # or { ref = \"id\", revision = \"sha256:…\" }\n\
-                 #\n\
-                 # Ranges that need no evidence:\n\
-                 # [[primary]]\n\
-                 # select = { heading = \"## Background\" }\n",
+                "\n# Declare manual evidence entries and pin them with `evidence update --pin`:\n\
+                 # [[evidence]]\n\
+                 # at = \"heading:## Summary\"          # or \"lines:10-20\", \"marker:name\"\n\
+                 # from = [\"other.md\"]                # or \"other.md@sha256:...#heading:## Section\"\n",
             );
         }
     }
+    if opts.title.is_some() || !opts.tags.is_empty() {
+        text.push_str("\n[meta]\n");
+        if let Some(t) = &opts.title {
+            text.push_str(&format!("title = {}\n", q(t)));
+        }
+        if !opts.tags.is_empty() {
+            let tags: Vec<String> = opts.tags.iter().map(|t| q(t)).collect();
+            text.push_str(&format!("tags = [{}]\n", tags.join(", ")));
+        }
+    }
+
     let parsed = document::parse(&text, &evid);
     if let Some(d) = parsed.diagnostics.iter().find(|d| d.is_error()) {
         return Err(Error::Invalid(format!(
             "the new evidence file would be invalid: {d}"
         )));
     }
-    let mut tx = layout.journal().begin("add")?;
-    tx.stage_bytes(&evid, text.as_bytes())?;
-    let dependencies = parsed
+    let evid_dir = evid.parent().unwrap_or(layout.root());
+    let dependencies: BTreeSet<String> = parsed
         .file
         .iter()
-        .flat_map(|f| &f.productions)
-        .flat_map(|p| &p.inputs)
-        .map(|r| r.id().to_owned())
+        .flat_map(|f| f.evidence.iter())
+        .flat_map(|entry| entry.from.refs())
+        .filter_map(|r| ws.resolve_target(evid_dir, &r.target).map(|p| p.id.clone()))
         .collect();
+    let mut tx = layout.journal().begin("add")?;
+    tx.stage_bytes(&evid, text.as_bytes())?;
     let mut work = crate::distributed::Worktree::open(layout)?;
     work.stage_definition(
-        &id,
+        &ledger_id,
         &evid,
         &text,
         dependencies,
@@ -217,30 +225,4 @@ fn subject_entry(layout: &Layout, evid: &Path, subject: &Path) -> String {
             .map(|c| c.as_os_str().to_string_lossy().into_owned()),
     );
     parts.join("/")
-}
-
-/// Derives an id from a subject file name: lowercase, invalid characters replaced by `-`.
-pub(crate) fn derive_id(subject: &Path) -> String {
-    let name = subject
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_default();
-    let stem = name.split('.').next().unwrap_or(&name);
-    let id: String = stem
-        .chars()
-        .map(|c| {
-            let c = c.to_ascii_lowercase();
-            if c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-') {
-                c
-            } else {
-                '-'
-            }
-        })
-        .collect();
-    let id = id.trim_matches('-');
-    if id.is_empty() {
-        "evidence".into()
-    } else {
-        id.to_owned()
-    }
 }

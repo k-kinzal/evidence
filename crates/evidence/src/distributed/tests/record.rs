@@ -1,14 +1,14 @@
 #![allow(clippy::unwrap_used)]
 
 use super::*;
-use crate::format::{ReplayGrant, ReplayState};
+use crate::format::{EVID_SCHEMA_URL, ReplayState};
 use evidence_ledger::{decode_record, encode_record};
 
 fn notes() -> Record {
     Record::new(
         "notes".into(),
         "wiki/notes.md.evid".into(),
-        "version = 1\nid = \"notes\"\n".into(),
+        format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = \"notes\"\n"),
     )
 }
 
@@ -102,15 +102,13 @@ fn encodes_only_consistent_record_paths_identities_and_branch_metadata() {
             ..candidate.clone()
         },
         Record {
-            id: "other".into(),
-            ..candidate.clone()
-        },
-        Record {
             id: "bad id".into(),
             ..candidate.clone()
         },
         Record {
-            definition: "version = 1\nid = \"notes\"\nsubject = \"../../private.md\"\n".into(),
+            definition: format!(
+                "\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = \"notes\"\nsubject = \"../../private.md\"\n"
+            ),
             ..candidate.clone()
         },
         Record {
@@ -197,8 +195,9 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
         );
     }
     let replay = ReplayState {
-        grant: ReplayGrant::HighEntropyInputs,
         object: ObjectId::of(b"replay"),
+        project_key_wrap: None,
+        inputs_wrap: Some("deadbeef".into()),
         inputs: vec!["log".into(), "source".into()],
     };
     let mut record = Record {
@@ -216,7 +215,7 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
     );
     for replay in [
         ReplayState {
-            grant: ReplayGrant::ProjectKey,
+            inputs_wrap: None,
             ..replay.clone()
         },
         ReplayState {

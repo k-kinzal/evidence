@@ -1,83 +1,79 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-assess.lib"
+subject = "../../../../crates/evidence-assess/src/lib.rs"
+visibility = "public"
+
+[[evidence]]
+id = "request-and-report"
+at = "lines:1-94"
+from = [
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Replaying a Run",
+  "code.evidence.extension#lines:9-19",
+]
+note = "Typed settings, requests, and reports for citation evaluation and replay."
+
+[[evidence]]
+id = "plan-and-run-exchange"
+at = "lines:95-115"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## Replaying a Run",
+]
+note = "Bind captured claims to questions and archive the connection, exchanges, and original run ID for a replay."
+
+[[evidence]]
+id = "connection"
+at = "lines:117-160"
+from = [
+  "spec.verification#heading:## Evaluators and Credentials",
+  "code.evidence-assess.adapter#lines:53-94",
+]
+note = "Resolve evaluator settings and validate request limits before constructing the adapter. Read credentials from the environment."
+
+[[evidence]]
+id = "invoke"
+at = "lines:162-249"
+from = [
+  "code.evidence.extension#lines:9-19",
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Assessment Records",
+  "agents#heading:#### Security",
+  "code.evidence.project#lines:255-281",
+]
+note = "Capture selected claims through Core. Check permission to send confidential excerpts, dispatch requests, and record the outcomes through Core before returning the report."
+
+[[evidence]]
+id = "select"
+at = "lines:251-275"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.interfaces#heading:### Targets",
+]
+note = "Resolve targets to claims and reject an unknown or empty selection."
+
+[[evidence]]
+id = "prepare"
+at = "lines:277-309"
+from = "spec.verification#heading:## Evaluating Citation Correctness"
+note = "Group claims with identical ordered citations and batch their questions."
+
+[[evidence]]
+id = "replay"
+at = "lines:311-369"
+from = [
+  "spec.verification#heading:## Replaying a Run",
+  "spec.verification#heading:## Evaluators and Credentials",
+]
+note = "Validate the archived connection and resend the original requests with their original bindings."
+
+[[evidence]]
+id = "send"
+at = "lines:371-399"
+from = "spec.verification#heading:## Evaluating Citation Correctness"
+note = "Run requests concurrently within the configured job limit and return responses in request order."
+
+[meta]
 title = "crates/evidence-assess/src/lib.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-assess/src/lib.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "request-and-report"
-select = { lines = "1-94" }
-note = "Typed settings, requests, and reports for citation evaluation and replay."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "code.evidence.extension", select = { lines = "9-19" } },
-]
-
-[[claims]]
-id = "plan-and-run-exchange"
-select = { lines = "95-115" }
-note = "Bind captured claims to questions and archive the connection, exchanges, and original run ID for a replay."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-]
-
-[[claims]]
-id = "connection"
-select = { lines = "117-160" }
-note = "Resolve evaluator settings and validate request limits before constructing the adapter. Read credentials from the environment."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-  { ref = "code.evidence-assess.adapter", select = { lines = "53-94" } },
-]
-
-[[claims]]
-id = "invoke"
-select = { lines = "162-249" }
-note = "Capture selected claims through Core. Check permission to send confidential excerpts, dispatch requests, and record the outcomes through Core before returning the report."
-evidence = [
-  { ref = "code.evidence.extension", select = { lines = "9-19" } },
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "agents", select = { heading = "#### Security" } },
-  { ref = "code.evidence.project", select = { lines = "255-281" } },
-]
-
-[[claims]]
-id = "select"
-select = { lines = "251-275" }
-note = "Resolve targets to claims and reject an unknown or empty selection."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "spec.interfaces", select = { heading = "### Targets" } },
-]
-
-[[claims]]
-id = "prepare"
-select = { lines = "277-309" }
-note = "Group claims with identical ordered citations and batch their questions."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-]
-
-[[claims]]
-id = "replay"
-select = { lines = "311-369" }
-note = "Validate the archived connection and resend the original requests with their original bindings."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Replaying a Run" } },
-  { ref = "spec.verification", select = { heading = "## Evaluators and Credentials" } },
-]
-
-[[claims]]
-id = "send"
-select = { lines = "371-399" }
-note = "Run requests concurrently within the configured job limit and return responses in request order."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-]

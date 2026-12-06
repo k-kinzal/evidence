@@ -1,14 +1,13 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "manifest.experimental"
+subject = "../../experimental/Cargo.toml"
+visibility = "public"
+
+[evidence]
+id = "responsibility"
+from = "agents#heading:## Architecture"
+note = "Wiki, Knowledge and the desktop workbench build together in the experimental workspace."
+
+[meta]
 title = "experimental/Cargo.toml"
 tags = ["manifest"]
-subject = "../../experimental/Cargo.toml"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "responsibility"
-select = { whole = true }
-note = "Wiki, Knowledge and the desktop workbench build together in the experimental workspace."
-evidence = [{ ref = "agents", select = { heading = "## Architecture" } }]

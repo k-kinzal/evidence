@@ -1,28 +1,27 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-gui.inspector"
+subject = "../../../../experimental/evidence-gui/src/inspector.rs"
+visibility = "public"
+
+[[evidence]]
+id = "implementation"
+from = [
+  "design.evidence-gui#heading:## Desktop workspace",
+  "code.evidence-gui.menus",
+  "design.evidence-gui#heading:## Reviewing claims and coverage",
+  "design.evidence-gui#heading:## History and synchronization",
+]
+note = "Presents claim references, file content, coverage, immutable history, and assessment records."
+
+[[evidence]]
+id = "citation-requirement-label"
+at = "lines:503-558"
+from = [
+  "design.evidence-gui#heading:## Reviewing claims and coverage",
+  "code.evidence-gui.model#lines:329-344",
+]
+note = "Displays assessment labels with citations, selectors, and pinned snapshots."
+
+[meta]
 title = "evidence-gui/src/inspector.rs"
 tags = ["code", "gui"]
-subject = "../../../../experimental/evidence-gui/src/inspector.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "implementation"
-select = { whole = true }
-note = "Presents claim references, file content, coverage, immutable history, and assessment records."
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
-  { ref = "code.evidence-gui.menus" },
-  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
-  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
-]
-
-[[claims]]
-id = "citation-requirement-label"
-select = { lines = "503-558" }
-note = "Displays assessment labels with citations, selectors, and pinned snapshots."
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Reviewing claims and coverage" } },
-  { ref = "code.evidence-gui.model", select = { lines = "329-344" } },
-]

@@ -42,6 +42,16 @@ pub(crate) struct Graph {
     pub ontology: Ontology,
     pub entities: BTreeMap<String, Entity>,
     pub statements: BTreeMap<String, Statement>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub citations: BTreeMap<String, Vec<Citation>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Citation {
+    pub input: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub select: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize, JsonSchema)]
@@ -210,6 +220,27 @@ impl Graph {
                 );
             }
         }
+        if !self.citations.is_empty() {
+            let valid_pointers: BTreeSet<_> = self.entries().collect();
+            for (pointer, list) in &self.citations {
+                ensure!(
+                    valid_pointers.contains(pointer),
+                    "citation targets unknown graph entry `{pointer}`"
+                );
+                ensure!(
+                    !list.is_empty(),
+                    "citation list for `{pointer}` must not be empty"
+                );
+                for citation in list {
+                    nonempty(&citation.input, pointer)?;
+                    if let Some(select) = &citation.select {
+                        select
+                            .parse::<Selector>()
+                            .with_context(|| format!("invalid selector in citation `{pointer}`"))?;
+                    }
+                }
+            }
+        }
         Ok(())
     }
 
@@ -295,8 +326,8 @@ fn nonempty(value: &str, id: &str) -> Result<()> {
     Ok(())
 }
 
-/// Require the same unambiguous JSON object keys as Core's claim selectors.
+/// Require the same unambiguous JSON object keys as Core's evidence selectors.
 pub(crate) fn parse_json<T: DeserializeOwned>(text: &str) -> Result<T> {
-    Selector::JsonPointer(String::new()).resolve(text)?;
+    Selector::Json(String::new()).resolve(text)?;
     Ok(serde_json::from_str(text)?)
 }

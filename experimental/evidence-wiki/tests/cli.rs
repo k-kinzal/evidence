@@ -221,7 +221,7 @@ fn serve_starts_the_configured_agent_and_answers_real_http_requests() {
     let text = std::fs::read_to_string(&definition).unwrap();
     std::fs::write(
         &definition,
-        format!("{text}\n[storage]\nencryption = false\n"),
+        text.replacen("\n[meta]\n", "\nvisibility = \"public\"\n\n[meta]\n", 1),
     )
     .unwrap();
     std::fs::write(root.join("wiki/home.md"), "# Home\n\nServed from disk.\n").unwrap();

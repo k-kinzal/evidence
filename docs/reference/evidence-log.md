@@ -87,11 +87,11 @@ VERSION KIND  AT  AUTHOR  CHANGES  PARENTS
 : Summary of what this version changed relative to its base (for a merge, the common
   ancestor) or first parent. Evidence file keys appear as `+KEY` (added), `-KEY`
   (removed), or `~KEY` (changed), with nested keys dotted (such as
-  `+productions.extract.run`). `subject` indicates that the shared or replayable subject
+  `+commands.extract.run`). `subject` indicates that the shared or replayable subject
   snapshot changed; `pin:CLAIM` indicates that a claim's plaintext pin changed;
   `pins (encrypted)` indicates that encrypted pins changed; and `acquisition` indicates
   that an acquisition's locator changed. For a `conflict`, lists the conflicting parts
-  (such as `subject`). Versions with private subjects omit `subject` changes.
+  (such as `subject`). Versions with local-only subjects omit `subject` changes.
 
 `PARENTS`
 : Short addresses of the parent versions. The initial version of an ID has none; a `merge`
@@ -122,7 +122,7 @@ History of a produced pair: the definition was recorded, followed by two accepte
 $ evidence log decisions
 sha256:90405dbc5a6d run  2026-11-28T06:44:25.521297Z    subject  sha256:69e0057575f0
 sha256:69e0057575f0 run  2026-11-28T06:44:12.906357Z    subject  sha256:714841c76e67
-sha256:714841c76e67 define  2026-11-28T06:44:12.906357Z    +id +productions.extract.inputs.notes +productions.extract.name +productions.extract.run +productions.extract.writes +version
+sha256:714841c76e67 define  2026-11-28T06:44:12.906357Z    +$schema +commands.extract.run +evidence.by +evidence.from +id
 ```
 
 Because `user.name` was unset, the author column is empty.
@@ -135,7 +135,7 @@ sha256:e53134d334d3 revert  2026-11-28T06:46:21.051937Z  Ada  subject  sha256:d7
 sha256:d7ba8286b8ec revert  2026-11-28T06:46:20.678756Z  Ada  subject  sha256:1a971be7acea
 sha256:1a971be7acea merge      subject  sha256:6dd9ec341de2 sha256:f06b436e5323
 sha256:6dd9ec341de2 pin  2026-11-28T06:46:09.318321Z  Ada  subject  sha256:f06b436e5323
-sha256:f06b436e5323 pin  2026-11-28T06:45:43.396367Z  Ada  +id +storage.encryption +version subject
+sha256:f06b436e5323 pin  2026-11-28T06:45:43.396367Z  Ada  +$schema +id +visibility subject
 ```
 
 A conflict between two peers' versions, later resolved by a pin.
@@ -175,7 +175,7 @@ $ evidence --json log notes
         "at": "2026-11-28T06:53:58.022307Z",
         "author": "Ada",
         "branch": "main",
-        "definition": "version = 1\nid = \"notes\"\n\n[storage]\nencryption = false\n",
+        "definition": "\"$schema\" = \"https://evidence-cli.github.io/schemas/v1/evid.schema.json\"\nid = \"notes\"\nvisibility = \"public\"\n",
         "dependencies": [],
         "id": "notes",
         "kind": "resolve",

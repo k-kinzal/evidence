@@ -1,14 +1,14 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.fuzz.evid_parse"
+subject = "../../../fuzz/fuzz_targets/evid_parse.rs"
+visibility = "public"
+
+[evidence]
+id = "parse-never-panics"
+at = "lines:1-14"
+from = ["spec.interfaces#heading:## Validation", "code.evidence.format.document#lines:83-138"]
+note = "Feeds arbitrary text to evidence file validation, which must report diagnostics rather than fail in any other way."
+
+[meta]
 title = "fuzz/fuzz_targets/evid_parse.rs"
 tags = ["code", "test"]
-subject = "../../../fuzz/fuzz_targets/evid_parse.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "parse-never-panics"
-select = { lines = "1-14" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "code.evidence.format.document", select = { lines = "83-138" } }]
-note = "Feeds arbitrary text to evidence file validation, which must report diagnostics rather than fail in any other way."

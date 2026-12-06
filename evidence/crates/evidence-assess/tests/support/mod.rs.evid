@@ -1,17 +1,16 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-assess.support"
+subject = "../../../../../crates/evidence-assess/tests/support/mod.rs"
+visibility = "public"
+
+[evidence]
+id = "workflow"
+from = [
+  "spec.updating#heading:## Order and Parallelism",
+  "spec.verification#heading:## A Running Example",
+]
+note = "Exercises the linked evidence contract with projects and versioned inputs."
+
+[meta]
 title = "crates/evidence-assess/tests/support/mod.rs"
 tags = ["test"]
-subject = "../../../../../crates/evidence-assess/tests/support/mod.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "workflow"
-select = { whole = true }
-note = "Exercises the linked evidence contract with projects and versioned inputs."
-evidence = [
-  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
-  { ref = "spec.verification", select = { heading = "## A Running Example" } },
-]

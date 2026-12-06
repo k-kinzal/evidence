@@ -33,299 +33,300 @@ mean the same thing on every participant's system. Configuration is local, since
 each participant record and work independently. Anything that could make one definition behave
 differently from one participant to another therefore belongs in the definition, or nowhere.
 
-Evidence IDs contain at most 128 ASCII characters. JSON Pointer selection checks the
+Explicit evidence IDs contain at most 128 ASCII bytes. JSON Pointer selection checks the
 entire JSON document before extracting a range. It rejects duplicate object keys, invalid
 number syntax, trailing content, and nesting deeper than 256 levels.
 
 ## The Evidence File
 
 An evidence file is a TOML document holding the definition of exactly one pair. It is normally
-named after its subject with `.evid` appended and sits beside it. It contains only what its
-author declares. Adopted versions, pins, and runs are kept in `.evidence/`, and a file that
-contains a `state` table is rejected. The file therefore never has to be rewritten to record
-what happened, and every change to it is a change of the definition.
+named after its subject with `.evid` appended and sits beside it. Every evidence file begins by
+declaring `"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"`. It
+contains only what its author declares. Adopted versions, pins, and runs are kept in
+`.evidence/`, and unknown top-level keys (including `state`) are rejected. The file therefore
+never has to be rewritten to record what happened, and every change to it is a change of the
+definition.
 
-Definitions use version 1. An omitted distribution policy keeps a subject confidential
-for the project key. An explicit plaintext request requires public dependencies. The optional
-`[storage] grant` selects `project_key`, `high_entropy_inputs` or `local_only`. A definition can live under a mirrored path such
-as `evidence/docs/page.md.evid` and name its subject as `../../docs/page.md`. Ledger records
+An evidence file may omit `id`; the Ledger issues an opaque `ev_<32hex>` identifier when the
+pair is first adopted, and move tracking preserves that Ledger ID if the file is later moved.
+An omitted `visibility` inherits confidentiality from dependencies and the project's
+`store.encryption` default (enabled by default). Setting `visibility = "public"` requires all
+dependencies to be public; `visibility = "confidential"` stores encrypted snapshots using a
+dual-wrapped DEK (unlocked by either the project key or exact confidential dependency
+possession); `visibility = "local"` keeps accepted snapshots on the originating worktree without
+transferring content bytes. A definition can live under a mirrored path such as
+`evidence/docs/page.md.evid` and name its subject as `../../docs/page.md`. Ledger records
 resolve this relative to the definition and verify that the result stays inside the project.
 
-The running example of [The Currency of Knowledge](freshness.md) is written in three such files.
-The report is shown in full because it uses most of what a hand-written definition can say. Its
-claim `total` also cites a requirement of a brief.
+The running example of [The Currency of Knowledge](freshness.md) is written in two such files:
 
 ```toml
 # summary.md.evid
-version = 1                       # format version
-id = "summary"                    # the evidence ID: other pairs cite this name
-title = "Score summary"           # for people and Extensions; never makes the pair stale
-description = "A short report on the scores."
-tags = ["report"]
-author = "human"                  # descriptive only
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "summary"                    # optional alias; omitted -> Ledger issues ev_<32hex>
 
-[[claims]]                        # a part of the subject and what it rests on
+[[evidence]]                      # a part of the subject and what it rests on
 id = "total"
-select = { heading = "## Total" } # the claimed part
-evidence = [
-  "total",                        # the whole of `total`, at its present version
-  { ref = "brief", select = { heading = "## Report the total" }, extensions = { assess = { satisfies = "report-total" } } },
-]
-note = "The section states the generated total, as the brief asks."
+at = "heading:## Total"           # the claimed part (omitted = whole subject)
+from = "./total.txt"              # shorthand reference to the whole of total.txt
+note = "The section states the generated total."
 
-[[claims]]
+[[evidence]]
 id = "alice"
-select = { heading = "## Alice" }
-evidence = [{ ref = "scores", select = { lines = 3 } }]
+at = "heading:## Alice"
+from = "./scores.csv#lines:3"
 note = "Alice's score is the third line of the table."
 
-[[primary]]                       # a part that rests on nothing else
-select = { heading = "## About" }
-note = "The introduction is the author's own."
-
-[[extensions.assess.scope]]                         # what coverage counts
-select = { lines = "1-3" }
-exclude = true
-note = "Front matter."
+[meta]                            # opaque to Core; for people and Extensions
+title = "Score summary"
+description = "A short report on the scores."
+tags = ["report"]
+author = "human"
 ```
 
 ```toml
 # total.txt.evid
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "total"
 
-[[productions]]
-name = "sum"
-writes = ["subject"]
-inputs = ["scores"]
+[evidence]
+from = "./scores.csv"
+by = "sum"
+
+[commands.sum]
+run = ["awk", "-F,", "NR > 1 {{ s += $2 }} END {{ print s }}", "{input}"]
 stdout = true
-run = ["awk", "-F,", "NR > 1 {{ s += $2 }} END {{ print s }}", "{input.scores}"]
 timeout = "1m"
 
-[verify]                          # every candidate version must pass before it is adopted
+[commands.sum.verify]             # every candidate version must pass before it is adopted
 run = ["grep", "-Eq", "^[0-9]+$", "{output}"]
-```
-
-```toml
-# brief.md.evid
-version = 1
-id = "brief"
-
-[[primary]]
-select = { whole = true }
-
-[[extensions.assess.requirements]]
-id = "report-total"
-select = { heading = "## Report the total" }
 ```
 
 ### One Subject per File
 
 The subject of an evidence file is its own path without `.evid`, unless `subject` names another
-path, relative to the evidence file's directory or absolute. A subject outside the project is
-allowed but draws a warning, because a copy of the project alone does not contain it. Three
+path, relative to the evidence file's directory or absolute (`subject` must be non-empty and
+must not end with `.evid`). A subject outside the project is allowed but draws a warning
+(`subject-outside-project`), because a copy of the project alone does not contain it. Three
 uniqueness rules follow from the model, and each prevents a pair from having two answers to a
 question that must have one:
 
 | Rule | Question with a single answer |
 |---|---|
-| an evidence ID is used by one evidence file | which history a record belongs to, since history is held per identifier |
+| a Ledger ID or explicit `id` alias is used by one evidence file | which history a record belongs to, since history is held per identifier |
 | a subject is described by one evidence file | what the definition of this knowledge is |
-| at most one production writes the subject | what the present version of generated knowledge is: the version *its* method last produced |
+| at most one evidence entry declares `by` | what the present version of generated knowledge is: the version *its* command last produced |
 
-A production that writes the subject may not read the subject's present version as an input,
-since its result would then be an input to itself. It may read the version it last produced
-through the `{subject}` placeholder.
+An automated evidence entry (`by`) always produces the whole subject and cannot set `at`. It
+may not read the subject's current version in `from` (`self-input`), since its result would
+then be an input to itself. It may read the version it last produced through the `{subject}`
+placeholder, or read a fixed revision of itself.
 
 ### Keys by Concept
 
-The keys of the top level and of each table are fixed. A key that is not listed is an error,
-so a misspelt key cannot silently stop meaning anything.
+The keys of the top level and of each table are fixed (`deny_unknown_fields`). A key that is
+not listed is an error, so a misspelt key cannot silently stop meaning anything.
 
 | Concept | Key | Meaning |
 |---|---|---|
-| identity | `version` | format version must be `1` |
-| | `id` | evidence ID: lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit |
-| | `subject` | the subject's path, when it is not the sidecar's |
-| | `format` | `json`, `jsonl`, `yaml`, `toml`, `xml`, `html`, `csv`, `tsv`, `markdown`, `text`, `directory`, or `binary`; inferred from the path when omitted |
-| description | `title`, `description`, `tags`, `author` | text for people and Extensions; part of the definition, so a change is recorded, but never a reason for staleness |
-| generation | `[[productions]]` | methods that write the subject, claims, or both |
-| | `[verify]` | a command every candidate version of the subject must pass |
-| judgment | `[[claims]]` | claimed parts and their citations |
-| | `[[primary]]` | parts that rest on nothing else: `select`, `note` |
-| storage | `[storage]` | `encryption`: `true` or `false` for new snapshots of the subject; defaults to project-key confidentiality when omitted ([The Ledger](ledger.md)) |
-| extensions | `extensions.NAME` | Opaque metadata, including metadata on a claim or a detailed reference. The Extension named by `NAME` defines its shape. |
+| schema | `"$schema"` | required; must be `"https://evidence-cli.github.io/schemas/v1/evid.schema.json"` |
+| identity | `id` | optional explicit alias: lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit, at most 128 bytes; when omitted, Ledger issues `ev_<32hex>` |
+| | `subject` | optional subject path (relative to `.evid` directory or absolute) when not using the sidecar path |
+| | `format` | optional: `json`, `jsonl`, `toml`, `yaml`, `xml`, `html`, `csv`, `tsv`, `markdown`, `text`, `directory`, or `binary`; inferred from the subject path when omitted |
+| contract | `schema` | optional structural JSON Schema contract: a file path string, an inline JSON Schema object table, or a boolean (`true` or `false`) |
+| confidentiality | `visibility` | optional: `"public"`, `"confidential"`, or `"local"`; omitted inherits from dependencies and `store.encryption` |
+| evidence | `evidence` | optional single `[evidence]` table or `[[evidence]]` array of tables (`id?`, `at?`, `from?`, `by?`, `note?`) |
+| generation | `commands` | optional `[commands.<name>]` command lifecycle definitions referenced by `evidence[].by` |
+| metadata | `meta` | optional generic `[meta]` table opaque to Evidence Core; ignored by freshness, graph edges, and command fingerprints |
 
-The same envelope is used in configuration. See the [Core boundary](extensions.md#boundary-of-the-core)
-and [Verification](verification.md) for the ownership and interpretation of these values.
+#### Subject Schema Validation
+
+When `schema` is declared, Core validates subjects whose format is `json`, `jsonl`, `toml`,
+`yaml`, `csv`, `tsv`, or `markdown` (declaring `schema` on other formats fails schema
+preparation):
+
+- **File path**: `./` and `../` paths resolve relative to the `.evid` directory; bare relative
+  paths resolve against the `.evid` directory if the file exists there, otherwise against the
+  project root. Local `$ref` URIs inside the schema resolve as local files and their digests are
+  included in the command fingerprint.
+- **Inline object**: a JSON Schema written directly as a TOML table under `[schema]`.
+- **Boolean**: `true` accepts every parsed value; `false` rejects every value.
+- **Format decoding**: `json`, `toml`, and `yaml` validate as a single JSON value; `jsonl`
+  validates each nonblank line independently; `csv` and `tsv` validate as
+  `{ "columns": [...], "rows": [{ "<col>": "<field>", ... }] }` (requiring non-empty unique
+  headers and equal row width); `markdown` validates the document's heading outline.
+- **Enforcement**: automated commands validate candidate outputs before `[commands.<name>.verify]`
+  and adoption, failing the run on violation and keeping the previous adopted version. Manual
+  (editable) subjects are checked during `status` and validation, reporting `subject-schema`
+  diagnostics (capped at 20 violations per validation) and marking the pair `broken`.
 
 ### Productions
 
-A production is a method, and its keys say everything that determines what a run yields, along
-with when it runs.
+An automated evidence entry sets `by = "<name>"`, naming a `[commands.<name>]` table that
+declares the command lifecycle, and optionally sets `from` to declare its inputs. Every command
+table declared under `[commands.<name>]` should be referenced by an entry's `by` (unreferenced
+commands draw a `command-unused` warning).
 
 | Key | Meaning |
 |---|---|
-| `name` | unique within the file; records are kept per name |
-| `writes` | `["subject"]`, `["claims"]`, or both |
-| `namespace` | required exactly when `writes` contains `claims` |
-| `run` | the program and its arguments; no shell is involved |
-| `inputs` | citations of the pairs the method reads; `as` renames one for its placeholder |
-| `stdout` | standard output becomes the main output: `{output}` if the production writes the subject, else `{claims}` |
-| `marker_input` | name or alias of the input file to annotate with command-produced markers |
-| `stdin`, `env`, `cwd` | standard input file, extra environment, working directory; paths relative to the evidence file |
-| `timeout` | the run is killed after this long; defaults to `execution.timeout` |
-| `interval` | the production is due again after this long, even if nothing changed |
-| `locator` | where acquired content came from: fixed text, or a command whose trimmed output is the value; recorded after each successful run |
-| `acquisition` | whether the production fetches external data; defaults to false |
-| `reconstruct` | a command that fetches a published version again from its recorded locator values |
+| `run` | required non-empty array of program and arguments; executed directly without a shell |
+| `stdout` | optional boolean (default `false`); captures standard output directly to `{output}` |
+| `stdin` | optional file fed to standard input (relative to the `.evid` directory) |
+| `env` | optional map of extra environment variables |
+| `cwd` | optional working directory relative to the `.evid` directory (defaults to the `.evid` directory) |
+| `timeout` | optional duration after which the command is killed; defaults to `execution.timeout` |
+| `[commands.<name>.verify]` | optional procedural check (`run`, `stdin?`, `env?`, `cwd?`, `timeout?`) run on every candidate subject at `{output}` before adoption |
+| `[commands.<name>.reproduce]` | optional reproduction lifecycle (`locate`, `run?`, `stdout?`, `stdin?`, `env?`, `cwd?`, `timeout?`) |
+| `[commands.<name>.refresh]` | optional refresh policy (`interval`) |
 
-`interval` and `timeout` say when a method runs and for how long, not what it yields, so they
-are not part of the method, and changing them makes nothing stale. `[verify]` takes the
-command keys `run`, `stdin`, `env`, `cwd`, and `timeout`. `stdout` and `locator` are not allowed
-in it, because a check reads the candidate and produces nothing. `[verify]` is
-meaningless where no production writes the subject and is reported as unused there.
+`timeout` (on the command, `verify`, and `reproduce`) and `refresh.interval` control when and
+for how long a command runs, not what it yields, so they are excluded from the command
+fingerprint and changing them makes nothing stale.
+
+An automated entry's `from` accepts a single reference, an array of references, or a named map
+`{ alias = <reference>, ... }`. Each input's placeholder name is its explicit map key when
+using the named map form; otherwise, the target string itself when it contains neither `/` nor
+`.`, or else the file stem (the substring before the first `.` of the target's file name). If
+two inputs would derive the same name, the definition is rejected (`duplicate`) and must use a
+named map.
 
 ### Acquisitions
 
-An acquisition uses the explicit `acquisition = true` production field. An inputless production
-without this field can generate and share a normal subject.
-
-An acquisition records where its content came from, so that anyone can fetch it again:
+A command that fetches data from outside the project declares `[commands.<name>.reproduce]` to
+record version locators (`locate`) and optionally reacquire recorded versions (`run`):
 
 ```toml
 # rates.json.evid
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "rates"
 
-[[productions]]
-name = "fetch"
-acquisition = true
-writes = ["subject"]
+[evidence]
+by = "fetch"
+
+[commands.fetch]
 run = ["curl", "-sSfo", "{output}", "-H", "Authorization: Bearer {env.RATES_TOKEN}", "https://example.org/rates.json"]
+
+[commands.fetch.reproduce]
+locate = { url = "https://example.org/rates.json", fetched_by = ["curl", "--version"] }
+run = ["curl", "-sSfo", "{output}", "{locate.url}"]
+
+[commands.fetch.refresh]
 interval = "6h"
-locator = { url = "https://example.org/rates.json", fetched_by = ["curl", "--version"] }
-reconstruct = ["curl", "-sSfo", "{output}", "{locator.url}"]
 ```
 
-A reconstruction command is valid only for an acquisition that has locator values, because the
-locator values are its only input.
+Each entry in `reproduce.locate` is either a fixed string (placeholders expanded except
+`{env.NAME}`) or a command array (executed without a shell; trimmed standard output is
+recorded). Setting `reproduce.run` requires at least one `reproduce.locate` entry
+(`reproduce-locate` error otherwise). Any `stdout`, `stdin`, `env`, `cwd`, or `timeout` omitted
+from `[commands.<name>.reproduce]` inherits from `[commands.<name>]`.
 
 ### Placeholders
 
 A method is written once and run many times, on many systems, against versions that differ from
-run to run. Placeholders are the only interface between the two. The definition names what it
-needs, and each run supplies the concrete value. The definition therefore never contains a path
-of one particular machine, and a method has the same identity wherever it is written down. A
-command also cannot read an input from where it happens to lie in the working copy. It receives
-a copy of exactly the version the run captured and records. Writing to the copy changes neither
-the knowledge nor anything else the run does not own.
+run to run. Placeholders are the interface between definition and execution: the definition
+names what it needs, and each run supplies the concrete value. A command receives copies of the
+exact captured input versions rather than reading mutable working files directly.
 
 | Placeholder | Value in a run |
 |---|---|
-| `{output}` | the path the command writes the new subject to; in `[verify]`, the candidate |
-| `{claims}` | the path the command writes its claims to |
-| `{subject}` | a copy of the subject's present version |
-| `{input.NAME}` | a copy of input `NAME` at the captured version |
-| `{input.NAME.snapshot}` | the snapshot ID of that version |
-| `{root}`, `{dir}`, `{id}` | the project root, the evidence file's directory, the evidence ID |
-| `{cache}` | a directory that persists between runs of this pair |
+| `{output}` | the path the command writes the new subject to; in `verify`, the candidate |
+| `{subject}` | a read-only copy of the subject's present version |
+| `{input}` | a read-only copy of the single declared `from` input (requires exactly 1 input) |
+| `{input.snapshot}` | the snapshot ID of the single declared `from` input (requires exactly 1 input) |
+| `{input.NAME}` | a read-only copy of input `NAME` at the captured version |
+| `{input.NAME.snapshot}` | the snapshot ID of input `NAME` |
+| `{root}`, `{dir}`, `{id}` | the project root, the evidence file's directory, the Ledger evidence ID |
+| `{cache}` | a persistent cache directory for this pair |
 | `{context}` | a JSON file describing the run and the versions used |
 | `{env.NAME}` | the environment variable `NAME`; a run fails if it is unset |
-| `{locator.KEY}` | in `reconstruct` only: the recorded locator value `KEY` |
-| `{{`, `}}` | a literal brace |
+| `{locate.KEY}` | in `reproduce.run` only: the recorded locator value `KEY` |
+| `{{`, `}}` | a literal `{` or `}` |
 
-The context contains `version` (currently 1), `id`, `run`, `production`, `writes`,
-`content` (editable or produced), `subject`, `evidence_file`, `output`, `claims`, and
-`inputs`. It includes `namespace`, `title`, and `subject_snapshot` when available.
-`inputs` includes each input's name, materialized path, evidence ID, snapshot ID, whether
-it is fixed, its declared reference, and the captured version's storage class. The storage
-class is null if Core could not determine it.
-`previous` holds the prior snapshot, locator, and generated claims when available.
-A program name with a relative path resolves from `cwd`. A bare name resolves using `PATH`.
+The `{context}` JSON file contains `version` (`2`), `id`, `run`, `command`, `content`
+(`"editable"` or `"produced"`), `title` (from `meta.title` when it is a string), `subject`,
+`subject_snapshot` (when available), `evidence_file`, `output`, `inputs`, and `previous`
+(`snapshot` and `locator` when available). Each element of `inputs` carries `id`, `name`,
+`path`, `snapshot`, `storage` (nullable), `reference`, and `fixed`. A program name with a
+relative directory component resolves from `cwd`; a bare name resolves using `PATH`.
 
-Placeholders are expanded in `run`, `env`, `cwd`, `stdin`, and `locator`. A placeholder that is
-unknown, malformed, or unavailable where it is used is an error: `{output}` in a production that
-does not write the subject, `{claims}` in one that writes no claims or in `[verify]`, an input
-name the production does not declare. A production that reads `{subject}` depends on its own
-previous result, so its result cannot be produced again from its inputs alone. `{cache}` is for
-work that only makes a run faster, such as an incremental clone. What a run yields must not
-depend on the cache, because nothing in it is recorded.
+Placeholders are expanded in `run`, `env`, `cwd`, `stdin`, and `reproduce.locate`. An unknown,
+malformed, or out-of-context placeholder is an error (`placeholder` or `reproduce-placeholder`):
+`{input}` or `{input.snapshot}` when the command does not have exactly one input, an unknown
+`{input.NAME}`, `{locate.KEY}` outside `reproduce.run` or naming an undeclared locator key. A
+command that reads `{subject}` depends on its own previous result, so its confidential replay
+payload uses project-key wrapping only. `{cache}` is for incremental speedups and is not
+recorded.
 
-`{env.NAME}` is allowed in commands and rejected in a fixed locator value. A command's
-arguments are expanded at run time and are not recorded, but a locator value is recorded after
-the run and published with the structure of the pair. Environment variables often hold
-credentials, and AGENTS.md requires that content not leak through the records derived from it.
-The token in the example above stays on the machine that runs the method.
-
-### Namespaces of Generated Claims
-
-A production that writes claims writes the complete set of claims of its **namespace**: every
-run replaces that set. A namespace is a dot-separated name, and the production owns every claim
-ID that begins with the namespace followed by a dot. The claims document is JSON of the form
-`{"claims": [...]}`, whose entries have the shape of `[[claims]]`. A run is adopted only when
-every claim it returns lies inside the namespace, is unique, and cites only the subject, an
-input of the production, or a fixed revision. A generated claim is pinned by the run that
-produced it, against what that run read, so it may cite nothing the run did not read.
-
-Three rules keep ownership unambiguous. Namespaces in one file may not overlap. A hand-written
-claim may not use an ID inside a namespace, so a run never replaces a claim a person wrote. A
-namespace may not be removed while claims generated in it remain, since they would have no
-owner to replace them.
+`{env.NAME}` is allowed in commands and rejected in `reproduce.locate` values. Command
+arguments are expanded at run time and not recorded, whereas locator values are recorded after
+the run and published with the pair. Environment variables often hold credentials, and AGENTS.md
+requires that confidential data not leak through derived records.
 
 ### Claims and Citations
 
+Manual evidence entries are entries in `[evidence]` or `[[evidence]]` without `by`:
+
 | Key | Meaning |
 |---|---|
-| `id` | unique within the file: letters, digits, `.`, `_`, `-`, starting with a letter or digit |
-| `select` | the claimed part |
-| `evidence` | at least one citation |
-| `note` | why the citations support the claim; part of the claim's definition |
-| `broad` | why a broad claimed or cited part is broad on purpose; the part is still reported |
+| `id` | optional entry identifier: letters, digits, `.`, `_`, `-`, starting with a letter or digit, at most 128 bytes |
+| `at` | optional selector narrowing the claimed part of the subject; omitted means the whole subject |
+| `from` | required for manual entries: one reference or a list of references (named maps are only for commands with `by`) |
+| `note` | optional explanation of why the grounds support the subject; part of the entry's fingerprint |
 
-A part that needs no citation is declared in `[[primary]]`, never as a claim without evidence.
-A citation is written either as a bare evidence ID, meaning the whole subject at its present
-version, or as a table:
+Every manual entry in a file has a stable key: its explicit `id` if given, else its normalized
+`at` selector string, else `"whole"`. Manual entry keys must be unique within the file
+(`duplicate`).
 
-| Key | Meaning | Allowed in |
-|---|---|---|
-| `ref` | the evidence ID | claims and inputs |
-| `select` | narrows the citation to a part | claims and inputs |
-| `path` | a file inside a directory subject | claims and inputs |
-| `revision` | a snapshot ID `sha256:…`; fixes the citation to that content | claims and inputs |
-| `as` | the name the input is known by in placeholders | inputs only |
-| `extensions` | Opaque metadata keyed by Extension name | claims and inputs |
+A reference in `from` is written either as a shorthand string or as a full table:
 
-A citation of an unknown evidence ID is an error, unless it is fixed to a revision. A fixed
-revision names content, not a pair, and stays meaningful after the pair is gone.
+- **Shorthand string**: `<target>[:<path>][@sha256:<64hex>][#<selector>]`
+  For example: `"./scores.csv#lines:3"`, `"src/docs:guide/install.md@sha256:...#heading:## Setup"`, `"total"`.
+- **Full object**:
+
+| Key | Meaning |
+|---|---|
+| `ref` | target path or identifier |
+| `path` | optional file path inside a directory subject |
+| `revision` | optional snapshot ID (`sha256:` + 64 lowercase hex chars); fixes the reference to that content |
+| `at` | optional selector narrowing the referenced subject |
+
+Target resolution follows a fixed order:
+1. If `target` starts with `./` or `../`, it is normalized relative to the declaring `.evid`
+   file's directory and matched against workspace subject paths or `.evid` paths.
+2. Otherwise, it is matched in order against: Ledger ID, explicit `id` alias, project-relative
+   subject path, or project-relative `.evid` path.
+
+A reference to an unknown target is an error (`unknown-ref`), unless it is fixed to a
+`revision`. A fixed revision names content rather than a live pair, and stays meaningful after
+the pair is removed.
 
 ### Durations
 
-`interval`, `timeout`, and `execution.timeout` are durations written as numbers with fixed
-units: `30m`, `6h`, `1d`, `2weeks`, `1h 30m`. A day counts as 24 hours and a week as 7 days.
-Months and years are rejected because they have no fixed length, so a schedule written with
-them would not mean the same span everywhere. Zero and negative durations are rejected.
+`refresh.interval`, `timeout`, and `execution.timeout` are durations written as numbers with
+fixed units: `30m`, `6h`, `1d`, `2weeks`, `1h 30m`. A day counts as 24 hours and a week as 7
+days. Months and years are rejected because they have no fixed length, so a schedule written
+with them would not mean the same span everywhere. Zero and negative durations are rejected.
 
 ## Selectors
 
-A selector is written as a table with exactly one key. Resolving it against a version yields
-exactly one part or fails, and it fails whenever more than one part could be meant.
+A selector names a part of a document; omitting `at` selects the whole subject. A selector is
+written either as a shorthand `<kind>:<value>` string or as a single-key table `{ <kind> = <value> }`.
+Resolving a selector against a version yields exactly one part or fails, and it fails whenever
+more than one part could be meant.
 
-| Selector | Selects | Fails when |
-|---|---|---|
-| `{ whole = true }` | the whole document | never, for a text document |
-| `{ lines = 12 }`, `{ lines = "40-58" }` | a 1-based, inclusive range of lines | the range reaches past the end; a zero or reversed range is invalid as written |
-| `{ heading = "## Impact" }` | a Markdown section: the heading line up to the next heading of the same or a higher level | no heading has this text; more than one has |
-| `{ json_pointer = "/findings/3" }` | the JSON value at an RFC 6901 pointer, with its source text | the document is not JSON; the pointer is malformed or names nothing |
-| `{ jsonl_pointer = "/3/severity" }` | a value in a JSON Lines stream treated as an array | the stream or pointer is invalid, or the pointer names nothing |
-| `{ yaml_pointer = "/findings/3" }` | a value in a JSON-compatible YAML document | the document or pointer is invalid, or the pointer names nothing |
-| `{ toml_pointer = "/server/port" }` | a value or table in a TOML document | the document or pointer is invalid, or the value lacks a contiguous source range |
-| `{ xpath = "//item[@id='3']" }` | one XML node selected by XPath 1.0 | the document or expression is invalid, the result is not a unique node, or the node lacks source text |
-| `{ css = "main > #summary" }` | one HTML element selected by CSS | the selector is unsupported, the match is absent or ambiguous, or the element lacks explicit source bounds |
-| `{ csv = "row=2-4" }`, `{ tsv = "cell=2,3" }` | consecutive records or one field in CSV or TSV | the table or coordinates are invalid, or the requested range does not exist |
-| `{ text_fragment = "#:~:text=start,end" }` | one exact excerpt from a UTF-8 subject | the directive is invalid or there is no unique matching range |
-| `{ marker = "intro" }` | the lines strictly between a line containing `span:intro` and a line containing `/span:intro` | either marker is missing or occurs twice; the markers enclose no line |
-| `{ command_marker = "Parser::parse" }` | the named byte range in a document produced with `marker_input` | the index is missing or invalid, or it has no such name |
+| Shorthand | Object form | Selects | Fails when |
+|---|---|---|---|
+| `"lines:12"`, `"lines:40-58"` | `{ lines = 12 }`, `{ lines = "40-58" }` | a 1-based, inclusive range of lines | the range reaches past the end; zero or reversed ranges are invalid |
+| `"heading:## Impact"` | `{ heading = "## Impact" }` | a Markdown section: the heading line up to the next heading of the same or higher level | no heading matches; more than one matches |
+| `"json:/findings/3"` | `{ json = "/findings/3" }` | the JSON value at an RFC 6901 pointer, with its source text | the document is not JSON; the pointer is malformed or names nothing |
+| `"jsonl:/3/severity"` | `{ jsonl = "/3/severity" }` | a value in a JSON Lines stream treated as an array | the stream or pointer is invalid, or the pointer names nothing |
+| `"yaml:/findings/3"` | `{ yaml = "/findings/3" }` | a value in a JSON-compatible YAML document | the document or pointer is invalid, or the pointer names nothing |
+| `"toml:/server/port"` | `{ toml = "/server/port" }` | a value or table in a TOML document | the document or pointer is invalid, or the value lacks a contiguous source range |
+| `"xpath://item[@id='3']"` | `{ xpath = "//item[@id='3']" }` | one XML node selected by XPath 1.0 | the document or expression is invalid, the result is not a unique node, or the node lacks source text |
+| `"css:main > #summary"` | `{ css = "main > #summary" }` | one HTML element selected by CSS | the selector is unsupported, absent, ambiguous, or lacks explicit source bounds |
+| `"csv:row=2-4"`, `"tsv:cell=2,3"` | `{ csv = "row=2-4" }`, `{ tsv = "cell=2,3" }` | consecutive records or one field in CSV or TSV | the table or coordinates are invalid, or the range does not exist |
+| `"text:#:~:text=start,end"` | `{ text = "#:~:text=start,end" }` | one exact excerpt from a UTF-8 subject | the directive is invalid or there is no unique matching range |
+| `"marker:intro"` | `{ marker = "intro" }` | the lines strictly between a line containing `span:intro` and a line containing `/span:intro` | either marker is missing or occurs twice; the markers enclose no line |
 
 A heading is matched by its text as Markdown renders it, with surrounding whitespace ignored:
 inline code counts by its content without the backticks, and escapes count as the characters
@@ -337,10 +338,11 @@ does not matter. That is what lets markers be placed in any kind of text.
 
 ### Structured Data Pointers
 
-The four pointer selectors use [RFC 6901](https://datatracker.ietf.org/doc/html/rfc6901)
-tokens, with `~0` for `~`, `~1` for `/`, and zero-based array indices. The empty pointer
-addresses the root. The selector key supplies the parser, including for a cited file in
-a directory, a fixed revision, or a file with an unconventional extension.
+The four pointer selectors (`json`, `jsonl`, `yaml`, `toml`) use
+[RFC 6901](https://datatracker.ietf.org/doc/html/rfc6901) tokens, with `~0` for `~`, `~1` for
+`/`, and zero-based array indices. The empty pointer addresses the root. The selector kind
+supplies the parser, including for a cited file in a directory, a fixed revision, or a file
+with an unconventional extension.
 
 - JSON Lines counts nonblank records from zero. Each nonblank line must be one valid JSON value.
   A pointer to the root covers the stream and compares it as an array.
@@ -372,13 +374,14 @@ combinators, browser state, or an element implied by parsing cannot supply a sou
 
 ### Delimited Records
 
-CSV and TSV have separate selector keys and use comma and tab delimiters respectively. They
-use the one-based coordinates of [RFC 7111](https://datatracker.ietf.org/doc/html/rfc7111):
-`row=N`, `row=FIRST-LAST`, or `cell=ROW,COLUMN`. A leading `#` is optional. The first
-record counts even when it is a header. Empty lines between records do not count. Fields
-can be quoted with double quotes and can contain delimiters, line breaks, and doubled double
-quotes. Records must have equal width. The last record terminator is outside a row selection.
-Columns across rows, cell rectangles, and unions lack a single supported source range.
+CSV and TSV have separate selector kinds (`csv`, `tsv`) and use comma and tab delimiters
+respectively. They use the one-based coordinates of
+[RFC 7111](https://datatracker.ietf.org/doc/html/rfc7111): `row=N`, `row=FIRST-LAST`, or
+`cell=ROW,COLUMN`. A leading `#` is optional. The first record counts even when it is a header.
+Empty lines between records do not count. Fields can be quoted with double quotes and can
+contain delimiters, line breaks, and doubled double quotes. Records must have equal width. The
+last record terminator is outside a row selection. Columns across rows, cell rectangles, and
+unions lack a single supported source range.
 
 ### Text Fragments
 
@@ -390,28 +393,6 @@ source with case and whitespace significant. With two terms, the range includes 
 everything between them. Prefix and suffix context and browser-rendered text matching are
 outside this syntax. A repeated excerpt or more than one possible pair of endpoints is
 ambiguous.
-
-### Command Markers
-
-A subject-writing derivation can set `marker_input` to the name or alias of a UTF-8 input
-file. It can name a file inside a directory input via that reference's `path`. The reference
-must address the entire file. The command receives the captured file through the usual
-`{input.NAME}` placeholder and writes a JSON list of ranges to `{output}` (or to standard
-output with `stdout = true`).
-
-```json
-[["Parser::parse", 43, 87], ["Parser::parse_body", 65, 87]]
-```
-
-Each entry is `[name, start, end]`. Offsets count UTF-8 bytes from zero, with an inclusive
-start and an exclusive end. Names must be unique, contain non-whitespace, and contain no
-control characters. Ranges must be nonempty and start and end at UTF-8 character
-boundaries within the input. Ranges may overlap and an empty list is valid.
-
-The adopted text consists of the exact input bytes, an LF, and an index line starting
-with `# evidence-command-markers-v1 ` and ending in LF. The JSON on that line is compact
-and sorted by marker name. Byte offsets and line numbers in the ranges are those of the
-original input. A `command_marker` selector reads the index from the version it is resolving.
 
 ## Validation
 
@@ -431,12 +412,12 @@ flowchart LR
 
 | Layer | Checks | Examples of codes |
 |---|---|---|
-| schema | TOML syntax; the published JSON Schema: required and unknown keys, types, the form of IDs, line ranges, durations, snapshot IDs | `toml`, `schema` |
-| file rules | rules within one file that a schema cannot express: unique names, one subject writer, namespaces, placeholders, where `as` may appear | `duplicate`, `subject-writers`, `namespace`, `placeholder`, `reference` |
-| project rules | rules involving other files and present content: unique IDs and subjects, known citations, inputs without cycles, resolvable claims, programs that exist | `duplicate-id`, `unknown-ref`, `cycle`, `claim-broken`, `program-not-found` |
+| schema | TOML syntax; the published JSON Schema (`evid.schema.json`): required `"$schema"` and unknown keys, types, shorthand and object forms of selectors and references, line ranges, durations, snapshot IDs | `toml`, `schema` |
+| file rules | rules within one file that a schema cannot express: supported `$schema` URL, valid IDs, `subject` not ending in `.evid`, single automated subject producer, `at` forbidden with `by`, `from` required for manual entries, named `from` only with `by`, unique entry keys and input names, known `by` commands, `reproduce.locate` required for `reproduce.run`, valid placeholders | `version`, `id`, `subject`, `evidence`, `command`, `command-unused`, `duplicate`, `subject-writers`, `reproduce-locate`, `reproduce-placeholder`, `placeholder`, `reference`, `run` |
+| project rules | rules involving other files and present content: unique IDs/aliases and subjects, known references, no self-input, acyclic command inputs, valid subject schemas, resolvable claims, programs on `PATH` | `duplicate-id`, `duplicate-subject`, `unknown-ref`, `self-input`, `cycle`, `schema-file`, `schema-definition`, `subject-schema`, `claim-broken`, `program-not-found`, `missing-subject`, `input-not-ready` |
 
-The JSON Schemas in `schemas/` are generated from the types the Core reads, so an editor that
-validates against them and evidence agree on what is well formed.
+The JSON Schemas in `schemas/` are generated from the types Core reads, so an editor that
+validates against them and Evidence agree on what is well formed.
 
 A file that fails the first two layers cannot be read as a definition at all. It is left out of
 the project, and its ID is unknown to the files that cite it. A later layer is not reported until
@@ -450,16 +431,16 @@ Each problem is a **diagnostic** with a severity, a stable code, and a message, 
 can be determined, the file, the line, and a JSON Pointer to the offending value:
 
 ```text
-error[placeholder] a.txt.evid:8 /productions/0/locator/url: `{env.NAME}` is not allowed in a locator value: …
+error[placeholder] a.txt.evid:12 /commands/fetch/reproduce/locate/url: `{env.NAME}` is not allowed in a `locate` value: …
 error[unknown-ref] c.md.evid: references unknown evidence `a`
-warning[program-not-found] b.md.evid /productions/0: program `make-claims` was not found on PATH
+warning[program-not-found] b.md.evid /commands/build: program `make-report` was not found on PATH
 ```
 
 An **error** means the definition cannot be used as written. A **warning** draws attention to
 something while the definition is still used, and it never causes a command to fail. A program
 missing from `PATH` is a warning because it may exist only on the machine that runs updates. A
-hand-written subject that does not exist yet is a warning because it may not have been written
-yet.
+hand-written subject that does not exist yet is a warning (`missing-subject`) because it may
+not have been written yet.
 
 Moved-text matching retains an anchor up to 4,096 bytes when pinning a range. Larger
 ranges still have a pin and its normal comparison semantics. Subject schema validation
@@ -490,10 +471,10 @@ effective value comes from.
 
 Configuration decides how one participant works: where objects are kept, how much runs in
 parallel, which peers exist, who is recorded as the author. It never decides what a pair is. The
-method, the inputs, the claims, and the confidentiality a subject requires are written in the
-evidence file, where they are shared and recorded. A value that varies by machine appears in a
-definition only as a placeholder resolved at run time. Configuration therefore changes no
-method's identity and no run's result.
+method, the inputs, the manual citations, the structural schema, and the visibility a subject
+requires are written in the evidence file, where they are shared and recorded. A value that
+varies by machine appears in a definition only as a placeholder resolved at run time.
+Configuration therefore changes no method's identity and no run's result.
 
 | Section | Keys | Concern |
 |---|---|---|
@@ -545,7 +526,8 @@ has the same semantics as the default values.
 evidence. The client uses the same directory for initialization, cloning, status, and graph
 inspection. Status returns structured findings. Graph inspection returns nodes and edges, an
 optional GQL result table, and any compiler warnings. Graph properties describe the Core
-model. Extensions read their annotations from the portable definition, as described in
+model. Extensions read opaque metadata from `[meta]` in portable `.evid` definitions and from
+`[extensions.NAME]` in configuration, as described in
 [Boundary of the Core](extensions.md#boundary-of-the-core).
 
 The client registers implementations of Core's `Extension` trait by name. Each implementation
@@ -570,9 +552,9 @@ their history, and are defined in [The Ledger](ledger.md).
 |---|---|
 | `init [PATH]` | creates `.evidence/`, making a directory a project; `--bare` creates a peer that holds records without a working copy |
 | `update [TARGET…]` | brings the targets, or the whole project, up to date in dependency order ([Updating](updating.md)); `--force`, `--isolated`, `--offline`, `--branch`, `--dry-run`, `--jobs` |
-| `update --pin TARGET…` | pins the targets instead of running anything: their claims, or the present content of a subject without claims |
+| `update --pin TARGET…` | pins the targets instead of running anything: their manual evidence entries, or the present content of a subject without manual entries |
+| `reproduce [TARGET…]` | re-executes recorded commands in an isolated scratch workspace against recorded inputs and verifies content identity ([Reproduction](reproduction.md)) |
 | `status` | every pair whose state is not `ok` with its reasons, then the diagnostics, Ledger notices, and interrupted adoptions |
-| `graph [QUERY]` | the knowledge graph as Graphviz DOT, or the result of a read-only GQL query over it |
 | `config list\|get\|set\|path` | the effective configuration, one value, a change to one layer, the files of the layers |
 | `log ID` | the history of a pair |
 | `diff ID[@VERSION] [OTHER]` | the difference between two versions, or a version and the working copy |
@@ -581,17 +563,19 @@ their history, and are defined in [The Ledger](ledger.md).
 | `push [REMOTE]`, `clone REMOTE` | sends records to a peer; creates a working copy from one |
 | `gc` | verifies the object store and removes objects nothing references |
 
-Commands that only inspect, such as `status`, `graph`, and `update --dry-run`, write nothing,
-not even into `.evidence/`.
+Commands that only inspect, such as `status`, `reproduce`, and `update --dry-run`, write
+nothing into `.evidence/`.
 
 ### Targets
 
-A target names pairs. It is tried first as an evidence ID. Otherwise it is a path relative to
+A target names pairs. It is tried first as a Ledger ID, explicit `id` alias, project-relative
+subject path, or project-relative `.evid` path. Otherwise it is resolved as a path relative to
 the working directory: the path of a subject or of an evidence file selects that pair, and a
 directory selects every pair whose subject or evidence file lies beneath it. A target that
-selects nothing is an error. With `--pin`, `ID#CLAIM` selects one claim. The commands of the
-Ledger name pairs by evidence ID only, optionally with `@VERSION`. History is kept per
-identifier, and a path says only where a subject is now.
+selects nothing is an error. With `--pin`, `TARGET#ENTRY` selects one manual evidence entry by
+its explicit `id` or derived key. The commands of the Ledger name pairs by evidence ID only,
+optionally with `@VERSION`. History is kept per identifier, and a path says only where a
+subject is now.
 
 ### Global Options
 
@@ -627,7 +611,7 @@ independent of the version of the evidence file format.
 | Status | Meaning | For example |
 |---|---|---|
 | 0 | the command did what it was asked | an update in which every run succeeded; `status`, whatever it found |
-| 1 | the command ran, but part of what it was asked to do did not succeed | a run failed and the adopted version stayed in place; a pin was refused; a merge left conflicts; `gc` found a corrupt object; `config get` of a key that is not set |
+| 1 | the command ran, but part of what it was asked to do did not succeed | a run failed and the adopted version stayed in place; a pin was refused; a merge left conflicts; `reproduce` found a mismatch; `gc` found a corrupt object; `config get` of a key that is not set |
 | 2 | the command could not do its work | invalid arguments; no project; invalid configuration; an unknown target; a cycle among inputs; the project locked by another command; an Extension that cannot be started |
 
 `status` exits with 0 once it has completed its inspection, however many problems it reported.

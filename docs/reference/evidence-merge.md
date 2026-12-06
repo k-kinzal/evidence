@@ -92,7 +92,7 @@ unreachable peer, or a bare peer.
 ## Examples
 
 Both branches changed the same plan: `dates` changed the date, while `main` changed the
-owner and added a `title`. Because the changes touch different lines and keys, they
+owner and added a `[meta] title`. Because the changes touch different lines and keys, they
 combine cleanly.
 
 ```console
@@ -102,17 +102,17 @@ Goal: ship.
 Date: June.
 Owner: Grace.
 $ cat plan.txt.evid
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "plan"
-title = "Plan"
+visibility = "public"
 
-[storage]
-encryption = false
+[meta]
+title = "Plan"
 $ evidence log plan
-sha256:d77151edd749 merge      +title subject  sha256:ddf8954128c1 sha256:e2a7d7427dfc
-sha256:e2a7d7427dfc pin  2026-11-28T07:35:17.43539Z  Ada  +title subject  sha256:e86d9a6216c6
+sha256:d77151edd749 merge      +meta.title subject  sha256:ddf8954128c1 sha256:e2a7d7427dfc
+sha256:e2a7d7427dfc pin  2026-11-28T07:35:17.43539Z  Ada  +meta.title subject  sha256:e86d9a6216c6
 sha256:ddf8954128c1 pin  2026-11-28T07:35:16.69329Z  Ada  subject  sha256:e86d9a6216c6
-sha256:e86d9a6216c6 pin  2026-11-28T07:35:15.669221Z  Ada  +id +storage.encryption +version subject
+sha256:e86d9a6216c6 pin  2026-11-28T07:35:15.669221Z  Ada  +$schema +id +visibility subject
 ```
 
 Merging the same branch again finds nothing new and records nothing.

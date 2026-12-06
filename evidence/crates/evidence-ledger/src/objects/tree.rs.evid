@@ -1,56 +1,65 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.objects.tree"
-title = "crates/evidence-ledger/src/objects/tree.rs"
-tags = ["code"]
 subject = "../../../../../crates/evidence-ledger/src/objects/tree.rs"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "tree-header"
-select = { lines = "1-6" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:1-6"
+from = "spec.ledger#heading:## Identity"
 note = "The header line `cas-fs-tree 1` that starts every tree encoding."
 
-[[claims]]
+[[evidence]]
 id = "entry-kind"
-select = { lines = "8-50" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:8-50"
+from = "spec.ledger#heading:## Identity"
 note = "The four entry kinds of a tree, written `file`, `exec`, `link`, and `tree`."
 
-[[claims]]
+[[evidence]]
 id = "tree-entries"
-select = { lines = "52-95" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:52-95"
+from = "spec.ledger#heading:## Identity"
 note = "A tree holds named entries kept sorted by name, so that equal directories have equal identities; duplicates are rejected."
 
-[[claims]]
+[[evidence]]
 id = "encode-and-id"
-select = { lines = "97-114" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:97-114"
+from = "spec.ledger#heading:## Identity"
 note = "Encodes the header and one line per entry with its kind, identity, and name, and identifies the tree by the digest of that encoding."
 
-[[claims]]
+[[evidence]]
 id = "decode"
-select = { lines = "116-143" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:116-143"
+from = "spec.ledger#heading:## Identity"
 note = "Parses a tree encoding and rejects malformed content instead of guessing."
 
-[[claims]]
+[[evidence]]
 id = "validate-name"
-select = { lines = "145-150" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
+at = "lines:145-150"
+from = "spec.ledger#heading:## Identity"
 note = "An entry name is a single path component: not empty, `.`, or `..`, and without `/`, newline, or NUL."
 
-[[claims]]
+[[evidence]]
 id = "test-encode-sorted"
-select = { lines = "152-176" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "52-95" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "97-114" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "116-143" } }]
+at = "lines:152-176"
+from = [
+  "spec.ledger#heading:## Identity",
+  "code.evidence-ledger.objects.tree#lines:52-95",
+  "code.evidence-ledger.objects.tree#lines:97-114",
+  "code.evidence-ledger.objects.tree#lines:116-143",
+]
 note = "Checks that entries are sorted by name and that the encoding round-trips to the same identity."
 
-[[claims]]
+[[evidence]]
 id = "test-rejects-names"
-select = { lines = "178-190" }
-evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "52-95" } }, { ref = "code.evidence-ledger.objects.tree", select = { lines = "145-150" } }]
+at = "lines:178-190"
+from = [
+  "spec.ledger#heading:## Identity",
+  "code.evidence-ledger.objects.tree#lines:52-95",
+  "code.evidence-ledger.objects.tree#lines:145-150",
+]
 note = "Checks that duplicate names and names that are not single components are rejected."
+
+[meta]
+title = "crates/evidence-ledger/src/objects/tree.rs"
+tags = ["code"]

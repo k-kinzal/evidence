@@ -35,7 +35,7 @@ enum Command {
     Schema { kind: Schema },
     /// Validate the candidate graph supplied to an Evidence verification action.
     Verify { path: PathBuf },
-    /// Run a model and emit a graph and claims into Evidence's staging area.
+    /// Run a model and emit a graph into Evidence's staging area.
     Generate(Generator),
     /// Read the graph's vocabulary and its evidence.
     Ontology { graph: String },

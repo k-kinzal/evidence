@@ -1,19 +1,18 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-graph.lib"
+subject = "../../../../crates/evidence-graph/src/lib.rs"
+visibility = "public"
+
+[evidence]
+id = "graph-extension"
+from = [
+  "agents#heading:## Architecture",
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.extensions#heading:### Boundary of the Core",
+  "spec.interfaces#heading:## Extensions",
+]
+note = "Implements `GraphExtension` (`evidence::Extension`): builds a read-only property graph from loaded Evidence definitions, runs GQL queries, and renders text or JSON reports."
+
+[meta]
 title = "crates/evidence-graph/src/lib.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-graph/src/lib.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "graph-extension"
-select = { whole = true }
-note = "Implements `GraphExtension` (`evidence::Extension`): builds a read-only property graph from loaded Evidence definitions, runs GQL queries, and renders text or JSON reports."
-evidence = [
-  { ref = "agents", select = { heading = "## Architecture" } },
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-]

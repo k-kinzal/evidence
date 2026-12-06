@@ -1,82 +1,79 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence.add"
+subject = "../../../../crates/evidence/tests/add.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-module-header-and-options"
+at = "lines:1-35"
+from = ["spec.interfaces#heading:### One Subject per File", "code.evidence.add#lines:12-62"]
+note = "Imports the project API and builds the options for scaffolding an evidence file from a template, with every optional field empty."
+
+[[evidence]]
+id = "test-adds-editable-definition-without-changing-subject"
+at = "lines:37-71"
+from = [
+  "spec.interfaces#heading:### One Subject per File",
+  "spec.model#heading:## Two Kinds of Knowledge",
+  "code.evidence.add#lines:12-36",
+  "code.evidence.add#lines:65-111",
+  "code.evidence.add#lines:113-201",
+  "code.evidence.add#lines:223-228",
+  "code.evidence.project#lines:453-457",
+]
+note = "Adding a definition for an existing hand-written subject writes the sidecar `<subject>.evid` with an ID derived from the file name, a quoted title and tags, no production, and a commented claim scaffold, and leaves the subject's bytes untouched; template names parse to their templates."
+
+[[evidence]]
+id = "test-authored-template-adds-production-for-command-or-inputs"
+at = "lines:73-112"
+from = [
+  "spec.model#heading:## Two Kinds of Knowledge",
+  "spec.interfaces#heading:### Productions",
+  "spec.updating#heading:## Collecting the Result",
+  "code.evidence.add#lines:113-201",
+  "code.evidence.update#lines:239-546",
+]
+note = "The authored template with a command adds a `generate` production that writes the subject, and the next update produces it; with inputs but no command it adds a placeholder program writing to `{output}` and creates no subject."
+
+[[evidence]]
+id = "test-derived-definition-with-separate-path"
+at = "lines:114-154"
+from = [
+  "spec.interfaces#heading:### One Subject per File",
+  "spec.interfaces#heading:### Productions",
+  "spec.updating#heading:## What a Run Sees",
+  "code.evidence.add#lines:113-201",
+  "code.evidence.add#lines:205-220",
+  "code.evidence.update#lines:239-546",
+]
+note = "A derived definition placed at a separate evidence-file path records `subject` relative to that file, gets a `transform` production with its inputs, `stdout`, and interval, and an update writes the subject from the input."
+
+[[evidence]]
+id = "test-preserves-existing-files-and-refuses-invalid-definitions"
+at = "lines:156-214"
+from = [
+  "spec.interfaces#heading:### One Subject per File",
+  "spec.interfaces#heading:### Keys by Concept",
+  "spec.interfaces#heading:## Validation",
+  "code.evidence.add#lines:65-111",
+  "code.evidence.add#lines:113-201",
+]
+note = "Adding is refused, writing nothing and leaving the existing evidence file intact, when the sidecar exists, the ID is already used or malformed, the evidence-file name is not `<name>.evid`, the file would lie outside the project, or the new definition would not validate."
+
+[[evidence]]
+id = "test-adds-and-removes-definition-for-outside-subject"
+at = "lines:216-240"
+from = [
+  "spec.interfaces#heading:### One Subject per File",
+  "spec.ledger#heading:## Immutability",
+  "code.evidence.add#lines:205-220",
+  "code.evidence.remove#lines:41-52",
+  "code.evidence.remove#lines:66-85",
+  "code.evidence.remove#lines:97-127",
+  "code.evidence.project#lines:460-464",
+]
+note = "A definition for a subject outside the project stores the absolute subject path and is marked as outside; removing the pair deletes only the evidence file and keeps the outside subject in place."
+
+[meta]
 title = "crates/evidence/tests/add.rs"
 tags = ["test"]
-subject = "../../../../crates/evidence/tests/add.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-module-header-and-options"
-select = { lines = "1-35" }
-note = "Imports the project API and builds the options for scaffolding an evidence file from a template, with every optional field empty."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "code.evidence.add", select = { lines = "12-62" } },
-]
-
-[[claims]]
-id = "test-adds-editable-definition-without-changing-subject"
-select = { lines = "37-71" }
-note = "Adding a definition for an existing hand-written subject writes the sidecar `<subject>.evid` with an ID derived from the file name, a quoted title and tags, no production, and a commented claim scaffold, and leaves the subject's bytes untouched; template names parse to their templates."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
-  { ref = "code.evidence.add", select = { lines = "12-36" } },
-  { ref = "code.evidence.add", select = { lines = "65-111" } },
-  { ref = "code.evidence.add", select = { lines = "113-201" } },
-  { ref = "code.evidence.add", select = { lines = "223-246" } },
-  { ref = "code.evidence.project", select = { lines = "453-457" } },
-]
-
-[[claims]]
-id = "test-authored-template-adds-production-for-command-or-inputs"
-select = { lines = "73-112" }
-note = "The authored template with a command adds a `generate` production that writes the subject, and the next update produces it; with inputs but no command it adds a placeholder program writing to `{output}` and creates no subject."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Two Kinds of Knowledge" } },
-  { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "spec.updating", select = { heading = "## Collecting the Result" } },
-  { ref = "code.evidence.add", select = { lines = "113-201" } },
-  { ref = "code.evidence.update", select = { lines = "239-546" } },
-]
-
-[[claims]]
-id = "test-derived-definition-with-separate-path"
-select = { lines = "114-154" }
-note = "A derived definition placed at a separate evidence-file path records `subject` relative to that file, gets a `transform` production with its inputs, `stdout`, and interval, and an update writes the subject from the input."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "code.evidence.add", select = { lines = "113-201" } },
-  { ref = "code.evidence.add", select = { lines = "205-220" } },
-  { ref = "code.evidence.update", select = { lines = "239-546" } },
-]
-
-[[claims]]
-id = "test-preserves-existing-files-and-refuses-invalid-definitions"
-select = { lines = "156-214" }
-note = "Adding is refused, writing nothing and leaving the existing evidence file intact, when the sidecar exists, the ID is already used or malformed, the evidence-file name is not `<name>.evid`, the file would lie outside the project, or the new definition would not validate."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-  { ref = "code.evidence.add", select = { lines = "65-111" } },
-  { ref = "code.evidence.add", select = { lines = "113-201" } },
-]
-
-[[claims]]
-id = "test-adds-and-removes-definition-for-outside-subject"
-select = { lines = "216-240" }
-note = "A definition for a subject outside the project stores the absolute subject path and is marked as outside; removing the pair deletes only the evidence file and keeps the outside subject in place."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence.add", select = { lines = "205-220" } },
-  { ref = "code.evidence.remove", select = { lines = "41-52" } }, { ref = "code.evidence.remove", select = { lines = "66-85" } },
-  { ref = "code.evidence.remove", select = { lines = "97-127" } },
-  { ref = "code.evidence.project", select = { lines = "460-464" } },
-]

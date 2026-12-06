@@ -1,140 +1,124 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-assess.coverage"
+subject = "../../../../crates/evidence-assess/tests/coverage.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-header"
+at = "lines:1-11"
+from = [
+  "spec.verification#heading:## Coverage as a Check",
+  "code.evidence-assess.coverage#lines:1-20",
+]
+note = "Module doc and imports for running the coverage reports of the Extension."
+
+[[evidence]]
+id = "test-project-fixture"
+at = "lines:13-79"
+from = [
+  "spec.verification#heading:## Coverage as a Check",
+  "code.evidence-assess.coverage#lines:56-88",
+  "code.evidence.project#lines:371",
+]
+note = "A project isolated from the user's configuration and without colors, with helpers for JSON and text output, writing files, pinning through the Core, and a report with one claimed section."
+
+[[evidence]]
+id = "test-claim-coverage-and-minimum"
+at = "lines:81-100"
+from = [
+  "spec.verification#heading:## Claim Coverage",
+  "spec.verification#heading:## Coverage as a Check",
+  "code.evidence-assess.coverage#lines:90-180",
+  "code.evidence.coverage#lines:358-497",
+]
+note = "A matched section's lines are matched and the title uncovered; --min fails with 1 below the backed share and succeeds above it; --lines prints every line with its status."
+
+[[evidence]]
+id = "test-usage-fixture"
+at = "lines:102-139"
+from = [
+  "spec.verification#heading:## Usage Coverage",
+  "spec.verification#heading:## Counted Lines",
+  "code.evidence.coverage",
+]
+note = "A 50-line source whose last ten lines are excluded by scope, a directory subject, and a page whose claims cite a range, a file inside the directory, and the whole source."
+
+[[evidence]]
+id = "test-usage-follows-ranges-and-scope"
+at = "lines:141-168"
+from = [
+  "spec.verification#heading:## Usage Coverage",
+  "spec.verification#heading:## Broad Ranges",
+  "code.evidence-assess.coverage#lines:309-469",
+  "code.evidence.project#lines:274-287",
+  "code.evidence.coverage",
+]
+note = "A whole-subject citation selects every line in scope and is broad, so the narrow share counts only the cited range; a file inside a directory subject is a target; --from restricts the citing claims."
+
+[[evidence]]
+id = "test-broad-ranges-until-acknowledged"
+at = "lines:170-205"
+from = [
+  "spec.verification#heading:## Broad Ranges",
+  "spec.verification#heading:## Coverage as a Check",
+  "code.evidence-assess.coverage#lines:471-536",
+  "code.evidence-assess.coverage#lines:186-208",
+]
+note = "An unacknowledged broad citation fails --broad with 1 and is listed with the default share and minimum; a configured share changes the threshold; a reason on the claim acknowledges it and the check passes while still reporting it."
+
+[[evidence]]
+id = "test-adopted-text-and-unresolved-annotations"
+at = "lines:207-261"
+from = [
+  "spec.verification#heading:## Counted Lines",
+  "spec.verification#heading:## Claim Coverage",
+  "code.evidence-assess.coverage#lines:90-180",
+  "code.evidence.coverage#lines:358-497",
+  "code.evidence.coverage",
+]
+note = "Coverage of generated knowledge is of the adopted version, noted when the working file differs; primary and excluded lines are shown, and primary and scope entries that do not resolve are reported."
+
+[[evidence]]
+id = "test-scope-and-several-targets"
+at = "lines:263-276"
+from = [
+  "spec.verification#heading:## Counted Lines",
+  "spec.verification#heading:## Coverage as a Check",
+  "code.evidence-assess.coverage#lines:210-307",
+]
+note = "An excluding scope entry removes a section from the counted lines, and several targets give one report per pair."
+
+[[evidence]]
+id = "test-usage-lines-files-and-aggregate-minimum"
+at = "lines:278-303"
+from = [
+  "spec.verification#heading:## Usage Coverage",
+  "spec.verification#heading:## Coverage as a Check",
+  "code.evidence-assess.coverage#lines:309-469",
+]
+note = "--lines prints every line of a single file, --files adds one row per file, --min applies to the used share over all targets, and --lines over several files only warns."
+
+[[evidence]]
+id = "test-totals-and-skipped-directory-subjects"
+at = "lines:305-328"
+from = [
+  "spec.verification#heading:## Coverage as a Check",
+  "spec.interfaces#heading:### Output",
+  "code.evidence-assess.coverage#lines:210-307",
+]
+note = "The total of several pairs is computed over all counted lines together, a directory subject is skipped and reported, and --min applies to the total backed share."
+
+[[evidence]]
+id = "test-requirement-coverage"
+at = "lines:330-390"
+from = [
+  "spec.verification#heading:## Coverage as a Check",
+  "code.evidence-assess.coverage#lines:537-584",
+  "code.evidence-assess.coverage#lines:56-88",
+  "code.evidence.coverage#lines:574-661",
+]
+note = "A requirement named by a satisfies citation of a matched claim is matched and another is none, the share is that of matched requirements, --min fails below it, and --requirements takes exactly one target."
+
+[meta]
 title = "crates/evidence-assess/tests/coverage.rs"
 tags = ["test"]
-subject = "../../../../crates/evidence-assess/tests/coverage.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-header"
-select = { lines = "1-11" }
-note = "Module doc and imports for running the coverage reports of the Extension."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "1-20" } },
-]
-
-[[claims]]
-id = "test-project-fixture"
-select = { lines = "13-79" }
-note = "A project isolated from the user's configuration and without colors, with helpers for JSON and text output, writing files, pinning through the Core, and a report with one claimed section."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "56-88" } },
-  { ref = "code.evidence.project", select = { lines = 371 } },
-]
-
-[[claims]]
-id = "test-claim-coverage-and-minimum"
-select = { lines = "81-100" }
-note = "A matched section's lines are matched and the title uncovered; --min fails with 1 below the backed share and succeeds above it; --lines prints every line with its status."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "90-180" } },
-  { ref = "code.evidence.coverage", select = { lines = "358-497" } },
-]
-
-[[claims]]
-id = "test-usage-fixture"
-select = { lines = "102-139" }
-note = "A 50-line source whose last ten lines are excluded by scope, a directory subject, and a page whose claims cite a range, a file inside the directory, and the whole source."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-  { ref = "code.evidence.coverage", select = { lines = "899-928" } },
-]
-
-[[claims]]
-id = "test-usage-follows-ranges-and-scope"
-select = { lines = "141-168" }
-note = "A whole-subject citation selects every line in scope and is broad, so the narrow share counts only the cited range; a file inside a directory subject is a target; --from restricts the citing claims."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "309-469" } },
-  { ref = "code.evidence.project", select = { lines = "274-287" } },
-  { ref = "code.evidence.coverage", select = { lines = "941-1142" } },
-]
-
-[[claims]]
-id = "test-broad-ranges-until-acknowledged"
-select = { lines = "170-205" }
-note = "An unacknowledged broad citation fails --broad with 1 and is listed with the default share and minimum; a configured share changes the threshold; a reason on the claim acknowledges it and the check passes while still reporting it."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "471-536" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "186-208" } },
-]
-
-[[claims]]
-id = "test-adopted-text-and-unresolved-annotations"
-select = { lines = "207-261" }
-note = "Coverage of generated knowledge is of the adopted version, noted when the working file differs; primary and excluded lines are shown, and primary and scope entries that do not resolve are reported."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "90-180" } },
-  { ref = "code.evidence.coverage", select = { lines = "358-497" } },
-  { ref = "code.evidence.coverage", select = { lines = "682-726" } },
-]
-
-[[claims]]
-id = "test-scope-and-several-targets"
-select = { lines = "263-276" }
-note = "An excluding scope entry removes a section from the counted lines, and several targets give one report per pair."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "210-307" } },
-]
-
-[[claims]]
-id = "test-usage-lines-files-and-aggregate-minimum"
-select = { lines = "278-303" }
-note = "--lines prints every line of a single file, --files adds one row per file, --min applies to the used share over all targets, and --lines over several files only warns."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "309-469" } },
-]
-
-[[claims]]
-id = "test-totals-and-skipped-directory-subjects"
-select = { lines = "305-328" }
-note = "The total of several pairs is computed over all counted lines together, a directory subject is skipped and reported, and --min applies to the total backed share."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "210-307" } },
-]
-
-[[claims]]
-id = "test-requirement-coverage"
-select = { lines = "330-394" }
-note = "A requirement named by a satisfies citation of a matched claim is matched and another is none, the share is that of matched requirements, --min fails below it, and --requirements takes exactly one target."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "537-584" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "56-88" } },
-  { ref = "code.evidence.coverage", select = { lines = "574-664" } },
-]
-
-[[claims]]
-id = "test-totals-mix-claim-states-and-sizes"
-select = { lines = "396-509" }
-note = "Claim coverage over two pairs counts matched, primary, stale, broken, uncovered and excluded lines together, so the larger subject weighs more, with narrow shares excluding a broad claim; --min fails just above the total backed share. Usage of a source by one pair's claims takes each line's state from the citing claim."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "210-307" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "309-469" } },
-  { ref = "code.evidence.coverage", select = { lines = "358-497" } },
-  { ref = "code.evidence.coverage", select = { lines = "941-1142" } },
-]

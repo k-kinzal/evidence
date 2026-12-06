@@ -146,6 +146,14 @@ pub(crate) fn invalid_json(error: serde_json::Error) -> Error {
     Error::io("distributed record", io::Error::from(error))
 }
 
+/// Issues a fresh opaque identifier for a new record history stream.
+pub fn issue_id() -> Result<String> {
+    let mut bytes = [0u8; 16];
+    getrandom::fill(&mut bytes)
+        .map_err(|_| Error::Invalid("system randomness unavailable".into()))?;
+    Ok(format!("ev_{}", hex::encode(bytes)))
+}
+
 /// Checks an identifier's ASCII spelling.
 fn valid_identifier(id: &str) -> bool {
     let mut chars = id.chars();
@@ -176,6 +184,17 @@ pub fn portable_path(path: &str) -> bool {
 #[cfg(test)]
 mod canonical_tests {
     use super::canonical_json;
+
+    #[test]
+    fn issued_ids_are_opaque_unique_and_valid() {
+        let a = super::issue_id().unwrap();
+        let b = super::issue_id().unwrap();
+        assert_ne!(a, b);
+        assert!(a.starts_with("ev_"));
+        assert_eq!(a.len(), 35);
+        assert!(super::valid_name(&a));
+        assert!(super::valid_record_id(&a));
+    }
 
     #[test]
     fn utf16_key_order_and_interoperable_numbers() {

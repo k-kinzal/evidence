@@ -1,89 +1,89 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-wiki.unit.server"
+subject = "../../../../../experimental/evidence-wiki/src/tests/server.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-module-header"
+at = "lines:1-5"
+from = [
+  "spec.extensions#heading:### Static Site and Server",
+  "code.evidence-wiki.server#lines:531-533",
+]
+note = "Lint allowance and imports of the server's unit tests, which use the server module's private items."
+
+[[evidence]]
+id = "test-site-fixture"
+at = "lines:7-68"
+from = [
+  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions#heading:### The Server's Security Model",
+  "code.evidence-wiki.server#lines:38-99",
+  "code.evidence-wiki.scaffold#lines:94-158",
+]
+note = "Sets up a wiki with a home page, a table page, and one agent, and the shared server state over a loopback listener on a free port."
+
+[[evidence]]
+id = "http-client-helpers"
+at = "lines:70-156"
+from = [
+  "spec.extensions#heading:### The Server's Security Model",
+  "code.evidence-wiki.server#lines:313-316",
+]
+note = "Sends one raw HTTP request to the server, with the Host header unless given and with JSON and the same Origin for POST, and checks the status of the reply."
+
+[[evidence]]
+id = "test-serves-pages-assets-and-metadata"
+at = "lines:158-270"
+from = [
+  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions#heading:### Rendering and Safety",
+  "code.evidence-wiki.html#lines:35-49",
+  "code.evidence-wiki.server#lines:181-255",
+  "code.evidence-wiki.server#lines:318-475",
+  "code.evidence-wiki.wiki#lines:447-469",
+  "code.evidence-wiki.assets#lines:168-171",
+]
+note = "Verifies that pages are sent with the Content Security Policy including frame-ancestors, no referrer and nosniff, that every listing and page is served, that versioned library assets are cached for good, that files are sandboxed, and the JSON API for pages, search, and the report."
+
+[[evidence]]
+id = "test-request-contract-mcp-and-queries"
+at = "lines:272-384"
+from = [
+  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions#heading:#### The Scheduler",
+  "code.evidence-wiki.server#lines:272-311",
+  "code.evidence-wiki.server#lines:318-529",
+  "code.evidence-wiki.mcp#lines:198-212",
+  "code.evidence-wiki.mcp#lines:424-449",
+  "code.evidence-wiki.table#lines:271-352",
+]
+note = "Verifies the refusal of a foreign Host, of methods other than GET and HEAD, of GET /mcp, and of POST without JSON or from another origin; JSON-RPC over POST /mcp; read-only SQL at /api/query; and that agent runs are refused when agents are disabled."
+
+[[evidence]]
+id = "test-reload-updates-version-and-agents"
+at = "lines:386-442"
+from = [
+  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions#heading:#### The Scheduler",
+  "code.evidence-wiki.server#lines:48-99",
+  "code.evidence-wiki.server#lines:318-529",
+  "code.evidence-wiki.wiki#lines:239-265",
+  "code.evidence-wiki.agents#lines:222-366",
+]
+note = "Verifies that an agent is queued on request through the API, and that the server re-reads changed pages and configuration, changing the page version and the list of agents without a restart."
+
+[[evidence]]
+id = "test-parses-hosts-queries-and-mime-types"
+at = "lines:444-474"
+from = [
+  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions#heading:### Rendering and Safety",
+  "code.evidence-wiki.server#lines:231-287",
+]
+note = "Verifies the host taken from a Host header or origin for the loopback check, query parameters, and that served files get their types with HTML sent as plain text."
+
+[meta]
 title = "experimental/evidence-wiki/src/tests/server.rs"
 tags = ["test"]
-subject = "../../../../../experimental/evidence-wiki/src/tests/server.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-module-header"
-select = { lines = "1-5" }
-note = "Lint allowance and imports of the server's unit tests, which use the server module's private items."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "531-533" } },
-]
-
-[[claims]]
-id = "test-site-fixture"
-select = { lines = "7-68" }
-note = "Sets up a wiki with a home page, a table page, and one agent, and the shared server state over a loopback listener on a free port."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "38-99" } },
-  { ref = "code.evidence-wiki.scaffold", select = { lines = "94-158" } },
-]
-
-[[claims]]
-id = "http-client-helpers"
-select = { lines = "70-156" }
-note = "Sends one raw HTTP request to the server, with the Host header unless given and with JSON and the same Origin for POST, and checks the status of the reply."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "313-316" } },
-]
-
-[[claims]]
-id = "test-serves-pages-assets-and-metadata"
-select = { lines = "158-270" }
-note = "Verifies that pages are sent with the Content Security Policy including frame-ancestors, no referrer and nosniff, that every listing and page is served, that versioned library assets are cached for good, that files are sandboxed, and the JSON API for pages, search, and the report."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
-  { ref = "code.evidence-wiki.html", select = { lines = "35-49" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "181-255" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "318-475" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "447-469" } },
-  { ref = "code.evidence-wiki.assets", select = { lines = "168-171" } },
-]
-
-[[claims]]
-id = "test-request-contract-mcp-and-queries"
-select = { lines = "272-384" }
-note = "Verifies the refusal of a foreign Host, of methods other than GET and HEAD, of GET /mcp, and of POST without JSON or from another origin; JSON-RPC over POST /mcp; read-only SQL at /api/query; and that agent runs are refused when agents are disabled."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
-  { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
-  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "272-311" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "318-529" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "198-212" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "424-449" } },
-  { ref = "code.evidence-wiki.table", select = { lines = "271-352" } },
-]
-
-[[claims]]
-id = "test-reload-updates-version-and-agents"
-select = { lines = "386-442" }
-note = "Verifies that an agent is queued on request through the API, and that the server re-reads changed pages and configuration, changing the page version and the list of agents without a restart."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "48-99" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "318-529" } },
-  { ref = "code.evidence-wiki.wiki", select = { lines = "239-265" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "222-366" } },
-]
-
-[[claims]]
-id = "test-parses-hosts-queries-and-mime-types"
-select = { lines = "444-474" }
-note = "Verifies the host taken from a Host header or origin for the loopback check, query parameters, and that served files get their types with HTML sent as plain text."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
-  { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "231-287" } },
-]

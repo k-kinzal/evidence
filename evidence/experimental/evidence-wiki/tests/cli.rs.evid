@@ -1,109 +1,109 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-wiki.cli"
+subject = "../../../../experimental/evidence-wiki/tests/cli.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-module-header"
+at = "lines:1-8"
+from = [
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "code.evidence-wiki.main#lines:1-33",
+]
+note = "Lint allowance and imports of the tests that run the `evidence-wiki` program as a separate process."
+
+[[evidence]]
+id = "command-helpers"
+at = "lines:10-33"
+from = [
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.interfaces#heading:## Extensions",
+  "code.evidence-wiki.main#lines:20-33",
+  "code.evidence-wiki.main#lines:235-244",
+]
+note = "Starts the program in a project with `-C`, asserts its exit status, and reads its output, as the exit statuses of `evidence-wiki` are specified."
+
+[[evidence]]
+id = "test-creates-and-reads-pages"
+at = "lines:35-160"
+from = [
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions#heading:### Pages",
+  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions#heading:### Static Site and Server",
+  "code.evidence-wiki.main#lines:249-266",
+  "code.evidence-wiki.main#lines:276-424",
+  "code.evidence-wiki.scaffold#lines:94-158",
+  "code.evidence-wiki.scaffold#lines:280-352",
+  "code.evidence-wiki.export#lines:31-71",
+  "code.evidence-wiki.export#lines:72-86",
+  "code.evidence-wiki.export#lines:87-122",
+]
+note = "Verifies init keeping existing files, new writing a page with its `[wiki]` table, filtered search and grep in text and JSON, show by section and outline, check with --strict exiting 1, build refusing the project root, and exit 2 for an unknown page."
+
+[[evidence]]
+id = "test-new-keeps-markdown-and-serve-reports-occupied-address"
+at = "lines:162-197"
+from = [
+  "spec.extensions#heading:### Pages",
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "code.evidence-wiki.main#lines:267-275",
+  "code.evidence-wiki.main#lines:388-424",
+  "code.evidence-wiki.scaffold#lines:280-352",
+  "code.evidence-wiki.server#lines:105-179",
+]
+note = "Verifies that new keeps an existing Markdown file and writes only its evidence file, and that serve exits with 2 when its address is taken."
+
+[[evidence]]
+id = "test-serve-starts-agent-and-answers-http"
+at = "lines:199-304"
+from = [
+  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions#heading:#### Tools for Agents",
+  "code.evidence-wiki.server#lines:105-179",
+  "code.evidence-wiki.server#lines:318-529",
+  "code.evidence-wiki.agents#lines:93-175",
+  "code.evidence-wiki.agents#lines:222-366",
+]
+note = "Verifies that the server listens on loopback, starts an `at_start` agent with `EVIDENCE_WIKI_URL` and `EVIDENCE_WIKI_MCP`, serves pages read from disk, answers same-origin JSON `POST /mcp`, and reports agents at `/api/agents`."
+
+[[evidence]]
+id = "test-skills-install-and-preserve"
+at = "lines:306-332"
+from = [
+  "spec.extensions#heading:#### Skills",
+  "code.evidence-wiki.main#lines:478-506",
+  "code.evidence-wiki.scaffold#lines:11-45",
+  "code.evidence-wiki.scaffold#lines:63-83",
+]
+note = "Verifies that the embedded skills are listed and installed, that installing again keeps a locally changed skill, and that --force replaces it."
+
+[[evidence]]
+id = "test-mcp-stdio-and-tool"
+at = "lines:334-399"
+from = [
+  "spec.extensions#heading:#### Tools for Agents",
+  "code.evidence-wiki.main#lines:507-552",
+  "code.evidence-wiki.mcp#lines:198-212",
+  "code.evidence-wiki.mcp#lines:406-422",
+]
+note = "Verifies `tool --list` and `tool NAME ARGS` from the shell, exit 2 for arguments that are not JSON, and that `mcp` answers one JSON-RPC line per request, skips notifications, and reports a parse error without stopping."
+
+[[evidence]]
+id = "test-agents-exit-status-and-logs"
+at = "lines:401-457"
+from = [
+  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "code.evidence-wiki.main#lines:426-477",
+  "code.evidence-wiki.agents#lines:72-78",
+  "code.evidence-wiki.agents#lines:93-175",
+]
+note = "Verifies that `agents run` runs an agent once in the foreground, exits 1 when it fails or cannot start and 2 for an unknown agent, and that records and logs of each run are kept."
+
+[meta]
 title = "experimental/evidence-wiki/tests/cli.rs"
 tags = ["test"]
-subject = "../../../../experimental/evidence-wiki/tests/cli.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-module-header"
-select = { lines = "1-8" }
-note = "Lint allowance and imports of the tests that run the `evidence-wiki` program as a separate process."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "1-33" } },
-]
-
-[[claims]]
-id = "command-helpers"
-select = { lines = "10-33" }
-note = "Starts the program in a project with `-C`, asserts its exit status, and reads its output, as the exit statuses of `evidence-wiki` are specified."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "20-33" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "235-244" } },
-]
-
-[[claims]]
-id = "test-creates-and-reads-pages"
-select = { lines = "35-160" }
-note = "Verifies init keeping existing files, new writing a page with its `[wiki]` table, filtered search and grep in text and JSON, show by section and outline, check with --strict exiting 1, build refusing the project root, and exit 2 for an unknown page."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
-  { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
-  { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "249-266" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "276-424" } },
-  { ref = "code.evidence-wiki.scaffold", select = { lines = "94-158" } },
-  { ref = "code.evidence-wiki.scaffold", select = { lines = "280-352" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "31-71" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "72-86" } },
-  { ref = "code.evidence-wiki.export", select = { lines = "87-122" } },
-]
-
-[[claims]]
-id = "test-new-keeps-markdown-and-serve-reports-occupied-address"
-select = { lines = "162-197" }
-note = "Verifies that new keeps an existing Markdown file and writes only its evidence file, and that serve exits with 2 when its address is taken."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "267-275" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "388-424" } },
-  { ref = "code.evidence-wiki.scaffold", select = { lines = "280-352" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "105-179" } },
-]
-
-[[claims]]
-id = "test-serve-starts-agent-and-answers-http"
-select = { lines = "199-304" }
-note = "Verifies that the server listens on loopback, starts an `at_start` agent with `EVIDENCE_WIKI_URL` and `EVIDENCE_WIKI_MCP`, serves pages read from disk, answers same-origin JSON `POST /mcp`, and reports agents at `/api/agents`."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } },
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "105-179" } },
-  { ref = "code.evidence-wiki.server", select = { lines = "318-529" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "93-175" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "222-366" } },
-]
-
-[[claims]]
-id = "test-skills-install-and-preserve"
-select = { lines = "306-332" }
-note = "Verifies that the embedded skills are listed and installed, that installing again keeps a locally changed skill, and that --force replaces it."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### Skills" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "478-506" } },
-  { ref = "code.evidence-wiki.scaffold", select = { lines = "11-45" } },
-  { ref = "code.evidence-wiki.scaffold", select = { lines = "63-83" } },
-]
-
-[[claims]]
-id = "test-mcp-stdio-and-tool"
-select = { lines = "334-399" }
-note = "Verifies `tool --list` and `tool NAME ARGS` from the shell, exit 2 for arguments that are not JSON, and that `mcp` answers one JSON-RPC line per request, skips notifications, and reports a parse error without stopping."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### Tools for Agents" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "507-552" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "198-212" } },
-  { ref = "code.evidence-wiki.mcp", select = { lines = "406-422" } },
-]
-
-[[claims]]
-id = "test-agents-exit-status-and-logs"
-select = { lines = "401-457" }
-note = "Verifies that `agents run` runs an agent once in the foreground, exits 1 when it fails or cannot start and 2 for an unknown agent, and that records and logs of each run are kept."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-  { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "426-477" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "72-78" } },
-  { ref = "code.evidence-wiki.agents", select = { lines = "93-175" } },
-]

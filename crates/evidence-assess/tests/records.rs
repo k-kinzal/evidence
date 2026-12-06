@@ -88,16 +88,16 @@ fn assessment_capture_uses_the_exact_directory_revision_named_by_a_citation() {
     fx.write("manual/notes.md", old);
     fx.write(
         "manual.evid",
-        "version = 1\nid = 'manual'\nformat = 'directory'\n",
+        "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = 'manual'\nformat = 'directory'\n",
     );
     fx.write("report.md", "The directions changed.\n");
-    let definition = r#"version = 1
+    let definition = r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "report"
 
-[[claims]]
+[evidence]
 id = "directions"
-select = { lines = "1" }
-evidence = [{ ref = "manual", path = "notes.md" }]
+at = "lines:1"
+from = ["manual:notes.md"]
 "#;
     fx.write("report.md.evid", definition);
     let targets = [("report".into(), "directions".into())];
@@ -113,9 +113,9 @@ evidence = [{ ref = "manual", path = "notes.md" }]
     fx.write(
         "report.md.evid",
         &definition.replace(
-            r#"{ ref = "manual", path = "notes.md" }"#,
+            r#"["manual:notes.md"]"#,
             &format!(
-                r#"{{ ref = "manual", path = "notes.md", revision = "{}" }}, {{ ref = "manual", path = "notes.md" }}"#,
+                r#"["manual:notes.md@{}", "manual:notes.md"]"#,
                 historical.snapshot
             ),
         ),
@@ -141,12 +141,17 @@ fn assessment_publication_requires_all_captured_snapshots_and_syncs_across_peers
     let fx = Fixture::new();
     fx.write(".evidence/config.toml", "[store]\nencryption = false\n");
     fx.write("source.txt", "approved\n");
-    fx.write("source.txt.evid", "version = 1\nid = 'source'\n");
+    fx.write(
+        "source.txt.evid",
+        "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = 'source'\n",
+    );
     for (id, statement) in [("a", "approved\n"), ("b", "pending\n")] {
         fx.write(&format!("{id}.txt"), statement);
         fx.write(
             &format!("{id}.txt.evid"),
-            &format!("version = 1\nid = {id:?}\n[[claims]]\nid = 'status'\nselect = {{ whole = true }}\nevidence = ['source']\n"),
+            &format!(
+                "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = {id:?}\n[evidence]\nid = 'status'\nfrom = 'source'\n"
+            ),
         );
     }
     let mut project = fx.project().at("2026-05-10T01:00:00Z".parse().unwrap());
@@ -235,7 +240,7 @@ fn assessment_publication_requires_all_captured_snapshots_and_syncs_across_peers
         let definition = fx.read(&path);
         fx.write(
             &path,
-            &format!("{definition}\n[storage]\nencryption = false\n"),
+            &format!("visibility = \"public\"\n{definition}"),
         );
     }
     project.reload().unwrap();

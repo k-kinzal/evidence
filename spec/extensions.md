@@ -22,17 +22,17 @@ to its feature. Existing records keep their meaning.
 ### Boundary of the Core
 
 Core owns evidence definitions, provenance, exact version and selection resolution,
-freshness, and adoption. A caller gets the same resolution of a current or fixed citation
-that Core uses. The caller constructs its own reports from those facts. Coverage counts,
-requirement matches, wiki page kinds, and daemon admission rules belong to the Extensions
-that define them.
+freshness, subject schema validation, and adoption. A caller gets the same resolution of a
+current or fixed citation that Core uses. The caller constructs its own reports from those
+facts. Coverage counts, wiki presentation metadata, and daemon admission rules belong to the
+Extensions that define them.
 
-The evidence definition has two uses. As a portable document, it preserves the opaque
-annotations written under the owning Extension’s namespace. As an inspection
-result, it describes the evidence graph with the fields that Core understands.
-`Project::show` and the Client's property graph use this inspection result for definitions,
-productions, claims, and references. An Extension that owns annotations reads them from the
-portable document and chooses how to interpret them.
+The evidence definition has two uses. As a portable document, it preserves the generic `[meta]`
+table opaque to Core. As a Core inspection result (`evidence_definition()`), `[meta]` is
+cleared so Core graph inspection exposes only the fields Core understands (`$schema`, `id`,
+`subject`, `format`, `schema`, `visibility`, `evidence`, and `commands`). An Extension that
+reads presentation metadata reads it from `[meta]` in the portable definition and chooses how
+to interpret it; Extension configuration lives under `[extensions.NAME]` in `config.toml`.
 
 | Interface | What it provides |
 |---|---|
@@ -40,7 +40,7 @@ portable document and chooses how to interpret them.
 | `Project::inspect` and claim capture | Subject bytes and file paths, snapshot and storage identities, claim ranges, resolved citations and freshness |
 | `Project::show` and Client graph inspection | Evidence definitions and relationships as understood by Core |
 | `Project::record` and public object links | Atomic adoption, retention of input versions, and access to explicitly linked opaque bytes |
-| `extensions` in definitions and configuration | Opaque values indexed by namespace. Each Extension validates and interprets its own values. |
+| `[meta]` in `.evid` and `[extensions.NAME]` in `config.toml` | Opaque metadata in evidence files and opaque configuration keyed by Extension name; each Extension validates and interprets its own values |
 | CLI introspection | Command names from `--list-cmds` and options from `--completion-helper` |
 
 ### Derived Records
@@ -57,7 +57,7 @@ manifest and object parts through Ledger. A reader resolves links through the pa
 ancestry and verifies the content identity before passing bytes to the Extension. The
 Extension decides how to decode those bytes, whether they apply, and how to replay its work.
 
-Definitions and public object links identify the Extension that owns each annotation.
+Public object links identify the Extension namespace that owns each derived record.
 
 | Extension | Program | Adds | Its own files |
 |---|---|---|---|
@@ -76,13 +76,13 @@ presentation and the interpretation of its domain data.
 |---|---|---|
 | Wiki | Pairs, subject versions, citations, and freshness | Page kinds, aliases, categories, links, and presentation |
 | Workbench | Subjects, graph relations, freshness, history, and operation results | Navigation, review screens, and combining Core facts with assessment results |
-| Knowledge | Production inputs, subject validation, citations, pins, and immutable history | Ontology, extraction and model policy, and queries over the domain graph |
+| Knowledge | Command inputs, subject validation, citations, pins, and immutable history | Ontology, extraction and model policy, and queries over the domain graph |
 
-A Knowledge graph is an Evidence subject. Describing an entity or relationship in that
-graph requires an Evidence claim selecting that part of the subject and citing its source.
-When generation produces the graph, the production records the exact inputs and adopts the
-output with its generated claims. The same dependency and freshness rules apply to a graph
-written by hand and to other editable subjects.
+A Knowledge graph is an ordinary Evidence subject. Describing an entity or relationship in that
+graph uses ordinary Evidence entries selecting that part of the subject and citing its source,
+or an automated command producing the graph subject and its paired `.evid` file from declared
+`from` inputs. The same dependency, schema validation, and freshness rules apply to a graph
+produced by a command and to editable subjects written by hand.
 
 ## The Wiki
 
@@ -99,12 +99,12 @@ out of step with the files. When they change, the wiki is read again.
 
 Every pair of the project is a **page**, except pairs whose subject path lies under a prefix
 the wiki's configuration excludes. A page is identified by the pair's evidence ID, and its
-address is derived from that ID (`p/ID.html`). Because the model identifies a pair by its ID
-rather than its path, a page keeps its address and its links when its subject moves.
+address is derived from that ID (`p/ID.html`). Because the model identifies a pair by its
+Ledger ID rather than its path, a page keeps its address and its links when its subject moves.
 
-The title of a page is the evidence file's `title`, or else the first level-one heading of a
-Markdown subject, or else the file name. Its description, tags, and author come from the
-evidence file. How the page shows its subject follows from the subject's format:
+The title of a page is `meta.title` from the evidence file, or else the first level-one heading
+of a Markdown subject, or else the file name. Its description, tags, and author likewise come
+from `[meta]` when present. How the page shows its subject follows from the subject's format:
 
 | Subject | The page shows |
 |---|---|
@@ -116,9 +116,8 @@ evidence file. How the page shows its subject follows from the subject's format:
 | binary, or text larger than 8 MiB | a link to download it |
 | absent | a notice that the subject does not exist |
 
-The wiki reads its presentation fields from `[extensions.wiki]` in the evidence definition
-and validates those fields when it builds the wiki.
-`evidence-wiki new` writes a page and its evidence file together:
+The wiki reads its presentation fields from `[meta]` in the evidence definition and validates
+them when it builds the wiki. `evidence-wiki new` writes a page and its evidence file together:
 
 ```sh
 evidence-wiki new wiki/terms/offside-rule.md --title "Offside rule" --kind term \
@@ -128,13 +127,13 @@ evidence-wiki new wiki/terms/offside-rule.md --title "Offside rule" --kind term 
 
 ```toml
 # wiki/terms/offside-rule.md.evid, as written by the command above
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "terms.offside-rule"
+
+[meta]
 title = "Offside rule"
 description = "When a player may not receive the ball."
 author = "ai:claude"
-
-[extensions.wiki]
 kind = "term"
 aliases = ["Offside"]
 categories = ["Rules"]
@@ -213,7 +212,7 @@ outdated, so that the text describing a category grows with it.
 ### Evidence on a Page
 
 What distinguishes the wiki from an ordinary one is that the evidence of a page is part of
-what the page says. The claims of a page are its statements with evidence, and the wiki shows
+what the page says. The claims of a page are its manual evidence entries, and the wiki shows
 each one with its state as [The Currency of Knowledge](freshness.md#the-state-of-a-claim)
 defines it, in words a reader can act on:
 
@@ -409,7 +408,7 @@ than missing information and missing information is worse than poor organization
 | `unlinked_mentions` | a title or alias of another page in the text without a link to it | `/evidence-wiki-link` |
 | `orphans` | Markdown pages other than the home page that nothing links to and that are in no category | `/evidence-wiki-link` |
 | `uncategorized` | Markdown pages other than categories and the home page that are in no category | `/evidence-wiki-update-category` |
-| `uncited` | Markdown pages in the pages directory, other than categories and the home page, with neither claims nor primary parts | `/evidence-wiki-refresh` |
+| `uncited` | Markdown pages in the pages directory, other than categories and the home page, with no evidence entries | `/evidence-wiki-refresh` |
 
 A word is a term candidate when it is emphasized as `**strong**` or looks like an acronym, a
 capitalized phrase, or a run of katakana or kanji, and occurs on at least `term_pages` visible
@@ -475,10 +474,9 @@ from version control.
 #### Setting Up a Wiki
 
 `evidence-wiki init` creates the Evidence project if there is none, then writes
-`.evidence/wiki.toml`, a home page in the pages directory whose whole text is declared
-primary, since an introduction rests on nothing, the exclusion of the agents' records and
-logs, and the skills. Files that already exist are kept. The configuration is shared with the
-project and rejects unknown keys:
+`.evidence/wiki.toml`, a home page in the pages directory, the exclusion of the agents' records
+and logs, and the skills. Files that already exist are kept. The configuration is shared with
+the project and rejects unknown keys:
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -507,7 +505,7 @@ The daemon serves the project that contains its directory, a worktree or a bare 
 address given by `--listen`, `127.0.0.1:7467` by default. Peers name it as a remote
 `tls://HOST:PORT`, where the port defaults to 7467. It serves only the Ledger: the records of
 the project and the objects in its store. It never reads or changes working files, runs
-productions, merges, or resolves conflicts, because AGENTS.md leaves what to accept and how to
+commands, merges, or resolves conflicts, because AGENTS.md leaves what to accept and how to
 advance history to each receiving side. A daemon is not an authority; it is a place where
 records can be fetched and, if so configured, left.
 
@@ -609,8 +607,8 @@ files named by `EVIDENCE_TLS_CA`, `EVIDENCE_TLS_CERT` and `EVIDENCE_TLS_KEY`.
 Use `tls://HOST[:PORT]` for such connections. A loopback listener without a TLS identity
 accepts local clients using `tcp://127.0.0.1[:PORT]`.
 
-An admitted client can fetch record headers and shared objects. The project content key
-and storage grants govern access to confidential payloads. Pushes also require the
+An admitted client can fetch record headers and shared objects. Visibility policies and
+dual-wrapped DEK replay keys govern access to confidential payloads. Pushes also require the
 daemon's receive setting and an address rule for the offered branch.
 
 ## Reconciliation
@@ -626,18 +624,20 @@ passes and allows a pass already started to finish.
 ### Decisions and Records
 
 A pass asks Core to perform an ordinary [update](updating.md). It uses the working tree's
-current branch and production definitions. Each acquisition is a production whose command
-fetches data. Set its production `interval` when the source needs polling. The daemon's polling
-interval determines when Core next has a chance to check whether that acquisition is due.
-Derived productions, including commands that invoke an AI tool, declare their inputs the same
-way. Core schedules them in dependency order, checks results, and records adoptions atomically.
-Written knowledge uses citations. When they go stale, the controller reports the claims that
-need review. A person can revise the subject or pin the reviewed citations through Core.
-Core also reports working subject schema violations as findings for the relevant evidence
-ID. They require attention even if no production is due. A production whose candidate
-fails its schema contributes a failed run and retains its prior adopted version.
+current branch and command definitions. Each external acquisition is a command whose `run`
+fetches data and whose `[commands.<name>.reproduce]` records version locators. Set
+`[commands.<name>.refresh].interval` when the source needs polling. The daemon's polling
+interval determines when Core next has a chance to check whether that command is due.
+Derived commands, including commands that invoke an AI tool, declare their `from` inputs the
+same way. Core schedules them in dependency order, checks results against declared schemas and
+verification commands, and records adoptions atomically. Written knowledge uses manual evidence
+entries. When they go stale, the controller reports the claims that need review. A person can
+revise the subject or pin the reviewed citations through Core. Core also reports working
+subject schema violations as findings for the relevant evidence ID. They require attention
+even if no command is due. A command whose candidate fails its schema contributes a failed run
+and retains its prior adopted version.
 
-The production definition and its run record describe the generation method and the exact
+The command definition and its run record describe the generation method and the exact
 input snapshots. Core links an adopted version to its predecessor and handles confidentiality
 and [reproduction](reproduction.md) as it does for a foreground update. The reconciliation
 registry is operational state. Its pass summaries are local, replaceable, and independent of
@@ -646,8 +646,8 @@ point in time. The basis for assessing a claim remains its citations and any eva
 
 ### Local Control
 
-Registration authorizes unattended execution of the working tree's production, verification,
-and reconstruction commands as the daemon user. The default uses locally held records. A
+Registration authorizes unattended execution of the working tree's command, verification,
+and reproduction lifecycles as the daemon user. The default uses locally held records. A
 registration with `--sync` also allows Core to fetch and adopt updates from its configured
 peers, whose definitions can then run. The state directory is local to the controlling user.
 Core's project lock arbitrates between a pass and foreground mutations. The next scheduled

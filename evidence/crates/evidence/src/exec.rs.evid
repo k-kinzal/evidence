@@ -1,116 +1,137 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.exec"
+subject = "../../../../crates/evidence/src/exec.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-16"
+from = ["spec.updating#heading:## What a Run Sees", "spec.interfaces#heading:### Placeholders"]
+note = "Module for running the commands of evidence files: placeholder expansion, a process runner without a shell and with a time limit, and locator evaluation."
+
+[[evidence]]
+id = "run-input-and-context"
+at = "lines:18-49"
+from = ["spec.updating#heading:## What a Run Sees", "spec.interfaces#heading:### Placeholders"]
+note = "The values a run gives the command: the copies of its inputs with their snapshot IDs, storage classes and declarations, the subject copy, output and claims paths, cache, context file, and recorded locator values for reconstruction."
+
+[[evidence]]
+id = "input-lookup"
+at = "lines:47-53"
+from = ["spec.interfaces#heading:### Productions", "spec.interfaces#heading:### Placeholders"]
+note = "Finds an input by the name it is known by in placeholders (its `as` name), falling back to its evidence ID."
+
+[[evidence]]
+id = "placeholder-values"
+at = "lines:55-95"
+from = ["spec.interfaces#heading:### Placeholders", "spec.reproduction#heading:## Reconstruction"]
+note = "Supplies the value of each placeholder in a run; an unset environment variable fails the run, `{env.NAME}` is rejected in locator values, and `{locator.KEY}` takes the recorded value in reconstruction."
+
+[[evidence]]
+id = "run-environment"
+at = "lines:97-115"
+from = "spec.updating#heading:## What a Run Sees"
+note = "The `EVIDENCE_*` variables that extend the inherited environment for programs that prefer variables to arguments."
+
+[[evidence]]
+id = "build-command"
+at = "lines:117-153"
+from = ["spec.updating#heading:## What a Run Sees", "spec.interfaces#heading:### Productions"]
+note = "Builds the process for a command: program and expanded arguments, the evidence file's directory or `cwd` relative to it, extra `env`, and the production's timeout else the configured one. A relative program with a directory part is resolved against the working directory, which the spec does not describe."
+
+[[evidence]]
+id = "run-action"
+at = "lines:155-178"
+from = [
+  "spec.updating#heading:## What a Run Sees",
+  "spec.updating#heading:## Collecting the Result",
+  "spec.updating#heading:## Conditions for Adoption",
+]
+note = "Runs the main command with `stdin` from a file or empty, sends standard output to `{output}` or `{claims}` with `stdout = true`, and fails unless it exits with status 0."
+
+[[evidence]]
+id = "evaluate-locator"
+at = "lines:180-204"
+from = [
+  "spec.updating#heading:## Collecting the Result",
+  "spec.updating#heading:## Conditions for Adoption",
+  "spec.reproduction#heading:## Reconstruction",
+]
+note = "Evaluates locator values after a successful run: fixed values with placeholders filled in and no environment variables, and commands whose trimmed standard output is recorded; a failing locator command fails the run."
+
+[[evidence]]
+id = "process-and-result"
+at = "lines:206-251"
+from = [
+  "spec.updating#heading:## Conditions for Adoption",
+  "spec.updating#heading:## When a Run Fails",
+]
+note = "A process to run without a shell and the result of a finished one; success is exit status 0, and a failure message names the status and the tail of standard error as the recorded reason."
+
+[[evidence]]
+id = "process-run"
+at = "lines:257-316"
+from = ["spec.updating#heading:## What a Run Sees", "spec.updating#heading:## The Life of a Run"]
+note = "Starts and captures the command. A command with a deadline gets its own process group on Unix."
+
+[[evidence]]
+id = "wait-with-timeout"
+at = "lines:318-359"
+from = ["spec.updating#heading:## What a Run Sees", "spec.updating#heading:## When a Run Fails"]
+note = "Waits for the command and its captured output. On timeout it signals the Unix process group before reaping its leader and fails the run."
+
+[[evidence]]
+id = "find-program"
+at = "lines:361-384"
+from = "spec.interfaces#heading:## Validation"
+note = "Locates a program the way the runner will, so that validation can warn `program-not-found`."
+
+[[evidence]]
+id = "test-fixtures"
+at = "lines:386-424"
+from = ["spec.updating#heading:## What a Run Sees", "code.evidence.exec#lines:18-45"]
+note = "Unix test module with a run context holding one input named `r` and an action builder."
+
+[[evidence]]
+id = "test-captures-stdout-and-reports-failures"
+at = "lines:426-439"
+from = [
+  "spec.updating#heading:## Collecting the Result",
+  "spec.updating#heading:## Conditions for Adoption",
+  "code.evidence.exec#lines:55-95",
+  "code.evidence.exec#lines:155-178",
+  "code.evidence.exec#lines:253-312",
+]
+note = "Verifies that `stdout = true` writes the output file with expanded placeholders and that a non-zero exit or a program that cannot start fails with a reason."
+
+[[evidence]]
+id = "test-feeds-stdin"
+at = "lines:441-451"
+from = ["spec.updating#heading:## What a Run Sees", "code.evidence.exec#lines:155-178"]
+note = "Verifies that `stdin` names a file, relative to the evidence file, given to the command as standard input."
+
+[[evidence]]
+id = "test-times-out"
+at = "lines:453-464"
+from = ["spec.updating#heading:## What a Run Sees", "code.evidence.exec#lines:318-359"]
+note = "Verifies that a command exceeding its time limit is stopped and the run fails."
+
+[[evidence]]
+id = "test-evaluates-locators-without-secrets"
+at = "lines:466-486"
+from = [
+  "spec.interfaces#heading:### Placeholders",
+  "spec.updating#heading:## Collecting the Result",
+  "code.evidence.exec#lines:180-204",
+]
+note = "Verifies fixed and command locator values, trimming of command output, and rejection of `{env.NAME}` in a fixed locator value."
+
+[[evidence]]
+id = "test-finds-programs"
+at = "lines:488-492"
+from = ["spec.interfaces#heading:## Validation", "code.evidence.exec#lines:345-380"]
+note = "Verifies that a program on `PATH` is found and a missing one is not."
+
+[meta]
 title = "crates/evidence/src/exec.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/exec.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-16" }
-note = "Module for running the commands of evidence files: placeholder expansion, a process runner without a shell and with a time limit, and locator evaluation."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.interfaces", select = { heading = "### Placeholders" } }]
-
-[[claims]]
-id = "run-input-and-context"
-select = { lines = "18-49" }
-note = "The values a run gives the command: the copies of its inputs with their snapshot IDs, storage classes and declarations, the subject copy, output and claims paths, cache, context file, and recorded locator values for reconstruction."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.interfaces", select = { heading = "### Placeholders" } }]
-
-[[claims]]
-id = "input-lookup"
-select = { lines = "47-53" }
-note = "Finds an input by the name it is known by in placeholders (its `as` name), falling back to its evidence ID."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Productions" } }, { ref = "spec.interfaces", select = { heading = "### Placeholders" } }]
-
-[[claims]]
-id = "placeholder-values"
-select = { lines = "55-95" }
-note = "Supplies the value of each placeholder in a run; an unset environment variable fails the run, `{env.NAME}` is rejected in locator values, and `{locator.KEY}` takes the recorded value in reconstruction."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" } }, { ref = "spec.reproduction", select = { heading = "## Reconstruction" } }]
-
-[[claims]]
-id = "run-environment"
-select = { lines = "97-115" }
-note = "The `EVIDENCE_*` variables that extend the inherited environment for programs that prefer variables to arguments."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }]
-
-[[claims]]
-id = "build-command"
-select = { lines = "117-153" }
-note = "Builds the process for a command: program and expanded arguments, the evidence file's directory or `cwd` relative to it, extra `env`, and the production's timeout else the configured one. A relative program with a directory part is resolved against the working directory, which the spec does not describe."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.interfaces", select = { heading = "### Productions" } }]
-
-[[claims]]
-id = "run-action"
-select = { lines = "155-178" }
-note = "Runs the main command with `stdin` from a file or empty, sends standard output to `{output}` or `{claims}` with `stdout = true`, and fails unless it exits with status 0."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }]
-
-[[claims]]
-id = "evaluate-locator"
-select = { lines = "180-204" }
-note = "Evaluates locator values after a successful run: fixed values with placeholders filled in and no environment variables, and commands whose trimmed standard output is recorded; a failing locator command fails the run."
-evidence = [{ ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }, { ref = "spec.reproduction", select = { heading = "## Reconstruction" } }]
-
-[[claims]]
-id = "process-and-result"
-select = { lines = "206-251" }
-note = "A process to run without a shell and the result of a finished one; success is exit status 0, and a failure message names the status and the tail of standard error as the recorded reason."
-evidence = [{ ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }, { ref = "spec.updating", select = { heading = "## When a Run Fails" } }]
-
-[[claims]]
-id = "process-run"
-select = { lines = "257-316" }
-note = "Starts and captures the command. A command with a deadline gets its own process group on Unix."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.updating", select = { heading = "## The Life of a Run" } }]
-
-[[claims]]
-id = "wait-with-timeout"
-select = { lines = "318-359" }
-note = "Waits for the command and its captured output. On timeout it signals the Unix process group before reaping its leader and fails the run."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "spec.updating", select = { heading = "## When a Run Fails" } }]
-
-[[claims]]
-id = "find-program"
-select = { lines = "361-384" }
-note = "Locates a program the way the runner will, so that validation can warn `program-not-found`."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
-
-[[claims]]
-id = "test-fixtures"
-select = { lines = "386-424" }
-note = "Unix test module with a run context holding one input named `r` and an action builder."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.exec", select = { lines = "18-45" } }]
-
-[[claims]]
-id = "test-captures-stdout-and-reports-failures"
-select = { lines = "426-439" }
-note = "Verifies that `stdout = true` writes the output file with expanded placeholders and that a non-zero exit or a program that cannot start fails with a reason."
-evidence = [{ ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } }, { ref = "code.evidence.exec", select = { lines = "55-95" } }, { ref = "code.evidence.exec", select = { lines = "155-178" } }, { ref = "code.evidence.exec", select = { lines = "253-312" } }]
-
-[[claims]]
-id = "test-feeds-stdin"
-select = { lines = "441-451" }
-note = "Verifies that `stdin` names a file, relative to the evidence file, given to the command as standard input."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.exec", select = { lines = "155-178" } }]
-
-[[claims]]
-id = "test-times-out"
-select = { lines = "453-464" }
-note = "Verifies that a command exceeding its time limit is stopped and the run fails."
-evidence = [{ ref = "spec.updating", select = { heading = "## What a Run Sees" } }, { ref = "code.evidence.exec", select = { lines = "318-359" } }]
-
-[[claims]]
-id = "test-evaluates-locators-without-secrets"
-select = { lines = "466-486" }
-note = "Verifies fixed and command locator values, trimming of command output, and rejection of `{env.NAME}` in a fixed locator value."
-evidence = [{ ref = "spec.interfaces", select = { heading = "### Placeholders" } }, { ref = "spec.updating", select = { heading = "## Collecting the Result" } }, { ref = "code.evidence.exec", select = { lines = "180-204" } }]
-
-[[claims]]
-id = "test-finds-programs"
-select = { lines = "488-492" }
-note = "Verifies that a program on `PATH` is found and a missing one is not."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }, { ref = "code.evidence.exec", select = { lines = "345-380" } }]

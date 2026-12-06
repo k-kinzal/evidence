@@ -1,19 +1,19 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.metadata"
+subject = "../../../../experimental/evidence-wiki/src/metadata.rs"
+visibility = "public"
+
+[evidence]
+id = "wiki-policy"
+at = "lines:9-66"
+from = [
+  "spec.extensions#heading:### Boundary of the Core",
+  "spec.extensions#heading:## Experimental Applications",
+  "spec.extensions#heading:### Pages",
+  "code.evidence.format.schema#lines:10-18",
+]
+note = "Wiki reads its page settings from its extension namespace in the portable definition."
+
+[meta]
 title = "experimental/evidence-wiki/src/metadata.rs"
 tags = ["code"]
-subject = "../../../../experimental/evidence-wiki/src/metadata.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "wiki-policy"
-select = { lines = "9-66" }
-note = "Wiki reads its page settings from its extension namespace in the portable definition."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-  { ref = "spec.extensions", select = { heading = "## Experimental Applications" } },
-  { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "code.evidence.format.schema", select = { lines = "10-18" } },
-]

@@ -1,32 +1,28 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.span-select.delimited"
+subject = "../../../../crates/span-select/src/delimited.rs"
+visibility = "public"
+
+[[evidence]]
+id = "coordinates-and-records"
+at = "lines:1-149"
+from = "spec.interfaces#heading:### Delimited Records"
+note = "Reads logical CSV and TSV records and preserves the source range of each field."
+
+[[evidence]]
+id = "tabular-selection"
+at = "lines:151-196"
+from = [
+  "spec.interfaces#heading:### Delimited Records",
+  "spec.freshness#heading:## Sameness of Content",
+]
+note = "Selects a run of records or one field and compares decoded field strings."
+
+[[evidence]]
+id = "decoded-records"
+at = "lines:57-73"
+from = "spec.interfaces#heading:### Delimited Records"
+
+[meta]
 title = "crates/span-select/src/delimited.rs"
 tags = ["code"]
-subject = "../../../../crates/span-select/src/delimited.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "coordinates-and-records"
-select = { lines = "1-149" }
-note = "Reads logical CSV and TSV records and preserves the source range of each field."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
-]
-
-[[claims]]
-id = "tabular-selection"
-select = { lines = "151-196" }
-note = "Selects a run of records or one field and compares decoded field strings."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
-  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
-]
-
-[[claims]]
-id = "decoded-records"
-select = { lines = "57-73" }
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
-]

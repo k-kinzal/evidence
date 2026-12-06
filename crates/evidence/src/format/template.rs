@@ -1,23 +1,25 @@
-//! Placeholders in commands (`run`, `env`, `cwd`, `locator`).
+//! Placeholders in command lifecycles (`run`, `env`, `cwd`, `stdin`, `locate`).
 //!
 //! | Placeholder | Value |
 //! |-------------|-------|
-//! | `{output}` | path the command writes the new subject to (for `[verify]`: the candidate) |
-//! | `{claims}` | path the command writes its claims document to |
+//! | `{output}` | path the command writes the new subject to (in `verify`: the candidate) |
 //! | `{subject}` | read-only copy of the subject version the run sees |
 //! | `{root}` | project root |
 //! | `{dir}` | directory of the evidence file |
 //! | `{id}` | evidence id |
-//! | `{cache}` | persistent cache directory of this evidence (e.g. for an incremental clone) |
-//! | `{context}` | JSON file describing the run: id, production, inputs with paths and snapshots |
+//! | `{cache}` | persistent cache directory of this evidence |
+//! | `{context}` | JSON file describing the run: id, command, inputs with paths and snapshots |
+//! | `{input}` | read-only copy of the single declared input |
+//! | `{input.snapshot}` | snapshot id of the single declared input |
 //! | `{input.NAME}` | read-only copy of input `NAME` at the captured version |
 //! | `{input.NAME.snapshot}` | snapshot id of input `NAME` |
 //! | `{env.NAME}` | environment variable `NAME` (error if unset) |
+//! | `{locate.KEY}` | recorded locator value `KEY` (in `reproduce.run` only) |
 //! | `{{` / `}}` | literal `{` / `}` |
 
 /// Names of the placeholders without a dot.
 pub(crate) const SIMPLE: &[&str] = &[
-    "output", "claims", "subject", "root", "dir", "id", "cache", "context",
+    "output", "subject", "root", "dir", "id", "cache", "context", "input",
 ];
 
 /// A parsed placeholder.
@@ -25,14 +27,16 @@ pub(crate) const SIMPLE: &[&str] = &[
 pub(crate) enum Placeholder<'a> {
     /// One of [`SIMPLE`].
     Simple(&'a str),
+    /// `{input.snapshot}` for single-input commands.
+    SingleInputSnapshot,
     /// `{input.NAME}`.
     Input(&'a str),
     /// `{input.NAME.snapshot}`.
     InputSnapshot(&'a str),
     /// `{env.NAME}`.
     Env(&'a str),
-    /// `{locator.KEY}`, in reconstruction commands.
-    Locator(&'a str),
+    /// `{locate.KEY}`, in `reproduce.run` commands.
+    Locate(&'a str),
 }
 
 impl<'a> Placeholder<'a> {
@@ -40,6 +44,9 @@ impl<'a> Placeholder<'a> {
     pub(crate) fn parse(name: &'a str) -> Result<Self, String> {
         if SIMPLE.contains(&name) {
             return Ok(Self::Simple(name));
+        }
+        if name == "input.snapshot" {
+            return Ok(Self::SingleInputSnapshot);
         }
         if let Some(var) = name.strip_prefix("env.").filter(|v| !v.is_empty()) {
             return Ok(Self::Env(var));
@@ -50,11 +57,11 @@ impl<'a> Placeholder<'a> {
                 _ => Self::Input(input),
             });
         }
-        if let Some(key) = name.strip_prefix("locator.").filter(|key| !key.is_empty()) {
-            return Ok(Self::Locator(key));
+        if let Some(key) = name.strip_prefix("locate.").filter(|key| !key.is_empty()) {
+            return Ok(Self::Locate(key));
         }
         Err(format!(
-            "unknown placeholder `{{{name}}}` (known: {}, input.NAME, input.NAME.snapshot, env.NAME)",
+            "unknown placeholder `{{{name}}}` (known: {}, input.snapshot, input.NAME, input.NAME.snapshot, env.NAME, locate.KEY)",
             SIMPLE.join(", ")
         ))
     }
@@ -70,8 +77,7 @@ pub(crate) fn placeholders(template: &str) -> Result<Vec<Placeholder<'_>>, Strin
     Ok(out)
 }
 
-/// Expands every placeholder in `template` with `lookup`, which returns `Err` for a
-/// placeholder that has no value in this context.
+/// Expands every placeholder in `template` with `lookup`.
 pub(crate) fn expand(
     template: &str,
     lookup: impl FnMut(Placeholder<'_>) -> Result<String, String>,
@@ -117,45 +123,38 @@ fn walk<'t>(
 mod tests {
     use super::*;
 
-    #[allow(clippy::unnecessary_wraps)] // the signature `expand` takes
+    #[allow(clippy::unnecessary_wraps)]
     fn lookup(p: Placeholder<'_>) -> Result<String, String> {
         Ok(match p {
             Placeholder::Simple(n) => format!("<{n}>"),
+            Placeholder::SingleInputSnapshot => "<snap:single>".into(),
             Placeholder::Input(n) => format!("<in:{n}>"),
             Placeholder::InputSnapshot(n) => format!("<snap:{n}>"),
             Placeholder::Env(n) => format!("<env:{n}>"),
-            Placeholder::Locator(n) => format!("<locator:{n}>"),
+            Placeholder::Locate(n) => format!("<locate:{n}>"),
         })
     }
 
     #[test]
     fn expands_placeholders_and_escapes() {
         assert_eq!(expand("-o={output}", lookup).unwrap(), "-o=<output>");
+        assert_eq!(expand("{input}", lookup).unwrap(), "<input>");
+        assert_eq!(expand("{input.snapshot}", lookup).unwrap(), "<snap:single>");
         assert_eq!(expand("{input.raw}", lookup).unwrap(), "<in:raw>");
         assert_eq!(
             expand("{input.a.b.snapshot}", lookup).unwrap(),
             "<snap:a.b>"
         );
         assert_eq!(expand("{env.TOKEN}", lookup).unwrap(), "<env:TOKEN>");
+        assert_eq!(expand("{locate.ver}", lookup).unwrap(), "<locate:ver>");
         assert_eq!(expand("{{x}} {id}", lookup).unwrap(), "{x} <id>");
         assert_eq!(expand("plain", lookup).unwrap(), "plain");
     }
 
     #[test]
     fn rejects_unknown_and_malformed() {
-        for bad in ["{nope}", "{output", "a}b", "{input.}", "{env.}", "{}"] {
+        for bad in ["{nope}", "{output", "a}b", "{input.}", "{env.}", "{locate.}", "{}"] {
             assert!(expand(bad, lookup).is_err(), "{bad}");
         }
-    }
-
-    #[test]
-    fn lists_placeholders() {
-        assert_eq!(
-            placeholders("{cache}/x {input.raw.snapshot}").unwrap(),
-            [
-                Placeholder::Simple("cache"),
-                Placeholder::InputSnapshot("raw")
-            ]
-        );
     }
 }

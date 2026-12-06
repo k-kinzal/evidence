@@ -1,195 +1,76 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.coverage"
+subject = "../../../../crates/evidence-assess/src/report.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-186"
+from = ["spec.verification#heading:## Claim Coverage", "spec.verification#heading:## Counted Lines"]
+note = "Module documentation and imports: claim coverage on the present version, the adopted version for generated knowledge, and the assessment policy for requirement citations."
+
+[[evidence]]
+id = "line-status"
+at = "lines:188-228"
+from = "spec.verification#heading:## Claim Coverage"
+note = "The line statuses excluded, uncovered, primary, matched, stale and broken, ordered so that the most severe wins where parts overlap, and the claim state each claim's lines take."
+
+[[evidence]]
+id = "segments-and-counts"
+at = "lines:230-271"
+from = ["spec.verification#heading:## Claim Coverage", "spec.verification#heading:## Counted Lines"]
+note = "Runs of lines with one status, and counts per status over non-blank lines, with excluded lines outside the total."
+
+[[evidence]]
+id = "coverage-report"
+at = "lines:273-312"
+from = [
+  "spec.verification#heading:## Claim Coverage",
+  "spec.verification#heading:## Counted Lines",
+  "spec.verification#heading:## Broad Ranges",
+]
+note = "The claim coverage report: the version measured and whether the working file of generated knowledge differs from it, the backed share and the share backed by claims, their narrow shares, broad claims, counts, segments, unresolved primary and scope entries."
+
+[[evidence]]
+id = "broad-range"
+at = "lines:314-335"
+from = "spec.verification#heading:## Broad Ranges"
+note = "A broad claimed or cited range with its counted lines, the file's counted lines, the share, and the acknowledging reason."
+
+[[evidence]]
+id = "counted-and-share"
+at = "lines:337-355"
+from = ["spec.verification#heading:## Counted Lines", "spec.verification#heading:## Claim Coverage"]
+note = "Counted lines of a range are non-blank and in scope; a share of no counted lines is zero."
+
+[[evidence]]
+id = "claim-coverage-lines"
+at = "lines:357-427"
+from = ["spec.verification#heading:## Claim Coverage", "spec.verification#heading:## Counted Lines"]
+note = "Gives every line of the present version the status of the claims and primary parts covering it; a claimed part that cannot be found covers nothing, an unresolvable primary part is reported, lines outside scope are excluded, and blank lines are not counted."
+
+[[evidence]]
+id = "claim-coverage-narrow"
+at = "lines:429-476"
+from = "spec.verification#heading:## Broad Ranges"
+note = "Reports every claim selecting more than the broad share of a long enough file, with its reason when acknowledged, and computes the shares again without broad claims."
+
+[[evidence]]
+id = "claim-coverage-report"
+at = "lines:478-497"
+from = "spec.verification#heading:## Claim Coverage"
+note = "The backed share counts matched and primary lines, the share backed by claims matched lines alone."
+
+[[evidence]]
+id = "extension-policy"
+at = "lines:18-190"
+from = [
+  "spec.extensions#heading:### Boundary of the Core",
+  "spec.verification#heading:## Counted Lines",
+  "code.evidence.inspection",
+]
+note = "Interprets requirements, scope, and broad acknowledgments over Core citations and claim ranges."
+
+[meta]
 title = "crates/evidence-assess/src/report.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-assess/src/report.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-186" }
-note = "Module documentation and imports: claim coverage on the present version, the adopted version for generated knowledge, and the assessment policy for requirement citations."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-]
-
-[[claims]]
-id = "line-status"
-select = { lines = "188-228" }
-note = "The line statuses excluded, uncovered, primary, matched, stale and broken, ordered so that the most severe wins where parts overlap, and the claim state each claim's lines take."
-evidence = [{ ref = "spec.verification", select = { heading = "## Claim Coverage" } }]
-
-[[claims]]
-id = "segments-and-counts"
-select = { lines = "230-271" }
-note = "Runs of lines with one status, and counts per status over non-blank lines, with excluded lines outside the total."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-]
-
-[[claims]]
-id = "coverage-report"
-select = { lines = "273-312" }
-note = "The claim coverage report: the version measured and whether the working file of generated knowledge differs from it, the backed share and the share backed by claims, their narrow shares, broad claims, counts, segments, unresolved primary and scope entries."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-]
-
-[[claims]]
-id = "broad-range"
-select = { lines = "314-335" }
-note = "A broad claimed or cited range with its counted lines, the file's counted lines, the share, and the acknowledging reason."
-evidence = [{ ref = "spec.verification", select = { heading = "## Broad Ranges" } }]
-
-[[claims]]
-id = "counted-and-share"
-select = { lines = "337-355" }
-note = "Counted lines of a range are non-blank and in scope; a share of no counted lines is zero."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-]
-
-[[claims]]
-id = "claim-coverage-lines"
-select = { lines = "357-427" }
-note = "Gives every line of the present version the status of the claims and primary parts covering it; a claimed part that cannot be found covers nothing, an unresolvable primary part is reported, lines outside scope are excluded, and blank lines are not counted."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-]
-
-[[claims]]
-id = "claim-coverage-narrow"
-select = { lines = "429-476" }
-note = "Reports every claim selecting more than the broad share of a long enough file, with its reason when acknowledged, and computes the shares again without broad claims."
-evidence = [{ ref = "spec.verification", select = { heading = "## Broad Ranges" } }]
-
-[[claims]]
-id = "claim-coverage-report"
-select = { lines = "478-497" }
-note = "The backed share counts matched and primary lines, the share backed by claims matched lines alone."
-evidence = [{ ref = "spec.verification", select = { heading = "## Claim Coverage" } }]
-
-[[claims]]
-id = "requirement-state"
-select = { lines = "499-526" }
-note = "The requirement states none, other-revision, matched, stale and broken, ordered so the first state of the table that a satisfying claim reaches wins."
-evidence = [{ ref = "spec.verification", select = { heading = "## Requirement Coverage" } }]
-
-[[claims]]
-id = "requirement-report-types"
-select = { lines = "528-571" }
-note = "A satisfying claim with its state and whether it resolves to the version examined, each requirement's lines and state, and the share of matched requirements."
-evidence = [{ ref = "spec.verification", select = { heading = "## Requirement Coverage" } }]
-
-[[claims]]
-id = "requirement-satisfying-claims"
-select = { lines = "573-623" }
-note = "Examines the present version, or an earlier revision, and collects every claim of the project whose citation names a requirement of the pair with satisfies."
-evidence = [{ ref = "spec.verification", select = { heading = "## Requirement Coverage" } }]
-
-[[claims]]
-id = "requirement-states"
-select = { lines = "625-664" }
-note = "Each requirement takes broken, stale or matched from claims that resolve to the version examined, other-revision when they resolve elsewhere, none without claims; the share is that of matched requirements."
-evidence = [{ ref = "spec.verification", select = { heading = "## Requirement Coverage" } }]
-
-[[claims]]
-id = "scope-path"
-select = { lines = "666-678" }
-note = "A scope entry with path applies to the file or directory it names inside a directory subject; without path, to every file."
-evidence = [{ ref = "spec.verification", select = { heading = "## Counted Lines" } }]
-
-[[claims]]
-id = "scope-mask"
-select = { lines = "680-726" }
-note = "The lines in scope: every line without including entries, the included parts otherwise, minus the excluded parts; an entry that does not resolve contributes nothing and is reported."
-evidence = [{ ref = "spec.verification", select = { heading = "## Counted Lines" } }]
-
-[[claims]]
-id = "usage-status"
-select = { lines = "728-758" }
-note = "The usage statuses excluded, unused, matched, stale and broken, ordered so that the most severe citing claim wins."
-evidence = [{ ref = "spec.verification", select = { heading = "## Usage Coverage" } }]
-
-[[claims]]
-id = "usage-counts"
-select = { lines = "760-798" }
-note = "Usage counts over non-blank lines, the used share and the matched share of in-scope lines."
-evidence = [{ ref = "spec.verification", select = { heading = "## Usage Coverage" } }]
-
-[[claims]]
-id = "usage-report-types"
-select = { lines = "800-884" }
-note = "Usage coverage per file and per pair: shares, narrow share, segments, files that are not text with the claims that cite them, citations fixed to other revisions, and unresolved selections."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-]
-
-[[claims]]
-id = "collect-uses"
-select = { lines = "886-928" }
-note = "Every citation of every claim, optionally only of chosen pairs, with the state of its claim; method inputs do not count."
-evidence = [{ ref = "spec.verification", select = { heading = "## Usage Coverage" } }]
-
-[[claims]]
-id = "use-path-matches"
-select = { lines = "934-937" }
-note = "A citation with path selects only the file or directory it names."
-evidence = [{ ref = "spec.verification", select = { heading = "## Usage Coverage" } }]
-
-[[claims]]
-id = "usage-version-and-revisions"
-select = { lines = "939-989" }
-note = "Usage is measured on the present version; a citation fixed to it counts like one that follows it, and one fixed to another revision is listed separately and not counted."
-evidence = [{ ref = "spec.verification", select = { heading = "## Usage Coverage" } }]
-
-[[claims]]
-id = "usage-file-spans"
-select = { lines = "990-1042" }
-note = "Per counted file: a file that is not text is skipped and reported with the claims citing it; a whole citation selects every line, and a selection that does not resolve is reported."
-evidence = [{ ref = "spec.verification", select = { heading = "## Usage Coverage" } }]
-
-[[claims]]
-id = "usage-scope-and-broad"
-select = { lines = "1043-1073" }
-note = "Applies the source's own scope, reports citations selecting more than the broad share of the file, and counts the lines narrow citations select."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-]
-
-[[claims]]
-id = "usage-counts-and-segments"
-select = { lines = "1074-1124" }
-note = "Gives every line its usage status, counts non-blank lines, groups runs of lines, and sums the files of a directory subject."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-]
-
-[[claims]]
-id = "usage-report"
-select = { lines = "1125-1142" }
-note = "Assembles the usage report with its used, matched and narrow shares."
-evidence = [{ ref = "spec.verification", select = { heading = "## Usage Coverage" } }]
-
-[[claims]]
-id = "extension-policy"
-select = { lines = "18-190" }
-note = "Interprets requirements, scope, and broad acknowledgments over Core citations and claim ranges."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Counted Lines" } },
-  { ref = "code.evidence.inspection" },
-]

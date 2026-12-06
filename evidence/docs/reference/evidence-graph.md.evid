@@ -1,163 +1,162 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.evidence-graph"
+subject = "../../../docs/reference/evidence-graph.md"
+visibility = "public"
+
+[[evidence]]
+id = "title"
+at = "lines:1-2"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:98-112"]
+note = "The page title names the built-in `graph` command."
+
+[[evidence]]
+id = "name"
+at = "heading:## Name"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:98-112"]
+note = "`graph` shows the knowledge graph or the result of a GQL query over it, as the command table and its declaration say."
+
+[[evidence]]
+id = "synopsis"
+at = "heading:## Synopsis"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:98-112"]
+note = "`graph` takes one optional query argument."
+
+[[evidence]]
+id = "description"
+at = "lines:13-20"
+from = [
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.interfaces#heading:### Commands",
+  "code.evidence-graph.lib",
+  "test.evidence-cli.cli#lines:223-238",
+]
+note = "The graph is built in memory from the loaded definitions only and writes nothing, as the graph module and the read-only test show."
+
+[[evidence]]
+id = "nodes"
+at = "heading:### Nodes"
+from = [
+  "spec.extensions#heading:### Boundary of the Core",
+  "spec.model#heading:## The Knowledge Graph",
+  "code.evidence-graph.lib",
+  "test.evidence-cli.cli#lines:537-632",
+]
+note = "Evidence nodes carry Core fields and resolved paths. Productions and claims get their own nodes. References to one unknown ID share a node."
+
+[[evidence]]
+id = "edges"
+at = "heading:### Edges"
+from = [
+  "spec.extensions#heading:### Boundary of the Core",
+  "spec.model#heading:## The Knowledge Graph",
+  "code.evidence-graph.lib",
+  "test.evidence-cli.cli#lines:537-632",
+  "test.evidence-cli.cli#lines:842-919",
+]
+note = "Graph edges expose Core reference fields and membership keys. The tests check citations and members."
+
+[[evidence]]
+id = "queries"
+at = "heading:### Queries"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.interfaces#heading:### Output",
+  "code.evidence-graph.lib",
+  "test.evidence-cli.cli#lines:634-692",
+]
+note = "The query is compiled read-only by froGQL and its warnings go to standard error, as the query code shows."
+
+[[evidence]]
+id = "options"
+at = "heading:## Options"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "code.evidence-cli.cli#lines:98-112",
+  "code.evidence-graph.lib",
+]
+note = "Without a query the whole graph is selected."
+
+[[evidence]]
+id = "configuration"
+at = "heading:## Configuration"
+from = [
+  "spec.interfaces#heading:### What Belongs in Configuration",
+  "code.evidence.format.config#lines:85-92",
+  "code.evidence.workspace#lines:188-255",
+]
+note = "`discovery.ignore` adds patterns of paths skipped when evidence files are found, so ignored pairs never reach the graph."
+
+[[evidence]]
+id = "output"
+at = "heading:## Output"
+from = [
+  "spec.interfaces#heading:### Output",
+  "code.evidence-graph.lib",
+  "code.evidence-graph.main",
+  "code.evidence-cli.output#lines:70-81",
+  "test.evidence-cli.cli#lines:537-632",
+  "test.evidence-cli.cli#lines:634-692",
+]
+note = "Graph results use DOT, scalar results use a table, and RETURN with no matched rows prints the column headers."
+
+[[evidence]]
+id = "exit-status"
+at = "heading:## Exit Status"
+from = [
+  "spec.interfaces#heading:### Exit Status",
+  "code.evidence-cli.main#lines:45-61",
+  "code.evidence-graph.lib",
+  "test.evidence-cli.cli#lines:634-692",
+]
+note = "An empty result succeeds; a query that cannot be compiled or a project that cannot be loaded is an error, which exits 2."
+
+[[evidence]]
+id = "examples-full-graph"
+at = "lines:97-122"
+from = [
+  "spec.model#heading:## The Knowledge Graph",
+  "code.evidence-graph.lib",
+  "code.evidence-graph.main",
+  "test.evidence-cli.cli#lines:537-632",
+]
+note = "The full DOT graph of a small project with one node line per node and one edge line per edge, as `run` prints it and the graph test checks for its exact form."
+
+[[evidence]]
+id = "examples-scalar-tables"
+at = "lines:123-151"
+from = ["code.evidence-graph.lib", "code.evidence-graph.main", "test.evidence-cli.cli#lines:634-692"]
+note = "Queries returning only scalars print a tab-separated table of JSON cells named by alias or `colN`, as the query and `run` code produce and the typed-values test checks."
+
+[[evidence]]
+id = "examples-path-subgraph"
+at = "lines:152-164"
+from = ["code.evidence-graph.lib", "code.evidence-graph.main"]
+note = "A returned path selects its nodes and edges, printed as a DOT subgraph."
+
+[[evidence]]
+id = "examples-json-and-read-only"
+at = "lines:165-200"
+from = [
+  "spec.interfaces#heading:### Output",
+  "code.evidence-graph.lib",
+  "code.evidence-graph.main",
+  "code.evidence-cli.main#lines:45-61",
+  "test.evidence-cli.cli#lines:537-632",
+]
+note = "A matched node's properties in the `graph` JSON envelope with `result` null, and a modifying query rejected by the parser, as `run`, `load`, and the query compilation show and the graph test checks node properties."
+
+[[evidence]]
+id = "see-also"
+at = "heading:## See Also"
+from = [
+  "spec.model#heading:## The Knowledge Graph",
+  "doc.book.tools.querying-the-graph#lines:1",
+  "doc.reference.guides.evid-format#lines:1",
+  "doc.reference.evidence-status#lines:1",
+  "doc.reference.evidence-assess#lines:1",
+]
+note = "Navigational links to the querying chapter, the evidence file format guide, and the status and assess references."
+
+[meta]
 title = "evidence graph"
 tags = ["docs"]
-subject = "../../../docs/reference/evidence-graph.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "title"
-select = { lines = "1-2" }
-note = "The page title names the built-in `graph` command."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } }]
-
-[[claims]]
-id = "name"
-select = { heading = "## Name" }
-note = "`graph` shows the knowledge graph or the result of a GQL query over it, as the command table and its declaration say."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } }]
-
-[[claims]]
-id = "synopsis"
-select = { heading = "## Synopsis" }
-note = "`graph` takes one optional query argument."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } }]
-
-[[claims]]
-id = "description"
-select = { lines = "13-20" }
-note = "The graph is built in memory from the loaded definitions only and writes nothing, as the graph module and the read-only test show."
-evidence = [
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "test.evidence-cli.cli", select = { lines = "223-238" } }]
-
-[[claims]]
-id = "nodes"
-select = { heading = "### Nodes" }
-note = "Evidence nodes carry Core fields and resolved paths. Productions and claims get their own nodes. References to one unknown ID share a node."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } }]
-
-[[claims]]
-id = "edges"
-select = { heading = "### Edges" }
-note = "Graph edges expose Core reference fields and membership keys. The tests check citations and members."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "842-919" } }]
-
-[[claims]]
-id = "queries"
-select = { heading = "### Queries" }
-note = "The query is compiled read-only by froGQL and its warnings go to standard error, as the query code shows."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } }]
-
-[[claims]]
-id = "options"
-select = { heading = "## Options" }
-note = "Without a query the whole graph is selected."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "98-112" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } }]
-
-[[claims]]
-id = "configuration"
-select = { heading = "## Configuration" }
-note = "`discovery.ignore` adds patterns of paths skipped when evidence files are found, so ignored pairs never reach the graph."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.format.config", select = { lines = "85-92" } },
-  { ref = "code.evidence.workspace", select = { lines = "188-255" } }]
-
-[[claims]]
-id = "output"
-select = { heading = "## Output" }
-note = "Graph results use DOT, scalar results use a table, and RETURN with no matched rows prints the column headers."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "code.evidence-graph.main", select = { whole = true } },
-  { ref = "code.evidence-cli.output", select = { lines = "70-81" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } }]
-
-[[claims]]
-id = "exit-status"
-select = { heading = "## Exit Status" }
-note = "An empty result succeeds; a query that cannot be compiled or a project that cannot be loaded is an error, which exits 2."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } }]
-
-[[claims]]
-id = "examples-full-graph"
-select = { lines = "97-122" }
-note = "The full DOT graph of a small project with one node line per node and one edge line per edge, as `run` prints it and the graph test checks for its exact form."
-evidence = [
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "code.evidence-graph.main", select = { whole = true } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } }]
-
-[[claims]]
-id = "examples-scalar-tables"
-select = { lines = "123-151" }
-note = "Queries returning only scalars print a tab-separated table of JSON cells named by alias or `colN`, as the query and `run` code produce and the typed-values test checks."
-evidence = [
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "code.evidence-graph.main", select = { whole = true } },
-  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } }]
-
-[[claims]]
-id = "examples-path-subgraph"
-select = { lines = "152-164" }
-note = "A returned path selects its nodes and edges, printed as a DOT subgraph."
-evidence = [
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "code.evidence-graph.main", select = { whole = true } }]
-
-[[claims]]
-id = "examples-json-and-read-only"
-select = { lines = "165-200" }
-note = "A matched node's properties in the `graph` JSON envelope with `result` null, and a modifying query rejected by the parser, as `run`, `load`, and the query compilation show and the graph test checks node properties."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "code.evidence-graph.main", select = { whole = true } },
-  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } }]
-
-[[claims]]
-id = "see-also"
-select = { heading = "## See Also" }
-note = "Navigational links to the querying chapter, the evidence file format guide, and the status and assess references."
-evidence = [
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "doc.book.tools.querying-the-graph", select = { lines = "1" } },
-  { ref = "doc.reference.guides.evid-format", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-status", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-assess", select = { lines = "1" } },
-]

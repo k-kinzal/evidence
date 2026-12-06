@@ -48,12 +48,12 @@ carol,2
 EOF
 
 cat > data/scores.csv.evid <<'EOF'
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "scores"
-title = "Team scores"
+visibility = "public"
 
-[storage]
-encryption = false
+[meta]
+title = "Team scores"
 EOF
 
 cat > reports/summary.md <<'EOF'
@@ -63,16 +63,14 @@ Bob leads the team with 5 points.
 EOF
 
 cat > reports/summary.md.evid <<'EOF'
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "summary"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[evidence]
 id = "leader"
-select = { heading = "# Summary" }
-evidence = ["scores"]
+at = "heading:# Summary"
+from = "scores"
 EOF
 ```
 
@@ -118,7 +116,7 @@ version yet:
 ```console
 ben$ evidence log scores
 sha256:40babdbe9756 pin  2026-11-28T07:06:36.002012Z    subject  sha256:9339f07b3498
-sha256:9339f07b3498 pin  2026-11-28T07:06:35.160243Z    +id +storage.encryption +title +version subject
+sha256:9339f07b3498 pin  2026-11-28T07:06:35.160243Z    +$schema +id +meta.title +visibility subject
 ```
 
 ## Integrating: A Merge
@@ -137,7 +135,7 @@ ben$ evidence log scores
 sha256:338d9d2585ab merge      subject  sha256:40babdbe9756 sha256:a10cbe51354d
 sha256:a10cbe51354d pin  2026-11-28T07:06:36.354771Z    subject  sha256:9339f07b3498
 sha256:40babdbe9756 pin  2026-11-28T07:06:36.002012Z    subject  sha256:9339f07b3498
-sha256:9339f07b3498 pin  2026-11-28T07:06:35.160243Z    +id +storage.encryption +title +version subject
+sha256:9339f07b3498 pin  2026-11-28T07:06:35.160243Z    +$schema +id +meta.title +visibility subject
 ```
 
 The update fetched Ana's record (`a10cbe51354d`) and found that `scores` now had two

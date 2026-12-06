@@ -1,57 +1,54 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.tests.local"
+subject = "../../../../../crates/evidence/src/tests/layout_key.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-same-key-and-no-replacement"
+at = "lines:5-32"
+from = [
+  "spec.ledger#heading:## Confidentiality",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "code.evidence.layout#lines:470-494",
+]
+note = "The key is created only on request, ignored by Git, 32 bytes, reopened identically, and never replaced once encrypted objects exist."
+
+[[evidence]]
+id = "test-concurrent-key-creation"
+at = "lines:34-62"
+from = [
+  "spec.ledger#heading:## Confidentiality",
+  "code.evidence.layout#lines:470-494",
+  "code.evidence-ledger.local#lines:47-67",
+]
+note = "Concurrent creators all end up with the one persisted project key."
+
+[[evidence]]
+id = "test-invalid-paths-left-intact"
+at = "lines:64-88"
+from = [
+  "spec.ledger#heading:## Confidentiality",
+  "code.evidence.layout#lines:470-537",
+  "code.evidence-ledger.local#lines:10-45",
+  "code.evidence-ledger.local#lines:69-94",
+]
+note = "A private path that is not a directory, a malformed key, and a `.gitignore` that is not a regular file are refused and left as they are."
+
+[[evidence]]
+id = "test-key-owner-only"
+at = "lines:90-113"
+from = ["spec.ledger#heading:## Confidentiality", "code.evidence-ledger.local#lines:47-94"]
+note = "The key is created readable only by its owner, and a key readable by group or others is refused."
+
+[[evidence]]
+id = "test-git-rules-appended"
+at = "lines:115-129"
+from = [
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "code.evidence.layout#lines:500-537",
+]
+note = "Git rules are appended to existing rules once, and not duplicated when already present with CRLF endings."
+
+[meta]
 title = "crates/evidence/src/tests/layout_key.rs"
 tags = ["test"]
-subject = "../../../../../crates/evidence/src/tests/layout_key.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-same-key-and-no-replacement"
-select = { lines = "5-32" }
-note = "The key is created only on request, ignored by Git, 32 bytes, reopened identically, and never replaced once encrypted objects exist."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "code.evidence.layout", select = { lines = "470-494" } },
-]
-
-[[claims]]
-id = "test-concurrent-key-creation"
-select = { lines = "34-62" }
-note = "Concurrent creators all end up with the one persisted project key."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.layout", select = { lines = "470-494" } },
-  { ref = "code.evidence-ledger.local", select = { lines = "47-67" } },
-]
-
-[[claims]]
-id = "test-invalid-paths-left-intact"
-select = { lines = "64-88" }
-note = "A private path that is not a directory, a malformed key, and a `.gitignore` that is not a regular file are refused and left as they are."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.layout", select = { lines = "470-537" } },
-  { ref = "code.evidence-ledger.local", select = { lines = "10-45" } },
-  { ref = "code.evidence-ledger.local", select = { lines = "69-94" } },
-]
-
-[[claims]]
-id = "test-key-owner-only"
-select = { lines = "90-113" }
-note = "The key is created readable only by its owner, and a key readable by group or others is refused."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence-ledger.local", select = { lines = "47-94" } },
-]
-
-[[claims]]
-id = "test-git-rules-appended"
-select = { lines = "115-129" }
-note = "Git rules are appended to existing rules once, and not duplicated when already present with CRLF endings."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "code.evidence.layout", select = { lines = "500-537" } },
-]

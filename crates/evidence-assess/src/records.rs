@@ -146,29 +146,46 @@ impl<'a> Assessments<'a> {
                 let pair = tx
                     .pair(evidence_id)
                     .ok_or_else(|| Error::NotFound(evidence_id.clone()))?;
-                let (claim, _) = pair
+                let claim = pair
                     .file
-                    .claim(claim_id)
-                    .ok_or_else(|| Error::NotFound(format!("{evidence_id}#{claim_id}")))?;
-                let claim = claim.clone();
+                    .citation(claim_id)
+                    .ok_or_else(|| Error::NotFound(format!("{evidence_id}#{claim_id}")))?
+                    .clone();
+                let resolved_refs: Vec<_> = claim
+                    .from
+                    .refs()
+                    .into_iter()
+                    .map(|reference| {
+                        let target = pair
+                            .resolve_target(reference.target())
+                            .unwrap_or_else(|| reference.target())
+                            .to_owned();
+                        (
+                            target,
+                            reference.version(),
+                            reference.path().map(str::to_owned),
+                            reference.selector().cloned(),
+                        )
+                    })
+                    .collect();
                 let definition = tx.claim_fingerprint(&claim);
-                let (statement_span, statement) =
-                    tx.select_span(evidence_id, RefVersion::Current, None, Some(&claim.select))?;
-                let mut citation_spans = Vec::with_capacity(claim.evidence.len());
-                let mut citations = Vec::with_capacity(claim.evidence.len());
-                for reference in &claim.evidence {
-                    let (span, text) = tx.select_span(
-                        reference.id(),
-                        reference.version(),
-                        reference.path(),
-                        reference.selector(),
-                    )?;
+                let (statement_span, statement) = tx.select_span(
+                    evidence_id,
+                    RefVersion::Current,
+                    None,
+                    claim.at.as_ref(),
+                )?;
+                let mut citation_spans = Vec::with_capacity(resolved_refs.len());
+                let mut citations = Vec::with_capacity(resolved_refs.len());
+                for (target, version, path, selector) in resolved_refs {
+                    let (span, text) =
+                        tx.select_span(&target, version, path.as_deref(), selector.as_ref())?;
                     citation_spans.push(span);
                     citations.push(text);
                 }
                 captured.push(CapturedClaim {
                     target: ClaimVersion {
-                        claim: claim.id,
+                        claim: claim.key(),
                         definition,
                         statement: statement_span,
                         citations: citation_spans,

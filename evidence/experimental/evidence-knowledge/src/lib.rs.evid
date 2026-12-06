@@ -1,16 +1,15 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-knowledge.lib"
+subject = "../../../../experimental/evidence-knowledge/src/lib.rs"
+visibility = "public"
+
+[evidence]
+id = "extension"
+from = [
+  "spec.extensions#heading:## What Makes Something an Extension",
+  "design.evidence-knowledge#heading:## Record boundaries",
+]
+
+[meta]
 title = "evidence-knowledge/src/lib.rs"
 tags = ["knowledge", "experimental"]
-subject = "../../../../experimental/evidence-knowledge/src/lib.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "extension"
-select = { whole = true }
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-  { ref = "design.evidence-knowledge", select = { heading = "## Record boundaries" } },
-]

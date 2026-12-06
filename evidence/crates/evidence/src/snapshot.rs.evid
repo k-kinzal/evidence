@@ -1,158 +1,137 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.snapshot"
+subject = "../../../../crates/evidence/src/snapshot.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-18"
+from = [
+  "spec.freshness#heading:## The Present Version",
+  "spec.freshness#heading:## Sameness of Content",
+]
+note = "Module documentation and imports: every reader of content chooses the present version, reads its bytes, applies a path and selector, and hashes the part from the same bytes."
+
+[[evidence]]
+id = "snapshot-filter-and-disk-snapshot"
+at = "lines:20-33"
+from = ["spec.ledger#heading:## Identity", "spec.model#heading:## Versions and Identity"]
+note = "The identity of a subject as it is on disk, leaving out a .git directory at the top of a directory subject."
+
+[[evidence]]
+id = "version"
+at = "lines:132-207"
+from = [
+  "spec.freshness#heading:## The Present Version",
+  "spec.model#heading:## Versions and Identity",
+]
+note = "A resolved version: one kept in the object store, or a hand-written subject captured from disk with its bytes read once, each with its protection."
+
+[[evidence]]
+id = "resolve-error"
+at = "lines:209-252"
+from = ["spec.freshness#heading:## The State of a Claim", "spec.interfaces#heading:## Validation"]
+note = "Why a version or part cannot be resolved, with stable codes: unknown knowledge, a missing subject, never generated, a revision not stored, a protection conflict, unreadable, not text, or a selector that does not resolve."
+
+[[evidence]]
+id = "resolved"
+at = "lines:254-260"
+from = "spec.freshness#heading:## Sameness of Content"
+note = "A resolved citation: its version and the identity of the selected part, none for a whole subject."
+
+[[evidence]]
+id = "resolver"
+at = "lines:262-324"
+from = ["spec.freshness#heading:## The Present Version", "spec.ledger#heading:## Confidentiality"]
+note = "Shares storage decisions and bounded captures of editable files within one inspection, so selected content and its identity use the same bytes."
+
+[[evidence]]
+id = "current"
+at = "lines:326-352"
+from = [
+  "spec.freshness#heading:## The Present Version",
+  "spec.ledger#heading:### Merging and Conflicts",
+]
+note = "The present version of a pair: the adopted version of generated knowledge, the captured file of hand-written knowledge, or the version held while the pair is in conflict."
+
+[[evidence]]
+id = "current-snapshot"
+at = "lines:354-368"
+from = "spec.freshness#heading:## The Present Version"
+note = "Returns an adopted or captured identity when available, otherwise hashes the editable subject on disk."
+
+[[evidence]]
+id = "stored"
+at = "lines:391-404"
+from = ["spec.freshness#heading:## The State of a Claim", "spec.ledger#heading:## The Object Store"]
+note = "A stored version is available only if the object store holds it."
+
+[[evidence]]
+id = "fixed"
+at = "lines:406-435"
+from = ["spec.freshness#heading:## The Present Version", "spec.ledger#heading:## Confidentiality"]
+note = "A citation fixed to a revision names that content permanently; its protection is taken from what the pair recorded, and is left undecided when records disagree."
+
+[[evidence]]
+id = "version-of-and-resolve"
+at = "lines:437-459"
+from = [
+  "spec.freshness#heading:## The Present Version",
+  "spec.model#heading:## Claims and Citations",
+]
+note = "The version a citation resolves to, present or fixed, and the identity of its selected part."
+
+[[evidence]]
+id = "fragment"
+at = "lines:461-479"
+from = "spec.freshness#heading:## Sameness of Content"
+note = "The identity of the part a path and selector select: none for the whole subject, the object of a file inside a directory, or the hash of the selected text."
+
+[[evidence]]
+id = "text-and-bytes"
+at = "lines:481-550"
+from = [
+  "spec.freshness#heading:## The Present Version",
+  "spec.model#heading:## Pieces of Knowledge",
+]
+note = "Reads the text or bytes of a version, or of a file inside a directory version."
+
+[[evidence]]
+id = "object-at"
+at = "lines:555-572"
+from = [
+  "spec.freshness#heading:## Sameness of Content",
+  "spec.model#heading:## Versions and Identity",
+]
+note = "The identity of the object at a path inside a version."
+
+[[evidence]]
+id = "keep"
+at = "lines:574-594"
+from = ["spec.ledger#heading:## The Object Store", "spec.updating#heading:## What a Run Sees"]
+note = "Stores a version in the object store, a captured file from the bytes already read, so that what was read is what is kept."
+
+[[evidence]]
+id = "describe"
+at = "lines:596-601"
+from = ["spec.freshness#heading:## The State of a Claim", "code.evidence.snapshot#lines:481-572"]
+note = "Names a version, or a file inside it, in error messages."
+
+[[evidence]]
+id = "capture"
+at = "lines:603-639"
+from = [
+  "spec.freshness#heading:## The Present Version",
+  "spec.model#heading:## Versions and Identity",
+]
+note = "Captures a hand-written subject from disk, reading a small file's bytes once so that its identity and every part come from the same bytes."
+
+[[evidence]]
+id = "selected-hash"
+at = "lines:459-475"
+from = "spec.freshness#heading:## Sameness of Content"
+note = "Hashes the comparison content determined by the selector against the captured subject bytes."
+
+[meta]
 title = "crates/evidence/src/snapshot.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/snapshot.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-18" }
-note = "Module documentation and imports: every reader of content chooses the present version, reads its bytes, applies a path and selector, and hashes the part from the same bytes."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
-]
-
-[[claims]]
-id = "snapshot-filter-and-disk-snapshot"
-select = { lines = "20-33" }
-note = "The identity of a subject as it is on disk, leaving out a .git directory at the top of a directory subject."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Identity" } },
-  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
-]
-
-[[claims]]
-id = "version"
-select = { lines = "132-207" }
-note = "A resolved version: one kept in the object store, or a hand-written subject captured from disk with its bytes read once, each with its protection."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
-]
-
-[[claims]]
-id = "resolve-error"
-select = { lines = "209-252" }
-note = "Why a version or part cannot be resolved, with stable codes: unknown knowledge, a missing subject, never generated, a revision not stored, a protection conflict, unreadable, not text, or a selector that does not resolve."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-]
-
-[[claims]]
-id = "resolved"
-select = { lines = "254-260" }
-note = "A resolved citation: its version and the identity of the selected part, none for a whole subject."
-evidence = [{ ref = "spec.freshness", select = { heading = "## Sameness of Content" } }]
-
-[[claims]]
-id = "resolver"
-select = { lines = "262-324" }
-note = "Shares storage decisions and bounded captures of editable files within one inspection, so selected content and its identity use the same bytes."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-]
-
-[[claims]]
-id = "current"
-select = { lines = "326-352" }
-note = "The present version of a pair: the adopted version of generated knowledge, the captured file of hand-written knowledge, or the version held while the pair is in conflict."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-]
-
-[[claims]]
-id = "current-snapshot"
-select = { lines = "354-368" }
-note = "Returns an adopted or captured identity when available, otherwise hashes the editable subject on disk."
-evidence = [{ ref = "spec.freshness", select = { heading = "## The Present Version" } }]
-
-[[claims]]
-id = "stored"
-select = { lines = "391-404" }
-note = "A stored version is available only if the object store holds it."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-]
-
-[[claims]]
-id = "fixed"
-select = { lines = "406-435" }
-note = "A citation fixed to a revision names that content permanently; its protection is taken from what the pair recorded, and is left undecided when records disagree."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-]
-
-[[claims]]
-id = "version-of-and-resolve"
-select = { lines = "437-459" }
-note = "The version a citation resolves to, present or fixed, and the identity of its selected part."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-]
-
-[[claims]]
-id = "fragment"
-select = { lines = "461-479" }
-note = "The identity of the part a path and selector select: none for the whole subject, the object of a file inside a directory, or the hash of the selected text."
-evidence = [{ ref = "spec.freshness", select = { heading = "## Sameness of Content" } }]
-
-[[claims]]
-id = "text-and-bytes"
-select = { lines = "481-550" }
-note = "Reads the text or bytes of a version, or of a file inside a directory version."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-]
-
-[[claims]]
-id = "object-at"
-select = { lines = "555-572" }
-note = "The identity of the object at a path inside a version."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## Sameness of Content" } },
-  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
-]
-
-[[claims]]
-id = "keep"
-select = { lines = "574-594" }
-note = "Stores a version in the object store, a captured file from the bytes already read, so that what was read is what is kept."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-]
-
-[[claims]]
-id = "describe"
-select = { lines = "596-601" }
-note = "Names a version, or a file inside it, in error messages."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "code.evidence.snapshot", select = { lines = "481-572" } },
-]
-
-[[claims]]
-id = "capture"
-select = { lines = "603-639" }
-note = "Captures a hand-written subject from disk, reading a small file's bytes once so that its identity and every part come from the same bytes."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## The Present Version" } },
-  { ref = "spec.model", select = { heading = "## Versions and Identity" } },
-]
-
-[[claims]]
-id = "selected-hash"
-select = { lines = "459-475" }
-note = "Hashes the comparison content determined by the selector against the captured subject bytes."
-evidence = [{ ref = "spec.freshness", select = { heading = "## Sameness of Content" } }]

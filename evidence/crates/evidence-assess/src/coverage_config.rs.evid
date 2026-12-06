@@ -1,18 +1,18 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-assess.coverage-config"
+subject = "../../../../crates/evidence-assess/src/coverage_config.rs"
+visibility = "public"
+
+[evidence]
+id = "broad-policy"
+at = "lines:14-60"
+from = [
+  "spec.extensions#heading:### Boundary of the Core",
+  "spec.verification#heading:## Broad Ranges",
+  "spec.interfaces#heading:### What Belongs in Configuration",
+]
+note = "Decodes the assessment coverage settings and computes when a range counts as broad."
+
+[meta]
 title = "crates/evidence-assess/src/coverage_config.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-assess/src/coverage_config.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "broad-policy"
-select = { lines = "14-60" }
-note = "Decodes the assessment coverage settings and computes when a range counts as broad."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
-  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-]

@@ -1,62 +1,72 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.span-select.json"
-title = "crates/span-select/src/json.rs"
-tags = ["code"]
 subject = "../../../../crates/span-select/src/json.rs"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "scanner"
-select = { lines = "1-14" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:1-14"
+from = "spec.interfaces#heading:## Selectors"
 note = "A scanner that keeps byte positions, so the selected value is returned with its source text."
 
-[[claims]]
+[[evidence]]
 id = "scanner-basics"
-select = { lines = "16-41" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:16-41"
+from = "spec.interfaces#heading:## Selectors"
 note = "Whitespace, lookahead, and the error for a document that is not JSON."
 
-[[claims]]
+[[evidence]]
 id = "string"
-select = { lines = "43-111" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:43-111"
+from = "spec.interfaces#heading:## Selectors"
 note = "Decodes JSON strings with every escape and surrogate pairs, so pointer tokens are compared with decoded member names."
 
-[[claims]]
+[[evidence]]
 id = "value"
-select = { lines = "113-225" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:113-225"
+from = "spec.interfaces#heading:## Selectors"
 note = "Skips one JSON value and returns its source range. Unspecified: numbers are scanned loosely and only the values on the pointer's path are parsed, so some documents that are not JSON still resolve."
 
-[[claims]]
+[[evidence]]
 id = "child"
-select = { lines = "227-280" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:227-280"
+from = "spec.interfaces#heading:## Selectors"
 note = "Moves to the member or array element named by one pointer token; array indexes with leading zeros name nothing. Unspecified: with duplicate member names the first is taken instead of failing as ambiguous."
 
-[[claims]]
+[[evidence]]
 id = "tokens"
-select = { lines = "244-268" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:244-268"
+from = "spec.interfaces#heading:## Selectors"
 note = "Splits an RFC 6901 pointer into tokens, decoding `~0` and `~1`, and rejects malformed pointers."
 
-[[claims]]
+[[evidence]]
 id = "resolve"
-select = { lines = "270-291" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:270-291"
+from = "spec.interfaces#heading:## Selectors"
 note = "Resolves a pointer to the byte range of the value it names, or fails when it names nothing."
 
-[[claims]]
+[[evidence]]
 id = "test-locates-values"
-select = { lines = "293-318" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "42-110" } }, { ref = "code.span-select.json", select = { lines = "186-242" } }, { ref = "code.span-select.json", select = { lines = "244-291" } }]
+at = "lines:293-318"
+from = [
+  "spec.interfaces#heading:## Selectors",
+  "code.span-select.json#lines:42-110",
+  "code.span-select.json#lines:186-242",
+  "code.span-select.json#lines:244-291",
+]
 note = "Checks values at nested pointers, escaped tokens, escaped member names, and the empty pointer."
 
-[[claims]]
+[[evidence]]
 id = "test-missing-and-invalid"
-select = { lines = "320-336" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }, { ref = "code.span-select.json", select = { lines = "186-242" } }, { ref = "code.span-select.json", select = { lines = "244-268" } }, { ref = "code.span-select.json", select = { lines = "112-184" } }]
+at = "lines:320-336"
+from = [
+  "spec.interfaces#heading:## Selectors",
+  "code.span-select.json#lines:186-242",
+  "code.span-select.json#lines:244-268",
+  "code.span-select.json#lines:112-184",
+]
 note = "Checks that missing elements, leading zeros, malformed pointers, and truncated documents fail."
+
+[meta]
+title = "crates/span-select/src/json.rs"
+tags = ["code"]

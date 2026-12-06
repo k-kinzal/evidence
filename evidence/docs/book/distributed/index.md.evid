@@ -1,53 +1,53 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.distributed.index"
+subject = "../../../../docs/book/distributed/index.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-8"
+from = [
+  "agents#heading:#### Decentralization",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence-ledger.transport.mod",
+]
+note = "Each participant holds its records locally, records without asking anyone, and can both fetch from others and serve as a remote, as AGENTS.md's decentralization and the Ledger's participants state."
+
+[[evidence]]
+id = "two-properties"
+at = "lines:10-15"
+from = [
+  "agents#heading:#### Decentralization",
+  "agents#heading:#### History",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence-ledger.fs#lines:33-56",
+  "code.evidence.distributed.worktree#lines:706-754",
+  "test.evidence-cli.distributed#lines:781-892",
+]
+note = "A transfer only adds records, the receiver decides what to adopt, and concurrent versions are joined by the next update with a `merge` or `conflict` record, as the Ledger states and the update's integration implements."
+
+[[evidence]]
+id = "acquisitions"
+at = "lines:17-21"
+from = [
+  "spec.ledger#heading:### Structure Without Content",
+  "spec.reproduction#heading:## What a Record Offers",
+  "code.evidence.distributed.worktree#lines:1311-1341",
+]
+note = "Acquired content never travels between peers; each participant runs the acquisition itself, as the Ledger's structure-without-content rule and the capture of acquisition records implement."
+
+[[evidence]]
+id = "chapter-contents"
+at = "lines:23-33"
+from = [
+  "doc.book.distributed.workflows#lines:1",
+  "doc.book.distributed.contributing#lines:1",
+  "doc.book.distributed.maintaining#lines:1",
+  "doc.book.distributed.acquisitions#lines:1",
+  "spec.ledger#heading:## Participants and Synchronization",
+]
+note = "Navigational: introduces the four sections of the chapter and its running example."
+
+[meta]
 title = "Distributed Evidence"
 tags = ["docs"]
-subject = "../../../../docs/book/distributed/index.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-8" }
-note = "Each participant holds its records locally, records without asking anyone, and can both fetch from others and serve as a remote, as AGENTS.md's decentralization and the Ledger's participants state."
-evidence = [
-  { ref = "agents", select = { heading = "#### Decentralization" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-]
-
-[[claims]]
-id = "two-properties"
-select = { lines = "10-15" }
-note = "A transfer only adds records, the receiver decides what to adopt, and concurrent versions are joined by the next update with a `merge` or `conflict` record, as the Ledger states and the update's integration implements."
-evidence = [
-  { ref = "agents", select = { heading = "#### Decentralization" } },
-  { ref = "agents", select = { heading = "#### History" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-ledger.fs", select = { lines = "33-56" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "706-754" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "781-892" } },
-]
-
-[[claims]]
-id = "acquisitions"
-select = { lines = "17-21" }
-note = "Acquired content never travels between peers; each participant runs the acquisition itself, as the Ledger's structure-without-content rule and the capture of acquisition records implement."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "spec.reproduction", select = { heading = "## What a Record Offers" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1311-1341" } },
-]
-
-[[claims]]
-id = "chapter-contents"
-select = { lines = "23-33" }
-note = "Navigational: introduces the four sections of the chapter and its running example."
-evidence = [
-  { ref = "doc.book.distributed.workflows", select = { lines = "1" } },
-  { ref = "doc.book.distributed.contributing", select = { lines = "1" } },
-  { ref = "doc.book.distributed.maintaining", select = { lines = "1" } },
-  { ref = "doc.book.distributed.acquisitions", select = { lines = "1" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-]

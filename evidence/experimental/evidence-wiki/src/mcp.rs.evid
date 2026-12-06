@@ -1,116 +1,148 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.mcp"
+subject = "../../../../experimental/evidence-wiki/src/mcp.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-19"
+from = "spec.extensions#heading:#### Tools for Agents"
+note = "The tools for agents, offered over MCP on standard input and output and over HTTP, each result naming page IDs."
+
+[[evidence]]
+id = "versions-and-instructions"
+at = "lines:21-34"
+from = "spec.extensions#heading:#### Tools for Agents"
+note = "The MCP protocol versions spoken and the instructions sent at initialization on how to use the tools."
+
+[[evidence]]
+id = "tool-definitions-reading"
+at = "lines:36-91"
+from = [
+  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions#heading:### Search and Grep",
+]
+note = "Definitions of wiki_overview, search, read_page, list_pages, and browse, all read-only."
+
+[[evidence]]
+id = "tool-definitions-graph-and-evidence"
+at = "lines:92-147"
+from = [
+  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions#heading:### The Server's Security Model",
+]
+note = "Definitions of links, resolve, grep, query_table, evidence, and maintenance, all read-only."
+
+[[evidence]]
+id = "json-rpc"
+at = "lines:149-212"
+from = "spec.extensions#heading:#### Tools for Agents"
+note = "Answers JSON-RPC messages: initialize, ping, tool listing and calls; notifications get no answer, and a batch is answered in order."
+
+[[evidence]]
+id = "reply"
+at = "lines:214-240"
+from = "spec.extensions#heading:#### Tools for Agents"
+note = "A tool result as text, with the same content as structured JSON when it is an object."
+
+[[evidence]]
+id = "argument-helpers"
+at = "lines:242-302"
+from = [
+  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions#heading:### Names and Links",
+]
+note = "Reads tool arguments and filters, resolves a page name (suggesting similar pages when nothing matches), and describes pages and their categories."
+
+[[evidence]]
+id = "call-reading-tools"
+at = "lines:304-345"
+from = [
+  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions#heading:### Search and Grep",
+]
+note = "Runs wiki_overview, search, read_page, list_pages, and browse."
+
+[[evidence]]
+id = "call-graph-and-evidence-tools"
+at = "lines:346-404"
+from = [
+  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:#### The Maintenance Report",
+]
+note = "Runs links, resolve (with whether the name is ambiguous), grep, query_table, evidence, and maintenance."
+
+[[evidence]]
+id = "tool-from-shell"
+at = "lines:406-422"
+from = "spec.extensions#heading:#### Tools for Agents"
+note = "Runs one tool from the shell as tools/call does, and lists the tool names."
+
+[[evidence]]
+id = "query-tables"
+at = "lines:424-449"
+from = [
+  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions#heading:### Static Site and Server",
+]
+note = "Runs one read-only SQL statement over the named table pages, the first also named t."
+
+[[evidence]]
+id = "overview"
+at = "lines:451-497"
+from = "spec.extensions#heading:#### Tools for Agents"
+note = "Where to start: counts by kind, the home page, categories with sizes and those without a page, tags, and top directories."
+
+[[evidence]]
+id = "read-page-metadata"
+at = "lines:499-563"
+from = "spec.extensions#heading:#### Tools for Agents"
+note = "A page's metadata (ID, path, aliases, categories, tags, description, state of its evidence, links) and its outline."
+
+[[evidence]]
+id = "read-page-content"
+at = "lines:565-612"
+from = "spec.extensions#heading:#### Tools for Agents"
+note = "A page's content by section or in slices of characters; a table as its columns and first rows."
+
+[[evidence]]
+id = "section"
+at = "lines:614-630"
+from = [
+  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions#heading:### Names and Links",
+]
+note = "The lines of a section found by its anchor or normalized heading text."
+
+[[evidence]]
+id = "browse"
+at = "lines:632-656"
+from = "spec.extensions#heading:#### Tools for Agents"
+note = "The subdirectories and pages directly inside a directory."
+
+[[evidence]]
+id = "links"
+at = "lines:658-704"
+from = [
+  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions#heading:### Categories",
+  "spec.extensions#heading:### Evidence on a Page",
+]
+note = "Links in both directions, missing targets, categories, members of a category, and the pages that cite this one."
+
+[[evidence]]
+id = "evidence"
+at = "lines:706-771"
+from = [
+  "spec.extensions#heading:#### Tools for Agents",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+]
+note = "A page's state as the Core reports it with reasons, every claim with its state, lines, sources, note, and pin time, how the page is produced with its last success, and what cites it."
+
+[meta]
 title = "experimental/evidence-wiki/src/mcp.rs"
 tags = ["code"]
-subject = "../../../../experimental/evidence-wiki/src/mcp.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-19" }
-note = "The tools for agents, offered over MCP on standard input and output and over HTTP, each result naming page IDs."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
-
-[[claims]]
-id = "versions-and-instructions"
-select = { lines = "21-34" }
-note = "The MCP protocol versions spoken and the instructions sent at initialization on how to use the tools."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
-
-[[claims]]
-id = "tool-definitions-reading"
-select = { lines = "36-91" }
-note = "Definitions of wiki_overview, search, read_page, list_pages, and browse, all read-only."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### Search and Grep" } }]
-
-[[claims]]
-id = "tool-definitions-graph-and-evidence"
-select = { lines = "92-147" }
-note = "Definitions of links, resolve, grep, query_table, evidence, and maintenance, all read-only."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } }]
-
-[[claims]]
-id = "json-rpc"
-select = { lines = "149-212" }
-note = "Answers JSON-RPC messages: initialize, ping, tool listing and calls; notifications get no answer, and a batch is answered in order."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
-
-[[claims]]
-id = "reply"
-select = { lines = "214-240" }
-note = "A tool result as text, with the same content as structured JSON when it is an object."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
-
-[[claims]]
-id = "argument-helpers"
-select = { lines = "242-302" }
-note = "Reads tool arguments and filters, resolves a page name (suggesting similar pages when nothing matches), and describes pages and their categories."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }]
-
-[[claims]]
-id = "call-reading-tools"
-select = { lines = "304-345" }
-note = "Runs wiki_overview, search, read_page, list_pages, and browse."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### Search and Grep" } }]
-
-[[claims]]
-id = "call-graph-and-evidence-tools"
-select = { lines = "346-404" }
-note = "Runs links, resolve (with whether the name is ambiguous), grep, query_table, evidence, and maintenance."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "tool-from-shell"
-select = { lines = "406-422" }
-note = "Runs one tool from the shell as tools/call does, and lists the tool names."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
-
-[[claims]]
-id = "query-tables"
-select = { lines = "424-449" }
-note = "Runs one read-only SQL statement over the named table pages, the first also named t."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } }, { ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
-
-[[claims]]
-id = "overview"
-select = { lines = "451-497" }
-note = "Where to start: counts by kind, the home page, categories with sizes and those without a page, tags, and top directories."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
-
-[[claims]]
-id = "read-page-metadata"
-select = { lines = "499-563" }
-note = "A page's metadata (ID, path, aliases, categories, tags, description, state of its evidence, links) and its outline."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
-
-[[claims]]
-id = "read-page-content"
-select = { lines = "565-612" }
-note = "A page's content by section or in slices of characters; a table as its columns and first rows."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
-
-[[claims]]
-id = "section"
-select = { lines = "614-630" }
-note = "The lines of a section found by its anchor or normalized heading text."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### Names and Links" } }]
-
-[[claims]]
-id = "browse"
-select = { lines = "632-656" }
-note = "The subdirectories and pages directly inside a directory."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }]
-
-[[claims]]
-id = "links"
-select = { lines = "658-704" }
-note = "Links in both directions, missing targets, categories, members of a category, and the pages that cite this one."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.extensions", select = { heading = "### Categories" } }, { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
-
-[[claims]]
-id = "evidence"
-select = { lines = "706-771" }
-note = "A page's state as the Core reports it with reasons, every claim with its state, lines, sources, note, and pin time, how the page is produced with its last success, and what cites it."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Tools for Agents" } }, { ref = "spec.freshness", select = { heading = "## The State of a Claim" } }, { ref = "spec.freshness", select = { heading = "## The State of a Pair" } }, { ref = "spec.freshness", select = { heading = "## The Currency of Generated Knowledge" } }]

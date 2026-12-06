@@ -75,7 +75,7 @@ Read-only inspection works just as it does in any other project:
 
 ```console
 $ evidence -C srv/scores log scores
-sha256:1d32ffb75213 pin  2026-11-28T07:07:26.834103Z    +id +storage.encryption +title +version subject
+sha256:1d32ffb75213 pin  2026-11-28T07:07:26.834103Z    +$schema +id +meta.title +visibility subject
 $ evidence -C srv/scores status
 Everything is up to date.
 ```
@@ -123,7 +123,7 @@ Set remote.origin.url in /path/to/mirror/.evidence/config.local.toml
 $ evidence update
 Received 2 record(s).
 $ evidence log scores
-sha256:1d32ffb75213 pin  2026-11-28T07:07:26.834103Z    +id +storage.encryption +title +version subject
+sha256:1d32ffb75213 pin  2026-11-28T07:07:26.834103Z    +$schema +id +meta.title +visibility subject
 ```
 
 A bare peer's `evidence update` fetches the `main` branch by default; pass `--branch NAME`

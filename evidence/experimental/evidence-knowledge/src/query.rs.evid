@@ -1,17 +1,16 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-knowledge.query"
+subject = "../../../../experimental/evidence-knowledge/src/query.rs"
+visibility = "public"
+
+[evidence]
+id = "retrieval"
+from = [
+  "design.evidence-knowledge#heading:## Record boundaries",
+  "design.evidence-knowledge#heading:## Execution and publication",
+  "spec.ledger#heading:## History",
+]
+
+[meta]
 title = "evidence-knowledge/src/query.rs"
 tags = ["knowledge", "experimental"]
-subject = "../../../../experimental/evidence-knowledge/src/query.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "retrieval"
-select = { whole = true }
-evidence = [
-  { ref = "design.evidence-knowledge", select = { heading = "## Record boundaries" } },
-  { ref = "design.evidence-knowledge", select = { heading = "## Execution and publication" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-]

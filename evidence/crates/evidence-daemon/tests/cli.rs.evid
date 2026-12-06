@@ -1,81 +1,78 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-daemon.cli"
+subject = "../../../../crates/evidence-daemon/tests/cli.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-header-and-run-helper"
+at = "lines:1-56"
+from = [
+  "spec.extensions#heading:### What the Daemon Serves",
+  "code.evidence-daemon.main#lines:1-18",
+]
+note = "Imports and a helper that runs the daemon on a directory and address, isolated from the user's configuration."
+
+[[evidence]]
+id = "test-startup-failures-exit-1"
+at = "lines:58-82"
+from = [
+  "spec.extensions#heading:### Resource Limits",
+  "code.evidence-daemon.main#lines:20-26",
+  "code.evidence-ledger.transport.mod",
+]
+note = "A missing directory and an address already in use each end the daemon with status 1 and the cause."
+
+[[evidence]]
+id = "test-daemon-fixture"
+at = "lines:84-130"
+from = [
+  "spec.extensions#heading:### Pushing Records",
+  "code.evidence-daemon.main#lines:20-26",
+  "code.evidence-ledger.transport.mod",
+]
+note = "A bare peer configured to receive pushes to main from loopback, served by a daemon process that is waited for until it accepts connections and killed when dropped."
+
+[[evidence]]
+id = "test-push-and-fetch-through-daemon"
+at = "lines:132-185"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions#heading:### Fetching Records",
+  "spec.extensions#heading:### Pushing Records",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence.project#lines:371-373",
+  "code.evidence.project#lines:366-369",
+]
+note = "Two worktrees name the daemon as a tcp remote; each pinned version pushed by one is fetched and restored by the other with the same history, and the bare peer gets no working files."
+
+[[evidence]]
+id = "test-clone-from-daemon"
+at = "lines:187-213"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.extensions#heading:### Fetching Records",
+  "code.evidence.distributed.mod#lines:38-86",
+  "code.evidence-ledger.transport.mod",
+]
+note = "Cloning the daemon's tcp address creates a worktree that holds the latest version and the same history as the author."
+
+[[evidence]]
+id = "test-push-to-unlisted-branch-denied"
+at = "lines:215-240"
+from = ["spec.extensions#heading:### Pushing Records", "code.evidence-ledger.transport.mod"]
+note = "A push of a branch the sender's address may not write is refused, and the daemon's records and branches stay as they were."
+
+[[evidence]]
+id = "test-policy-read-at-start"
+at = "lines:242-273"
+from = [
+  "spec.extensions#heading:### Pushing Records",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence-ledger.transport.mod",
+]
+note = "After the daemon is restarted with a policy allowing the branch, the same push adds only the new record with its content, and the branch appears on the peer with the author's history."
+
+[meta]
 title = "crates/evidence-daemon/tests/cli.rs"
 tags = ["test"]
-subject = "../../../../crates/evidence-daemon/tests/cli.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-header-and-run-helper"
-select = { lines = "1-56" }
-note = "Imports and a helper that runs the daemon on a directory and address, isolated from the user's configuration."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
-]
-
-[[claims]]
-id = "test-startup-failures-exit-1"
-select = { lines = "58-82" }
-note = "A missing directory and an address already in use each end the daemon with status 1 and the cause."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-]
-
-[[claims]]
-id = "test-daemon-fixture"
-select = { lines = "84-130" }
-note = "A bare peer configured to receive pushes to main from loopback, served by a daemon process that is waited for until it accepts connections and killed when dropped."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "20-26" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-]
-
-[[claims]]
-id = "test-push-and-fetch-through-daemon"
-select = { lines = "132-185" }
-note = "Two worktrees name the daemon as a tcp remote; each pinned version pushed by one is fetched and restored by the other with the same history, and the bare peer gets no working files."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.extensions", select = { heading = "### What the Daemon Serves" } },
-  { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence.project", select = { lines = "371-373" } },
-  { ref = "code.evidence.project", select = { lines = "366-369" } },
-]
-
-[[claims]]
-id = "test-clone-from-daemon"
-select = { lines = "187-213" }
-note = "Cloning the daemon's tcp address creates a worktree that holds the latest version and the same history as the author."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.extensions", select = { heading = "### Fetching Records" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-]
-
-[[claims]]
-id = "test-push-to-unlisted-branch-denied"
-select = { lines = "215-240" }
-note = "A push of a branch the sender's address may not write is refused, and the daemon's records and branches stay as they were."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-]
-
-[[claims]]
-id = "test-policy-read-at-start"
-select = { lines = "242-273" }
-note = "After the daemon is restarted with a policy allowing the branch, the same push adds only the new record with its content, and the branch appears on the peer with the author's history."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-]

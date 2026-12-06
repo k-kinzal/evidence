@@ -1,17 +1,16 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.transport.tls"
+subject = "../../../../../crates/evidence-ledger/src/transport/tls.rs"
+visibility = "public"
+
+[evidence]
+id = "tls-authentication"
+from = [
+  "spec.ledger#heading:## Peer transport",
+  "spec.extensions#heading:### Transport Authentication",
+]
+note = "Configures TLS 1.3 client and server identities, mutual certificate verification, and SHA-256 peer certificate fingerprint extraction."
+
+[meta]
 title = "crates/evidence-ledger/src/transport/tls.rs"
 tags = ["code"]
-subject = "../../../../../crates/evidence-ledger/src/transport/tls.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "tls-authentication"
-select = { whole = true }
-note = "Configures TLS 1.3 client and server identities, mutual certificate verification, and SHA-256 peer certificate fingerprint extraction."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Peer transport" } },
-  { ref = "spec.extensions", select = { heading = "### Transport Authentication" } },
-]

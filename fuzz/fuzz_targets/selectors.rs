@@ -12,17 +12,16 @@ fuzz_target!(|data: &[u8]| {
     let selectors = [
         arg.parse().map(Selector::Lines).ok(),
         Some(Selector::Heading(arg.to_owned())),
-        Some(Selector::JsonPointer(arg.to_owned())),
-        Some(Selector::YamlPointer(arg.to_owned())),
-        Some(Selector::TomlPointer(arg.to_owned())),
-        Some(Selector::JsonlPointer(arg.to_owned())),
+        Some(Selector::Json(arg.to_owned())),
+        Some(Selector::Yaml(arg.to_owned())),
+        Some(Selector::Toml(arg.to_owned())),
+        Some(Selector::Jsonl(arg.to_owned())),
         Some(Selector::XPath(arg.to_owned())),
         Some(Selector::Css(arg.to_owned())),
         Some(Selector::Csv(arg.to_owned())),
         Some(Selector::Tsv(arg.to_owned())),
-        Some(Selector::TextFragment(arg.to_owned())),
+        Some(Selector::Text(arg.to_owned())),
         Some(Selector::Marker(arg.to_owned())),
-        Some(Selector::Whole(true)),
     ];
     for selector in selectors.into_iter().flatten() {
         if let Ok(span) = selector.resolve(doc) {

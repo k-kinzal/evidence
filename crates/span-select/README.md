@@ -5,8 +5,8 @@ set of ranges.
 
 **Role in Evidence:** this crate supplies three things to the rest of Evidence:
 
-- claims (`select = { heading = "## Findings" }`) and references into other evidence
-  (`{ json_pointer = "/findings/12" }`) resolve with these selectors;
+- evidence entries (`at = "heading:## Findings"`) and references into other evidence
+  (`"findings.json#json:/findings/12"`) resolve with these selectors;
 - `evidence assess coverage` is computed with `Coverage`;
 - moved text is found again with `find_unique`.
 
@@ -14,21 +14,19 @@ This crate is generic: it knows nothing about evidence files.
 
 ## Selectors
 
-| Selector | TOML form (with `serde`) | Selects |
-|----------|--------------------------|---------|
-| `Lines` | `{ lines = "40-58" }`, `{ lines = 7 }` | Lines 40 to 58 (1-based, inclusive) |
-| `Heading` | `{ heading = "## Impact" }` | A Markdown section, up to the next heading of the same or higher level (see below) |
-| `JsonPointer` | `{ json_pointer = "/findings/3" }` | The JSON value at an RFC 6901 pointer, as its exact source text |
-| `JsonlPointer` | `{ jsonl_pointer = "/3/severity" }` | A value in zero-based, nonblank JSON Lines records |
-| `YamlPointer` | `{ yaml_pointer = "/findings/3" }` | A value in JSON-compatible YAML |
-| `TomlPointer` | `{ toml_pointer = "/server/port" }` | A TOML value with a contiguous source range |
-| `XPath` | `{ xpath = "//item[@id='3']" }` | A unique XML node with a source range |
-| `Css` | `{ css = "main > #summary" }` | A unique HTML element with explicit source bounds |
-| `Csv`, `Tsv` | `{ csv = "row=2-4" }`, `{ tsv = "cell=2,3" }` | Consecutive logical records or one field (one-based) |
-| `TextFragment` | `{ text_fragment = "#:~:text=Release%20notes" }` | A unique excerpt of exact UTF-8 source text |
-| `Marker` | `{ marker = "intro" }` | The lines between `span:intro` and `/span:intro` markers, in any comment syntax |
-| `CommandMarker` | `{ command_marker = "Parser::parse" }` | A named byte range from an index appended by `with_command_markers` |
-| `Whole` | `{ whole = true }` | The whole document |
+| Selector | Shorthand / Object TOML form | Selects |
+|----------|------------------------------|---------|
+| `Lines` | `"lines:40-58"`, `{ lines = 7 }` | Lines 40 to 58 (1-based, inclusive) |
+| `Heading` | `"heading:## Impact"`, `{ heading = "## Impact" }` | A Markdown section, up to the next heading of the same or higher level (see below) |
+| `Json` | `"json:/findings/3"`, `{ json = "/findings/3" }` | The JSON value at an RFC 6901 pointer, as its exact source text |
+| `Jsonl` | `"jsonl:/3/severity"`, `{ jsonl = "/3/severity" }` | A value in zero-based, nonblank JSON Lines records |
+| `Yaml` | `"yaml:/findings/3"`, `{ yaml = "/findings/3" }` | A value in JSON-compatible YAML |
+| `Toml` | `"toml:/server/port"`, `{ toml = "/server/port" }` | A TOML value with a contiguous source range |
+| `XPath` | `"xpath://item[@id='3']"`, `{ xpath = "//item[@id='3']" }` | A unique XML node with a source range |
+| `Css` | `"css:main > #summary"`, `{ css = "main > #summary" }` | A unique HTML element with explicit source bounds |
+| `Csv`, `Tsv` | `"csv:row=2-4"`, `"tsv:cell=2,3"` | Consecutive logical records or one field (one-based) |
+| `Text` | `"text:#:~:text=Release%20notes"`, `{ text = "..." }` | A unique excerpt of exact UTF-8 source text |
+| `Marker` | `"marker:intro"`, `{ marker = "intro" }` | The lines between `span:intro` and `/span:intro` markers, in any comment syntax |
 
 For `Heading`:
 
@@ -65,7 +63,7 @@ fn main() -> Result<(), span_select::SelectError> {
     assert_eq!(impact.extract(doc)?, "## Impact\nhigh\n\n");
     assert_eq!(impact.resolve(doc)?.lines, 3..=5);
 
-    let pointer = Selector::JsonPointer("/a/1".into());
+    let pointer = Selector::Json("/a/1".into());
     assert_eq!(pointer.extract(r#"{"a": [1, {"b": 2}]}"#)?, r#"{"b": 2}"#);
 
     // The text moved down two lines; it is found again.

@@ -1,53 +1,49 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "readme.evidence-knowledge"
+subject = "../../../experimental/evidence-knowledge/README.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "heading:# evidence-knowledge"
+from = [
+  "design.evidence-knowledge#heading:## Record boundaries",
+  "design.evidence-knowledge#heading:## Validation experiment",
+]
+
+[[evidence]]
+id = "reference"
+at = "heading:## Try it on Evidence"
+from = ["knowledge.evidence", "knowledge.evidence-decisions", "code.evidence-knowledge.query"]
+
+[[evidence]]
+id = "history"
+at = "heading:## Model and history"
+from = [
+  "code.evidence-knowledge.model",
+  "spec.ledger#heading:## History",
+  "code.evidence-knowledge.query",
+]
+
+[[evidence]]
+id = "author"
+at = "heading:## Author a graph"
+from = [
+  "schema.evidence-knowledge.ontology",
+  "schema.evidence-knowledge.graph",
+  "spec.model#heading:## Claims and Citations",
+]
+
+[[evidence]]
+id = "generation"
+at = "heading:## Generate and reconcile a graph"
+from = [
+  "code.evidence-knowledge.generation",
+  "doc.reference.evidence-reconcile#heading:## Define What Should Stay Current",
+  "spec.updating#heading:## Adopting Atomically",
+  "spec.verification#heading:## What Currency Leaves Open",
+]
+
+[meta]
 title = "evidence-knowledge/README.md"
 tags = ["knowledge", "experimental"]
-subject = "../../../experimental/evidence-knowledge/README.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { heading = "# evidence-knowledge" }
-evidence = [
-  { ref = "design.evidence-knowledge", select = { heading = "## Record boundaries" } },
-  { ref = "design.evidence-knowledge", select = { heading = "## Validation experiment" } },
-]
-
-[[claims]]
-id = "reference"
-select = { heading = "## Try it on Evidence" }
-evidence = [
-  { ref = "knowledge.evidence" },
-  { ref = "knowledge.evidence-decisions" },
-  { ref = "code.evidence-knowledge.query" },
-]
-
-[[claims]]
-id = "history"
-select = { heading = "## Model and history" }
-evidence = [
-  { ref = "code.evidence-knowledge.model" },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence-knowledge.query" },
-]
-
-[[claims]]
-id = "author"
-select = { heading = "## Author a graph" }
-evidence = [
-  { ref = "schema.evidence-knowledge.ontology" },
-  { ref = "schema.evidence-knowledge.graph" },
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-]
-
-[[claims]]
-id = "generation"
-select = { heading = "## Generate and reconcile a graph" }
-evidence = [
-  { ref = "code.evidence-knowledge.generation" },
-  { ref = "doc.reference.evidence-reconcile", select = { heading = "## Define What Should Stay Current" } },
-  { ref = "spec.updating", select = { heading = "## Adopting Atomically" } },
-  { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
-]

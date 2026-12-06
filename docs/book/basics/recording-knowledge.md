@@ -53,41 +53,43 @@ will generate the subject, `reports/total.txt`:
 ```sh
 mkdir reports
 cat > reports/total.txt.evid <<'EOF'
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "total"
 
-[[productions]]
-name = "sum"
-writes = ["subject"]
-inputs = ["scores"]
+[evidence]
+from = "scores"
+by = "sum"
+
+[commands.sum]
 stdout = true
-run = ["awk", "-F,", "{ s += $2 } END { print s }", "{input.scores}"]
+run = ["awk", "-F,", "{ s += $2 } END { print s }", "{input}"]
 EOF
 ```
 
-The `[[productions]]` table defines:
+Here:
 
-- `name` identifies this production within the evidence file.
-- `writes = ["subject"]` indicates that the production writes this pair's subject.
-- `inputs` lists the knowledge the command reads, by ID.
-- `run` specifies the program and its arguments—here, an `awk` command that sums the second
-  column.
-- `stdout = true` captures the program's standard output as the new subject.
+- `[evidence]` binds the subject to the `sum` command via `by = "sum"` and declares its
+  input in `from = "scores"` (you can also reference it by path, such as
+  `"../data/scores.csv"`).
+- `[commands.sum]` defines the command lifecycle:
+  - `run` specifies the program and its arguments—here, an `awk` command that sums the
+    second column, receiving the single input via `{input}` (or `{input.scores}`).
+  - `stdout = true` captures the program's standard output as the new subject.
 
 Before running anything, check the status:
 
 ```console
 $ evidence status
-error[placeholder] reports/total.txt.evid:9 /productions/0/run/2: unknown placeholder `{ s += $2 }` (known: output, claims, subject, root, dir, id, cache, context, input.NAME, input.NAME.snapshot, env.NAME)
+error[placeholder] reports/total.txt.evid:10 /commands/sum/run/2: unknown placeholder `{ s += $2 }` (known: output, subject, root, dir, id, cache, context, input, input.snapshot, input.NAME, input.NAME.snapshot, env.NAME, locate.KEY)
 ```
 
 This is the first trap almost everyone hits. Inside `run`, text in braces is a *placeholder*
-that Evidence replaces before running the command. `{input.scores}` is meant as a
-placeholder, while `awk`'s own braces aren't—but Evidence can't tell them apart. To pass a
-literal brace, double it. Change the `run` line to:
+that Evidence replaces before running the command. `{input}` is meant as a placeholder,
+while `awk`'s own braces aren't—but Evidence can't tell them apart. To pass a literal
+brace, double it. Change the `run` line to:
 
 ```toml
-run = ["awk", "-F,", "{{ s += $2 }} END {{ print s }}", "{input.scores}"]
+run = ["awk", "-F,", "{{ s += $2 }} END {{ print s }}", "{input}"]
 ```
 
 Now `evidence status` shows what you expect:
@@ -136,7 +138,7 @@ That single update wrote two records for `total`:
 ```console
 $ evidence log total
 sha256:2bf4f29e73cc run  2026-11-28T07:20:21.979014Z    subject  sha256:c0f9ed56cdc1
-sha256:c0f9ed56cdc1 define  2026-11-28T07:20:21.979014Z    +id +productions.sum.inputs.scores +productions.sum.name +productions.sum.run +productions.sum.stdout +productions.sum.writes +version
+sha256:c0f9ed56cdc1 define  2026-11-28T07:20:21.979014Z    +$schema +commands.sum.run +commands.sum.stdout +evidence.by +evidence.from +id
 ```
 
 Read it from the bottom up. The `define` record captures the new evidence file, where every
@@ -195,27 +197,29 @@ the top scorer, and the other turns both results into a one-line score card:
 
 ```sh
 cat > reports/top.txt.evid <<'EOF'
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "top"
 
-[[productions]]
-name = "rank"
-writes = ["subject"]
-inputs = [{ ref = "scores", as = "table" }]
+[evidence]
+from = { table = "scores" }
+by = "rank"
+
+[commands.rank]
 run = ["sh", "-c", "sort -t, -k2 -nr {input.table} | head -n 1 | cut -d, -f1 > {output}"]
 
-[verify]
+[commands.rank.verify]
 run = ["test", "-s", "{output}"]
 EOF
 
 cat > reports/card.txt.evid <<'EOF'
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "card"
 
-[[productions]]
-name = "render"
-writes = ["subject"]
-inputs = ["total", "top"]
+[evidence]
+from = ["total", "top"]
+by = "render"
+
+[commands.render]
 run = ["sh", "-c", "echo \"$(cat {input.top}) leads with a team total of $(cat {input.total}).\" > {output}"]
 EOF
 ```
@@ -224,10 +228,10 @@ There are a few new details here:
 
 - `top` writes the subject with `> {output}` instead of `stdout = true`. `{output}` is the
   path where the command must write the new subject.
-- Its input uses the long form, `{ ref = "scores", as = "table" }`, which exposes the input
-  as `table` in placeholders.
-- The `[verify]` table checks each new result before Evidence adopts it. You'll see why
-  that matters in a moment.
+- Its `from` uses a named map, `{ table = "scores" }`, which exposes the input as `table`
+  in `{input.table}`.
+- The `[commands.rank.verify]` table checks each new result before Evidence adopts it.
+  You'll see why that matters in a moment.
 - `card` reads `total` and `top`, which are both produced.
 
 Check what an update would do:
@@ -295,20 +299,22 @@ running the command, Evidence replaces these placeholders:
 | Placeholder | Becomes |
 |---|---|
 | `{output}` | The path where the command writes the new subject |
+| `{input}` | The path of a read-only copy of the single declared input |
+| `{input.snapshot}` | The identifier of that single input's version |
 | `{input.NAME}` | The path of a read-only copy of input `NAME`, at the version this run uses |
 | `{input.NAME.snapshot}` | The identifier of that version |
 | `{subject}` | A read-only copy of the current subject |
-| `{claims}` | Where a production that writes claims writes them |
 | `{id}` | The evidence ID |
 | `{root}` | The project root |
 | `{dir}` | The directory of the evidence file |
 | `{cache}` | A cache directory for this pair that is kept between runs |
 | `{context}` | A JSON file describing the run |
 | `{env.NAME}` | The environment variable `NAME`, which must be set |
+| `{locate.KEY}` | A recorded locator value (in `reproduce.run` only) |
 
 The command also receives environment variables with the same information: `EVIDENCE_ID`,
-`EVIDENCE_ROOT`, `EVIDENCE_SUBJECT`, `EVIDENCE_OUTPUT`, `EVIDENCE_CLAIMS`, `EVIDENCE_CACHE`,
-and `EVIDENCE_CONTEXT`.
+`EVIDENCE_ROOT`, `EVIDENCE_SUBJECT`, `EVIDENCE_OUTPUT`, `EVIDENCE_CACHE`, and
+`EVIDENCE_CONTEXT`.
 
 Keep two details in mind:
 
@@ -316,8 +322,8 @@ Keep two details in mind:
   location, and Evidence moves the result into place only after the command (and any check)
   succeeds. A failed run leaves the previous subject untouched.
 - **Evidence only knows about declared inputs.** It decides what to run—and in what
-  order—from `inputs`. If a command also reads a file you didn't declare, Evidence can't
-  tell when that file changes. Declare everything a command reads.
+  order—from `evidence.from`. If a command also reads a file you didn't declare, Evidence
+  can't tell when that file changes. Declare everything a command reads.
 
 ## When Someone Edits a Result
 
@@ -355,17 +361,17 @@ This time nothing ran—the adopted version was still stored, so Evidence restor
 
 ## Checking Results Before They Are Adopted
 
-Here's why `top` has a `[verify]` table. Suppose you edit the production and pass `sort` an
-option it doesn't recognize:
+Here's why `top` has a `[commands.rank.verify]` table. Suppose you edit the command and
+pass `sort` an option it doesn't recognize:
 
 ```toml
 run = ["sh", "-c", "sort -t, -k3 -nr --strict {input.table} | head -n 1 | cut -d, -f1 > {output}"]
 ```
 
 `sort` fails with `unrecognized option`, but `sh` reports only the exit status of the *last*
-command in a pipeline. Here that's `cut`, which succeeds on empty input. Without `[verify]`,
+command in a pipeline. Here that's `cut`, which succeeds on empty input. Without `verify`,
 the run would succeed and Evidence would silently adopt an empty file as the new top scorer.
-With `[verify]`, the empty result is rejected:
+With `[commands.rank.verify]`, the empty result is rejected:
 
 ```console
 $ evidence update
@@ -377,9 +383,10 @@ alice
 ```
 
 The update exits with status 1, and the previous subject stays in place so anything reading
-`top` continues to see the last good result. `[verify]` runs its command with `{output}`
-pointing to the candidate result. Any command-line check works—a `test`, a `grep`, or a
-JSON Schema validator.
+`top` continues to see the last good result. `[commands.<name>.verify]` runs its command
+with `{output}` pointing to the candidate result. Any command-line check works—a `test`, a
+`grep`, or a custom validator—and for structured formats you can also declare a top-level
+`schema` JSON Schema contract directly in the evidence file.
 
 Restore the original `run` line and run `top` again:
 
@@ -479,8 +486,8 @@ for details:
 | `cwd` | The working directory, relative to the evidence file (default: its directory) |
 | `env` | Extra environment variables for the command |
 | `timeout` | How long the command may run, such as `"10m"`. A command that runs longer fails. The default comes from `execution.timeout`. |
-| `interval` | Run again when this much time has passed, such as `"6h"` or `"1d"`. Until then, the pair is `ok`; afterward, `evidence status` reports it as `due`. |
-| `acquisition` | Whether the production brings data in from outside the project. Set this to `true` for external acquisition. It defaults to `false`. |
+| `[commands.<name>.refresh]` | Sets `interval`, such as `"6h"` or `"1d"`, to run again after that duration has elapsed (`due`). |
+| `[commands.<name>.reproduce]` | Declares `locate` and `run` for external acquisitions so peers can reacquire recorded versions. |
 
 Acquisitions, such as a command that downloads a dataset, matter when you share a project
 because a peer can't re-run a download and expect the same bytes.

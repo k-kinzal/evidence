@@ -36,6 +36,26 @@ impl EncryptionKey {
         Self(Arc::new(bytes))
     }
 
+    /// Generates a fresh random 32-byte key from system randomness.
+    pub fn random() -> io::Result<Self> {
+        Ok(Self::new(Zeroizing::new(random::<32>()?)))
+    }
+
+    /// Wraps this key under `kek` with authenticated context `context`.
+    pub fn wrap(&self, kek: &Self, context: &[u8]) -> io::Result<Vec<u8>> {
+        kek.seal(context, self.0.as_ref().as_slice())
+    }
+
+    /// Unwraps a key previously wrapped by [`Self::wrap`].
+    pub fn unwrap(kek: &Self, context: &[u8], wrapped: &[u8]) -> io::Result<Self> {
+        let plain = kek.open(context, wrapped)?;
+        let bytes: [u8; 32] = plain
+            .as_slice()
+            .try_into()
+            .map_err(|_| damaged())?;
+        Ok(Self::new(Zeroizing::new(bytes)))
+    }
+
     /// Identifies which random key can open an encrypted record.
     pub fn id(&self) -> ObjectId {
         let mut hash = Hasher::new();

@@ -56,7 +56,7 @@ parents.
 ```console
 $ evidence log total
 sha256:a9ed3c100080 run  2026-11-28T07:08:08.513759Z    subject  sha256:7f1a214f4353
-sha256:7f1a214f4353 define  2026-11-28T07:08:08.111097Z    +id +productions.sum.inputs.scores +productions.sum.name +productions.sum.run +productions.sum.stdout +productions.sum.writes +version
+sha256:7f1a214f4353 define  2026-11-28T07:08:08.111097Z    +$schema +commands.sum.run +commands.sum.stdout +evidence.by +evidence.from +id
 ```
 
 The `define` line lists the keys added to the evidence file, while the `run` line reports
@@ -78,7 +78,7 @@ sha256:a9f61dd6a42a pin  2026-11-28T07:06:38.456525Z    subject  sha256:338d9d25
 sha256:338d9d2585ab merge      subject  sha256:40babdbe9756 sha256:a10cbe51354d
 sha256:a10cbe51354d pin  2026-11-28T07:06:36.354771Z    subject  sha256:9339f07b3498
 sha256:40babdbe9756 pin  2026-11-28T07:06:36.002012Z    subject  sha256:9339f07b3498
-sha256:9339f07b3498 pin  2026-11-28T07:06:35.160243Z    +id +storage.encryption +title +version subject
+sha256:9339f07b3498 pin  2026-11-28T07:06:35.160243Z    +$schema +id +meta.title +visibility subject
 ```
 
 ```mermaid

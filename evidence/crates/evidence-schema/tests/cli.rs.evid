@@ -1,17 +1,13 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-schema.cli"
+subject = "../../../../crates/evidence-schema/tests/cli.rs"
+visibility = "public"
+
+[evidence]
+id = "cli-tests"
+from = ["code.evidence-schema.main", "spec.interfaces#heading:## Validation"]
+note = "Verifies `evidence-schema --check` succeeds from outside the workspace without writing files and rejects unknown arguments."
+
+[meta]
 title = "crates/evidence-schema/tests/cli.rs"
 tags = ["test"]
-subject = "../../../../crates/evidence-schema/tests/cli.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "cli-tests"
-select = { whole = true }
-note = "Verifies `evidence-schema --check` succeeds from outside the workspace without writing files and rejects unknown arguments."
-evidence = [
-  { ref = "code.evidence-schema.main", select = { whole = true } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-]

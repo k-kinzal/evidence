@@ -46,7 +46,10 @@ let mut project = Project::init(root)?;               // or Project::open(dir)
 std::fs::write(root.join("notes.md"), "Written by hand.\n").unwrap();
 std::fs::write(
     root.join("notes.md.evid"),
-    "version = 1\nid = \"notes\"\n\n[[primary]]\nselect = { whole = true }\n",
+    format!(
+        "\"$schema\" = \"{}\"\nid = \"notes\"\n",
+        evidence::format::EVID_SCHEMA_URL
+    ),
 ).unwrap();
 project.reload()?;
 
@@ -81,29 +84,27 @@ the CLI's `--json` output.
 
 The `format` module is the public API of the file formats.
 
-- the types (`EvidenceFile`, `Production`, `Claim`, `Reference`, `State`, `Config`, …);
+- the types (`EvidenceFile`, `EvidenceEntry`, `Command`, `Reference`, `State`, `Config`, …);
 - `parse`, which runs schema and semantic checks on definitions and returns diagnostics;
 - `evid_schema` and `config_schema`.
 
-## What `update` does for one production
+## What `update` does for one command
 
-1. **Plan:** productions that are due, stale, or requested, in topological order of their
-   inputs. Productions on the same level run in parallel threads. Claim references never
+1. **Plan:** commands that are due, stale, or requested, in topological order of their
+   inputs. Commands on the same level run in parallel threads. Manual citations never
    cause a run.
 2. **Materialize inputs:** each input's adopted (Current) or fixed (Revision) version is
    copied to a temporary path, and that exact version is what gets recorded.
-3. **Run** the command into a temporary `{output}` and/or `{claims}`, or capture standard
+3. **Run** the command into a temporary `{output}`, or capture standard
    output with `stdout = true`. Runs never use a shell, and each has a timeout.
 4. **Check** the result:
-   - it is well-formed (JSON, JSONL, TOML) and matches the subject schema;
-   - generated claims stay in the production's namespace, have unique ids, and resolve;
-   - `[verify]` exits with 0.
-5. **Adopt or keep:** on success, the subject, the generated claim set, the run record, and
-   the pins of the generated claims are adopted together through a journal (a crash leaves
-   the old or the new set, never a mix). On failure, everything stays as it was and the
-   failure is recorded.
-6. **Propagate** to productions that use the result as an input (or, with `isolated`, only
-   report them as affected). Hand-written claims are never pinned by `update`.
+   - it is well-formed (JSON, JSONL, TOML) and matches the declared `schema` (if any);
+   - `[commands.<name>.verify]` exits with 0 (if declared).
+5. **Adopt or keep:** on success, the subject and run record (and any `reproduce.locate`
+   values) are adopted together through a journal (a crash leaves the old or the new state,
+   never a mix). On failure, everything stays as it was and the failure is recorded.
+6. **Propagate** to commands that use the result as an input (or, with `isolated`, only
+   report them as affected). Manual citations are never pinned by `update`.
 
 ## Inside
 

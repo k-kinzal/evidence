@@ -1,271 +1,286 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.cheat-sheet"
+subject = "../../docs/cheat-sheet.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-5"
+from = ["spec.interfaces#heading:### Commands", "doc.reference.setup#lines:1"]
+note = "Navigational: the cheat sheet points to the command reference, which follows the command table of the specification."
+
+[[evidence]]
+id = "getting-started"
+at = "heading:## Getting Started"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.interfaces#heading:### Global Options",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence-cli.cli#lines:41-50",
+  "code.evidence-cli.cli#lines:51-57",
+  "code.evidence-cli.commands#lines:25-49",
+  "code.evidence.distributed.mod#lines:38-86",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-cli.distributed#lines:105-147",
+  "test.evidence-daemon.cli#lines:187-213",
+]
+note = "`init` makes the current directory a project, `clone` takes a peer path or `tls://HOST:PORT` and a destination, and `-C` runs a command as if started elsewhere."
+
+[[evidence]]
+id = "define-knowledge"
+at = "heading:## Define Knowledge"
+from = [
+  "spec.interfaces#heading:### Keys by Concept",
+  "spec.interfaces#heading:### Productions",
+  "spec.interfaces#heading:### Placeholders",
+  "spec.interfaces#heading:### Claims and Citations",
+  "spec.interfaces#heading:### Durations",
+  "spec.verification#heading:## Claim Coverage",
+  "code.evidence.format.evid#lines:276-339",
+  "code.evidence.format.evid#lines:490-521",
+  "code.evidence.format.evid#lines:523-531",
+  "code.evidence.format.evid#lines:534-542",
+  "code.evidence.format.evid#lines:544-568",
+  "code.evidence.format.evid#lines:741-799",
+  "code.evidence.format.template#lines:1-19",
+  "test.evidence.format#lines:72-141",
+]
+note = "The evidence file beside its subject; a production with `writes`, `interval`, `run`, `inputs`, and the `{output}` and `{input.NAME}` placeholders; claims citing a bare ID, a part, or a fixed `revision`; and `[[primary]]`."
+
+[[evidence]]
+id = "ways-to-select-part-of-a-document"
+at = "heading:## Ways to Select Part of a Document"
+from = [
+  "spec.interfaces#heading:## Selectors",
+  "code.span-select.lib#lines:123-164",
+  "code.span-select.lib#lines:166-189",
+  "code.span-select.lib#lines:208-253",
+  "test.span-select.boundaries#lines:195-222",
+  "test.span-select.boundaries#lines:174-193",
+]
+note = "The five selector forms and what each selects, including that a heading selects its section with subsections."
+
+[[evidence]]
+id = "ways-to-refer-to-evidence"
+at = "heading:## Ways to Refer to Evidence"
+from = [
+  "spec.interfaces#heading:### Targets",
+  "code.evidence.workspace#lines:548-597",
+  "code.evidence.pin#lines:185-199",
+  "code.evidence-assess.lib#lines:251-275",
+  "code.evidence.distributed.inspect#lines:126-134",
+  "code.evidence.distributed.worktree#lines:2108-2129",
+]
+note = "Targets are tried as IDs, then subject or evidence file paths or directories; `ID#CLAIM` selects one claim for pinning and assessment; Ledger commands take `ID@VERSION` with a prefix of the version's identity."
+
+[[evidence]]
+id = "update-knowledge"
+at = "heading:## Update Knowledge"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.updating#heading:## Choosing What Runs",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+  "spec.updating#heading:## Updating and Pinning",
+  "code.evidence-cli.cli#lines:114-139",
+  "code.evidence-cli.commands#lines:197-243",
+  "code.evidence-cli.commands#lines:244-258",
+  "code.evidence.update#lines:315-319",
+  "code.evidence.update#lines:614-691",
+  "test.evidence-cli.cli#lines:411-478",
+]
+note = "`status`, a plain `update` running productions with a reason in dependency order, named targets running unconditionally, `--dry-run`, `--force --isolated`, `--jobs`, and `--pin` for a pair or `ID#CLAIM`."
+
+[[evidence]]
+id = "inspect-the-graph"
+at = "heading:## Inspect the Graph"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.interfaces#heading:### Output",
+  "code.evidence-graph.lib",
+  "code.evidence-graph.main",
+  "test.evidence-cli.cli#lines:537-632",
+  "test.evidence-cli.cli#lines:634-692",
+]
+note = "`graph` prints DOT, or runs a read-only GQL query over `Evidence` and `Claim` nodes with `HAS_CLAIM` and `CITES` edges; `--json` is a global option."
+
+[[evidence]]
+id = "look-at-history"
+at = "heading:## Look at History"
+from = [
+  "spec.ledger#heading:## History",
+  "spec.interfaces#heading:### Commands",
+  "code.evidence-cli.cli#lines:75-95",
+  "code.evidence.distributed.inspect#lines:42-70",
+  "code.evidence.distributed.inspect#lines:72-124",
+  "code.evidence-cli.commands#lines:485-533",
+  "test.evidence-cli.distributed#lines:1484-1548",
+]
+note = "Shows branch and revision history, differences between recorded versions, and the worktree comparison when no version is supplied."
+
+[[evidence]]
+id = "undo-things"
+at = "heading:## Undo Things"
+from = [
+  "spec.ledger#heading:## Immutability",
+  "spec.updating#heading:## Choosing What Runs",
+  "code.evidence.distributed.worktree#lines:2041-2063",
+  "code.evidence.distributed.worktree#lines:2065-2106",
+  "code.evidence.status#lines:521-540",
+  "test.evidence-cli.distributed#lines:1484-1548",
+]
+note = "`revert ID@VERSION` records a new version repeating an earlier one, and an update reruns a production whose subject was modified outside Evidence."
+
+[[evidence]]
+id = "move-between-branches"
+at = "heading:## Move Between Branches"
+from = [
+  "spec.ledger#heading:### Branches",
+  "code.evidence-cli.cli#lines:58-74",
+  "code.evidence.distributed.mod#lines:287-306",
+  "code.evidence.distributed.worktree#lines:1838-1845",
+  "test.evidence-cli.distributed#lines:1046-1095",
+]
+note = "`branch` lists, `branch NAME` creates, `branch -d NAME` deletes a branch from the participant's list, and `switch NAME` shows another branch."
+
+[[evidence]]
+id = "combine-diverged-branches"
+at = "heading:## Combine Diverged Branches"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.mod#lines:303-340",
+  "code.evidence-cli.commands#lines:78-135",
+  "test.evidence-cli.distributed#lines:894-951",
+  "test.evidence-cli.distributed#lines:1550-1647",
+]
+note = "`merge NAME` integrates another branch, `resolve ID` writes conflict markers, and `resolve ID --take ours|theirs` records one side."
+
+[[evidence]]
+id = "add-a-remote"
+at = "heading:## Add a Remote"
+from = [
+  "spec.interfaces#heading:### What Belongs in Configuration",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.format.config#lines:94-108",
+  "code.evidence-cli.commands#lines:186-195",
+  "code.evidence.distributed.mod#lines:38",
+  "test.evidence-cli.distributed#lines:13-80",
+]
+note = "A peer is configured as `remote.NAME.url` (here in the local layer), and `init --bare PATH` creates a peer that holds records without a working copy."
+
+[[evidence]]
+id = "push-your-changes"
+at = "heading:## Push Your Changes"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+  "test.evidence-cli.distributed#lines:337-398",
+]
+note = "`push NAME` sends the current branch's records to that remote, and `push` without a name uses the remote when exactly one is configured."
+
+[[evidence]]
+id = "pull-changes"
+at = "heading:## Pull Changes"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+  "code.evidence.distributed.mod#lines:26-33",
+  "code.evidence.distributed.mod#lines:96-187",
+  "test.evidence-cli.distributed#lines:149-196",
+  "test.evidence-cli.distributed#lines:400-481",
+]
+note = "`update` fetches records from the configured peers before updating; `--dry-run` fetches without restoring or applying, `--offline` uses local records only, and `--branch` fetches another branch without applying it."
+
+[[evidence]]
+id = "serve-a-peer"
+at = "heading:## Serve a Peer"
+from = [
+  "spec.extensions#heading:## The Daemon",
+  "spec.extensions#heading:### Pushing Records",
+  "code.evidence-daemon.main#lines:1-18",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence-daemon.lib",
+  "test.evidence-daemon.cli#lines:132-185",
+]
+note = "The daemon Extension serves the project of its directory on `--listen`, and accepts pushes only when `extensions.daemon.receive` allows them."
+
+[[evidence]]
+id = "measure-and-assess"
+at = "heading:## Measure and Assess"
+from = [
+  "spec.verification#heading:## Claim Coverage",
+  "spec.verification#heading:## Usage Coverage",
+  "spec.verification#heading:## Broad Ranges",
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "code.evidence-assess.main#lines:16-51",
+  "code.evidence-assess.main#lines:53-80",
+  "test.evidence-assess.coverage#lines:81-100",
+  "test.evidence-assess.coverage#lines:141-168",
+  "test.evidence-assess.coverage#lines:170-205",
+  "test.evidence-assess.coverage#lines:330-390",
+]
+note = "`assess coverage` with `--lines`, `--used --from`, `--requirements`, and `--broad`, and `assess citation-correctness` with a provider and model for `PAIR#CLAIM`."
+
+[[evidence]]
+id = "publish-a-wiki"
+at = "heading:## Publish a Wiki"
+from = [
+  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions#heading:#### The Maintenance Report",
+  "code.evidence-wiki.main#lines:52-86",
+  "code.evidence-wiki.main#lines:246-290",
+  "test.evidence-wiki.cli#lines:35-160",
+]
+note = "The wiki Extension's `init`, `serve`, `build --out`, and `check` commands."
+
+[[evidence]]
+id = "configure-evidence"
+at = "heading:## Configure Evidence"
+from = [
+  "spec.interfaces#heading:### Layers and Precedence",
+  "spec.interfaces#heading:### What Belongs in Configuration",
+  "spec.interfaces#heading:### Writing Configuration",
+  "code.evidence.layout#lines:200-250",
+  "code.evidence-cli.commands#lines:549-570",
+  "code.evidence-cli.commands#lines:571-580",
+  "code.evidence-cli.commands#lines:548-569",
+  "code.evidence.format.config#lines:53-63",
+  "test.evidence-cli.cli#lines:715-756",
+]
+note = "`config set` to the global, project, or local layer with values read as TOML or as strings, `config list --show-origin`, and `config get`."
+
+[[evidence]]
+id = "maintenance"
+at = "heading:## Maintenance"
+from = [
+  "spec.ledger#heading:## The Object Store",
+  "spec.extensions#heading:## Completions",
+  "code.evidence.distributed.inspect#lines:500-530",
+  "code.evidence-cli.commands#lines:159-174",
+  "code.evidence-cli.extensions#lines:90-158",
+  "code.evidence-completions.main#lines:9-15",
+  "test.evidence-cli.distributed#lines:1426-1482",
+  "test.evidence-completions.cli#lines:5-23",
+]
+note = "`gc` verifies and collects the object store, `--list-cmds` lists built-in commands and Extensions on PATH, and the completions Extension prints a Bash script."
+
+[[evidence]]
+id = "important-files"
+at = "heading:## Important Files"
+from = [
+  "spec.model#heading:## Pieces of Knowledge",
+  "spec.interfaces#heading:### Layers and Precedence",
+  "spec.interfaces#heading:### What Belongs in Configuration",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "spec.verification#heading:## Assessment Records",
+  "code.evidence.workspace#lines:188-255",
+  "code.evidence.layout#lines:82-100",
+  "code.evidence.layout#lines:187-198",
+  "code.evidence.adoption#lines:1-20",
+  "code.evidence.assessment#lines:104-133",
+]
+note = "The project has evidence definitions, configuration, shared Ledger records and objects, and participant-local data. Assessment records can accompany evidence files."
+
+[meta]
 title = "Cheat Sheet"
 tags = ["docs"]
-subject = "../../docs/cheat-sheet.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-5" }
-note = "Navigational: the cheat sheet points to the command reference, which follows the command table of the specification."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "doc.reference.setup", select = { lines = 1 } },
-]
-
-[[claims]]
-id = "getting-started"
-select = { heading = "## Getting Started" }
-note = "`init` makes the current directory a project, `clone` takes a peer path or `tls://HOST:PORT` and a destination, and `-C` runs a command as if started elsewhere."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "41-50" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "25-49" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38-86" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "105-147" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "187-213" } }]
-
-[[claims]]
-id = "define-knowledge"
-select = { heading = "## Define Knowledge" }
-note = "The evidence file beside its subject; a production with `writes`, `interval`, `run`, `inputs`, and the `{output}` and `{input.NAME}` placeholders; claims citing a bare ID, a part, or a fixed `revision`; and `[[primary]]`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-  { ref = "spec.interfaces", select = { heading = "### Productions" } },
-  { ref = "spec.interfaces", select = { heading = "### Placeholders" } },
-  { ref = "spec.interfaces", select = { heading = "### Claims and Citations" } },
-  { ref = "spec.interfaces", select = { heading = "### Durations" } },
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence.format.evid", select = { lines = "276-339" } },
-  { ref = "code.evidence.format.evid", select = { lines = "490-521" } },
-  { ref = "code.evidence.format.evid", select = { lines = "523-531" } },
-  { ref = "code.evidence.format.evid", select = { lines = "534-542" } },
-  { ref = "code.evidence.format.evid", select = { lines = "544-568" } },
-  { ref = "code.evidence.format.evid", select = { lines = "741-799" } },
-  { ref = "code.evidence.format.template", select = { lines = "1-19" } },
-  { ref = "test.evidence.format", select = { lines = "72-141" } }]
-
-[[claims]]
-id = "ways-to-select-part-of-a-document"
-select = { heading = "## Ways to Select Part of a Document" }
-note = "The five selector forms and what each selects, including that a heading selects its section with subsections."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Selectors" } },
-  { ref = "code.span-select.lib", select = { lines = "123-164" } },
-  { ref = "code.span-select.lib", select = { lines = "166-189" } },
-  { ref = "code.span-select.lib", select = { lines = "208-253" } },
-  { ref = "test.span-select.boundaries", select = { lines = "195-222" } },
-  { ref = "test.span-select.boundaries", select = { lines = "174-193" } }]
-
-[[claims]]
-id = "ways-to-refer-to-evidence"
-select = { heading = "## Ways to Refer to Evidence" }
-note = "Targets are tried as IDs, then subject or evidence file paths or directories; `ID#CLAIM` selects one claim for pinning and assessment; Ledger commands take `ID@VERSION` with a prefix of the version's identity."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "code.evidence.workspace", select = { lines = "548-597" } },
-  { ref = "code.evidence.pin", select = { lines = "185-199" } },
-  { ref = "code.evidence-assess.lib", select = { lines = "251-275" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "126-134" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2108-2129" } }]
-
-[[claims]]
-id = "update-knowledge"
-select = { heading = "## Update Knowledge" }
-note = "`status`, a plain `update` running productions with a reason in dependency order, named targets running unconditionally, `--dry-run`, `--force --isolated`, `--jobs`, and `--pin` for a pair or `ID#CLAIM`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "114-139" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "197-243" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "244-258" } },
-  { ref = "code.evidence.update", select = { lines = "315-319" } },
-  { ref = "code.evidence.update", select = { lines = "614-691" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "411-478" } }]
-
-[[claims]]
-id = "inspect-the-graph"
-select = { heading = "## Inspect the Graph" }
-note = "`graph` prints DOT, or runs a read-only GQL query over `Evidence` and `Claim` nodes with `HAS_CLAIM` and `CITES` edges; `--json` is a global option."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-  { ref = "code.evidence-graph.main", select = { whole = true } },
-  { ref = "test.evidence-cli.cli", select = { lines = "537-632" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "634-692" } }]
-
-[[claims]]
-id = "look-at-history"
-select = { heading = "## Look at History" }
-note = "Shows branch and revision history, differences between recorded versions, and the worktree comparison when no version is supplied."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "75-95" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "42-70" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "72-124" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "485-533" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } }]
-
-[[claims]]
-id = "undo-things"
-select = { heading = "## Undo Things" }
-note = "`revert ID@VERSION` records a new version repeating an earlier one, and an update reruns a production whose subject was modified outside Evidence."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2041-2063" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2065-2106" } },
-  { ref = "code.evidence.status", select = { lines = "521-540" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1484-1548" } }]
-
-[[claims]]
-id = "move-between-branches"
-select = { heading = "## Move Between Branches" }
-note = "`branch` lists, `branch NAME` creates, `branch -d NAME` deletes a branch from the participant's list, and `switch NAME` shows another branch."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "287-306" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1838-1845" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1046-1095" } }]
-
-[[claims]]
-id = "combine-diverged-branches"
-select = { heading = "## Combine Diverged Branches" }
-note = "`merge NAME` integrates another branch, `resolve ID` writes conflict markers, and `resolve ID --take ours|theirs` records one side."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "303-340" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "894-951" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1550-1647" } }]
-
-[[claims]]
-id = "add-a-remote"
-select = { heading = "## Add a Remote" }
-note = "A peer is configured as `remote.NAME.url` (here in the local layer), and `init --bare PATH` creates a peer that holds records without a working copy."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "186-195" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "38" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "13-80" } }]
-
-[[claims]]
-id = "push-your-changes"
-select = { heading = "## Push Your Changes" }
-note = "`push NAME` sends the current branch's records to that remote, and `push` without a name uses the remote when exactly one is configured."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } }]
-
-[[claims]]
-id = "pull-changes"
-select = { heading = "## Pull Changes" }
-note = "`update` fetches records from the configured peers before updating; `--dry-run` fetches without restoring or applying, `--offline` uses local records only, and `--branch` fetches another branch without applying it."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "149-196" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "400-481" } }]
-
-[[claims]]
-id = "serve-a-peer"
-select = { heading = "## Serve a Peer" }
-note = "The daemon Extension serves the project of its directory on `--listen`, and accepts pushes only when `extensions.daemon.receive` allows them."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "## The Daemon" } },
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-daemon.main", select = { lines = "1-18" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence-daemon.lib" },
-  { ref = "test.evidence-daemon.cli", select = { lines = "132-185" } }]
-
-[[claims]]
-id = "measure-and-assess"
-select = { heading = "## Measure and Assess" }
-note = "`assess coverage` with `--lines`, `--used --from`, `--requirements`, and `--broad`, and `assess citation-correctness` with a provider and model for `PAIR#CLAIM`."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Requirement Coverage" } },
-  { ref = "spec.verification", select = { heading = "## Broad Ranges" } },
-  { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
-  { ref = "code.evidence-assess.main", select = { lines = "16-51" } },
-  { ref = "code.evidence-assess.main", select = { lines = "53-80" } },
-  { ref = "test.evidence-assess.coverage", select = { lines = "81-100" } },
-  { ref = "test.evidence-assess.coverage", select = { lines = "141-168" } },
-  { ref = "test.evidence-assess.coverage", select = { lines = "170-205" } },
-  { ref = "test.evidence-assess.coverage", select = { lines = "330-394" } }]
-
-[[claims]]
-id = "publish-a-wiki"
-select = { heading = "## Publish a Wiki" }
-note = "The wiki Extension's `init`, `serve`, `build --out`, and `check` commands."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-  { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
-  { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "52-86" } },
-  { ref = "code.evidence-wiki.main", select = { lines = "246-290" } },
-  { ref = "test.evidence-wiki.cli", select = { lines = "35-160" } }]
-
-[[claims]]
-id = "configure-evidence"
-select = { heading = "## Configure Evidence" }
-note = "`config set` to the global, project, or local layer with values read as TOML or as strings, `config list --show-origin`, and `config get`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "code.evidence.layout", select = { lines = "200-250" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
-  { ref = "code.evidence.format.config", select = { lines = "53-63" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } }]
-
-[[claims]]
-id = "maintenance"
-select = { heading = "## Maintenance" }
-note = "`gc` verifies and collects the object store, `--list-cmds` lists built-in commands and Extensions on PATH, and the completions Extension prints a Bash script."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-  { ref = "code.evidence.distributed.inspect", select = { lines = "500-530" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "159-174" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "90-158" } },
-  { ref = "code.evidence-completions.main", select = { lines = "9-15" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1426-1482" } },
-  { ref = "test.evidence-completions.cli", select = { lines = "5-23" } }]
-
-[[claims]]
-id = "important-files"
-select = { heading = "## Important Files" }
-note = "The project has evidence definitions, configuration, shared Ledger records and objects, and participant-local data. Assessment records can accompany evidence files."
-evidence = [
-  { ref = "spec.model", select = { heading = "## Pieces of Knowledge" } },
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "spec.verification", select = { heading = "## Assessment Records" } },
-  { ref = "code.evidence.workspace", select = { lines = "188-255" } },
-  { ref = "code.evidence.layout", select = { lines = "82-100" } },
-  { ref = "code.evidence.layout", select = { lines = "187-198" } },
-  { ref = "code.evidence.adoption", select = { lines = "1-20" } },
-  { ref = "code.evidence.assessment", select = { lines = "104-133" } }]

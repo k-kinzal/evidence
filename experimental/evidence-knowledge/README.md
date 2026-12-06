@@ -64,17 +64,18 @@ evidence knowledge schema ontology > ontology.schema.json
 evidence knowledge schema graph > graph.schema.json
 ```
 
-Validate subjects via `[verify]` (for example `run = ["evidence-knowledge", "verify", "{output}"]`).
-For a hand-written graph, add a Core
-claim for `/ontology` and for each `/entities/ID` and `/statements/ID`. Cite an external
-Evidence pair at the most specific range that supports the text. The reference graph
-uses the following pattern to ground its Ledger definition.
+Validate subjects via `schema` and `[commands.<name>.verify]` (for example
+`run = ["evidence-knowledge", "verify", "{output}"]`).
+For a hand-written graph, add a manual `[[evidence]]` citation for `/ontology` and for
+each `/entities/ID` and `/statements/ID`. Cite an external Evidence pair at the most
+specific range that supports the text. The reference graph uses the following pattern
+to ground its Ledger definition.
 
 ```toml
-[[claims]]
+[[evidence]]
 id = "entities.ledger"
-select = { json_pointer = "/entities/ledger" }
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
+at = "json:/entities/ledger"
+from = [{ ref = "spec.overview", at = "heading:## Components" }]
 ```
 
 Run `evidence knowledge check GRAPH` to check the graph and its claim bindings. Then
@@ -87,22 +88,21 @@ In a project that already has Evidence definitions for `my.ontology` and `my.not
 the following definition creates the graph. Save it as `graph.json.evid`.
 
 ```toml
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "my.graph"
+schema = "graph.schema.json"
+visibility = "public"
 
-[storage]
-encryption = false
+[evidence]
+by = "extract"
+from = { ontology = "my.ontology", notes = "my.notes" }
 
-[verify]
-run = ["evidence-knowledge", "verify", "{output}"]
-
-[[productions]]
-name = "extract"
-writes = ["subject", "claims"]
-namespace = "knowledge"
-inputs = [{ ref = "my.ontology", as = "ontology" }, { ref = "my.notes", as = "notes" }]
+[commands.extract]
 run = ["evidence-knowledge", "generate", "--context", "{context}", "--provider", "codex", "--model", "YOUR_MODEL_ID"]
 timeout = "3m"
+
+[commands.extract.verify]
+run = ["evidence-knowledge", "verify", "{output}"]
 ```
 
 Use an explicit model ID available to your CLI account. Set `--provider claude` to use
@@ -114,15 +114,17 @@ up to 128 KiB of input text per production, and waits up to 120 seconds by defau
 timeout above the provider deadline. Authentication is handled by the installed CLI.
 
 In a project with encryption enabled, mark input pairs intended for model processing
-with `[storage]` and `encryption = false`. Core permits that setting when the input's
+with `visibility = "public"`. Core permits that setting when the input's
 grounds are public. With the example definition, public classification applies to the
 generated graph as well.
 
 Every generated entity and statement needs a quote that resolves uniquely in the
-captured source file and falls within the declared input selection. The generator turns
-those quotes into Core citations. Core validates the candidate against the schema,
-runs the graph verifier, and adopts the subject and generated claims together. A
-matching pin shows which source was used. Assessing whether it supports an extracted
+captured source file and falls within the declared input selection. The generator
+records those validated quotes in the graph's `citations` map against the command's
+declared inputs. Core validates the candidate against `schema`, runs
+`[commands.extract.verify]`, and adopts the subject together with the recorded run
+inputs. Queries resolve each citation against those recorded input snapshots and compare
+them with the current sources. Assessing whether a quote supports an extracted
 interpretation is a separate review.
 
 ```sh

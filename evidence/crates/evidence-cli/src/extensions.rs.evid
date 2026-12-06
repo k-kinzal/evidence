@@ -1,52 +1,42 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-cli.extensions"
+subject = "../../../../crates/evidence-cli/src/extensions.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-13"
+from = "spec.interfaces#heading:## Extensions"
+note = "Extension dispatch on PATH and the introspection used by shell completion."
+
+[[evidence]]
+id = "run-extension"
+at = "lines:15-88"
+from = [
+  "code.evidence-client.extensions#lines:56-90",
+  "spec.interfaces#heading:## Extensions",
+  "spec.extensions#heading:## What Makes Something an Extension",
+]
+note = "Register and call the process adapter, which invokes evidence-NAME with the same ordered arguments, selected directory, and explicitly supplied global settings."
+
+[[evidence]]
+id = "introspect"
+at = "lines:90-158"
+from = ["spec.interfaces#heading:## Extensions", "spec.extensions#heading:## Completions"]
+note = "`--list-cmds`, `--list-cmds=builtins`, and `COMMAND… --completion-helper` list commands, built-in commands only, or a command's options; `--list-cmds` at the top also lists Extensions on PATH."
+
+[[evidence]]
+id = "extensions-on-path"
+at = "lines:160-183"
+from = "spec.interfaces#heading:## Extensions"
+note = "Collects the names of executable `evidence-*` programs on PATH."
+
+[[evidence]]
+id = "executable-name"
+at = "lines:185-201"
+from = ["spec.interfaces#heading:## Extensions", "code.evidence-cli.extensions#lines:160-183"]
+note = "Decides per platform whether a PATH entry is an executable Extension."
+
+[meta]
 title = "crates/evidence-cli/src/extensions.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-cli/src/extensions.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-13" }
-note = "Extension dispatch on PATH and the introspection used by shell completion."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-]
-
-[[claims]]
-id = "run-extension"
-select = { lines = "15-88" }
-note = "Register and call the process adapter, which invokes evidence-NAME with the same ordered arguments, selected directory, and explicitly supplied global settings."
-evidence = [
-  { ref = "code.evidence-client.extensions", select = { lines = "56-90" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
-]
-
-[[claims]]
-id = "introspect"
-select = { lines = "90-158" }
-note = "`--list-cmds`, `--list-cmds=builtins`, and `COMMAND… --completion-helper` list commands, built-in commands only, or a command's options; `--list-cmds` at the top also lists Extensions on PATH."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "spec.extensions", select = { heading = "## Completions" } },
-]
-
-[[claims]]
-id = "extensions-on-path"
-select = { lines = "160-183" }
-note = "Collects the names of executable `evidence-*` programs on PATH."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-]
-
-[[claims]]
-id = "executable-name"
-select = { lines = "185-201" }
-note = "Decides per platform whether a PATH entry is an executable Extension."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-cli.extensions", select = { lines = "160-183" } },
-]

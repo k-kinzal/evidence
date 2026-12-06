@@ -1,23 +1,45 @@
 # Replay
 
-A replay object holds a sealed accepted result. Restoring it verifies the recovered bytes. A fresh execution makes a separate observation and can compare its result with that version.
+A replay object holds a sealed accepted result. Restoring it verifies the recovered bytes.
+A fresh execution makes a separate observation and can compare its result with that version.
 
-## Recovery grants
+## Dual-Wrap DEK Recovery
 
-The project-key grant is the default for confidential content. It works for a private note with no inputs. An explicit `high_entropy_inputs` grant lets another participant open a replay object if it holds every required input version. Choose that grant only for inputs suitable as key material. Short or predictable values can be guessed.
+Every eligible confidential snapshot is encrypted once under a fresh random data
+encryption key (DEK). That DEK is wrapped in up to two ways on the replay record:
+
+- **Project-key wrap (`project_key_wrap`)**: allows any participant holding the project
+  key to unwrap the DEK and open the snapshot, including confidential notes with no
+  inputs.
+- **Dependency-possession wrap (`inputs_wrap`)**: derives a wrapping key from a random
+  salt and the exact bytes of the confidential dependency snapshots listed in `inputs`. A
+  participant who possesses those exact dependency snapshots can unwrap the DEK and open
+  the derived snapshot without needing the project key.
 
 ## When a Replay Object Is Created
 
-An eligible adoption writes the sealed manifest and parts before advancing its Ledger head. An explicit `local_only` grant keeps the accepted snapshot local. An acquisition records how another participant can obtain the source.
+An eligible adoption writes the sealed manifest and parts before advancing its Ledger
+head. Setting `visibility = "local"` keeps the accepted snapshot strictly on the
+originating worktree without writing a replay object. A command with
+`[commands.<name>.reproduce]` records how another participant can reacquire the source
+instead of shipping a replay object.
 
 ## Opening a Version
 
-`evidence update` resolves the selected revision and follows the stored grant. It uses the project key or verifies and uses the recorded input versions. Missing credentials or parts leave the protected content unavailable.
+`evidence update` resolves the selected revision and attempts to unwrap the DEK—first
+with the project key if available, and otherwise via the dependency-possession wrap using
+the exact confidential input snapshots. Missing credentials or missing input snapshots
+leave the protected content unavailable.
 
 ## The Wrong Bytes
 
-Different input bytes cannot open an input-possession payload. Failed authentication leaves existing working files intact.
+Different input bytes cannot open the dependency-possession wrap. Failed authentication
+leaves existing working files intact.
 
 ## Rebuilt Inputs
 
-A participant may reconstruct an acquired input itself. When the reconstructed digest matches the required one, that input can be used for a possession grant. Git and peers supply the same manifests. The status distinguishes a recovered result from an observed execution.
+A participant may reacquire an external input itself via `[commands.<name>.reproduce]`.
+When the reacquired digest matches the recorded snapshot ID, those bytes can unlock
+downstream confidential snapshots via the dependency-possession wrap. Git and peers supply
+the same manifests. Status distinguishes a restored result from a freshly observed
+execution.

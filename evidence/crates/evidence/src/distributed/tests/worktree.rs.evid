@@ -1,81 +1,81 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence.distributed.worktree"
+subject = "../../../../../../crates/evidence/src/distributed/tests/worktree.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-module-header-and-fixtures"
+at = "lines:1-26"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.merge#lines:19-155",
+  "code.evidence.distributed.worktree#lines:493-499",
+]
+note = "A fixture definition record and a helper that records a conflict on `title`."
+
+[[evidence]]
+id = "test-wider-conflict-supersedes"
+at = "lines:28-66"
+from = [
+  "spec.ledger#heading:## History",
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.worktree#lines:518-553",
+  "code.evidence.distributed.worktree#lines:2141-2171",
+]
+note = "A conflict covering more concurrent edits supersedes an earlier one as head, keeps the base, and its resolution becomes the single head; the log of the branch contains every version except the superseded conflict, which only `--all` shows."
+
+[[evidence]]
+id = "test-replay-base-needs-exact-inputs"
+at = "lines:68-116"
+from = [
+  "spec.reproduction#heading:## Replay",
+  "spec.ledger#heading:## Confidentiality",
+  "code.evidence.distributed.worktree#lines:970-1004",
+]
+note = "The encrypted base of a conflict opens from its replay object with the exact input bytes and not with different ones, and reading it writes no working file."
+
+[[evidence]]
+id = "test-version-prefixes"
+at = "lines:118-168"
+from = [
+  "spec.ledger#heading:## Immutability",
+  "spec.ledger#heading:## History",
+  "code.evidence.distributed.worktree#lines:2108-2180",
+]
+note = "Version prefixes are scoped to the evidence ID, case-insensitive with or without `sha256:`, refused when ambiguous or not hexadecimal; the default version is refused while concurrent versions exist."
+
+[[evidence]]
+id = "test-push-to-same-store"
+at = "lines:170-214"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:### Structure Without Content",
+  "code.evidence.distributed.worktree#lines:1489-1538",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+]
+note = "A private hand-written root is reported local-only with its reason, and pushing to the participant's own store sends nothing and changes neither records, view, nor files."
+
+[[evidence]]
+id = "test-invalid-remote-stops-update"
+at = "lines:216-470"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:## Atomicity",
+  "code.evidence.distributed.worktree#lines:555-566",
+  "code.evidence.distributed.mod#lines:96-187",
+]
+note = "An invalid remote name fails the update before any version is adopted or any file changes; with a valid remote the update succeeds without a new version."
+
+[[evidence]]
+id = "test-switch-refusals"
+at = "lines:472-534"
+from = [
+  "spec.ledger#heading:### Branches",
+  "code.evidence.distributed.worktree#lines:1722-1791",
+  "code.evidence.distributed.worktree#lines:1914-1980",
+]
+note = "Switching to a missing branch, a name that belongs to two lines, or a branch with unresolved concurrent versions is refused and leaves the branch, view, and working files unchanged."
+
+[meta]
 title = "crates/evidence/src/distributed/tests/worktree.rs"
 tags = ["test"]
-subject = "../../../../../../crates/evidence/src/distributed/tests/worktree.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-module-header-and-fixtures"
-select = { lines = "1-26" }
-note = "A fixture definition record and a helper that records a conflict on `title`."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "19-155" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "493-499" } },
-]
-
-[[claims]]
-id = "test-wider-conflict-supersedes"
-select = { lines = "28-66" }
-note = "A conflict covering more concurrent edits supersedes an earlier one as head, keeps the base, and its resolution becomes the single head; the log of the branch contains every version except the superseded conflict, which only `--all` shows."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "518-553" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2141-2171" } },
-]
-
-[[claims]]
-id = "test-replay-base-needs-exact-inputs"
-select = { lines = "68-116" }
-note = "The encrypted base of a conflict opens from its replay object with the exact input bytes and not with different ones, and reading it writes no working file."
-evidence = [
-  { ref = "spec.reproduction", select = { heading = "## Replay" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "970-1004" } },
-]
-
-[[claims]]
-id = "test-version-prefixes"
-select = { lines = "118-168" }
-note = "Version prefixes are scoped to the evidence ID, case-insensitive with or without `sha256:`, refused when ambiguous or not hexadecimal; the default version is refused while concurrent versions exist."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "2108-2180" } },
-]
-
-[[claims]]
-id = "test-push-to-same-store"
-select = { lines = "170-214" }
-note = "A private hand-written root is reported local-only with its reason, and pushing to the participant's own store sends nothing and changes neither records, view, nor files."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-]
-
-[[claims]]
-id = "test-invalid-remote-stops-update"
-select = { lines = "216-470" }
-note = "An invalid remote name fails the update before any version is adopted or any file changes; with a valid remote the update succeeds without a new version."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "555-566" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "96-187" } },
-]
-
-[[claims]]
-id = "test-switch-refusals"
-select = { lines = "472-534" }
-note = "Switching to a missing branch, a name that belongs to two lines, or a branch with unresolved concurrent versions is refused and leaves the branch, view, and working files unchanged."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1722-1791" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1914-1980" } },
-]

@@ -1,18 +1,17 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-graph.main"
+subject = "../../../../crates/evidence-graph/src/main.rs"
+visibility = "public"
+
+[evidence]
+id = "cli-entry"
+from = [
+  "agents#heading:## Architecture",
+  "spec.interfaces#heading:## Extensions",
+  "code.evidence-graph.lib",
+]
+note = "Executable `evidence-graph` adapter parsing `-C`, `--json`/`EVIDENCE_JSON`, and an optional GQL query and invoking `GraphExtension`."
+
+[meta]
 title = "crates/evidence-graph/src/main.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-graph/src/main.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "cli-entry"
-select = { whole = true }
-note = "Executable `evidence-graph` adapter parsing `-C`, `--json`/`EVIDENCE_JSON`, and an optional GQL query and invoking `GraphExtension`."
-evidence = [
-  { ref = "agents", select = { heading = "## Architecture" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-  { ref = "code.evidence-graph.lib", select = { whole = true } },
-]

@@ -1,17 +1,13 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "manifest.evidence-schema"
+subject = "../../../crates/evidence-schema/Cargo.toml"
+visibility = "public"
+
+[evidence]
+id = "manifest"
+from = ["spec.overview#heading:## Components", "spec.interfaces#heading:## Validation"]
+note = "Single-purpose workspace binary crate for writing and checking published JSON Schemas."
+
+[meta]
 title = "crates/evidence-schema/Cargo.toml"
 tags = ["manifest"]
-subject = "../../../crates/evidence-schema/Cargo.toml"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "manifest"
-select = { whole = true }
-note = "Single-purpose workspace binary crate for writing and checking published JSON Schemas."
-evidence = [
-  { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "spec.interfaces", select = { heading = "## Validation" } },
-]

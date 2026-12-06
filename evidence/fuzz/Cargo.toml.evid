@@ -1,26 +1,26 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "manifest.fuzz"
-title = "fuzz/Cargo.toml"
-tags = ["manifest"]
 subject = "../../fuzz/Cargo.toml"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "dependencies"
-select = { lines = "10-13" }
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
+at = "lines:10-13"
+from = "spec.overview#heading:## Components"
 note = "The fuzz targets use only the Core's file-format interface and the generic span-select crate."
 
-[[claims]]
+[[evidence]]
 id = "bin-evid-parse"
-select = { lines = "18-23" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
+at = "lines:18-23"
+from = "spec.interfaces#heading:## Validation"
 note = "Declares the target that feeds arbitrary text to evidence file validation."
 
-[[claims]]
+[[evidence]]
 id = "bin-selectors"
-select = { lines = "25-30" }
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Selectors" } }]
+at = "lines:25-30"
+from = "spec.interfaces#heading:## Selectors"
 note = "Declares the target that resolves arbitrary selectors against arbitrary documents."
+
+[meta]
+title = "fuzz/Cargo.toml"
+tags = ["manifest"]

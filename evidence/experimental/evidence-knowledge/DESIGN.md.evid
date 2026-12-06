@@ -1,39 +1,32 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "design.evidence-knowledge"
+subject = "../../../experimental/evidence-knowledge/DESIGN.md"
+visibility = "public"
+
+[[evidence]]
+id = "record-boundaries"
+at = "heading:## Record boundaries"
+from = [
+  "spec.model#heading:## Claims and Citations",
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.ledger#heading:## History",
+]
+
+[[evidence]]
+id = "execution"
+at = "heading:## Execution and publication"
+from = [
+  "spec.updating#heading:## What a Run Sees",
+  "spec.updating#heading:## Conditions for Adoption",
+  "spec.ledger#heading:## Confidentiality",
+  "agents#heading:### Verification of Evidence Correctness",
+]
+
+[[evidence]]
+id = "validation"
+at = "heading:## Validation experiment"
+from = ["test.evidence-knowledge.workflow", "knowledge.evidence-decisions"]
+
+[meta]
 title = "evidence-knowledge/DESIGN.md"
 tags = ["knowledge", "experimental"]
-subject = "../../../experimental/evidence-knowledge/DESIGN.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "record-boundaries"
-select = { heading = "## Record boundaries" }
-evidence = [
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "spec.model", select = { heading = "## The Knowledge Graph" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-]
-
-[[claims]]
-id = "execution"
-select = { heading = "## Execution and publication" }
-evidence = [
-  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-  { ref = "spec.updating", select = { heading = "## Conditions for Adoption" } },
-  { ref = "spec.ledger", select = { heading = "## Confidentiality" } },
-  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
-]
-
-[[claims]]
-id = "validation"
-select = { heading = "## Validation experiment" }
-evidence = [
-  { ref = "test.evidence-knowledge.workflow" },
-  { ref = "knowledge.evidence-decisions" },
-]
-
-[[primary]]
-select = { heading = "## Research" }
-note = "Author's research notes with links to the primary standards and publications reviewed."

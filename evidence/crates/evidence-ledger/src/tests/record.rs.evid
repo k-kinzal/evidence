@@ -1,18 +1,20 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.tests.record"
+subject = "../../../../../crates/evidence-ledger/src/tests/record.rs"
+visibility = "public"
+
+[evidence]
+id = "test-addressed-records-immutable"
+at = "lines:90-131"
+from = [
+  "spec.ledger#heading:## Immutability",
+  "spec.ledger#heading:## The Object Store",
+  "code.evidence-ledger.fs#lines:10-55",
+  "code.evidence.distributed.record#lines:386-443",
+  "code.evidence-ledger.objects.store#lines:742-936",
+]
+note = "Addressed files are written create-only, a different write to the same address is refused without changing the file, reads are bounded, and the inventory skips foreign names."
+
+[meta]
 title = "crates/evidence-ledger/src/tests/record.rs"
 tags = ["code"]
-subject = "../../../../../crates/evidence-ledger/src/tests/record.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-addressed-records-immutable"
-select = { lines = "90-131" }
-note = "Addressed files are written create-only, a different write to the same address is refused without changing the file, reads are bounded, and the inventory skips foreign names."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-  { ref = "code.evidence-ledger.fs", select = { lines = "10-55" } }, { ref = "code.evidence.distributed.record", select = { lines = "386-443" } }, { ref = "code.evidence-ledger.objects.store", select = { lines = "742-936" } },
-]

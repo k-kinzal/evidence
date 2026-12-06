@@ -734,16 +734,35 @@ fn evidence(wiki: &Wiki, i: usize) -> Value {
             })
         })
         .collect();
+    let producer = pair.file.subject_producer();
     let productions: Vec<Value> = s
         .productions
         .iter()
         .map(|prod| {
-            let def = pair.file.production(&prod.name);
-            let locator = pair.file.state.as_ref().and_then(|st| st.runs.get(&prod.name)).map(|r| r.locator.clone());
+            let matching = producer.filter(|(_, name, _)| *name == prod.name);
+            let cmd = matching.and_then(|(_, _, cmd)| cmd);
+            let inputs = matching.map(|(entry, _, _)| {
+                entry
+                    .from
+                    .refs()
+                    .into_iter()
+                    .map(|r| {
+                        pair.resolve_target(r.target())
+                            .unwrap_or(r.target())
+                            .to_owned()
+                    })
+                    .collect::<Vec<_>>()
+            });
+            let locator = pair
+                .file
+                .state
+                .as_ref()
+                .and_then(|st| st.runs.get(&prod.name))
+                .map(|r| r.locator.clone());
             json!({
                 "name": prod.name,
-                "run": def.map(|d| d.run.clone()),
-                "inputs": def.map(|d| d.inputs.iter().map(|r| r.id().to_owned()).collect::<Vec<_>>()),
+                "run": cmd.map(|d| d.run.clone()),
+                "inputs": inputs,
                 "locator": locator,
                 "last_success": prod.succeeded_at.map(|t| t.to_string()),
                 "reasons": prod.reasons.iter().map(|r| r.message.clone()).collect::<Vec<_>>(),
@@ -763,7 +782,6 @@ fn evidence(wiki: &Wiki, i: usize) -> Value {
         "content": s.content,
         "reasons": s.reasons.iter().map(|r| r.message.clone()).collect::<Vec<_>>(),
         "claims": claims,
-        "primary": p.primary,
         "productions": productions,
         "cited_by": cited_by,
         "author": p.author,

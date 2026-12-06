@@ -1,51 +1,48 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.getting-started.about-version-control"
+subject = "../../../../docs/book/getting-started/about-version-control.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-16"
+from = ["agents#heading:## Vision", "spec.overview#heading:## The Problem"]
+note = "Top-anchored: documents rest on changing material and nothing warns when it changes; tracking those dependencies is the problem the vision and the overview state."
+
+[[evidence]]
+id = "dated-copies"
+at = "heading:## Dated Copies and \"Last Updated\" Fields"
+from = [
+  "spec.overview#heading:## The Problem",
+  "spec.freshness#heading:## Judgments and What They Depend On",
+]
+note = "A date says when a document was edited, not whether what it rests on has changed; currency is defined by the versions a judgment depends on."
+
+[[evidence]]
+id = "citations"
+at = "heading:## Citations"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "spec.overview#heading:## The Problem",
+  "spec.model#heading:## Claims and Citations",
+  "spec.updating#heading:## Propagation",
+]
+note = "A traditional citation records only what was consulted and stops at one hop; Evidence's citations name parts and propagate along the graph."
+
+[[evidence]]
+id = "dependency-system-for-knowledge"
+at = "heading:## The Dependency System for Knowledge"
+from = [
+  "agents#heading:## Vision",
+  "agents#heading:#### Decentralization",
+  "spec.overview#heading:## Three Purposes",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.update#lines:588-612",
+  "code.evidence.update#lines:614-691",
+  "code.evidence.status#lines:801-822",
+]
+note = "Evidence produces and maintains knowledge from its grounds: generated knowledge is rebuilt when its inputs change, written knowledge is reported down to the claim whose source changed, and the ledger under it keeps history without a central server; the vision, the purposes, and the update and status code show this."
+
+[meta]
 title = "About Knowledge Dependencies"
 tags = ["docs"]
-subject = "../../../../docs/book/getting-started/about-version-control.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-16" }
-note = "Top-anchored: documents rest on changing material and nothing warns when it changes; tracking those dependencies is the problem the vision and the overview state."
-evidence = [
-  { ref = "agents", select = { heading = "## Vision" } },
-  { ref = "spec.overview", select = { heading = "## The Problem" } },
-]
-
-[[claims]]
-id = "dated-copies"
-select = { heading = "## Dated Copies and \"Last Updated\" Fields" }
-note = "A date says when a document was edited, not whether what it rests on has changed; currency is defined by the versions a judgment depends on."
-evidence = [
-  { ref = "spec.overview", select = { heading = "## The Problem" } },
-  { ref = "spec.freshness", select = { heading = "## Judgments and What They Depend On" } },
-]
-
-[[claims]]
-id = "citations"
-select = { heading = "## Citations" }
-note = "A traditional citation records only what was consulted and stops at one hop; Evidence's citations name parts and propagate along the graph."
-evidence = [
-  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
-  { ref = "spec.overview", select = { heading = "## The Problem" } },
-  { ref = "spec.model", select = { heading = "## Claims and Citations" } },
-  { ref = "spec.updating", select = { heading = "## Propagation" } },
-]
-
-[[claims]]
-id = "dependency-system-for-knowledge"
-select = { heading = "## The Dependency System for Knowledge" }
-note = "Evidence produces and maintains knowledge from its grounds: generated knowledge is rebuilt when its inputs change, written knowledge is reported down to the claim whose source changed, and the ledger under it keeps history without a central server; the vision, the purposes, and the update and status code show this."
-evidence = [
-  { ref = "agents", select = { heading = "## Vision" } },
-  { ref = "agents", select = { heading = "#### Decentralization" } },
-  { ref = "spec.overview", select = { heading = "## Three Purposes" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.update", select = { lines = "588-612" } },
-  { ref = "code.evidence.update", select = { lines = "614-691" } },
-  { ref = "code.evidence.status", select = { lines = "801-822" } },
-]

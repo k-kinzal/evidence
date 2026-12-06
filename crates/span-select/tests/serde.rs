@@ -9,8 +9,12 @@ struct Wrapper {
 }
 
 #[test]
-fn toml_inline_tables() {
+fn toml_shorthand_and_inline_tables() {
     let cases = [
+        (
+            "select = \"lines:40-58\"",
+            Selector::Lines("40-58".parse().unwrap()),
+        ),
         (
             "select = { lines = \"40-58\" }",
             Selector::Lines("40-58".parse().unwrap()),
@@ -20,55 +24,57 @@ fn toml_inline_tables() {
             Selector::Lines("7".parse().unwrap()),
         ),
         (
-            "select = { heading = \"## Impact\" }",
+            "select = \"heading:## Impact\"",
             Selector::Heading("## Impact".into()),
         ),
         (
-            "select = { json_pointer = \"/a/0\" }",
-            Selector::JsonPointer("/a/0".into()),
+            "select = { heading = \"## Impact\" }",
+            Selector::Heading("## Impact".into()),
         ),
+        ("select = \"json:/a/0\"", Selector::Json("/a/0".into())),
+        ("select = { json = \"/a/0\" }", Selector::Json("/a/0".into())),
+        ("select = \"jsonl:/1/a\"", Selector::Jsonl("/1/a".into())),
         (
-            "select = { jsonl_pointer = \"/1/a\" }",
-            Selector::JsonlPointer("/1/a".into()),
+            "select = { jsonl = \"/1/a\" }",
+            Selector::Jsonl("/1/a".into()),
         ),
-        (
-            "select = { yaml_pointer = \"/a/0\" }",
-            Selector::YamlPointer("/a/0".into()),
-        ),
-        (
-            "select = { toml_pointer = \"/a/0\" }",
-            Selector::TomlPointer("/a/0".into()),
-        ),
+        ("select = \"yaml:/a/0\"", Selector::Yaml("/a/0".into())),
+        ("select = { yaml = \"/a/0\" }", Selector::Yaml("/a/0".into())),
+        ("select = \"toml:/a/0\"", Selector::Toml("/a/0".into())),
+        ("select = { toml = \"/a/0\" }", Selector::Toml("/a/0".into())),
+        ("select = \"xpath://p\"", Selector::XPath("//p".into())),
         (
             "select = { xpath = \"//p\" }",
             Selector::XPath("//p".into()),
         ),
+        ("select = \"css:#intro\"", Selector::Css("#intro".into())),
         (
             "select = { css = \"#intro\" }",
             Selector::Css("#intro".into()),
         ),
+        ("select = \"csv:cell=2,3\"", Selector::Csv("cell=2,3".into())),
         (
             "select = { csv = \"cell=2,3\" }",
             Selector::Csv("cell=2,3".into()),
         ),
+        ("select = \"tsv:row=3\"", Selector::Tsv("row=3".into())),
         (
             "select = { tsv = \"row=3\" }",
             Selector::Tsv("row=3".into()),
         ),
         (
-            "select = { text_fragment = \"#:~:text=Intro\" }",
-            Selector::TextFragment("#:~:text=Intro".into()),
+            "select = \"text:#:~:text=Intro\"",
+            Selector::Text("#:~:text=Intro".into()),
         ),
+        (
+            "select = { text = \"#:~:text=Intro\" }",
+            Selector::Text("#:~:text=Intro".into()),
+        ),
+        ("select = \"marker:intro\"", Selector::Marker("intro".into())),
         (
             "select = { marker = \"intro\" }",
             Selector::Marker("intro".into()),
         ),
-        (
-            "select = { command_marker = \"item-1\" }",
-            Selector::CommandMarker("item-1".into()),
-        ),
-        ("select = { whole = true }", Selector::Whole(true)),
-        ("select = { whole = false }", Selector::Whole(false)),
     ];
     for (input, want) in cases {
         let got: Wrapper = toml::from_str(input).unwrap();
@@ -77,6 +83,9 @@ fn toml_inline_tables() {
         let again: Wrapper = toml::from_str(&back).unwrap();
         assert_eq!(again.select, want);
     }
+    assert!(toml::from_str::<Wrapper>("select = \"lines:0-1\"").is_err());
+    assert!(toml::from_str::<Wrapper>("select = \"nope:1\"").is_err());
+    assert!(toml::from_str::<Wrapper>("select = \"no-colon\"").is_err());
     assert!(toml::from_str::<Wrapper>("select = { lines = \"0-1\" }").is_err());
     assert!(
         toml::from_str::<Wrapper>("select = { lines = 0 }")
@@ -85,6 +94,8 @@ fn toml_inline_tables() {
             .contains("line numbers start at 1")
     );
     assert!(toml::from_str::<Wrapper>("select = { nope = 1 }").is_err());
+    assert!(toml::from_str::<Wrapper>("select = { whole = true }").is_err());
+    assert!(toml::from_str::<Wrapper>("select = { json_pointer = \"/a\" }").is_err());
 }
 
 #[cfg(feature = "schemars")]

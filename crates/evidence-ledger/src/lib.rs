@@ -27,7 +27,7 @@ pub use ledger::{BranchManifest, History, Ledger};
 pub use local::{create_key, prepare_key_directory, read_key};
 pub use objects::ObjectId;
 pub use record::{
-    MAIN, MAX_RECORD, Record, RecordLinks, decode_record, encode_record, portable_path,
+    MAIN, MAX_RECORD, Record, RecordLinks, decode_record, encode_record, issue_id, portable_path,
     transfer_bytes, valid_name,
 };
 pub use shared::{

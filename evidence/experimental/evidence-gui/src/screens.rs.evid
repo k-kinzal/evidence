@@ -1,20 +1,19 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-gui.screens"
+subject = "../../../../experimental/evidence-gui/src/screens.rs"
+visibility = "public"
+
+[evidence]
+id = "implementation"
+from = [
+  "design.evidence-gui#heading:## Desktop workspace",
+  "code.evidence-gui.menus",
+  "design.evidence-gui#heading:## Browsing the evidence graph",
+  "design.evidence-gui#heading:## History and synchronization",
+  "design.evidence-gui#heading:## Settings and tooling",
+]
+note = "Shows the workspace, review queue, branches, peers, tools, and operation feedback."
+
+[meta]
 title = "evidence-gui/src/screens.rs"
 tags = ["code", "gui"]
-subject = "../../../../experimental/evidence-gui/src/screens.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "implementation"
-select = { whole = true }
-note = "Shows the workspace, review queue, branches, peers, tools, and operation feedback."
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
-  { ref = "code.evidence-gui.menus" },
-  { ref = "design.evidence-gui", select = { heading = "## Browsing the evidence graph" } },
-  { ref = "design.evidence-gui", select = { heading = "## History and synchronization" } },
-  { ref = "design.evidence-gui", select = { heading = "## Settings and tooling" } },
-]

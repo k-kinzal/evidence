@@ -1,18 +1,17 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-gui.bundle"
+subject = "../../../../experimental/evidence-gui/macos/bundle.sh"
+visibility = "public"
+
+[evidence]
+id = "package"
+from = [
+  "design.evidence-gui#heading:## Desktop workspace",
+  "manifest.evidence-gui",
+  "code.evidence-gui.bundle-info",
+]
+note = "Builds the locked Rust binary and joins it with the bundle metadata for local LaunchServices use."
+
+[meta]
 title = "Build the Evidence Workbench macOS app bundle"
 tags = ["code", "gui", "macos"]
-subject = "../../../../experimental/evidence-gui/macos/bundle.sh"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "package"
-select = { whole = true }
-note = "Builds the locked Rust binary and joins it with the bundle metadata for local LaunchServices use."
-evidence = [
-  { ref = "design.evidence-gui", select = { heading = "## Desktop workspace" } },
-  { ref = "manifest.evidence-gui" },
-  { ref = "code.evidence-gui.bundle-info" },
-]

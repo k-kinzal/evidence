@@ -1,46 +1,40 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence-assess.unit.coverage"
+subject = "../../../../../crates/evidence-assess/src/tests/coverage.rs"
+visibility = "public"
+
+[[evidence]]
+id = "test-header"
+at = "lines:1"
+from = [
+  "spec.verification#heading:## Coverage as a Check",
+  "code.evidence-assess.coverage#lines:1-20",
+]
+note = "Imports the coverage module under test."
+
+[[evidence]]
+id = "test-line-status-labels"
+at = "lines:3-26"
+from = [
+  "spec.verification#heading:## Claim Coverage",
+  "spec.interfaces#heading:### Global Options",
+  "code.evidence-assess.coverage#lines:591-612",
+  "code.evidence-assess.coverage",
+]
+note = "Each line status of claim coverage has the same fixed-width word with and without color."
+
+[[evidence]]
+id = "test-usage-status-labels"
+at = "lines:27-39"
+from = ["spec.verification#heading:## Usage Coverage", "code.evidence-assess.coverage"]
+note = "Each line status of usage coverage has the same fixed-width word with and without color."
+
+[[evidence]]
+id = "test-claim-state-labels"
+at = "lines:40-48"
+from = ["spec.verification#heading:## Claim Coverage", "code.evidence-assess.coverage"]
+note = "Each claim state has the same fixed-width word with and without color."
+
+[meta]
 title = "crates/evidence-assess/src/tests/coverage.rs"
 tags = ["test"]
-subject = "../../../../../crates/evidence-assess/src/tests/coverage.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "test-header"
-select = { lines = "1" }
-note = "Imports the coverage module under test."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Coverage as a Check" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "1-20" } },
-]
-
-[[claims]]
-id = "test-line-status-labels"
-select = { lines = "3-26" }
-note = "Each line status of claim coverage has the same fixed-width word with and without color."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "591-635" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "646-656" } },
-]
-
-[[claims]]
-id = "test-usage-status-labels"
-select = { lines = "27-39" }
-note = "Each line status of usage coverage has the same fixed-width word with and without color."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Usage Coverage" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "658-667" } },
-]
-
-[[claims]]
-id = "test-claim-state-labels"
-select = { lines = "40-51" }
-note = "Each claim state has the same fixed-width word with and without color."
-evidence = [
-  { ref = "spec.verification", select = { heading = "## Claim Coverage" } },
-  { ref = "code.evidence-assess.coverage", select = { lines = "637-644" } },
-]

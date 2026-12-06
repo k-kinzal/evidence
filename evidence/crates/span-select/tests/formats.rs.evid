@@ -1,71 +1,50 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.span-select.formats"
+subject = "../../../../crates/span-select/tests/formats.rs"
+visibility = "public"
+
+[[evidence]]
+id = "yaml"
+at = "lines:7-90"
+from = ["spec.interfaces#heading:### Structured Data Pointers", "code.span-select.yaml"]
+note = "Covers YAML Unicode offsets, JSON value comparison, and unsupported YAML syntax."
+
+[[evidence]]
+id = "toml"
+at = "lines:92-124"
+from = ["spec.interfaces#heading:### Structured Data Pointers", "code.span-select.structured"]
+note = "Checks nested TOML values, table spans, and rejection of split table declarations."
+
+[[evidence]]
+id = "json-lines"
+at = "lines:126-147"
+from = ["spec.interfaces#heading:### Structured Data Pointers", "code.span-select.structured"]
+note = "Checks JSON Lines record numbering and source spans with blank lines and CRLF."
+
+[[evidence]]
+id = "xpath"
+at = "lines:150-195"
+from = ["spec.interfaces#heading:### XML and HTML", "code.span-select.markup"]
+note = "Checks XML source ranges, namespaces, and XPath results that cannot be selected."
+
+[[evidence]]
+id = "css"
+at = "lines:198-222"
+from = ["spec.interfaces#heading:### XML and HTML", "code.span-select.markup"]
+note = "Checks unique explicit HTML element ranges and ambiguous or implicit endings."
+
+[[evidence]]
+id = "tables"
+at = "lines:224-252"
+from = ["spec.interfaces#heading:### Delimited Records", "code.span-select.delimited"]
+note = "Checks CSV and TSV ranges, field values, and multiline quoted records."
+
+[[evidence]]
+id = "text"
+at = "lines:254-283"
+from = ["spec.interfaces#heading:### Text Fragments", "code.span-select.text_fragment"]
+note = "Checks UTF-8 text directives, percent escapes, and ambiguous ranges."
+
+[meta]
 title = "crates/span-select/tests/formats.rs"
 tags = ["tests"]
-subject = "../../../../crates/span-select/tests/formats.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "yaml"
-select = { lines = "7-90" }
-note = "Covers YAML Unicode offsets, JSON value comparison, and unsupported YAML syntax."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
-  { ref = "code.span-select.yaml" },
-]
-
-[[claims]]
-id = "toml"
-select = { lines = "92-124" }
-note = "Checks nested TOML values, table spans, and rejection of split table declarations."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
-  { ref = "code.span-select.structured" },
-]
-
-[[claims]]
-id = "json-lines"
-select = { lines = "126-147" }
-note = "Checks JSON Lines record numbering and source spans with blank lines and CRLF."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Structured Data Pointers" } },
-  { ref = "code.span-select.structured" },
-]
-
-[[claims]]
-id = "xpath"
-select = { lines = "150-195" }
-note = "Checks XML source ranges, namespaces, and XPath results that cannot be selected."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### XML and HTML" } },
-  { ref = "code.span-select.markup" },
-]
-
-[[claims]]
-id = "css"
-select = { lines = "198-222" }
-note = "Checks unique explicit HTML element ranges and ambiguous or implicit endings."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### XML and HTML" } },
-  { ref = "code.span-select.markup" },
-]
-
-[[claims]]
-id = "tables"
-select = { lines = "224-252" }
-note = "Checks CSV and TSV ranges, field values, and multiline quoted records."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Delimited Records" } },
-  { ref = "code.span-select.delimited" },
-]
-
-[[claims]]
-id = "text"
-select = { lines = "254-283" }
-note = "Checks UTF-8 text directives, percent escapes, and ambiguous ranges."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Text Fragments" } },
-  { ref = "code.span-select.text_fragment" },
-]

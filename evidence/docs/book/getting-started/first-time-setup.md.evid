@@ -1,65 +1,65 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.book.getting-started.first-time-setup"
+subject = "../../../../docs/book/getting-started/first-time-setup.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-5"
+from = [
+  "spec.interfaces#heading:### What Belongs in Configuration",
+  "spec.interfaces#heading:### Writing Configuration",
+]
+note = "Top-anchored: configuration is per participant and can be changed at any time with `evidence config`."
+
+[[evidence]]
+id = "where-configuration-lives"
+at = "heading:## Where Configuration Lives"
+from = [
+  "spec.interfaces#heading:### Layers and Precedence",
+  "spec.interfaces#heading:### Writing Configuration",
+  "code.evidence.layout#lines:14-19",
+  "code.evidence.layout#lines:27-45",
+  "code.evidence.layout#lines:82-100",
+  "code.evidence.layout#lines:187-198",
+  "code.evidence.layout#lines:308-324",
+  "code.evidence-cli.commands#lines:548-569",
+  "code.evidence-cli.commands#lines:570-580",
+  "test.evidence-cli.cli#lines:715-756",
+  "test.evidence-cli.cli#lines:758-840",
+]
+note = "The global, project, and local layers with their paths and precedence, the targets of `config set` with `--global` and `--local`, the local file ignored through `.evidence/.gitignore`, and the output of `config path`."
+
+[[evidence]]
+id = "your-identity"
+at = "heading:## Your Identity"
+from = [
+  "agents#heading:#### History",
+  "spec.interfaces#heading:### What Belongs in Configuration",
+  "spec.ledger#heading:## History",
+  "code.evidence.format.config#lines:44-51",
+  "code.evidence.pin#lines:110-119",
+  "code.evidence.distributed.worktree#lines:1412-1456",
+  "code.evidence-cli.commands#lines:455-483",
+]
+note = "`user.name` is recorded as the self-reported author of pins and records and shown by `evidence log`, and plays no part in identities or trust."
+
+[[evidence]]
+id = "checking-your-settings"
+at = "heading:## Checking Your Settings"
+from = [
+  "spec.interfaces#heading:### Layers and Precedence",
+  "spec.interfaces#heading:### What Belongs in Configuration",
+  "code.evidence.layout#lines:126-185",
+  "code.evidence-cli.commands#lines:549-570",
+  "code.evidence-cli.commands#lines:571-580",
+  "code.evidence.format.config#lines:53-63",
+  "code.evidence.format.config#lines:65-83",
+  "code.evidence.format.config#lines:94-108",
+  "test.evidence-cli.cli#lines:715-756",
+]
+note = "`config list --show-origin` prints each effective value with its layer and file, `config get` prints one value, and the other sections of configuration have usable defaults."
+
+[meta]
 title = "First-Time Setup"
 tags = ["docs"]
-subject = "../../../../docs/book/getting-started/first-time-setup.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-5" }
-note = "Top-anchored: configuration is per participant and can be changed at any time with `evidence config`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-]
-
-[[claims]]
-id = "where-configuration-lives"
-select = { heading = "## Where Configuration Lives" }
-note = "The global, project, and local layers with their paths and precedence, the targets of `config set` with `--global` and `--local`, the local file ignored through `.evidence/.gitignore`, and the output of `config path`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-  { ref = "code.evidence.layout", select = { lines = "14-19" } },
-  { ref = "code.evidence.layout", select = { lines = "27-45" } },
-  { ref = "code.evidence.layout", select = { lines = "82-100" } },
-  { ref = "code.evidence.layout", select = { lines = "187-198" } },
-  { ref = "code.evidence.layout", select = { lines = "308-324" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "548-569" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "570-592" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "758-840" } },
-]
-
-[[claims]]
-id = "your-identity"
-select = { heading = "## Your Identity" }
-note = "`user.name` is recorded as the self-reported author of pins and records and shown by `evidence log`, and plays no part in identities or trust."
-evidence = [
-  { ref = "agents", select = { heading = "#### History" } },
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-  { ref = "code.evidence.format.config", select = { lines = "44-51" } },
-  { ref = "code.evidence.pin", select = { lines = "110-119" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1412-1456" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "455-483" } },
-]
-
-[[claims]]
-id = "checking-your-settings"
-select = { heading = "## Checking Your Settings" }
-note = "`config list --show-origin` prints each effective value with its layer and file, `config get` prints one value, and the other sections of configuration have usable defaults."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.layout", select = { lines = "126-185" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "549-570" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "571-584" } },
-  { ref = "code.evidence.format.config", select = { lines = "53-63" } },
-  { ref = "code.evidence.format.config", select = { lines = "65-83" } },
-  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
-  { ref = "test.evidence-cli.cli", select = { lines = "715-756" } },
-]

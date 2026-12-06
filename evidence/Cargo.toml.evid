@@ -1,27 +1,27 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "manifest.workspace"
-title = "Workspace manifest"
-description = "The Cargo workspace: its member crates, shared package metadata, and dependencies."
-tags = ["code", "manifest"]
 subject = "../Cargo.toml"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "members"
-select = { lines = "3-29" }
-evidence = [
-  { ref = "spec.overview", select = { heading = "## Components" } },
-  { ref = "spec.extensions", select = { heading = "## Experimental Applications" } },
-  { ref = "manifest.evidence-knowledge" },
-  { ref = "manifest.evidence-wiki" },
-  { ref = "manifest.evidence-gui" },
+at = "lines:3-29"
+from = [
+  "spec.overview#heading:## Components",
+  "spec.extensions#heading:## Experimental Applications",
+  "manifest.evidence-knowledge",
+  "manifest.evidence-wiki",
+  "manifest.evidence-gui",
 ]
 note = "The workspace includes support crates and experimental extensions. Default builds select the regular commands and libraries."
 
-[[claims]]
+[[evidence]]
 id = "dependencies"
-select = { lines = "53-59" }
-evidence = [{ ref = "spec.overview", select = { heading = "## Components" } }]
+at = "lines:53-59"
+from = "spec.overview#heading:## Components"
 note = "Shared declarations for support crates, Core, and the client, following the workspace dependency direction."
+
+[meta]
+title = "Workspace manifest"
+description = "The Cargo workspace: its member crates, shared package metadata, and dependencies."
+tags = ["code", "manifest"]

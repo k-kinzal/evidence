@@ -50,7 +50,7 @@ The health is one of these states, roughly in order of how much action they requ
 | Health | Meaning | What to do |
 |---|---|---|
 | `ok` | Everything matches its records (not printed) | Nothing |
-| `due` | A production's `interval` has passed since its last run | `evidence update` |
+| `due` | A command's `refresh.interval` has passed since its last run | `evidence update` |
 | `stale` | An input, a cited source, the claimed text, or a definition changed since the last run or pin, or a claim was never pinned | `evidence update` for productions; for claims, revise if needed and run `evidence update --pin` |
 | `modified` | A produced subject was edited after Evidence adopted it | `evidence update` restores the adopted version; fix the input or production instead if the edit was right |
 | `missing` | The subject does not exist | `evidence update` runs or restores it; for an editable subject, create the file |
@@ -83,17 +83,16 @@ triggered by elapsed time instead of a change.*
 
 Below the pairs, `evidence status` prints *diagnostics*—problems with the evidence files
 themselves. Each has a severity, a stable code in brackets, the file path, and often a line
-number. Suppose you misspell a field in `card`'s production:
+number. Suppose you misspell a field in `card`'s command:
 
 ```toml
-[[productions]]
-name = "render"
+[commands.render]
 titel = "Score card"
 ```
 
 ```console
 $ evidence status
-error[schema] reports/card.txt.evid:4 /productions/0: Additional properties are not allowed ('titel' was unexpected)
+error[schema] reports/card.txt.evid: unknown field `titel`, expected one of `run`, `stdout`, `stdin`, `env`, `cwd`, `timeout`, `verify`, `reproduce`, `refresh`
 ```
 
 Fix the field name, and the diagnostic disappears. Because diagnostics appear in
@@ -104,30 +103,32 @@ Other diagnostics you're likely to see:
 ```text
 error[duplicate-id] data/scores.csv.evid: id `scores` is already used by data/dup.csv.evid
 error[unknown-ref] reports/summary.md.evid: references unknown evidence `totals`
-error[placeholder] reports/total.txt.evid:9 /productions/0/run/2: unknown placeholder `{ s += $2 }` (known: …)
-error[claim-broken] reports/summary.md.evid: claim `leader`: range heading=## Leader: heading `## Leader` not found
+error[placeholder] reports/total.txt.evid:10 /commands/sum/run/2: unknown placeholder `{ s += $2 }` (known: …)
+error[claim-broken] reports/summary.md.evid: evidence `leader`: range heading:## Leader: heading `## Leader` not found
 warning[missing-subject] data/dup.csv.evid: subject data/dup.csv does not exist yet
 ```
 
 A duplicate ID usually happens when you copy an evidence file to start a new one and forget
-to change the `id`. Give the copy an ID of its own.
+to change or remove its `id`. Give the copy an ID of its own, or omit `id` to let Ledger
+issue an opaque identifier.
 
 For live validation and completion while editing, point your editor at the JSON Schema
-`schemas/evid.schema.json` in the Evidence repository.
+`schemas/v1/evid.schema.json` in the Evidence repository (referenced by `"$schema"` at the
+top of every evidence file).
 
 ## Sharing Problems
 
 Two more kinds of lines concern sharing rather than freshness, and appear after the pairs:
 
 ```text
-local-only  scores  the private editable subject has no replay inputs
+local-only  scores  `visibility = "local"` keeps this subject on its worktree
 conflict  summary  unresolved concurrent versions
 ```
 
 `local-only` means other projects can receive the record of the current version, but not its
-content. The usual cause is encryption, as you saw in
-[Getting an Evidence Project](getting-a-project.md), and the reason names the cause.
-[Storage Policy](../customizing/storage-policy.md) explains the choices.
+content—for example when `visibility = "local"` is set or when an acquisition has no
+`reproduce.run` command. [Storage Policy](../customizing/storage-policy.md) explains the
+choices.
 
 `conflict` means two versions of a pair were recorded concurrently—on different branches or
 by different people—and Evidence couldn't combine them automatically. That is the subject of

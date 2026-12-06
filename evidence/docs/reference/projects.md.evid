@@ -1,20 +1,20 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.projects"
+subject = "../../../docs/reference/projects.md"
+visibility = "public"
+
+[evidence]
+id = "commands"
+at = "lines:1-9"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence-cli.cli#lines:41-57",
+  "doc.reference.evidence-init#lines:1",
+  "doc.reference.evidence-clone#lines:1",
+]
+note = "Navigational: `init` creates `.evidence/` or a bare peer and `clone` creates a working copy with `origin` and updates it, summarized from the two reference pages and the command table."
+
+[meta]
 title = "Getting and Creating Projects"
 tags = ["docs"]
-subject = "../../../docs/reference/projects.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "commands"
-select = { lines = "1-9" }
-note = "Navigational: `init` creates `.evidence/` or a bare peer and `clone` creates a working copy with `origin` and updates it, summarized from the two reference pages and the command table."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "41-57" } },
-  { ref = "doc.reference.evidence-init", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-clone", select = { lines = "1" } },
-]

@@ -1,112 +1,99 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-cli.cli"
+subject = "../../../../crates/evidence-cli/src/cli.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-6"
+from = "spec.interfaces#heading:## The Command Line"
+note = "Declares the command line with clap."
+
+[[evidence]]
+id = "global-options"
+at = "lines:8-28"
+from = ["spec.interfaces#heading:### Global Options", "spec.interfaces#heading:## Extensions"]
+note = "The global options `-C DIR`, `--json`, `--color`, and repeatable `-v`, available before and after every built-in command, and the pointer to Extensions on PATH."
+
+[[evidence]]
+id = "color-choice"
+at = "lines:30-39"
+from = "spec.interfaces#heading:### Global Options"
+note = "The values of `--color`: `auto` uses colors only on a terminal without `NO_COLOR`."
+
+[[evidence]]
+id = "command-init"
+at = "lines:41-50"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.ledger#heading:## Participants and Synchronization",
+]
+note = "The built-in command list begins with `init [PATH]` and `--bare`."
+
+[[evidence]]
+id = "commands-transfer"
+at = "lines:51-57"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.ledger#heading:## Participants and Synchronization",
+]
+note = "`clone REMOTE [DIR]` and `push [REMOTE]`, the commands that transfer records between participants."
+
+[[evidence]]
+id = "commands-branches"
+at = "lines:58-74"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.ledger#heading:### Branches",
+  "spec.ledger#heading:### Merging and Conflicts",
+]
+note = "`branch [NAME] [-d]`, `switch`, `merge`, and `resolve ID [--take SIDE]`."
+
+[[evidence]]
+id = "commands-history"
+at = "lines:75-95"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.ledger#heading:## Immutability",
+  "spec.ledger#heading:## History",
+]
+note = "`revert ID[@VERSION]`, `log ID` with `--branch` or `--all`, and `diff TARGET [OTHER]` with `--definition`, `--subject`, `--stat`; these options of `log` and `diff` are not described in the spec."
+
+[[evidence]]
+id = "command-gc"
+at = "lines:96-97"
+from = ["spec.interfaces#heading:### Commands", "spec.ledger#heading:## The Object Store"]
+note = "`gc` verifies and collects the object store."
+
+[[evidence]]
+id = "commands-graph-and-extension"
+at = "lines:98-112"
+from = ["spec.interfaces#heading:### Commands", "spec.interfaces#heading:## Extensions"]
+note = "`update`, `status`, `graph [QUERY]`, `config`, and the catch-all that makes every other name an Extension."
+
+[[evidence]]
+id = "update-args"
+at = "lines:114-139"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.interfaces#heading:### Targets",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+  "spec.updating#heading:## Updating and Pinning",
+  "spec.updating#heading:## Order and Parallelism",
+  "spec.ledger#heading:## Participants and Synchronization",
+]
+note = "The options of `update`: targets, `--force`, `--isolated`, `--offline`, `--branch`, `--pin TARGET…` (exclusive with targets, `--force`, `--isolated`, `--jobs`), `--dry-run`, and `--jobs`."
+
+[[evidence]]
+id = "config-command"
+at = "lines:141-169"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.interfaces#heading:### Layers and Precedence",
+  "spec.interfaces#heading:### Writing Configuration",
+]
+note = "`config list [--show-origin]`, `config get KEY`, `config set KEY VALUE [--global|--local]`, and `config path`."
+
+[meta]
 title = "crates/evidence-cli/src/cli.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-cli/src/cli.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-6" }
-note = "Declares the command line with clap."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "## The Command Line" } },
-]
-
-[[claims]]
-id = "global-options"
-select = { lines = "8-28" }
-note = "The global options `-C DIR`, `--json`, `--color`, and repeatable `-v`, available before and after every built-in command, and the pointer to Extensions on PATH."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-]
-
-[[claims]]
-id = "color-choice"
-select = { lines = "30-39" }
-note = "The values of `--color`: `auto` uses colors only on a terminal without `NO_COLOR`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-]
-
-[[claims]]
-id = "command-init"
-select = { lines = "41-50" }
-note = "The built-in command list begins with `init [PATH]` and `--bare`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-]
-
-[[claims]]
-id = "commands-transfer"
-select = { lines = "51-57" }
-note = "`clone REMOTE [DIR]` and `push [REMOTE]`, the commands that transfer records between participants."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-]
-
-[[claims]]
-id = "commands-branches"
-select = { lines = "58-74" }
-note = "`branch [NAME] [-d]`, `switch`, `merge`, and `resolve ID [--take SIDE]`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-]
-
-[[claims]]
-id = "commands-history"
-select = { lines = "75-95" }
-note = "`revert ID[@VERSION]`, `log ID` with `--branch` or `--all`, and `diff TARGET [OTHER]` with `--definition`, `--subject`, `--stat`; these options of `log` and `diff` are not described in the spec."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "spec.ledger", select = { heading = "## History" } },
-]
-
-[[claims]]
-id = "command-gc"
-select = { lines = "96-97" }
-note = "`gc` verifies and collects the object store."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.ledger", select = { heading = "## The Object Store" } },
-]
-
-[[claims]]
-id = "commands-graph-and-extension"
-select = { lines = "98-112" }
-note = "`update`, `status`, `graph [QUERY]`, `config`, and the catch-all that makes every other name an Extension."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "## Extensions" } },
-]
-
-[[claims]]
-id = "update-args"
-select = { lines = "114-139" }
-note = "The options of `update`: targets, `--force`, `--isolated`, `--offline`, `--branch`, `--pin TARGET…` (exclusive with targets, `--force`, `--isolated`, `--jobs`), `--dry-run`, and `--jobs`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "### Targets" } },
-  { ref = "spec.updating", select = { heading = "## Forced, Offline, and Dry-Run Updates" } },
-  { ref = "spec.updating", select = { heading = "## Updating and Pinning" } },
-  { ref = "spec.updating", select = { heading = "## Order and Parallelism" } },
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-]
-
-[[claims]]
-id = "config-command"
-select = { lines = "141-169" }
-note = "`config list [--show-origin]`, `config get KEY`, `config set KEY VALUE [--global|--local]`, and `config path`."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "spec.interfaces", select = { heading = "### Layers and Precedence" } },
-  { ref = "spec.interfaces", select = { heading = "### Writing Configuration" } },
-]

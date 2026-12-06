@@ -21,9 +21,9 @@ pub(super) use evidence_ledger::{MAIN, MAX_RECORD, valid_name};
 pub enum RecordKind {
     /// A definition was changed.
     Define,
-    /// A production's result was adopted.
+    /// A command's result was adopted.
     Run,
-    /// A hand-edited subject or its claims were pinned.
+    /// A hand-edited subject or its evidence entries were pinned.
     Pin,
     /// A branch or concurrent versions were combined.
     Merge,
@@ -38,19 +38,25 @@ pub enum RecordKind {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Acquisition {
-    pub(crate) production: String,
+    pub(crate) command: String,
     pub(crate) locator: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) proof: Option<crate::replay::AcquisitionProof>,
 }
 
 impl Acquisition {
-    pub(super) fn matches(&self, writer: Option<&format::Production>) -> bool {
-        writer.is_some_and(|p| {
-            p.is_acquisition()
-                && p.name == self.production
-                && !p.reconstruct.is_empty()
-                && p.locator.keys().eq(self.locator.keys())
+    pub(crate) fn matches(
+        &self,
+        producer: Option<(&format::EvidenceEntry, &str, Option<&format::Command>)>,
+    ) -> bool {
+        producer.is_some_and(|(_, name, cmd)| {
+            name == self.command
+                && cmd.is_some_and(|c| {
+                    c.can_reacquire()
+                        && c.reproduce
+                            .as_ref()
+                            .is_some_and(|r| r.locate.keys().eq(self.locator.keys()))
+                })
         })
     }
 }
@@ -196,12 +202,13 @@ impl Record {
         self.envelope = None;
         let doc = document::definition_in(&self.definition)
             .ok_or_else(|| Error::Invalid("invalid definition".into()))?;
-        let encryption = doc
-            .get("storage")
-            .and_then(|s| s.get("encryption"))
-            .and_then(toml::Value::as_bool);
+        let requested_encrypted = doc
+            .get("visibility")
+            .and_then(toml::Value::as_str)
+            .map(|vis| vis != "public");
         let public_root = self.dependencies.is_empty()
-            && !encryption.unwrap_or_else(|| layout.config().config.store.encryption_enabled());
+            && !requested_encrypted
+                .unwrap_or_else(|| layout.config().config.store.encryption_enabled());
         let published_plain = self.adoption.plain.is_some_and(|plain| {
             serde_json::to_vec(&doc).is_ok_and(|bytes| plain.definition == ObjectId::of(&bytes))
         });
@@ -335,7 +342,6 @@ impl evidence_ledger::Record for Record {
                 self.adoption.plain.is_none()
                     || run.subject.is_none()
                     || run.run.is_some()
-                    || run.claims.is_some()
                     || !run.locator.is_empty()
                     || run.subject_storage != Some(format::SnapshotStorage::Plain)
                     || run.inputs.values().any(|input| {
@@ -385,29 +391,17 @@ impl evidence_ledger::Record for Record {
         let Some(file) = parsed.file else {
             return Err(invalid());
         };
-        if file.id != self.id
-            || file.subject.as_ref().is_some_and(|subject| {
-                subject_relative(path, subject).is_none()
-                    && self.local_only.as_deref() != Some(EXTERNAL_SUBJECT)
-            })
-        {
+        if file.subject.as_ref().is_some_and(|subject| {
+            subject_relative(path, subject).is_none()
+                && self.local_only.as_deref() != Some(EXTERNAL_SUBJECT)
+        }) {
             return Err(invalid());
         }
-        // Verify public dependency header covers every dependency declared in the definition.
-        for dep in file
-            .productions
-            .iter()
-            .flat_map(|p| p.inputs.iter())
-            .chain(file.claims.iter().flat_map(|c| c.evidence.iter()))
-            .map(format::Reference::id)
-            .filter(|&id| id != self.id)
-        {
-            if !self.dependencies.contains(dep) {
-                return Err(invalid());
-            }
-        }
-        let source = file.subject_writer().filter(|p| p.is_acquisition());
-        if source.is_some()
+        let producer = file.subject_producer();
+        let has_reproduce = producer
+            .and_then(|(_, _, cmd)| cmd)
+            .is_some_and(format::Command::has_reproduce);
+        if has_reproduce
             && (self.adoption.plain.is_some()
                 || self.adoption.replay.is_some()
                 || matches!(
@@ -418,7 +412,7 @@ impl evidence_ledger::Record for Record {
             return Err(invalid());
         }
         if let Some(acquisition) = &self.adoption.acquisition
-            && !acquisition.matches(source)
+            && !acquisition.matches(producer)
         {
             return Err(invalid());
         }

@@ -1,65 +1,86 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.config"
+subject = "../../../../experimental/evidence-wiki/src/config.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-11"
+from = [
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions#heading:#### The Scheduler",
+]
+note = "The module owns the configuration of the wiki, stored in .evidence/wiki.toml."
+
+[[evidence]]
+id = "wiki-config"
+at = "lines:14-55"
+from = ["spec.extensions#heading:#### Setting Up a Wiki", "spec.extensions#heading:### Pages"]
+note = "The configuration keys lang, home, pages, exclude, server, check, and agents with their defaults; unknown keys are rejected."
+
+[[evidence]]
+id = "server-config"
+at = "lines:57-72"
+from = [
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions#heading:### The Server's Security Model",
+]
+note = "`[server] addr`, defaulting to the loopback address the server listens on."
+
+[[evidence]]
+id = "check-config"
+at = "lines:74-97"
+from = [
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions#heading:#### The Maintenance Report",
+]
+note = "`[check]` thresholds of the maintenance report: term_pages, mention_chars, and limit."
+
+[[evidence]]
+id = "agent-config"
+at = "lines:99-122"
+from = "spec.extensions#heading:#### The Scheduler"
+note = "An `[[agents]]` entry: name, run, interval, timeout, at_start, env, and enabled."
+
+[[evidence]]
+id = "defaults"
+at = "lines:124-144"
+from = [
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions#heading:#### The Scheduler",
+]
+note = "Default values: lang en, pages wiki, addr 127.0.0.1:4000, term_pages 3, mention_chars 3, limit 50, enabled true."
+
+[[evidence]]
+id = "load-and-parse"
+at = "lines:146-200"
+from = [
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions#heading:### Pages",
+]
+note = "Reads the configuration or its defaults, rejecting agents with an empty run, an invalid or duplicated name; and gives the pages directory as a prefix."
+
+[[evidence]]
+id = "template"
+at = "lines:202-241"
+from = [
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions#heading:#### The Scheduler",
+]
+note = "The configuration file written by init, with the documented keys and commented agent examples."
+
+[[evidence]]
+id = "tests"
+at = "lines:243-297"
+from = [
+  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions#heading:#### The Scheduler",
+  "code.evidence-wiki.config#lines:146-200",
+  "code.evidence-wiki.config#lines:202-241",
+]
+note = "Unit tests: the template parses with its defaults, and agent definitions are checked for empty run, duplicate names, and invalid names."
+
+[meta]
 title = "experimental/evidence-wiki/src/config.rs"
 tags = ["code"]
-subject = "../../../../experimental/evidence-wiki/src/config.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "module-header"
-select = { lines = "1-11" }
-note = "The module owns the configuration of the wiki, stored in .evidence/wiki.toml."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } },
-  { ref = "spec.extensions", select = { heading = "#### The Scheduler" } },
-]
-
-[[claims]]
-id = "wiki-config"
-select = { lines = "14-55" }
-note = "The configuration keys lang, home, pages, exclude, server, check, and agents with their defaults; unknown keys are rejected."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "server-config"
-select = { lines = "57-72" }
-note = "`[server] addr`, defaulting to the loopback address the server listens on."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "### The Server's Security Model" } }]
-
-[[claims]]
-id = "check-config"
-select = { lines = "74-97" }
-note = "`[check]` thresholds of the maintenance report: term_pages, mention_chars, and limit."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "agent-config"
-select = { lines = "99-122" }
-note = "An `[[agents]]` entry: name, run, interval, timeout, at_start, env, and enabled."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
-
-[[claims]]
-id = "defaults"
-select = { lines = "124-144" }
-note = "Default values: lang en, pages wiki, addr 127.0.0.1:4000, term_pages 3, mention_chars 3, limit 50, enabled true."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
-
-[[claims]]
-id = "load-and-parse"
-select = { lines = "146-200" }
-note = "Reads the configuration or its defaults, rejecting agents with an empty run, an invalid or duplicated name; and gives the pages directory as a prefix."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "#### The Scheduler" } }, { ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "template"
-select = { lines = "202-241" }
-note = "The configuration file written by init, with the documented keys and commented agent examples."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
-
-[[claims]]
-id = "tests"
-select = { lines = "243-297" }
-note = "Unit tests: the template parses with its defaults, and agent definitions are checked for empty run, duplicate names, and invalid names."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### Setting Up a Wiki" } }, { ref = "spec.extensions", select = { heading = "#### The Scheduler" } }, { ref = "code.evidence-wiki.config", select = { lines = "146-200" } }, { ref = "code.evidence-wiki.config", select = { lines = "202-241" } }]

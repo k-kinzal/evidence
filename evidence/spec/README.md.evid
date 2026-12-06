@@ -1,41 +1,41 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "spec.readme"
+subject = "../../spec/README.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-6"
+from = ["spec.overview#lines:1", "agents#heading:## Architecture"]
+note = "Top-anchored: the title and the introduction."
+
+[[evidence]]
+id = "how-this-specification-is-traced"
+at = "heading:## How This Specification Is Traced"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Verification of Evidence Correctness",
+  "spec.ledger#heading:## Atomicity",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "code.evidence.journal#lines:370-402",
+  "test.evidence.unit.journal_recovery#lines:5-33",
+  "doc.reference.evidence-graph#heading:### Edges",
+  "doc.book.git.evidence-in-git#heading:## Restoring a Fresh Checkout",
+  "doc.reference.evidence-update#heading:### Recording Pins",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.verification#heading:## What Currency Leaves Open",
+]
+
+[[evidence]]
+id = "generated-evidence"
+at = "heading:### Generated evidence"
+from = [
+  "agents#heading:## Architecture",
+  "knowledge.architecture",
+  "spec.updating#heading:## Choosing What Runs",
+  "spec.updating#heading:## What a Run Sees",
+]
+
+[meta]
 title = "Specification"
 tags = ["spec"]
-subject = "../../spec/README.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "intro"
-select = { lines = "1-6" }
-note = "Top-anchored: the title and the introduction."
-evidence = [{ ref = "spec.overview", select = { lines = 1 } }, { ref = "agents", select = { heading = "## Architecture" } }]
-
-[[claims]]
-id = "how-this-specification-is-traced"
-select = { heading = "## How This Specification Is Traced" }
-evidence = [
-  { ref = "agents", select = { heading = "### Knowledge Relationships Through Evidence" } },
-  { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
-  { ref = "spec.ledger", select = { heading = "## Atomicity" } },
-  { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
-  { ref = "code.evidence.journal", select = { lines = "370-402" } },
-  { ref = "test.evidence.unit.journal_recovery", select = { lines = "5-33" } },
-  { ref = "doc.reference.evidence-graph", select = { heading = "### Edges" } },
-  { ref = "doc.book.git.evidence-in-git", select = { heading = "## Restoring a Fresh Checkout" } },
-  { ref = "doc.reference.evidence-update", select = { heading = "### Recording Pins" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-  { ref = "spec.verification", select = { heading = "## What Currency Leaves Open" } },
-]
-
-[[claims]]
-id = "generated-evidence"
-select = { heading = "### Generated evidence" }
-evidence = [
-  { ref = "agents", select = { heading = "## Architecture" } },
-  { ref = "knowledge.architecture" },
-  { ref = "spec.updating", select = { heading = "## Choosing What Runs" } },
-  { ref = "spec.updating", select = { heading = "## What a Run Sees" } },
-]

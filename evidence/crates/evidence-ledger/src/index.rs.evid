@@ -1,14 +1,13 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-ledger.index"
+subject = "../../../../crates/evidence-ledger/src/index.rs"
+visibility = "public"
+
+[evidence]
+id = "responsibility"
+from = "spec.ledger#heading:## Atomicity"
+note = "The participant reads indexed rows and applies the staged changes together in a SQLite transaction."
+
+[meta]
 title = "crates/evidence-ledger/src/index.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence-ledger/src/index.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "responsibility"
-select = { whole = true }
-note = "The participant reads indexed rows and applies the staged changes together in a SQLite transaction."
-evidence = [{ ref = "spec.ledger", select = { heading = "## Atomicity" } }]

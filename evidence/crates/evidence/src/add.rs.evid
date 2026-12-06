@@ -1,33 +1,30 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.add"
+subject = "../../../../crates/evidence/src/add.rs"
+visibility = "public"
+
+[[evidence]]
+id = "add-checks"
+at = "lines:64-111"
+from = [
+  "spec.interfaces#heading:### One Subject per File",
+  "spec.interfaces#heading:### One Subject per File",
+  "spec.interfaces#heading:### Keys by Concept",
+]
+note = "Places a new evidence file beside its subject or where requested, requires the `.evid` name and a place inside the project, and refuses an existing file, an invalid ID, or an ID already used."
+
+[[evidence]]
+id = "add-validate-and-write"
+at = "lines:174-201"
+from = "spec.interfaces#heading:## Validation"
+note = "Validates the new file and writes it only if it has no errors."
+
+[[evidence]]
+id = "subject-entry"
+at = "lines:203-220"
+from = ["spec.interfaces#heading:### One Subject per File", "code.evidence.add#lines:65-201"]
+note = "The helper writes a path relative to the evidence file within the project and an absolute path for an external subject."
+
+[meta]
 title = "crates/evidence/src/add.rs"
 tags = ["code"]
-subject = "../../../../crates/evidence/src/add.rs"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "add-checks"
-select = { lines = "64-111" }
-note = "Places a new evidence file beside its subject or where requested, requires the `.evid` name and a place inside the project, and refuses an existing file, an invalid ID, or an ID already used."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },
-]
-
-[[claims]]
-id = "add-validate-and-write"
-select = { lines = "174-201" }
-note = "Validates the new file and writes it only if it has no errors."
-evidence = [{ ref = "spec.interfaces", select = { heading = "## Validation" } }]
-
-[[claims]]
-id = "subject-entry"
-select = { lines = "203-220" }
-note = "The helper writes a path relative to the evidence file within the project and an absolute path for an external subject."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### One Subject per File" } },
-  { ref = "code.evidence.add", select = { lines = "65-201" } },
-]

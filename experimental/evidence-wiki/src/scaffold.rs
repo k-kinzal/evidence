@@ -114,7 +114,7 @@ pub fn init(dir: &Path, opts: &InitOptions) -> Result<Written> {
         "# Home\n\nThis wiki is kept by people and agents. Every page has an evidence file \
              (`*.evid`) saying where its statements come from.\n\n\
              - Browse all pages, categories, tags, or the directory from the header.\n\
-             - Link pages with `[[Page name]]`; categories and aliases go in `[extensions.wiki]` of the evidence file.\n\
+             - Link pages with `[[Page name]]`; categories and aliases go in `[meta.wiki]` of the evidence file.\n\
              - `/evidence-wiki` (a skill) checks what the wiki lacks and fixes it.\n",
         false,
         &mut out,
@@ -136,15 +136,6 @@ pub fn init(dir: &Path, opts: &InitOptions) -> Result<Written> {
             false,
             &mut out,
         )?;
-        // The front page is primary information: it needs no sources.
-        let evid = pages.join("home.md.evid");
-        if out.written.contains(&rel(&root, &evid)) {
-            let mut text = std::fs::read_to_string(&evid)?;
-            text.push_str(
-                "\n[[primary]]\nselect = { whole = true }\nnote = \"Introduction to the wiki.\"\n",
-            );
-            std::fs::write(&evid, text)?;
-        }
     }
     if project.ignore_runtime_paths(&["wiki/agents.json", "wiki/logs/"])? {
         out.written.push(".evidence/.gitignore".into());
@@ -249,7 +240,8 @@ fn array(items: &[String]) -> String {
 
 fn evid_text(e: &EvidText<'_>) -> String {
     let mut out = format!(
-        "version = 1\nid = {}\ntitle = {}\n",
+        "\"$schema\" = {}\nid = {}\n\n[meta]\ntitle = {}\n",
+        quote(evidence::format::EVID_SCHEMA_URL),
         quote(e.id),
         quote(e.title)
     );
@@ -263,7 +255,7 @@ fn evid_text(e: &EvidText<'_>) -> String {
         out.push_str(&format!("author = {}\n", quote(a)));
     }
     if e.kind.is_some() || !e.aliases.is_empty() || !e.categories.is_empty() {
-        out.push_str("\n[extensions.wiki]\n");
+        out.push_str("\n[meta.wiki]\n");
         if let Some(k) = e.kind {
             out.push_str(&format!("kind = {}\n", quote(k.as_str())));
         }
@@ -413,9 +405,15 @@ mod tests {
         });
         let parsed = evidence::format::parse(&text, Path::new("x.md.evid"));
         let file = parsed.file.expect("parses");
+        assert_eq!(file.schema_url, evidence::format::EVID_SCHEMA_URL);
+        let meta = crate::metadata::PageMeta::read(&file).expect("valid page metadata");
         let wiki = crate::metadata::WikiPage::read(&file).expect("valid wiki metadata");
         assert_eq!(wiki.kind, Some(PageKind::Term));
         assert_eq!(wiki.categories, vec!["Supply chain"]);
-        assert_eq!(file.title.as_deref(), Some("SBOM \"x\""));
+        assert_eq!(meta.wiki, wiki);
+        assert_eq!(meta.title.as_deref(), Some("SBOM \"x\""));
+        assert_eq!(meta.description.as_deref(), Some("A list"));
+        assert_eq!(meta.tags, vec!["a"]);
+        assert_eq!(meta.author.as_deref(), Some("ai:claude"));
     }
 }

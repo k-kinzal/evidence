@@ -1,291 +1,261 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-wiki.assets.wiki-css"
+subject = "../../../../experimental/evidence-wiki/assets/wiki.css"
+visibility = "public"
+
+[[evidence]]
+id = "status-tokens"
+at = "lines:27-35"
+from = [
+  "spec.extensions#heading:### Evidence on a Page",
+  "spec.freshness#heading:## The State of a Claim",
+]
+note = "The colors of the states a page and its claims can be in (ok, notice, warning, error), each used together with a label, never as the only signal."
+
+[[evidence]]
+id = "link-styles"
+at = "lines:131-146"
+from = [
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Rendering and Safety",
+]
+note = "Links; a link to a missing name is shown as missing; external links are marked; a link whose scheme was rendered inert is shown as plain muted text."
+
+[[evidence]]
+id = "search-suggestions"
+at = "lines:266-279"
+from = "spec.extensions#heading:### Search and Grep"
+note = "The list of pages suggested under the search box while a query is typed."
+
+[[evidence]]
+id = "page-header"
+at = "lines:325-347"
+from = [
+  "spec.extensions#heading:### Pages",
+  "spec.extensions#heading:### Evidence on a Page",
+  "spec.freshness#heading:## The State of a Pair",
+]
+note = "The head of a page: its title, the Read and History views, its other names (aliases), its description, and the status labels of a page's state."
+
+[[evidence]]
+id = "math-display"
+at = "lines:390-390"
+from = "spec.extensions#heading:### Rendering and Safety"
+note = "Display mathematics, typeset in the browser, as its own scrollable block."
+
+[[evidence]]
+id = "sortable-tables"
+at = "lines:408-415"
+from = "spec.extensions#heading:### Pages"
+note = "Numeric columns right-aligned, sortable table headers with their sort indicators, and rows hidden by a filter, for data that can be sorted and filtered."
+
+[[evidence]]
+id = "message-boxes"
+at = "lines:417-431"
+from = [
+  "spec.extensions#heading:### Evidence on a Page",
+  "spec.freshness#heading:## The State of a Pair",
+]
+note = "Notice, warning, and error boxes, such as the notice above a page's text that names its state when the pair is not ok."
+
+[[evidence]]
+id = "figures-and-diagrams"
+at = "lines:433-456"
+from = [
+  "spec.extensions#heading:### Rendering and Safety",
+  "spec.extensions#heading:### Names and Links",
+  "spec.extensions#heading:### Pages",
+]
+note = "Images, embedded pages, and the mermaid, Graphviz, and Vega-Lite figures drawn in the browser, including a diagram's source and error when it cannot be drawn and chart tooltips."
+
+[[evidence]]
+id = "evidence-markers-and-list"
+at = "lines:458-483"
+from = [
+  "spec.extensions#heading:### Evidence on a Page",
+  "spec.freshness#heading:## The State of a Claim",
+]
+note = "Claim markers in the text, marked as a warning or an error by state, and the Evidence list: the claimed section, the state, the quoted passage or table description, its source, and the note; and the Evidence for list of incoming citations."
+
+[[evidence]]
+id = "evidence-preview"
+at = "lines:484-491"
+from = "spec.extensions#heading:### Evidence on a Page"
+note = "The box that shows a marker's evidence beside it while the marker is pointed at or focused."
+
+[[evidence]]
+id = "page-footer"
+at = "lines:493-504"
+from = ["spec.extensions#heading:### Categories", "spec.extensions#heading:### Evidence on a Page"]
+note = "The end of a page: the categories it belongs to, its tags, and when it last changed with a link to its history."
+
+[[evidence]]
+id = "page-listings"
+at = "lines:506-515"
+from = "spec.extensions#heading:### Static Site and Server"
+note = "Listings of pages: columns of titles, recently changed pages, and overview counts."
+
+[[evidence]]
+id = "trees"
+at = "lines:521-529"
+from = ["spec.extensions#heading:### Categories", "spec.extensions#heading:### Pages"]
+note = "The category tree and a directory page's list of files."
+
+[[evidence]]
+id = "maintenance-findings"
+at = "lines:531-534"
+from = "spec.extensions#heading:#### The Maintenance Report"
+note = "The list of findings on the maintenance report page."
+
+[[evidence]]
+id = "search-page"
+at = "lines:536-544"
+from = "spec.extensions#heading:### Search and Grep"
+note = "The search page: the form, ranked results with their snippets and categories, and highlighted terms."
+
+[[evidence]]
+id = "data-grid"
+at = "lines:546-573"
+from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Static Site and Server"]
+note = "The grid of a table page: toolbar, row count, scrolling rows with sticky headers, column filters, pager, and the server's SQL panel."
+
+[[evidence]]
+id = "line-numbers"
+at = "lines:576-581"
+from = "spec.extensions#heading:### Pages"
+note = "Line numbers beside the text of a page whose subject is other text, with the targeted line highlighted."
+
+[[evidence]]
+id = "agents-log"
+at = "lines:583-584"
+from = "spec.extensions#heading:#### The Scheduler"
+note = "The log of an agent's run on the agents page."
+
+[[evidence]]
+id = "stylesheet-header"
+at = "lines:1-5"
+from = ["design.evidence-wiki#lines:1-11", "design.evidence-wiki#lines:48-51"]
+note = "The stylesheet's statement of intent: text typeset for mixed Japanese and Latin reading with a 40 full-width-character measure, sections marked by size, space and a rule, and every value taken from tokens, following the design document's purpose and typesetting rule."
+
+[[evidence]]
+id = "surface-and-ink-tokens"
+at = "lines:7-26"
+from = [
+  "design.evidence-wiki#lines:1-11",
+  "design.evidence-wiki#lines:61",
+  "spec.extensions#heading:### Names and Links",
+]
+note = "The light palette of surfaces, ink, rules, accent and missing links: plain neutral colors with one accent, because the site has no brand and no decoration and uses the page's colors throughout."
+
+[[evidence]]
+id = "chart-tokens"
+at = "lines:36-40"
+from = ["design.evidence-wiki#lines:61", "spec.extensions#heading:### Rendering and Safety"]
+note = "The categorical series colors and the grid and axis colors that charts and diagrams are drawn with, so data uses the page's colors."
+
+[[evidence]]
+id = "type-tokens"
+at = "lines:41-54"
+from = "design.evidence-wiki#lines:48-51"
+note = "The font stacks with Japanese fonts named before system fonts so kanji never fall back to Chinese glyphs, the type scale from a 1rem base, and the 1.85 line height of running text, as the typesetting rule requires."
+
+[[evidence]]
+id = "space-and-frame-tokens"
+at = "lines:55-77"
+from = ["design.evidence-wiki#lines:48-51", "design.evidence-wiki#lines:52-57"]
+note = "The spacing scale, the 40rem measure, the contents width, and the one frame of contents, text and an equally wide right column that puts the text in the middle of the screen."
+
+[[evidence]]
+id = "dark-theme"
+at = "lines:79-110"
+from = ["design.evidence-wiki#lines:61", "spec.extensions#heading:### Evidence on a Page"]
+note = "The dark palette, chosen by the system's color scheme, redefining every color token including the status and chart colors so that data and diagrams keep the page's colors in both themes."
+
+[[evidence]]
+id = "base"
+at = "lines:112-130"
+from = ["design.evidence-wiki#lines:48-51", "design.evidence-wiki#lines:59-60"]
+note = "The base: 16px root type, scroll padding under the sticky header, the scrollbar's space always kept so the frame does not move, and body text in the sans family."
+
+[[evidence]]
+id = "inline-text-and-utilities"
+at = "lines:147-187"
+from = [
+  "design.evidence-wiki#lines:48-51",
+  "design.evidence-wiki#lines:58",
+  "design.evidence-wiki#lines:59-60",
+]
+note = "Code, preformatted blocks, keys, images, rules and small utilities, among them the lead that a document's differing first heading becomes; this follows the typesetting and one-title rules, although preformatted blocks scroll sideways where the design reserves that for wide tables."
+
+[[evidence]]
+id = "controls"
+at = "lines:189-225"
+from = [
+  "design.evidence-wiki#lines:1-11",
+  "design.evidence-wiki#heading:## Who reads, and for what",
+  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions#heading:### Static Site and Server",
+]
+note = "Buttons, inputs, toolbars and the search input: plain controls for search, grid filters, the SQL box and the agents page, without decoration."
+
+[[evidence]]
+id = "header"
+at = "lines:227-264"
+from = [
+  "design.evidence-wiki#heading:## Who reads, and for what",
+  "design.evidence-wiki#lines:52-57",
+]
+note = "The sticky header on the frame: the search where the contents start, the links to the lists of pages ending where the frame ends, and a menu button for narrow screens."
+
+[[evidence]]
+id = "page-layout-and-contents"
+at = "lines:281-324"
+from = [
+  "design.evidence-wiki#lines:27-30",
+  "design.evidence-wiki#lines:52-57",
+  "design.evidence-wiki#lines:59-60",
+]
+note = "The page grid: the contents column beside the text, articles keeping to the measure, table pages reaching into the right column, lists using the whole frame, and the contents following the reader and scrolling on their own only when longer than the screen."
+
+[[evidence]]
+id = "article-typesetting"
+at = "lines:349-389"
+from = "design.evidence-wiki#lines:48-51"
+note = "Running text typeset for reading: the measure, 1.85 leading, strict line breaking, headings by size and space with a rule under each section, and phrase-aware breaks in headings."
+
+[[evidence]]
+id = "tables"
+at = "lines:392-407"
+from = ["design.evidence-wiki#lines:52-57", "design.evidence-wiki#lines:59-60"]
+note = "Tables in text and wiki tables: rules between rows, tabular numbers, and tables that may be wider than the measure and scroll sideways, the only thing that does."
+
+[[evidence]]
+id = "page-information-and-scroll"
+at = "lines:517-520"
+from = ["design.evidence-wiki#lines:31-32", "design.evidence-wiki#lines:59-60"]
+note = "Label-and-value tables and the horizontal scroll wrapper used by the History table, keeping its dates on one line; the `.infotable` rules have no element in the current HTML."
+
+[[evidence]]
+id = "collapsible-summaries"
+at = "lines:574"
+from = [
+  "design.evidence-wiki#heading:## Who reads, and for what",
+  "spec.extensions#heading:### Categories",
+]
+note = "Gives expandable summaries in the category and directory trees a pointer cursor."
+
+[[evidence]]
+id = "narrow-screens"
+at = "lines:586-621"
+from = "design.evidence-wiki#lines:52-57"
+note = "As the screen narrows, the header links fold into a menu, the right column gives way, the contents fold above the text, and the frame padding shrinks."
+
+[[evidence]]
+id = "print"
+at = "lines:622-626"
+from = "design.evidence-wiki#lines:1-11"
+note = "A printed page keeps only what the page says, without the header, contents, tabs or grid controls, since readers come for what pages say."
+
+[meta]
 title = "experimental/evidence-wiki/assets/wiki.css"
 tags = ["code"]
-subject = "../../../../experimental/evidence-wiki/assets/wiki.css"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "status-tokens"
-select = { lines = "27-35" }
-note = "The colors of the states a page and its claims can be in (ok, notice, warning, error), each used together with a label, never as the only signal."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-]
-
-[[claims]]
-id = "link-styles"
-select = { lines = "131-146" }
-note = "Links; a link to a missing name is shown as missing; external links are marked; a link whose scheme was rendered inert is shown as plain muted text."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Names and Links" } },
-  { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
-]
-
-[[claims]]
-id = "search-suggestions"
-select = { lines = "266-279" }
-note = "The list of pages suggested under the search box while a query is typed."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Search and Grep" } }]
-
-[[claims]]
-id = "page-header"
-select = { lines = "325-347" }
-note = "The head of a page: its title, the Read and History views, its other names (aliases), its description, and the status labels of a page's state."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
-]
-
-[[claims]]
-id = "math-display"
-select = { lines = "390-390" }
-note = "Display mathematics, typeset in the browser, as its own scrollable block."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Rendering and Safety" } }]
-
-[[claims]]
-id = "sortable-tables"
-select = { lines = "408-415" }
-note = "Numeric columns right-aligned, sortable table headers with their sort indicators, and rows hidden by a filter, for data that can be sorted and filtered."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "message-boxes"
-select = { lines = "417-431" }
-note = "Notice, warning, and error boxes, such as the notice above a page's text that names its state when the pair is not ok."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Pair" } },
-]
-
-[[claims]]
-id = "figures-and-diagrams"
-select = { lines = "433-456" }
-note = "Images, embedded pages, and the mermaid, Graphviz, and Vega-Lite figures drawn in the browser, including a diagram's source and error when it cannot be drawn and chart tooltips."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
-  { ref = "spec.extensions", select = { heading = "### Names and Links" } },
-  { ref = "spec.extensions", select = { heading = "### Pages" } },
-]
-
-[[claims]]
-id = "evidence-markers-and-list"
-select = { lines = "458-483" }
-note = "Claim markers in the text, marked as a warning or an error by state, and the Evidence list: the claimed section, the state, the quoted passage or table description, its source, and the note; and the Evidence for list of incoming citations."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
-  { ref = "spec.freshness", select = { heading = "## The State of a Claim" } },
-]
-
-[[claims]]
-id = "evidence-preview"
-select = { lines = "484-491" }
-note = "The box that shows a marker's evidence beside it while the marker is pointed at or focused."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Evidence on a Page" } }]
-
-[[claims]]
-id = "page-footer"
-select = { lines = "493-504" }
-note = "The end of a page: the categories it belongs to, its tags, and when it last changed with a link to its history."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Categories" } },
-  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
-]
-
-[[claims]]
-id = "page-listings"
-select = { lines = "506-515" }
-note = "Listings of pages: columns of titles, recently changed pages, and overview counts."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Static Site and Server" } }]
-
-[[claims]]
-id = "trees"
-select = { lines = "521-529" }
-note = "The category tree and a directory page's list of files."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Categories" } },
-  { ref = "spec.extensions", select = { heading = "### Pages" } },
-]
-
-[[claims]]
-id = "maintenance-findings"
-select = { lines = "531-534" }
-note = "The list of findings on the maintenance report page."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Maintenance Report" } }]
-
-[[claims]]
-id = "search-page"
-select = { lines = "536-544" }
-note = "The search page: the form, ranked results with their snippets and categories, and highlighted terms."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Search and Grep" } }]
-
-[[claims]]
-id = "data-grid"
-select = { lines = "546-573" }
-note = "The grid of a table page: toolbar, row count, scrolling rows with sticky headers, column filters, pager, and the server's SQL panel."
-evidence = [
-  { ref = "spec.extensions", select = { heading = "### Pages" } },
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-]
-
-[[claims]]
-id = "line-numbers"
-select = { lines = "576-581" }
-note = "Line numbers beside the text of a page whose subject is other text, with the targeted line highlighted."
-evidence = [{ ref = "spec.extensions", select = { heading = "### Pages" } }]
-
-[[claims]]
-id = "agents-log"
-select = { lines = "583-584" }
-note = "The log of an agent's run on the agents page."
-evidence = [{ ref = "spec.extensions", select = { heading = "#### The Scheduler" } }]
-
-[[claims]]
-id = "stylesheet-header"
-select = { lines = "1-5" }
-note = "The stylesheet's statement of intent: text typeset for mixed Japanese and Latin reading with a 40 full-width-character measure, sections marked by size, space and a rule, and every value taken from tokens, following the design document's purpose and typesetting rule."
-evidence = [
-  { ref = "design.evidence-wiki", select = { lines = "1-11" } },
-  { ref = "design.evidence-wiki", select = { lines = "48-51" } },
-]
-
-[[claims]]
-id = "surface-and-ink-tokens"
-select = { lines = "7-26" }
-note = "The light palette of surfaces, ink, rules, accent and missing links: plain neutral colors with one accent, because the site has no brand and no decoration and uses the page's colors throughout."
-evidence = [
-  { ref = "design.evidence-wiki", select = { lines = "1-11" } },
-  { ref = "design.evidence-wiki", select = { lines = "61" } },
-  { ref = "spec.extensions", select = { heading = "### Names and Links" } },
-]
-
-[[claims]]
-id = "chart-tokens"
-select = { lines = "36-40" }
-note = "The categorical series colors and the grid and axis colors that charts and diagrams are drawn with, so data uses the page's colors."
-evidence = [
-  { ref = "design.evidence-wiki", select = { lines = "61" } },
-  { ref = "spec.extensions", select = { heading = "### Rendering and Safety" } },
-]
-
-[[claims]]
-id = "type-tokens"
-select = { lines = "41-54" }
-note = "The font stacks with Japanese fonts named before system fonts so kanji never fall back to Chinese glyphs, the type scale from a 1rem base, and the 1.85 line height of running text, as the typesetting rule requires."
-evidence = [{ ref = "design.evidence-wiki", select = { lines = "48-51" } }]
-
-[[claims]]
-id = "space-and-frame-tokens"
-select = { lines = "55-77" }
-note = "The spacing scale, the 40rem measure, the contents width, and the one frame of contents, text and an equally wide right column that puts the text in the middle of the screen."
-evidence = [
-  { ref = "design.evidence-wiki", select = { lines = "48-51" } },
-  { ref = "design.evidence-wiki", select = { lines = "52-57" } },
-]
-
-[[claims]]
-id = "dark-theme"
-select = { lines = "79-110" }
-note = "The dark palette, chosen by the system's color scheme, redefining every color token including the status and chart colors so that data and diagrams keep the page's colors in both themes."
-evidence = [
-  { ref = "design.evidence-wiki", select = { lines = "61" } },
-  { ref = "spec.extensions", select = { heading = "### Evidence on a Page" } },
-]
-
-[[claims]]
-id = "base"
-select = { lines = "112-130" }
-note = "The base: 16px root type, scroll padding under the sticky header, the scrollbar's space always kept so the frame does not move, and body text in the sans family."
-evidence = [
-  { ref = "design.evidence-wiki", select = { lines = "48-51" } },
-  { ref = "design.evidence-wiki", select = { lines = "59-60" } },
-]
-
-[[claims]]
-id = "inline-text-and-utilities"
-select = { lines = "147-187" }
-note = "Code, preformatted blocks, keys, images, rules and small utilities, among them the lead that a document's differing first heading becomes; this follows the typesetting and one-title rules, although preformatted blocks scroll sideways where the design reserves that for wide tables."
-evidence = [
-  { ref = "design.evidence-wiki", select = { lines = "48-51" } },
-  { ref = "design.evidence-wiki", select = { lines = "58" } },
-  { ref = "design.evidence-wiki", select = { lines = "59-60" } },
-]
-
-[[claims]]
-id = "controls"
-select = { lines = "189-225" }
-note = "Buttons, inputs, toolbars and the search input: plain controls for search, grid filters, the SQL box and the agents page, without decoration."
-evidence = [
-  { ref = "design.evidence-wiki", select = { lines = "1-11" } },
-  { ref = "design.evidence-wiki", select = { heading = "## Who reads, and for what" } },
-  { ref = "spec.extensions", select = { heading = "### Search and Grep" } },
-  { ref = "spec.extensions", select = { heading = "### Static Site and Server" } },
-]
-
-[[claims]]
-id = "header"
-select = { lines = "227-264" }
-note = "The sticky header on the frame: the search where the contents start, the links to the lists of pages ending where the frame ends, and a menu button for narrow screens."
-evidence = [
-  { ref = "design.evidence-wiki", select = { heading = "## Who reads, and for what" } },
-  { ref = "design.evidence-wiki", select = { lines = "52-57" } },
-]
-
-[[claims]]
-id = "page-layout-and-contents"
-select = { lines = "281-324" }
-note = "The page grid: the contents column beside the text, articles keeping to the measure, table pages reaching into the right column, lists using the whole frame, and the contents following the reader and scrolling on their own only when longer than the screen."
-evidence = [
-  { ref = "design.evidence-wiki", select = { lines = "27-30" } },
-  { ref = "design.evidence-wiki", select = { lines = "52-57" } },
-  { ref = "design.evidence-wiki", select = { lines = "59-60" } },
-]
-
-[[claims]]
-id = "article-typesetting"
-select = { lines = "349-389" }
-note = "Running text typeset for reading: the measure, 1.85 leading, strict line breaking, headings by size and space with a rule under each section, and phrase-aware breaks in headings."
-evidence = [{ ref = "design.evidence-wiki", select = { lines = "48-51" } }]
-
-[[claims]]
-id = "tables"
-select = { lines = "392-407" }
-note = "Tables in text and wiki tables: rules between rows, tabular numbers, and tables that may be wider than the measure and scroll sideways, the only thing that does."
-evidence = [
-  { ref = "design.evidence-wiki", select = { lines = "52-57" } },
-  { ref = "design.evidence-wiki", select = { lines = "59-60" } },
-]
-
-[[claims]]
-id = "page-information-and-scroll"
-select = { lines = "517-520" }
-note = "Label-and-value tables and the horizontal scroll wrapper used by the History table, keeping its dates on one line; the `.infotable` rules have no element in the current HTML."
-evidence = [
-  { ref = "design.evidence-wiki", select = { lines = "31-32" } },
-  { ref = "design.evidence-wiki", select = { lines = "59-60" } },
-]
-
-[[claims]]
-id = "collapsible-summaries"
-select = { lines = 574 }
-note = "Gives expandable summaries in the category and directory trees a pointer cursor."
-evidence = [
-  { ref = "design.evidence-wiki", select = { heading = "## Who reads, and for what" } },
-  { ref = "spec.extensions", select = { heading = "### Categories" } },
-]
-
-[[claims]]
-id = "narrow-screens"
-select = { lines = "586-621" }
-note = "As the screen narrows, the header links fold into a menu, the right column gives way, the contents fold above the text, and the frame padding shrinks."
-evidence = [{ ref = "design.evidence-wiki", select = { lines = "52-57" } }]
-
-[[claims]]
-id = "print"
-select = { lines = "622-626" }
-note = "A printed page keeps only what the page says, without the header, contents, tabs or grid controls, since readers come for what pages say."
-evidence = [{ ref = "design.evidence-wiki", select = { lines = "1-11" } }]

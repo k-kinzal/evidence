@@ -66,46 +66,53 @@ Then describe its claims in the evidence file:
 
 ```sh
 cat > reports/summary.md.evid <<'EOF'
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "summary"
 
-[[claims]]
+[[evidence]]
 id = "total"
-select = { heading = "## Total" }
-evidence = ["total"]
+at = "heading:## Total"
+from = "total"
 
-[[claims]]
+[[evidence]]
 id = "leader"
-select = { heading = "## Leader" }
-evidence = ["top", { ref = "scores", select = { lines = 1 } }]
+at = "heading:## Leader"
+from = ["top", "scores#lines:1"]
 note = "Line 1 of the scores is Alice's row."
 EOF
 ```
 
-Each `[[claims]]` entry has:
+Each manual `[[evidence]]` entry has:
 
-- `id`: A unique name within this evidence file.
-- `select`: The part of *this* subject that the claim covers. `{ heading = "## Total" }`
+- `id` (optional): A unique name within this evidence file. When omitted, Evidence derives
+  the entry key from `at` (or `"whole"`).
+- `at` (optional): The part of *this* subject that the citation covers. `"heading:## Total"`
   selects the section from that heading up to the next heading of the same or higher level.
-- `evidence`: The references that support the claim. `"total"` cites the whole of `total`,
-  while `{ ref = "scores", select = { lines = 1 } }` cites only line 1 of the table,
-  Alice's row.
-- `note` (optional): Your reasoning or caveats. Evidence keeps it with the claim but
+  Omitting `at` selects the whole document.
+- `from`: The reference or list of references that support the entry. `"total"` cites the
+  whole of `total`, while `"scores#lines:1"` cites only line 1 of the table, Alice's row.
+  References can use explicit IDs or paths (such as `"../data/scores.csv#lines:1"`).
+- `note` (optional): Your reasoning or caveats. Evidence keeps it with the entry but
   doesn't interpret it.
 
 The summary is editable—you wrote it, and nothing produces it.
 
 ### Selecting Part of a Document
 
-The same selectors work in `select` for the claimed range and in references:
+The same selectors work in `at` for the claimed range and after `#` (or in `at`) on
+references. Every selector accepts either shorthand `<kind>:<value>` strings or single-key
+tables `{ <kind> = <value> }`:
 
-| Selector | Selects |
-|---|---|
-| `{ whole = true }` | The whole document |
-| `{ lines = "4-7" }` or `{ lines = 4 }` | Lines 4 to 7, or line 4. Numbering starts at 1, and both ends are inclusive. |
-| `{ heading = "## Results" }` | A Markdown section, up to the next heading of the same or higher level. The leading `#`s set the level. |
-| `{ json_pointer = "/items/0" }` | The JSON value at that pointer (RFC 6901) |
-| `{ marker = "intro" }` | The lines between one containing `span:intro` and one containing `/span:intro`, in any comment syntax |
+| Shorthand | Object form | Selects |
+|---|---|---|
+| *(omit `at`)* | — | The whole document |
+| `"lines:4-7"` or `"lines:4"` | `{ lines = "4-7" }` or `{ lines = 4 }` | Lines 4 to 7, or line 4. Numbering starts at 1, and both ends are inclusive. |
+| `"heading:## Results"` | `{ heading = "## Results" }` | A Markdown section, up to the next heading of the same or higher level. The leading `#`s set the level. |
+| `"json:/items/0"` | `{ json = "/items/0" }` | The JSON value at that pointer (RFC 6901); `jsonl:`, `yaml:`, and `toml:` work similarly. |
+| `"xpath://item[@id='1']"` | `{ xpath = "//item[@id='1']" }` | An XML node; `css:` selects an HTML element. |
+| `"csv:row=2-4"` | `{ csv = "row=2-4" }` | Records or cells (`cell=2,3`) in CSV or TSV (`tsv:`). |
+| `"text:exact%20phrase"` | `{ text = "exact%20phrase" }` | A unique excerpt of source text. |
+| `"marker:intro"` | `{ marker = "intro" }` | The lines between one containing `span:intro` and one containing `/span:intro`, in any comment syntax. |
 
 Prefer the narrowest selector that still expresses what you mean. A heading survives edits
 elsewhere in a document, whereas line numbers shift whenever a line is inserted above them.
@@ -235,10 +242,10 @@ The `leader` claim still cites Alice's row, which no longer supports it. Point i
 row (line 2) and update the note:
 
 ```toml
-[[claims]]
+[[evidence]]
 id = "leader"
-select = { heading = "## Leader" }
-evidence = ["top", { ref = "scores", select = { lines = 2 } }]
+at = "heading:## Leader"
+from = ["top", "scores#lines:2"]
 note = "Line 2 of the scores is Bob's row."
 ```
 
@@ -273,16 +280,16 @@ the summary from `## Leader` to `## Top scorer`, but forget to update the eviden
 ```console
 $ evidence status
 broken   summary  reports/summary.md
-  claim `leader`: range heading=## Leader: heading `## Leader` not found
-  #leader range heading=## Leader: heading `## Leader` not found
-error[claim-broken] reports/summary.md.evid: claim `leader`: range heading=## Leader: heading `## Leader` not found
+  claim `leader`: range heading:## Leader: heading `## Leader` not found
+  #leader range heading:## Leader: heading `## Leader` not found
+error[claim-broken] reports/summary.md.evid: evidence `leader`: range heading:## Leader: heading `## Leader` not found
 $ evidence update --pin summary
-Cannot pin summary  range heading=## Leader: heading `## Leader` not found
+Cannot pin summary  range heading:## Leader: heading `## Leader` not found
 ```
 
 A broken claim can't be pinned, and the attempt exits with status 1. Other causes include a
-reference to an ID that doesn't exist or a heading that now appears more than once. Update
-the selector in the evidence file to `heading = "## Top scorer"` and pin again:
+reference to an ID or path that doesn't exist or a heading that now appears more than once.
+Update the selector in the evidence file to `at = "heading:## Top scorer"` and pin again:
 
 ```console
 $ evidence update --pin summary
@@ -295,11 +302,12 @@ Everything is up to date.
 
 A reference normally follows the current version of its source, which is what you want when
 you intend to keep up with it. Sometimes, though, you mean one specific version—"the budget
-as approved in March," or here, the first total of the season, 10. Add `revision` to a
-reference to cite a fixed version:
+as approved in March," or here, the first total of the season, 10. Append `@sha256:...`
+(or use the object form `{ ref = "total", revision = "sha256:..." }`) to cite a fixed
+version:
 
 ```toml
-evidence = [{ ref = "total", revision = "sha256:917df3320d778ddbaa5c5c7742bc4046bf803c36ed2b050f30844ed206783469" }]
+from = "total@sha256:917df3320d778ddbaa5c5c7742bc4046bf803c36ed2b050f30844ed206783469"
 ```
 
 A fixed reference never becomes stale, no matter how often its source changes. Keep two
@@ -311,29 +319,6 @@ requirements in mind:
 - The version must already be stored in the project (for example, because you pinned it
   earlier). Otherwise, the claim is broken with `version sha256:… is not in the object
   store`.
-
-## Statements That Need No Source
-
-Not everything in a document needs a citation—a title, an introduction, or your own
-conclusions. You can declare those ranges as *primary*:
-
-```toml
-[[primary]]
-select = { lines = "1-3" }
-note = "Title and introduction."
-```
-
-Primary ranges don't change how status or pinning works. They matter when you measure how
-much of a document is backed by claims, as explained in [Coverage](../tools/coverage.md).
-
-## Claims Written by a Production
-
-A production can write claims alongside a subject—for example, a command that records which
-row of the input supports each line it outputs. It declares `writes = ["subject", "claims"]`
-and a `namespace`, then writes a JSON document of the form `{"claims": [...]}` to `{claims}`
-using the same fields as written claims. Evidence pins these claims automatically against
-the versions the run read, so they never need a manual pin. See the
-[Evidence File Format](../../reference/guides/evid-format.md) guide for details.
 
 You now have both kinds of knowledge connected into one graph. Next, you'll take a closer
 look at the tool you've been using all along to inspect that graph: `evidence status`.

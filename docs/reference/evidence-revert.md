@@ -96,7 +96,7 @@ Return to the first recorded version of a plan, discarding the merged changes.
 
 ```console
 $ evidence log plan | tail -1
-sha256:e86d9a6216c6 pin  2026-11-28T07:35:15.669221Z  Ada  +id +storage.encryption +version subject
+sha256:e86d9a6216c6 pin  2026-11-28T07:35:15.669221Z  Ada  +$schema +id +visibility subject
 $ evidence revert plan@e86d9a6216c6
 Recorded sha256:972b904d4ac3 for plan.
 $ cat plan.txt

@@ -1,78 +1,100 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "spec.reproduction"
-title = "Reproduction"
-tags = ["spec"]
 subject = "../../spec/reproduction.md"
+visibility = "public"
 
-[storage]
-encryption = false
-
-[[claims]]
+[[evidence]]
 id = "intro"
-select = { lines = "1-6" }
+at = "lines:1-6"
+from = "agents#heading:### Knowledge Reproducibility Through Evidence"
 note = "Top-anchored: the title and the introduction."
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
 
-[[claims]]
+[[evidence]]
 id = "what-it-is-to-reproduce-a-version"
-select = { heading = "## What It Is to Reproduce a Version" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Identity" } }]
-
-[[claims]]
-id = "a-running-example"
-select = { heading = "## A Worked Example" }
-note = "The earlier running example supplies the score project. The numbered releases and private notes are introduced here for the reproduction example."
-evidence = [
-  { ref = "spec.freshness", select = { heading = "## A Running Example" } },
-  { ref = "spec.reproduction", select = { heading = "## A Worked Example" } },
+at = "heading:## What It Is to Reproduce a Version"
+from = [
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "agents#heading:#### Identity",
 ]
 
-[[claims]]
+[[evidence]]
+id = "a-running-example"
+at = "heading:## A Worked Example"
+from = [
+  "spec.freshness#heading:## A Running Example",
+  "spec.reproduction#heading:## A Worked Example",
+]
+note = "The earlier running example supplies the score project. The numbered releases and private notes are introduced here for the reproduction example."
+
+[[evidence]]
 id = "three-kinds-of-knowledge"
-select = { heading = "## How a Recipient Obtains Content" }
-evidence = [{ ref = "agents", select = { heading = "## Vision" } }, { ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+at = "heading:## How a Recipient Obtains Content"
+from = ["agents#heading:## Vision", "agents#heading:### Knowledge Reproducibility Through Evidence"]
 
-[[claims]]
+[[evidence]]
 id = "what-a-record-offers"
-select = { heading = "## What a Record Offers" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Decentralization" } }]
+at = "heading:## What a Record Offers"
+from = [
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "agents#heading:#### Decentralization",
+]
 
-[[claims]]
+[[evidence]]
 id = "replay"
-select = { heading = "## Replay" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Security" } }]
+at = "heading:## Replay"
+from = [
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "agents#heading:#### Security",
+]
 
-[[claims]]
+[[evidence]]
 id = "reconstruction"
-select = { heading = "## Reconstruction" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }]
+at = "heading:## Reconstruction"
+from = "agents#heading:### Knowledge Reproducibility Through Evidence"
 
-[[claims]]
+[[evidence]]
 id = "knowledge-that-cannot-be-reproduced"
-select = { heading = "## Knowledge That Cannot Be Reproduced" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Decentralization" } }]
+at = "heading:## Knowledge That Cannot Be Reproduced"
+from = [
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "agents#heading:#### Decentralization",
+]
 
-[[claims]]
+[[evidence]]
 id = "how-a-recipient-obtains-content"
-select = { heading = "## How a Recipient Obtains Content" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Decentralization" } }, { ref = "agents", select = { heading = "#### Security" } }]
+at = "heading:## How a Recipient Obtains Content"
+from = [
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "agents#heading:#### Decentralization",
+  "agents#heading:#### Security",
+]
 
-[[claims]]
+[[evidence]]
 id = "waiting-for-content"
-select = { heading = "## Waiting for Content" }
-evidence = [{ ref = "agents", select = { heading = "#### Decentralization" } }]
+at = "heading:## Waiting for Content"
+from = "agents#heading:#### Decentralization"
 
-[[claims]]
+[[evidence]]
 id = "reproduction-and-confidentiality"
-select = { heading = "## Reproduction and Confidentiality" }
-evidence = [{ ref = "agents", select = { heading = "#### Security" } }]
+at = "heading:## Reproduction and Confidentiality"
+from = "agents#heading:#### Security"
 
-[[claims]]
+[[evidence]]
 id = "a-worked-example"
-select = { heading = "## A Worked Example" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Decentralization" } }]
+at = "heading:## A Worked Example"
+from = [
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "agents#heading:#### Decentralization",
+]
 
-[[claims]]
+[[evidence]]
 id = "what-is-guaranteed"
-select = { heading = "## What Is Guaranteed" }
-evidence = [{ ref = "agents", select = { heading = "### Knowledge Reproducibility Through Evidence" } }, { ref = "agents", select = { heading = "#### Identity" } }]
+at = "heading:## What Is Guaranteed"
+from = [
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "agents#heading:#### Identity",
+]
+
+[meta]
+title = "Reproduction"
+tags = ["spec"]

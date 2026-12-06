@@ -30,11 +30,12 @@ about the environment ("Which peer should I push to?" or "Why did this command t
 ## The Guides
 
 [Evidence File Format](evid-format.md) is the complete reference for `.evid` files. It
-covers every top-level key and table; when a production runs and what it may write; how
-claims are pinned and when they become stale; storage policy and its inheritance; members
-generated from a list; the string and detailed forms of references; the five selectors and
-how each resolves; every placeholder; and every diagnostic code that `evidence status` can
-report. Read it alongside
+covers every top-level key (`"$schema"`, `id`, `subject`, `format`, `schema`,
+`visibility`) and table (`[evidence]` / `[[evidence]]`, `[commands.<name>]`, `[meta]`);
+when a command runs and how verification, reproduction, and refresh schedules work; how
+citations are pinned and when they become stale; the shorthand and object forms of
+references and selectors; every placeholder; and every diagnostic code that
+`evidence status` can report. Read it alongside
 [Recording Knowledge](../../book/basics/recording-knowledge.md) and
 [Citing Knowledge](../../book/basics/citing-knowledge.md), which introduce the same
 material by example.
@@ -67,7 +68,7 @@ replaced with short example paths such as `/work/triage`. Messages quoted under 
 the diagnostics reported when that key is invalid, so you can search a guide for the text
 of an error.
 
-The JSON Schemas `schemas/evid.schema.json` and `schemas/config.schema.json` in the
+The JSON Schemas `schemas/v1/evid.schema.json` and `schemas/config.schema.json` in the
 Evidence repository are generated from the same types that `evidence` reads. Point a TOML
 editor that supports JSON Schema at them to get completion and validation for both kinds
 of files while you type.

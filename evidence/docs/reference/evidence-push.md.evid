@@ -1,123 +1,125 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.evidence-push"
+subject = "../../../docs/reference/evidence-push.md"
+visibility = "public"
+
+[[evidence]]
+id = "title"
+at = "lines:1-2"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:51-57"]
+note = "The page title names the built-in `push` command."
+
+[[evidence]]
+id = "name"
+at = "heading:## Name"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "code.evidence-cli.cli#lines:51-57",
+  "code.evidence.distributed.mod#lines:88-90",
+]
+note = "`push` sends records and shared objects to a peer, as the command table and the Core's push say."
+
+[[evidence]]
+id = "synopsis"
+at = "heading:## Synopsis"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:51-57"]
+note = "`push [REMOTE]` is the clap declaration of the command."
+
+[[evidence]]
+id = "description"
+at = "heading:## Description"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.ledger#heading:### Structure Without Content",
+  "spec.ledger#heading:## Immutability",
+  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions#heading:### Resource Limits",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+  "code.evidence.distributed.worktree#lines:1489-1538",
+  "code.evidence.project#lines:371-378",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-cli.distributed#lines:1097-1151",
+  "test.evidence-daemon.cli#lines:215-240",
+]
+note = "Push only adds records (the current branch from a worktree, everything from a bare peer) parents first with their shared objects, takes no lock, lists content that stays local with its reason, and is subject to the daemon's receive policy and limits, as the synchronization, structure-without-content, and daemon sections define and the Core's push and the transport implement."
+
+[[evidence]]
+id = "options"
+at = "heading:## Options"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence-cli.cli#lines:51-57",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+  "test.evidence-cli.distributed#lines:337-398",
+  "doc.reference.setup#heading:## Global Options",
+]
+note = "REMOTE names a configured peer, defaults to the only one, and is required when none or several are configured, as the Core's push selects it."
+
+[[evidence]]
+id = "configuration"
+at = "heading:## Configuration"
+from = [
+  "spec.interfaces#heading:### What Belongs in Configuration",
+  "code.evidence.format.config#lines:94-108",
+  "code.evidence-ledger.transport.mod",
+  "code.evidence.distributed.worktree#lines:986-1001",
+]
+note = "`remote.NAME.url` names the push destination and the peers asked for missing objects, resolved against the project root, as the remote configuration and peer opening show."
+
+[[evidence]]
+id = "output"
+at = "heading:## Output"
+from = [
+  "spec.interfaces#heading:### Output",
+  "code.evidence-cli.commands#lines:50-77",
+  "code.evidence.distributed.worktree#lines:24-44",
+  "test.evidence-cli.distributed#lines:1097-1151",
+]
+note = "The `Sent N record(s) and M object part(s).` line, one `Local or unavailable` line per unshared ID, and the `push` JSON key with `records`, `objects`, and `unshared` are printed by the CLI's push."
+
+[[evidence]]
+id = "exit-status"
+at = "heading:## Exit Status"
+from = [
+  "spec.interfaces#heading:### Exit Status",
+  "code.evidence-cli.commands#lines:50-77",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+  "test.evidence-cli.distributed#lines:337-398",
+  "test.evidence-daemon.cli#lines:215-240",
+]
+note = "Push exits 0 even with unshared content, and 2 when no peer is chosen, the name is unknown, or the peer cannot be reached or refuses, as the CLI's push and the remote-selection and daemon tests show."
+
+[[evidence]]
+id = "examples"
+at = "heading:## Examples"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "spec.extensions#heading:### Pushing Records",
+  "code.evidence-cli.commands#lines:50-77",
+  "code.evidence.distributed.worktree#lines:1618-1678",
+  "code.evidence-ledger.transport.mod",
+  "test.evidence-cli.distributed#lines:337-398",
+  "test.evidence-cli.distributed#lines:1097-1151",
+  "test.evidence-daemon.cli#lines:132-185",
+  "test.evidence-daemon.cli#lines:242-273",
+]
+note = "The transcripts show a push and an empty repeat, a private subject listed as unshared, only the current branch being pushed, the remote-selection error, and a read-only daemon accepting after restart with a policy, as the push, private-snapshot, and daemon tests verify."
+
+[[evidence]]
+id = "see-also"
+at = "heading:## See Also"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "doc.reference.evidence-clone#lines:1",
+  "doc.reference.evidence-update#lines:1",
+  "doc.reference.evidence-daemon#lines:1",
+  "doc.reference.evidence-config#lines:1",
+  "doc.book.basics.working-with-peers#lines:1",
+  "doc.book.distributed.workflows#lines:1",
+  "doc.book.internals.encryption#lines:1",
+]
+note = "Navigational links to the clone, update, daemon, and config references and the book chapters on peers, workflows, and encryption."
+
+[meta]
 title = "evidence push"
 tags = ["docs"]
-subject = "../../../docs/reference/evidence-push.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "title"
-select = { lines = "1-2" }
-note = "The page title names the built-in `push` command."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "51-57" } }]
-
-[[claims]]
-id = "name"
-select = { heading = "## Name" }
-note = "`push` sends records and shared objects to a peer, as the command table and the Core's push say."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "88-90" } }]
-
-[[claims]]
-id = "synopsis"
-select = { heading = "## Synopsis" }
-note = "`push [REMOTE]` is the clap declaration of the command."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "51-57" } }]
-
-[[claims]]
-id = "description"
-select = { heading = "## Description" }
-note = "Push only adds records (the current branch from a worktree, everything from a bare peer) parents first with their shared objects, takes no lock, lists content that stays local with its reason, and is subject to the daemon's receive policy and limits, as the synchronization, structure-without-content, and daemon sections define and the Core's push and the transport implement."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.ledger", select = { heading = "### Structure Without Content" } },
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "spec.extensions", select = { heading = "### Resource Limits" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1489-1538" } },
-  { ref = "code.evidence.project", select = { lines = "371-378" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } }]
-
-[[claims]]
-id = "options"
-select = { heading = "## Options" }
-note = "REMOTE names a configured peer, defaults to the only one, and is required when none or several are configured, as the Core's push selects it."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "51-57" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
-  { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
-]
-
-[[claims]]
-id = "configuration"
-select = { heading = "## Configuration" }
-note = "`remote.NAME.url` names the push destination and the peers asked for missing objects, resolved against the project root, as the remote configuration and peer opening show."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### What Belongs in Configuration" } },
-  { ref = "code.evidence.format.config", select = { lines = "94-108" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "986-1001" } }]
-
-[[claims]]
-id = "output"
-select = { heading = "## Output" }
-note = "The `Sent N record(s) and M object part(s).` line, one `Local or unavailable` line per unshared ID, and the `push` JSON key with `records`, `objects`, and `unshared` are printed by the CLI's push."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "24-44" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } }]
-
-[[claims]]
-id = "exit-status"
-select = { heading = "## Exit Status" }
-note = "Push exits 0 even with unshared content, and 2 when no peer is chosen, the name is unknown, or the peer cannot be reached or refuses, as the CLI's push and the remote-selection and daemon tests show."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "215-240" } }]
-
-[[claims]]
-id = "examples"
-select = { heading = "## Examples" }
-note = "The transcripts show a push and an empty repeat, a private subject listed as unshared, only the current branch being pushed, the remote-selection error, and a read-only daemon accepting after restart with a policy, as the push, private-snapshot, and daemon tests verify."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "spec.extensions", select = { heading = "### Pushing Records" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "50-77" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1618-1678" } },
-  { ref = "code.evidence-ledger.transport.mod", select = { whole = true } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "337-398" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1097-1151" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "132-185" } },
-  { ref = "test.evidence-daemon.cli", select = { lines = "242-273" } }]
-
-[[claims]]
-id = "see-also"
-select = { heading = "## See Also" }
-note = "Navigational links to the clone, update, daemon, and config references and the book chapters on peers, workflows, and encryption."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "doc.reference.evidence-clone", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-update", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-daemon", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-config", select = { lines = "1" } },
-  { ref = "doc.book.basics.working-with-peers", select = { lines = "1" } },
-  { ref = "doc.book.distributed.workflows", select = { lines = "1" } },
-  { ref = "doc.book.internals.encryption", select = { lines = "1" } },
-]

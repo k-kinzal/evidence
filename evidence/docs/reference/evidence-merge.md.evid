@@ -1,148 +1,148 @@
-version = 1
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "doc.reference.evidence-merge"
+subject = "../../../docs/reference/evidence-merge.md"
+visibility = "public"
+
+[[evidence]]
+id = "title"
+at = "lines:1-2"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:58-74"]
+note = "The page title names the built-in `merge` command."
+
+[[evidence]]
+id = "name"
+at = "heading:## Name"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:58-74"]
+note = "`merge` integrates a branch into the current one, as the command table and its clap doc comment say."
+
+[[evidence]]
+id = "synopsis"
+at = "heading:## Synopsis"
+from = ["spec.ledger#heading:### Branches", "code.evidence-cli.cli#lines:58-74"]
+note = "`merge` takes exactly one branch name."
+
+[[evidence]]
+id = "description"
+at = "lines:13-38"
+from = [
+  "spec.ledger#heading:### Branches",
+  "spec.ledger#heading:### Merging and Conflicts",
+  "spec.ledger#heading:## Immutability",
+  "code.evidence.distributed.mod#lines:303-308",
+  "code.evidence.distributed.mod#lines:354-362",
+  "code.evidence.distributed.worktree#lines:555-566",
+  "code.evidence.distributed.worktree#lines:1888-1912",
+  "code.evidence.distributed.worktree#lines:1981-2047",
+  "test.evidence-cli.distributed#lines:953-1044",
+  "test.evidence-cli.distributed#lines:1205-1252",
+]
+note = "Integrates branch heads per evidence ID and stops at unrecorded local edits. Earlier IDs may already have merge records when a later ID is refused."
+
+[[evidence]]
+id = "how-versions-are-combined"
+at = "lines:39-64"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence.distributed.store#lines:664-681",
+  "code.evidence.distributed.merge#lines:65-122",
+  "code.evidence.distributed.merge#lines:123-155",
+  "code.evidence.distributed.merge#lines:157-184",
+  "code.evidence.distributed.merge#lines:215-262",
+  "code.evidence.distributed.merge#lines:360-382",
+  "code.evidence.distributed.merge#lines:386-390",
+  "code.evidence.distributed.merge#lines:391-450",
+  "code.evidence.distributed.merge#lines:452-503",
+  "code.evidence.distributed.worktree#lines:866-968",
+  "code.evidence.distributed.worktree#lines:1800-1836",
+  "code.evidence.distributed.worktree#lines:1914-1980",
+  "test.evidence-cli.distributed#lines:1205-1252",
+  "test.evidence-cli.distributed#lines:1550-1647",
+  "test.evidence-cli.distributed#lines:1649-1688",
+  "test.evidence-cli.distributed#lines:1690-1740",
+  "test.evidence-cli.distributed#lines:1901-2001",
+  "test.evidence-cli.distributed#lines:262-335",
+]
+note = "Merges each part against the common ancestor and keeps the ancestor's snapshot for conflicts. Differing concurrent acquisition locators and different concurrent pins for one claim produce conflicts."
+
+[[evidence]]
+id = "fetching-and-productions"
+at = "lines:65-68"
+from = [
+  "spec.ledger#heading:## Participants and Synchronization",
+  "code.evidence.distributed.mod#lines:26-33",
+  "code.evidence.distributed.worktree#lines:1981-2047",
+  "test.evidence-cli.distributed#lines:400-481",
+]
+note = "`merge` works on records already held and runs no production; fetching another branch is done by `update --branch`."
+
+[[evidence]]
+id = "options"
+at = "heading:## Options"
+from = [
+  "spec.interfaces#heading:### Global Options",
+  "code.evidence-cli.cli#lines:58-74",
+  "code.evidence.distributed.worktree#lines:1981-2047",
+  "test.evidence-cli.distributed#lines:1205-1252",
+  "doc.reference.setup#heading:## Global Options",
+]
+note = "`BRANCH` is required and cannot be the current branch, as declared in clap and refused by the merge code and its test; the global options are described in the setup reference."
+
+[[evidence]]
+id = "output"
+at = "heading:## Output"
+from = [
+  "spec.interfaces#heading:### Output",
+  "code.evidence-cli.commands#lines:78-135",
+  "code.evidence-cli.commands#lines:444-453",
+  "code.evidence.distributed.worktree#lines:755-772",
+  "test.evidence-cli.distributed#lines:1205-1252",
+  "test.evidence-cli.distributed#lines:1550-1647",
+]
+note = "Each issue is printed as `CODE  ID  MESSAGE`, or with `--json` under the `merge` key, by the CLI's issue printer, and the merge tests check both forms."
+
+[[evidence]]
+id = "exit-status"
+at = "heading:## Exit Status"
+from = [
+  "spec.interfaces#heading:### Exit Status",
+  "code.evidence-cli.commands#lines:78-135",
+  "code.evidence-cli.main#lines:45-61",
+  "code.evidence.distributed.mod#lines:354-362",
+  "test.evidence-cli.distributed#lines:1550-1647",
+  "test.evidence-cli.distributed#lines:1205-1252",
+]
+note = "A merge that leaves issues exits 1 and one that cannot run exits 2, per the exit status table, the CLI's `merge` arm and error mapping, and the conflict and current-branch tests."
+
+[[evidence]]
+id = "examples"
+at = "heading:## Examples"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "code.evidence-cli.commands#lines:444-483",
+  "code.evidence.distributed.worktree#lines:1981-2047",
+  "code.evidence.distributed.worktree#lines:1701-1745",
+  "code.evidence.distributed.merge#lines:452-528",
+  "test.evidence-cli.distributed#lines:1205-1252",
+  "test.evidence-cli.distributed#lines:953-1044",
+  "test.evidence-cli.distributed#lines:1550-1647",
+  "test.evidence-cli.distributed#lines:262-335",
+]
+note = "The transcripts show disjoint edits combined into a `merge`, a repeated merge recording nothing, a merge recorded without fast-forward, and a same-line edit recorded as a conflict that keeps the working text and is reported by `status`, which the merge and log code produce and the merge tests verify."
+
+[[evidence]]
+id = "see-also"
+at = "heading:## See Also"
+from = [
+  "spec.ledger#heading:### Merging and Conflicts",
+  "doc.reference.evidence-resolve#lines:1",
+  "doc.reference.evidence-branch#lines:1",
+  "doc.reference.evidence-switch#lines:1",
+  "doc.reference.evidence-diff#lines:1",
+  "doc.book.branching.basic-branching-and-merging#lines:1",
+  "doc.book.branching.resolving-conflicts#lines:1",
+]
+note = "Navigational links to the resolve, branch, switch, and diff references and the branching chapters of the book."
+
+[meta]
 title = "evidence merge"
 tags = ["docs"]
-subject = "../../../docs/reference/evidence-merge.md"
-
-[storage]
-encryption = false
-
-[[claims]]
-id = "title"
-select = { lines = "1-2" }
-note = "The page title names the built-in `merge` command."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } }]
-
-[[claims]]
-id = "name"
-select = { heading = "## Name" }
-note = "`merge` integrates a branch into the current one, as the command table and its clap doc comment say."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Commands" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } }]
-
-[[claims]]
-id = "synopsis"
-select = { heading = "## Synopsis" }
-note = "`merge` takes exactly one branch name."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } }]
-
-[[claims]]
-id = "description"
-select = { lines = "13-38" }
-note = "Integrates branch heads per evidence ID and stops at unrecorded local edits. Earlier IDs may already have merge records when a later ID is refused."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Branches" } },
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "spec.ledger", select = { heading = "## Immutability" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "303-308" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "354-362" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "555-566" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1888-1912" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1981-2047" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } }]
-
-[[claims]]
-id = "how-versions-are-combined"
-select = { lines = "39-64" }
-note = "Merges each part against the common ancestor and keeps the ancestor's snapshot for conflicts. Differing concurrent acquisition locators and different concurrent pins for one claim produce conflicts."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence.distributed.store", select = { lines = "664-681" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "65-122" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "123-155" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "157-184" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "215-262" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "360-382" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "386-390" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "391-450" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "452-503" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "866-968" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1800-1836" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1914-1980" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1550-1647" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1649-1688" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1690-1740" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1901-2001" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "262-335" } }]
-
-[[claims]]
-id = "fetching-and-productions"
-select = { lines = "65-68" }
-note = "`merge` works on records already held and runs no production; fetching another branch is done by `update --branch`."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "## Participants and Synchronization" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "26-33" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1981-2047" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "400-481" } }]
-
-[[claims]]
-id = "options"
-select = { heading = "## Options" }
-note = "`BRANCH` is required and cannot be the current branch, as declared in clap and refused by the merge code and its test; the global options are described in the setup reference."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Global Options" } },
-  { ref = "code.evidence-cli.cli", select = { lines = "58-74" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1981-2047" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } },
-  { ref = "doc.reference.setup", select = { heading = "## Global Options" } },
-]
-
-[[claims]]
-id = "output"
-select = { heading = "## Output" }
-note = "Each issue is printed as `CODE  ID  MESSAGE`, or with `--json` under the `merge` key, by the CLI's issue printer, and the merge tests check both forms."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Output" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "444-453" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "755-772" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1550-1647" } }]
-
-[[claims]]
-id = "exit-status"
-select = { heading = "## Exit Status" }
-note = "A merge that leaves issues exits 1 and one that cannot run exits 2, per the exit status table, the CLI's `merge` arm and error mapping, and the conflict and current-branch tests."
-evidence = [
-  { ref = "spec.interfaces", select = { heading = "### Exit Status" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "78-135" } },
-  { ref = "code.evidence-cli.main", select = { lines = "45-61" } },
-  { ref = "code.evidence.distributed.mod", select = { lines = "354-362" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1550-1647" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } }]
-
-[[claims]]
-id = "examples"
-select = { heading = "## Examples" }
-note = "The transcripts show disjoint edits combined into a `merge`, a repeated merge recording nothing, a merge recorded without fast-forward, and a same-line edit recorded as a conflict that keeps the working text and is reported by `status`, which the merge and log code produce and the merge tests verify."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "code.evidence-cli.commands", select = { lines = "444-483" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1981-2047" } },
-  { ref = "code.evidence.distributed.worktree", select = { lines = "1701-1745" } },
-  { ref = "code.evidence.distributed.merge", select = { lines = "452-528" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1205-1252" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "953-1044" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "1550-1647" } },
-  { ref = "test.evidence-cli.distributed", select = { lines = "262-335" } }]
-
-[[claims]]
-id = "see-also"
-select = { heading = "## See Also" }
-note = "Navigational links to the resolve, branch, switch, and diff references and the branching chapters of the book."
-evidence = [
-  { ref = "spec.ledger", select = { heading = "### Merging and Conflicts" } },
-  { ref = "doc.reference.evidence-resolve", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-branch", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-switch", select = { lines = "1" } },
-  { ref = "doc.reference.evidence-diff", select = { lines = "1" } },
-  { ref = "doc.book.branching.basic-branching-and-merging", select = { lines = "1" } },
-  { ref = "doc.book.branching.resolving-conflicts", select = { lines = "1" } },
-]
