@@ -6,7 +6,7 @@ fn definition(title: &str) -> Record {
     Record::new(
         "notes".into(),
         "notes.md.evid".into(),
-        format!("version = 2\nid = 'notes'\ntitle = {title:?}\n"),
+        format!("version = 1\nid = 'notes'\ntitle = {title:?}\n"),
     )
 }
 
@@ -71,13 +71,13 @@ fn a_replay_ancestor_needs_exact_inputs_without_an_applied_record() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     crate::Project::init(root).unwrap();
-    fs::write(root.join("raw.txt.evid"), "version = 2\nid = 'raw'\n").unwrap();
+    fs::write(root.join("raw.txt.evid"), "version = 1\nid = 'raw'\n").unwrap();
     let input = root.join("raw.txt");
     let original = b"private source material\n";
     fs::write(&input, original).unwrap();
     fs::write(
         root.join("report.txt.evid"),
-        "version = 2\nid = 'report'\n[storage]\ngrant = 'high_entropy_inputs'\n\n[[productions]]\nname = 'copy'\nwrites = ['subject']\ninputs = ['raw']\nrun = ['cp', '{input.raw}', '{output}']\n",
+        "version = 1\nid = 'report'\n[storage]\ngrant = 'high_entropy_inputs'\n\n[[productions]]\nname = 'copy'\nwrites = ['subject']\ninputs = ['raw']\nrun = ['cp', '{input.raw}', '{output}']\n",
     )
     .unwrap();
     let mut project = crate::Project::open(root).unwrap();
@@ -351,7 +351,7 @@ fn worktree_reads_a_two_mebibyte_branch_index_entry() {
     fs::write(root.join("notes.txt"), "the branch starts here\n").unwrap();
     fs::write(
         root.join("notes.txt.evid"),
-        "version = 2\nid = 'notes'\n[storage]\nencryption = false\n",
+        "version = 1\nid = 'notes'\n[storage]\nencryption = false\n",
     )
     .unwrap();
     project

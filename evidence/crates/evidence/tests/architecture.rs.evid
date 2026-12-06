@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence.architecture"
 title = "crates/evidence/tests/architecture.rs"
 tags = ["test"]

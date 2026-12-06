@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "manifest.span-select"
 title = "crates/span-select/Cargo.toml"
 tags = ["manifest"]

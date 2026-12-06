@@ -9,7 +9,9 @@ use evidence_ledger::Visibility;
 use evidence_ledger::confidentiality::{Envelope, SALT_LEN, ScopedKey, dependency_key, fresh_salt};
 use evidence_ledger::objects::{EncryptionKey, Hasher, ObjectId, ObjectKind, ObjectRef, Store};
 
-use crate::format::{PendingSnapshot, Production, ReplayState, SnapshotStorage, State};
+use crate::format::{
+    PendingSnapshot, Production, ReplayGrant, ReplayState, SnapshotStorage, State,
+};
 use crate::layout::Layout;
 use crate::snapshot::{Resolver, disk_snapshot};
 use crate::workspace::{Pair, Workspace};
@@ -59,7 +61,7 @@ pub(crate) fn publish(
             &context,
             &[],
             Vec::new(),
-            ReplayState::PROJECT_KEY,
+            ReplayGrant::ProjectKey,
         );
     }
     if pair
@@ -146,7 +148,7 @@ pub(crate) fn publish(
         &context,
         &salt,
         inputs,
-        ReplayState::VERSION,
+        ReplayGrant::HighEntropyInputs,
     )
 }
 
@@ -164,7 +166,7 @@ fn publish_body(
     context: &[u8],
     prefix: &[u8],
     inputs: Vec<String>,
-    version: u32,
+    grant: ReplayGrant,
 ) -> Result<Option<ReplayState>> {
     let mut portable = state.clone();
     portable.failures.clear();
@@ -201,7 +203,7 @@ fn publish_body(
             Ok::<_, Error>(())
         })?;
     Ok(Some(ReplayState {
-        version,
+        grant,
         object,
         inputs,
     }))
@@ -307,7 +309,7 @@ impl AcquisitionProof {
         let key = layout
             .key()
             .ok_or_else(|| Error::Invalid("missing key for confidential acquisition".into()))?;
-        let envelope = Envelope::seal(key, &("evidence-acquisition/v2", &pair.id), &snapshot)?;
+        let envelope = Envelope::seal(key, &("evidence-acquisition/v1", &pair.id), &snapshot)?;
         Ok(Self::Project(envelope))
     }
 
@@ -319,7 +321,7 @@ impl AcquisitionProof {
                     Error::Invalid("project key required to verify acquisition".into())
                 })?;
                 let expected: ObjectRef = envelope
-                    .open(owner, &("evidence-acquisition/v2", id))?
+                    .open(owner, &("evidence-acquisition/v1", id))?
                     .ok_or_else(|| {
                     Error::Invalid("project key required to verify acquisition".into())
                 })?;
@@ -588,7 +590,7 @@ fn decode_into(
         )
     };
     let mut stream = objects.open(Visibility::Confidential, &replay.object)?;
-    let (key, context, inputs, marker) = if replay.version == ReplayState::PROJECT_KEY {
+    let (key, context, inputs, marker) = if replay.grant == ReplayGrant::ProjectKey {
         let Some(master) = layout.key() else {
             return Ok(None);
         };
@@ -656,7 +658,7 @@ fn decode_into(
         .map_err(|e| replay_io(&e))?;
     let mut state: State = serde_json::from_slice(&metadata)
         .map_err(|_| Error::Invalid("invalid restored state".into()))?;
-    let deps = if replay.version == ReplayState::PROJECT_KEY {
+    let deps = if replay.grant == ReplayGrant::ProjectKey {
         BTreeMap::new()
     } else {
         dependencies(id, &state)
@@ -711,7 +713,7 @@ fn decode_into(
             }
         }
     }
-    state.observation = Some(if replay.version == ReplayState::PROJECT_KEY {
+    state.observation = Some(if replay.grant == ReplayGrant::ProjectKey {
         crate::format::SubjectObservation::RestoredProjectKey
     } else {
         crate::format::SubjectObservation::RestoredFromInputs

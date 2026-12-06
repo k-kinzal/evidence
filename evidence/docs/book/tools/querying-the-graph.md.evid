@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.book.tools.querying-the-graph"
 title = "Querying the Graph"
 tags = ["docs"]

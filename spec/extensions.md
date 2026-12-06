@@ -128,7 +128,7 @@ evidence-wiki new wiki/terms/offside-rule.md --title "Offside rule" --kind term 
 
 ```toml
 # wiki/terms/offside-rule.md.evid, as written by the command above
-version = 2
+version = 1
 id = "terms.offside-rule"
 title = "Offside rule"
 description = "When a player may not receive the ball."

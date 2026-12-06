@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence.distributed.worktree"
 title = "crates/evidence/src/distributed/tests/worktree.rs"
 tags = ["test"]

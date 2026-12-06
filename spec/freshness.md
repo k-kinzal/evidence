@@ -24,7 +24,7 @@ flowchart LR
 
 ```toml
 # total.txt.evid: the total is whatever this method yields from the scores.
-version = 2
+version = 1
 id = "total"
 
 [[productions]]
@@ -37,7 +37,7 @@ run = ["awk", "-F,", "NR > 1 {{ s += $2 }} END {{ print s }}", "{input.scores}"]
 
 ```toml
 # summary.md.evid: two sections of the report and what each rests on.
-version = 2
+version = 1
 id = "summary"
 
 [[claims]]

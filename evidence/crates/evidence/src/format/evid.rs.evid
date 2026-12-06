@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.format.evid"
 title = "crates/evidence/src/format/evid.rs"
 tags = ["code"]
@@ -261,7 +261,7 @@ evidence = [
 [[claims]]
 id = "extension-data"
 select = { lines = "75-79" }
-note = "Version 2 definitions store extension metadata in their respective namespaces."
+note = "Definitions store extension metadata in their respective namespaces."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Boundary of the Core" } },
   { ref = "spec.interfaces", select = { heading = "### Keys by Concept" } },

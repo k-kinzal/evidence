@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-cli.main"
 title = "crates/evidence-cli/src/main.rs"
 tags = ["code"]

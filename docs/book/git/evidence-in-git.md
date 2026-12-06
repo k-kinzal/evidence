@@ -9,7 +9,7 @@ Git can carry the complete evidence graph to another working copy. Each branch h
 | `distributed/heads/` | One selected record per branch line and evidence ID |
 | `distributed/records/` | Immutable revisions, including definitions, adoption decisions and links to execution observations |
 | `distributed/branches/` | Immutable creation manifests with the starting versions of a branch |
-| `objects/{plain,replay,pins}/v1/` | Manifests and parts used to recover shared content and observations |
+| `objects/{public,confidential}/v1/` | Manifests and parts used to recover shared content |
 | `private/`, `distributed/local/` | Participant key, worktree state, local history, receipts and indexes |
 
 ## What Evidence Writes for Git

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "spec.ledger"
 title = "The Ledger"
 tags = ["spec"]

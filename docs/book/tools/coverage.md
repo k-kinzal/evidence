@@ -193,7 +193,7 @@ Name the player with the fewest points.
 EOF
 
 cat > reports/brief.md.evid <<'EOF'
-version = 2
+version = 1
 id = "brief"
 title = "Report brief"
 

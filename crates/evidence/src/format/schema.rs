@@ -109,7 +109,7 @@ mod tests {
             schema["properties"]["selection"],
             json!({ "anyOf": [{ "type": "string" }, { "type": "integer" }] })
         );
-        assert_eq!(evid_schema()["properties"]["version"]["const"], json!(2));
+        assert_eq!(evid_schema()["properties"]["version"]["const"], json!(1));
         assert!(config_schema()["properties"].is_object());
     }
 }

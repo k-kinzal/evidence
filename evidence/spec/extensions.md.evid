@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "spec.extensions"
 title = "Extensions"
 tags = ["spec"]

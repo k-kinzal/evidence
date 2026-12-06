@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.extension"
 title = "crates/evidence/src/extension.rs"
 tags = ["code"]

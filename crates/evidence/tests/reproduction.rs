@@ -38,7 +38,7 @@ fn reproduce_covers_unproduced_encrypted_historical_stdout_directory_and_failure
     // 1. Unproduced pair is reported as NonReproducible.
     repo.write(
         "unbuilt.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "unbuilt"
 [[productions]]
 name = "make"
@@ -60,7 +60,7 @@ stdout = true
     repo.write("upstream.txt", "raw-v1\n");
     repo.write(
         "acq.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "acq"
 [[productions]]
 name = "fetch"
@@ -74,11 +74,11 @@ run = ["cp", "upstream.txt", "{output}"]
     repo.write("secret.txt", "secret-v1\n");
     repo.write(
         "secret.txt.evid",
-        "version = 2\nid = \"secret\"\n[storage]\nencryption = true\n",
+        "version = 1\nid = \"secret\"\n[storage]\nencryption = true\n",
     );
     repo.write(
         "derived.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "derived"
 [[productions]]
 name = "upper"
@@ -92,7 +92,7 @@ stdout = true
     // 4. Directory subject reproduces cleanly; nested symlink output is rejected during reproduce.
     repo.write(
         "bundle.evid",
-        r#"version = 2
+        r#"version = 1
 id = "bundle"
 format = "directory"
 [storage]
@@ -130,7 +130,7 @@ run = ["sh", "-c", "mkdir -p \"$1/sub\" && printf 'ok\n' > \"$1/sub/file.txt\"",
     repo.write("flag.txt", "pass");
     repo.write(
         "flaky.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "flaky"
 [storage]
 encryption = false
@@ -173,13 +173,13 @@ fn update_runs_independent_stages_in_parallel_with_multiple_jobs() {
         repo.write(
             &format!("{id}.txt.evid"),
             &format!(
-                "version = 2\nid = {id:?}\n[storage]\nencryption = false\n[[productions]]\nname = \"make\"\nwrites = [\"subject\"]\nrun = [\"printf\", {id:?}]\nstdout = true\n"
+                "version = 1\nid = {id:?}\n[storage]\nencryption = false\n[[productions]]\nname = \"make\"\nwrites = [\"subject\"]\nrun = [\"printf\", {id:?}]\nstdout = true\n"
             ),
         );
     }
     repo.write(
         "combined.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "combined"
 [storage]
 encryption = false
@@ -212,7 +212,7 @@ fn open_for_status_and_recovery_handle_committed_and_uncommitted_journals() {
     repo.write("item.txt", "v1\n");
     repo.write(
         "item.txt.evid",
-        "version = 2\nid = \"item\"\n[storage]\nencryption = false\n",
+        "version = 1\nid = \"item\"\n[storage]\nencryption = false\n",
     );
     assert!(
         repo.open()

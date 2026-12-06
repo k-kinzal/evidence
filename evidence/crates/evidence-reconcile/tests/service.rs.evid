@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence-reconcile.service"
 title = "Reconciliation end-to-end tests"
 tags = ["code", "test"]

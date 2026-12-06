@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence-wiki.cli"
 title = "experimental/evidence-wiki/tests/cli.rs"
 tags = ["test"]

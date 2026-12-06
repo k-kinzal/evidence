@@ -354,7 +354,7 @@ provisional bytes during an update or between a crash and recovery.
 
 Core determines whether a result may be public from its explicit policy and the storage
 classes of its dependencies. An unresolved or confidential dependency prevents plaintext
-publication. A private version 2 definition is sealed for the project key. Its public header
+publication. A private definition is sealed for the project key. Its public header
 carries the evidence ID, path, branch, parents, dependency IDs and ciphertext links.
 
 ### Structure Without Content
@@ -372,7 +372,7 @@ these references without constructing a repository-wide lockfile.
 |---|---|
 | `distributed/records/`, `distributed/branches/` | Immutable versions and per-branch seed manifests |
 | `distributed/heads/` | Per-branch, per-identifier pointers to the chosen immutable records |
-| `objects/{plain,replay,pins}/v1/` | Shareable manifests and chunks used by Git and by peer transport |
+| `objects/{public,confidential}/v1/` | Shareable manifests and chunks used by Git and by peer transport |
 | `private/worktree.sqlite` | Participant-local state, history and applied branch view |
 | `private/`, `objects/{blob,tree,sealed}/` | Keys, private indexes and local materializations |
 | `distributed/local/`, `journal/`, `lock` | Local transfer receipts, recovery data and writer lock |

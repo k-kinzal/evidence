@@ -92,7 +92,7 @@ To track this table in Evidence, give it an evidence file:
 
 ```sh
 cat > data/scores.csv.evid <<'EOF'
-version = 2
+version = 1
 id = "scores"
 title = "Team scores"
 EOF
@@ -100,7 +100,7 @@ EOF
 
 Only two fields are required:
 
-- `version` specifies the evidence file format version and must be `2`.
+- `version` specifies the evidence file format version and must be `1`.
 - `id` is the name everything else in the project uses to refer to this knowledge. It must
   be unique within the project, start with a letter or digit, and use only lowercase
   letters, digits, `.`, `_`, and `-`.
@@ -113,7 +113,7 @@ An evidence file doesn't have to sit next to its subject. If you prefer to keep 
 files separate, set `subject` to a path relative to the evidence file:
 
 ```toml
-version = 2
+version = 1
 id = "guide"
 subject = "../docs/guide.md"
 ```

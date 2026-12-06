@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence-assess.records"
 title = "crates/evidence-assess/tests/records.rs"
 tags = ["test"]

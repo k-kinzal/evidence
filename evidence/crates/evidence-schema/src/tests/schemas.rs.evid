@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence-schema.unit.schemas"
 title = "crates/evidence-schema/src/tests/schemas.rs"
 tags = ["test"]

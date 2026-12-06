@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.book.git.index"
 title = "Evidence and Git"
 tags = ["docs"]

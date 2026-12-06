@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.span-select.markup"
 title = "crates/span-select/src/markup.rs"
 tags = ["code"]

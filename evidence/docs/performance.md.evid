@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.performance"
 title = "Benchmarking Core and Ledger"
 tags = ["docs", "benchmark"]

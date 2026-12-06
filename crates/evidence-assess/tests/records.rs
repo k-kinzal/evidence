@@ -88,10 +88,10 @@ fn assessment_capture_uses_the_exact_directory_revision_named_by_a_citation() {
     fx.write("manual/notes.md", old);
     fx.write(
         "manual.evid",
-        "version = 2\nid = 'manual'\nformat = 'directory'\n",
+        "version = 1\nid = 'manual'\nformat = 'directory'\n",
     );
     fx.write("report.md", "The directions changed.\n");
-    let definition = r#"version = 2
+    let definition = r#"version = 1
 id = "report"
 
 [[claims]]
@@ -141,12 +141,12 @@ fn assessment_publication_requires_all_captured_snapshots_and_syncs_across_peers
     let fx = Fixture::new();
     fx.write(".evidence/config.toml", "[store]\nencryption = false\n");
     fx.write("source.txt", "approved\n");
-    fx.write("source.txt.evid", "version = 2\nid = 'source'\n");
+    fx.write("source.txt.evid", "version = 1\nid = 'source'\n");
     for (id, statement) in [("a", "approved\n"), ("b", "pending\n")] {
         fx.write(&format!("{id}.txt"), statement);
         fx.write(
             &format!("{id}.txt.evid"),
-            &format!("version = 2\nid = {id:?}\n[[claims]]\nid = 'status'\nselect = {{ whole = true }}\nevidence = ['source']\n"),
+            &format!("version = 1\nid = {id:?}\n[[claims]]\nid = 'status'\nselect = {{ whole = true }}\nevidence = ['source']\n"),
         );
     }
     let mut project = fx.project().at("2026-05-10T01:00:00Z".parse().unwrap());

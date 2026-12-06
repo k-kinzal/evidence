@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-gui.theme"
 title = "evidence-gui/src/theme.rs"
 tags = ["code", "gui"]

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "schema.evidence-knowledge.ontology"
 title = "evidence-knowledge/schemas/ontology.schema.json"
 tags = ["knowledge", "experimental"]

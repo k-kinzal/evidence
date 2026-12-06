@@ -8,7 +8,7 @@ fn recovery_rejects_truncated_and_invalid_authenticated_replay_frames() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     crate::Project::init(root).unwrap();
-    fs::write(root.join("input.txt.evid"), "version = 2\nid = 'input'\n").unwrap();
+    fs::write(root.join("input.txt.evid"), "version = 1\nid = 'input'\n").unwrap();
     let original = b"private archive input\n";
     fs::write(root.join("input.txt"), original).unwrap();
     let layout = Layout::open(root).unwrap();
@@ -18,7 +18,7 @@ fn recovery_rejects_truncated_and_invalid_authenticated_replay_frames() {
     let store = layout.shared_objects();
     let inputs = vec!["input".to_owned()];
     let replay = |object| ReplayState {
-        version: ReplayState::VERSION,
+        grant: ReplayGrant::HighEntropyInputs,
         object,
         inputs: inputs.clone(),
     };
@@ -130,10 +130,10 @@ fn authenticated_replay_requires_the_recorded_snapshot_and_input_version() {
     crate::Project::init(root).unwrap();
     let input = b"recorded private input\n";
     fs::write(root.join("input.txt"), input).unwrap();
-    fs::write(root.join("input.txt.evid"), "version = 2\nid = 'input'\n").unwrap();
+    fs::write(root.join("input.txt.evid"), "version = 1\nid = 'input'\n").unwrap();
     fs::write(
         root.join("result.txt.evid"),
-        r"version = 2
+        r"version = 1
 id = 'result'
 [[productions]]
 name = 'copy'
@@ -176,7 +176,7 @@ run = ['cp', '{input.input}', '{output}']
             })
             .unwrap();
         ReplayState {
-            version: ReplayState::VERSION,
+            grant: ReplayGrant::HighEntropyInputs,
             object,
             inputs: inputs.clone(),
         }

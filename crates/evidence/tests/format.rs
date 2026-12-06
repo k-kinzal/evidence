@@ -109,7 +109,7 @@ fn claims_references_and_inputs() {
     assert!(render.owns("api.get-users") && !render.owns("intro"));
 
     let mixed = parse(
-        r"version = 2
+        r"version = 1
 id = 'report'
 
 [[productions]]
@@ -142,7 +142,7 @@ evidence = [
 
 #[test]
 fn definitions_reject_unknown_versions() {
-    let parsed = parse("version = 3\nid = \"subject\"\n", Path::new("subject.evid"));
+    let parsed = parse("version = 2\nid = \"subject\"\n", Path::new("subject.evid"));
     assert!(parsed.file.is_none());
     assert!(
         parsed
@@ -156,12 +156,12 @@ fn definitions_reject_unknown_versions() {
 
 #[test]
 fn semantic_and_schema_errors_have_lines_and_pointers() {
-    let text = "version = 2\nid = \"x\"\n\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"curl\"]\ninterval = 5\n";
+    let text = "version = 1\nid = \"x\"\n\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"curl\"]\ninterval = 5\n";
     let parsed = parse(text, Path::new("bad.evid"));
     assert!(parsed.has_errors());
     assert_eq!(parsed.diagnostics[0].code, "schema");
 
-    let invalid_id = parse("version = 2\nid = 'Upper Case'\n", Path::new("bad.evid"));
+    let invalid_id = parse("version = 1\nid = 'Upper Case'\n", Path::new("bad.evid"));
     let id = invalid_id
         .diagnostics
         .iter()
@@ -172,7 +172,7 @@ fn semantic_and_schema_errors_have_lines_and_pointers() {
     assert!(id.message.contains("invalid id `Upper Case`"));
 
     let invalid = parse(
-        r"version = 2
+        r"version = 1
 id = 'Upper Case'
 [[productions]]
 name = 'build'
@@ -204,7 +204,7 @@ run = ['printf', 'data']
 
 #[test]
 fn environment_placeholders_are_allowed_in_commands_and_rejected_in_stored_locators() {
-    let definition = r#"version = 2
+    let definition = r#"version = 1
 id = "snapshot"
 
 [[productions]]
@@ -248,10 +248,10 @@ locator = { path = "source.txt" }
 
 #[test]
 fn unknown_fields_and_production_rules() {
-    let parsed = parse("version = 2\nid = \"x\"\ncolour = 1\n", Path::new("x"));
+    let parsed = parse("version = 1\nid = \"x\"\ncolour = 1\n", Path::new("x"));
     assert!(parsed.diagnostics.iter().any(|d| d.code == "schema"));
     let parsed = parse(
-        "version = 2\nid = \"x\"\nkind = \"source\"\n",
+        "version = 1\nid = \"x\"\nkind = \"source\"\n",
         Path::new("x"),
     );
     assert!(
@@ -259,7 +259,7 @@ fn unknown_fields_and_production_rules() {
         "the definition schema rejects kind"
     );
 
-    let two_writers = "version = 2\nid = \"x\"\n[[productions]]\nname = \"a\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n[[productions]]\nname = \"b\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n";
+    let two_writers = "version = 1\nid = \"x\"\n[[productions]]\nname = \"a\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n[[productions]]\nname = \"b\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n";
     let codes: Vec<_> = parse(two_writers, Path::new("x"))
         .diagnostics
         .iter()
@@ -267,13 +267,13 @@ fn unknown_fields_and_production_rules() {
         .collect();
     assert!(codes.contains(&"subject-writers"), "{codes:?}");
 
-    let no_namespace = "version = 2\nid = \"x\"\n[[productions]]\nname = \"a\"\nwrites = [\"claims\"]\nrun = [\"true\"]\n";
+    let no_namespace = "version = 1\nid = \"x\"\n[[productions]]\nname = \"a\"\nwrites = [\"claims\"]\nrun = [\"true\"]\n";
     assert!(parse(no_namespace, Path::new("x")).has_errors());
 }
 
 #[test]
 fn claim_rules() {
-    let text = "version = 2\nid = \"r\"\n\n[[claims]]\nid = \"a\"\nselect = { lines = \"1-2\" }\nevidence = []\n\n[[claims]]\nid = \"a\"\nselect = { lines = \"3\" }\nevidence = [\"x\"]\n";
+    let text = "version = 1\nid = \"r\"\n\n[[claims]]\nid = \"a\"\nselect = { lines = \"1-2\" }\nevidence = []\n\n[[claims]]\nid = \"a\"\nselect = { lines = \"3\" }\nevidence = [\"x\"]\n";
     let parsed = parse(text, Path::new("r.md.evid"));
     let msgs: Vec<_> = parsed
         .diagnostics
@@ -289,7 +289,7 @@ fn claim_rules() {
 
 #[test]
 fn rejects_misconfigured_productions_and_references_at_the_offending_fields() {
-    let text = r#"version = 2
+    let text = r#"version = 1
 id = "report"
 subject = "report.md.evid"
 
@@ -431,7 +431,7 @@ evidence = [{ ref = "source", extensions.assess.satisfies = "" }]
 
 #[test]
 fn definitions_reject_embedded_state() {
-    let text = "version = 2\nid = \"source\"\n\n# ---- Managed by `evidence`. Do not edit below this line. ----\n[state]\n";
+    let text = "version = 1\nid = \"source\"\n\n# ---- Managed by `evidence`. Do not edit below this line. ----\n[state]\n";
     let parsed = parse(text, Path::new("subject.evid"));
     assert!(parsed.file.is_none());
     assert!(
@@ -479,7 +479,7 @@ fn render_round_trips() {
 #[test]
 fn evidence_inspection_preserves_core_fields_and_keeps_wire_annotations_intact() {
     let path = Path::new("review.md.evid");
-    let text = r#"version = 2
+    let text = r#"version = 1
 id = "review"
 title = "Review"
 
@@ -534,7 +534,7 @@ fn published_schemas_have_ids_and_strip_nulls() {
         config["$id"],
         "https://evidence-cli.github.io/schemas/config.schema.json"
     );
-    assert_eq!(evid["properties"]["version"]["const"], 2);
+    assert_eq!(evid["properties"]["version"]["const"], 1);
     assert!(evid["properties"]["title"]["type"] == "string");
     assert!(config["properties"]["store"].is_object());
 }
@@ -618,22 +618,22 @@ fn diagnostics_snapshot() {
     let cases = [
         (
             "schema.json.evid",
-            "version = 2\nid = \"raw\"\n\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"curl\", \"-o\", \"{output}\", \"https://example.com\"]\ninterval = \"soon\"\n",
+            "version = 1\nid = \"raw\"\n\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"curl\", \"-o\", \"{output}\", \"https://example.com\"]\ninterval = \"soon\"\n",
         ),
         (
             "semantic.md.evid",
-            "version = 2\nid = \"Bad Id\"\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"1-2\" }\nevidence = [\"x\"]\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"3\" }\nevidence = [{ ref = \"x\", as = \"y\" }]\n",
+            "version = 1\nid = \"Bad Id\"\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"1-2\" }\nevidence = [\"x\"]\n\n[[claims]]\nid = \"c\"\nselect = { lines = \"3\" }\nevidence = [{ ref = \"x\", as = \"y\" }]\n",
         ),
-        ("syntax.json.evid", "version = 2\nid = \n"),
+        ("syntax.json.evid", "version = 1\nid = \n"),
         (
             "command.json.evid",
-            "version = 2\nid = \"c\"\n[[productions]]\nname = \"t\"\nwrites = [\"subject\"]\ninputs = [\"raw\"]\nrun = [\"jq\", \".\", \"{input.raw}\", \"{input.sbom}\", \"{outptu}\", \"{claims}\"]\nlocator = { token = \"{env.TOKEN}\", commit = [] }\n[verify]\nrun = [\"test\", \"-s\", \"{output}\"]\nstdout = true\n",
+            "version = 1\nid = \"c\"\n[[productions]]\nname = \"t\"\nwrites = [\"subject\"]\ninputs = [\"raw\"]\nrun = [\"jq\", \".\", \"{input.raw}\", \"{input.sbom}\", \"{outptu}\", \"{claims}\"]\nlocator = { token = \"{env.TOKEN}\", commit = [] }\n[verify]\nrun = [\"test\", \"-s\", \"{output}\"]\nstdout = true\n",
         ),
         (
             "namespaces.json.evid",
-            "version = 2\nid = \"n\"\n[[productions]]\nname = \"a\"\nwrites = [\"claims\"]\nnamespace = \"gen\"\nrun = [\"true\"]\n[[productions]]\nname = \"b\"\nwrites = [\"claims\"]\nnamespace = \"gen.sub\"\nrun = [\"true\"]\n[[claims]]\nid = \"gen.mine\"\nselect = { lines = \"1\" }\nevidence = [\"x\"]\n",
+            "version = 1\nid = \"n\"\n[[productions]]\nname = \"a\"\nwrites = [\"claims\"]\nnamespace = \"gen\"\nrun = [\"true\"]\n[[productions]]\nname = \"b\"\nwrites = [\"claims\"]\nnamespace = \"gen.sub\"\nrun = [\"true\"]\n[[claims]]\nid = \"gen.mine\"\nselect = { lines = \"1\" }\nevidence = [\"x\"]\n",
         ),
-        ("invalid-version.json.evid", "version = 3\nid = \"d\"\n"),
+        ("invalid-version.json.evid", "version = 2\nid = \"d\"\n"),
     ];
     let mut out = String::new();
     for (name, text) in cases {

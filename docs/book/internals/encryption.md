@@ -57,13 +57,13 @@ encryption = false
 ```
 
 Use this setting for a project whose content can be public. Eligible snapshots are stored
-unencrypted and published in `.evidence/objects/plain/v1/` for Git checkouts and peers.
+unencrypted and published in `.evidence/objects/public/v1/` for Git checkouts and peers.
 A definition that requires encryption or depends on confidential or unresolved content
 cannot adopt a new version with this setting.
 
 ## Where Encrypted Snapshots Live
 
-The worktree's key and private state are under `.evidence/private/`. Local sealed objects live under `.evidence/objects/sealed/`. Shared recovery manifests and parts live under `.evidence/objects/replay/v1/`. A key holder authenticates the body before materializing its typed snapshot.
+The worktree's key and private state are under `.evidence/private/`. Local sealed objects live under `.evidence/objects/sealed/`. Shared recovery manifests and parts live under `.evidence/objects/confidential/v1/`. A key holder authenticates the body before materializing its typed snapshot.
 
 ## What Stays Public
 

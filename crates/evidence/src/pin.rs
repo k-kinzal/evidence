@@ -627,12 +627,12 @@ mod tests {
             .unwrap();
         let root = layout.root().to_path_buf();
         std::fs::write(root.join("req.md"), "# R\n\nR1\n").unwrap();
-        std::fs::write(root.join("req.md.evid"), "version = 2\nid = \"req\"\n").unwrap();
+        std::fs::write(root.join("req.md.evid"), "version = 1\nid = \"req\"\n").unwrap();
         std::fs::write(root.join("d.md"), "# D\n\nD1\n").unwrap();
         let evid = root.join("d.md.evid");
         std::fs::write(
             &evid,
-            "version = 2\nid = \"d\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"3\" }\nevidence = [\"req\"]\n",
+            "version = 1\nid = \"d\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"3\" }\nevidence = [\"req\"]\n",
         )
         .unwrap();
         let before = std::fs::read_to_string(&evid).unwrap();

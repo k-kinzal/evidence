@@ -36,7 +36,7 @@ Each piece of knowledge is defined in an evidence file next to its subject—for
 Generate a subject with a command, refreshing it at most once every six hours:
 
 ```toml
-version = 2
+version = 1
 id = "raw"
 
 [[productions]]
@@ -59,7 +59,7 @@ run = ["summarize", "{input.raw}", "{output}"]
 Cite a source from a section of an editable document:
 
 ```toml
-version = 2
+version = 1
 id = "triage"
 
 [[claims]]

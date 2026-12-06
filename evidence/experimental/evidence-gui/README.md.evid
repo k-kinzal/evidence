@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "readme.evidence-gui"
 title = "Evidence Workbench"
 tags = ["docs", "gui", "experimental"]

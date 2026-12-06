@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.span-select.lib"
 title = "crates/span-select/src/lib.rs"
 tags = ["code"]

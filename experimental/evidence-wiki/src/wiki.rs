@@ -835,13 +835,13 @@ mod tests {
         std::fs::write(root.join("at-limit.txt"), &text)?;
         std::fs::write(
             root.join("at-limit.txt.evid"),
-            "version = 2\nid = \"at-limit\"\n",
+            "version = 1\nid = \"at-limit\"\n",
         )?;
         text.push('b');
         std::fs::write(root.join("over-limit.txt"), &text)?;
         std::fs::write(
             root.join("over-limit.txt.evid"),
-            "version = 2\nid = \"over-limit\"\n",
+            "version = 1\nid = \"over-limit\"\n",
         )?;
         text.pop();
 

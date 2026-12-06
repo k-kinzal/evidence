@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence-ledger.objects.unit.cipher"
 title = "crates/evidence-ledger/src/objects/tests/cipher.rs"
 tags = ["test"]

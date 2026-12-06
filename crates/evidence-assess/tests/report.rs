@@ -32,7 +32,7 @@ fn coverage_follows_the_pipeline_update_and_pin() {
     assert!(!fx.read("data/high.json").contains("CVE-2"));
     // Local state is separate from the untouched evidence definition.
     let evid = fx.read("data/raw.json.evid");
-    assert!(evid.starts_with("version = 2\nid = \"raw\""));
+    assert!(evid.starts_with("version = 1\nid = \"raw\""));
     assert!(!evid.contains("[state"));
     assert!(!evid.contains("snapshot = \"sha256:"));
     assert!(
@@ -128,7 +128,7 @@ fn coverage_follows_the_pipeline_update_and_pin() {
 fn coverage_json_records_excluded_lines_only_when_they_exist() {
     let fx = Fixture::new();
     fx.write("scope.txt", "included\nsecond line\n\n");
-    let definition = r#"version = 2
+    let definition = r#"version = 1
 id = "scope"
 [[primary]]
 select = { lines = "1" }
@@ -179,14 +179,14 @@ fn coverage_breadth_and_ratios_ignore_blank_and_excluded_lines() {
     };
     set_breadth(8, 0.5);
     fx.write("anchors.txt", "verified reference\n");
-    fx.write("anchors.txt.evid", "version = 2\nid = 'anchors'\n");
+    fx.write("anchors.txt.evid", "version = 1\nid = 'anchors'\n");
     fx.write(
         "report.txt",
         "one\n\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
     );
     fx.write(
         "report.txt.evid",
-        r"version = 2
+        r"version = 1
 id = 'report'
 
 [[extensions.assess.scope]]

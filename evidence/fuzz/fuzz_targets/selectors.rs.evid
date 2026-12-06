@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.fuzz.selectors"
 title = "fuzz/fuzz_targets/selectors.rs"
 tags = ["code", "test"]

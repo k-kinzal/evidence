@@ -21,4 +21,4 @@ error[action-field] command.json.evid:11 (/verify/stdout): `stdout` is not allow
 error[namespace] namespaces.json.evid:11 (/productions/1/namespace): namespace `gen.sub` overlaps `gen` of production `a`
 error[namespace] namespaces.json.evid:14 (/claims/0/id): claim `gen.mine` lies in namespace `gen` of production `a`; hand-written claims must use other ids
 ## invalid-version.json.evid
-error[version] invalid-version.json.evid:1 (/version): unsupported evidence file version `3` (expected `2`)
+error[version] invalid-version.json.evid:1 (/version): unsupported evidence file version `2` (expected `1`)

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.distributed.inspect"
 title = "crates/evidence/src/distributed/inspect.rs"
 tags = ["code"]

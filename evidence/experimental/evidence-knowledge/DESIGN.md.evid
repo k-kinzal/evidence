@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "design.evidence-knowledge"
 title = "evidence-knowledge/DESIGN.md"
 tags = ["knowledge", "experimental"]

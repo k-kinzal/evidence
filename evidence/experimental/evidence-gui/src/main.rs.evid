@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-gui.main"
 title = "evidence-gui/src/main.rs"
 tags = ["code", "gui"]

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence.unit.plain_integrity"
 title = "crates/evidence-ledger/src/tests/shared.rs"
 tags = ["test"]

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "design.evidence-wiki"
 title = "Design of evidence-wiki"
 tags = ["docs"]

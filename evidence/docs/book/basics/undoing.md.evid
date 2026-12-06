@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.book.basics.undoing"
 title = "Undoing Things"
 tags = ["docs"]

@@ -87,7 +87,7 @@ In a project that already has Evidence definitions for `my.ontology` and `my.not
 the following definition creates the graph. Save it as `graph.json.evid`.
 
 ```toml
-version = 2
+version = 1
 id = "my.graph"
 
 [storage]

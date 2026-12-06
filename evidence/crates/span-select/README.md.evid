@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "readme.span-select"
 title = "span-select"
 tags = ["docs"]

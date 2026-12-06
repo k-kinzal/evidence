@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "readme"
 title = "README"
 description = "The project's front page."

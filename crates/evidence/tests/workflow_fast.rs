@@ -66,11 +66,11 @@ fn end_to_end_graph_freshness_update_pin_branch_merge_and_confidential_sync() {
     author.write("source.txt", "alpha\n");
     author.write(
         "source.txt.evid",
-        "version = 2\nid = \"source\"\n[storage]\nencryption = false\n",
+        "version = 1\nid = \"source\"\n[storage]\nencryption = false\n",
     );
     author.write(
         "derived.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "derived"
 [storage]
 encryption = false
@@ -85,7 +85,7 @@ run = ["cp", "{input.source}", "{output}"]
     author.write("note.md", "# Summary\nBased on alpha.\n");
     author.write(
         "note.md.evid",
-        r#"version = 2
+        r#"version = 1
 id = "note"
 [storage]
 encryption = false
@@ -199,7 +199,7 @@ evidence = ["derived"]
     author.write(
         "secret.txt.evid",
         &format!(
-            r#"version = 2
+            r#"version = 1
 id = "secret"
 [storage]
 encryption = true
@@ -215,7 +215,7 @@ run = ["cp", {:?}, "{{output}}"]
     );
     author.write(
         "report.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "report"
 [storage]
 grant = "high_entropy_inputs"
@@ -321,7 +321,7 @@ fn core_invariants_reproduce_mismatch_symlink_rejection_env_locator_and_readonly
     repo.write("external.txt", "original\n");
     repo.write(
         "fetched.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "fetched"
 [storage]
 encryption = false
@@ -362,7 +362,7 @@ run = ["cp", "external.txt", "{output}"]
     repo.write("acq_src.txt", "acquired-v1\n");
     repo.write(
         "acq.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "acq"
 [storage]
 encryption = false
@@ -389,7 +389,7 @@ reconstruct = ["cp", "{locator.src}", "{output}"]
 
     repo.write(
         "acq_sym.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "acq_sym"
 [storage]
 encryption = false
@@ -423,7 +423,7 @@ reconstruct = ["ln", "-s", "{root}/acq_src.txt", "{output}"]
     // 2. Symlink output is rejected before adoption.
     repo.write(
         "linkout.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "linkout"
 
 [[productions]]
@@ -452,7 +452,7 @@ run = ["ln", "-s", "external.txt", "{output}"]
 
     // 3. {env.NAME} in LocatorValue::Command is rejected at parse/validation time.
     let parsed = evidence::format::parse(
-        r#"version = 2
+        r#"version = 1
 id = "envloc"
 [[productions]]
 name = "fetch"

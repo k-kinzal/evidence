@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence-daemon.cli"
 title = "crates/evidence-daemon/tests/cli.rs"
 tags = ["test"]

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.performance.2026-11-29"
 title = "Core and Ledger performance on 2026-11-29"
 tags = ["benchmark", "evaluation"]

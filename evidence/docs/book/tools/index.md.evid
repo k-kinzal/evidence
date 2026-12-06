@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.book.tools.index"
 title = "Evidence Tools"
 tags = ["docs"]

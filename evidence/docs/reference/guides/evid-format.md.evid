@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.reference.guides.evid-format"
 title = "Evidence File Format"
 tags = ["docs"]

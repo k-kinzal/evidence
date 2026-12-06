@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.format.config"
 title = "crates/evidence/src/format/config.rs"
 tags = ["code"]

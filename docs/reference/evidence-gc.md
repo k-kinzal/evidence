@@ -18,7 +18,7 @@ store. In order, `gc`:
 1. Acquires the project lock and completes any interrupted update from the journal.
 2. Verifies stored objects against their content addresses in both the local object store
    (`store.path`, defaulting to `.evidence/objects`) and the shared object store
-   (`.evidence/objects/{plain,replay,pins}/v1`), and counts records. An object whose content does
+   (`.evidence/objects/{public,confidential}/v1`), and counts records. An object whose content does
    not match its address is corrupt.
 3. If no object is corrupt and the project is not a bare peer, removes snapshots from the
    local object store that are no longer referenced. A snapshot is kept if it is

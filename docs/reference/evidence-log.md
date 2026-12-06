@@ -105,9 +105,8 @@ has `version` (the full address), `changes`, and `record`. The `record` object c
 available to a reader with the project key.
 
 When present, `adoption` describes the selected subject, including its snapshot and pins.
-`observation` points to the selected production observation by its `object` address and
-indicates whether it is `sealed`. `attachments` groups public object links by extension
-namespace. For example, `attachments.assess` maps assessment run IDs to shared manifest IDs.
+`attachments` groups public object links by extension namespace. For example,
+`attachments.assess` maps assessment run IDs to shared manifest IDs.
 Other optional fields include `at`, `author`, `deleted`, `local_only` (why the subject
 cannot be shared), `needs_run`, `base` (common ancestor), and `conflicts`.
 
@@ -176,7 +175,7 @@ $ evidence --json log notes
         "at": "2026-11-28T06:53:58.022307Z",
         "author": "Ada",
         "branch": "main",
-        "definition": "version = 2\nid = \"notes\"\n\n[storage]\nencryption = false\n",
+        "definition": "version = 1\nid = \"notes\"\n\n[storage]\nencryption = false\n",
         "dependencies": [],
         "id": "notes",
         "kind": "resolve",

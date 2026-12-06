@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.cheat-sheet"
 title = "Cheat Sheet"
 tags = ["docs"]

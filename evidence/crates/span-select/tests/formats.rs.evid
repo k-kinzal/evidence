@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.span-select.formats"
 title = "crates/span-select/tests/formats.rs"
 tags = ["tests"]

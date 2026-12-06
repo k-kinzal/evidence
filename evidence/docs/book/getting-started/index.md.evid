@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.book.getting-started.index"
 title = "Getting Started"
 tags = ["docs"]

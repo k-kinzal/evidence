@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence.unit.journal_recovery"
 title = "crates/evidence-ledger/src/tests/journal_recovery.rs"
 tags = ["test"]

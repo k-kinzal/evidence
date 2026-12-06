@@ -534,7 +534,7 @@ mod tests {
         let master = test_master();
         let header_a = serde_json::json!({"id": "a", "line": "main", "parents": ["p1", "p2"], "dependencies": ["x"]});
         let header_b = serde_json::json!({"id": "a", "line": "main", "parents": ["p1", "p2"], "dependencies": []});
-        let payload = serde_json::json!({"definition": "version = 2\nid = 'a'\n"});
+        let payload = serde_json::json!({"definition": "version = 1\nid = 'a'\n"});
 
         let env = Envelope::seal_merge(&master, &header_a, &payload).unwrap();
         let env2 = Envelope::seal_merge(&master, &header_a, &payload).unwrap();

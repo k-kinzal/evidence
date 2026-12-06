@@ -139,7 +139,7 @@ fn transfers_pinned_public_versions_through_the_running_daemon() {
         )
         .unwrap();
     }
-    let definition = "version = 2\nid = 'notes'\n[storage]\nencryption = false\n";
+    let definition = "version = 1\nid = 'notes'\n[storage]\nencryption = false\n";
     std::fs::write(author.path().join("notes.txt.evid"), definition).unwrap();
 
     let mut author_project = evidence::Project::open(author.path()).unwrap();
@@ -305,7 +305,7 @@ fn default_daemon_is_read_only_and_enforces_read_acl_quota_and_strict_config() {
     std::fs::write(author.path().join("a.txt"), "hello\n").unwrap();
     std::fs::write(
         author.path().join("a.txt.evid"),
-        "version = 2\nid = 'a'\n[storage]\nencryption = false\n",
+        "version = 1\nid = 'a'\n[storage]\nencryption = false\n",
     )
     .unwrap();
     let mut author_proj = evidence::Project::open(author.path()).unwrap();

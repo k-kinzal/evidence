@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence.unit.replay_integrity"
 title = "crates/evidence/src/tests/replay_integrity.rs"
 tags = ["test"]

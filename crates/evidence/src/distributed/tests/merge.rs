@@ -101,7 +101,7 @@ fn concurrent_acquisitions_conflict_even_when_locators_are_ordered() {
     ] {
         let store = evidence_ledger::Ledger::in_memory();
         let definition = format!(
-            r#"version = 2
+            r#"version = 1
 id = "source"
 
 [[productions]]
@@ -148,7 +148,7 @@ fn merges_independent_definition_changes_by_claim_id() {
         "notes".into(),
         "notes.md.evid".into(),
         r#"# Documented notes
-version = 2
+version = 1
 id = "notes"
 title = "Original"
 tags = ["old"]
@@ -225,7 +225,7 @@ fn merging_a_new_method_discards_conflicting_observations_and_requests_a_run() {
     let ledger = evidence_ledger::Ledger::in_memory();
     let base = Record::new(
         "value".into(), "value.evid".into(),
-        "version = 2\nid = 'value'\ntitle = 'original'\n[storage]\nencryption = false\n[[productions]]\nname = 'build'\nwrites = ['subject']\nrun = ['echo','old']\nstdout = true\n".into(),
+        "version = 1\nid = 'value'\ntitle = 'original'\n[storage]\nencryption = false\n[[productions]]\nname = 'build'\nwrites = ['subject']\nrun = ['echo','old']\nstdout = true\n".into(),
     );
     let ancestor = ledger.save(&base).unwrap();
     let parents = [("'old'", "'new'"), ("'original'", "'edited'")].map(|(from, to)| {
@@ -266,7 +266,7 @@ fn merging_overlapping_production_namespaces_keeps_a_valid_conflicted_definition
     let base = Record::new(
         "notes".into(),
         "notes.md.evid".into(),
-        "version = 2\nid = 'notes'\n".into(),
+        "version = 1\nid = 'notes'\n".into(),
     );
     let ancestor = store.save(&base).unwrap();
     let parents = [("first", "generated"), ("second", "generated.child")]

@@ -552,7 +552,7 @@ mod tests {
         let root = dir.path();
         let mut project = Project::init(root).unwrap();
         fs::write(root.join("note.md"), "Claim text.\n").unwrap();
-        fs::write(root.join("note.md.evid"), "version = 2\nid = 'note'\n").unwrap();
+        fs::write(root.join("note.md.evid"), "version = 1\nid = 'note'\n").unwrap();
         fs::create_dir_all(root.join(".git")).unwrap();
 
         project
@@ -597,13 +597,13 @@ mod tests {
         fs::write(root.join("pub.md"), "Public line.\n").unwrap();
         fs::write(
             root.join("pub.md.evid"),
-            "version = 2\nid = 'pub'\n[storage]\nencryption = false\n",
+            "version = 1\nid = 'pub'\n[storage]\nencryption = false\n",
         )
         .unwrap();
         fs::write(root.join("priv.md"), "Secret line.\n").unwrap();
         fs::write(
             root.join("priv.md.evid"),
-            "version = 2\nid = 'priv'\n[storage]\nencryption = true\n",
+            "version = 1\nid = 'priv'\n[storage]\nencryption = true\n",
         )
         .unwrap();
         project

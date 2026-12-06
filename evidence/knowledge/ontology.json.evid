@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "knowledge.evidence-ontology"
 title = "Ontology for the Evidence architecture reference graph"
 tags = ["knowledge", "experimental"]

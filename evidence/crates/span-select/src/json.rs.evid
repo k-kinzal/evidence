@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.span-select.json"
 title = "crates/span-select/src/json.rs"
 tags = ["code"]

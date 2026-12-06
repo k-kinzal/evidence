@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence.workflow_fast"
 title = "crates/evidence/tests/workflow_fast.rs"
 tags = ["test"]

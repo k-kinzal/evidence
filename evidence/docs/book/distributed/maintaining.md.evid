@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.book.distributed.maintaining"
 title = "Maintaining a Project"
 tags = ["docs"]

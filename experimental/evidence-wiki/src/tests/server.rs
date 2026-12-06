@@ -34,7 +34,7 @@ impl TestSite {
         std::fs::write(root.path().join("wiki/data.csv"), "fruit,count\npear,2\n").unwrap();
         std::fs::write(
             root.path().join("wiki/data.csv.evid"),
-            "version = 2\nid = \"harvest\"\ntitle = \"Harvest\"\n[storage]\nencryption = false\n",
+            "version = 1\nid = \"harvest\"\ntitle = \"Harvest\"\n[storage]\nencryption = false\n",
         )
         .unwrap();
         let home_evid = root.path().join("wiki/home.md.evid");
@@ -250,7 +250,7 @@ fn publication_withholds_confidential_subjects_and_unlinked_files() {
     std::fs::write(root.join("wiki/secret.txt"), "PRIVATE_SUBJECT_VALUE").unwrap();
     std::fs::write(
         root.join("wiki/secret.txt.evid"),
-        "version = 2\nid = 'secret'\n",
+        "version = 1\nid = 'secret'\n",
     )
     .unwrap();
     site.shared.wiki.write().unwrap().reload().unwrap();

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.book.tools.citation-assessment"
 title = "Citation Assessment"
 tags = ["docs"]

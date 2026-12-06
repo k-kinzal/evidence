@@ -83,7 +83,7 @@ impl Project {
         let interval = interval.map_or_else(String::new, |value| format!("interval = {value:?}\n"));
         let command = serde_json::json!(["cp", origin, "{output}"]);
         self.write(&format!("{path}.evid"), &format!(
-            "version = 2\nid = {id:?}\n[[productions]]\nname = \"fetch\"\nacquisition = true\nwrites = [\"subject\"]\n{interval}run = {command}\n"
+            "version = 1\nid = {id:?}\n[[productions]]\nname = \"fetch\"\nacquisition = true\nwrites = [\"subject\"]\n{interval}run = {command}\n"
         ));
     }
 
@@ -95,7 +95,7 @@ impl Project {
         self.source("raw.json", "raw", "upstream.json", Some("6h"));
         self.write(
             "high.json.evid",
-            r#"version = 2
+            r#"version = 1
 id = "high"
 [[productions]]
 name = "transform"
@@ -111,7 +111,7 @@ run = ["jq", '[.[] | select(.severity == "high")]', "{input.raw}"]
         );
         self.write(
             "report.md.evid",
-            "version = 2\nid = \"report\"\n\n[[claims]]\nid = \"findings\"\nselect = { heading = \"## Findings\" }\nevidence = [\"high\"]\n",
+            "version = 1\nid = \"report\"\n\n[[claims]]\nid = \"findings\"\nselect = { heading = \"## Findings\" }\nevidence = [\"high\"]\n",
         );
     }
 }
@@ -302,10 +302,10 @@ fn status_combines_unhealthy_pairs_and_definition_diagnostics() {
         "invalid-version.md.evid",
         "version = 3\nid = \"invalid-version\"\n",
     );
-    p.write("broken.md.evid", "version = 2\nid = [\n");
+    p.write("broken.md.evid", "version = 1\nid = [\n");
     p.write("healthy.md", "content\n");
-    p.write("healthy.md.evid", "version = 2\nid = \"healthy\"\n");
-    p.write("missing.md.evid", "version = 2\nid = \"missing\"\n");
+    p.write("healthy.md.evid", "version = 1\nid = \"healthy\"\n");
+    p.write("missing.md.evid", "version = 1\nid = \"missing\"\n");
     p.write(".evidence/config.toml", "[store]\nencryption = \"wrong\"\n");
     let status = p.json(&["status"]);
     assert_eq!(status["version"], 1);
@@ -342,7 +342,7 @@ fn update_reports_invalid_definitions_without_stopping_valid_productions() {
     p.write("broken/subject.txt", "original\n");
     p.write(
         "broken/subject.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "broken"
 [[productions]]
 name = "build"
@@ -371,7 +371,7 @@ writes = ["subject"]
 
     p.write(
         "valid.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "valid"
 [[productions]]
 name = "build"
@@ -403,7 +403,7 @@ fn production_timeout_stops_descendants_and_keeps_the_adopted_subject() {
         p.write(
             &format!("{id}.txt.evid"),
             &format!(
-                "version = 2\nid = {id:?}\n[[productions]]\nname = \"build\"\nrun = [\"printf\", \"accepted\"]\nstdout = true\nwrites = [\"subject\"]\n"
+                "version = 1\nid = {id:?}\n[[productions]]\nname = \"build\"\nrun = [\"printf\", \"accepted\"]\nstdout = true\nwrites = [\"subject\"]\n"
             ),
         );
     }
@@ -412,7 +412,7 @@ fn production_timeout_stops_descendants_and_keeps_the_adopted_subject() {
         p.write(
             &format!("{id}.txt.evid"),
             &format!(
-                r#"version = 2
+                r#"version = 1
 id = {id:?}
 [[productions]]
 name = "build"
@@ -856,7 +856,7 @@ fn normal_update_encrypts_objects_and_metadata_and_recovers_accepted_file() {
     );
     p.write(
         "article.md.evid",
-        r#"version = 2
+        r#"version = 1
 id = "article"
 [storage]
 grant = "high_entropy_inputs"
@@ -874,7 +874,10 @@ run = ["sh", "write.sh", "{output}"]
     let evidence = std::fs::read_to_string(p.dir.path().join("article.md.evid")).unwrap();
     let lock_text = adoption_document(p.dir.path());
     let lock: Value = serde_json::from_str(&lock_text).unwrap();
-    assert_eq!(lock["evidence"]["article"]["replay"]["version"], 1);
+    assert_eq!(
+        lock["evidence"]["article"]["replay"]["grant"],
+        "high_entropy_inputs"
+    );
     assert!(!evidence.contains("[state"));
     assert!(!lock_text.contains(&plain_hash));
     assert!(!lock_text.contains(&snapshot.to_hex()));
@@ -1051,7 +1054,7 @@ fn verify_git_clone_restores_chunked_public_directory(mib: usize) {
     p.write("local-marker", "private-run-metadata");
     p.write(
         "archive.evid",
-        r#"version = 2
+        r#"version = 1
 id = "archive"
 
 [storage]
@@ -1159,7 +1162,7 @@ fn verify_chunked_replay_stream_survives_git_clone(mib: usize, min_chunks: usize
     p.source("raw.bin", "raw", source.to_str().unwrap(), None);
     p.write(
         "derived.bin.evid",
-        r#"version = 2
+        r#"version = 1
 id = "derived"
 [storage]
 grant = "high_entropy_inputs"
@@ -1218,12 +1221,12 @@ fn replay_stream_130_mib_survives_a_git_clone_without_sharing_its_key() {
 fn replay_restores_a_directory_from_directory_and_file_inputs() {
     let p = Project::new();
     p.write("raw/nested/data.txt", "private data\n");
-    p.write("raw.evid", "version = 2\nid = \"raw\"\n");
+    p.write("raw.evid", "version = 1\nid = \"raw\"\n");
     p.write("label.txt", "private label\n");
-    p.write("label.txt.evid", "version = 2\nid = \"label\"\n");
+    p.write("label.txt.evid", "version = 1\nid = \"label\"\n");
     p.write(
         "bundle.evid",
-        r#"version = 2
+        r#"version = 1
 id = "bundle"
 format = "directory"
 [storage]
@@ -1242,7 +1245,10 @@ run = ["sh", "bundle.sh", "{input.raw}", "{input.label}", "{output}"]
     );
     p.cmd(&["update"]).assert().success();
     let lock: Value = serde_json::from_str(&adoption_document(p.dir.path())).unwrap();
-    assert_eq!(lock["evidence"]["bundle"]["replay"]["version"], 1);
+    assert_eq!(
+        lock["evidence"]["bundle"]["replay"]["grant"],
+        "high_entropy_inputs"
+    );
 
     let clone = commit_and_clone(&p, &["raw.evid", "label.txt.evid", "bundle.evid"]);
     clone.write("raw/nested/data.txt", "private data\n");
@@ -1258,7 +1264,7 @@ fn reproduce_verifies_production_identity_and_detects_mismatch() {
     p.write("upstream.txt", "stable-input\n");
     p.write(
         "fetched.txt.evid",
-        "version = 2\nid = \"fetched\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream.txt\", \"{output}\"]\n",
+        "version = 1\nid = \"fetched\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream.txt\", \"{output}\"]\n",
     );
     p.source("opaque.txt", "opaque", "upstream.txt", None);
     p.cmd(&["update"]).assert().success();
@@ -1288,7 +1294,7 @@ fn git_does_not_convert_line_endings_in_published_chunks() {
     p.write("notes.txt", body);
     p.write(
         "notes.txt.evid",
-        "version = 2\nid = \"notes\"\n[storage]\nencryption = false\n",
+        "version = 1\nid = \"notes\"\n[storage]\nencryption = false\n",
     );
     p.pin(&["notes"]);
     run_git(p.dir.path(), &["init", "-q"]);
@@ -1311,7 +1317,7 @@ fn git_shares_pins_without_rewriting_definitions_or_exposing_private_fragments()
     let raw = upstream.path().join("private.txt");
     std::fs::write(&raw, "private prerequisite 3eadf11868\n").unwrap();
     p.source("raw.txt", "raw", raw.to_str().unwrap(), None);
-    let public_definition = r#"version = 2
+    let public_definition = r#"version = 1
 id = "public"
 [storage]
 encryption = false
@@ -1321,7 +1327,7 @@ id = "summary"
 select = {lines = "1"}
 evidence = ["public"]
 "#;
-    let private_definition = r#"version = 2
+    let private_definition = r#"version = 1
 id = "private"
 [storage]
 grant = "high_entropy_inputs"

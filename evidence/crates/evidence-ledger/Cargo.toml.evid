@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "manifest.evidence-ledger"
 title = "crates/evidence-ledger/Cargo.toml"
 tags = ["manifest"]

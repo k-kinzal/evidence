@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "design.evidence-gui"
 title = "Evidence Workbench design"
 tags = ["design", "gui", "experimental"]

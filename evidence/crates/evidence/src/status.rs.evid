@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.status"
 title = "crates/evidence/src/status.rs"
 tags = ["code"]

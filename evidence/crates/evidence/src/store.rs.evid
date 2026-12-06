@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.store"
 title = "crates/evidence/src/store.rs"
 tags = ["code"]

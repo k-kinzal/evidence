@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.layout"
 title = "crates/evidence/src/layout.rs"
 tags = ["code"]
@@ -177,5 +177,5 @@ evidence = [
 [[claims]]
 id = "plain-store"
 select = { lines = "395-398" }
-note = "Plaintext snapshots are kept in the shared store `objects/plain/v1/`."
+note = "Shared snapshots and recovery objects are kept under `objects/public/v1/` and `objects/confidential/v1/`."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }]

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence-ledger.objects.store"
 title = "crates/evidence-ledger/tests/store.rs"
 tags = ["test"]

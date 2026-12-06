@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.span-select.boundaries"
 title = "crates/span-select/tests/boundaries.rs"
 tags = ["test"]

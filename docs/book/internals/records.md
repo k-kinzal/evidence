@@ -28,12 +28,12 @@ The record address is the SHA-256 of its RFC 8785 canonical JSON bytes. The firs
 
 | Field | Meaning |
 | --- | --- |
-| `version`, `id`, `path` | The wire version (2), evidence ID and project-relative definition path |
+| `version`, `id`, `path` | The wire version (1), evidence ID and project-relative definition path |
 | `branch`, `line`, `parents` | The branch name, immutable branch line and causal predecessors |
 | `kind`, `at`, `author` | The adoption decision and any self-reported attribution |
 | `definition`, `envelope` | The public definition text or its authenticated encrypted payload |
 | `dependencies` | Identifiers used by this revision |
-| `observation`, `adoption` | The observed execution and the selected result, recovery grant and pins |
+| `adoption`, `attachments` | The selected result, recovery grant, pins, and namespaced public attachments |
 | `deleted`, `base`, `conflicts`, `needs_run` | Deletion, merge base, unresolved fields and outstanding execution |
 
 A shared branch head references the selected record. A different branch or participant may select another revision from the same history.

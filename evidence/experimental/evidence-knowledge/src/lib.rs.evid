@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-knowledge.lib"
 title = "evidence-knowledge/src/lib.rs"
 tags = ["knowledge", "experimental"]

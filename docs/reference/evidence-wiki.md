@@ -448,7 +448,7 @@ $ evidence wiki new wiki/terms/sbom.md --title SBOM --kind term --alias "Softwar
   "page": "wiki/terms/sbom.md"
 }
 $ cat wiki/terms/sbom.md.evid
-version = 2
+version = 1
 id = "terms.sbom"
 title = "SBOM"
 description = "An inventory of software components."

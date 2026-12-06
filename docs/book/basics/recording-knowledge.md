@@ -53,7 +53,7 @@ will generate the subject, `reports/total.txt`:
 ```sh
 mkdir reports
 cat > reports/total.txt.evid <<'EOF'
-version = 2
+version = 1
 id = "total"
 
 [[productions]]
@@ -195,7 +195,7 @@ the top scorer, and the other turns both results into a one-line score card:
 
 ```sh
 cat > reports/top.txt.evid <<'EOF'
-version = 2
+version = 1
 id = "top"
 
 [[productions]]
@@ -209,7 +209,7 @@ run = ["test", "-s", "{output}"]
 EOF
 
 cat > reports/card.txt.evid <<'EOF'
-version = 2
+version = 1
 id = "card"
 
 [[productions]]

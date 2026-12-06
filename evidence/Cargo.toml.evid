@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "manifest.workspace"
 title = "Workspace manifest"
 description = "The Cargo workspace: its member crates, shared package metadata, and dependencies."

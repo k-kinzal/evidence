@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.replay"
 title = "crates/evidence/src/replay.rs"
 tags = ["code"]
@@ -71,7 +71,7 @@ evidence = [{ ref = "spec.reproduction", select = { heading = "## Replay" } }]
 [[claims]]
 id = "replay-store"
 select = { lines = "371-375" }
-note = "Replay objects are kept in the shared store `objects/replay/v1/`."
+note = "Replay objects are kept in the shared store `objects/confidential/v1/`."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.reproduction", select = { heading = "## Replay" } },

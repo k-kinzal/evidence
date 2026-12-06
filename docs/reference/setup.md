@@ -134,7 +134,7 @@ first needed.
 | `config.toml` | no | Project configuration |
 | `config.local.toml` | yes | Local configuration for this worktree |
 | `distributed/heads/` | no | Selected revisions per evidence ID and branch line |
-| `objects/plain/`, `objects/replay/`, `objects/pins/` | no | Plaintext snapshots, replay manifests, and pins that a fresh checkout can restore |
+| `objects/public/`, `objects/confidential/` | no | Shared public snapshots and confidential recovery manifests and pins that a fresh checkout can restore |
 | `objects/blob/`, `objects/tree/`, `objects/sealed/`, `objects/tmp/` | yes | Local object store |
 | `distributed/records/` | no | Ledger records, one file per content address |
 | `distributed/branches/` | no | Immutable branch creation manifests |

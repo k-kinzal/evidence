@@ -23,7 +23,7 @@ fn insufficient() -> Value {
 fn workspace(root: &Path) -> Project {
     let project = Project::init(root).unwrap();
     std::fs::write(root.join("log.md"), SOURCE).unwrap();
-    std::fs::write(root.join("log.md.evid"), "version = 2\nid = 'log'\n").unwrap();
+    std::fs::write(root.join("log.md.evid"), "version = 1\nid = 'log'\n").unwrap();
     std::fs::write(
         root.join("foo.md"),
         "13:42 に復旧した。\n13:50 に復旧した。\n",
@@ -33,7 +33,7 @@ fn workspace(root: &Path) -> Project {
     std::fs::write(
         root.join("foo.evid"),
         r"
-version = 2
+version = 1
 id = 'foo'
 subject = 'foo.md'
 
@@ -52,7 +52,7 @@ evidence = [{ ref = 'log', select = { lines = '2' } }]
     std::fs::write(
         root.join("bar.md.evid"),
         r"
-version = 2
+version = 1
 id = 'bar'
 
 [[claims]]

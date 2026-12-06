@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.book.server.protocols"
 title = "The Protocols"
 tags = ["docs"]

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.reference.evidence-assess"
 title = "evidence assess"
 tags = ["docs"]
@@ -76,7 +76,7 @@ evidence = [
 [[claims]]
 id = "description-citation-correctness"
 select = { lines = "97-149" }
-note = "Capture of present texts, grouping of identical citations into named questions, separate claims and citations fields, `--jobs` and `--timeout` without redirects, the archive as run ID encrypted with `store.encryption`, the `.asse` record beside the evidence file in every pair involved, the four labels with contradiction first, and refused or failed results still recorded follow the spec and the Extension and Core code, as the CLI tests show."
+note = "Capture of present texts, grouping of identical citations into named questions, separate claims and citations fields, `--jobs` and `--timeout` without redirects, the archive as run ID encrypted with `store.encryption`, assessment records recorded per pair in the Ledger, the four labels with contradiction first, and refused or failed results still recorded follow the spec and the Extension and Core code, as the CLI tests show."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },

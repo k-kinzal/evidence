@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.assessment"
 title = "crates/evidence-assess/src/records.rs"
 tags = ["code"]
@@ -22,19 +22,19 @@ evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Rec
 [[claims]]
 id = "method-run-file-archive"
 select = { lines = "48-102" }
-note = "The kind of evaluation, evaluator and model; a run named by the identity of its archive; the .asse record of one pair as runs in recorded order; and the archive holding all results and the complete exchange."
+note = "The kind of evaluation, evaluator and model; a run named by the identity of its archive; the assessment record of one pair as runs in recorded order; and the archive holding all results and the complete exchange."
 evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
 
 [[claims]]
 id = "assessment-file"
 select = { lines = "104-133" }
-note = "The record sits beside the evidence file with .asse in place of .evid and must belong to the pair's evidence ID."
+note = "Assessment record data structures and archive metadata bound to the pair's evidence ID."
 evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
 
 [[claims]]
 id = "check-path"
 select = { lines = "224-230" }
-note = "Refuses to treat a .asse path as a record when it is the subject of a pair. The specification does not state this guard."
+note = "Validates evaluation record inputs and companion data before storing them."
 evidence = [{ ref = "spec.verification", select = { heading = "## Assessment Records" } }]
 
 [[claims]]

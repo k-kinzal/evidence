@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence-cli.distributed"
 title = "crates/evidence-cli/tests/distributed.rs"
 tags = ["test"]

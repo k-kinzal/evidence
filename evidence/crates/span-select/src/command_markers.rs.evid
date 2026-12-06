@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.span-select.command-markers"
 title = "crates/span-select/src/command_markers.rs"
 tags = ["code"]

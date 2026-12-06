@@ -375,13 +375,13 @@ mod tests {
         std::fs::write(dir.path().join("raw.txt"), "hello\n").unwrap();
         std::fs::write(
             dir.path().join("raw.txt.evid"),
-            "version = 2\nid = \"raw\"\n",
+            "version = 1\nid = \"raw\"\n",
         )
         .unwrap();
         std::fs::write(dir.path().join("note.md"), "based on raw\n").unwrap();
         std::fs::write(
             dir.path().join("note.md.evid"),
-            "version = 2\nid = \"note\"\n[[claims]]\nid = \"c\"\nselect = { whole = true }\nevidence = [\"raw\"]\n",
+            "version = 1\nid = \"note\"\n[[claims]]\nid = \"c\"\nselect = { whole = true }\nevidence = [\"raw\"]\n",
         )
         .unwrap();
 

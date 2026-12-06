@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-ledger.objects.lib"
 title = "crates/evidence-ledger/src/objects/mod.rs"
 tags = ["code"]

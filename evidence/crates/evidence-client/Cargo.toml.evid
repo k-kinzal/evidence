@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "manifest.evidence-client"
 title = "crates/evidence-client/Cargo.toml"
 tags = ["manifest"]

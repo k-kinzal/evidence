@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.fuzz.evid_parse"
 title = "fuzz/fuzz_targets/evid_parse.rs"
 tags = ["code", "test"]

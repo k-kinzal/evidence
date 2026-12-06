@@ -102,7 +102,7 @@ Goal: ship.
 Date: June.
 Owner: Grace.
 $ cat plan.txt.evid
-version = 2
+version = 1
 id = "plan"
 title = "Plan"
 

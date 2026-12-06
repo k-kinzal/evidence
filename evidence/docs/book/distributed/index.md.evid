@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.book.distributed.index"
 title = "Distributed Evidence"
 tags = ["docs"]

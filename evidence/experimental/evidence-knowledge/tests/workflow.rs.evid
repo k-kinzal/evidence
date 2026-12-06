@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence-knowledge.workflow"
 title = "evidence-knowledge/tests/workflow.rs"
 tags = ["knowledge", "experimental"]

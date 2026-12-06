@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "schema.evidence-knowledge.graph"
 title = "evidence-knowledge/schemas/graph.schema.json"
 tags = ["knowledge", "experimental"]

@@ -36,7 +36,7 @@ fn fixture() -> (tempfile::TempDir, Wiki) {
     write(
         root,
         "wiki/home.md.evid",
-        "version = 2\nid = \"home\"\ntitle = \"Home\"\n[[primary]]\nselect = { whole = true }\n",
+        "version = 1\nid = \"home\"\ntitle = \"Home\"\n[[primary]]\nselect = { whole = true }\n",
     );
     write(
         root,
@@ -46,7 +46,7 @@ fn fixture() -> (tempfile::TempDir, Wiki) {
     write(
         root,
         "wiki/security/sbom.md.evid",
-        "version = 2\nid = \"security.sbom\"\ntitle = \"SBOM\"\ntags = [\"supply-chain\"]\n\n[extensions.wiki]\nkind = \"term\"\naliases = [\"Software Bill of Materials\"]\ncategories = [\"Supply chain\"]\n\n[[claims]]\nid = \"data\"\nselect = { heading = \"## Data\" }\nevidence = [\"vulns\"]\n",
+        "version = 1\nid = \"security.sbom\"\ntitle = \"SBOM\"\ntags = [\"supply-chain\"]\n\n[extensions.wiki]\nkind = \"term\"\naliases = [\"Software Bill of Materials\"]\ncategories = [\"Supply chain\"]\n\n[[claims]]\nid = \"data\"\nselect = { heading = \"## Data\" }\nevidence = [\"vulns\"]\n",
     );
     write(
         root,
@@ -56,7 +56,7 @@ fn fixture() -> (tempfile::TempDir, Wiki) {
     write(
         root,
         "wiki/security/confusion.md.evid",
-        "version = 2\nid = \"security.confusion\"\n\n[extensions.wiki]\ncategories = [\"supply_chain\", \"Attacks\"]\n",
+        "version = 1\nid = \"security.confusion\"\n\n[extensions.wiki]\ncategories = [\"supply_chain\", \"Attacks\"]\n",
     );
     write(root, "wiki/security/img/flow.png", "not really a png");
     write(
@@ -67,7 +67,7 @@ fn fixture() -> (tempfile::TempDir, Wiki) {
     write(
         root,
         "wiki/categories/supply-chain.md.evid",
-        "version = 2\nid = \"categories.supply-chain\"\ntitle = \"Supply chain\"\n[extensions.wiki]\nkind = \"category\"\n[[primary]]\nselect = { whole = true }\n",
+        "version = 1\nid = \"categories.supply-chain\"\ntitle = \"Supply chain\"\n[extensions.wiki]\nkind = \"category\"\n[[primary]]\nselect = { whole = true }\n",
     );
     write(root, "wiki/draft.md", "# Draft\n\nNo evidence file yet.\n");
     write(
@@ -78,13 +78,13 @@ fn fixture() -> (tempfile::TempDir, Wiki) {
     write(
         root,
         "sources/vulns.csv.evid",
-        "version = 2\nid = \"vulns\"\ntitle = \"Vulnerabilities\"\n",
+        "version = 1\nid = \"vulns\"\ntitle = \"Vulnerabilities\"\n",
     );
     write(root, "sources/unused.json", "[{\"a\": 1}]");
     write(
         root,
         "sources/unused.json.evid",
-        "version = 2\nid = \"unused\"\n",
+        "version = 1\nid = \"unused\"\n",
     );
     let wiki = Wiki::open(root).unwrap();
     (dir, wiki)
@@ -175,27 +175,27 @@ fn search_ranks_title_alias_metadata_and_body_matches() {
         (
             "quartz-overview",
             "# Field guide\n\n## Quartz notes\n\n**Quartz** and quartz shards.\n",
-            "version = 2\nid = 'featured'\ntitle = 'Quartz'\ndescription = 'Quartz varieties'\ntags = ['quartz']\n[extensions.wiki]\naliases = ['Blue quartz']\ncategories = ['Quartz lab']\n",
+            "version = 1\nid = 'featured'\ntitle = 'Quartz'\ndescription = 'Quartz varieties'\ntags = ['quartz']\n[extensions.wiki]\naliases = ['Blue quartz']\ncategories = ['Quartz lab']\n",
         ),
         (
             "registry",
             "# Mineral registry\n\nAn index entry.\n",
-            "version = 2\nid = 'quartz'\n",
+            "version = 1\nid = 'quartz'\n",
         ),
         (
             "alias",
             "# Mineral index\n\nA separate index entry.\n",
-            "version = 2\nid = 'alias-only'\n[extensions.wiki]\naliases = ['Quartz']\n",
+            "version = 1\nid = 'alias-only'\n[extensions.wiki]\naliases = ['Quartz']\n",
         ),
         (
             "quartz-path",
             "# Maps\n\nA route map.\n",
-            "version = 2\nid = 'path-only'\n",
+            "version = 1\nid = 'path-only'\n",
         ),
         (
             "sample",
             "# Rock sample\n\nThe sample contains **Quartz**  and quartz shards.\n",
-            "version = 2\nid = 'body-only'\n",
+            "version = 1\nid = 'body-only'\n",
         ),
     ] {
         write(root, &format!("wiki/{path}.md"), text);
@@ -294,24 +294,24 @@ fn wiki_health_reports_ambiguous_links_and_invalid_evidence_files() {
         "wiki/home.md",
         "# Home\n\n[[Shared name]] [Unwritten](not-written.md)\n",
     );
-    write(root, "wiki/home.md.evid", "version = 2\nid = 'home'\n");
+    write(root, "wiki/home.md.evid", "version = 1\nid = 'home'\n");
     for (id, body) in [("aim", "# Aim\n"), ("objective", "# Objective\n")] {
         write(root, &format!("wiki/{id}.md"), body);
         write(
             root,
             &format!("wiki/{id}.md.evid"),
-            &format!("version = 2\nid = '{id}'\n[extensions.wiki]\naliases = ['Shared name']\n"),
+            &format!("version = 1\nid = '{id}'\n[extensions.wiki]\naliases = ['Shared name']\n"),
         );
     }
     write(root, "wiki/invalid.md", "# Invalid definition\n");
     write(root, "wiki/invalid.md.evid", "version =\n");
     write(root, "wiki/orphan.md", "# Standalone description\n");
-    write(root, "wiki/orphan.md.evid", "version = 2\nid = 'orphan'\n");
+    write(root, "wiki/orphan.md.evid", "version = 1\nid = 'orphan'\n");
     write(root, "wiki/private.md", "# Staff draft\n");
     write(
         root,
         "wiki/private.md.evid",
-        r#"version = 2
+        r#"version = 1
 id = "private"
 
 [extensions.wiki]
@@ -450,13 +450,13 @@ fn page_links_use_the_same_heading_fragments_as_the_rendered_article() {
         "wiki/review.md",
         "---\ndescription: front-matter-only\n---\n# Review\n\n## Read *this* {#method .reviewed .details}\n\n## 確認\n\n## 確認\n\n## !!!\n",
     );
-    write(root, "wiki/review.md.evid", "version = 2\nid = 'review'\n");
+    write(root, "wiki/review.md.evid", "version = 1\nid = 'review'\n");
     write(
         root,
         "wiki/index.md",
         "# Index\n\n[[Review#method|Review method]] and [[Review#確認-1|Second check]].\n",
     );
-    write(root, "wiki/index.md.evid", "version = 2\nid = 'index'\n");
+    write(root, "wiki/index.md.evid", "version = 1\nid = 'index'\n");
 
     let wiki = Wiki::open(root).unwrap();
     let review = wiki.by_id("review").unwrap();
@@ -502,7 +502,7 @@ fn renders_the_category_tree_and_empty_category_pages() {
     write(
         root,
         "wiki/categories/protocols.md.evid",
-        r#"version = 2
+        r#"version = 1
 id = "categories.protocols"
 title = "Protocols"
 
@@ -550,12 +550,12 @@ fn links_images_and_charts_resolve_against_real_project_files() {
     write(
         root,
         "wiki/diagram.svg.evid",
-        "version = 2\nid = 'diagram'\ntitle = 'One square'\ndescription = 'Adopted <figures>'\n",
+        "version = 1\nid = 'diagram'\ntitle = 'One square'\ndescription = 'Adopted <figures>'\n",
     );
     write(
         root,
         "wiki/charts.md.evid",
-        "version = 2\nid = 'charts'\ntitle = 'Collection status'\n",
+        "version = 1\nid = 'charts'\ntitle = 'Collection status'\n",
     );
     write(
         root,
@@ -652,7 +652,7 @@ fn renders_markdown_tables_tasks_footnotes_and_alerts_with_the_default_configura
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     evidence::Project::init(root).unwrap();
-    write(root, "wiki/notes.md.evid", "version = 2\nid = 'notes'\n");
+    write(root, "wiki/notes.md.evid", "version = 1\nid = 'notes'\n");
     write(
         root,
         "wiki/notes.md",
@@ -736,7 +736,7 @@ fn article_navigation_preserves_the_tabs_and_lists_two_heading_levels() {
         write(
             root,
             &format!("wiki/{id}.md.evid"),
-            &format!("version = 2\nid = '{id}'\n"),
+            &format!("version = 1\nid = '{id}'\n"),
         );
     }
     let wiki = Wiki::open(root).unwrap();
@@ -795,7 +795,7 @@ fn claim_markers_follow_the_last_paragraph_or_list_item_in_their_range() {
     write(
         root,
         "wiki/ranges.md.evid",
-        r#"version = 2
+        r#"version = 1
 id = "ranges"
 
 [[claims]]
@@ -975,12 +975,12 @@ fn mcp_reports_adopted_productions_and_reads_pages_by_character_offsets() {
     write(
         root,
         "wiki/original.md.evid",
-        "version = 2\nid = 'original'\n",
+        "version = 1\nid = 'original'\n",
     );
     write(
         root,
         "wiki/generated.md.evid",
-        r#"version = 2
+        r#"version = 1
 id = "generated"
 
 [[productions]]
@@ -1187,7 +1187,7 @@ fn rendered_claim_quotes_escape_markup_and_report_actual_pin_history() {
         "wiki/notes.md",
         "# Notes\n\n## Findings\n\n1. **Supported change** & [[SBOM|the catalogue]].\n\n> See [the explanation](https://example.invalid).\n\n```text\nignore this code\n```\n",
     );
-    write(root, "wiki/notes.md.evid", "version = 2\nid = 'notes'\n");
+    write(root, "wiki/notes.md.evid", "version = 1\nid = 'notes'\n");
     write(
         root,
         "wiki/report.md",
@@ -1196,7 +1196,7 @@ fn rendered_claim_quotes_escape_markup_and_report_actual_pin_history() {
     write(
         root,
         "wiki/report.md.evid",
-        r###"version = 2
+        r###"version = 1
 id = "report"
 
 [[claims]]
@@ -1292,7 +1292,7 @@ fn rendered_pages_distinguish_a_due_production_from_a_manually_edited_subject() 
             root,
             &format!("wiki/{id}.txt.evid"),
             &format!(
-                r#"version = 2
+                r#"version = 1
 id = "{id}"
 [[productions]]
 name = "collect"
@@ -1343,13 +1343,13 @@ fn rendered_evidence_quotes_only_the_selected_passages() {
         "wiki/lines.txt",
         "outside the line range\nSelected line one.\nSelected <two>.\nafter the line range\n",
     );
-    write(root, "wiki/lines.txt.evid", "version = 2\nid = 'lines'\n");
+    write(root, "wiki/lines.txt.evid", "version = 1\nid = 'lines'\n");
     write(
         root,
         "wiki/marker.md",
         "# Source\n\noutside the marker\n<!-- span:extract -->\n12. The **selected** marker contains [text](https://example.invalid).\n\n| omitted table |\n\n![omitted image](image.png)\n\n~~~text\nomitted code\n~~~\n<!-- /span:extract -->\n",
     );
-    write(root, "wiki/marker.md.evid", "version = 2\nid = 'marker'\n");
+    write(root, "wiki/marker.md.evid", "version = 1\nid = 'marker'\n");
     write(
         root,
         "wiki/facts.txt",
@@ -1358,7 +1358,7 @@ fn rendered_evidence_quotes_only_the_selected_passages() {
     write(
         root,
         "wiki/facts.evid",
-        "version = 2\nid = 'facts'\nsubject = 'facts.txt'\nformat = 'json'\n",
+        "version = 1\nid = 'facts'\nsubject = 'facts.txt'\nformat = 'json'\n",
     );
     write(
         root,
@@ -1368,7 +1368,7 @@ fn rendered_evidence_quotes_only_the_selected_passages() {
     write(
         root,
         "wiki/report.md.evid",
-        r"version = 2
+        r"version = 1
 id = 'report'
 
 [[claims]]
@@ -1423,7 +1423,7 @@ fn history_renders_real_changed_unchanged_and_failed_production_attempts() {
     write(
         root,
         "wiki/generated.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "generated"
 
 [[productions]]
@@ -1485,20 +1485,20 @@ fn renders_text_directories_binary_and_missing_subjects_with_their_downloads() {
     write(
         root,
         "files/transcript.txt.evid",
-        "version = 2\nid = 'transcript'\n",
+        "version = 1\nid = 'transcript'\n",
     );
     write(root, "files/bundle/read me.txt", "Bundle contents\n");
     write(root, "files/bundle/sub/nested.txt", "Nested file\n");
     write(
         root,
         "files/bundle.evid",
-        "version = 2\nid = 'bundle'\nformat = 'directory'\n",
+        "version = 1\nid = 'bundle'\nformat = 'directory'\n",
     );
     std::fs::write(root.join("files/report.bin"), [0; 2048]).unwrap();
     write(
         root,
         "files/report.bin.evid",
-        "version = 2\nid = 'binary-report'\n",
+        "version = 1\nid = 'binary-report'\n",
     );
     let size_cases = [
         ("small", 1023, "1023 bytes"),
@@ -1513,19 +1513,19 @@ fn renders_text_directories_binary_and_missing_subjects_with_their_downloads() {
         write(
             root,
             &format!("files/{id}.bin.evid"),
-            &format!("version = 2\nid = '{id}'\n"),
+            &format!("version = 1\nid = '{id}'\n"),
         );
     }
     write(
         root,
         "files/missing.txt.evid",
-        "version = 2\nid = 'missing'\n",
+        "version = 1\nid = 'missing'\n",
     );
     write(root, "files/invalid.json", "{ invalid JSON");
     write(
         root,
         "files/invalid.json.evid",
-        "version = 2\nid = 'invalid'\n",
+        "version = 1\nid = 'invalid'\n",
     );
     let w = Wiki::open(root).unwrap();
     let site = Site {

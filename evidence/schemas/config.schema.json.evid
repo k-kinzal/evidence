@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "schema.config"
 title = "Evidence configuration"
 tags = ["docs"]

@@ -131,6 +131,7 @@ fn entry_empty(entry: &AcceptedSubject) -> bool {
     *entry == AcceptedSubject::default()
 }
 
+pub(super) const RECORD_VERSION: u32 = 1;
 pub(super) const EXTERNAL_SUBJECT: &str = "the subject path is local to its author";
 
 impl Record {
@@ -191,7 +192,7 @@ impl Record {
             )));
         }
         evidence_ledger::Record::validate(&self)?;
-        self.version = 2;
+        self.version = RECORD_VERSION;
         self.envelope = None;
         let doc = document::definition_in(&self.definition)
             .ok_or_else(|| Error::Invalid("invalid definition".into()))?;
@@ -252,7 +253,7 @@ impl Record {
 
     pub(super) fn new(id: String, path: String, definition: String) -> Self {
         Self {
-            version: 2,
+            version: RECORD_VERSION,
             needs_run: false,
             id,
             line: MAIN.into(),
@@ -323,7 +324,7 @@ impl evidence_ledger::Record for Record {
         let invalid =
             || evidence_ledger::Error::Invalid(format!("invalid version record for `{}`", self.id));
         let path = Path::new(&self.path);
-        if self.version != 2
+        if self.version != RECORD_VERSION
             || !document::valid_id(&self.id)
             || self.attachments.keys().any(|key| !document::valid_id(key))
             || self.dependencies.iter().any(|id| !document::valid_id(id))
@@ -357,8 +358,7 @@ impl evidence_ledger::Record for Record {
             return Err(invalid());
         }
         if self.locked() {
-            if self.version != 2
-                || self.adoption.plain.is_some()
+            if self.adoption.plain.is_some()
                 || self.adoption.public_run.is_some()
                 || self.adoption.acquisition.is_some()
                 || matches!(

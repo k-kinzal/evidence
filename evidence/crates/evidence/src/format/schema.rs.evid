@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.format.schema"
 title = "crates/evidence/src/format/schema.rs"
 tags = ["code"]

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.distributed.mod"
 title = "crates/evidence/src/distributed/mod.rs"
 tags = ["code"]

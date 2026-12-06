@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "manifest.evidence-wiki"
 title = "experimental/evidence-wiki/Cargo.toml"
 tags = ["manifest"]

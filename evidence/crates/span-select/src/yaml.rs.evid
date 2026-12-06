@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.span-select.yaml"
 title = "crates/span-select/src/yaml.rs"
 tags = ["code"]

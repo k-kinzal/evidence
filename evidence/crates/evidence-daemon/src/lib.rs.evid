@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-daemon.lib"
 title = "crates/evidence-daemon/src/lib.rs"
 tags = ["code"]

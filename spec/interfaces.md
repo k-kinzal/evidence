@@ -45,7 +45,7 @@ author declares. Adopted versions, pins, and runs are kept in `.evidence/`, and 
 contains a `state` table is rejected. The file therefore never has to be rewritten to record
 what happened, and every change to it is a change of the definition.
 
-New definitions use version 2. An omitted distribution policy keeps a subject confidential
+Definitions use version 1. An omitted distribution policy keeps a subject confidential
 for the project key. An explicit plaintext request requires public dependencies. The optional
 `[storage] grant` selects `project_key`, `high_entropy_inputs` or `local_only`. A definition can live under a mirrored path such
 as `evidence/docs/page.md.evid` and name its subject as `../../docs/page.md`. Ledger records
@@ -57,7 +57,7 @@ claim `total` also cites a requirement of a brief.
 
 ```toml
 # summary.md.evid
-version = 2                       # explicit distribution policy
+version = 1                       # format version
 id = "summary"                    # the evidence ID: other pairs cite this name
 title = "Score summary"           # for people and Extensions; never makes the pair stale
 description = "A short report on the scores."
@@ -91,7 +91,7 @@ note = "Front matter."
 
 ```toml
 # total.txt.evid
-version = 2
+version = 1
 id = "total"
 
 [[productions]]
@@ -108,7 +108,7 @@ run = ["grep", "-Eq", "^[0-9]+$", "{output}"]
 
 ```toml
 # brief.md.evid
-version = 2
+version = 1
 id = "brief"
 
 [[primary]]
@@ -144,7 +144,7 @@ so a misspelt key cannot silently stop meaning anything.
 
 | Concept | Key | Meaning |
 |---|---|---|
-| identity | `version` | format version must be `2` |
+| identity | `version` | format version must be `1` |
 | | `id` | evidence ID: lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit |
 | | `subject` | the subject's path, when it is not the sidecar's |
 | | `format` | `json`, `jsonl`, `yaml`, `toml`, `xml`, `html`, `csv`, `tsv`, `markdown`, `text`, `directory`, or `binary`; inferred from the path when omitted |
@@ -153,7 +153,7 @@ so a misspelt key cannot silently stop meaning anything.
 | | `[verify]` | a command every candidate version of the subject must pass |
 | judgment | `[[claims]]` | claimed parts and their citations |
 | | `[[primary]]` | parts that rest on nothing else: `select`, `note` |
-| storage | `[storage]` | `encryption`: `true` or `false` for new snapshots of the subject; version 2 defaults to project-key confidentiality when omitted ([The Ledger](ledger.md)) |
+| storage | `[storage]` | `encryption`: `true` or `false` for new snapshots of the subject; defaults to project-key confidentiality when omitted ([The Ledger](ledger.md)) |
 | extensions | `extensions.NAME` | Opaque metadata, including metadata on a claim or a detailed reference. The Extension named by `NAME` defines its shape. |
 
 The same envelope is used in configuration. See the [Core boundary](extensions.md#boundary-of-the-core)
@@ -188,14 +188,14 @@ meaningless where no production writes the subject and is reported as unused the
 
 ### Acquisitions
 
-Version 2 uses the explicit `acquisition = true` production field. An inputless production
+An acquisition uses the explicit `acquisition = true` production field. An inputless production
 without this field can generate and share a normal subject.
 
 An acquisition records where its content came from, so that anyone can fetch it again:
 
 ```toml
 # rates.json.evid
-version = 2
+version = 1
 id = "rates"
 
 [[productions]]

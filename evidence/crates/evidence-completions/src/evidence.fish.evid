@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-completions.evidence-fish"
 title = "crates/evidence-completions/src/evidence.fish"
 tags = ["code"]

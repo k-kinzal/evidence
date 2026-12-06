@@ -48,7 +48,7 @@ working tree. Set an interval for any acquisition whose source can change withou
 corresponding Evidence input changing.
 
 ```toml
-version = 2
+version = 1
 id = "source"
 
 [[productions]]
@@ -62,7 +62,7 @@ interval = "5m"
 A second definition in `report.txt.evid` names the adopted source as an input.
 
 ```toml
-version = 2
+version = 1
 id = "report"
 
 [[productions]]
@@ -83,7 +83,7 @@ A hand-written `review.md` can use a citation from its `review.md.evid` to recor
 report its conclusion was based on.
 
 ```toml
-version = 2
+version = 1
 id = "review"
 
 [[claims]]

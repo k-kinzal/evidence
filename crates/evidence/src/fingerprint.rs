@@ -99,14 +99,14 @@ mod tests {
     #[test]
     fn claim_fingerprints_ignore_formatting_but_not_values() {
         let a = parse(
-            "version = 2\nid = \"x\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"1\" }\nevidence = [\"a\"]\n",
+            "version = 1\nid = \"x\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"1\" }\nevidence = [\"a\"]\n",
         );
         let b = parse(
-            "version = 2\nid = \"x\"\n# a comment\n[[claims]]\nid   =   \"c\"\nselect = {lines=\"1\"}\nevidence = [{ ref = \"a\" }]\n",
+            "version = 1\nid = \"x\"\n# a comment\n[[claims]]\nid   =   \"c\"\nselect = {lines=\"1\"}\nevidence = [{ ref = \"a\" }]\n",
         );
         assert_eq!(claim(&a.claims[0]), claim(&b.claims[0]));
         let noted = parse(
-            "version = 2\nid = \"x\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"1\" }\nevidence = [\"a\"]\nnote = \"n\"\n",
+            "version = 1\nid = \"x\"\n[[claims]]\nid = \"c\"\nselect = { lines = \"1\" }\nevidence = [\"a\"]\nnote = \"n\"\n",
         );
         assert_ne!(claim(&a.claims[0]), claim(&noted.claims[0]));
     }
@@ -114,24 +114,24 @@ mod tests {
     #[test]
     fn production_fingerprints_ignore_interval_and_verify_timeout_but_track_grant_and_format() {
         let a = parse(
-            "version = 2\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n[verify]\nrun = [\"true\"]\ntimeout = \"10s\"\n",
+            "version = 1\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n[verify]\nrun = [\"true\"]\ntimeout = \"10s\"\n",
         );
         let b = parse(
-            "version = 2\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\ninterval = \"1h\"\n[verify]\nrun = [\"true\"]\ntimeout = \"60s\"\n",
+            "version = 1\nid = \"x\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\ninterval = \"1h\"\n[verify]\nrun = [\"true\"]\ntimeout = \"60s\"\n",
         );
         assert_eq!(
             production(&a, &a.productions[0]),
             production(&b, &b.productions[0])
         );
         let c = parse(
-            "version = 2\nid = \"x\"\nformat = \"json\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
+            "version = 1\nid = \"x\"\nformat = \"json\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
         );
         assert_ne!(
             production(&a, &a.productions[0]),
             production(&c, &c.productions[0])
         );
         let d = parse(
-            "version = 2\nid = \"x\"\n[storage]\ngrant = \"local_only\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
+            "version = 1\nid = \"x\"\n[storage]\ngrant = \"local_only\"\n[[productions]]\nname = \"p\"\nwrites = [\"subject\"]\nrun = [\"true\"]\n",
         );
         assert_ne!(
             production(&a, &a.productions[0]),

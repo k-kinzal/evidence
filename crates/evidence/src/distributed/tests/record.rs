@@ -1,14 +1,14 @@
 #![allow(clippy::unwrap_used)]
 
 use super::*;
-use crate::format::ReplayState;
+use crate::format::{ReplayGrant, ReplayState};
 use evidence_ledger::{decode_record, encode_record};
 
 fn notes() -> Record {
     Record::new(
         "notes".into(),
         "wiki/notes.md.evid".into(),
-        "version = 2\nid = \"notes\"\n".into(),
+        "version = 1\nid = \"notes\"\n".into(),
     )
 }
 
@@ -98,7 +98,7 @@ fn encodes_only_consistent_record_paths_identities_and_branch_metadata() {
     }
     for record in [
         Record {
-            version: 3,
+            version: 2,
             ..candidate.clone()
         },
         Record {
@@ -110,7 +110,7 @@ fn encodes_only_consistent_record_paths_identities_and_branch_metadata() {
             ..candidate.clone()
         },
         Record {
-            definition: "version = 2\nid = \"notes\"\nsubject = \"../../private.md\"\n".into(),
+            definition: "version = 1\nid = \"notes\"\nsubject = \"../../private.md\"\n".into(),
             ..candidate.clone()
         },
         Record {
@@ -197,7 +197,7 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
         );
     }
     let replay = ReplayState {
-        version: ReplayState::VERSION,
+        grant: ReplayGrant::HighEntropyInputs,
         object: ObjectId::of(b"replay"),
         inputs: vec!["log".into(), "source".into()],
     };
@@ -216,7 +216,7 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
     );
     for replay in [
         ReplayState {
-            version: 2,
+            grant: ReplayGrant::ProjectKey,
             ..replay.clone()
         },
         ReplayState {
@@ -261,9 +261,9 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
 #[test]
 fn rejects_unsupported_and_noncanonical_record_encodings() {
     let mut record = notes();
-    record.version = 1;
-    assert!(encode_record(&record).is_err());
     record.version = 2;
+    assert!(encode_record(&record).is_err());
+    record.version = 1;
     let mut bytes = encode_record(&record).unwrap();
     bytes.push(b' ');
     assert!(decode_record::<Record>(ObjectId::of(&bytes), &bytes).is_err());

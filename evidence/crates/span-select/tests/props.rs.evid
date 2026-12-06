@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.span-select.props"
 title = "crates/span-select/tests/props.rs"
 tags = ["test"]

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence-client.client"
 title = "crates/evidence-client/tests/client.rs"
 tags = ["test"]

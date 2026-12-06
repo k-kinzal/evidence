@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.book.getting-started.about-version-control"
 title = "About Knowledge Dependencies"
 tags = ["docs"]

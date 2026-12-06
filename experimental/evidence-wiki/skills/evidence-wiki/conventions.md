@@ -33,7 +33,7 @@ or translate) and keep the real title in `--title`.
 ## The evidence file
 
 ```toml
-version = 2
+version = 1
 id = "terms.sbom"
 title = "SBOM"
 description = "A list of the components a piece of software is built from."

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.coverage"
 title = "crates/evidence-assess/src/report.rs"
 tags = ["code"]

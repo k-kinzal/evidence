@@ -54,7 +54,7 @@ fn graph_projects_evidence_and_shared_unresolved_references() {
     p.write("spec.md", "Peer signoff is required.\n");
     p.write(
         "spec.md.evid",
-        r#"version = 2
+        r#"version = 1
 id = "spec"
 
 [[extensions.assess.requirements]]
@@ -69,7 +69,7 @@ kind = "category"
     p.write("review.md", "Reviewer approved.\nFollow-up requested.\n");
     p.write(
         "review.md.evid",
-        r#"version = 2
+        r#"version = 1
 id = "review"
 
 [[claims]]
@@ -150,10 +150,10 @@ fn graph_projects_typed_values_and_keeps_columns_with_no_matches() {
     p.write("note.md", "# Note\n");
     p.write(
         "note.md.evid",
-        "version = 2\nid = 'note'\n[[claims]]\nid = 'citation'\nselect = { whole = true }\nevidence = ['source']\n",
+        "version = 1\nid = 'note'\n[[claims]]\nid = 'citation'\nselect = { whole = true }\nevidence = ['source']\n",
     );
     p.write("source.txt", "A recorded source.\n");
-    p.write("source.txt.evid", "version = 2\nid = 'source'\n");
+    p.write("source.txt.evid", "version = 1\nid = 'source'\n");
 
     let query = concat!(
         "MATCH (n:Evidence {id: 'note'}) ",
@@ -208,15 +208,15 @@ fn graph_projects_typed_values_and_keeps_columns_with_no_matches() {
 #[test]
 fn graph_queries_productions_claims_and_rejects_mutations() {
     let p = GraphFixture::new();
-    p.write("raw.json.evid", "version = 2\nid = 'raw'\n");
+    p.write("raw.json.evid", "version = 1\nid = 'raw'\n");
     p.write(
         "high.json.evid",
-        "version = 2\nid = 'high'\n[[productions]]\nname = 'transform'\nwrites = ['subject']\ninputs = ['raw']\nrun = ['true']\n",
+        "version = 1\nid = 'high'\n[[productions]]\nname = 'transform'\nwrites = ['subject']\ninputs = ['raw']\nrun = ['true']\n",
     );
     p.write("report.md", "Findings.\n");
     p.write(
         "report.md.evid",
-        "version = 2\nid = 'report'\n[[claims]]\nid = 'findings'\nselect = { lines = '1' }\nevidence = ['high']\n",
+        "version = 1\nid = 'report'\n[[claims]]\nid = 'findings'\nselect = { lines = '1' }\nevidence = ['high']\n",
     );
 
     let subgraph = p.json(&[

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.reference.evidence-completions"
 title = "evidence completions"
 tags = ["docs"]

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-wiki.skills.evidence-wiki-ingest"
 title = "experimental/evidence-wiki/skills/evidence-wiki-ingest/SKILL.md"
 tags = ["code"]

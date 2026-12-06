@@ -40,7 +40,7 @@ impl Fixture {
         for (id, name) in [("ontology", "ontology.json"), ("source", "notes.txt")] {
             fs::write(
                 root.join(format!("{name}.evid")),
-                format!("version = 2\nid = \"{id}\"\n"),
+                format!("version = 1\nid = \"{id}\"\n"),
             )
             .unwrap();
         }
@@ -56,7 +56,7 @@ impl Fixture {
         .unwrap();
         let executable = serde_json::to_string(env!("CARGO_BIN_EXE_evidence-knowledge")).unwrap();
         fs::write(root.join("graph.json.evid"), format!(r#"
-version = 2
+version = 1
 id = "{GRAPH}"
 [verify]
 run = [{executable}, "verify", "{{output}}"]
@@ -303,7 +303,7 @@ fn confidential_graphs_require_explicit_local_access() {
         fixture.root.join("graph.json.evid"),
         format!(
             r#"
-version = 2
+version = 1
 id = "{GRAPH}"
 [[claims]]
 id = "ontology"

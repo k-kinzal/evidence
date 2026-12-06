@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.reference.branching"
 title = "Branching and Merging"
 tags = ["docs"]

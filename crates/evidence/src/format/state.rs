@@ -96,32 +96,39 @@ pub struct PlainSnapshot {
     pub directory: bool,
 }
 
-/// A protected revision and the source files needed to reopen it.
+/// How a protected replay manifest is unlocked.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ReplayGrant {
+    /// Unlocked with the project key.
+    ProjectKey,
+    /// Unlocked by possessing the listed input snapshots.
+    HighEntropyInputs,
+}
+
+/// A protected revision and the grant needed to reopen it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReplayState {
-    /// Version 1 uses an input-possession grant. Version 2 uses the project key.
-    pub version: u32,
+    /// How this revision is unlocked.
+    pub grant: ReplayGrant,
     /// SHA-256 of the encrypted replay manifest.
     #[schemars(with = "SnapshotIdSchema")]
     pub object: ObjectId,
     /// Evidence IDs whose exact snapshots unlock that revision.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub inputs: Vec<String>,
 }
 
 impl ReplayState {
-    pub(crate) const VERSION: u32 = 1;
-    pub(crate) const PROJECT_KEY: u32 = 2;
-
     pub(crate) fn valid(&self) -> bool {
-        match self.version {
-            Self::VERSION => {
+        match self.grant {
+            ReplayGrant::HighEntropyInputs => {
                 !self.inputs.is_empty()
                     && self.inputs.len() <= 256
                     && self.inputs.windows(2).all(|p| p[0] < p[1])
             }
-            Self::PROJECT_KEY => self.inputs.is_empty(),
-            _ => false,
+            ReplayGrant::ProjectKey => self.inputs.is_empty(),
         }
     }
 }

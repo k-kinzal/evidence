@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.reference.guides.glossary"
 title = "Glossary"
 tags = ["docs"]
@@ -59,7 +59,7 @@ evidence = [
 [[claims]]
 id = "assessment-record"
 select = { heading = "## Assessment record" }
-note = "The assessment record in the `.asse` sidecar with its archive of requests, replayable and not a certificate of correctness, follows Verification's Assessment Records and the Core's assessment types and the Extension's replay."
+note = "The assessment record stored in the Ledger with its archive of requests, replayable and not a certificate of correctness, follows Verification's Assessment Records, the assessment records module, and the Extension's replay."
 evidence = [
   { ref = "agents", select = { heading = "### Verification of Evidence Correctness" } },
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },

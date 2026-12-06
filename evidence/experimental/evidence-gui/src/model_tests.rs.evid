@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence-gui.model"
 title = "Workbench integration scenarios"
 tags = ["test", "gui"]

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.fingerprint"
 title = "crates/evidence/src/fingerprint.rs"
 tags = ["code"]

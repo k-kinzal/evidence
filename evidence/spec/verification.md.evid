@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "spec.verification"
 title = "Verification"
 tags = ["spec"]

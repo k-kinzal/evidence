@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "readme.evidence-assess"
 title = "evidence-assess"
 tags = ["docs"]
@@ -10,7 +10,7 @@ encryption = false
 [[claims]]
 id = "intro"
 select = { lines = "1-10" }
-note = "Introduces the extension that evaluates whether a claim's citations support its text, with example invocations and the `.asse` sidecar; the Extensions chapter places it outside the Core, the Verification chapter defines the evaluation and its records, and the command definition implements them."
+note = "Introduces the extension that evaluates whether a claim's citations support its text, with example invocations and evaluation records; the Extensions chapter places it outside the Core, the Verification chapter defines the evaluation and its records, and the command definition implements them."
 evidence = [
   { ref = "spec.extensions", select = { heading = "## What Makes Something an Extension" } },
   { ref = "spec.verification", select = { heading = "## Evaluating Citation Correctness" } },
@@ -116,7 +116,7 @@ evidence = [
 [[claims]]
 id = "records-and-replay"
 select = { heading = "## Records and replay" }
-note = "The `.asse` sidecar and its contents, one run ID across pairs, the archive of the full exchange in the object store under the project's encryption, and replay resending the original requests and appending new results; the assessment record and replay specifications define them, the Core's assessment module and the replay plan implement them, and the replay and multi-pair tests check them."
+note = "Evaluation records stored in the Ledger and object store, one run ID across pairs, the archive of the full exchange under the project's confidentiality policy, and replay resending the original requests and recording new results; the assessment record and replay specifications define them, the assessment records module and the replay plan implement them, and the replay and multi-pair tests check them."
 evidence = [
   { ref = "spec.verification", select = { heading = "## Assessment Records" } },
   { ref = "spec.verification", select = { heading = "## Replaying a Run" } },

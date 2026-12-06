@@ -278,7 +278,7 @@ impl<'a> Worktree<'a> {
                 .adoption
                 .replay
                 .as_ref()
-                .is_some_and(|r| r.version == crate::format::ReplayState::PROJECT_KEY)
+                .is_some_and(|r| r.grant == crate::format::ReplayGrant::ProjectKey)
             || (record.local_only.is_some()
                 && record.adoption.plain.is_none()
                 && record.adoption.replay.is_none());

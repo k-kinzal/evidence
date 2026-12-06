@@ -48,7 +48,7 @@ carol,2
 EOF
 
 cat > data/scores.csv.evid <<'EOF'
-version = 2
+version = 1
 id = "scores"
 title = "Team scores"
 
@@ -63,7 +63,7 @@ Bob leads the team with 5 points.
 EOF
 
 cat > reports/summary.md.evid <<'EOF'
-version = 2
+version = 1
 id = "summary"
 
 [storage]

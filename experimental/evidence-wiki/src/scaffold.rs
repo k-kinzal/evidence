@@ -249,7 +249,7 @@ fn array(items: &[String]) -> String {
 
 fn evid_text(e: &EvidText<'_>) -> String {
     let mut out = format!(
-        "version = 2\nid = {}\ntitle = {}\n",
+        "version = 1\nid = {}\ntitle = {}\n",
         quote(e.id),
         quote(e.title)
     );

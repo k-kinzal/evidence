@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-knowledge.cli"
 title = "evidence-knowledge/src/main.rs"
 tags = ["knowledge", "experimental"]

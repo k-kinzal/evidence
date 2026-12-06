@@ -113,7 +113,7 @@ and the record explains why its content can't be restored:
     "kind": "pin",
     "at": "2026-11-28T07:08:09.900849Z",
     "path": "notes/salaries.md.evid",
-    "definition": "version = 2\nid = \"salaries\"\n",
+    "definition": "version = 1\nid = \"salaries\"\n",
     "dependencies": [],
     "local_only": "the private editable subject has no replay inputs"
 }

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.book.customizing.storage-policy"
 title = "Storage Policy"
 tags = ["docs"]

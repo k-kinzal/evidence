@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "prompt.evidence-knowledge.extract"
 title = "evidence-knowledge/src/extract.md"
 tags = ["knowledge", "experimental"]

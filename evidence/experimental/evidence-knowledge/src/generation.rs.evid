@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-knowledge.generation"
 title = "evidence-knowledge/src/generation.rs"
 tags = ["knowledge", "experimental"]

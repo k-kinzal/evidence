@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.book.internals.encryption"
 title = "Snapshot Encryption"
 tags = ["docs"]

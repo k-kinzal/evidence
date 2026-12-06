@@ -86,7 +86,7 @@ run = ["grep", "-qxE", "[0-9]+", "{output}"]
 
 ```toml
 # count.txt.evid
-version = 2
+version = 1
 id = "count"
 
 [[productions]]
@@ -99,7 +99,7 @@ run = ["awk", "-F,", "NR > 1 {{ n += 1 }} END {{ print n }}", "{input.scores}"]
 
 ```toml
 # mean.txt.evid
-version = 2
+version = 1
 id = "mean"
 
 [[productions]]

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "manifest.fuzz"
 title = "fuzz/Cargo.toml"
 tags = ["manifest"]

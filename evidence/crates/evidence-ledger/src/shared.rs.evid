@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-ledger.shared"
 title = "crates/evidence-ledger/src/shared.rs"
 tags = ["code"]
@@ -19,7 +19,7 @@ evidence = [
 [[claims]]
 id = "shared-objects"
 select = { lines = "46-144" }
-note = "The shared stores `objects/plain/v1/`, `objects/replay/v1/` and `objects/pins/v1/` of manifests and parts, read and imported by identity."
+note = "The shared stores `objects/public/v1/` and `objects/confidential/v1/` of manifests and parts, read and imported by identity."
 evidence = [
   { ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } },
   { ref = "spec.ledger", select = { heading = "## The Object Store" } },

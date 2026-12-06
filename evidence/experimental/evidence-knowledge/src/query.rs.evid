@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-knowledge.query"
 title = "evidence-knowledge/src/query.rs"
 tags = ["knowledge", "experimental"]

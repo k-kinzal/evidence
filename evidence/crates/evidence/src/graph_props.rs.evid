@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.graph_props"
 title = "crates/evidence/src/graph_props.rs"
 tags = ["test"]

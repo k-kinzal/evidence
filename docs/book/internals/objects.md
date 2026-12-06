@@ -4,7 +4,7 @@ An accepted snapshot identifies its kind and the digest of its content. A workin
 
 ## Local objects and shared manifests
 
-The local store has `blob`, `tree` and `sealed` directories. Shared data lives under `.evidence/objects/{plain,replay,pins}/v1/`. A manifest names the chunks needed to read a file. A shared directory also references the manifests for its entries.
+The local store has `blob`, `tree` and `sealed` directories. Shared data lives under `.evidence/objects/{public,confidential}/v1/`. A manifest names the chunks needed to read a file. A shared directory also references the manifests for its entries.
 
 ## The First Snapshot
 

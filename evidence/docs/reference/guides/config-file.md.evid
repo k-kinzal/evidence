@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.reference.guides.config-file"
 title = "Configuration File"
 tags = ["docs"]

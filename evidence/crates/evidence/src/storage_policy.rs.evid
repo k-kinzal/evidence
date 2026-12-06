@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.storage_policy"
 title = "crates/evidence/src/storage_policy.rs"
 tags = ["code"]

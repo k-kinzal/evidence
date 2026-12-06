@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence.distributed.merge"
 title = "crates/evidence/src/distributed/tests/merge.rs"
 tags = ["test"]

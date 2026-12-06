@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "manifest.evidence"
 title = "crates/evidence/Cargo.toml"
 description = "Manifest of the Core crate: its package metadata and the dependencies it is built on."

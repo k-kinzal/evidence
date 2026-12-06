@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "bench.core-ledger"
 title = "crates/evidence/benches/core-ledger.rs"
 tags = ["benchmark"]

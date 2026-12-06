@@ -46,10 +46,10 @@ $ find srv/scores/.evidence -type f
 srv/scores/.evidence/bare
 srv/scores/.evidence/distributed/records/bb/9236e0b4fe6fa90aece08f3592ffb27f517edd9ce334754e543171f765aef0
 srv/scores/.evidence/distributed/records/1d/32ffb7521391703f2c697bd70ce3668de53a99ff2a4ef57ba397c6d4134223
-srv/scores/.evidence/objects/plain/v1/chunk/50/9b51806bb59f51c2c1b3bec1802e4ef5f5fa50d5a96b787f21da7e4dfb8cb2
-srv/scores/.evidence/objects/plain/v1/chunk/c9/8e780d0c96e6f5a4e6a8278b859a8a10b2f766a4b31e9135c909164e076cc4
-srv/scores/.evidence/objects/plain/v1/manifest/9b/883cf0b5a6571f78717ee27b9277ef8104abdb3482c77ab62eb8b416a53f1e
-srv/scores/.evidence/objects/plain/v1/manifest/ea/90fbf94b0956c85f174edfb2df8428342740259c5902b46733866ade84bd8d
+srv/scores/.evidence/objects/public/v1/chunk/50/9b51806bb59f51c2c1b3bec1802e4ef5f5fa50d5a96b787f21da7e4dfb8cb2
+srv/scores/.evidence/objects/public/v1/chunk/c9/8e780d0c96e6f5a4e6a8278b859a8a10b2f766a4b31e9135c909164e076cc4
+srv/scores/.evidence/objects/public/v1/manifest/9b/883cf0b5a6571f78717ee27b9277ef8104abdb3482c77ab62eb8b416a53f1e
+srv/scores/.evidence/objects/public/v1/manifest/ea/90fbf94b0956c85f174edfb2df8428342740259c5902b46733866ade84bd8d
 ```
 
 Two records arrived—one for `scores` and one for `summary`—each stored in a file named

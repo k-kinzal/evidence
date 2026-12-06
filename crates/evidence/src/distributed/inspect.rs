@@ -659,7 +659,7 @@ mod tests {
         let objects = layout.shared_objects();
         let snapshot = |bytes: &[u8]| PlainSnapshot {
             object: objects.put(Visibility::Public, bytes).unwrap(),
-            definition: ObjectId::of(b"version = 2\nid = 'notes'\n"),
+            definition: ObjectId::of(b"version = 1\nid = 'notes'\n"),
             directory: false,
         };
         let mut bytes = vec![b'a'; 512 * 1024];

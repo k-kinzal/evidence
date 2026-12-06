@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "test.evidence-wiki.wiki"
 title = "experimental/evidence-wiki/tests/wiki.rs"
 tags = ["test"]

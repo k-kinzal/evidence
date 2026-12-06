@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.span-select.coverage"
 title = "crates/span-select/src/coverage.rs"
 tags = ["code"]

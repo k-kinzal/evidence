@@ -165,13 +165,13 @@ fn core(bench: &mut Bench, root: &Path) -> Result {
     fs::write(dir.join("source.txt"), &text)?;
     fs::write(
         dir.join("source.txt.evid"),
-        "version = 2\nid = 'source'\n[storage]\nencryption = false\n\
+        "version = 1\nid = 'source'\n[storage]\nencryption = false\n\
          [[primary]]\nselect = { whole = true }\n",
     )?;
     for index in 0..bench.pairs {
         let group = dir.join(format!("notes/{}", index / 32));
         fs::create_dir_all(&group)?;
-        let mut definition = format!("version = 2\nid = 'note-{index}'\n");
+        let mut definition = format!("version = 1\nid = 'note-{index}'\n");
         for line in 1..=4 {
             writeln!(
                 definition,
@@ -194,7 +194,7 @@ fn core(bench: &mut Bench, root: &Path) -> Result {
     }
     fs::write(
         dir.join("result.txt.evid"),
-        "version = 2\nid = 'result'\n[storage]\nencryption = false\n\
+        "version = 1\nid = 'result'\n[storage]\nencryption = false\n\
          [[productions]]\nname = 'copy'\nwrites = ['subject']\ninputs = ['source']\n\
          run = ['cp', '{input.source}', '{output}']\n",
     )?;

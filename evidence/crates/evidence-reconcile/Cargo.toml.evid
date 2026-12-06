@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "manifest.evidence-reconcile"
 title = "evidence-reconcile package"
 tags = ["code", "manifest"]

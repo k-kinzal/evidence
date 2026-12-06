@@ -82,7 +82,7 @@ Next season starts in May.
 
 ```toml
 # brief.md.evid: the two points of the brief are requirements.
-version = 2
+version = 1
 id = "brief"
 
 [[extensions.assess.requirements]]
@@ -96,7 +96,7 @@ select = { lines = 6 }
 
 ```toml
 # summary.md.evid
-version = 2
+version = 1
 id = "summary"
 
 [[claims]]

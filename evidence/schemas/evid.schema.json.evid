@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "schema.evid"
 title = "Evidence file"
 tags = ["docs"]

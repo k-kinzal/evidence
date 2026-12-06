@@ -112,7 +112,7 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
 
     let q = |s: &str| toml_edit::Value::from(s).to_string();
     let mut text = String::new();
-    text.push_str("version = 2\n");
+    text.push_str("version = 1\n");
     text.push_str(&format!("id = {}\n", q(&id)));
     if let Some(t) = &opts.title {
         text.push_str(&format!("title = {}\n", q(t)));

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.reference.evidence-revert"
 title = "evidence revert"
 tags = ["docs"]

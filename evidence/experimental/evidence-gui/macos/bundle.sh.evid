@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-gui.bundle"
 title = "Build the Evidence Workbench macOS app bundle"
 tags = ["code", "gui", "macos"]

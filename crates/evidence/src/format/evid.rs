@@ -14,7 +14,7 @@ use crate::format::ExtensionData;
 use crate::format::state::{SnapshotIdSchema, State};
 
 /// Format version written by this version of Evidence.
-pub(crate) const FORMAT_VERSION: u32 = 2;
+pub(crate) const FORMAT_VERSION: u32 = 1;
 
 /// A complete evidence file: definition plus tool-managed state.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -24,7 +24,7 @@ pub(crate) const FORMAT_VERSION: u32 = 2;
     description = "Evidence file defining a subject, how it is produced, and its claims. Usually a sidecar `<subject>.evid` next to the subject; `subject` places the subject elsewhere."
 )]
 pub struct EvidenceFile {
-    /// File format version. Version 2 uses explicit distribution contracts.
+    /// File format version.
     pub version: u32,
     /// Stable identifier, unique within the project.
     #[schemars(length(max = 128), regex(pattern = r"^[a-z0-9][a-z0-9._-]*$"))]
@@ -85,7 +85,7 @@ pub struct StoragePolicy {
     /// `true` encrypts the subject. `false` permits plaintext with plaintext dependencies.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub encryption: Option<bool>,
-    /// Recovery permission, independent of the citations. Defaults to the project key in version 2.
+    /// Recovery permission, independent of the citations. Defaults to the project key.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub grant: Option<Grant>,
 }

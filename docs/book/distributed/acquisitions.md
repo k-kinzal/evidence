@@ -46,7 +46,7 @@ latest report to the path given as its last argument, with the report's version 
 first line:
 
 ```toml
-version = 2
+version = 1
 id = "rates"
 
 [[productions]]
@@ -70,7 +70,7 @@ To let peers retrieve the same version, give the acquisition a `locator` and a
 `reconstruct` command:
 
 ```toml
-version = 2
+version = 1
 id = "rates"
 
 [[productions]]

@@ -46,7 +46,7 @@ let mut project = Project::init(root)?;               // or Project::open(dir)
 std::fs::write(root.join("notes.md"), "Written by hand.\n").unwrap();
 std::fs::write(
     root.join("notes.md.evid"),
-    "version = 2\nid = \"notes\"\n\n[[primary]]\nselect = { whole = true }\n",
+    "version = 1\nid = \"notes\"\n\n[[primary]]\nselect = { whole = true }\n",
 ).unwrap();
 project.reload()?;
 

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "fuzz.ledger_parse"
 title = "fuzz/fuzz_targets/ledger_parse.rs"
 tags = ["fuzz"]

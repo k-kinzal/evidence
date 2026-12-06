@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.adoption"
 title = "crates/evidence/src/adoption.rs"
 tags = ["code"]
@@ -100,7 +100,7 @@ evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git 
 [[claims]]
 id = "pin-store"
 select = { lines = "423-429" }
-note = "The shared store of sealed pins under `objects/pins/v1/` and the context their sealing is bound to."
+note = "The shared store of sealed pins under `objects/confidential/v1/` and the context their sealing is bound to."
 evidence = [{ ref = "spec.ledger", select = { heading = "## Sharing Through Git and Peers" } }, { ref = "spec.ledger", select = { heading = "## Confidentiality" } }]
 
 [[claims]]

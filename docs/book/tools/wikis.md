@@ -97,7 +97,7 @@ exists) along with an evidence file containing a `[extensions.wiki]` table:
 $ evidence wiki new wiki/season.md --title "Season" --alias "Spring season" --category "Reports" --description "How the spring season went."
 created wiki/season.md (new) and wiki/season.md.evid
 $ cat wiki/season.md.evid
-version = 2
+version = 1
 id = "season"
 title = "Season"
 description = "How the spring season went."

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-wiki.mcp"
 title = "experimental/evidence-wiki/src/mcp.rs"
 tags = ["code"]

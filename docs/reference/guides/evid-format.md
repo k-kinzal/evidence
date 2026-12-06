@@ -7,7 +7,7 @@ evid - the evidence file format, `<subject>.evid`
 ## Synopsis
 
 ```toml
-version = 2                      # required
+version = 1                      # required
 id = "<evidence id>"             # required
 title = "…"
 description = "…"
@@ -127,10 +127,10 @@ an editable subject with stale claims waits for you to review and pin it. See
 
 ### `version`
 
-Integer, required. The format version must be `2`. Any other value is an error:
+Integer, required. The format version must be `1`. Any other value is an error:
 
 ```text
-error[schema] findings/raw.json.evid:1 (/version): 2 was expected
+error[version] findings/raw.json.evid:1 (/version): unsupported evidence file version `2` (expected `1`)
 ```
 
 ### `id`
@@ -342,7 +342,7 @@ instead determines which changes count. In this example, only a change to the fi
 makes `in` stale:
 
 ```toml
-version = 2
+version = 1
 id = "in"
 
 [[productions]]
@@ -472,7 +472,7 @@ When `reconstruct` is defined, the adoption records the observed locator values.
 A confidential definition seals them with the project key. A public definition exposes them to peers.
 
 ```toml
-version = 2
+version = 1
 id = "report"
 
 [[productions]]
@@ -581,7 +581,7 @@ Only the selected part counts. In this example, the claim `impact` cites only th
 finding, while `background` cites the whole file:
 
 ```toml
-version = 2
+version = 1
 id = "doc"
 
 [[claims]]
@@ -648,7 +648,7 @@ requirements are matched.
 
 ```toml
 # defs/policy.evid
-version = 2
+version = 1
 id = "policy"
 subject = "../spec/policy.md"
 
@@ -1001,7 +1001,7 @@ To cite a Rust method by name, give the source file and your parser script evide
 in `parser.marked.evid`:
 
 ```toml
-version = 2
+version = 1
 id = "parser-markers"
 format = "text"
 

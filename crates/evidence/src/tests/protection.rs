@@ -30,7 +30,7 @@ fn encrypted_state_rows_in_worktree_index_carry_evenc1_header_and_hide_snapshot_
     std::fs::write(root.join("article.md"), secret).unwrap();
     std::fs::write(
         root.join("article.md.evid"),
-        "version = 2\nid = 'article'\n",
+        "version = 1\nid = 'article'\n",
     )
     .unwrap();
     project
@@ -58,19 +58,19 @@ fn pending_snapshot_locks_refuse_replacement_until_their_data_is_restored() {
     use evidence_ledger::objects::ObjectId;
 
     use crate::adoption::AcceptedSubject;
-    use crate::format::{PlainSnapshot, ReplayState};
+    use crate::format::{PlainSnapshot, ReplayGrant, ReplayState};
 
     let dir = tempfile::tempdir().unwrap();
     crate::Project::init(dir.path()).unwrap();
     let layout = Layout::open(dir.path()).unwrap();
-    let definition = "version = 2\nid = 'snapshot'\n";
+    let definition = "version = 1\nid = 'snapshot'\n";
     let plain = PlainSnapshot {
         object: ObjectId::of(b"plaintext manifest held by the peer"),
         definition: ObjectId::of(definition.as_bytes()),
         directory: false,
     };
     let replay = ReplayState {
-        version: ReplayState::VERSION,
+        grant: ReplayGrant::HighEntropyInputs,
         object: ObjectId::of(b"authenticated replay manifest held by the peer"),
         inputs: vec!["source".into()],
     };

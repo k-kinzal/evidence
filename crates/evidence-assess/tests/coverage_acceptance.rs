@@ -93,7 +93,7 @@ impl Fx {
             "req.md",
             "# Requirements\n\n## Login MFA\n\nLogin needs MFA.\n\n## Audit logs\n\nAudit logs.\n",
         );
-        self.write("req.md.evid", "version = 2\nid = \"req\"\n");
+        self.write("req.md.evid", "version = 1\nid = \"req\"\n");
         self.write(
             "design.md",
             "# Design\n\nWe use TOTP for MFA.\n\nOther text.\n",
@@ -101,7 +101,7 @@ impl Fx {
         self.write(
             "design.md.evid",
             &format!(
-                "version = 2\nid = \"design\"\n\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\nevidence = [{reference}]\n"
+                "version = 1\nid = \"design\"\n\n[[claims]]\nid = \"totp\"\nselect = {{ lines = \"3\" }}\nevidence = [{reference}]\n"
             ),
         );
     }
@@ -122,15 +122,15 @@ fn req_design_pipeline(fx: &Fx) {
     );
     fx.write(
         "req.md.evid",
-        "version = 2\nid = \"req\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream/req.md\", \"{output}\"]\n\n[[extensions.assess.requirements]]\nid = \"login-mfa\"\nselect = { heading = \"## Login MFA\" }\n\n[[extensions.assess.requirements]]\nid = \"audit-logs\"\nselect = { heading = \"## Audit logs\" }\n",
+        "version = 1\nid = \"req\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream/req.md\", \"{output}\"]\n\n[[extensions.assess.requirements]]\nid = \"login-mfa\"\nselect = { heading = \"## Login MFA\" }\n\n[[extensions.assess.requirements]]\nid = \"audit-logs\"\nselect = { heading = \"## Audit logs\" }\n",
     );
     fx.write(
         "design-src.md.evid",
-        "version = 2\nid = \"design-src\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream/design.md\", \"{output}\"]\n",
+        "version = 1\nid = \"design-src\"\n[[productions]]\nname = \"fetch\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"upstream/design.md\", \"{output}\"]\n",
     );
     fx.write(
         "design.md.evid",
-        "version = 2\nid = \"design\"\n[[productions]]\nname = \"convert\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{input.design-src}\", \"{output}\"]\ninputs = [\"design-src\"]\n\n[[claims]]\nid = \"login\"\nselect = { heading = \"## Login\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Login MFA\" }, extensions.assess.satisfies = \"login-mfa\" }]\n",
+        "version = 1\nid = \"design\"\n[[productions]]\nname = \"convert\"\nwrites = [\"subject\"]\nrun = [\"cp\", \"{input.design-src}\", \"{output}\"]\ninputs = [\"design-src\"]\n\n[[claims]]\nid = \"login\"\nselect = { heading = \"## Login\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Login MFA\" }, extensions.assess.satisfies = \"login-mfa\" }]\n",
     );
 }
 
@@ -145,7 +145,7 @@ fn usage_of_an_adopted_directory_respects_scope_and_claim_health() {
     std::fs::write(fx.root.join("upstream/sub/raw.bin"), [0xff, 0xfe]).unwrap();
     fx.write(
         "collection.evid",
-        r#"version = 2
+        r#"version = 1
 id = "collection"
 format = "directory"
 
@@ -170,7 +170,7 @@ exclude = true
     fx.write("review.md", "The first line was checked.\n");
     fx.write(
         "review.md.evid",
-        r#"version = 2
+        r#"version = 1
 id = "review"
 
 [[claims]]
@@ -183,7 +183,7 @@ evidence = [{ ref = "collection", path = "sub/data.txt", select = { lines = "1" 
     fx.write("draft.md", "Unreviewed claim.\nBroken claim.\nBad range.\n");
     fx.write(
         "draft.md.evid",
-        r#"version = 2
+        r#"version = 1
 id = "draft"
 
 [[claims]]
@@ -257,12 +257,12 @@ fn requirement_coverage_counts_explicit_claims_by_health() {
     );
     fx.write(
         "req.md.evid",
-        "version = 2\nid = \"req\"\n[[extensions.assess.requirements]]\nid = \"login-mfa\"\nselect = { heading = \"## Login MFA\" }\n\n[[extensions.assess.requirements]]\nid = \"audit-logs\"\nselect = { heading = \"## Audit logs\" }\n",
+        "version = 1\nid = \"req\"\n[[extensions.assess.requirements]]\nid = \"login-mfa\"\nselect = { heading = \"## Login MFA\" }\n\n[[extensions.assess.requirements]]\nid = \"audit-logs\"\nselect = { heading = \"## Audit logs\" }\n",
     );
     fx.write("design.md", "# Design\n\nTOTP.\n\nLogs.\n\nMore.\n");
     fx.write(
         "design.md.evid",
-        "version = 2\nid = \"design\"\n[[primary]]\nselect = { lines = \"1-3\" }\n\n[[claims]]\nid = \"ok\"\nselect = { lines = \"3\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Login MFA\" }, extensions.assess.satisfies = \"login-mfa\" }]\n\n[[claims]]\nid = \"later\"\nselect = { lines = \"3-5\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Login MFA\" }, extensions.assess.satisfies = \"login-mfa\" }]\n\n[[claims]]\nid = \"plain\"\nselect = { lines = \"5\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Audit logs\" } }]\n\n[[claims]]\nid = \"notes\"\nselect = { lines = \"7\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Notes\" } }]\n",
+        "version = 1\nid = \"design\"\n[[primary]]\nselect = { lines = \"1-3\" }\n\n[[claims]]\nid = \"ok\"\nselect = { lines = \"3\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Login MFA\" }, extensions.assess.satisfies = \"login-mfa\" }]\n\n[[claims]]\nid = \"later\"\nselect = { lines = \"3-5\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Login MFA\" }, extensions.assess.satisfies = \"login-mfa\" }]\n\n[[claims]]\nid = \"plain\"\nselect = { lines = \"5\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Audit logs\" } }]\n\n[[claims]]\nid = \"notes\"\nselect = { lines = \"7\" }\nevidence = [{ ref = \"req\", select = { heading = \"## Notes\" } }]\n",
     );
     fx.pin(&["design"]);
     fx.write("design.md", "# Design\n\nTOTP.\n\nLogs!\n\nMore.\n");
@@ -317,17 +317,17 @@ fn fixed_claims_count_toward_the_referenced_revision() {
     fx.write("req.md", "# R\n\n## Login MFA\n\nold\n");
     fx.write(
         "req.md.evid",
-        "version = 2\nid = \"req\"\n[[extensions.assess.requirements]]\nid = \"login-mfa\"\nselect = { heading = \"## Login MFA\" }\n",
+        "version = 1\nid = \"req\"\n[[extensions.assess.requirements]]\nid = \"login-mfa\"\nselect = { heading = \"## Login MFA\" }\n",
     );
     fx.write("other.md", "x\n");
-    fx.write("other.md.evid", "version = 2\nid = \"other\"\n[[claims]]\nid = \"keep\"\nselect = { lines = \"1\" }\nevidence = [\"req\"]\n");
+    fx.write("other.md.evid", "version = 1\nid = \"other\"\n[[claims]]\nid = \"keep\"\nselect = { lines = \"1\" }\nevidence = [\"req\"]\n");
     fx.pin(&["other"]);
     let old = fx.snapshot("req");
     fx.write("design.md", "# D\n\nyes\n");
     fx.write(
         "design.md.evid",
         &format!(
-            "version = 2\nid = \"design\"\n[[claims]]\nid = \"c\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", select = {{ heading = \"## Login MFA\" }}, revision = \"{old}\", extensions.assess.satisfies = \"login-mfa\" }}]\n"
+            "version = 1\nid = \"design\"\n[[claims]]\nid = \"c\"\nselect = {{ lines = \"3\" }}\nevidence = [{{ ref = \"req\", select = {{ heading = \"## Login MFA\" }}, revision = \"{old}\", extensions.assess.satisfies = \"login-mfa\" }}]\n"
         ),
     );
     fx.pin(&["design"]);
@@ -441,7 +441,7 @@ fn whole_requirement_references_keep_the_fixed_bytes_when_the_current_subject_is
     fx.req_and_design(r#"{ ref = "req", extensions.assess.satisfies = "all" }"#);
     fx.write(
         "req.md.evid",
-        "version = 2\nid = 'req'\n[[extensions.assess.requirements]]\nid = 'all'\nselect = { whole = true }\n",
+        "version = 1\nid = 'req'\n[[extensions.assess.requirements]]\nid = 'all'\nselect = { whole = true }\n",
     );
     let pinned = fx.pin(&["design"]);
     assert!(pinned.recorded, "{pinned:?}");
@@ -475,7 +475,7 @@ fn whole_requirement_references_keep_the_fixed_bytes_when_the_current_subject_is
         "{fixed:?}"
     );
 
-    fx.write("req.md.evid", "version = 2\nid = 'req'\n");
+    fx.write("req.md.evid", "version = 1\nid = 'req'\n");
     let broken = fx.claim("design", "totp");
     assert_eq!(broken.health, ClaimHealth::Broken, "{broken:?}");
     assert!(
@@ -494,11 +494,11 @@ fn whole_requirement_references_keep_the_fixed_bytes_when_the_current_subject_is
 fn primary_is_explicit() {
     let fx = Fx::new();
     fx.write("plain.md", "# Plain\n\ntext\n");
-    fx.write("plain.md.evid", "version = 2\nid = \"plain\"\n");
+    fx.write("plain.md.evid", "version = 1\nid = \"plain\"\n");
     fx.write("prim.md", "# Prim\n\ntext\n");
     fx.write(
         "prim.md.evid",
-        "version = 2\nid = \"prim\"\n[[primary]]\nselect = { whole = true }\n\n[[primary]]\nselect = { heading = \"## Missing\" }\n",
+        "version = 1\nid = \"prim\"\n[[primary]]\nselect = { whole = true }\n\n[[primary]]\nselect = { heading = \"## Missing\" }\n",
     );
     let p = fx.project();
     let plain = coverage(&p, p.pair("plain").unwrap()).unwrap();
@@ -510,7 +510,7 @@ fn primary_is_explicit() {
     assert_eq!(fx.status("prim").health, Health::Ok, "primary needs no pin");
     let empty = fx.root.join("empty.md");
     std::fs::write(&empty, "").unwrap();
-    fx.write("empty.md.evid", "version = 2\nid = \"empty\"\n");
+    fx.write("empty.md.evid", "version = 1\nid = \"empty\"\n");
     let p = fx.project();
     assert!(coverage(&p, p.pair("empty").unwrap()).unwrap().ratio.abs() < f64::EPSILON);
 }
@@ -523,7 +523,7 @@ fn namespaced_requirements_change_coverage_without_changing_core_freshness() {
     );
     fx.write(
         "req.md.evid",
-        r#"version = 2
+        r#"version = 1
 id = "req"
 [[extensions.assess.requirements]]
 id = "login"

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "spec.readme"
 title = "Specification"
 tags = ["spec"]

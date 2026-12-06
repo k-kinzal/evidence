@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "knowledge.evidence"
 title = "Evidence architecture and decisions"
 tags = ["knowledge", "experimental"]

@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-reconcile.cli"
 title = "Reconciliation control CLI"
 tags = ["code"]

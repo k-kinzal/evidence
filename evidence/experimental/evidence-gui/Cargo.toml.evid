@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "manifest.evidence-gui"
 title = "evidence-gui/Cargo.toml"
 tags = ["code", "manifest", "gui"]

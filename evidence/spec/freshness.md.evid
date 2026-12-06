@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "spec.freshness"
 title = "The Currency of Knowledge"
 tags = ["spec"]

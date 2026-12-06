@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence-graph.main"
 title = "crates/evidence-graph/src/main.rs"
 tags = ["code"]

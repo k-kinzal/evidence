@@ -39,7 +39,7 @@ fn write_project(n: usize, edges: &[(usize, usize)]) -> (tempfile::TempDir, Layo
             .map(|(_, b)| format!("\"{}\"", id(n, *b)))
             .collect();
         let text = format!(
-            "version = 2\nid = \"{}\"\n[[productions]]\nname = \"make\"\nwrites = [\"subject\"]\nrun = [\"true\"]\ninputs = [{}]\n",
+            "version = 1\nid = \"{}\"\n[[productions]]\nname = \"make\"\nwrites = [\"subject\"]\nrun = [\"true\"]\ninputs = [{}]\n",
             id(n, i),
             deps.join(", ")
         );

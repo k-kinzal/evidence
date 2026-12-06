@@ -29,7 +29,7 @@ fn fixture() -> tempfile::TempDir {
         root,
         "source.txt.evid",
         r#"
-version = 2
+version = 1
 id = "source"
 title = "Measured rainfall"
 [[primary]]
@@ -45,7 +45,7 @@ select = { lines = 1 }
         root,
         "brief.md.evid",
         r#"
-version = 2
+version = 1
 id = "brief"
 title = "Rainfall summary"
 [[claims]]
@@ -58,7 +58,7 @@ evidence = [{ ref = "source", select = { lines = 1 }, extensions = { assess = { 
         root,
         "total.txt.evid",
         r#"
-version = 2
+version = 1
 id = "total"
 title = "Rainfall total"
 [[productions]]
@@ -91,7 +91,7 @@ fn an_invalid_definition_needs_attention_in_update_and_review() {
     write(
         root,
         "broken.txt.evid",
-        r#"version = 2
+        r#"version = 1
 id = "broken"
 [[productions]]
 name = "build"
@@ -205,7 +205,7 @@ fn an_unavailable_fixed_source_stays_in_the_graph() {
         "brief.md.evid",
         &format!(
             r#"
-version = 2
+version = 1
 id = "brief"
 [[claims]]
 id = "claim"

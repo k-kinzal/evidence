@@ -96,7 +96,7 @@ fn periodic_passes_capture_acquisitions_and_regenerate_in_dependency_order() {
     fs::write(
         root.join("source.txt.evid"),
         r#"
-version = 2
+version = 1
 id = "source"
 [[productions]]
 name = "fetch"
@@ -111,7 +111,7 @@ interval = "1s"
     fs::write(
         root.join("derived.txt.evid"),
         r#"
-version = 2
+version = 1
 id = "derived"
 [[productions]]
 name = "generate"
@@ -127,7 +127,7 @@ stdout = true
     fs::write(
         root.join("review.txt.evid"),
         r#"
-version = 2
+version = 1
 id = "review"
 [[claims]]
 id = "result"
@@ -139,7 +139,7 @@ evidence = ["derived"]
     fs::write(
         failing.join("failed.txt.evid"),
         r#"
-version = 2
+version = 1
 id = "failed"
 [[productions]]
 name = "fail"
@@ -250,7 +250,7 @@ fn controls_a_single_daemon_with_a_persistent_registry() {
     fs::write(
         root.join("fresh.txt.evid"),
         r#"
-version = 2
+version = 1
 id = "fresh"
 [[productions]]
 name = "generate"
@@ -292,7 +292,7 @@ fn peer_fetch_requires_sync_registration() {
     fs::write(
         author.join("public.txt.evid"),
         r#"
-version = 2
+version = 1
 id = "public"
 [storage]
 encryption = false
@@ -347,7 +347,7 @@ fn passes_report_definition_issues_and_rejected_production_results() {
     fs::write(root.join("notes.md"), "# Draft\n").unwrap();
     fs::write(
         root.join("notes.md.evid"),
-        r#"version = 2
+        r#"version = 1
 id = "notes"
 [[claims]]
 id = "c"
@@ -366,14 +366,14 @@ evidence = ["missing"]
         "# Draft\n"
     );
 
-    fs::write(root.join("notes.md.evid"), "version = 2\nid = \"notes\"\n").unwrap();
+    fs::write(root.join("notes.md.evid"), "version = 1\nid = \"notes\"\n").unwrap();
     fixture.control("trigger", Some(&root));
     wait_for(|| fixture.status(&root)["last"]["outcome"] == "current");
 
     fs::write(root.join("incoming.txt"), "{not json").unwrap();
     fs::write(
         root.join("data.json.evid"),
-        r#"version = 2
+        r#"version = 1
 id = "data"
 [[productions]]
 name = "fetch"

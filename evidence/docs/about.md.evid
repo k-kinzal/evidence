@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "doc.about"
 title = "About Evidence"
 tags = ["docs"]

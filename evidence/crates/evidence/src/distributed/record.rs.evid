@@ -1,4 +1,4 @@
-version = 2
+version = 1
 id = "code.evidence.distributed.record"
 title = "crates/evidence/src/distributed/record.rs"
 tags = ["code"]
@@ -108,7 +108,7 @@ evidence = [{ ref = "spec.ledger", select = { heading = "## Identity" } }]
 [[claims]]
 id = "attachment-links"
 select = { lines = "131-259" }
-note = "Stores opaque namespaced manifests and retains the canonical original wire key for older records."
+note = "Stores opaque namespaced manifests for derived records."
 evidence = [
   { ref = "spec.extensions", select = { heading = "### Derived Records" } },
   { ref = "spec.ledger", select = { heading = "## History" } },
