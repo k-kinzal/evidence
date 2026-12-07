@@ -444,18 +444,8 @@ fn circular_claim_references_propagate_an_explicit_encryption_requirement() {
         let mut project = f.project();
         let captured = project
             .record(|tx| {
-                let a = tx.select_span(
-                    "a",
-                    evidence::format::RefVersion::Current,
-                    None,
-                    None,
-                )?;
-                let b = tx.select_span(
-                    "b",
-                    evidence::format::RefVersion::Current,
-                    None,
-                    None,
-                )?;
+                let a = tx.select_span("a", evidence::format::RefVersion::Current, None, None)?;
+                let b = tx.select_span("b", evidence::format::RefVersion::Current, None, None)?;
                 Ok([a, b])
             })
             .unwrap();
@@ -475,14 +465,7 @@ fn circular_claim_references_propagate_an_explicit_encryption_requirement() {
             f.write("a.md.evid", &public);
             let diagnostic = f
                 .project()
-                .record(|tx| {
-                    tx.select_span(
-                        "a",
-                        evidence::format::RefVersion::Current,
-                        None,
-                        None,
-                    )
-                })
+                .record(|tx| tx.select_span("a", evidence::format::RefVersion::Current, None, None))
                 .unwrap_err()
                 .to_string();
             assert!(
@@ -611,10 +594,7 @@ fn snapshot_encryption_follows_used_versions_and_keeps_metadata_private() {
     use evidence::format::SnapshotStorage::{Encrypted, Plain};
 
     let fx = Fixture::new();
-    for (id, storage) in [
-        ("public", "visibility = \"public\"\n"),
-        ("private", ""),
-    ] {
+    for (id, storage) in [("public", "visibility = \"public\"\n"), ("private", "")] {
         fx.write(
             &format!("{id}.txt.evid"),
             &evid(&format!(
@@ -1122,7 +1102,9 @@ fn full_pipeline_update_and_pin() {
     assert!(!fx.read("data/high.json").contains("CVE-2"));
     // Local state is separate from the untouched evidence definition.
     let evid = fx.read("data/raw.json.evid");
-    assert!(evid.starts_with(&format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = \"raw\"")));
+    assert!(evid.starts_with(&format!(
+        "\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = \"raw\""
+    )));
     assert!(!evid.contains("[state"));
     assert!(!evid.contains("snapshot = \"sha256:"));
     assert!(

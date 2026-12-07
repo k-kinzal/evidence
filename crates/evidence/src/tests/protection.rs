@@ -30,7 +30,10 @@ fn encrypted_state_rows_in_worktree_index_carry_evenc1_header_and_hide_snapshot_
     std::fs::write(root.join("article.md"), secret).unwrap();
     std::fs::write(
         root.join("article.md.evid"),
-        format!("\"$schema\" = \"{}\"\nid = 'article'\n", crate::format::EVID_SCHEMA_URL),
+        format!(
+            "\"$schema\" = \"{}\"\nid = 'article'\n",
+            crate::format::EVID_SCHEMA_URL
+        ),
     )
     .unwrap();
     project

@@ -29,8 +29,8 @@ pub use schema::{config_schema, evid_schema};
 pub use span_select::{LineRange, Selector};
 pub use state::{
     ContentRecord, FailedAttempt, InputVersion, PendingSnapshot, PinRecord, PinnedContent,
-    PinnedReference, PlainSnapshot, ReplayState, RunRecord, RunStatus, SnapshotStorage, State,
-    SubjectObservation,
+    PinnedReference, PlainSnapshot, ReplayState, RunRecord, RunStatus, SnapshotIdSchema,
+    SnapshotStorage, State, SubjectObservation, TimestampSchema,
 };
 
 /// Namespaced values in configuration files, interpreted by their owning extensions.

@@ -4,83 +4,55 @@ subject = "../../../../crates/evidence-assess/src/adapter.rs"
 visibility = "public"
 
 [[evidence]]
-id = "module-header"
-at = "lines:1-9"
-from = "spec.verification#heading:## Evaluators and Credentials"
-note = "Imports for the HTTP client with rustls and the system's trust roots, and the Core's outcome type."
-
-[[evidence]]
-id = "labels"
-at = "lines:11-28"
-from = "spec.verification#heading:## Evaluating Citation Correctness"
-note = "The four labels supported, partial, insufficient and contradicted with the criteria the evaluator is given for each."
+id = "module-header-and-labels"
+at = "lines:1-40"
+from = [
+  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.verification#heading:## Evaluating Citation Correctness",
+]
+note = "Imports for the HTTPS client and the four Decision labels (`supported`, `partial`, `insufficient`, `contradicted`) with their exact criteria."
 
 [[evidence]]
 id = "provider-and-protocol"
-at = "lines:30-51"
+at = "lines:42-78"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.verification#heading:## Evaluators and Credentials",
 ]
-note = "Expose ten providers as settings of the assessment extension and map them to three internal protocols."
+note = "Exposes the ten Decision providers with JSON Schema metadata and maps them to the three wire protocols."
 
 [[evidence]]
 id = "provider-defaults"
-at = "lines:53-94"
+at = "lines:79-145"
 from = "spec.verification#heading:## Evaluators and Credentials"
-note = "Each provider's default endpoint and model, its protocol, and the environment variable and header of its credential; local providers have no required credential."
+note = "Each provider's canonical name, default endpoint and model, wire protocol, and credential environment variable and header."
 
 [[evidence]]
-id = "connection-and-exchange"
-at = "lines:96-141"
-from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Evaluators and Credentials",
-]
-note = "The connection recorded with a run, the adapter holding the credential header, and the archived exchange of one request: request, response, response and request IDs, model, HTTP status, and error."
-
-[[evidence]]
-id = "connect"
-at = "lines:143-212"
+id = "connection-and-connect"
+at = "lines:147-256"
 from = [
   "spec.verification#heading:## Evaluators and Credentials",
   "spec.verification#heading:## Exit Statuses",
 ]
-note = "Accepts only an HTTP or HTTPS endpoint without user information or query, requires a model, reads the credential from the environment into a sensitive header, follows no redirects, and verifies HTTPS against the system's trust roots."
+note = "Validates HTTP/HTTPS endpoints without userinfo or query, enforces models, reads credentials into sensitive headers, disables redirects, and configures HTTPS system trust roots."
 
 [[evidence]]
-id = "build-request"
-at = "lines:214-260"
-from = "spec.verification#heading:## Evaluating Citation Correctness"
-note = "Puts claims and citations in separate fields, one question per claim naming it by position and telling the evaluator to treat both as quoted data, in the native shape of each protocol. The instruction about tests calling commands is not in the specification."
-
-[[evidence]]
-id = "send-and-receive"
-at = "lines:262-319"
+id = "build-and-send"
+at = "lines:257-339"
 from = [
   "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Evaluators and Credentials",
 ]
-note = "Sends one request with the credential only in its header and keeps the status, request ID, response body or its text, and any error in the exchange, so a failed request is recorded with its error and response."
+note = "Encodes quoted statement and citation arrays separately from question instructions in each native protocol shape and sends requests with header-only credentials."
 
 [[evidence]]
-id = "read-outcome"
-at = "lines:321-378"
-from = "spec.verification#heading:## Evaluating Citation Correctness"
-note = "Reads the answer to one question: a failure when the request failed or the answer, label or probabilities are missing or invalid, a refusal, or the label with all four probabilities and a confidence kept only between 0 and 1."
-
-[[evidence]]
-id = "validate-distribution"
-at = "lines:380-416"
-from = "spec.verification#heading:## Evaluating Citation Correctness"
-note = "Accepts exactly the four labels, each between 0 and 1, none above the chosen one, summing to 1 within 0.02."
-
-[[evidence]]
-id = "failed-outcome"
-at = "lines:418-420"
-from = "spec.verification#heading:## Evaluating Citation Correctness"
-note = "A failed outcome with its error."
+id = "parse-and-validate-outcomes"
+at = "lines:341-442"
+from = [
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Exit Statuses",
+]
+note = "Extracts per-question classifications or refusals, validates four-class probability distributions (each in `0..=1`, chosen label maximal, sum near `1`), and rejects malformed answers."
 
 [meta]
 title = "crates/evidence-assess/src/adapter.rs"

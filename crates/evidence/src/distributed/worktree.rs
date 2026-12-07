@@ -1291,8 +1291,9 @@ impl<'a> Worktree<'a> {
             };
             if entry.adoption.replay.is_none() {
                 let file = format::parse(&entry.definition, &next_path).file;
-                if let Some((_, cmd_name, _)) =
-                    file.as_ref().and_then(format::EvidenceFile::subject_producer)
+                if let Some((_, cmd_name, _)) = file
+                    .as_ref()
+                    .and_then(format::EvidenceFile::subject_producer)
                 {
                     state.content = Some(format::ContentRecord {
                         directory: version.snapshot.kind == ObjectKind::Tree,

@@ -212,10 +212,16 @@ fn requests_keep_quoted_excerpts_and_encode_native_question_shapes() {
 }
 
 #[test]
-fn parses_saved_answers_by_question_and_preserves_only_valid_confidence() {
+fn parses_answers_by_question_and_preserves_only_valid_confidence() {
     let distribution = json!({
         "supported": 0.75, "partial": 0.15, "insufficient": 0.05, "contradicted": 0.05
     });
+    let expected_probs = DecisionProbabilities {
+        supported: 0.75,
+        partial: 0.15,
+        insufficient: 0.05,
+        contradicted: 0.05,
+    };
     let array = distribution
         .as_object()
         .unwrap()
@@ -240,26 +246,22 @@ fn parses_saved_answers_by_question_and_preserves_only_valid_confidence() {
             None,
         ),
     ] {
-        let exchange: Exchange = serde_json::from_value(json!({
-            "request": {},
-            "response": response
-        }))
-        .unwrap();
         let adapter = adapter(provider);
-        let mut value = json!({"label":"supported","probabilities":distribution});
-        if let Some(confidence) = confidence {
-            value["confidence"] = json!(confidence);
-        }
         assert_eq!(
-            adapter.outcome(&exchange, "q1"),
-            AssessmentOutcome::Assessed { value }
-        );
-        assert_eq!(adapter.outcome(&exchange, "q2"), AssessmentOutcome::Refused);
-        assert_eq!(
-            adapter.outcome(&exchange, "q3"),
-            AssessmentOutcome::Failed {
-                error: "Decision API omitted the answer for q3".into()
+            adapter.outcome(&response, "q1").unwrap(),
+            DecisionAnswer::Assessed {
+                label: DecisionLabel::Supported,
+                probabilities: expected_probs,
+                confidence,
             }
+        );
+        assert_eq!(
+            adapter.outcome(&response, "q2").unwrap(),
+            DecisionAnswer::Refused
+        );
+        assert_eq!(
+            adapter.outcome(&response, "q3").unwrap_err().to_string(),
+            "Decision API omitted the answer for q3"
         );
     }
 }
@@ -286,15 +288,9 @@ fn rejects_unusable_answers_with_the_corresponding_reason() {
             "invalid choice probabilities",
         ),
     ] {
-        let exchange: Exchange = serde_json::from_value(json!({
-            "request": {},
-            "response": {"answers": {"q0": answer}}
-        }))
-        .unwrap();
-        assert!(matches!(
-            adapter.outcome(&exchange, "q0"),
-            AssessmentOutcome::Failed { error: actual } if actual.contains(error) && actual.ends_with("q0")
-        ));
+        let response = json!({"answers": {"q0": answer}});
+        let actual = adapter.outcome(&response, "q0").unwrap_err().to_string();
+        assert!(actual.contains(error) && actual.ends_with("q0"), "{actual}");
     }
 }
 
@@ -303,15 +299,18 @@ fn decision_probabilities_preserve_rounding_and_reject_duplicate_or_incomplete_c
     let rounded = json!({
         "supported": 0.41, "partial": 0.26, "insufficient": 0.16, "contradicted": 0.15
     });
-    let exchange: Exchange = serde_json::from_value(json!({
-        "request": {},
-        "response": {"answers": {"q0": {"choice": "supported", "probabilities": rounded}}}
-    }))
-    .unwrap();
+    let response = json!({"answers": {"q0": {"choice": "supported", "probabilities": rounded}}});
     assert_eq!(
-        adapter(Provider::Gemini).outcome(&exchange, "q0"),
-        AssessmentOutcome::Assessed {
-            value: json!({"label": "supported", "probabilities": rounded})
+        adapter(Provider::Gemini).outcome(&response, "q0").unwrap(),
+        DecisionAnswer::Assessed {
+            label: DecisionLabel::Supported,
+            probabilities: DecisionProbabilities {
+                supported: 0.41,
+                partial: 0.26,
+                insufficient: 0.16,
+                contradicted: 0.15,
+            },
+            confidence: None,
         }
     );
 
@@ -321,15 +320,15 @@ fn decision_probabilities_preserve_rounding_and_reject_duplicate_or_incomplete_c
         json!({"value": "insufficient", "probability": 0.05}),
     ];
     let check = |probabilities: &[Value]| {
-        let exchange: Exchange = serde_json::from_value(json!({
-            "request": {},
-            "response": {"answers": [{ "name": "q0", "choice": "supported", "probabilities": probabilities }]}
-        })).unwrap();
+        let response = json!({
+            "answers": [{ "name": "q0", "choice": "supported", "probabilities": probabilities }]
+        });
         assert_eq!(
-            adapter(Provider::AzureOpenai).outcome(&exchange, "q0"),
-            AssessmentOutcome::Failed {
-                error: "Decision API returned invalid choice probabilities for q0".into()
-            }
+            adapter(Provider::AzureOpenai)
+                .outcome(&response, "q0")
+                .unwrap_err()
+                .to_string(),
+            "Decision API returned invalid choice probabilities for q0"
         );
     };
     check(&answers);

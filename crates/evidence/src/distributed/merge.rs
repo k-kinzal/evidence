@@ -80,15 +80,19 @@ pub(super) fn combine(
         .flat_map(|r| r.dependencies.iter().cloned())
         .collect();
     // A change in the identified command method invalidates prior adopted results.
-    let needs_run = parsed.file.as_ref().and_then(method_digest).is_some_and(|merged| {
-        sides.iter().any(|side| {
-            format::parse(&side.definition, Path::new(&side.path))
-                .file
-                .as_ref()
-                .and_then(method_digest)
-                != Some(merged)
-        })
-    });
+    let needs_run = parsed
+        .file
+        .as_ref()
+        .and_then(method_digest)
+        .is_some_and(|merged| {
+            sides.iter().any(|side| {
+                format::parse(&side.definition, Path::new(&side.path))
+                    .file
+                    .as_ref()
+                    .and_then(method_digest)
+                    != Some(merged)
+            })
+        });
     result.needs_run = needs_run;
     if needs_run {
         result.adoption = AcceptedSubject::default();

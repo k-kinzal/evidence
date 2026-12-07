@@ -166,7 +166,10 @@ impl AdoptedSubjects {
                 if let Some(alias) = &explicit_id {
                     subjects.by_explicit.insert(alias.clone(), id.clone());
                 }
-                subjects.by_explicit.entry(id.clone()).or_insert_with(|| id.clone());
+                subjects
+                    .by_explicit
+                    .entry(id.clone())
+                    .or_insert_with(|| id.clone());
                 subjects.heads.push(HeadMeta {
                     id: id.clone(),
                     path: record.path.clone(),
@@ -293,10 +296,7 @@ impl AdoptedSubjects {
                                 .get(target_id)
                                 .and_then(|entry| entry.plain)
                                 .or_else(|| {
-                                    Self::for_id(layout, target_id)
-                                        .ok()?
-                                        .entry(target_id)
-                                        .plain
+                                    Self::for_id(layout, target_id).ok()?.entry(target_id).plain
                                 })
                         }?;
                         crate::plain::snapshot_id(layout, plain).ok()
@@ -355,13 +355,7 @@ impl AdoptedSubjects {
                 self.entries.remove(id);
             }
         }
-        stage_private_state(
-            layout,
-            tx,
-            id,
-            &context(id, self.entries.get(id))?,
-            state,
-        )
+        stage_private_state(layout, tx, id, &context(id, self.entries.get(id))?, state)
     }
 
     /// Stages restored state against the current lock entry without changing the lock.
@@ -372,13 +366,7 @@ impl AdoptedSubjects {
         id: &str,
         state: &State,
     ) -> Result<()> {
-        stage_private_state(
-            layout,
-            tx,
-            id,
-            &context(id, self.entries.get(id))?,
-            state,
-        )
+        stage_private_state(layout, tx, id, &context(id, self.entries.get(id))?, state)
     }
 
     pub(crate) fn stage_remove(

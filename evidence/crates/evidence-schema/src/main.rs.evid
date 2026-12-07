@@ -8,9 +8,11 @@ id = "schema-generator"
 from = [
   "spec.overview#heading:## Components",
   "spec.interfaces#heading:## Validation",
+  "spec.verification#heading:## Assessment Records",
   "code.evidence.format.schema",
+  "code.evidence.assessment#lines:67-111",
 ]
-note = "Writes or checks the published JSON Schemas in `schemas/` from the Core schema generators without modifying files under `--check`."
+note = "Writes or checks the published JSON Schemas (`evid.schema.json`, `asse.schema.json`, `config.schema.json`) in `schemas/` without modifying files under `--check`."
 
 [meta]
 title = "crates/evidence-schema/src/main.rs"

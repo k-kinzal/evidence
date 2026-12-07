@@ -5,72 +5,75 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-14"
+at = "lines:1-19"
 from = [
   "spec.freshness#heading:## Judgments and What They Depend On",
   "spec.freshness#heading:## Remembering a Judgment",
 ]
-note = "Module documentation, imports and tags: a fingerprint identifies a definition by its parsed values, notes included, independently of formatting and comments."
+note = "Module documentation, imports and tags: a fingerprint identifies a definition by its parsed values, notes included, independently of formatting, comments, and `[meta]`."
 
 [[evidence]]
 id = "digest-and-reference"
-at = "lines:16-28"
+at = "lines:20-35"
 from = ["spec.freshness#heading:## Remembering a Judgment", "spec.ledger#heading:## Identity"]
 note = "SHA-256 over a tag and canonical JSON with sorted keys, and the normalized form of a citation, so that short and long citations have one identity."
 
 [[evidence]]
+id = "evidence-file"
+at = "lines:37-72"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.ledger#heading:## Identity",
+]
+note = "Canonical fingerprint of an `.evid` declaration (excluding `[meta]` and state) recorded by `.asse` evaluation reports."
+
+[[evidence]]
 id = "claim"
-at = "lines:30-39"
+at = "lines:74-83"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## Judgments and What They Depend On",
-  "spec.verification#heading:## Broad Ranges",
+  "spec.verification#heading:## Assessment Records",
 ]
-note = "The identity of a claim's definition: its ID, selector, citations and note. The broad reason is not part of it."
+note = "The identity of an evidence entry's definition: its ID, selector, citations, and note."
 
 [[evidence]]
 id = "production"
-at = "lines:41-85"
+at = "lines:85-143"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.interfaces#heading:### Productions",
 ]
-note = "A method fingerprint covers the command, its environment and inputs, result collection, locator and reconstruction, and the verification command and schema used to check the subject."
+note = "A command fingerprint covers the command, its environment and inputs, result collection, locator and reproduction, visibility, format, and the verification command and schema signature."
 
 [[evidence]]
 id = "test-claim-fingerprint-ignores-formatting"
-at = "lines:87-108"
+at = "lines:170-186"
 from = [
   "spec.freshness#heading:## Judgments and What They Depend On",
   "spec.freshness#heading:## Remembering a Judgment",
-  "code.evidence.fingerprint#lines:16-39",
+  "code.evidence.fingerprint#lines:20-83",
 ]
-note = "Verifies that formatting, comments and short or long citation forms do not change a claim's identity, while a note does."
-
-[[evidence]]
-id = "marker-input-fingerprint"
-at = "lines:59-61"
-from = "spec.freshness#heading:## The Currency of Generated Knowledge"
-note = "Includes the marker input in the method identity whenever it is present."
+note = "Verifies that formatting, comments, and shorthand or object citation forms do not change an entry's identity, while a note does."
 
 [[evidence]]
 id = "test-production-fingerprint-ignores-interval"
-at = "lines:110-129"
+at = "lines:188-256"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.interfaces#heading:### Productions",
-  "code.evidence.fingerprint#lines:41-85",
+  "code.evidence.fingerprint#lines:85-143",
 ]
-note = "Verifies that an interval does not change the identity of a method, while the command does."
+note = "Verifies that refresh intervals and timeouts do not change command identity, while format and visibility do."
 
 [[evidence]]
-id = "test-production-fingerprint-follows-schema"
-at = "lines:130-141"
+id = "test-evidence-file-fingerprint-ignores-meta"
+at = "lines:258-273"
 from = [
-  "spec.freshness#heading:## The Currency of Generated Knowledge",
-  "code.evidence.fingerprint#lines:41-85",
+  "spec.verification#heading:## Assessment Records",
+  "code.evidence.fingerprint#lines:37-72",
 ]
-note = "Verifies that a changed schema signature changes the production identity."
+note = "Verifies that `[meta]` and shorthand syntax do not change the canonical `.evid` definition fingerprint, while `visibility` does."
 
 [meta]
 title = "crates/evidence/src/fingerprint.rs"

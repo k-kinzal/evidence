@@ -109,11 +109,7 @@ enum Target<'a> {
     Editable(&'a Pair),
 }
 
-fn target<'a>(
-    resolver: &Resolver<'a>,
-    from_pair: &Pair,
-    reference: &Reference,
-) -> Target<'a> {
+fn target<'a>(resolver: &Resolver<'a>, from_pair: &Pair, reference: &Reference) -> Target<'a> {
     let Some(pair) = resolver.ws.resolve_ref(from_pair, reference) else {
         if let Some(rev) = reference.revision() {
             return Target::Known(

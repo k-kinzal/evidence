@@ -328,7 +328,10 @@ fn pinning_a_directory_reference_tracks_only_the_named_file() {
     let fx = Fx::new();
     fx.write("manual/sections/door.md", "Use the north door.\n");
     fx.write("manual/hours.md", "Open on weekdays.\n");
-    fx.write("manual.evid", &evid("id = 'manual'\nformat = 'directory'\n"));
+    fx.write(
+        "manual.evid",
+        &evid("id = 'manual'\nformat = 'directory'\n"),
+    );
     let revision = fx.snapshot("manual");
     assert!(fx.pin(&["manual"]).recorded);
     fx.write("directions.md", "The door is identified in the manual.\n");

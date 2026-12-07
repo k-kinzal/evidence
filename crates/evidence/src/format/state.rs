@@ -337,19 +337,20 @@ impl fmt::Display for RunStatus {
 }
 
 /// JSON Schema for snapshot ids.
-#[derive(JsonSchema)]
+/// JSON Schema for snapshot IDs (`sha256:` + 64 hex chars).
+#[derive(Debug, JsonSchema)]
 #[schemars(
     description = "Content id: `sha256:` followed by 64 lowercase hex characters.",
     extend("pattern" = "^sha256:[0-9a-f]{64}$")
 )]
 #[allow(dead_code)]
-pub(crate) struct SnapshotIdSchema(String);
+pub struct SnapshotIdSchema(String);
 
 /// JSON Schema for timestamps.
-#[derive(JsonSchema)]
+#[derive(Debug, JsonSchema)]
 #[schemars(
     description = "RFC 3339 timestamp in UTC.",
     extend("format" = "date-time")
 )]
 #[allow(dead_code)]
-pub(crate) struct TimestampSchema(String);
+pub struct TimestampSchema(String);

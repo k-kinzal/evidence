@@ -376,10 +376,11 @@ List broad citation ranges:
 evidence assess coverage --broad
 ```
 
-Evaluate whether a claim's citations support its text:
+Evaluate whether a citation supports its text, or verify a subject and issue `<subject>.asse`:
 
 ```sh
-evidence assess citation-correctness --provider ollama --model nimble 'triage#findings'
+evidence assess decision --provider ollama --model nimble 'triage#findings'
+evidence assess verify --record --provider ollama --model nimble triage
 ```
 
 See [evidence assess](reference/evidence-assess.md).

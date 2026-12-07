@@ -318,9 +318,7 @@ impl<'a> Provenance<'a> {
                         } else if cur.snapshot() != used.snapshot {
                             let input_changed = match declared_ref.path() {
                                 Some(path) => {
-                                    cur.bytes(Some(path))
-                                        .ok()
-                                        .map(|bytes| ObjectId::of(&bytes))
+                                    cur.bytes(Some(path)).ok().map(|bytes| ObjectId::of(&bytes))
                                         != used.fragment
                                 }
                                 None => true,

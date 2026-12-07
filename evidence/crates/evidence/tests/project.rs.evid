@@ -372,7 +372,7 @@ note = "Runs a marker production via the project API and checks history, moved a
 
 [[evidence]]
 id = "structured-selectors"
-at = "lines:2468-2541"
+at = "lines:2340-2414"
 from = [
   "spec.model#heading:## Parts of Knowledge",
   "spec.freshness#heading:## Sameness of Content",
@@ -384,7 +384,7 @@ note = "Verifies matching, stale and broken part citations, a fixed citation, an
 
 [[evidence]]
 id = "inspection-reflects-edits"
-at = "lines:2543-2547"
+at = "lines:2416-2529"
 from = [
   "spec.freshness#heading:## The Present Version",
   "code.evidence.status#lines:277-289",

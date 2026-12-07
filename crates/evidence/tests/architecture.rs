@@ -9,7 +9,7 @@
 //! - `evidence-client`: `evidence`
 //! - `evidence-cli`: `evidence-client` (never `evidence` or `evidence-ledger`)
 //! - `evidence-gui`: `evidence-client` + registered Extensions (never `evidence` or `evidence-ledger`)
-//! - `evidence-schema`: `evidence` (single-purpose published schema generator)
+//! - `evidence-schema`: `evidence`, `evidence-assess` (single-purpose published schema generator)
 #![allow(clippy::unwrap_used)]
 
 use std::collections::BTreeSet;
@@ -40,7 +40,7 @@ fn workspace_dependency_directions_match_agents_architecture() {
             "evidence-gui",
             &["evidence-client", "evidence-assess", "evidence-graph"],
         ),
-        ("evidence-schema", &["evidence"]),
+        ("evidence-schema", &["evidence", "evidence-assess"]),
     ];
 
     // Allowed internal dev-dependencies beyond normal allowed edges (explicitly documented).

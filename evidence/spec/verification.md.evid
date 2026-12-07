@@ -58,8 +58,8 @@ at = "heading:## Evaluating Citation Correctness"
 from = "agents#heading:### Verification of Evidence Correctness"
 
 [[evidence]]
-id = "replaying-a-run"
-at = "heading:## Replaying a Run"
+id = "external-re-examination"
+at = "heading:## External Re-examination"
 from = [
   "agents#heading:### Verification of Evidence Correctness",
   "agents#heading:### Knowledge Reproducibility Through Evidence",

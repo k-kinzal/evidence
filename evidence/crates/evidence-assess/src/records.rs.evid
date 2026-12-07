@@ -4,95 +4,43 @@ subject = "../../../../crates/evidence-assess/src/records.rs"
 visibility = "public"
 
 [[evidence]]
-id = "module-header"
-at = "lines:1-13"
-from = "spec.verification#heading:## Assessment Records"
-note = "Module documentation, imports and the format version of assessment records and archives."
-
-[[evidence]]
-id = "outcome-and-result"
-at = "lines:16-46"
-from = "spec.verification#heading:## Assessment Records"
-note = "A claim's outcome is a value, a refusal, or a failure with its error, recorded with the request and question it came from."
-
-[[evidence]]
-id = "method-run-file-archive"
-at = "lines:48-102"
-from = "spec.verification#heading:## Assessment Records"
-note = "The kind of evaluation, evaluator and model; a run named by the identity of its archive; the assessment record of one pair as runs in recorded order; and the archive holding all results and the complete exchange."
-
-[[evidence]]
 id = "assessment-file"
-at = "lines:104-133"
-from = "spec.verification#heading:## Assessment Records"
-note = "Assessment record data structures and archive metadata bound to the pair's evidence ID."
-
-[[evidence]]
-id = "check-path"
-at = "lines:224-230"
-from = "spec.verification#heading:## Assessment Records"
-note = "Validates evaluation record inputs and companion data before storing them."
-
-[[evidence]]
-id = "record-validate"
-at = "lines:230"
-from = "spec.verification#heading:## Assessment Records"
-note = "A run with no results is not recorded; every version it names must still be in the object store, and results are grouped by the pair whose claims were evaluated, so cited pairs get no record."
-
-[[evidence]]
-id = "record-write"
-at = "lines:230"
+at = "lines:1-159"
 from = [
   "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Evaluators and Credentials",
-  "spec.ledger#heading:## Atomicity",
+  "spec.verification#heading:## External Re-examination",
+  "spec.ledger#heading:## Identity",
 ]
-note = "Stores the archive first, protected according to the evaluated inputs, under the identity that names the run, then appends the run to the record of every pair in one transaction."
+note = "Defines `AssessmentFile` (`$schema`, optional `subject`, `snapshot`, `definition`, `coverage`, `decision`), `<subject>.asse` sidecar path resolution, canonical TOML rendering, and strict invariant validation."
 
 [[evidence]]
-id = "read-archive"
-at = "lines:128-324"
+id = "coverage-assessment"
+at = "lines:161-287"
 from = [
   "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Replaying a Run",
+  "spec.verification#heading:## Claim Coverage",
+  "spec.verification#heading:## Broad Ranges",
 ]
-note = "Reads an archive back only if it matches its identity and agrees with the record that names it."
+note = "Defines `[coverage]` non-blank line counts (`matched`, `stale`, `broken`, `uncovered`, `narrow_matched`), `uncovered_lines`, and `[[coverage.broad]]` findings with invariant validation."
 
 [[evidence]]
-id = "core-capture"
-at = "lines:254-269"
-from = ["spec.verification#heading:## Evaluating Citation Correctness", "code.evidence.snapshot"]
-note = "Validates the companion files and sends claim targets to the Core reader."
-
-[[evidence]]
-id = "adopt-evaluation"
-at = "lines:260-324"
+id = "decision-assessment"
+at = "lines:289-658"
 from = [
   "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Replaying a Run",
-  "code.evidence.attachments",
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## External Re-examination",
 ]
-note = "Validates replay bindings, encodes the assessment and submits it with inputs and companion files to Core."
+note = "Defines `[decision]` / `[[decision]]` (`DecisionSet`, `DecisionAssessment`, `DecisionStatus`, `DecisionLabel`, `DecisionProbabilities`, `CitedFragment`, `EvaluatedEvidence`) requiring fixed `@sha256:...` citation revisions and fragment digests without prose or HTTP logs."
 
 [[evidence]]
-id = "read-public"
-at = "lines:325-366"
+id = "asse-schema"
+at = "lines:660-710"
 from = [
   "spec.verification#heading:## Assessment Records",
-  "spec.extensions#heading:### Derived Records",
-  "code.evidence.attachments",
+  "spec.interfaces#heading:## Validation",
 ]
-note = "Decodes local and linked assessment records and checks that an archive applies to its owner."
-
-[[evidence]]
-id = "recover"
-at = "lines:260-324"
-from = [
-  "spec.verification#heading:## Assessment Records",
-  "agents#heading:#### Security",
-  "code.evidence.attachments",
-]
-note = "Recording an assessment stages its local summary and stores the attachment under its owner and confidentiality policy."
+note = "Generates the Draft 2020-12 JSON Schema (`schemas/asse.schema.json`) for `.asse` TOML files with null-stripped optional fields."
 
 [meta]
 title = "crates/evidence-assess/src/records.rs"

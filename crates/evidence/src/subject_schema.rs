@@ -83,11 +83,7 @@ pub(crate) fn command_signature(pair: &Pair, project_root: &Path) -> Value {
 }
 
 impl Prepared {
-    fn new(
-        pair: &Pair,
-        project_root: &Path,
-        spec: &SubjectSchema,
-    ) -> Result<Self, SchemaProblem> {
+    fn new(pair: &Pair, project_root: &Path, spec: &SubjectSchema) -> Result<Self, SchemaProblem> {
         let format = pair.format();
         let pointer = "/schema";
         let (schema, path, content) = match spec {

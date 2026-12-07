@@ -40,7 +40,7 @@ from = [
   "code.evidence.format.document#lines:83-138",
   "code.evidence.format.evid#lines:19-87",
   "code.evidence.distributed.worktree#lines:1338-1401",
-  "test.evidence.format#lines:452-455",
+  "test.evidence.format#lines:247-260",
   "test.evidence.format",
   "schema.evid#lines:1",
 ]

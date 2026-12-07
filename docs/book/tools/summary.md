@@ -12,10 +12,12 @@ backed by current claims, and usage coverage (`--used`) shows how much of a sour
 citations select. With `--min`, either can fail a CI job, while `--broad` flags
 whole-document claims or references that inflate the numbers.
 
-`evidence assess citation-correctness` asks a decision API whether each claim's citations
-support it, writing the answer to an assessment record and archiving the complete run for
-replay. It's a judgment to guide your reading, not a certificate. Because it sends text to
-the service you choose, use a local provider for private knowledge.
+`evidence assess decision` asks a Decision API whether each citation supports its statement
+without writing files, while `evidence assess verify --record` combines coverage and Decision
+evaluation according to project policy and issues a minimal `<subject>.asse` evaluation report
+for external re-examination. It's an observation to guide verification, not a certificate.
+Because Decision evaluation sends text to the service you choose, use a local provider for
+private knowledge.
 
 `evidence wiki` presents the project as a wiki—served locally or built as a static
 site—where every statement displays its evidence and whether that evidence is still

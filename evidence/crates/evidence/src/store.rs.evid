@@ -23,18 +23,18 @@ note = "Collection roots: the results and inputs of runs and the versions named 
 
 [[evidence]]
 id = "prune"
-at = "lines:91-103"
+at = "lines:83-95"
 from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Atomicity"]
 note = "Library-only collection under the lock after recovering the journal. Unspecified: `drop_history` can remove snapshots that only the local history names."
 
 [[evidence]]
 id = "prune-locked"
-at = "lines:101-108"
+at = "lines:97-112"
 from = [
   "spec.ledger#heading:## The Object Store",
   "spec.verification#heading:## Assessment Records",
 ]
-note = "Removes local objects not reached from the roots, the versions retained by opaque derived records and, unless dropped, by the local history, and the local-only content `gc` passes in; called by `gc` once verification found nothing corrupt."
+note = "Removes local objects not reached from the roots, the versions retained by sidecar evaluations or opaque derived records and, unless dropped, by the local history, and the local-only content `gc` passes in; called by `gc` once verification found nothing corrupt."
 
 [meta]
 title = "crates/evidence/src/store.rs"

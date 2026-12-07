@@ -226,7 +226,9 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
                 if !seen_names.insert(name.clone()) {
                     out.push(err(
                         "duplicate",
-                        format!("input name `{name}` is used twice; use a named `from = {{ ... }}` map"),
+                        format!(
+                            "input name `{name}` is used twice; use a named `from = {{ ... }}` map"
+                        ),
                         &format!("{ptr}/from"),
                     ));
                 }
@@ -239,7 +241,8 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
             if entry.from.is_empty() {
                 out.push(err(
                     "evidence",
-                    "manual evidence entry needs `from` (or set `by` for automated generation)".into(),
+                    "manual evidence entry needs `from` (or set `by` for automated generation)"
+                        .into(),
                     &ptr,
                 ));
             }
@@ -402,8 +405,7 @@ fn check_exec_spec(
 ) {
     if spec.run.first().is_none_or(|p| p.trim().is_empty()) {
         out.push(
-            Diagnostic::error("run", "`run` needs a program")
-                .at_pointer(format!("{ptr}/run")),
+            Diagnostic::error("run", "`run` needs a program").at_pointer(format!("{ptr}/run")),
         );
     }
     for (i, arg) in spec.run.iter().enumerate() {
@@ -510,9 +512,7 @@ fn check_template(
                     .at_pointer(ptr),
                 );
             }
-            Placeholder::Locate(k)
-                if locate_keys.is_some_and(|keys| !keys.contains(k)) =>
-            {
+            Placeholder::Locate(k) if locate_keys.is_some_and(|keys| !keys.contains(k)) => {
                 out.push(
                     Diagnostic::error(
                         "reproduce-placeholder",

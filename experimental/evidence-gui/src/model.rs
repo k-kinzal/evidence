@@ -7,13 +7,11 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail};
 use evidence_assess::report::{self, CoverageReport, UsageReport};
-use evidence_assess::{
-    Assess, AssessReport, AssessRequest, AssessmentFile, AssessmentOutcome, Assessments, Provider,
-};
+use evidence_assess::{Assess, AssessReport, AssessRequest, AssessmentFile};
 use evidence_client::{
     AddOptions, Client, ContentMode, Diagnostic, DiffFilter, Difference, Edge, Error, Health,
-    Issue, Layer, LogEntry, ObjectId, Pair, PairView, PinOptions, Project, RefVersion, Relation,
-    Selector, SyncOptions, UpdateOptions,
+    Issue, Layer, LogEntry, Pair, PairView, PinOptions, Project, RefVersion, Relation, Selector,
+    SyncOptions, UpdateOptions,
 };
 use evidence_graph::{GraphExtension, GraphReport, GraphRequest};
 use serde::Serialize;
@@ -77,8 +75,7 @@ impl Workspace {
             rows.insert(
                 pair.id.clone(),
                 Row {
-                    title: meta_string(&pair.file.meta, "title")
-                        .unwrap_or_else(|| pair.id.clone()),
+                    title: meta_string(&pair.file.meta, "title").unwrap_or_else(|| pair.id.clone()),
                     tags: meta_tags(&pair.file.meta),
                     id: pair.id.clone(),
                     subject: pair.subject_rel.clone(),
@@ -327,7 +324,7 @@ pub(crate) fn inspect_pair(
         }
         Tab::Assessments => Detail::Assessments {
             pair: Box::new(project.show(pair)),
-            file: Assessments::new(project).file(pair).map_err(Into::into),
+            file: AssessmentFile::read_pair(pair).map_err(Into::into),
         },
         _ => Detail::Pair {
             pair: Box::new(project.show(pair)),
@@ -541,11 +538,8 @@ pub(crate) enum Operation {
     Gc,
     Assess {
         target: String,
+        record: bool,
         settings: Assess,
-    },
-    Replay {
-        target: String,
-        run: ObjectId,
     },
 }
 
@@ -595,8 +589,7 @@ impl Operation {
             Self::Push(_) => "Push to peer",
             Self::SetConfig { .. } => "Save setting",
             Self::Gc => "Verify and clean store",
-            Self::Assess { .. } => "Assess citations",
-            Self::Replay { .. } => "Replay assessment",
+            Self::Assess { .. } => "Verify & assess",
         }
     }
 
@@ -634,36 +627,26 @@ impl Operation {
                     ..Outcome::report("Peer cloned", report, attention)?
                 });
             }
-            Self::Assess { target, settings } => {
+            Self::Assess {
+                target,
+                record,
+                settings,
+            } => {
                 return assess(
                     client,
                     settings,
-                    AssessRequest::CitationCorrectness {
+                    AssessRequest::Verify {
                         targets: vec![target],
-                        questions_per_request: 8,
+                        record,
+                        output: None,
+                        no_coverage: false,
+                        no_decision: false,
+                        min_coverage: None,
+                        narrow_min: None,
+                        disallow_broad: false,
+                        questions_per_request: Some(8),
                     },
                 );
-            }
-            Self::Replay { target, run } => {
-                let project = client.project()?;
-                let pair = project.find(&target)?;
-                let archive = Assessments::new(&project).archive(pair, run)?;
-                let connection = &archive.exchange["connection"];
-                let settings = Assess {
-                    provider: connection
-                        .get("provider")
-                        .and_then(|v| serde_json::from_value::<Provider>(v.clone()).ok()),
-                    endpoint: connection
-                        .get("endpoint")
-                        .and_then(Value::as_str)
-                        .map(str::to_owned),
-                    model: connection
-                        .get("model")
-                        .and_then(Value::as_str)
-                        .map(str::to_owned),
-                    ..Assess::default()
-                };
-                return assess(client, settings, AssessRequest::Replay { target, run });
             }
             operation => operation,
         };
@@ -800,17 +783,18 @@ impl Operation {
 
 fn assess(mut client: Client, settings: Assess, request: AssessRequest) -> Result<Outcome> {
     let handle = client.register(settings);
-    match client.call(handle, request)? {
-        AssessReport::Evaluation { id, results } => {
-            let needs_attention = results
-                .iter()
-                .any(|result| !matches!(result.outcome, AssessmentOutcome::Assessed { .. }));
-            Outcome::report(
-                format!("Recorded {} assessments", results.len()),
-                serde_json::json!({ "run": id, "results": results }),
-                needs_attention,
-            )
-        }
+    let report = client.call(handle, request)?;
+    match &report {
+        AssessReport::Verify { passed, pairs } => Outcome::report(
+            format!("Verified {} pair(s)", pairs.len()),
+            serde_json::to_value(&report)?,
+            !passed,
+        ),
+        AssessReport::Decision { passed, results } => Outcome::report(
+            format!("Evaluated {} citation(s)", results.len()),
+            serde_json::to_value(&report)?,
+            !passed,
+        ),
     }
 }
 

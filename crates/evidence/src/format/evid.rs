@@ -190,9 +190,8 @@ impl<'de> Deserialize<'de> for EvidenceSet {
                 self,
                 map: A,
             ) -> Result<Self::Value, A::Error> {
-                let entry = EvidenceEntry::deserialize(
-                    serde::de::value::MapAccessDeserializer::new(map),
-                )?;
+                let entry =
+                    EvidenceEntry::deserialize(serde::de::value::MapAccessDeserializer::new(map))?;
                 Ok(EvidenceSet(vec![entry]))
             }
 
@@ -464,6 +463,12 @@ impl EvidenceFile {
         let mut file = self.clone();
         file.meta.clear();
         file
+    }
+
+    /// Canonical fingerprint (`sha256:...`) of this evidence declaration (excluding `[meta]`).
+    #[must_use]
+    pub fn definition_fingerprint(&self) -> ObjectId {
+        crate::fingerprint::evidence_file(self)
     }
 
     /// Whether the subject is editable or produced by a command.
@@ -750,9 +755,9 @@ impl FromStr for Reference {
             None => (s, None),
         };
         let (left, revision) = if let Some((before, rev)) = left.rsplit_once('@') {
-            let oid = rev
-                .parse::<ObjectId>()
-                .map_err(|_| err("invalid revision; expected `sha256:` followed by 64 hex chars"))?;
+            let oid = rev.parse::<ObjectId>().map_err(|_| {
+                err("invalid revision; expected `sha256:` followed by 64 hex chars")
+            })?;
             (before, Some(oid))
         } else {
             (left, None)

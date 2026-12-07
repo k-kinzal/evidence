@@ -561,16 +561,19 @@ impl Workbench {
 
     pub fn assess_form(&mut self, target: String, window: &mut Window, cx: &mut Context<Self>) {
         self.show_form(FormSpec {
-            title: "Assess citations",
-            subtitle: format!("Send selected claim and citation excerpts for {target} to an evaluator. Evidence applies its confidentiality policy. Credentials come from the environment."),
-            submit: "Run assessment",
+            title: "Verify & assess",
+            subtitle: format!("Verify coverage and evaluate manual citations for {target}. Enable recording to issue a `<subject>.asse` evaluation report."),
+            submit: "Run verification",
             fields: &[
                 ("PROVIDER", "jev, openai, gemini, cloudflare, ollama, …", "jev"),
                 ("ENDPOINT", "Optional full operation URL", ""),
                 ("MODEL", "Optional model or deployment", ""),
                 ("CREDENTIAL ENVIRONMENT VARIABLE", "Use the provider default", ""),
             ],
-            checks: vec![("Allow confidential excerpts to be sent to the evaluator", false)],
+            checks: vec![
+                ("Write <subject>.asse evaluation report (--record)", true),
+                ("Allow confidential excerpts to be sent to the evaluator", false),
+            ],
             preview: false, danger: false,
         }, move |values, checks, _| {
             let provider = match values[0].trim() {
@@ -584,9 +587,9 @@ impl Workbench {
                 "system-one" => Provider::SystemOne,
                 _ => bail!("Unknown assessment provider."),
             };
-            Ok(Operation::Assess { target: target.clone(), settings: Assess {
+            Ok(Operation::Assess { target: target.clone(), record: checks[0], settings: Assess {
                 provider: Some(provider), endpoint: optional(&values[1]), model: optional(&values[2]),
-                api_key_env: optional(&values[3]), allow_confidential: checks[0], ..Assess::default()
+                api_key_env: optional(&values[3]), allow_confidential: checks[1], ..Assess::default()
             } })
         }, window, cx);
     }
@@ -600,7 +603,6 @@ impl Workbench {
             Operation::Revert { id, version } => (format!("Restore {id} from {version} by adding a new record."), true),
             Operation::Push(peer) => (format!("Send records and available shared objects to {peer}."), false),
             Operation::Gc => ("Verify records and objects and remove store objects Core considers unreachable.".into(), true),
-            Operation::Replay { run, .. } => (format!("Resend the requests from assessment {run} to its recorded evaluator."), false),
             Operation::Update { .. } => ("Apply the update to the current project. Core will evaluate the plan again against the current state and may run project commands.".into(), false),
             Operation::Pin { target, .. } => (format!("Record the versions {target} resolves to now."), false),
             _ => (String::new(), false),

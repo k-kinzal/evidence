@@ -193,7 +193,7 @@ only to new writes. Disable it only for projects without confidential content. S
 [Storage Policy](../../book/customizing/storage-policy.md) and
 [Snapshot Encryption](../../book/internals/encryption.md).
 
-Read by every command that writes snapshots, state, or history: `update`, `revert`, `merge`, `resolve`, `clone`, and `evidence assess` for its request archive.
+Read by every command that writes snapshots, state, or history: `update`, `revert`, `merge`, `resolve`, `clone`, and `evidence assess verify --record` when freezing snapshots.
 
 ### discovery.ignore
 
@@ -219,7 +219,7 @@ a whole document, or a single reference citing a whole document, increases cover
 without showing which part supports what; broad ranges are therefore reported separately
 and excluded from *narrow* coverage.
 
-Read by `evidence assess coverage`, which reports broad ranges and narrow coverage.
+Read by `evidence assess coverage` and `evidence assess verify`, which report broad ranges and narrow coverage. Other policy keys under `extensions.assess.coverage` (`enabled`, `min`, `narrow_min`, `disallow_broad`) and `extensions.assess.decision` (`enabled`, `provider`, `model`, `endpoint`, `questions_per_request`, `allow_partial`) configure [`evidence assess verify`](../evidence-assess.md#configuration).
 
 ### extensions.assess.coverage.broad_min_lines
 
@@ -237,7 +237,7 @@ broad: a range over 50% of the counted lines of a file of at least 5 lines
 
 See [Coverage](../../book/tools/coverage.md) and [evidence assess](../evidence-assess.md).
 
-Read by `evidence assess coverage`.
+Read by `evidence assess coverage` and `evidence assess verify`.
 
 ### remote.\<name\>.url
 

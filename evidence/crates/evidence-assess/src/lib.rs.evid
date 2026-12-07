@@ -5,74 +5,66 @@ visibility = "public"
 
 [[evidence]]
 id = "request-and-report"
-at = "lines:1-94"
+at = "lines:1-142"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
+  "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Replaying a Run",
   "code.evidence.extension#lines:9-19",
 ]
-note = "Typed settings, requests, and reports for citation evaluation and replay."
-
-[[evidence]]
-id = "plan-and-run-exchange"
-at = "lines:95-115"
-from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Replaying a Run",
-]
-note = "Bind captured claims to questions and archive the connection, exchanges, and original run ID for a replay."
+note = "Public re-exports, extension settings, and typed `Verify` and `Decision` requests and reports."
 
 [[evidence]]
 id = "connection"
-at = "lines:117-160"
+at = "lines:162-216"
 from = [
   "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.adapter#lines:53-94",
+  "code.evidence-assess.adapter#lines:79-256",
 ]
-note = "Resolve evaluator settings and validate request limits before constructing the adapter. Read credentials from the environment."
+note = "Resolves CLI overrides over `[extensions.assess.decision]` / `[meta.assess.decision]` defaults and validates concurrency, timeout, and batching limits."
 
 [[evidence]]
-id = "invoke"
-at = "lines:162-249"
+id = "verify"
+at = "lines:218-507"
 from = [
   "code.evidence.extension#lines:9-19",
-  "spec.verification#heading:## Evaluating Citation Correctness",
   "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## Coverage as a Check",
+  "spec.verification#heading:## Evaluating Citation Correctness",
   "agents#heading:#### Security",
-  "code.evidence.project#lines:255-281",
+  "code.evidence.attachments#lines:256-411",
 ]
-note = "Capture selected claims through Core. Check permission to send confidential excerpts, dispatch requests, and record the outcomes through Core before returning the report."
+note = "Evaluates whole pairs according to policy, checks confidentiality before network I/O, never batches across pairs, and writes `<subject>.asse` sidecars (retaining snapshots without mutating Subject Ledger history) or `--output` files."
 
 [[evidence]]
-id = "select"
-at = "lines:251-275"
+id = "decision"
+at = "lines:509-568"
 from = [
   "spec.verification#heading:## Evaluating Citation Correctness",
   "spec.interfaces#heading:### Targets",
 ]
-note = "Resolve targets to claims and reject an unknown or empty selection."
+note = "Stateless Decision evaluation of whole pairs or `<pair>#<entry>` targets without writing `.asse` files."
 
 [[evidence]]
-id = "prepare"
-at = "lines:277-309"
-from = "spec.verification#heading:## Evaluating Citation Correctness"
-note = "Group claims with identical ordered citations and batch their questions."
-
-[[evidence]]
-id = "replay"
-at = "lines:311-369"
+id = "capture-and-batch"
+at = "lines:570-859"
 from = [
-  "spec.verification#heading:## Replaying a Run",
-  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## External Re-examination",
+  "agents#heading:#### Security",
 ]
-note = "Validate the archived connection and resend the original requests with their original bindings."
+note = "Captures exact subject and citation excerpts with `@sha256:...` snapshot and fragment digests, enforces outbound confidentiality, groups identical ordered citations within one pair, and dispatches bounded concurrent requests."
 
 [[evidence]]
-id = "send"
-at = "lines:371-399"
-from = "spec.verification#heading:## Evaluating Citation Correctness"
-note = "Run requests concurrently within the configured job limit and return responses in request order."
+id = "coverage-and-gates"
+at = "lines:861-1070"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## Claim Coverage",
+  "spec.verification#heading:## Broad Ranges",
+  "spec.verification#heading:## Exit Statuses",
+]
+note = "Computes `[coverage]` counts, uncovered line ranges, and `[[coverage.broad]]` findings, evaluates policy gates (`min`, `narrow_min`, `disallow_broad`, refusals, ` supported` / `partial`), and writes `--output` files atomically."
 
 [meta]
 title = "crates/evidence-assess/src/lib.rs"

@@ -9,10 +9,11 @@ use std::path::Path;
 use evidence_ledger::objects::ObjectId;
 use serde_json::{Value, json};
 
-use crate::format::{Command, EvidenceEntry, Reference};
+use crate::format::{Command, EvidenceEntry, EvidenceFile, Reference};
 use crate::subject_schema;
 use crate::workspace::Pair;
 
+const DEFINITION_TAG: &str = "evidence-definition-v1";
 const EVIDENCE_TAG: &str = "evidence-entry-v2";
 const COMMAND_TAG: &str = "evidence-command-v2";
 
@@ -31,6 +32,43 @@ fn reference(r: &Reference) -> Value {
         "revision": r.revision.map(|id| id.to_string()),
         "at": r.at.as_ref().map(ToString::to_string),
     })
+}
+
+/// Fingerprint of an evidence file's normalized declaration (excluding `[meta]` and state).
+pub(crate) fn evidence_file(file: &EvidenceFile) -> ObjectId {
+    let entries: Vec<Value> = file
+        .evidence
+        .iter()
+        .map(|entry| {
+            let from = match &entry.from {
+                crate::format::FromRefs::Named(named) => Value::Object(
+                    named
+                        .iter()
+                        .map(|(alias, r)| (alias.clone(), reference(r)))
+                        .collect(),
+                ),
+                other => Value::Array(other.refs().into_iter().map(reference).collect()),
+            };
+            json!({
+                "id": entry.id,
+                "at": entry.at.as_ref().map(ToString::to_string),
+                "from": from,
+                "by": entry.by,
+                "note": entry.note,
+            })
+        })
+        .collect();
+    let value = json!({
+        "$schema": file.schema_url,
+        "id": file.id,
+        "subject": file.subject,
+        "format": file.format,
+        "schema": file.schema,
+        "visibility": file.visibility,
+        "evidence": entries,
+        "commands": file.commands,
+    });
+    digest(DEFINITION_TAG, &value)
 }
 
 /// Fingerprint of a manual evidence entry's normalized definition.
@@ -131,9 +169,7 @@ mod tests {
 
     #[test]
     fn evidence_entry_fingerprints_normalize_shorthand_and_object_refs() {
-        let a = parse(
-            "[[evidence]]\nid = \"c\"\nat = \"lines:1\"\nfrom = [\"a\"]\n",
-        );
+        let a = parse("[[evidence]]\nid = \"c\"\nat = \"lines:1\"\nfrom = [\"a\"]\n");
         let b = parse(
             "# comment\n[[evidence]]\nid = \"c\"\nat = { lines = \"1\" }\nfrom = [{ ref = \"a\" }]\n",
         );
@@ -141,9 +177,8 @@ mod tests {
             evidence_entry(&a.evidence.as_slice()[0]),
             evidence_entry(&b.evidence.as_slice()[0])
         );
-        let noted = parse(
-            "[[evidence]]\nid = \"c\"\nat = \"lines:1\"\nfrom = [\"a\"]\nnote = \"n\"\n",
-        );
+        let noted =
+            parse("[[evidence]]\nid = \"c\"\nat = \"lines:1\"\nfrom = [\"a\"]\nnote = \"n\"\n");
         assert_ne!(
             evidence_entry(&a.evidence.as_slice()[0]),
             evidence_entry(&noted.evidence.as_slice()[0])
@@ -161,8 +196,20 @@ mod tests {
         let (_, name_a, cmd_a) = a.file.subject_producer().unwrap();
         let (_, name_b, cmd_b) = b.file.subject_producer().unwrap();
         assert_eq!(
-            command(&a, &a.file.evidence.as_slice()[0], name_a, cmd_a.unwrap(), Path::new("/tmp")),
-            command(&b, &b.file.evidence.as_slice()[0], name_b, cmd_b.unwrap(), Path::new("/tmp")),
+            command(
+                &a,
+                &a.file.evidence.as_slice()[0],
+                name_a,
+                cmd_a.unwrap(),
+                Path::new("/tmp")
+            ),
+            command(
+                &b,
+                &b.file.evidence.as_slice()[0],
+                name_b,
+                cmd_b.unwrap(),
+                Path::new("/tmp")
+            ),
         );
 
         let c = dummy_pair(parse(
@@ -170,8 +217,20 @@ mod tests {
         ));
         let (_, name_c, cmd_c) = c.file.subject_producer().unwrap();
         assert_ne!(
-            command(&a, &a.file.evidence.as_slice()[0], name_a, cmd_a.unwrap(), Path::new("/tmp")),
-            command(&c, &c.file.evidence.as_slice()[0], name_c, cmd_c.unwrap(), Path::new("/tmp")),
+            command(
+                &a,
+                &a.file.evidence.as_slice()[0],
+                name_a,
+                cmd_a.unwrap(),
+                Path::new("/tmp")
+            ),
+            command(
+                &c,
+                &c.file.evidence.as_slice()[0],
+                name_c,
+                cmd_c.unwrap(),
+                Path::new("/tmp")
+            ),
         );
 
         let d = dummy_pair(parse(
@@ -179,8 +238,36 @@ mod tests {
         ));
         let (_, name_d, cmd_d) = d.file.subject_producer().unwrap();
         assert_ne!(
-            command(&a, &a.file.evidence.as_slice()[0], name_a, cmd_a.unwrap(), Path::new("/tmp")),
-            command(&d, &d.file.evidence.as_slice()[0], name_d, cmd_d.unwrap(), Path::new("/tmp")),
+            command(
+                &a,
+                &a.file.evidence.as_slice()[0],
+                name_a,
+                cmd_a.unwrap(),
+                Path::new("/tmp")
+            ),
+            command(
+                &d,
+                &d.file.evidence.as_slice()[0],
+                name_d,
+                cmd_d.unwrap(),
+                Path::new("/tmp")
+            ),
         );
+    }
+
+    #[test]
+    fn evidence_file_fingerprints_ignore_meta_and_normalize_forms() {
+        let a = parse(
+            "id = \"doc\"\n[evidence]\nid = \"c\"\nat = \"lines:1\"\nfrom = \"a#lines:2\"\n[meta]\ntitle = \"One\"\n",
+        );
+        let b = parse(
+            "# comment\nid = \"doc\"\n[[evidence]]\nid = \"c\"\nat = { lines = 1 }\nfrom = [{ ref = \"a\", at = { lines = \"2\" } }]\n[meta]\ntitle = \"Two\"\n[meta.assess]\ncoverage = false\n",
+        );
+        assert_eq!(evidence_file(&a), evidence_file(&b));
+
+        let c = parse(
+            "id = \"doc\"\nvisibility = \"public\"\n[evidence]\nid = \"c\"\nat = \"lines:1\"\nfrom = \"a#lines:2\"\n",
+        );
+        assert_ne!(evidence_file(&a), evidence_file(&c));
     }
 }

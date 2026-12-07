@@ -4,77 +4,40 @@ subject = "../../../../../crates/evidence-assess/src/tests/adapter.rs"
 visibility = "public"
 
 [[evidence]]
-id = "test-header-and-adapter-fixture"
-at = "lines:1-15"
-from = ["code.evidence-assess.adapter#lines:97-101", "code.evidence-assess.adapter#lines:120-124"]
-note = "The helper constructs a test adapter with a fixed connection and no credential using the adapter fields directly."
-
-[[evidence]]
-id = "test-provider-defaults"
-at = "lines:17-58"
+id = "test-header-and-provider-defaults"
+at = "lines:1-59"
 from = [
   "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.adapter#lines:53-94",
+  "code.evidence-assess.adapter#lines:79-145",
 ]
-note = "Every provider has the default endpoint and model of the table, and none where the table has none."
+note = "Verifies every provider's default endpoint and model against the specification table."
 
 [[evidence]]
-id = "test-credential-header-per-protocol"
-at = "lines:60-112"
+id = "test-credentials-and-https-roots"
+at = "lines:61-149"
 from = [
   "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.adapter#lines:84-93",
-  "code.evidence-assess.adapter#lines:144-212",
+  "code.evidence-assess.adapter#lines:147-256",
 ]
-note = "The test spawns itself with a credential and inspects the resulting header names and values for each supported protocol."
+note = "Verifies protocol-specific authentication headers and HTTPS system trust root configuration."
 
 [[evidence]]
-id = "test-https-uses-system-roots"
-at = "lines:114-148"
-from = [
-  "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.adapter#lines:143-212",
-]
-note = "Only an HTTPS endpoint configures the client with the system's trust roots; without loadable roots, connecting fails with an error."
-
-[[evidence]]
-id = "test-request-shapes-keep-quoted-excerpts"
-at = "lines:150-212"
+id = "test-request-shapes-and-answers"
+at = "lines:151-296"
 from = [
   "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.adapter#lines:214-260",
-  "code.evidence-assess.adapter#lines:11-28",
+  "code.evidence-assess.adapter#lines:257-442",
 ]
-note = "The test examines each native request shape. The claim and citation excerpts are quoted separately from the instructions and questions."
-
-[[evidence]]
-id = "test-answers-by-question-refusal-and-confidence"
-at = "lines:214-265"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.adapter#lines:329-378",
-  "code.evidence-assess.adapter#lines:321-327",
-]
-note = "Answers are found by question for both answer shapes, a refusal is recorded as refused, a missing answer fails, and a confidence outside 0 to 1 is dropped."
-
-[[evidence]]
-id = "test-unusable-answers-fail-with-reason"
-at = "lines:267-299"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.adapter#lines:329-378",
-  "code.evidence-assess.adapter#lines:380-416",
-]
-note = "An unknown label, missing probabilities, a chosen label below another, or a sum far from 1 fails with the corresponding error naming the question."
+note = "Verifies quoted excerpt separation across native request shapes, per-question answer parsing, refusals, confidence bounds, and rejection of malformed answers."
 
 [[evidence]]
 id = "test-distribution-rounding-and-completeness"
-at = "lines:301-340"
+at = "lines:298-339"
 from = [
   "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.adapter#lines:380-416",
+  "code.evidence-assess.adapter#lines:400-440",
 ]
-note = "A distribution rounded to two decimals is accepted and kept; three labels, a duplicated label, or a negative probability is rejected."
+note = "Verifies that two-decimal rounded four-class distributions are accepted while missing, duplicate, or out-of-range probabilities are rejected."
 
 [meta]
 title = "crates/evidence-assess/src/tests/adapter.rs"

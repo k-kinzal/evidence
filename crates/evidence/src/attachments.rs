@@ -6,7 +6,6 @@ use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
 use evidence_ledger::Visibility;
-use evidence_ledger::confidentiality::ScopedKey;
 use evidence_ledger::objects::Storage;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
@@ -33,20 +32,17 @@ impl SnapshotRef {
 }
 
 /// The identity and location of an exact text span resolved from a subject version.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SelectedSpan {
     /// Evidence ID of the selected subject.
     pub evidence: String,
     /// Snapshot of the subject containing the selection.
     pub snapshot: ObjectId,
     /// Storage class of the snapshot, if known.
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub storage: Option<SnapshotStorage>,
     /// File selected inside a directory subject.
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub path: Option<String>,
-    /// Range of the file selected.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// Selector narrowing the file.
     pub select: Option<Selector>,
     /// Hash of the exact selected text, including whitespace.
     pub fragment: ObjectId,
@@ -103,6 +99,15 @@ pub(crate) fn load(layout: &Layout) -> Result<Vec<Attachment>> {
     serde_json::from_slice(&bytes).map_err(|e| Error::Invalid(format!("{}: {e}", path.display())))
 }
 
+type Retentions = BTreeMap<String, BTreeMap<String, Vec<SnapshotRef>>>;
+
+pub(crate) fn load_retentions(layout: &Layout) -> Result<Retentions> {
+    let Some(bytes) = layout.index().get("retentions", "all")? else {
+        return Ok(Retentions::new());
+    };
+    serde_json::from_slice(&bytes).map_err(|e| Error::Invalid(format!("retentions index: {e}")))
+}
+
 pub(crate) fn roots(
     index: &[Attachment],
 ) -> impl Iterator<Item = (ObjectId, Option<Storage>)> + '_ {
@@ -111,6 +116,17 @@ pub(crate) fn roots(
             .chain(entry.inputs.iter().copied())
             .map(SnapshotRef::root)
     })
+}
+
+pub(crate) fn retention_roots(
+    retentions: &Retentions,
+) -> impl Iterator<Item = (ObjectId, Option<Storage>)> + '_ {
+    retentions
+        .values()
+        .flat_map(BTreeMap::values)
+        .flatten()
+        .copied()
+        .map(SnapshotRef::root)
 }
 
 pub(crate) fn evaluations(
@@ -244,6 +260,7 @@ pub struct RecordTransaction<'a> {
     pub(crate) ws: &'a Workspace,
     files: BTreeMap<PathBuf, Vec<u8>>,
     attachments: Vec<Attachment>,
+    retentions: BTreeMap<(String, String), Vec<SnapshotRef>>,
 }
 
 impl RecordTransaction<'_> {
@@ -260,6 +277,59 @@ impl RecordTransaction<'_> {
     /// Computes the canonical fingerprint of an evidence entry definition using Core's rules.
     pub fn claim_fingerprint(&self, entry: &crate::format::EvidenceEntry) -> ObjectId {
         crate::fingerprint::evidence_entry(entry)
+    }
+
+    /// Resolves and freezes the present version of `evidence` (file or directory) in the store.
+    pub fn freeze_subject(&self, evidence: &str) -> Result<SnapshotRef> {
+        let resolver = Resolver::new(self.ws);
+        let pair = self
+            .ws
+            .get(evidence)
+            .ok_or_else(|| Error::NotFound(evidence.to_owned()))?;
+        let resolved = resolver
+            .current(pair)
+            .map_err(|e| Error::Invalid(format!("{evidence}: {e}")))?;
+        let frozen = resolver.keep(&resolved)?;
+        Ok(SnapshotRef {
+            snapshot: frozen.snapshot(),
+            storage: frozen.storage(),
+        })
+    }
+
+    /// Retains exact input snapshots in the local store under `(namespace, owner)` without
+    /// mutating the owner's distributed Ledger history.
+    pub fn retain_snapshots(
+        &mut self,
+        namespace: &str,
+        owner: &str,
+        mut inputs: Vec<SnapshotRef>,
+    ) -> Result<()> {
+        if !crate::format::document::valid_id(namespace) || self.pair(owner).is_none() {
+            return Err(Error::Invalid(
+                "retaining snapshots requires a valid namespace and known owner".into(),
+            ));
+        }
+        for input in &inputs {
+            let present = match input.storage {
+                Some(storage) => self
+                    .ws
+                    .store()
+                    .scoped(storage.into())
+                    .contains(&input.snapshot),
+                None => self.ws.store().contains(&input.snapshot),
+            };
+            if !present {
+                return Err(Error::Conflict(format!(
+                    "snapshot {} is no longer available",
+                    input.snapshot
+                )));
+            }
+        }
+        let mut seen = std::collections::HashSet::new();
+        inputs.retain(|input| seen.insert(*input));
+        self.retentions
+            .insert((namespace.to_owned(), owner.to_owned()), inputs);
+        Ok(())
     }
 
     /// Resolves and freezes an exact text span from a subject at `revision` using Core's resolver.
@@ -380,21 +450,7 @@ impl RecordTransaction<'_> {
                 )));
             }
         }
-        self.stage_attachment(namespace, owners, bytes, inputs, None)
-    }
-
-    /// Registers a recovered record whose bytes and input classes have been verified by its
-    /// reader. Input snapshots may be absent in this replica. Recovery preserves the prior
-    /// storage restriction and keeps any available inputs reachable.
-    pub fn recover_attachment(
-        &mut self,
-        namespace: &str,
-        owners: BTreeSet<String>,
-        bytes: &[u8],
-        inputs: Vec<SnapshotRef>,
-        storage: SnapshotStorage,
-    ) -> Result<SnapshotRef> {
-        self.stage_attachment(namespace, owners, bytes, inputs, Some(storage))
+        self.stage_attachment(namespace, owners, bytes, inputs)
     }
 
     fn stage_attachment(
@@ -403,7 +459,6 @@ impl RecordTransaction<'_> {
         owners: BTreeSet<String>,
         bytes: &[u8],
         mut inputs: Vec<SnapshotRef>,
-        existing_storage: Option<SnapshotStorage>,
     ) -> Result<SnapshotRef> {
         if !crate::format::document::valid_id(namespace)
             || owners.is_empty()
@@ -416,16 +471,19 @@ impl RecordTransaction<'_> {
         }
         let mut seen = std::collections::HashSet::new();
         inputs.retain(|input| seen.insert(*input));
-        let storage = if existing_storage != Some(SnapshotStorage::Encrypted)
-            && inputs
-                .iter()
-                .all(|input| input.storage == Some(SnapshotStorage::Plain))
+        let storage = if inputs
+            .iter()
+            .all(|input| input.storage == Some(SnapshotStorage::Plain))
         {
             SnapshotStorage::Plain
         } else {
             SnapshotStorage::Encrypted
         };
-        let object = self.restore_blob(bytes, storage)?;
+        let snapshot = self.ws.store().scoped(storage.into()).put_bytes(bytes)?;
+        let object = SnapshotRef {
+            snapshot,
+            storage: Some(storage),
+        };
         self.attachments.push(Attachment {
             namespace: namespace.into(),
             owners,
@@ -433,36 +491,6 @@ impl RecordTransaction<'_> {
             inputs,
         });
         Ok(object)
-    }
-
-    /// Restores verified bytes to the specified storage class without adopting a record.
-    pub fn restore_blob(&self, bytes: &[u8], storage: SnapshotStorage) -> Result<SnapshotRef> {
-        let snapshot = self.ws.store().scoped(storage.into()).put_bytes(bytes)?;
-        Ok(SnapshotRef {
-            snapshot,
-            storage: Some(storage),
-        })
-    }
-
-    /// Seals a small value with the scoped local project key and caller-provided context.
-    pub fn seal_local(&self, context: &[u8], bytes: &[u8]) -> Result<(ObjectId, Vec<u8>)> {
-        let master = self
-            .layout
-            .key()
-            .ok_or_else(|| Error::Invalid("project key unavailable".into()))?;
-        let scoped = ScopedKey::local_state(master)?;
-        let sealed = scoped.seal(context, bytes)?;
-        Ok((scoped.id(), sealed))
-    }
-
-    /// Opens a locally sealed value if this worktree holds its key.
-    pub fn open_local(
-        &self,
-        key: ObjectId,
-        context: &[u8],
-        ciphertext: &[u8],
-    ) -> Result<Option<Vec<u8>>> {
-        open_local(self.layout, key, context, ciphertext)
     }
 }
 
@@ -480,9 +508,24 @@ pub(crate) fn transact<T>(
         ws: &ws,
         files: BTreeMap::new(),
         attachments: Vec::new(),
+        retentions: BTreeMap::new(),
     };
     let value = action(&mut record)?;
     let mut tx = layout.journal().begin("attachments")?;
+    if !record.retentions.is_empty() {
+        let mut retentions = load_retentions(layout)?;
+        for ((namespace, owner), inputs) in record.retentions {
+            let by_owner = retentions.entry(namespace).or_default();
+            if inputs.is_empty() {
+                by_owner.remove(&owner);
+            } else {
+                by_owner.insert(owner, inputs);
+            }
+        }
+        retentions.retain(|_, by_owner| !by_owner.is_empty());
+        let bytes = serde_json::to_vec(&retentions).map_err(|e| Error::Invalid(e.to_string()))?;
+        tx.stage_index(&layout.index(), "retentions", "all", Some(&bytes))?;
+    }
     if !record.attachments.is_empty() {
         let mut index = load(layout)?;
         let mut owners = BTreeSet::new();
@@ -517,22 +560,6 @@ pub(crate) fn transact<T>(
     }
     tx.commit()?;
     Ok(value)
-}
-
-pub(crate) fn open_local(
-    layout: &Layout,
-    key: ObjectId,
-    context: &[u8],
-    ciphertext: &[u8],
-) -> Result<Option<Vec<u8>>> {
-    let Some(master) = layout.key() else {
-        return Ok(None);
-    };
-    let scoped = ScopedKey::local_state(master)?;
-    if scoped.id() != key {
-        return Ok(None);
-    }
-    Ok(Some(scoped.open(context, ciphertext)?.to_vec()))
 }
 
 #[cfg(test)]

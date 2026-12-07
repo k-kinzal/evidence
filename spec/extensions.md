@@ -61,7 +61,7 @@ Public object links identify the Extension namespace that owns each derived reco
 
 | Extension | Program | Adds | Its own files |
 |---|---|---|---|
-| assess | `evidence-assess` | coverage and evaluation of citations | see [Verification](verification.md) |
+| assess | `evidence-assess` | verification of coverage and citations, and `.asse` evaluation reports | `<subject>.asse` (when `--record` is requested), `schemas/asse.schema.json` |
 | wiki | `evidence-wiki` | a readable presentation of the knowledge graph, and its maintenance by agents | `.evidence/wiki.toml`, `.evidence/wiki/agents.json`, `.evidence/wiki/logs/` |
 | daemon | `evidence-daemon` | serving the Ledger of one project over TCP | the `[extensions.daemon]` table of the configuration, and totals of what each address has sent |
 | reconcile | `evidence-reconcile`, `reconciled` | background updates for multiple registered working trees | local registry and last pass summaries under the user's state directory |

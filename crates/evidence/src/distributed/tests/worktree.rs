@@ -76,7 +76,10 @@ fn a_replay_ancestor_unlocks_by_project_key_and_by_exact_inputs() {
     crate::Project::init(root).unwrap();
     fs::write(
         root.join("raw.txt.evid"),
-        format!("\"$schema\" = \"{}\"\nid = 'raw'\n", format::EVID_SCHEMA_URL),
+        format!(
+            "\"$schema\" = \"{}\"\nid = 'raw'\n",
+            format::EVID_SCHEMA_URL
+        ),
     )
     .unwrap();
     let input = root.join("raw.txt");

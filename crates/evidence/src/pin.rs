@@ -613,8 +613,7 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
         .ok_or_else(|| Error::NotFound(target.into()))?;
     let text =
         std::fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
-    let (version, body) =
-        subject_for_pin(&resolver, pair, true, true).map_err(Error::Invalid)?;
+    let (version, body) = subject_for_pin(&resolver, pair, true, true).map_err(Error::Invalid)?;
     let captured = match &version {
         Version::Captured { snapshot, .. } => Some(*snapshot),
         Version::Frozen(snapshot, _) => Some(snapshot.root.digest),

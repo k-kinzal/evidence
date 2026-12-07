@@ -51,10 +51,18 @@ fn adds_an_editable_definition_without_changing_its_subject() {
         "# Existing report\n"
     );
     let parsed = project.find(filename).unwrap();
-    assert!(parsed.id.starts_with("ev_"), "expected opaque Ledger ID, got {}", parsed.id);
+    assert!(
+        parsed.id.starts_with("ev_"),
+        "expected opaque Ledger ID, got {}",
+        parsed.id
+    );
     assert!(parsed.file.id.is_none());
     assert_eq!(
-        parsed.file.meta.get("title").and_then(serde_json::Value::as_str),
+        parsed
+            .file
+            .meta
+            .get("title")
+            .and_then(serde_json::Value::as_str),
         Some("The \"2026\" report")
     );
     assert_eq!(
@@ -88,7 +96,12 @@ fn authored_template_adds_a_command_for_run_or_inputs() {
     command.run = vec!["printf".into(), "generated note\n".into()];
     command.stdout = true;
     project.add(&command).unwrap();
-    let (entry, cmd_name, cmd) = project.pair("note").unwrap().file.subject_producer().unwrap();
+    let (entry, cmd_name, cmd) = project
+        .pair("note")
+        .unwrap()
+        .file
+        .subject_producer()
+        .unwrap();
     let cmd = cmd.unwrap();
     assert_eq!(cmd_name, "generate");
     assert!(entry.from.is_empty() && cmd.stdout);
@@ -243,10 +256,7 @@ fn adds_and_removes_a_definition_for_a_subject_outside_the_project() {
     assert_eq!(pair.file.subject.as_deref(), subject.to_str());
     let (_, cmd_name, cmd) = pair.file.subject_producer().unwrap();
     assert_eq!(cmd_name, "fetch");
-    assert_eq!(
-        cmd.unwrap().run,
-        ["program", "--write-to", "{output}"]
-    );
+    assert_eq!(cmd.unwrap().run, ["program", "--write-to", "{output}"]);
 
     let removed = project.remove("incoming.evid", false, false).unwrap();
     assert_eq!(removed.files, ["incoming.evid"]);

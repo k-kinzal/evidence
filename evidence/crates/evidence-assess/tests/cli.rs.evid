@@ -4,189 +4,59 @@ subject = "../../../../crates/evidence-assess/tests/cli.rs"
 visibility = "public"
 
 [[evidence]]
-id = "test-header-and-answer-fixture"
-at = "lines:1-21"
+id = "test-fixtures-and-helpers"
+at = "lines:1-143"
 from = [
   "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.adapter#lines:11-28",
-]
-note = "Imports, the source log, and an answer choosing insufficient with a valid distribution."
-
-[[evidence]]
-id = "test-project-fixture"
-at = "lines:23-71"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.lib#lines:251-275",
-]
-note = "A project with a log and two pairs, foo and bar, whose claims cite lines of the log; three claims cite the same line."
-
-[[evidence]]
-id = "test-command-helpers"
-at = "lines:73-89"
-from = [
   "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.main#lines:16-51",
+  "code.evidence-assess.main#lines:14-93",
 ]
-note = "Runs the Extension with an emptied environment holding only a test credential, optionally with an endpoint, a short deadline, and JSON output."
+note = "Sets up test projects, isolated CLI runners, and local HTTP mock Decision servers."
 
 [[evidence]]
-id = "test-incomplete-provider-configuration"
-at = "lines:91-183"
+id = "test-invalid-provider-and-credentials"
+at = "lines:145-327"
 from = [
   "spec.verification#heading:## Evaluators and Credentials",
   "spec.verification#heading:## Exit Statuses",
-  "code.evidence-assess.lib#lines:117-160",
-  "code.evidence-assess.main#lines:82-91",
-  "code.evidence-assess.adapter#lines:143-212",
+  "code.evidence-assess.adapter#lines:147-256",
+  "code.evidence-assess.lib#lines:271-296",
 ]
-note = "A missing endpoint or model, a non-HTTP or unparsable endpoint, a cloudflare model that disagrees with or is missing from the endpoint, an endpoint with a query, and a missing provider credential exit with 2 and record nothing."
+note = "Verifies that incomplete endpoints/models, missing or malformed credentials, unknown `#entry` selectors, and `#entry` targets passed to `verify` exit with status 2 and write no `.asse` files."
 
 [[evidence]]
-id = "test-missing-and-malformed-credentials"
-at = "lines:185-246"
-from = [
-  "spec.verification#heading:## Evaluators and Credentials",
-  "spec.verification#heading:## Exit Statuses",
-  "code.evidence-assess.adapter#lines:143-212",
-]
-note = "A missing, blank, or header-invalid credential exits with 2, does not echo the credential, and records nothing."
-
-[[evidence]]
-id = "test-unknown-or-empty-claim-selection"
-at = "lines:248-274"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Exit Statuses",
-  "code.evidence-assess.lib#lines:251-275",
-]
-note = "An unknown PAIR#CLAIM and a pair without claims exit with 2 before anything is sent and record nothing."
-
-[[evidence]]
-id = "test-evaluator-fixture"
-at = "lines:276-318"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.adapter#lines:262-327",
-]
-note = "A local evaluator that answers a fixed number of requests and returns a request ID header, and a helper that checks the exit status and reads the JSON output."
-
-[[evidence]]
-id = "test-connection-failure-is-recorded"
-at = "lines:320-400"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Evaluators and Credentials",
-  "spec.verification#heading:## Exit Statuses",
-  "code.evidence-assess.lib#lines:162-249",
-  "code.evidence-assess.lib#lines:277-309",
-  "code.evidence-assess.adapter#lines:262-327",
-  "code.evidence.assessment#lines:230",
-  "code.evidence.assessment#lines:128-324",
-]
-note = "When the evaluator cannot be reached, every claim is recorded as failed with its error, the run exits with 1, and the archive keeps each request, without the credential, one question per request."
-
-[[evidence]]
-id = "test-replay-must-match-recorded-run"
-at = "lines:402-437"
-from = [
-  "spec.verification#heading:## Replaying a Run",
-  "spec.verification#heading:## Exit Statuses",
-  "code.evidence-assess.lib#lines:311-369",
-]
-note = "After the source changes and the store is pruned, a replay with another model, provider, or endpoint, or without the recorded endpoint, exits with 2 and appends nothing."
-
-[[evidence]]
-id = "test-replay-resends-archived-requests"
-at = "lines:439-479"
-from = [
-  "spec.verification#heading:## Replaying a Run",
-  "code.evidence-assess.lib#lines:311-369",
-  "code.evidence-assess.main#lines:154-181",
-  "code.evidence.assessment#lines:128-324",
-]
-note = "A replay at the recorded endpoint records a new run whose archive refers to the original and holds the same requests and results, printing one line per original result."
-
-[[evidence]]
-id = "test-https-uses-system-trust"
-at = "lines:481-546"
-from = [
-  "spec.verification#heading:## Evaluators and Credentials",
-  "spec.verification#heading:## Exit Statuses",
-  "code.evidence-assess.adapter#lines:143-212",
-]
-note = "An HTTPS endpoint is verified with the system's trust roots: without roots nothing is sent and nothing recorded; with them the refused connection is recorded as failed for each claim."
-
-[[evidence]]
-id = "test-run-recorded-in-every-pair"
-at = "lines:548-598"
+id = "test-transport-and-distribution-errors"
+at = "lines:329-378"
 from = [
   "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.lib#lines:162-249",
-  "code.evidence-assess.adapter#lines:278-319",
-  "code.evidence.assessment#lines:230",
+  "spec.verification#heading:## Exit Statuses",
+  "code.evidence-assess.adapter#lines:341-442",
 ]
-note = "A run over two pairs appears with the same ID in both records, each with its own results, the records hold no text, and the archive keeps the evaluator's request ID and model."
+note = "Verifies that connection failures and malformed probability distributions exit with status 2 and never write partial or failed `.asse` files."
 
 [[evidence]]
-id = "test-replay-after-pruning"
-at = "lines:548-677"
+id = "test-verify-sidecars-output-and-stateless-decision"
+at = "lines:380-497"
 from = [
-  "spec.verification#heading:## Replaying a Run",
-  "code.evidence-assess.lib#lines:311-369",
-  "code.evidence.assessment#lines:325-366",
-]
-note = "The test changes the files, invokes pruning, then replays the exact original requests and verifies the original and replayed runs."
-
-[[evidence]]
-id = "test-grouping-and-quoted-excerpts"
-at = "lines:628-677"
-from = [
+  "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Replaying a Run",
-  "code.evidence-assess.lib#lines:277-309",
-  "code.evidence-assess.adapter#lines:214-260",
-  "code.evidence.assessment#lines:135-202",
+  "spec.verification#heading:## External Re-examination",
+  "code.evidence-assess.lib#lines:218-568",
+  "code.evidence.assessment#lines:29-159",
 ]
-note = "The replay sends the same requests as the original; claims citing the same text are asked in one request across pairs, with claims and citations as quoted data that no instruction repeats."
+note = "Verifies that `decision` stays stateless, `verify` never batches across pairs, `verify --record` writes self-contained `<subject>.asse` sidecars without HTTP logs or prose excerpts, and `verify --output` writes standalone `.asse` files."
 
 [[evidence]]
-id = "test-openai-answers-by-name-and-refusal"
-at = "lines:679-743"
+id = "test-protocol-shapes-refusals-and-confidentiality"
+at = "lines:499-634"
 from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
   "spec.verification#heading:## Evaluators and Credentials",
   "spec.verification#heading:## Exit Statuses",
-  "code.evidence-assess.adapter#lines:214-260",
-  "code.evidence-assess.adapter#lines:329-378",
-  "code.evidence-assess.adapter#lines:380-416",
+  "agents#heading:#### Security",
+  "code.evidence-assess.adapter#lines:257-398",
+  "code.evidence-assess.lib#lines:717-732",
 ]
-note = "The openai protocol sends the credential as a bearer header and the state as input, answers are matched by name, all four probabilities are kept, and a refusal is recorded and exits with 1."
-
-[[evidence]]
-id = "test-gemini-and-workers-ai-shapes"
-at = "lines:745-801"
-from = [
-  "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.lib#lines:117-160",
-  "code.evidence-assess.adapter#lines:53-94",
-  "code.evidence-assess.adapter#lines:214-260",
-  "code.evidence-assess.adapter#lines:321-327",
-]
-note = "gemini sends its default model, the state as input and its own credential header; cloudflare takes the model from the endpoint, sends no model, and its answers are read from the result."
-
-[[evidence]]
-id = "test-invalid-distributions-fail-and-keep-response"
-at = "lines:803-845"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Exit Statuses",
-  "code.evidence-assess.adapter#lines:329-378",
-  "code.evidence-assess.adapter#lines:380-416",
-]
-note = "Answers without probabilities or with an invalid distribution are recorded as failed, the run exits with 1, and the evaluator's response stays in the archive."
+note = "Verifies OpenAI, Gemini, and Cloudflare Workers AI wire formats, recorded refusals exiting with status 1, and refusal to send confidential excerpts to non-loopback endpoints without `--allow-confidential`."
 
 [meta]
 title = "crates/evidence-assess/tests/cli.rs"

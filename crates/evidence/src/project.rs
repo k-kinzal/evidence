@@ -275,42 +275,6 @@ impl Project {
         self.now()
     }
 
-    /// Opens a locally stored blob in its exact storage class.
-    pub fn stored_blob(
-        &self,
-        id: ObjectId,
-        storage: crate::format::SnapshotStorage,
-    ) -> Result<Vec<u8>> {
-        Ok(Layout::open(self.root())?
-            .store()?
-            .scoped(storage.into())
-            .read_blob(&id)?)
-    }
-
-    /// Opens a locally sealed value if this worktree holds its key.
-    pub fn open_local(
-        &self,
-        key: ObjectId,
-        context: &[u8],
-        ciphertext: &[u8],
-    ) -> Result<Option<Vec<u8>>> {
-        crate::attachments::open_local(&Layout::open(self.root())?, key, context, ciphertext)
-    }
-
-    /// Public objects linked in the applied history of an evidence ID.
-    pub fn linked_objects(
-        &self,
-        id: &str,
-        namespace: Option<&str>,
-    ) -> Result<std::collections::BTreeMap<ObjectId, ObjectId>> {
-        crate::distributed::linked_objects(&self.layout, id, namespace)
-    }
-
-    /// Reads a public linked object and verifies its content identity.
-    pub fn linked_blob(&self, id: ObjectId, manifest: ObjectId) -> Result<Vec<u8>> {
-        crate::attachments::read_link(&self.layout, id, manifest)
-    }
-
     /// Resolves ids or paths to pairs, each with the path inside a directory subject a path
     /// target names (`spec/proof.trion` inside the subject `spec`). No targets selects every
     /// pair.

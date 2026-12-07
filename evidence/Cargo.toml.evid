@@ -17,9 +17,9 @@ note = "The workspace includes support crates and experimental extensions. Defau
 
 [[evidence]]
 id = "dependencies"
-at = "lines:53-59"
+at = "lines:53-60"
 from = "spec.overview#heading:## Components"
-note = "Shared declarations for support crates, Core, and the client, following the workspace dependency direction."
+note = "Shared declarations for support crates, Core, extensions, and the client, following the workspace dependency direction."
 
 [meta]
 title = "Workspace manifest"

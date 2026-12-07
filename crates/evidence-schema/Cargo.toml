@@ -12,6 +12,7 @@ publish = false
 [dependencies]
 anyhow.workspace = true
 evidence.workspace = true
+evidence-assess.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]

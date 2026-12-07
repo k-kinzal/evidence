@@ -55,6 +55,7 @@ format_push_string = "allow"
 evidence-ledger = { path = "crates/evidence-ledger", version = "0.1.0" }
 span-select = { path = "crates/span-select", version = "0.1.0" }
 evidence = { path = "crates/evidence", version = "0.1.0" }
+evidence-assess = { path = "crates/evidence-assess", version = "0.1.0" }
 evidence-graph = { path = "crates/evidence-graph", version = "0.1.0" }
 evidence-client = { path = "crates/evidence-client", version = "0.1.0" }
 

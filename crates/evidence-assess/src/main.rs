@@ -6,41 +6,39 @@ use std::process::ExitCode;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand, value_parser};
-use evidence::format::ObjectId;
 use evidence::{Extension, Project};
 use evidence_assess::{
-    Assess, AssessReport, AssessRequest, AssessmentOutcome, AssessmentResult, Assessments, Provider,
+    Assess, AssessReport, AssessRequest, DecisionResult, DecisionStatus, Provider, VerifiedPair,
 };
-use serde_json::json;
 
 #[derive(Debug, Parser)]
 #[command(
     version,
-    about = "Measure Evidence coverage and assess citation support"
+    about = "Verify Evidence coverage and citation support and issue .asse evaluation reports"
 )]
 struct Args {
     /// Directory in an Evidence project.
     #[arg(short = 'C', long, default_value = ".", global = true)]
     directory: PathBuf,
-    /// Decision API to use (default: jev for new evaluations).
+    /// Decision API provider override (defaults to `[extensions.assess.decision]` or `jev`).
     #[arg(long, env = "ASSESS_PROVIDER", global = true)]
     provider: Option<Provider>,
-    /// Full Decision API URL, including the operation path.
+    /// Full Decision API URL override, including the operation path.
     #[arg(long, env = "ASSESS_ENDPOINT", global = true)]
     endpoint: Option<String>,
-    /// Model ID or provider deployment name.
+    /// Model ID or provider deployment name override.
     #[arg(long, env = "ASSESS_MODEL", global = true)]
     model: Option<String>,
     /// Read the credential from this environment variable instead of the provider default.
     #[arg(long, env = "ASSESS_API_KEY_ENV", global = true)]
     api_key_env: Option<String>,
-    /// Maximum number of independent requests in flight.
-    #[arg(long, default_value_t = 4, value_parser = value_parser!(u16).range(1..=64), global = true)]
-    jobs: u16,
-    /// Deadline in seconds for each HTTP request.
-    #[arg(long, default_value_t = 120, value_parser = value_parser!(u32).range(1..), global = true)]
-    timeout: u32,
-    /// Print the run ID and results as structured output.
+    /// Maximum number of concurrent HTTP requests in flight.
+    #[arg(long, value_parser = value_parser!(u16).range(1..=64), global = true)]
+    jobs: Option<u16>,
+    /// Per-request HTTP deadline in seconds.
+    #[arg(long, value_parser = value_parser!(u32).range(1..), global = true)]
+    timeout: Option<u32>,
+    /// Print structured JSON output.
     #[arg(long, env = "EVIDENCE_JSON", global = true)]
     json: bool,
     /// Allow confidential excerpts to be sent to an evaluator outside this machine.
@@ -52,30 +50,45 @@ struct Args {
 
 #[derive(Debug, Subcommand)]
 enum Command {
-    /// Report claim, usage, or requirement coverage.
+    /// Verify targets according to policy and optionally issue `.asse` evaluation reports.
+    Verify {
+        /// Evidence IDs, paths, or directories (omit to verify every pair in the project).
+        targets: Vec<String>,
+        /// Issue `<subject>.asse` sidecar evaluation reports in the project.
+        #[arg(long)]
+        record: bool,
+        /// Write `.asse` output to a file (single target) or directory.
+        #[arg(short = 'o', long, value_name = "PATH")]
+        output: Option<PathBuf>,
+        /// Skip structural coverage evaluation.
+        #[arg(long)]
+        no_coverage: bool,
+        /// Skip Decision semantic evaluation.
+        #[arg(long)]
+        no_decision: bool,
+        /// Fail if matched coverage is below this percentage (`0..=100`).
+        #[arg(long, value_name = "PERCENT")]
+        min: Option<f64>,
+        /// Fail if narrow matched coverage is below this percentage (`0..=100`).
+        #[arg(long, value_name = "PERCENT")]
+        narrow_min: Option<f64>,
+        /// Fail if any broad selection exists.
+        #[arg(long)]
+        disallow_broad: bool,
+        /// Maximum entries sharing identical citations grouped in one request (`1..=64`).
+        #[arg(long, value_parser = value_parser!(u16).range(1..=64))]
+        questions_per_request: Option<u16>,
+    },
+    /// Report subject, usage, or broad-range coverage without writing `.asse` files.
     Coverage(coverage::CoverageArgs),
-    /// Assess how well each claim is supported by its citations.
-    CitationCorrectness {
-        /// Evidence IDs or paths, optionally restricted to a claim with `#claim`.
+    /// Evaluate manual citations with a Decision API without writing `.asse` files.
+    Decision {
+        /// Evidence IDs, paths, or directories, optionally narrowed to `#<entry>`.
         #[arg(required = true)]
         targets: Vec<String>,
-        /// Maximum number of questions sharing the same citations in one request.
-        #[arg(long, default_value_t = 16, value_parser = value_parser!(u16).range(1..=64))]
-        questions_per_request: u16,
-    },
-    /// Read a pair's runs or one complete evaluation archive.
-    Show {
-        /// Evidence ID or path linked to the run.
-        target: String,
-        /// A run ID. Omit it to list the pair's runs.
-        run: Option<ObjectId>,
-    },
-    /// Resend the original requests for an entire recorded run.
-    Replay {
-        /// Any Evidence ID or path linked to that run.
-        target: String,
-        /// Run ID from the assessment record.
-        run: ObjectId,
+        /// Maximum entries sharing identical citations grouped in one request (`1..=64`).
+        #[arg(long, value_parser = value_parser!(u16).range(1..=64))]
+        questions_per_request: Option<u16>,
     },
 }
 
@@ -96,41 +109,34 @@ fn run(args: Args) -> Result<bool> {
             let project = Project::open(&args.directory)?;
             return Ok(self::coverage::run(&project, &coverage, args.json)? == 0);
         }
-        Command::Show { target, run } => {
-            let project = Project::open(&args.directory)?;
-            let pair = project.find(&target)?;
-            let assessments = Assessments::new(&project);
-            let mut out = io::stdout().lock();
-            if let Some(id) = run {
-                serde_json::to_writer_pretty(&mut out, &assessments.archive(pair, id)?)?;
-                writeln!(out)?;
-            } else {
-                let file = assessments.file(pair)?;
-                if args.json {
-                    serde_json::to_writer_pretty(&mut out, &file)?;
-                    writeln!(out)?;
-                } else if let Some(file) = file {
-                    for run in file.runs {
-                        writeln!(
-                            out,
-                            "{}  {}  {}  {}",
-                            run.id, run.at, run.method.kind, run.method.evaluator
-                        )?;
-                    }
-                } else {
-                    writeln!(out, "No assessment runs for {}", pair.id)?;
-                }
-            }
-            return Ok(true);
-        }
-        Command::CitationCorrectness {
+        Command::Verify {
+            targets,
+            record,
+            output,
+            no_coverage,
+            no_decision,
+            min,
+            narrow_min,
+            disallow_broad,
+            questions_per_request,
+        } => AssessRequest::Verify {
+            targets,
+            record,
+            output,
+            no_coverage,
+            no_decision,
+            min_coverage: min,
+            narrow_min,
+            disallow_broad,
+            questions_per_request,
+        },
+        Command::Decision {
             targets,
             questions_per_request,
-        } => AssessRequest::CitationCorrectness {
+        } => AssessRequest::Decision {
             targets,
             questions_per_request,
         },
-        Command::Replay { target, run } => AssessRequest::Replay { target, run },
     };
     let assess = Assess {
         provider: args.provider,
@@ -141,41 +147,83 @@ fn run(args: Args) -> Result<bool> {
         timeout: args.timeout,
         allow_confidential: args.allow_confidential,
     };
-    match assess.call(&args.directory, request)? {
-        AssessReport::Evaluation { id, results } => {
-            print_run(id, &results, args.json)?;
-            Ok(results
-                .iter()
-                .all(|result| matches!(result.outcome, AssessmentOutcome::Assessed { .. })))
+    let report = assess.call(&args.directory, request)?;
+    match &report {
+        AssessReport::Verify { passed, pairs } => {
+            print_verify(&report, pairs, args.json)?;
+            Ok(*passed)
+        }
+        AssessReport::Decision { passed, results } => {
+            print_decision(&report, results, args.json)?;
+            Ok(*passed)
         }
     }
 }
 
-fn print_run(id: ObjectId, results: &[AssessmentResult], json_output: bool) -> Result<()> {
+fn print_verify(report: &AssessReport, pairs: &[VerifiedPair], json_output: bool) -> Result<()> {
     let mut stdout = io::stdout().lock();
     if json_output {
-        serde_json::to_writer_pretty(&mut stdout, &json!({ "id": id, "results": results }))?;
+        serde_json::to_writer_pretty(&mut stdout, report)?;
         writeln!(stdout)?;
         return Ok(());
     }
-    writeln!(stdout, "Assessment {id}")?;
-    for result in results {
-        let answer = match &result.outcome {
-            AssessmentOutcome::Assessed { value } => {
-                let label = value["label"].as_str().unwrap_or("assessed");
+    for pair in pairs {
+        let status = if pair.passed { "ok" } else { "fail" };
+        let cov_summary = pair.report.coverage.as_ref().map_or_else(
+            || "coverage n/a".into(),
+            |c| {
                 format!(
-                    "{label}  P(supported)={}",
-                    value["probabilities"]["supported"]
+                    "backed {:.1}% (narrow {:.1}%, broad {})",
+                    c.ratio() * 100.0,
+                    c.narrow_ratio() * 100.0,
+                    c.broad.len()
                 )
+            },
+        );
+        writeln!(stdout, "{status:<4}  {}  {cov_summary}", pair.id)?;
+        for dec in &pair.report.decision {
+            for entry in &dec.evidence {
+                let verdict = match (entry.status, entry.label, entry.probabilities) {
+                    (DecisionStatus::Assessed, Some(label), Some(probs)) => {
+                        format!("{label}  P(supported)={}", probs.supported)
+                    }
+                    _ => "refused".into(),
+                };
+                writeln!(stdout, "      {}#{}  {verdict}", pair.id, entry.key())?;
             }
-            AssessmentOutcome::Refused => "refused".into(),
-            AssessmentOutcome::Failed { error } => format!("failed ({error})"),
+        }
+        if let Some(path) = &pair.recorded {
+            writeln!(stdout, "      recorded {}", path.display())?;
+        }
+        if let Some(path) = &pair.output {
+            writeln!(stdout, "      wrote {}", path.display())?;
+        }
+        for reason in &pair.reasons {
+            writeln!(stdout, "      reason: {reason}")?;
+        }
+    }
+    Ok(())
+}
+
+fn print_decision(
+    report: &AssessReport,
+    results: &[DecisionResult],
+    json_output: bool,
+) -> Result<()> {
+    let mut stdout = io::stdout().lock();
+    if json_output {
+        serde_json::to_writer_pretty(&mut stdout, report)?;
+        writeln!(stdout)?;
+        return Ok(());
+    }
+    for res in results {
+        let answer = match (res.entry.status, res.entry.label, res.entry.probabilities) {
+            (DecisionStatus::Assessed, Some(label), Some(probs)) => {
+                format!("{label}  P(supported)={}", probs.supported)
+            }
+            _ => "refused".into(),
         };
-        writeln!(
-            stdout,
-            "{}#{}  {}",
-            result.target.statement.evidence, result.target.claim, answer
-        )?;
+        writeln!(stdout, "{}#{}  {answer}", res.evidence_id, res.entry.key())?;
     }
     Ok(())
 }

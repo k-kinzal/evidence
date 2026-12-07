@@ -90,7 +90,7 @@ note = "A claim without citations is a `claim` error at its line, and a repeated
 
 [[evidence]]
 id = "test-misconfigured-productions-located-at-fields"
-at = "lines:310-450"
+at = "lines:396-435"
 from = [
   "spec.interfaces#heading:## Validation",
   "spec.interfaces#heading:### One Subject per File",
@@ -105,7 +105,7 @@ note = "Every file rule violation in one definition (subject naming the evidence
 
 [[evidence]]
 id = "test-definitions-reject-embedded-state"
-at = "lines:452-455"
+at = "lines:247-260"
 from = ["spec.model#heading:## Pieces of Knowledge", "code.evidence.format.schema#lines:14-58"]
 note = "A definition or member file carrying a `[state]` table is rejected with a message naming `state`, since recorded state lives in `.evidence/`."
 

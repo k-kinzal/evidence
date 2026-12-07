@@ -3,15 +3,38 @@ id = "test.evidence-assess.records"
 subject = "../../../../crates/evidence-assess/tests/records.rs"
 visibility = "public"
 
-[evidence]
-id = "workflow"
+[[evidence]]
+id = "schema-and-invariants"
+at = "lines:1-227"
 from = [
   "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Replaying a Run",
-  "spec.extensions#heading:### Derived Records",
-  "code.evidence.assessment",
+  "code.evidence.assessment#lines:29-710",
+  "schema.asse",
 ]
-note = "Exercises the linked evidence contract with projects and versioned inputs."
+note = "Validates `.asse` v1 TOML serialization, single `[decision]` vs. multiple `[[decision]]` round-trips against `schemas/asse.schema.json`, and parser rejection of broken invariants or unfixed references."
+
+[[evidence]]
+id = "external-re-examination-and-retention"
+at = "lines:229-402"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## External Re-examination",
+  "code.evidence.attachments#lines:282-333",
+  "code.evidence.store#lines:97-112",
+]
+note = "Verifies that `<subject>.asse` recorded by `verify --record` retains evaluated snapshots across working-tree edits and `gc` without mutating Subject Ledger history, enabling independent external re-examination."
+
+[[evidence]]
+id = "storage-independence-and-policy"
+at = "lines:404-572"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## Coverage as a Check",
+  "agents#heading:#### Identity",
+  "agents#heading:#### Security",
+  "code.evidence-assess.coverage-config#lines:12-270",
+]
+note = "Verifies that `.asse` content is identical across encrypted and plaintext object stores and that `verify` honors `[extensions.assess]` and `[meta.assess]` policies."
 
 [meta]
 title = "crates/evidence-assess/tests/records.rs"

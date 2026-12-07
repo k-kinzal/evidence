@@ -335,10 +335,7 @@ impl Workspace {
                 continue;
             };
             let rel = layout.relative(path);
-            let id = file
-                .id
-                .clone()
-                .unwrap_or_else(|| ephemeral_id(&rel));
+            let id = file.id.clone().unwrap_or_else(|| ephemeral_id(&rel));
             assigned[idx] = Some(id);
         }
 
@@ -350,8 +347,7 @@ impl Workspace {
             }
             ws.diagnostics
                 .extend(parsed.diagnostics.iter().cloned().map(|d| d.in_file(&rel)));
-            let (Some(file), Some(subject), Some(id)) =
-                (parsed.file.clone(), subject.clone(), id)
+            let (Some(file), Some(subject), Some(id)) = (parsed.file.clone(), subject.clone(), id)
             else {
                 continue;
             };
@@ -454,12 +450,7 @@ impl Workspace {
             all_edges.push(edges);
             all_targets.push(targets);
         }
-        for ((pair, edges), targets) in self
-            .pairs
-            .iter_mut()
-            .zip(all_edges)
-            .zip(all_targets)
-        {
+        for ((pair, edges), targets) in self.pairs.iter_mut().zip(all_edges).zip(all_targets) {
             pair.edges = edges;
             pair.resolved_targets = targets;
         }
@@ -520,7 +511,10 @@ impl Workspace {
             self.diagnostics.push(
                 Diagnostic::error(
                     "duplicate-id",
-                    format!("id `{id}` is already used by {}", self.pairs[existing].evid_rel),
+                    format!(
+                        "id `{id}` is already used by {}",
+                        self.pairs[existing].evid_rel
+                    ),
                 )
                 .in_file(&rel),
             );

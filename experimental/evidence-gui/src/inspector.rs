@@ -1,4 +1,4 @@
-use evidence_assess::{AssessmentFile, AssessmentOutcome, Assessments};
+use evidence_assess::{AssessmentFile, DecisionStatus};
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -368,8 +368,7 @@ impl Workbench {
                                 })
                                 .when(command.is_none(), |card| {
                                     card.child(
-                                        subtext("Command definition missing.")
-                                            .text_color(rgb(RED)),
+                                        subtext("Command definition missing.").text_color(rgb(RED)),
                                     )
                                 })
                                 .when_some(command, |card, command| {
@@ -430,13 +429,7 @@ impl Workbench {
                                             .get(input.target())
                                             .map(String::as_str)
                                             .unwrap_or(input.target());
-                                        self.reference_card(
-                                            target_id,
-                                            input,
-                                            None,
-                                            ref_index,
-                                            cx,
-                                        )
+                                        self.reference_card(target_id, input, None, ref_index, cx)
                                     },
                                 )),
                         ),
@@ -456,50 +449,131 @@ impl Workbench {
 
     fn claims(&self, pair: &PairView, cx: &Context<Self>) -> Div {
         let id = pair.id.clone();
-        column().gap_3()
-            .when(self.editable(), |body| body.child(row().flex_wrap()
-                .child(button("pin-all", "Pin pair…", Button::Primary)
-                    .on_click(cx.listener({
-                        let id = id.clone();
-                        move |view, _, window, cx| view.pin_form(id.clone(), window, cx)
-                    })))
-                .when(!pair.status.claims.is_empty(), |bar| bar.child(button("assess-all", "Assess…", Button::Neutral)
-                    .on_click(cx.listener({
-                        let id = id.clone();
-                        move |view, _, window, cx| view.assess_form(id.clone(), window, cx)
-                    }))))))
-            .when(pair.status.claims.is_empty(), |body| body.child(subtext(
-                "This pair declares no claims. Command inputs are shown in Overview.")))
+        column()
+            .gap_3()
+            .when(self.editable(), |body| {
+                body.child(
+                    row()
+                        .flex_wrap()
+                        .child(button("pin-all", "Pin pair…", Button::Primary).on_click(
+                            cx.listener({
+                                let id = id.clone();
+                                move |view, _, window, cx| view.pin_form(id.clone(), window, cx)
+                            }),
+                        ))
+                        .when(!pair.status.claims.is_empty(), |bar| {
+                            bar.child(button("assess-all", "Assess…", Button::Neutral).on_click(
+                                cx.listener({
+                                    let id = id.clone();
+                                    move |view, _, window, cx| {
+                                        view.assess_form(id.clone(), window, cx)
+                                    }
+                                }),
+                            ))
+                        }),
+                )
+            })
+            .when(pair.status.claims.is_empty(), |body| {
+                body.child(subtext(
+                    "This pair declares no claims. Command inputs are shown in Overview.",
+                ))
+            })
             .children(pair.status.claims.iter().enumerate().map(|(index, claim)| {
                 let target = format!("{id}#{}", claim.id);
                 let definition = pair.definition.citation(&claim.id);
                 let request = definition.map(|definition| Excerpt {
-                    id: id.clone(), revision: None, path: None, select: definition.at.clone(),
+                    id: id.clone(),
+                    revision: None,
+                    path: None,
+                    select: definition.at.clone(),
                 });
-                surface().p_3().gap_2()
-                    .child(row().flex_wrap().child(div().font_weight(FontWeight::SEMIBOLD).child(claim.id.clone()))
-                        .child(chip(claim.health.as_str(), claim_color(claim.health))))
+                surface()
+                    .p_3()
+                    .gap_2()
+                    .child(
+                        row()
+                            .flex_wrap()
+                            .child(
+                                div()
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .child(claim.id.clone()),
+                            )
+                            .child(chip(claim.health.as_str(), claim_color(claim.health))),
+                    )
                     .when_some(claim.note.clone(), |card, note| card.child(subtext(note)))
-                    .when_some(definition, |card, definition| card.child(code(
-                        definition.at.as_ref().map_or_else(|| "Whole subject".into(), selector)
-                    )))
-                    .when_some(claim.lines, |card, (first, last)| card.child(subtext(format!("Subject lines {first}–{last}"))))
-                    .when_some(claim.pinned_at, |card, time| card.child(subtext(format!(
-                        "Pinned {time}{}", claim.pinned_by.as_ref().map_or_else(String::new, |by| format!(" · {by}"))
-                    ))))
-                    .children(claim.reasons.iter().map(|reason| subtext(reason.message.clone()).text_color(rgb(AMBER))))
-                    .children(claim.notices.iter().map(|notice| subtext(notice.message.clone())))
-                    .child(row().flex_wrap()
-                        .when_some(request, |bar, request| bar.child(button(("claim-read", index), "Read claim", Button::Quiet)
-                            .on_click(cx.listener(move |view, _, _, cx| view.show_excerpt(
-                                request.clone(), "Claim selection".into(), cx)))))
-                        .when(self.editable(), |bar| bar.child(button(("pin-claim", index), "Pin claim…", Button::Neutral)
-                            .on_click(cx.listener(move |view, _, window, cx| view.pin_form(target.clone(), window, cx))))))
-                    .children(claim.references.iter().enumerate().map(|(ref_index, citation)| {
-                            let reference = &citation.reference;
-                            let pinned = citation.pinned_snapshot.map(|id| id.to_string());
-                            self.reference_card(&citation.id, reference, pinned, index * 1000 + ref_index, cx)
-                        }))
+                    .when_some(definition, |card, definition| {
+                        card.child(code(
+                            definition
+                                .at
+                                .as_ref()
+                                .map_or_else(|| "Whole subject".into(), selector),
+                        ))
+                    })
+                    .when_some(claim.lines, |card, (first, last)| {
+                        card.child(subtext(format!("Subject lines {first}–{last}")))
+                    })
+                    .when_some(claim.pinned_at, |card, time| {
+                        card.child(subtext(format!(
+                            "Pinned {time}{}",
+                            claim
+                                .pinned_by
+                                .as_ref()
+                                .map_or_else(String::new, |by| format!(" · {by}"))
+                        )))
+                    })
+                    .children(
+                        claim
+                            .reasons
+                            .iter()
+                            .map(|reason| subtext(reason.message.clone()).text_color(rgb(AMBER))),
+                    )
+                    .children(
+                        claim
+                            .notices
+                            .iter()
+                            .map(|notice| subtext(notice.message.clone())),
+                    )
+                    .child(
+                        row()
+                            .flex_wrap()
+                            .when_some(request, |bar, request| {
+                                bar.child(
+                                    button(("claim-read", index), "Read claim", Button::Quiet)
+                                        .on_click(cx.listener(move |view, _, _, cx| {
+                                            view.show_excerpt(
+                                                request.clone(),
+                                                "Claim selection".into(),
+                                                cx,
+                                            )
+                                        })),
+                                )
+                            })
+                            .when(self.editable(), |bar| {
+                                bar.child(
+                                    button(("pin-claim", index), "Pin claim…", Button::Neutral)
+                                        .on_click(cx.listener(move |view, _, window, cx| {
+                                            view.pin_form(target.clone(), window, cx)
+                                        })),
+                                )
+                            }),
+                    )
+                    .children(
+                        claim
+                            .references
+                            .iter()
+                            .enumerate()
+                            .map(|(ref_index, citation)| {
+                                let reference = &citation.reference;
+                                let pinned = citation.pinned_snapshot.map(|id| id.to_string());
+                                self.reference_card(
+                                    &citation.id,
+                                    reference,
+                                    pinned,
+                                    index * 1000 + ref_index,
+                                    cx,
+                                )
+                            }),
+                    )
             }))
     }
 
@@ -930,16 +1004,17 @@ impl Workbench {
         cx: &Context<Self>,
     ) -> Div {
         let file = record.as_ref().ok().and_then(Option::as_ref);
+        let id = pair.id.clone();
         column()
             .gap_3()
             .child(subtext(
-                "Assessment records show what an evaluator was asked and how it answered.",
+                "Assessment reports (.asse) record what was evaluated and the minimal specification required for external re-examination.",
             ))
-            .when(self.editable() && !pair.status.claims.is_empty(), |body| {
+            .when(self.editable(), |body| {
                 body.child(
-                    button("assess-citations", "Assess citations…", Button::Primary).on_click(
+                    button("assess-citations", "Verify & record…", Button::Primary).on_click(
                         cx.listener({
-                            let id = pair.id.clone();
+                            let id = id.clone();
                             move |view, _, window, cx| view.assess_form(id.clone(), window, cx)
                         }),
                     ),
@@ -948,105 +1023,93 @@ impl Workbench {
             .when_some(record.as_ref().err(), |body, error| {
                 body.child(subtext(error.to_string()).text_color(rgb(RED)))
             })
-            .when(file.is_none_or(|file| file.runs.is_empty()), |body| {
-                body.child(subtext("No assessment runs recorded."))
+            .when(file.is_none(), |body| {
+                body.child(subtext("No .asse evaluation report recorded."))
             })
-            .children(
-                file.into_iter()
-                    .flat_map(|file| file.runs.iter().rev())
-                    .enumerate()
-                    .map(|(index, run)| {
-                        let id = pair.id.clone();
-                        let run_id = run.id;
-                        surface()
-                            .p_3()
-                            .gap_2()
-                            .child(
-                                div()
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child(run.method.kind.clone()),
-                            )
-                            .child(subtext(format!("{} · {}", run.method.evaluator, run.at)))
-                            .when_some(run.method.model.clone(), |item, model| {
-                                item.child(code(model))
-                            })
-                            .child(
-                                row()
-                                    .child(chip(format!("{:?}", run.storage), ACCENT))
-                                    .child(code(run.id.short())),
-                            )
-                            .children(run.results.iter().map(|result| {
-                                let (message, color) = match &result.outcome {
-                                    AssessmentOutcome::Assessed { value } => {
-                                        (value.to_string(), MUTED)
-                                    }
-                                    AssessmentOutcome::Refused => ("Refused".into(), AMBER),
-                                    AssessmentOutcome::Failed { error } => (error.clone(), RED),
-                                };
-                                column()
-                                    .gap_1()
-                                    .child(code(result.target.claim.clone()))
-                                    .child(subtext(message).text_color(rgb(color)))
-                            }))
-                            .child(
-                                row()
-                                    .flex_wrap()
-                                    .child(
-                                        button(
-                                            ("assess-run", index),
-                                            "Read archive",
-                                            Button::Quiet,
-                                        )
-                                        .on_click(
-                                            cx.listener({
-                                                let id = id.clone();
-                                                move |view, _, _, cx| {
-                                                    let id = id.clone();
-                                                    view.fetch_text(
-                                                        "Assessment archive".into(),
-                                                        run_id.to_string(),
-                                                        move |root| {
-                                                            let project =
-                                                                evidence_client::Client::new(root)
-                                                                    .project()?;
-                                                            let pair = project.find(&id)?;
-                                                            let archive =
-                                                                Assessments::new(&project)
-                                                                    .archive(pair, run_id)?;
-                                                            Ok(json(&serde_json::to_value(
-                                                                archive,
-                                                            )?))
-                                                        },
-                                                        cx,
-                                                    );
-                                                }
-                                            }),
-                                        ),
-                                    )
-                                    .when(self.editable(), |bar| {
-                                        bar.child(
-                                            button(
-                                                ("replay-run", index),
-                                                "Replay…",
-                                                Button::Neutral,
-                                            )
-                                            .on_click(
-                                                cx.listener(move |view, _, window, cx| {
-                                                    view.confirm(
-                                                        Operation::Replay {
-                                                            target: id.clone(),
-                                                            run: run_id,
-                                                        },
-                                                        window,
-                                                        cx,
-                                                    );
-                                                }),
-                                            ),
-                                        )
+            .when_some(file, |body, file| {
+                let current_snap = pair.status.snapshot.as_deref();
+                let snap_matches = current_snap == Some(&file.snapshot.to_string());
+                let (state_label, state_color) = if snap_matches {
+                    ("Snapshot matches", MINT)
+                } else {
+                    ("Snapshot changed", AMBER)
+                };
+                body.child(
+                    surface()
+                        .p_3()
+                        .gap_2()
+                        .child(
+                            row()
+                                .child(chip(state_label, state_color))
+                                .child(code(file.snapshot.short())),
+                        )
+                        .when_some(file.coverage.as_ref(), |card, cov| {
+                            card.child(subtext(format!(
+                                "Coverage: {:.1}% backed ({:.1}% narrow, {} broad)",
+                                cov.ratio() * 100.0,
+                                cov.narrow_ratio() * 100.0,
+                                cov.broad.len()
+                            )))
+                        })
+                        .child(
+                            row().child(
+                                button("read-asse", "Read .asse", Button::Quiet).on_click(
+                                    cx.listener({
+                                        let id = id.clone();
+                                        let snapshot = file.snapshot.to_string();
+                                        move |view, _, _, cx| {
+                                            let id = id.clone();
+                                            view.fetch_text(
+                                                "Assessment report (.asse)".into(),
+                                                snapshot.clone(),
+                                                move |root| {
+                                                    let project =
+                                                        evidence_client::Client::new(root)
+                                                            .project()?;
+                                                    let pair = project.find(&id)?;
+                                                    let report =
+                                                        AssessmentFile::read_pair(pair)?
+                                                            .ok_or_else(|| {
+                                                                anyhow::anyhow!(
+                                                                    "No .asse file for {id}"
+                                                                )
+                                                            })?;
+                                                    Ok(report.to_toml()?)
+                                                },
+                                                cx,
+                                            );
+                                        }
                                     }),
-                            )
-                    }),
-            )
+                                ),
+                            ),
+                        ),
+                )
+                .children(file.decision.iter().map(|dec| {
+                    surface()
+                        .p_3()
+                        .gap_2()
+                        .child(
+                            div()
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .child(dec.kind.clone()),
+                        )
+                        .child(subtext(format!("{} · {}", dec.provider, dec.timestamp)))
+                        .child(code(dec.model.clone()))
+                        .children(dec.evidence.iter().map(|entry| {
+                            let (message, color) = match (entry.status, entry.label, entry.probabilities) {
+                                (DecisionStatus::Assessed, Some(label), Some(probs)) => (
+                                    format!("{label} · P(supported)={}", probs.supported),
+                                    MUTED,
+                                ),
+                                _ => ("Refused".into(), AMBER),
+                            };
+                            column()
+                                .gap_1()
+                                .child(code(entry.key()))
+                                .child(subtext(message).text_color(rgb(color)))
+                        }))
+                }))
+            })
     }
 }
 

@@ -236,9 +236,7 @@ fn json_pointer_decodes_member_names_without_rewriting_the_selected_bytes() {
         ("/", "\"empty key\""),
     ] {
         assert_eq!(
-            Selector::Json(pointer.into())
-                .extract(document)
-                .unwrap(),
+            Selector::Json(pointer.into()).extract(document).unwrap(),
             expected
         );
     }

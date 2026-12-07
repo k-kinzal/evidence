@@ -5,52 +5,43 @@ visibility = "public"
 
 [[evidence]]
 id = "imports-and-options"
-at = "lines:1-51"
+at = "lines:1-50"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.lib#lines:32-63",
+  "code.evidence-assess.lib#lines:38-55",
 ]
-note = "The standalone binary uses the assessment library and parses provider, project, timeout, concurrency, output, and disclosure options."
+note = "Standalone CLI binary options for project directory, Decision provider/endpoint/model/credential overrides, concurrency, timeout, JSON output, and `--allow-confidential`."
 
 [[evidence]]
 id = "commands"
-at = "lines:53-80"
+at = "lines:51-93"
 from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Coverage as a Check",
-  "spec.verification#heading:## Replaying a Run",
-  "code.evidence-assess.lib#lines:66-82",
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "code.evidence-assess.lib#lines:57-88",
 ]
-note = "Expose coverage, citation correctness and replay as subcommands."
+note = "Exposes `verify` (with `--record`, `--output`, and policy overrides) alongside stateless `coverage` and `decision` subcommands."
 
 [[evidence]]
-id = "exit-status"
-at = "lines:82-91"
-from = "spec.verification#heading:## Exit Statuses"
-note = "Return 0 for success, 1 for an assessment or coverage failure, and 2 when a command cannot run."
-
-[[evidence]]
-id = "dispatch"
-at = "lines:93-152"
+id = "exit-status-and-dispatch"
+at = "lines:95-161"
 from = [
-  "spec.extensions#heading:## What Makes Something an Extension",
-  "code.evidence-assess.lib#lines:162-249",
-  "code.evidence-assess.coverage#lines:51-81",
+  "spec.verification#heading:## Exit Statuses",
+  "code.evidence-assess.lib#lines:218-257",
+  "code.evidence-assess.coverage#lines:51-72",
 ]
-note = "Run coverage on Core or map CLI settings and arguments to an assessment extension call. Render the result for the command line."
+note = "Maps CLI subcommands to coverage or `Assess::call`, returning exit status 0 on pass, 1 on verification/decision failure, and 2 on invalid input, configuration, or transport error."
 
 [[evidence]]
-id = "print-run"
-at = "lines:154-181"
-from = ["spec.verification#heading:## Assessment Records", "code.evidence-assess.lib#lines:84-93"]
-note = "Print the run ID and individual outcomes, or return the same data as JSON."
-
-[[evidence]]
-id = "output-macros"
-at = "lines:183-199"
-from = "spec.interfaces#heading:### Output"
-note = "Write results to standard output and warnings to standard error."
+id = "output"
+at = "lines:163-247"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.interfaces#heading:### Output",
+]
+note = "Formats human-readable and `--json` output for `verify` and `decision`, plus shared stdout/stderr helper macros."
 
 [meta]
 title = "crates/evidence-assess/src/main.rs"

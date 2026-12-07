@@ -32,16 +32,25 @@ fn toml_shorthand_and_inline_tables() {
             Selector::Heading("## Impact".into()),
         ),
         ("select = \"json:/a/0\"", Selector::Json("/a/0".into())),
-        ("select = { json = \"/a/0\" }", Selector::Json("/a/0".into())),
+        (
+            "select = { json = \"/a/0\" }",
+            Selector::Json("/a/0".into()),
+        ),
         ("select = \"jsonl:/1/a\"", Selector::Jsonl("/1/a".into())),
         (
             "select = { jsonl = \"/1/a\" }",
             Selector::Jsonl("/1/a".into()),
         ),
         ("select = \"yaml:/a/0\"", Selector::Yaml("/a/0".into())),
-        ("select = { yaml = \"/a/0\" }", Selector::Yaml("/a/0".into())),
+        (
+            "select = { yaml = \"/a/0\" }",
+            Selector::Yaml("/a/0".into()),
+        ),
         ("select = \"toml:/a/0\"", Selector::Toml("/a/0".into())),
-        ("select = { toml = \"/a/0\" }", Selector::Toml("/a/0".into())),
+        (
+            "select = { toml = \"/a/0\" }",
+            Selector::Toml("/a/0".into()),
+        ),
         ("select = \"xpath://p\"", Selector::XPath("//p".into())),
         (
             "select = { xpath = \"//p\" }",
@@ -52,7 +61,10 @@ fn toml_shorthand_and_inline_tables() {
             "select = { css = \"#intro\" }",
             Selector::Css("#intro".into()),
         ),
-        ("select = \"csv:cell=2,3\"", Selector::Csv("cell=2,3".into())),
+        (
+            "select = \"csv:cell=2,3\"",
+            Selector::Csv("cell=2,3".into()),
+        ),
         (
             "select = { csv = \"cell=2,3\" }",
             Selector::Csv("cell=2,3".into()),
@@ -70,7 +82,10 @@ fn toml_shorthand_and_inline_tables() {
             "select = { text = \"#:~:text=Intro\" }",
             Selector::Text("#:~:text=Intro".into()),
         ),
-        ("select = \"marker:intro\"", Selector::Marker("intro".into())),
+        (
+            "select = \"marker:intro\"",
+            Selector::Marker("intro".into()),
+        ),
         (
             "select = { marker = \"intro\" }",
             Selector::Marker("intro".into()),

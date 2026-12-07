@@ -14,7 +14,9 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 
 use crate::format::template::{self, Placeholder};
-use crate::format::{Command, ExecSpec, LocatorValue, Reference, ReproduceCommand, SnapshotStorage};
+use crate::format::{
+    Command, ExecSpec, LocatorValue, Reference, ReproduceCommand, SnapshotStorage,
+};
 
 /// An input made available to a command: a materialized copy of the version used.
 #[derive(Debug, Clone, Serialize)]
@@ -471,16 +473,11 @@ mod tests {
             "x|sha256:00|sha256:00"
         );
 
-        let err = run_spec(&ctx, cmd(&["ls", "/no/such/path"]).exec_spec(), None, None)
-            .unwrap_err();
+        let err =
+            run_spec(&ctx, cmd(&["ls", "/no/such/path"]).exec_spec(), None, None).unwrap_err();
         assert!(err.contains("`ls` exited with code"), "{err}");
-        let err = run_spec(
-            &ctx,
-            cmd(&["no-such-program-xyz"]).exec_spec(),
-            None,
-            None,
-        )
-        .unwrap_err();
+        let err =
+            run_spec(&ctx, cmd(&["no-such-program-xyz"]).exec_spec(), None, None).unwrap_err();
         assert!(err.contains("cannot run `no-such-program-xyz`"), "{err}");
     }
 

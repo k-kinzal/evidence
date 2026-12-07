@@ -5,125 +5,54 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-10"
+at = "lines:1-13"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.verification#heading:## Evaluating Citation Correctness",
   "spec.verification#heading:## Assessment Records",
-  "code.evidence-assess.main#lines:1-14",
-  "code.evidence-assess.main#lines:53-80",
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "code.evidence-assess.main#lines:14-93",
   "manifest.evidence-assess#lines:1-9",
 ]
-note = "Introduces the extension that evaluates whether a claim's citations support its text, with example invocations and evaluation records; the Extensions chapter places it outside the Core, the Verification chapter defines the evaluation and its records, and the command definition implements them."
+note = "Introduces `evidence-assess` and example invocations for `verify`, `coverage`, and `decision`."
 
 [[evidence]]
-id = "targets-and-versions"
-at = "lines:12-15"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.freshness#heading:## The Present Version",
-  "code.evidence-assess.lib#lines:251-275",
-  "code.evidence.assessment#lines:135-202",
-  "code.evidence.assessment#lines:191-222",
-  "test.evidence-assess.cli#lines:248-274",
-]
-note = "Targets are IDs, paths or directories with `#claim` for one claim, and the texts come from the present versions (the current subject, the adopted version, or the fixed revision) resolved against the captured snapshot; the evaluation specification defines this, the claim selection and the Core's capture implement it, and the CLI test checks unknown or empty selections."
-
-[[evidence]]
-id = "grouping-and-labels"
-at = "lines:17-29"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.main#lines:16-51",
-  "code.evidence-assess.main#lines:53-80",
-  "code.evidence-assess.lib#lines:277-309",
-  "code.evidence-assess.lib#lines:371-399",
-  "code.evidence-assess.adapter#lines:11-28",
-  "code.evidence-assess.adapter#lines:214-260",
-  "test.evidence-assess.cli#lines:548-677",
-  "test.evidence-assess.unit.adapter#lines:150-212",
-]
-note = "Grouping of claims with identical citation texts into one request with separate `claims` and `citations` fields, the defaults of `--questions-per-request`, `--jobs` and `--timeout`, and the four labels with contradiction taking precedence; the evaluation specification defines them, the grouping, options and request builder implement them, and the grouping and request-shape tests check them."
-
-[[evidence]]
-id = "output-and-probabilities"
-at = "lines:31-36"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.main#lines:154-181",
-  "code.evidence-assess.adapter#lines:329-377",
-  "code.evidence-assess.adapter#lines:380-416",
-]
-note = "Successful outcomes retain the distribution and any valid provider confidence, while the text output prints the chosen label and probability of support."
-
-[[evidence]]
-id = "exit-status"
-at = "lines:38-40"
-from = [
-  "spec.verification#heading:## Exit Statuses",
-  "code.evidence-assess.main#lines:82-91",
-  "code.evidence-assess.adapter#lines:418-420",
-  "test.evidence-assess.cli#lines:185-246",
-  "test.evidence-assess.cli#lines:320-479",
-  "test.evidence-assess.cli#lines:803-845",
-]
-note = "Refusals, failed requests and invalid distributions exit 1 after the outcome and response are saved, and input, configuration or storage errors exit 2; the exit status specification defines this, the main function and failed outcomes implement it, and the CLI tests check recorded failures and invalid distributions."
-
-[[evidence]]
-id = "coverage"
-at = "heading:## Coverage"
-from = [
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Usage Coverage",
-  "spec.verification#heading:## Broad Ranges",
-  "spec.verification#heading:## Coverage as a Check",
-  "code.evidence-assess.coverage#lines:22-54",
-  "code.evidence-assess.coverage#lines:56-88",
-  "code.evidence-assess.coverage#lines:309-469",
-  "code.evidence-assess.coverage#lines:471-536",
-  "code.evidence-assess.coverage#lines:537-584",
-  "test.evidence-assess.coverage#lines:81-100",
-  "test.evidence-assess.coverage#lines:141-168",
-  "test.evidence-assess.coverage#lines:170-205",
-  "test.evidence-assess.coverage#lines:330-390",
-]
-note = "The coverage reports (claim lines, `--used` usage, `--requirements`, `--broad`) read the local project, and `--min` sets a threshold for exit 1; the coverage sections of Verification define them, the coverage module implements them, and the coverage tests check each report and the minimum."
-
-[[evidence]]
-id = "decision-api-adapters"
-at = "heading:## Decision API adapters"
-from = [
-  "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.main#lines:16-51",
-  "code.evidence-assess.lib#lines:117-160",
-  "code.evidence-assess.adapter#lines:31-51",
-  "code.evidence-assess.adapter#lines:53-94",
-  "code.evidence-assess.adapter#lines:143-212",
-  "test.evidence-assess.unit.adapter#lines:17-58",
-  "test.evidence-assess.unit.adapter#lines:150-212",
-  "test.evidence-assess.cli#lines:481-546",
-  "test.evidence-assess.cli#lines:91-183",
-  "test.evidence-assess.cli#lines:185-246",
-  "test.evidence-assess.cli#lines:745-801",
-]
-note = "Provider, model and endpoint options with their `ASSESS_*` defaults, `jev` as default provider, `--api-key-env`, and the provider table of default models, endpoints and credential variables, with credentials sent only in headers; the evaluator specification has the same table, the provider defaults and connection code implement it, and the adapter and CLI tests check defaults, missing configuration and credentials. The endpoint suffixes given for foundry and azure-openai are guidance; the code does not check them."
-
-[[evidence]]
-id = "records-and-replay"
-at = "heading:## Records and replay"
+id = "subcommands"
+at = "heading:## Subcommands"
 from = [
   "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Replaying a Run",
-  "code.evidence.assessment#lines:48-102",
-  "code.evidence.assessment#lines:104-133",
-  "code.evidence.assessment#lines:230",
-  "code.evidence.assessment#lines:128-324",
-  "code.evidence-assess.lib#lines:95-115",
-  "code.evidence-assess.lib#lines:311-369",
-  "test.evidence-assess.cli#lines:320-479",
-  "test.evidence-assess.cli#lines:548-677",
+  "spec.verification#heading:## Coverage as a Check",
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## External Re-examination",
+  "code.evidence-assess.main#lines:51-93",
+  "code.evidence-assess.lib#lines:57-88",
+  "code.evidence.assessment#lines:29-133",
 ]
-note = "Evaluation records stored in the Ledger and object store, one run ID across pairs, the archive of the full exchange under the project's confidentiality policy, and replay resending the original requests and recording new results; the assessment record and replay specifications define them, the assessment records module and the replay plan implement them, and the replay and multi-pair tests check them."
+note = "Distinguishes primary policy-driven `verify` (with optional `--record` / `--output`) from stateless `coverage` and `decision`, and explains why external re-examination lives outside `evidence-assess`."
+
+[[evidence]]
+id = "asse-evaluation-reports"
+at = "lines:32-48"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## External Re-examination",
+  "code.evidence.assessment#lines:16-665",
+  "schema.asse",
+  "test.evidence-assess.records#lines:78-402",
+]
+note = "Describes the minimal TOML `.asse` structure (`$schema`, `snapshot`, `definition`, `[coverage]`, `[decision]`) without HTTP logs, prose excerpts, storage classes, or endpoint URLs."
+
+[[evidence]]
+id = "decision-api-providers"
+at = "heading:## Decision API Providers"
+from = [
+  "spec.verification#heading:## Evaluators and Credentials",
+  "code.evidence-assess.main#lines:20-49",
+  "code.evidence-assess.coverage-config#lines:140-220",
+  "code.evidence-assess.adapter#lines:49-185",
+  "test.evidence-assess.unit.adapter#lines:18-113",
+  "test.evidence-assess.cli#lines:145-294",
+]
+note = "Provider, model, and endpoint overrides (`ASSESS_*` and `[extensions.assess.decision]`), default provider `jev`, and the provider table of default models, endpoints, and header-only credentials."
 
 [meta]
 title = "evidence-assess"

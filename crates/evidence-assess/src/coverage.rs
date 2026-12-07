@@ -345,7 +345,10 @@ fn run_usage(
     let o = &ctx.out;
     say!(
         "{}",
-        o.paint("used     matched  narrow   lines  broad  target", Style::Dim)
+        o.paint(
+            "used     matched  narrow   lines  broad  target",
+            Style::Dim
+        )
     );
     let row = |c: &evidence_assess::report::UsageCounts, n: f64, b: usize, name: String| {
         say!(

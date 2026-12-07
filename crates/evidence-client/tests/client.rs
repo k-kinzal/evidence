@@ -178,7 +178,10 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
 
     std::fs::write(root.join("notes.txt"), "second line\n")?;
     let evid_text = std::fs::read_to_string(&added)?;
-    std::fs::write(&added, format!("{evid_text}\n[meta]\ntitle = \"Updated\"\n"))?;
+    std::fs::write(
+        &added,
+        format!("{evid_text}\n[meta]\ntitle = \"Updated\"\n"),
+    )?;
     let pin2 = client.pin(
         &PinOptions {
             targets: vec!["notes".into()],

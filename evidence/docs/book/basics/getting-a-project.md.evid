@@ -55,9 +55,9 @@ from = [
   "code.evidence.format.evid#lines:1-17",
   "code.evidence.format.evid#lines:19-87",
   "code.evidence.workspace#lines:633-640",
-  "test.evidence.format#lines:162-184",
-  "test.evidence.format#lines:436-448",
-  "test.evidence.project#lines:2271-2373",
+  "test.evidence.format#lines:128-149",
+  "test.evidence.format#lines:262-274",
+  "test.evidence.project#lines:2235-2296",
 ]
 note = "A pair is a subject and a sidecar TOML evidence file; `version` (must be 2) and `id` (lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit) are required, `title`, `description`, `tags`, `author` are descriptive, and `subject` places the subject elsewhere relative to the evidence file."
 

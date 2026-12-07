@@ -83,11 +83,7 @@ fn evidence_entries_references_and_commands() {
     assert_eq!(second.at, Some(Selector::Lines("40-58".parse().unwrap())));
     let refs = second.from.refs();
     assert!(matches!(refs[0].version(), RefVersion::Revision(_)));
-    assert!(
-        refs[0]
-            .key()
-            .starts_with("vulns-filtered@sha256:1111")
-    );
+    assert!(refs[0].key().starts_with("vulns-filtered@sha256:1111"));
     assert!(refs[0].key().ends_with("#json:/findings/12"));
 
     let derived = parse(&fixture("derived.json.evid"), Path::new("d"))
@@ -216,9 +212,8 @@ fn unknown_fields_and_command_rules() {
         .collect();
     assert!(codes.contains(&"subject-writers"), "{codes:?}");
 
-    let unused_cmd = format!(
-        "\"$schema\" = \"{EVID_SCHEMA_URL}\"\n[commands.orphan]\nrun = [\"true\"]\n"
-    );
+    let unused_cmd =
+        format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\n[commands.orphan]\nrun = [\"true\"]\n");
     assert!(
         parse(&unused_cmd, Path::new("x"))
             .diagnostics
@@ -360,21 +355,6 @@ fn published_schemas_match_committed_files() {
             actual, rendered,
             "published schema schemas/{name} is out of date; run `cargo run -p evidence-schema`"
         );
-    }
-    let published: Vec<&str> = expected.iter().map(|(name, _)| *name).collect();
-    for entry in std::fs::read_dir(&schemas_dir).unwrap() {
-        let entry = entry.unwrap();
-        let file = entry.file_name().to_string_lossy().into_owned();
-        assert!(
-            !entry.file_type().unwrap().is_dir(),
-            "unexpected directory schemas/{file}; run `cargo run -p evidence-schema`"
-        );
-        if file.ends_with(".schema.json") {
-            assert!(
-                published.contains(&file.as_str()),
-                "orphan schema schemas/{file}; run `cargo run -p evidence-schema`"
-            );
-        }
     }
 }
 

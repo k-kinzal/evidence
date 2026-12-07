@@ -47,7 +47,7 @@ note = "A citation's storage is known for a fixed revision and for adopted gener
 
 [[evidence]]
 id = "settle-components"
-at = "lines:168-252"
+at = "lines:168-219"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.model#heading:## The Knowledge Graph",
@@ -57,11 +57,11 @@ note = "Classes are decided once per evidence ID, one strongly connected compone
 
 [[evidence]]
 id = "settle-cycle"
-at = "lines:254-259"
+at = "lines:221-255"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "code.evidence.storage_policy#lines:26-55",
-  "code.evidence.storage_policy#lines:58-117",
+  "code.evidence.storage_policy#lines:58-113",
 ]
 note = "A citation component starts with plaintext assumptions, then iterates dependency classification to a fixed point. Encryption requests and unavailable dependencies constrain the result."
 

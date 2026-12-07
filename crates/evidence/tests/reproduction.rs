@@ -78,7 +78,9 @@ locate = {{}}\n"
     repo.write("secret.txt", "secret-v1\n");
     repo.write(
         "secret.txt.evid",
-        &format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = \"secret\"\nvisibility = \"confidential\"\n"),
+        &format!(
+            "\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = \"secret\"\nvisibility = \"confidential\"\n"
+        ),
     );
     repo.write(
         "derived.txt.evid",

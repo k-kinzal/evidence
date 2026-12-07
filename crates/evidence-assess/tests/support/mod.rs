@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use evidence::{Health, PinOptions, Project, UpdateOptions, UpdateReport};
 use std::path::PathBuf;
 

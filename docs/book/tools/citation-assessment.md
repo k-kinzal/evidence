@@ -1,139 +1,109 @@
 # Citation Assessment
 
-A pinned claim records that someone checked it against particular versions of its
-sources. Coverage tells you which parts of a document have such claims. Neither tells you
-whether the sources *support* the claims. The summary could say "Erin scored the most
-points" while citing a row that says nothing of the sort, and status, coverage, and the
-graph would all be satisfied. *Citation assessment* asks that remaining question, claim
-by claim, and records how it asked.
+A pinned citation records that someone checked a passage against particular versions of its
+sources. Coverage tells you which parts of a document have such citations and whether they are
+narrow enough to say what rests on what. Neither tells you whether the cited excerpts actually
+*support* the statements. `evidence assess` combines structural coverage with semantic
+*Decision* evaluation and, when asked, issues a self-contained `.asse` evaluation report so
+anyone outside can re-examine how the knowledge was evaluated.
 
-## How Assessment Works
+## Stateless Checks vs. Evaluation Reports
 
-For each claim, `evidence assess citation-correctness` reads the text the claim covers
-along with the cited excerpt from each source. It reads the current subject for editable
-knowledge, the adopted version for produced knowledge, and the named version for fixed
-references. It then sends both texts to a *decision API*—a service, hosted or running on
-your own machine—that classifies whether the citations establish the claim. The answer is
-one of four labels:
+Not every check needs to leave a file behind:
 
-| Label | Meaning |
-|---|---|
-| `supported` | The citations establish every material part of the claim |
-| `partial` | They establish some parts and leave the rest open |
-| `insufficient` | They establish none of the material parts |
-| `contradicted` | An excerpt shows the opposite of a material part, for the same subject and conditions |
-
-`contradicted` takes precedence: a single excerpt that contradicts the claim determines
-the label, regardless of what else is cited. Along with the label, the API returns a
-probability for each of the four classes, and the terminal prints the label along with
-`P(supported)`.
+- `evidence assess coverage` inspects line coverage, inbound usage (`--used`), and broad
+  selections (`--broad`) without writing anything.
+- `evidence assess decision` evaluates pairs or individual entries (`summary#leader`) against
+  a Decision API without writing anything.
+- `evidence assess verify` evaluates whole pairs according to `[extensions.assess]` (in
+  `config.toml` / `config.local.toml`) and `[meta.assess]` (in `<subject>.evid`). Add
+  `--record` to issue `<subject>.asse` sidecars in the project, or `--output <PATH>` to write
+  `.asse` report(s) elsewhere.
 
 ```mermaid
 flowchart LR
-    claim["claim text<br/>(summary#leader)"] --> req["request"]
+    stmt["statement text<br/>(summary#leader)"] --> req["request"]
     cites["cited text<br/>(top, scores line 5)"] --> req
-    req --> api["decision API"]
-    api --> res["label + probabilities"]
-    res --> archive["evaluation record & archive<br/>(Core evaluation store)"]
-    req --> archive
+    req --> api["Decision API"]
+    api --> dist["label + 4 probabilities"]
+    cov["structural coverage<br/>(matched / narrow / broad)"] --> asse["<subject>.asse<br/>(minimal evaluation report)"]
+    dist --> asse
 ```
 
-*Figure: An assessment sends the claim and its cited text to a decision API and archives the
-complete evaluation record in Core's evaluation store.*
+*Figure: `verify --record` combines structural coverage with Decision probability
+distributions into a minimal `<subject>.asse` evaluation report.*
 
-Keep two things in mind before running an assessment:
+Keep two things in mind:
 
-**It is a judgment, not a proof.** A decision API is a model, and models are sometimes
-wrong. An assessment tells you where to look, not what to believe without checking. Its
-result lives in its own assessment record, separate from the pins in the history.
+**It is an observation, not a proof.** Even if a Decision model returns `supported`, the model
+may be wrong, probabilities may be close, or the rest of the document may be `uncovered` or
+`broad`. That is why `.asse` records both structural coverage and the full four-class
+probability distribution (`supported`, `partial`, `insufficient`, `contradicted`) rather than
+a boolean pass stamp.
 
-**It sends your text to the service.** Both the claimed text and the cited text leave
-your machine in the request, when using a hosted evaluator. Confidential excerpts require `--allow-confidential`
-for a non-loopback endpoint. A local loopback provider such as `ollama`, `vllm`, or
-`llama-cpp` keeps the request on the machine.
+**It sends excerpts to the chosen service.** Confidential excerpts require
+`--allow-confidential` for non-loopback endpoints. Local loopback providers (`ollama`, `vllm`,
+`llama-cpp`) keep requests on your machine.
 
-## Running an Assessment
+## Running Spot Checks and Issuing `.asse` Reports
 
-Because the examples in this section require a running decision API, they weren't
-executed for this book and no output is shown. To assess the summary's `leader` claim
-with a local Ollama server:
+Check a single citation while editing without writing `.asse`:
 
 ```sh
-evidence assess citation-correctness --provider ollama --model nimble 'summary#leader'
+evidence assess decision --provider ollama --model nimble 'summary#leader'
 ```
 
-Targets are evidence IDs, paths, or directories. Add `#CLAIM` to assess a single claim.
-To assess every claim under `reports/` with the default provider and print the results as
-JSON:
+Verify every pair under `reports/` and issue `<subject>.asse` sidecars:
 
 ```sh
-evidence assess citation-correctness --json reports/
+evidence assess verify --record --provider ollama --model nimble reports/
 ```
 
-`--provider` selects the decision API, `--model` selects the model, and `--endpoint` sets
-the full URL. `ASSESS_PROVIDER`, `ASSESS_MODEL`, and `ASSESS_ENDPOINT` set their
-defaults. The default provider is `jev`, a hosted service; the supported providers are
-`jev`, `openai`, `gemini`, `foundry`, `azure-openai`, `cloudflare`, `ollama`, `vllm`,
-`llama-cpp`, and `system-one`. The [`evidence assess`](../../reference/evidence-assess.md)
-reference lists each provider's default model, endpoint, and credential environment
-variable. Pass `--api-key-env` to read the key from a different variable. Credentials are
-sent in HTTP headers and are kept out of the archived run.
+Configure project or per-subject evaluation rules in `.evidence/config.toml` and
+`<subject>.evid`:
 
-Claims that cite the exact same text are grouped into a single request, with one question
-per claim. `--questions-per-request` limits the size of a group (default 16), `--jobs`
-sets the number of concurrent requests in flight (default 4), and `--timeout` sets the
-per-request deadline in seconds (default 120).
+```toml
+# .evidence/config.toml
+[extensions.assess.coverage]
+min = 90.0
+allow_broad = false
 
-Split compound claims when assessing them. A claim such as "Erin scored the most points,
-11" makes two separate statements: a `partial` label tells you that one of them lacks
-support, but not which one. If you need to know, make each statement its own claim and
-assess them separately.
-
-## Assessment Records
-
-Results are stored as *evaluation records* managed by Core (under the `assess` namespace)
-and inspected with `evidence assess show TARGET`. For each run, the archive records:
-
-- The run ID
-- The claims assessed
-- The exact versions and ranges of the claim text and citations sent
-- The results, including all four probabilities and the provider's confidence where
-  available
-
-A run covering several evidence IDs shares the same run ID across every pair involved.
-
-An assessment record isn't a certificate. It doesn't prove that a claim is correct, and
-nobody should treat it as a seal of approval. Instead, it records how one assessment was
-performed: what was asked, about which versions, of which model, and what came back.
-Anyone with a public record and archive can inspect and repeat its requests.
-
-The complete run is archived in the project's object store, including the original request
-and response bodies, the endpoint, the requested and returned model identifiers, and any
-request IDs the provider returned. A run is public when all its captured inputs are public. Git or Ledger synchronization can
-share a public run. Confidential runs remain encrypted and replay requires
-the local archive and its project key.
-
-## Replaying a Run
-
-`evidence assess replay` resends every request from a recorded run using the original
-grouping and model, and appends the new results to the assessment records:
-
-```sh
-evidence assess replay summary sha256:RUN_DIGEST
+[extensions.assess.decision]
+provider = "ollama"
+model = "nimble"
+allow_labels = ["supported"]
 ```
 
-`RUN_DIGEST` is a run ID from an assessment record. For a custom endpoint, pass the
-original URL again with `--endpoint`.
+```toml
+# raw-notes.md.evid (primary source: skip coverage & decision gates)
+[meta.assess]
+coverage = false
+decision = false
+```
 
-Replay answers the question "would the same request get the same answer today?" It
-doesn't assess anything new—if the claim or its sources have changed since the run, run
-`citation-correctness` again. Expect some variation: providers can return different
-probabilities for the same request, and a hosted provider must still support the recorded
-model.
+## What `.asse` Records (and Leaves Out)
+
+An `.asse` file (`"$schema" = "https://evidence-cli.github.io/schemas/v1/asse.schema.json"`,
+published at `schemas/asse.schema.json`) is **not a log**. It never stores raw HTTP requests,
+raw HTTP responses, prose excerpts, storage classes, or endpoint URLs. Instead, it stores:
+
+- `snapshot` and `definition` (`sha256:...` digests of the evaluated subject and normalized
+  `.evid` declaration)
+- `[coverage]` counts, `uncovered_lines`, and `[[coverage.broad]]` findings
+- `[decision]` (`kind`, `provider`, `model`, `timestamp`, optional `questions_per_request`)
+  and `[[decision.evidence]]` entries (`id`, `at`, `definition`, `fragment`, `from` references
+  fixed with `@sha256:...` and `fragment` digests, plus `label` and `probabilities` or
+  `refused`)
+
+Because the statement and citation texts are deterministically recoverable from the referenced
+snapshots, an external auditor or independent tool holding those snapshots can verify every
+`fragment` digest and coverage count offline, reconstruct the exact Decision payload, or test
+the same excerpts against a different model—without `evidence assess` itself needing a `replay`
+command.
 
 ## Exit Status
 
-`citation-correctness` exits with status 1 when the API refuses a request, a request
-fails, or a response lacks a valid probability distribution. It records the outcome and
-any response before exiting. Problems with the input, configuration, or object store exit
-with status 2.
+`decision` and `verify` exit with `0` when all active policy gates pass and no entry is
+refused, `1` when an entry is refused or a policy gate fails (after writing `.asse` when
+`--record` or `--output` was requested), and `2` on input, configuration, credential, network,
+or malformed-response errors (writing nothing).

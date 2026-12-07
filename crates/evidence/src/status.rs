@@ -811,7 +811,10 @@ fn current_difference(
     let Some(target) = resolver.ws.resolve_ref(from_pair, reference) else {
         return Some(notice(
             "current-unavailable",
-            format!("`{key}`: `{}` is no longer in the project", reference.target),
+            format!(
+                "`{key}`: `{}` is no longer in the project",
+                reference.target
+            ),
         ));
     };
     let current = match resolver.current(target) {

@@ -1,416 +1,572 @@
-//! Persistence, replay, and peer synchronization through the assessment extension.
+//! `.asse` v1 schema validation, TOML round-trip, storage-independent identity, snapshot
+//! retention without Ledger history pollution, and external re-examination (追試) proof.
 #![cfg(unix)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use evidence_assess::{AssessmentMethod, AssessmentOutcome, AssessmentResult, Assessments};
-use serde_json::json;
 use std::path::{Path, PathBuf};
+use std::thread::{self, JoinHandle};
+use std::time::Duration;
+
+use evidence::Extension as _;
+use evidence::format::ObjectId;
+use evidence_assess::{
+    ASSE_SCHEMA_URL, Assess, AssessReport, AssessRequest, AssessmentFile, BroadFinding,
+    CitedFragment, CoverageAssessment, DecisionAssessment, DecisionLabel, DecisionProbabilities,
+    DecisionSet, DecisionStatus, EvaluatedEvidence, Provider, asse_schema,
+};
+use serde_json::{Value, json};
+use tiny_http::{Header, Method, Response, Server};
 
 mod support;
 use support::Fixture;
 
+fn validate_against_published_schema(toml_text: &str) {
+    let parsed_toml: toml::Value = toml::from_str(toml_text).unwrap();
+    let instance = serde_json::to_value(parsed_toml).unwrap();
+    let schema = asse_schema();
+    let validator = jsonschema::validator_for(&schema).unwrap();
+    let errors: Vec<String> = validator
+        .iter_errors(&instance)
+        .map(|e| format!("{}: {e}", e.instance_path()))
+        .collect();
+    assert!(errors.is_empty(), "schema errors: {errors:?}\n{toml_text}");
+}
+
 fn plain_snapshot(root: &Path, body: &[u8]) -> PathBuf {
-    let hex = evidence::format::ObjectId::of(body).to_hex();
+    let hex = ObjectId::of(body).to_hex();
     root.join(".evidence/objects/blob")
         .join(&hex[..2])
         .join(&hex[2..])
 }
 
-fn write_plain_snapshot(root: &Path, bytes: &[u8]) -> evidence::format::ObjectId {
+fn write_plain_snapshot(root: &Path, bytes: &[u8]) -> ObjectId {
     let path = plain_snapshot(root, bytes);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, bytes).unwrap();
-    evidence::format::ObjectId::of(bytes)
+    ObjectId::of(bytes)
+}
+
+fn mock_server(
+    calls: usize,
+    respond: impl Fn(&Value) -> Value + Send + 'static,
+) -> (String, JoinHandle<Vec<Value>>) {
+    let server = Server::http("127.0.0.1:0").unwrap();
+    let endpoint = format!("http://{}/decision", server.server_addr());
+    let handle =
+        thread::spawn(move || {
+            (0..calls)
+                .map(|_| {
+                    let mut req = server
+                        .recv_timeout(Duration::from_secs(10))
+                        .unwrap()
+                        .expect("request");
+                    assert_eq!(req.method(), &Method::Post);
+                    let body: Value = serde_json::from_reader(req.as_reader()).unwrap();
+                    let out = respond(&body);
+                    req.respond(Response::from_string(out.to_string()).with_header(
+                        Header::from_bytes("Content-Type", "application/json").unwrap(),
+                    ))
+                    .unwrap();
+                    body
+                })
+                .collect()
+        });
+    (endpoint, handle)
 }
 
 #[test]
-fn assessment_archives_record_and_round_trip_without_unmanaged_sidecars() {
-    let f = Fixture::new();
-    f.pipeline();
-    f.write(".evidence/config.toml", "[store]\nencryption = false\n");
-    let report = f.update(|_| {});
-    assert!(!report.has_failures());
+fn asse_v1_toml_round_trips_and_validates_against_asse_schema() {
+    let snap = ObjectId::of(b"subject-bytes");
+    let def = ObjectId::of(b"evid-definition");
+    let entry_def = ObjectId::of(b"entry-def");
+    let stmt_frag = ObjectId::of(b"statement-text");
+    let cite_snap = ObjectId::of(b"cited-source");
+    let cite_frag = ObjectId::of(b"cited-excerpt");
+    let ts: jiff::Timestamp = "2026-12-07T00:00:00Z".parse().unwrap();
 
-    let mut project = f.project();
-    let captured =
-        Assessments::capture(&mut project, &[("triage".into(), "findings".into())]).unwrap();
-    let [claim] = captured.as_slice() else {
-        panic!("expected one captured claim, found {captured:?}");
+    // Single `[decision]` form with defaults omitted.
+    let single = AssessmentFile {
+        schema_url: ASSE_SCHEMA_URL.into(),
+        subject: None,
+        snapshot: snap,
+        definition: def,
+        coverage: Some(CoverageAssessment {
+            broad_share: 0.5,
+            broad_min_lines: 40,
+            matched: 4,
+            stale: 0,
+            broken: 0,
+            uncovered: 2,
+            narrow_matched: 4,
+            uncovered_lines: vec!["1-2".into()],
+            broad: vec![BroadFinding {
+                id: Some("alice".into()),
+                at: Some("heading:## Alice".parse().unwrap()),
+                from: Some(
+                    format!("./scores.csv@{cite_snap}#lines:1-60")
+                        .parse()
+                        .unwrap(),
+                ),
+                lines: "1-60".into(),
+                selected: 60,
+                total: 60,
+            }],
+        }),
+        decision: DecisionSet(vec![DecisionAssessment {
+            kind: "citation-correctness".into(),
+            provider: Provider::Jev,
+            model: "jev-1.14.0".into(),
+            timestamp: ts,
+            questions_per_request: None,
+            evidence: vec![
+                EvaluatedEvidence {
+                    id: Some("total".into()),
+                    at: Some("heading:## Total".parse().unwrap()),
+                    definition: entry_def,
+                    fragment: stmt_frag,
+                    status: DecisionStatus::Assessed,
+                    label: Some(DecisionLabel::Supported),
+                    confidence: Some(0.92),
+                    probabilities: Some(DecisionProbabilities {
+                        supported: 0.94,
+                        partial: 0.03,
+                        insufficient: 0.02,
+                        contradicted: 0.01,
+                    }),
+                    from: vec![CitedFragment {
+                        reference: format!("./total.txt@{cite_snap}").parse().unwrap(),
+                        fragment: cite_frag,
+                    }],
+                },
+                EvaluatedEvidence {
+                    id: Some("alice".into()),
+                    at: Some("heading:## Alice".parse().unwrap()),
+                    definition: entry_def,
+                    fragment: stmt_frag,
+                    status: DecisionStatus::Refused,
+                    label: None,
+                    confidence: None,
+                    probabilities: None,
+                    from: vec![CitedFragment {
+                        reference: format!("./scores.csv@{cite_snap}#lines:3").parse().unwrap(),
+                        fragment: cite_frag,
+                    }],
+                },
+            ],
+        }]),
     };
-    assert!(claim.statement.contains("CVE-1 is high severity."));
-    let citation: serde_json::Value = serde_json::from_str(&claim.citations[0]).unwrap();
-    assert_eq!(citation["id"], "CVE-1");
-    let verdict = json!({"supported": citation["severity"] == "high"});
-    let assessment = Assessments::record(
-        &mut project,
-        AssessmentMethod {
-            kind: "severity-check".into(),
-            evaluator: "local-json-check".into(),
-            model: None,
-        },
-        json!({"severity": citation["severity"]}),
-        vec![AssessmentResult {
-            target: claim.target.clone(),
-            request: 0,
-            question: "severity".into(),
-            outcome: AssessmentOutcome::Assessed { value: verdict },
-        }],
-    )
-    .unwrap();
-    assert!(!f.root.join("reports/triage.md.asse").exists());
 
-    let triage = project.pair("triage").unwrap();
-    let assessments = Assessments::new(&project);
-    let view = serde_json::to_value(assessments.file(triage).unwrap().unwrap()).unwrap();
-    assert_eq!(view["runs"][0]["id"], assessment.to_string());
-    assert_eq!(
-        view["runs"][0]["results"][0]["value"],
-        json!({"supported": true})
-    );
+    let toml_text = single.to_toml().unwrap();
+    assert!(toml_text.contains("[decision]\n"), "{toml_text}");
+    assert!(!toml_text.contains("broad_share"), "{toml_text}");
+    assert!(!toml_text.contains("stale ="), "{toml_text}");
+    validate_against_published_schema(&toml_text);
+    assert_eq!(AssessmentFile::parse(&toml_text).unwrap(), single);
 
-    let archive = assessments.archive(triage, assessment).unwrap();
-    assert_eq!(archive.results.len(), 1);
-    assert_eq!(archive.results[0].target, claim.target);
-    assert_eq!(archive.exchange, json!({"severity": "high"}));
-    assert_eq!(archive.method.evaluator, "local-json-check");
-    assert!(
-        assessments
-            .archive(project.pair("high").unwrap(), assessment)
-            .is_err()
-    );
+    // Multiple `[[decision]]` cross-evaluations also round-trip and satisfy the schema.
+    let mut multi = single.clone();
+    multi.subject = Some("../summary.md".into());
+    multi.decision.0.push(DecisionAssessment {
+        kind: "citation-correctness".into(),
+        provider: Provider::Gemini,
+        model: "gemini-decision-1".into(),
+        timestamp: ts,
+        questions_per_request: Some(4),
+        evidence: single.decision.0[0].evidence.clone(),
+    });
+    let multi_toml = multi.to_toml().unwrap();
+    assert!(multi_toml.contains("[[decision]]\n"), "{multi_toml}");
+    validate_against_published_schema(&multi_toml);
+    assert_eq!(AssessmentFile::parse(&multi_toml).unwrap(), multi);
 }
 
 #[test]
-fn assessment_capture_uses_the_exact_directory_revision_named_by_a_citation() {
-    let fx = Fixture::new();
-    let old = "# Manual\n\nUse the north door.\n";
-    let new = "# Manual\n\nUse the south door.\n";
-    fx.write("manual/notes.md", old);
-    fx.write(
-        "manual.evid",
-        "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = 'manual'\nformat = 'directory'\n",
-    );
-    fx.write("report.md", "The directions changed.\n");
-    let definition = r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
-id = "report"
+fn asse_parser_rejects_broken_invariants_and_unfixed_references() {
+    let snap = ObjectId::of(b"s");
+    let def = ObjectId::of(b"d");
+    let frag = ObjectId::of(b"f");
+    let valid = format!(
+        r#""$schema" = "{ASSE_SCHEMA_URL}"
+snapshot = "{snap}"
+definition = "{def}"
 
-[evidence]
-id = "directions"
-at = "lines:1"
-from = ["manual:notes.md"]
-"#;
-    fx.write("report.md.evid", definition);
-    let targets = [("report".into(), "directions".into())];
-    let first = Assessments::capture(&mut fx.project(), &targets).unwrap();
-    assert_eq!(first[0].citations, [old]);
-    let historical = &first[0].target.citations[0];
-    assert_eq!(
-        historical.fragment,
-        evidence::format::ObjectId::of(old.as_bytes())
-    );
+[decision]
+kind = "citation-correctness"
+provider = "jev"
+model = "jev-1.14.0"
+timestamp = "2026-12-07T00:00:00Z"
 
-    fx.write("manual/notes.md", new);
-    fx.write(
-        "report.md.evid",
-        &definition.replace(
-            r#"["manual:notes.md"]"#,
-            &format!(
-                r#"["manual:notes.md@{}", "manual:notes.md"]"#,
-                historical.snapshot
-            ),
-        ),
+[[decision.evidence]]
+id = "c1"
+definition = "{def}"
+fragment = "{frag}"
+status = "assessed"
+label = "supported"
+probabilities = {{ supported = 0.9, partial = 0.05, insufficient = 0.03, contradicted = 0.02 }}
+from = [{{ ref = "src.txt@{snap}", fragment = "{frag}" }}]
+"#
     );
-    let captured = Assessments::capture(&mut fx.project(), &targets).unwrap();
-    assert_eq!(captured[0].citations, [old, new]);
-    let revisions = &captured[0].target.citations;
-    assert_eq!(revisions[0].snapshot, historical.snapshot);
-    assert_eq!(revisions[0].fragment, historical.fragment);
-    assert_eq!(revisions[0].path.as_deref(), Some("notes.md"));
-    assert_ne!(revisions[1].snapshot, historical.snapshot);
-    assert_eq!(
-        revisions[1].fragment,
-        evidence::format::ObjectId::of(new.as_bytes())
-    );
-    assert_eq!(fx.read("manual/notes.md"), new);
+    assert!(AssessmentFile::parse(&valid).is_ok());
+
+    // Unfixed `from` reference (missing `@sha256:...`) is rejected.
+    let unfixed = valid.replace(&format!("src.txt@{snap}"), "src.txt");
+    assert!(AssessmentFile::parse(&unfixed).is_err());
+
+    // Wrong `$schema` is rejected.
+    let bad_schema = valid.replace(ASSE_SCHEMA_URL, "https://example.com/other.json");
+    assert!(AssessmentFile::parse(&bad_schema).is_err());
+
+    // Unknown field is rejected.
+    let extra = format!("extra = 1\n{valid}");
+    assert!(AssessmentFile::parse(&extra).is_err());
+
+    // `status = "refused"` with `label` set is rejected.
+    let bad_refused = valid.replace("status = \"assessed\"", "status = \"refused\"");
+    assert!(AssessmentFile::parse(&bad_refused).is_err());
 }
 
 #[test]
-fn assessment_publication_requires_all_captured_snapshots_and_syncs_across_peers() {
-    use evidence::Error;
-
+fn recorded_asse_enables_external_reexamination_after_edits_and_gc_without_polluting_ledger_history()
+ {
     let fx = Fixture::new();
     fx.write(".evidence/config.toml", "[store]\nencryption = false\n");
-    fx.write("source.txt", "approved\n");
+    let old_notes = "# Manual\n\nUse the north door.\n";
+    fx.write("manual/notes.md", old_notes);
     fx.write(
-        "source.txt.evid",
-        "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = 'source'\n",
+        "manual.evid",
+        "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = 'manual'\nformat = 'directory'\nvisibility = 'public'\n",
     );
-    for (id, statement) in [("a", "approved\n"), ("b", "pending\n")] {
-        fx.write(&format!("{id}.txt"), statement);
-        fx.write(
-            &format!("{id}.txt.evid"),
-            &format!(
-                "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = {id:?}\n[evidence]\nid = 'status'\nfrom = 'source'\n"
-            ),
-        );
-    }
-    let mut project = fx.project().at("2026-05-10T01:00:00Z".parse().unwrap());
-    let method = AssessmentMethod {
-        kind: "status-check".into(),
-        evaluator: "local-exact-match".into(),
-        model: None,
-    };
-    let exchange = json!({"operation": "exact-match"});
-    let empty =
-        Assessments::record(&mut project, method.clone(), exchange.clone(), vec![]).unwrap_err();
-    assert!(
-        matches!(empty, Error::Invalid(message) if message == "an assessment must have at least one result")
+    let report_body =
+        "# Header\n\nIntro without citation.\n\n## Directions\n\nUse the north door.\n";
+    fx.write("report.md", report_body);
+    fx.write(
+        "report.md.evid",
+        r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "report"
+visibility = "public"
+
+[[evidence]]
+id = "directions"
+at = "heading:## Directions"
+from = ["manual:notes.md#lines:3"]
+"#,
     );
-    let captured = Assessments::capture(
-        &mut project,
-        &[("a".into(), "status".into()), ("b".into(), "status".into())],
-    )
-    .unwrap();
-    let mut results = captured
-        .into_iter()
-        .enumerate()
-        .map(|(index, capture)| AssessmentResult {
-            target: capture.target,
-            request: index,
-            question: "status".into(),
-            outcome: AssessmentOutcome::Assessed {
-                value: json!({"matches": capture.statement == capture.citations[0]}),
-            },
+
+    // Pin initial versions and record the exact history length before `verify --record`.
+    let before_log_len = {
+        let mut p = fx.project();
+        p.pin(&evidence::PinOptions {
+            targets: vec!["manual".into(), "report".into()],
+            ..Default::default()
         })
-        .collect::<Vec<_>>();
-    let missing = results[1].target.statement.snapshot;
-    let snapshot = plain_snapshot(&fx.root, b"pending\n");
-    assert_eq!(std::fs::read(&snapshot).unwrap(), b"pending\n");
-    assert_eq!(missing, evidence::format::ObjectId::of(b"pending\n"));
-    results[1].target.statement.storage = None;
-    std::fs::remove_file(&snapshot).unwrap();
-    let attempt = Assessments::record(
-        &mut project,
-        method.clone(),
-        exchange.clone(),
-        results.clone(),
-    )
-    .unwrap_err();
-    assert!(matches!(attempt, Error::Conflict(message)
-        if message == format!("snapshot {missing} is no longer available")));
-    for id in ["a", "b"] {
-        assert!(
-            Assessments::new(&project)
-                .file(project.pair(id).unwrap())
-                .unwrap()
-                .is_none()
-        );
-    }
+        .unwrap();
+        p.version_log("report", None, false).unwrap().len()
+    };
 
-    std::fs::write(snapshot, b"pending\n").unwrap();
-    results[1].target.statement.storage = Some(evidence::format::SnapshotStorage::Plain);
-    let recorded = Assessments::record(
-        &mut project,
-        method.clone(),
-        exchange.clone(),
-        results.clone(),
-    )
-    .unwrap();
-    let duplicate = Assessments::record(
-        &mut project,
-        method.clone(),
-        exchange.clone(),
-        results.clone(),
-    )
-    .unwrap();
-    assert_eq!(duplicate, recorded);
-    for (index, id) in ["a", "b"].into_iter().enumerate() {
-        let pair = project.pair(id).unwrap();
-        let file = Assessments::new(&project).file(pair).unwrap().unwrap();
-        assert_eq!(file.runs.len(), 1);
-        assert_eq!(file.runs[0].id, recorded);
-        assert_eq!(file.runs[0].results, [results[index].clone()]);
-        let archive = Assessments::new(&project).archive(pair, recorded).unwrap();
-        assert_eq!(archive.exchange, exchange);
-        assert_eq!(archive.results, results);
-    }
+    let (endpoint, captured_requests) = mock_server(1, |_| {
+        json!({
+            "answers": {
+                "q0": {
+                    "type": "choice",
+                    "choice": "supported",
+                    "confidence": 0.95,
+                    "probabilities": {
+                        "supported": 0.96,
+                        "partial": 0.02,
+                        "insufficient": 0.01,
+                        "contradicted": 0.01
+                    }
+                }
+            }
+        })
+    });
 
-    for id in ["source", "a", "b"] {
-        let path = format!("{id}.txt.evid");
-        let definition = fx.read(&path);
-        fx.write(
-            &path,
-            &format!("visibility = \"public\"\n{definition}"),
-        );
-    }
-    project.reload().unwrap();
-    assert!(
-        project
-            .pin(&evidence::PinOptions {
-                targets: vec!["source".into(), "a".into(), "b".into()],
-                ..evidence::PinOptions::default()
-            })
-            .unwrap()
-            .recorded
-    );
-    let peer = tempfile::tempdir().unwrap();
-    let (_, report) = evidence::distributed::clone_peer(
-        peer.path(),
-        fx.root.to_str().unwrap(),
-        Some(std::path::Path::new("reader")),
-    )
-    .unwrap();
-    assert!(!report.has_failures());
-    let mut copy = evidence::Project::open(&peer.path().join("reader")).unwrap();
-    assert!(!copy.root().join("a.txt.asse").exists());
-    assert!(!copy.root().join(".evidence/assessments").exists());
+    let assess = Assess {
+        provider: Some(Provider::SystemOne),
+        endpoint: Some(endpoint),
+        model: Some("verifier-1".into()),
+        ..Assess::default()
+    };
+    let report = assess
+        .call(
+            &fx.root,
+            AssessRequest::Verify {
+                targets: vec!["report".into()],
+                record: true,
+                output: None,
+                no_coverage: false,
+                no_decision: false,
+                min_coverage: None,
+                narrow_min: None,
+                disallow_broad: false,
+                questions_per_request: None,
+            },
+        )
+        .unwrap();
+    let AssessReport::Verify { passed, pairs } = report else {
+        panic!("expected Verify report");
+    };
+    assert!(passed);
+    assert_eq!(pairs.len(), 1);
+    let original_requests = captured_requests.join().unwrap();
+    assert_eq!(original_requests.len(), 1);
+
+    let asse_path = fx.root.join("report.md.asse");
+    assert!(asse_path.is_file());
+    let asse_raw = std::fs::read_to_string(&asse_path).unwrap();
+    validate_against_published_schema(&asse_raw);
+    // `.asse` must NOT embed raw prose or endpoints.
+    assert!(!asse_raw.contains("Use the north door."));
+    assert!(!asse_raw.contains("127.0.0.1"));
+
+    // Ledger history of `report` was NOT polluted with a fake `Define` commit!
     {
-        let pair = copy.pair("a").unwrap();
+        let p = fx.project();
         assert_eq!(
-            Assessments::new(&copy).file(pair).unwrap().unwrap().runs[0].id,
-            recorded
-        );
-        assert_eq!(
-            Assessments::new(&copy)
-                .archive(pair, recorded)
-                .unwrap()
-                .results,
-            results
-        );
-    }
-    let replay = Assessments::record_replay(
-        &mut copy,
-        "a",
-        recorded,
-        method.clone(),
-        json!({"peer_replay_of": recorded}),
-        results.clone(),
-    )
-    .unwrap();
-    assert_ne!(replay, recorded);
-    assert_eq!(
-        Assessments::new(&copy)
-            .archive(copy.pair("a").unwrap(), replay)
-            .unwrap()
-            .results,
-        results
-    );
-
-    let later_exchange = json!({"operation": "exact-match", "attempt": 2});
-    let later = Assessments::record(
-        &mut project,
-        method,
-        later_exchange.clone(),
-        results.clone(),
-    )
-    .unwrap();
-    assert_ne!(later, recorded);
-    for id in ["a", "b"] {
-        let pair = project.pair(id).unwrap();
-        let file = Assessments::new(&project).file(pair).unwrap().unwrap();
-        let ids: Vec<_> = file.runs.iter().map(|run| run.id).collect();
-        assert_eq!(ids.len(), 2);
-        assert!(ids.contains(&recorded));
-        assert!(ids.contains(&later));
-        assert_eq!(
-            Assessments::new(&project)
-                .archive(pair, later)
-                .unwrap()
-                .exchange,
-            later_exchange
+            p.version_log("report", None, false).unwrap().len(),
+            before_log_len
         );
     }
 
-    let unused = b"unreferenced draft\n";
+    // Overwrite both working tree files, re-pin `report` and `manual` to new content, and prune
+    // unreferenced objects (`drop_history = true`).
+    let unused = b"orphan draft\n";
     write_plain_snapshot(&fx.root, unused);
-    for (id, body) in [
-        ("source", "new source\n"),
-        ("a", "new first statement\n"),
-        ("b", "new second statement\n"),
-    ] {
-        fx.write(&format!("{id}.txt"), body);
-    }
-    let prune = project.prune_store(true).unwrap();
-    assert!(prune.removed >= 1, "{prune:?}");
+    fx.write("manual/notes.md", "# Manual\n\nUse the south door.\n");
+    fx.write(
+        "report.md",
+        "# Header\n\n## Directions\n\nUse the south door.\n",
+    );
+    let mut project = fx.project();
+    project
+        .pin(&evidence::PinOptions {
+            targets: vec!["manual".into(), "report".into()],
+            ..Default::default()
+        })
+        .unwrap();
+    let pruned = project.prune_store(true).unwrap();
+    assert!(pruned.removed >= 1);
     assert!(!plain_snapshot(&fx.root, unused).exists());
-    for (index, id) in ["a", "b"].into_iter().enumerate() {
-        let pair = project.pair(id).unwrap();
-        for run in [recorded, later] {
-            assert_eq!(
-                Assessments::new(&project)
-                    .archive(pair, run)
-                    .unwrap()
-                    .results,
-                results
-            );
-        }
-        let target = &results[index].target;
-        let old_statement = project
-            .snapshot_text(&target.statement.snapshot.to_string())
-            .unwrap();
-        assert_eq!(old_statement, ["approved\n", "pending\n"][index]);
-        assert_eq!(
-            project
-                .snapshot_text(&target.citations[0].snapshot.to_string())
-                .unwrap(),
-            "approved\n"
-        );
-    }
+
+    // External re-examination (追試): Using ONLY `report.md.asse` + the retained snapshots in
+    // `project`, verify exact fragment hashes and reconstruct the exact Decision payload!
+    let asse = AssessmentFile::read(&asse_path).unwrap().unwrap();
+    let cov = asse.coverage.as_ref().unwrap();
+    assert_eq!(cov.matched, 2);
+    assert_eq!(cov.uncovered, 2);
+    assert_eq!(cov.uncovered_lines, vec!["1-4"]);
+
+    let inspect = project.inspect();
+    let evaluated_subject = inspect
+        .subject(
+            "report",
+            evidence::format::RefVersion::Revision(asse.snapshot),
+        )
+        .unwrap();
+    let subject_text = evaluated_subject.text(None).unwrap();
+    assert_eq!(subject_text, report_body);
+
+    let dec = &asse.decision.as_slice()[0];
+    assert_eq!(dec.provider, Provider::SystemOne);
+    assert_eq!(dec.model, "verifier-1");
+    let entry = &dec.evidence[0];
+    let extracted_stmt = entry.at.as_ref().unwrap().extract(&subject_text).unwrap();
+    assert_eq!(ObjectId::of(extracted_stmt.as_bytes()), entry.fragment);
+
+    let ground = &entry.from[0];
+    let cited_rev = ground.reference.revision().unwrap();
+    let evaluated_cited = inspect
+        .subject(
+            ground.reference.target(),
+            evidence::format::RefVersion::Revision(cited_rev),
+        )
+        .unwrap();
+    let cited_file_text = evaluated_cited.text(ground.reference.path()).unwrap();
+    let extracted_cite = ground
+        .reference
+        .selector()
+        .unwrap()
+        .extract(&cited_file_text)
+        .unwrap();
+    assert_eq!(ObjectId::of(extracted_cite.as_bytes()), ground.fragment);
+
+    // The reconstructed `state` matches the original Decision API request byte-for-byte.
+    assert_eq!(
+        original_requests[0]["state"],
+        json!({
+            "claims": [extracted_stmt],
+            "citations": [extracted_cite],
+        })
+    );
 }
 
 #[test]
-fn assessment_replay_checks_the_archives_digest() {
-    let f = Fixture::new();
-    f.pipeline();
-    f.write(".evidence/config.toml", "[store]\nencryption = false\n");
-    assert!(!f.update(|_| {}).has_failures());
-    let mut project = f.project();
-    let claim = Assessments::capture(&mut project, &[("triage".into(), "findings".into())])
-        .unwrap()
-        .pop()
-        .unwrap();
-    let citation: serde_json::Value = serde_json::from_str(&claim.citations[0]).unwrap();
-    let assessment = Assessments::record(
-        &mut project,
-        AssessmentMethod {
-            kind: "severity-check".into(),
-            evaluator: "local-json-check".into(),
-            model: None,
-        },
-        json!({"citation": citation}),
-        vec![AssessmentResult {
-            target: claim.target,
-            request: 0,
-            question: "severity".into(),
-            outcome: AssessmentOutcome::Assessed {
-                value: json!(citation["severity"] == "high"),
-            },
-        }],
-    )
-    .unwrap();
-    let triage = project.pair("triage").unwrap();
-    let archive = Assessments::new(&project)
-        .archive(triage, assessment)
-        .unwrap();
-    assert_eq!(archive.results.len(), 1);
-    assert_eq!(archive.exchange["citation"]["id"], "CVE-1");
-    let original = serde_json::to_vec(&archive).unwrap();
-    assert_eq!(evidence::format::ObjectId::of(&original), assessment);
-    let path = plain_snapshot(&f.root, &original);
-    std::fs::write(&path, b"damaged archive bytes").unwrap();
-    let error = Assessments::new(&project)
-        .archive(triage, assessment)
-        .unwrap_err();
-    assert!(
-        error.digest_mismatch() || error.to_string().contains("corrupt"),
-        "{error}"
-    );
-    std::fs::write(path, original).unwrap();
-    assert_eq!(
-        Assessments::new(&project)
-            .archive(triage, assessment)
+fn asse_content_is_identical_across_encrypted_and_plaintext_stores() {
+    let run_in_store = |encrypted: bool| -> String {
+        let fx = Fixture::new();
+        fx.write(
+            ".evidence/config.toml",
+            &format!("[store]\nencryption = {encrypted}\n"),
+        );
+        fx.write("src.txt", "alpha = 42\n");
+        fx.write(
+            "src.txt.evid",
+            "\"$schema\" = 'https://evidence-cli.github.io/schemas/v1/evid.schema.json'\nid = 'src'\n",
+        );
+        fx.write("doc.md", "Alpha is 42.\n");
+        fx.write(
+            "doc.md.evid",
+            r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "doc"
+
+[evidence]
+id = "alpha"
+from = "src#lines:1"
+"#,
+        );
+        let (endpoint, worker) = mock_server(1, |_| {
+            json!({
+                "answers": {
+                    "q0": {
+                        "type": "choice",
+                        "choice": "supported",
+                        "probabilities": {
+                            "supported": 0.9, "partial": 0.05, "insufficient": 0.03, "contradicted": 0.02
+                        }
+                    }
+                }
+            })
+        });
+        let assess = Assess {
+            provider: Some(Provider::SystemOne),
+            endpoint: Some(endpoint),
+            model: Some("det-model".into()),
+            allow_confidential: true,
+            ..Assess::default()
+        };
+        assess
+            .call(
+                &fx.root,
+                AssessRequest::Verify {
+                    targets: vec!["doc".into()],
+                    record: true,
+                    output: None,
+                    no_coverage: false,
+                    no_decision: false,
+                    min_coverage: None,
+                    narrow_min: None,
+                    disallow_broad: false,
+                    questions_per_request: None,
+                },
+            )
+            .unwrap();
+        worker.join().unwrap();
+        let mut parsed = AssessmentFile::read(&fx.root.join("doc.md.asse"))
             .unwrap()
-            .version,
-        1
+            .unwrap();
+        // Normalize self-reported wall-clock timestamp to compare pure content structure.
+        parsed.decision.0[0].timestamp = "2026-12-07T00:00:00Z".parse().unwrap();
+        parsed.to_toml().unwrap()
+    };
+
+    assert_eq!(run_in_store(true), run_in_store(false));
+}
+
+#[test]
+fn verify_honors_config_and_meta_assess_policies() {
+    let fx = Fixture::new();
+    fx.write(
+        ".evidence/config.toml",
+        r#"[store]
+encryption = false
+
+[extensions.assess.coverage]
+min = 80.0
+allow_broad = false
+
+[extensions.assess.decision]
+allow_labels = ["supported"]
+"#,
     );
+    fx.write("primary.md", "Primary source with no citations.\n");
+    fx.write(
+        "primary.md.evid",
+        r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "primary"
+
+[meta.assess]
+coverage = false
+decision = false
+"#,
+    );
+    fx.write("derived.md", "Claim line.\nUncovered line.\n");
+    fx.write(
+        "derived.md.evid",
+        r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "derived"
+
+[evidence]
+id = "c1"
+at = "lines:1"
+from = "primary#lines:1"
+"#,
+    );
+    let (endpoint, worker) = mock_server(1, |_| {
+        json!({
+            "answers": {
+                "q0": {
+                    "type": "choice",
+                    "choice": "contradicted",
+                    "probabilities": {
+                        "supported": 0.05, "partial": 0.05, "insufficient": 0.1, "contradicted": 0.8
+                    }
+                }
+            }
+        })
+    });
+    let out_dir = tempfile::tempdir().unwrap();
+    let assess = Assess {
+        provider: Some(Provider::SystemOne),
+        endpoint: Some(endpoint),
+        model: Some("policy-model".into()),
+        ..Assess::default()
+    };
+    let report = assess
+        .call(
+            &fx.root,
+            AssessRequest::Verify {
+                targets: vec![],
+                record: false,
+                output: Some(out_dir.path().to_path_buf()),
+                no_coverage: false,
+                no_decision: false,
+                min_coverage: None,
+                narrow_min: None,
+                disallow_broad: false,
+                questions_per_request: None,
+            },
+        )
+        .unwrap();
+    worker.join().unwrap();
+
+    // `--record` was false so no in-project `.asse` files exist, while `--output` wrote both.
+    assert!(!fx.root.join("primary.md.asse").exists());
+    assert!(!fx.root.join("derived.md.asse").exists());
+    assert!(out_dir.path().join("primary.md.asse").is_file());
+    assert!(out_dir.path().join("derived.md.asse").is_file());
+
+    let AssessReport::Verify { passed, pairs } = report else {
+        panic!("expected Verify report");
+    };
+    assert!(!passed);
+    let primary = pairs.iter().find(|p| p.id == "primary").unwrap();
+    assert!(primary.passed);
+    assert!(primary.report.coverage.is_none());
+    assert!(primary.report.decision.is_empty());
+
+    let derived = pairs.iter().find(|p| p.id == "derived").unwrap();
+    assert!(!derived.passed);
+    assert_eq!(derived.reasons.len(), 2, "{:?}", derived.reasons);
+    assert!(derived.reasons[0].contains("below minimum 80.0%"));
+    assert!(derived.reasons[1].contains("disallowed label `contradicted`"));
 }

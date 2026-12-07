@@ -153,7 +153,15 @@ mod tests {
 
     #[test]
     fn rejects_unknown_and_malformed() {
-        for bad in ["{nope}", "{output", "a}b", "{input.}", "{env.}", "{locate.}", "{}"] {
+        for bad in [
+            "{nope}",
+            "{output",
+            "a}b",
+            "{input.}",
+            "{env.}",
+            "{locate.}",
+            "{}",
+        ] {
             assert!(expand(bad, lookup).is_err(), "{bad}");
         }
     }

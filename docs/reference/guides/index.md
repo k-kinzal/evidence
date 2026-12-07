@@ -68,7 +68,7 @@ replaced with short example paths such as `/work/triage`. Messages quoted under 
 the diagnostics reported when that key is invalid, so you can search a guide for the text
 of an error.
 
-The JSON Schemas `schemas/v1/evid.schema.json` and `schemas/config.schema.json` in the
-Evidence repository are generated from the same types that `evidence` reads. Point a TOML
-editor that supports JSON Schema at them to get completion and validation for both kinds
-of files while you type.
+The JSON Schemas `schemas/evid.schema.json`, `schemas/asse.schema.json`, and
+`schemas/config.schema.json` in the Evidence repository are generated from the same types
+that `evidence` and `evidence-assess` read. Point a TOML editor that supports JSON Schema at
+them to get completion and validation while you type.

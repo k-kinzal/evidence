@@ -5,13 +5,17 @@ visibility = "public"
 
 [[evidence]]
 id = "index"
-at = "lines:17-67"
-from = ["spec.extensions#heading:### Derived Records", "spec.ledger#heading:## The Object Store"]
-note = "Keeps a local record of the payload and input identities for garbage collection."
+at = "lines:19-130"
+from = [
+  "spec.extensions#heading:### Derived Records",
+  "spec.verification#heading:## Assessment Records",
+  "spec.ledger#heading:## The Object Store",
+]
+note = "Keeps local attachment and snapshot-retention indices for garbage collection."
 
 [[evidence]]
 id = "public-links"
-at = "lines:69-127"
+at = "lines:132-254"
 from = [
   "spec.extensions#heading:### Derived Records",
   "agents#heading:#### Identity",
@@ -21,25 +25,20 @@ note = "Publishes verified public bytes and checks the content address on reads.
 
 [[evidence]]
 id = "store"
-at = "lines:187-273"
+at = "lines:256-495"
 from = [
   "spec.extensions#heading:### Derived Records",
+  "spec.verification#heading:## Assessment Records",
   "agents#heading:#### Security",
   "spec.model#heading:## Confidentiality",
 ]
-note = "Stores the payload using the most restrictive input class and preserves existing confidentiality on recovery."
+note = "Freezes subject and span snapshots, retains sidecar snapshots without mutating subject Ledger history, stages worktree sidecars, and stores derived payloads using the most restrictive input class."
 
 [[evidence]]
 id = "adoption"
-at = "lines:275-332"
+at = "lines:497-563"
 from = ["spec.extensions#heading:### Derived Records", "spec.ledger#heading:## Atomicity"]
-note = "Adopts the registrations and companion files under one writer lock and journal."
-
-[[evidence]]
-id = "local-metadata"
-at = "lines:334-373"
-from = ["spec.extensions#heading:### Derived Records", "agents#heading:#### Security"]
-note = "Seals and authenticates local metadata under the project key and caller context."
+note = "Adopts snapshot retentions, derived attachments, and companion files atomically under one writer lock and journal."
 
 [meta]
 title = "crates/evidence/src/attachments.rs"

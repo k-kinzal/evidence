@@ -70,8 +70,7 @@ pub(crate) fn publish(
 
     let dek = EncryptionKey::random().map_err(|e| replay_io(&e))?;
     let body_ctx = body_context(&pair.id);
-    let Some(replay_object) =
-        publish_body(layout, &encrypted, object, state, &dek, &body_ctx)?
+    let Some(replay_object) = publish_body(layout, &encrypted, object, state, &dek, &body_ctx)?
     else {
         return Ok(None);
     };

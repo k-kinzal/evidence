@@ -76,16 +76,8 @@ fn yaml_rejects_ambiguous_or_non_json_documents() {
             "{invalid:?}"
         );
     }
-    assert!(
-        Selector::Yaml("/a/~2".into())
-            .resolve("a: 1")
-            .is_err()
-    );
-    assert!(
-        Selector::Yaml("/a/01".into())
-            .resolve("a: [1,2]")
-            .is_err()
-    );
+    assert!(Selector::Yaml("/a/~2".into()).resolve("a: 1").is_err());
+    assert!(Selector::Yaml("/a/01".into()).resolve("a: [1,2]").is_err());
 }
 
 #[test]
@@ -101,15 +93,11 @@ fn toml_pointers_cover_dotted_keys_inline_values_and_tables() {
         table.resolve_with_content("[first]\na=16").unwrap().1
     );
     assert_eq!(
-        Selector::Toml("/workers/1".into())
-            .extract(toml)
-            .unwrap(),
+        Selector::Toml("/workers/1".into()).extract(toml).unwrap(),
         "[[workers]]\nid = 2"
     );
     assert_eq!(
-        Selector::Toml("/workers".into())
-            .extract(toml)
-            .unwrap(),
+        Selector::Toml("/workers".into()).extract(toml).unwrap(),
         "[[workers]]\nid = 1\n\n[[workers]]\nid = 2"
     );
     assert!(matches!(
@@ -255,12 +243,7 @@ fn text_directives_use_exact_source_and_refuse_multiple_matching_ranges() {
     let md = "# Heading\n\nHere is *青*, and **白** after it.\n";
     let selector = Selector::Text("#:~:text=%2A%E9%9D%92%2A,%2A%2A%E7%99%BD%2A%2A".into());
     assert_eq!(selector.extract(md).unwrap(), "*青*, and **白**");
-    assert_eq!(
-        Selector::Text("text=%2C".into())
-            .extract(md)
-            .unwrap(),
-        ","
-    );
+    assert_eq!(Selector::Text("text=%2C".into()).extract(md).unwrap(), ",");
     assert!(matches!(
         Selector::Text("text=aa".into()).resolve("aaa"),
         Err(SelectError::AmbiguousSelection(_, _))
@@ -270,14 +253,6 @@ fn text_directives_use_exact_source_and_refuse_multiple_matching_ranges() {
             .resolve("start end and end")
             .is_err()
     );
-    assert!(
-        Selector::Text("text=%E9".into())
-            .resolve(md)
-            .is_err()
-    );
-    assert!(
-        Selector::Text("text=%Q0".into())
-            .resolve(md)
-            .is_err()
-    );
+    assert!(Selector::Text("text=%E9".into()).resolve(md).is_err());
+    assert!(Selector::Text("text=%Q0".into()).resolve(md).is_err());
 }

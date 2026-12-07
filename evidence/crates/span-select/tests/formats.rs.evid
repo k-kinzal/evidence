@@ -35,13 +35,13 @@ note = "Checks unique explicit HTML element ranges and ambiguous or implicit end
 
 [[evidence]]
 id = "tables"
-at = "lines:224-252"
+at = "lines:207-239"
 from = ["spec.interfaces#heading:### Delimited Records", "code.span-select.delimited"]
 note = "Checks CSV and TSV ranges, field values, and multiline quoted records."
 
 [[evidence]]
 id = "text"
-at = "lines:254-283"
+at = "lines:241-258"
 from = ["spec.interfaces#heading:### Text Fragments", "code.span-select.text_fragment"]
 note = "Checks UTF-8 text directives, percent escapes, and ambiguous ranges."
 

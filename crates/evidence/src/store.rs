@@ -104,5 +104,9 @@ pub(crate) fn prune_locked(
     roots.extend(persisted.into_iter().map(|(id, kind)| (id, kind, None)));
     let attachments = crate::attachments::load(layout)?;
     roots.extend(crate::attachments::roots(&attachments).map(|(id, class)| (id, None, class)));
+    let retentions = crate::attachments::load_retentions(layout)?;
+    roots.extend(
+        crate::attachments::retention_roots(&retentions).map(|(id, class)| (id, None, class)),
+    );
     Ok(layout.store()?.prune_roots(roots)?)
 }

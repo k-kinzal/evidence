@@ -29,12 +29,12 @@ note = "Restates Coverage: claim, usage, and requirement coverage count lines, `
 id = "citation-assessment"
 at = "lines:16-19"
 from = [
-  "doc.book.tools.citation-assessment#heading:## How Assessment Works",
-  "doc.book.tools.citation-assessment#heading:## Assessment Records",
+  "doc.book.tools.citation-assessment#heading:## Stateless Checks vs. Evaluation Reports",
+  "doc.book.tools.citation-assessment#heading:## What .asse Records (and Leaves Out)",
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Evaluators and Credentials",
 ]
-note = "Restates Citation Assessment: a decision API judges support, the answer goes to an assessment record with the run archived for replay, and text is sent to the chosen service."
+note = "Restates Citation Assessment: `decision` checks support statelessly while `verify --record` combines coverage and Decision evaluation into a minimal `<subject>.asse` report for external re-examination."
 
 [[evidence]]
 id = "wikis"

@@ -28,12 +28,14 @@ happens either completely or not at all. A run that fails, violates `schema`, or
 
 ## Assessment record
 
-The record that `evidence assess citation-correctness` produces of how an assessment was
-performed: the claims and the versions and ranges of their citations, the provider and
-model, the requests, and the results. It is stored as a Core-managed evaluation record (in
-the `assess` namespace) alongside an archive of the original requests, so anyone can repeat
-the assessment with `evidence assess replay`. An assessment record is neither a certificate
-nor a proof that knowledge is correct; it is only a record of the assessment. See
+The TOML evaluation report (`<subject>.asse`, validated by `schemas/asse.schema.json`) that
+`evidence assess verify --record` (or `--output`) issues: the evaluated subject `snapshot` and
+`.evid` `definition` digests, structural `[coverage]`, and `[decision]` evaluations binding
+each evidence entry and its fixed `@sha256:...` citations by `fragment` digest to the observed
+probability distribution or refusal. It omits raw HTTP payloads and prose excerpts so external
+tools holding the snapshots can verify digests and re-examine the evaluation independently. An
+assessment record is neither a certificate nor a proof that knowledge is correct; it is only a
+record of the evaluation. See
 [Citation Assessment](../../book/tools/citation-assessment.md).
 
 ## Bare peer

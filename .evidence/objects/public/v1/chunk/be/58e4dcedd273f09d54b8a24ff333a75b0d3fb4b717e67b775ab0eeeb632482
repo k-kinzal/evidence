@@ -1,0 +1,35 @@
+[package]
+name = "evidence-assess"
+description = "Verify Evidence coverage and citation support and issue .asse evaluation reports"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+evidence.workspace = true
+jiff.workspace = true
+span-select.workspace = true
+rustls.workspace = true
+rustls-native-certs = "0.8"
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+toml.workspace = true
+ureq = { version = "3", default-features = false, features = ["json", "rustls-no-provider"] }
+
+[dev-dependencies]
+assert_cmd.workspace = true
+assert_fs.workspace = true
+insta.workspace = true
+jsonschema.workspace = true
+predicates.workspace = true
+tiny_http.workspace = true
+
+[lints]
+workspace = true

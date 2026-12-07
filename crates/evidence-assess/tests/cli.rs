@@ -1,13 +1,12 @@
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
-use evidence_assess::Assessments;
 use std::path::Path;
 use std::process::{Command, Output};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use evidence::Project;
-use evidence_assess::AssessmentOutcome;
+use evidence_assess::{AssessmentFile, DecisionLabel, DecisionStatus, asse_schema};
 use serde_json::{Value, json};
 use tiny_http::{Header, Method, Response, Server};
 
@@ -98,8 +97,52 @@ fn assess(root: &Path, endpoint: &str) -> Command {
     command
 }
 
+fn server(
+    calls: usize,
+    respond: impl Fn(&tiny_http::Request, &Value) -> Value + Send + 'static,
+) -> (String, JoinHandle<Vec<Value>>) {
+    let server = Server::http("127.0.0.1:0").unwrap();
+    let endpoint = format!("http://{}/decision", server.server_addr());
+    let worker = thread::spawn(move || {
+        (0..calls)
+            .map(|_| {
+                let mut request = server
+                    .recv_timeout(Duration::from_secs(10))
+                    .unwrap()
+                    .expect("request");
+                assert_eq!(request.method(), &Method::Post);
+                let input = serde_json::from_reader(request.as_reader()).unwrap();
+                let body = respond(&request, &input);
+                request
+                    .respond(
+                        Response::from_string(body.to_string())
+                            .with_header(
+                                Header::from_bytes("Content-Type", "application/json").unwrap(),
+                            )
+                            .with_header(
+                                Header::from_bytes("x-request-id", "request-123").unwrap(),
+                            ),
+                    )
+                    .unwrap();
+                input
+            })
+            .collect()
+    });
+    (endpoint, worker)
+}
+
+fn output_value(output: &Output, exit_code: i32) -> Value {
+    assert_eq!(
+        output.status.code(),
+        Some(exit_code),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
 #[test]
-fn rejects_incomplete_provider_configuration_without_recording_an_assessment() {
+fn rejects_incomplete_provider_configuration_without_writing_asse() {
     let dir = tempfile::tempdir().unwrap();
     workspace(dir.path());
     for (options, error) in [
@@ -181,7 +224,7 @@ fn rejects_incomplete_provider_configuration_without_recording_an_assessment() {
     ] {
         let output = assess_cli(dir.path())
             .args(options)
-            .args(["citation-correctness", "foo"])
+            .args(["verify", "--record", "foo"])
             .output()
             .unwrap();
         assert_eq!(output.status.code(), Some(2), "{options:?}");
@@ -193,9 +236,9 @@ fn rejects_incomplete_provider_configuration_without_recording_an_assessment() {
 }
 
 #[test]
-fn rejects_missing_and_malformed_credentials_without_recording_an_assessment() {
+fn rejects_missing_and_malformed_credentials_without_writing_asse() {
     let dir = tempfile::tempdir().unwrap();
-    let mut project = workspace(dir.path());
+    workspace(dir.path());
     for (provider, env, token, error) in [
         (
             "jev",
@@ -232,7 +275,7 @@ fn rejects_missing_and_malformed_credentials_without_recording_an_assessment() {
                 provider,
                 "--model",
                 "evaluation",
-                "citation-correctness",
+                "decision",
                 "foo",
             ])
             .output()
@@ -245,23 +288,22 @@ fn rejects_missing_and_malformed_credentials_without_recording_an_assessment() {
             !stderr.contains("first") && !stderr.contains("second"),
             "{stderr}"
         );
+        assert!(!dir.path().join("foo.asse").exists());
     }
-    project.reload().unwrap();
-    assert!(
-        Assessments::new(&project)
-            .file(project.pair("foo").unwrap())
-            .unwrap()
-            .is_none()
-    );
 }
 
 #[test]
-fn rejects_unknown_or_empty_claim_selections_without_recording_an_assessment() {
+fn rejects_unknown_or_empty_selections_and_entry_fragments_on_verify() {
     let dir = tempfile::tempdir().unwrap();
     workspace(dir.path());
-    for (target, error) in [
-        ("foo#missing", "unknown claim foo#missing"),
-        ("log", "the selected evidence has no claims"),
+    for (subcmd, target, error) in [
+        ("decision", "foo#missing", "unknown claim foo#missing"),
+        ("decision", "log", "the selected evidence has no claims"),
+        (
+            "verify",
+            "foo#start",
+            "verify operates on whole subjects; use `evidence assess decision foo#start`",
+        ),
     ] {
         let output = assess(dir.path(), "http://127.0.0.1:1/decision")
             .args([
@@ -269,13 +311,13 @@ fn rejects_unknown_or_empty_claim_selections_without_recording_an_assessment() {
                 "system-one",
                 "--model",
                 "evaluation",
-                "citation-correctness",
+                subcmd,
                 target,
             ])
             .output()
             .unwrap();
-        assert_eq!(output.status.code(), Some(2), "{target}");
-        assert!(output.stdout.is_empty(), "{target}");
+        assert_eq!(output.status.code(), Some(2), "{subcmd} {target}");
+        assert!(output.stdout.is_empty(), "{subcmd} {target}");
         let stderr = String::from_utf8(output.stderr).unwrap();
         assert!(stderr.contains(error), "{stderr}");
         assert!(!dir.path().join("foo.asse").exists());
@@ -283,412 +325,180 @@ fn rejects_unknown_or_empty_claim_selections_without_recording_an_assessment() {
     }
 }
 
-fn server(
-    calls: usize,
-    respond: impl Fn(&tiny_http::Request, &Value) -> Value + Send + 'static,
-) -> (String, JoinHandle<Vec<Value>>) {
-    let server = Server::http("127.0.0.1:0").unwrap();
-    let endpoint = format!("http://{}/decision", server.server_addr());
-    let worker = thread::spawn(move || {
-        (0..calls)
-            .map(|_| {
-                let mut request = server
-                    .recv_timeout(Duration::from_secs(10))
-                    .unwrap()
-                    .expect("request");
-                assert_eq!(request.method(), &Method::Post);
-                let input = serde_json::from_reader(request.as_reader()).unwrap();
-                let body = respond(&request, &input);
-                request
-                    .respond(
-                        Response::from_string(body.to_string())
-                            .with_header(
-                                Header::from_bytes("Content-Type", "application/json").unwrap(),
-                            )
-                            .with_header(
-                                Header::from_bytes("x-request-id", "request-123").unwrap(),
-                            ),
-                    )
-                    .unwrap();
-                input
-            })
-            .collect()
-    });
-    (endpoint, worker)
-}
-
-fn output_value(output: &Output, exit_code: i32) -> Value {
-    assert_eq!(
-        output.status.code(),
-        Some(exit_code),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    serde_json::from_slice(&output.stdout).unwrap()
-}
-
 #[test]
-fn a_real_connection_failure_preserves_each_request_for_replay() {
+fn connection_or_distribution_errors_exit_with_status_two_and_never_write_asse() {
     let dir = tempfile::tempdir().unwrap();
-    let mut project = workspace(dir.path());
+    workspace(dir.path());
     let unavailable = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = unavailable.local_addr().unwrap();
     drop(unavailable);
-    let endpoint = format!("http://{addr}/decision");
-    let output = assess(dir.path(), &endpoint)
-        .args([
-            "citation-correctness",
-            "--provider",
-            "system-one",
-            "--model",
-            "evaluation",
-            "--api-key-env",
-            "ASSESS_TEST_KEY",
-            "--questions-per-request",
-            "1",
-            "foo",
-            "bar",
-        ])
-        .output()
-        .unwrap();
-    let original = output_value(&output, 1);
-    let original_id = original["id"].as_str().unwrap();
-    let results = original["results"].as_array().unwrap();
-    assert_eq!(results.len(), 4);
-    for (index, result) in results.iter().enumerate() {
-        assert_eq!(result["status"], "failed");
-        assert_eq!(result["request"], index);
-        assert_eq!(result["question"], "q0");
-        assert!(
-            result["error"]
-                .as_str()
-                .unwrap()
-                .to_ascii_lowercase()
-                .contains("refused"),
-            "{result}"
-        );
-    }
-    project.reload().unwrap();
-    let pair = project.find("foo").unwrap();
-    let listed = assess_cli(dir.path())
-        .args(["--json", "show", "foo"])
-        .output()
-        .unwrap();
-    assert!(listed.status.success(), "{listed:?}");
-    let listed: serde_json::Value = serde_json::from_slice(&listed.stdout).unwrap();
-    assert_eq!(listed["runs"][0]["id"], original_id);
-    let shown = assess_cli(dir.path())
-        .args(["show", "foo", original_id])
-        .output()
-        .unwrap();
-    assert!(shown.status.success(), "{shown:?}");
-    let shown: serde_json::Value = serde_json::from_slice(&shown.stdout).unwrap();
-    assert_eq!(shown["results"], original["results"]);
-
-    let archive = Assessments::new(&project)
-        .archive(pair, original_id.parse().unwrap())
-        .unwrap();
-    let requests = archive.exchange["requests"].as_array().unwrap();
-    assert_eq!(requests.len(), 4);
-    for request in requests {
-        assert_eq!(request["request"]["model"], "evaluation");
-        assert_eq!(
-            request["request"]["questions"].as_object().unwrap().len(),
-            1
-        );
-        assert_eq!(
-            request["request"]["state"]["claims"]
-                .as_array()
-                .unwrap()
-                .len(),
-            1
-        );
-        assert_eq!(request["response"], Value::Null);
-        assert_eq!(request["http_status"], Value::Null);
-        assert!(!request.to_string().contains("fixture-key"));
-    }
-    assert_eq!(archive.method.model.as_deref(), Some("evaluation"));
-
-    std::fs::write(dir.path().join("log.md"), "Different source\n").unwrap();
-    project.prune_store(true).unwrap();
-    let pair = project.find("foo").unwrap();
-    for (options, message) in [
-        (
-            ["--endpoint", &endpoint, "--model", "different"].as_slice(),
-            "--model must match the recorded run",
-        ),
-        (
-            &["--endpoint", &endpoint, "--provider", "ollama"],
-            "--provider must match the recorded run",
-        ),
-        (
-            &["--endpoint", "http://127.0.0.1:1/other"],
-            "set --endpoint to the original endpoint",
-        ),
-        (&[], "set --endpoint to the original endpoint"),
-    ] {
-        let bad = assess_cli(dir.path())
-            .args(options)
-            .args(["replay", "foo", original_id])
-            .output()
-            .unwrap();
-        assert_eq!(bad.status.code(), Some(2), "{options:?}");
-        assert!(bad.stdout.is_empty(), "{options:?}");
-        let stderr = String::from_utf8(bad.stderr).unwrap();
-        assert!(stderr.contains(message), "{stderr}");
-    }
-    assert_eq!(
-        Assessments::new(&project)
-            .file(pair)
-            .unwrap()
-            .unwrap()
-            .runs
-            .len(),
-        1
-    );
-
-    let resent = assess_cli(dir.path())
+    let dead_endpoint = format!("http://{addr}/decision");
+    let refused_conn = assess_cli(dir.path())
         .args([
             "--endpoint",
-            &endpoint,
-            "--timeout",
-            "5",
-            "--api-key-env",
-            "ASSESS_TEST_KEY",
-            "replay",
-            "foo",
-            original_id,
-        ])
-        .output()
-        .unwrap();
-    assert_eq!(resent.status.code(), Some(1));
-    let printed = String::from_utf8(resent.stdout).unwrap();
-    let mut lines = printed.lines();
-    let replay_id = lines.next().unwrap().strip_prefix("Assessment ").unwrap();
-    assert_ne!(replay_id, original_id);
-    for result in &archive.results {
-        let line = lines.next().unwrap();
-        let prefix = format!(
-            "{}#{}  failed (",
-            result.target.statement.evidence, result.target.claim
-        );
-        assert!(
-            line.starts_with(&prefix) && line.contains("refused"),
-            "{line}"
-        );
-    }
-    assert!(lines.next().is_none(), "{printed}");
-    let replayed_archive = Assessments::new(&project)
-        .archive(pair, replay_id.parse().unwrap())
-        .unwrap();
-    assert_eq!(replayed_archive.exchange["replay_of"], original_id);
-    assert_eq!(
-        replayed_archive.exchange["requests"],
-        archive.exchange["requests"]
-    );
-    assert_eq!(replayed_archive.results, archive.results);
-}
-
-#[test]
-fn https_uses_system_trust_before_reporting_a_refused_local_connection() {
-    let dir = tempfile::tempdir().unwrap();
-    let mut project = workspace(dir.path());
-    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let endpoint = format!("https://{}/decision", listener.local_addr().unwrap());
-    drop(listener);
-    let mut command = assess(dir.path(), &endpoint);
-    for name in ["SSL_CERT_FILE", "SSL_CERT_DIR"] {
-        if let Some(value) = std::env::var_os(name) {
-            command.env(name, value);
-        }
-    }
-    let output = command
-        .args([
-            "citation-correctness",
+            &dead_endpoint,
             "--provider",
             "system-one",
             "--model",
             "evaluation",
-            "--api-key-env",
-            "ASSESS_TEST_KEY",
+            "verify",
+            "--record",
             "foo",
         ])
         .output()
         .unwrap();
-    project.reload().unwrap();
-    let pair = project.find("foo").unwrap();
-    if output.status.code() == Some(2) {
-        assert!(output.stdout.is_empty());
-        assert!(
-            String::from_utf8(output.stderr)
-                .unwrap()
-                .contains("could not load system TLS roots")
-        );
-        assert!(Assessments::new(&project).file(pair).unwrap().is_none());
-        return;
-    }
+    assert_eq!(refused_conn.status.code(), Some(2));
+    assert!(!dir.path().join("foo.asse").exists());
 
-    let result = output_value(&output, 1);
-    let evaluations = result["results"].as_array().unwrap();
-    assert_eq!(evaluations.len(), 2);
-    for evaluation in evaluations {
-        assert_eq!(evaluation["status"], "failed");
-        assert!(
-            evaluation["error"]
-                .as_str()
-                .unwrap()
-                .to_ascii_lowercase()
-                .contains("refused")
-        );
-    }
-    let id = result["id"].as_str().unwrap().parse().unwrap();
-    let archive = Assessments::new(&project).archive(pair, id).unwrap();
-    let requests = archive.exchange["requests"].as_array().unwrap();
-    assert_eq!(requests.len(), 2);
-    for request in requests {
-        assert_eq!(request["request"]["model"], "evaluation");
-        assert_eq!(
-            request["request"]["questions"].as_object().unwrap().len(),
-            1
-        );
-        assert!(request.get("http_status").is_none());
-        assert!(request.get("response").is_none());
-    }
-}
-
-#[test]
-fn batches_across_evidence_and_replays_the_original_inputs_after_pruning() {
-    let dir = tempfile::tempdir().unwrap();
-    let mut project = workspace(dir.path());
-    let (endpoint, worker) = server(4, |_, input| {
-        let mut answers = serde_json::Map::new();
-        for name in input["questions"].as_object().unwrap().keys() {
-            answers.insert(name.clone(), insufficient());
-        }
-        json!({ "id": "decision-xyz", "model": "fixed-test-model", "answers": answers })
+    let (bad_endpoint, worker) = server(1, |_, _| {
+        json!({
+            "answers": {
+                "q0": {"type": "choice", "choice": "supported",
+                       "probabilities": {"supported": 0.8, "partial": 0.6, "insufficient": 0.0, "contradicted": 0.0}},
+                "q1": {"type": "choice", "choice": "supported"}
+            }
+        })
     });
-    let output = assess(dir.path(), &endpoint)
+    let invalid_dist = assess(dir.path(), &bad_endpoint)
         .args([
-            "citation-correctness",
             "--provider",
             "system-one",
             "--model",
             "test-model",
+            "verify",
+            "--record",
+            "bar",
+        ])
+        .output()
+        .unwrap();
+    worker.join().unwrap();
+    assert_eq!(invalid_dist.status.code(), Some(2));
+    assert!(!dir.path().join("bar.md.asse").exists());
+}
+
+#[test]
+fn verify_records_self_contained_per_subject_asse_files_and_decision_stays_stateless() {
+    let dir = tempfile::tempdir().unwrap();
+    workspace(dir.path());
+
+    // 1. `decision` spot-check evaluates without writing `.asse`.
+    let (dec_endpoint, dec_worker) =
+        server(1, |_, _| json!({ "answers": { "q0": insufficient() } }));
+    let dec_out = assess(dir.path(), &dec_endpoint)
+        .args([
+            "--provider",
+            "system-one",
+            "--model",
+            "spot-model",
+            "decision",
+            "foo#start",
+        ])
+        .output()
+        .unwrap();
+    let dec_json = output_value(&dec_out, 0);
+    dec_worker.join().unwrap();
+    assert_eq!(dec_json["results"].as_array().unwrap().len(), 1);
+    assert_eq!(dec_json["results"][0]["label"], "insufficient");
+    assert!(!dir.path().join("foo.asse").exists());
+
+    // 2. `verify` WITHOUT `--record` checks coverage + decision without writing `.asse`.
+    let (dry_endpoint, dry_worker) = server(1, |_, input| {
+        let mut answers = serde_json::Map::new();
+        for name in input["questions"].as_object().unwrap().keys() {
+            answers.insert(name.clone(), insufficient());
+        }
+        json!({ "answers": answers })
+    });
+    let dry_out = assess(dir.path(), &dry_endpoint)
+        .args([
+            "--provider",
+            "system-one",
+            "--model",
+            "spot-model",
+            "verify",
+            "bar",
+        ])
+        .output()
+        .unwrap();
+    let dry_json = output_value(&dry_out, 0);
+    dry_worker.join().unwrap();
+    assert_eq!(dry_json["passed"], true);
+    assert!(!dir.path().join("bar.md.asse").exists());
+
+    // 3. `verify --record` batches within `bar` (2 entries sharing `log#lines:1` -> 1 request),
+    //    sends 2 separate requests for `foo` (`log#lines:1` and `log#lines:2`), NEVER mixes
+    //    `foo` and `bar` in a single HTTP request, and writes valid `.asse` files!
+    let (rec_endpoint, rec_worker) = server(3, |_, input| {
+        let mut answers = serde_json::Map::new();
+        for name in input["questions"].as_object().unwrap().keys() {
+            answers.insert(name.clone(), insufficient());
+        }
+        json!({ "answers": answers })
+    });
+    let out_file = dir.path().join("exported/foo-copy.asse");
+    let rec_out = assess(dir.path(), &rec_endpoint)
+        .args([
+            "--provider",
+            "system-one",
+            "--model",
+            "test-model",
+            "verify",
+            "--record",
             "foo",
             "bar.md.evid",
         ])
         .output()
         .unwrap();
-    let first = output_value(&output, 0);
-    let id = first["id"].as_str().unwrap();
-    assert_eq!(first["results"].as_array().unwrap().len(), 4);
+    let rec_json = output_value(&rec_out, 0);
+    let requests = rec_worker.join().unwrap();
+    assert_eq!(requests.len(), 3);
+    assert_eq!(rec_json["pairs"].as_array().unwrap().len(), 2);
 
-    project.reload().unwrap();
-    let foo = project.find("foo").unwrap();
-    let bar = project.find("bar").unwrap();
-    let foo_record = Assessments::new(&project).file(foo).unwrap().unwrap();
-    let bar_record = Assessments::new(&project).file(bar).unwrap().unwrap();
-    assert_eq!(foo_record.runs[0].id.to_string(), id);
-    assert_eq!(bar_record.runs[0].id.to_string(), id);
-    assert_eq!(foo_record.runs[0].results.len(), 2);
-    assert_eq!(bar_record.runs[0].results.len(), 2);
-    assert!(!dir.path().join("foo.asse").exists());
-    assert!(!dir.path().join("bar.md.asse").exists());
-    let old = Assessments::new(&project)
-        .archive(foo, id.parse().unwrap())
+    // Every generated `.asse` file validates against `schemas/asse.schema.json`.
+    let validator = jsonschema::validator_for(&asse_schema()).unwrap();
+    for path in [dir.path().join("foo.asse"), dir.path().join("bar.md.asse")] {
+        let raw = std::fs::read_to_string(&path).unwrap();
+        let instance = serde_json::to_value(toml::from_str::<toml::Value>(&raw).unwrap()).unwrap();
+        assert!(validator.is_valid(&instance), "{raw}");
+    }
+
+    let foo_asse = AssessmentFile::read(&dir.path().join("foo.asse"))
+        .unwrap()
         .unwrap();
-    assert_eq!(old.exchange["requests"][0]["request_id"], "request-123");
+    assert_eq!(foo_asse.subject.as_deref(), Some("foo.md"));
+    assert_eq!(foo_asse.decision.as_slice()[0].evidence.len(), 2);
     assert_eq!(
-        old.exchange["requests"][0]["response_model"],
-        "fixed-test-model"
+        foo_asse.decision.as_slice()[0].evidence[0].label,
+        Some(DecisionLabel::Insufficient)
     );
 
-    std::fs::write(dir.path().join("log.md"), "new source\n").unwrap();
-    std::fs::write(dir.path().join("foo.md"), "new subject\n").unwrap();
-    project.prune_store(true).unwrap();
-    let replay = assess(dir.path(), &endpoint)
-        .args(["replay", "foo", id])
+    let bar_asse = AssessmentFile::read(&dir.path().join("bar.md.asse"))
+        .unwrap()
+        .unwrap();
+    assert!(bar_asse.subject.is_none());
+    assert_eq!(bar_asse.decision.as_slice()[0].evidence.len(), 2);
+
+    // Also verify `--output <FILE>` for a single subject with `--no-decision`.
+    let cov_only = assess_cli(dir.path())
+        .args([
+            "verify",
+            "--no-decision",
+            "--output",
+            out_file.to_str().unwrap(),
+            "foo",
+        ])
         .output()
         .unwrap();
-    let next = output_value(&replay, 0);
-    assert_ne!(next["id"], id);
-    project.reload().unwrap();
-    let foo = project.find("foo").unwrap();
-    let bar = project.find("bar").unwrap();
-    assert_eq!(
-        Assessments::new(&project)
-            .file(foo)
-            .unwrap()
-            .unwrap()
-            .runs
-            .len(),
-        2
-    );
-    assert_eq!(
-        Assessments::new(&project)
-            .file(bar)
-            .unwrap()
-            .unwrap()
-            .runs
-            .len(),
-        2
-    );
-
-    let requests = worker.join().unwrap();
-    let request_order = |range: std::ops::Range<usize>| {
-        let mut sorted = requests[range].to_vec();
-        sorted.sort_by_key(|request| request["state"].to_string());
-        sorted
-    };
-    let original = request_order(0..2);
-    assert_eq!(original, request_order(2..4));
-    let shared = original
-        .iter()
-        .find(|request| request["questions"].as_object().unwrap().len() == 3)
-        .unwrap();
-    assert_eq!(
-        shared["state"]["citations"][0].as_str().unwrap().trim(),
-        "13:42 復旧作業を開始した。"
-    );
-    let claims = shared["state"]["claims"].as_array().unwrap();
-    let claims: Vec<_> = claims
-        .iter()
-        .map(|claim| claim.as_str().unwrap().trim())
-        .collect();
-    assert_eq!(
-        claims,
-        [
-            "13:42 に復旧したと報告された。",
-            "13:42 に復旧したと報告された。",
-            "13:42 に復旧した。",
-        ]
-    );
-    for index in 0..claims.len() {
-        let question = &shared["questions"][format!("q{index}")];
-        let instructions = question["instructions"].as_str().unwrap();
-        assert!(instructions.contains(&format!("`claims[{index}]`")));
-        assert!(instructions.contains("`citations`"));
-        assert!(!instructions.contains("13:42"));
-        assert!(
-            question["criteria"]["contradicted"]
-                .as_str()
-                .unwrap()
-                .contains("same subject and conditions")
-        );
-        assert!(
-            question["criteria"]["supported"]
-                .as_str()
-                .unwrap()
-                .contains("No material part is contradicted.")
-        );
-    }
-    assert!(!shared.to_string().contains("13:50"));
+    assert_eq!(cov_only.status.code(), Some(0));
+    let exported = AssessmentFile::read(&out_file).unwrap().unwrap();
+    assert!(exported.coverage.is_some());
+    assert!(exported.decision.is_empty());
 }
 
 #[test]
-fn openai_matches_answers_by_name_and_records_refusals() {
+fn openai_gemini_and_workers_ai_send_native_shapes_and_record_refusals() {
     let dir = tempfile::tempdir().unwrap();
-    let mut project = workspace(dir.path());
+    workspace(dir.path());
     let (endpoint, worker) = server(1, |request, input| {
         assert!(
             request
@@ -705,13 +515,6 @@ fn openai_matches_answers_by_name_and_records_refusals() {
                 .contains("13:42 復旧作業")
         );
         assert_eq!(state["claims"].as_array().unwrap().len(), 2);
-        assert!(
-            input["questions"][1]["instructions"]
-                .as_str()
-                .unwrap()
-                .contains("`claims[1]`")
-        );
-        assert_eq!(input["questions"][0]["choices"][0]["value"], "supported");
         json!({ "answers": [
             { "name": "q1", "type": "refusal" },
             { "name": "q0", "type": "choice", "choice": "partial", "confidence": 0.8,
@@ -725,41 +528,40 @@ fn openai_matches_answers_by_name_and_records_refusals() {
     });
     let output = assess(dir.path(), &endpoint)
         .args([
-            "citation-correctness",
             "--provider",
             "openai",
             "--api-key-env",
             "ASSESS_TEST_KEY",
+            "verify",
+            "--record",
             "bar",
         ])
         .output()
         .unwrap();
+    // Exits with status 1 because `q1` was refused, AFTER writing `bar.md.asse`!
     let result = output_value(&output, 1);
     worker.join().unwrap();
-    assert_eq!(
-        result["results"][0]["value"]["probabilities"]["partial"],
-        0.85
-    );
-    project.reload().unwrap();
-    let record = Assessments::new(&project)
-        .file(project.find("bar").unwrap())
+    assert_eq!(result["passed"], false);
+    let bar_asse = AssessmentFile::read(&dir.path().join("bar.md.asse"))
         .unwrap()
         .unwrap();
-    assert!(matches!(
-        record.runs[0].results[1].outcome,
-        AssessmentOutcome::Refused
-    ));
-}
+    assert_eq!(
+        bar_asse.decision.as_slice()[0].evidence[0].status,
+        DecisionStatus::Assessed
+    );
+    assert_eq!(
+        bar_asse.decision.as_slice()[0].evidence[0].confidence,
+        Some(0.8)
+    );
+    assert_eq!(
+        bar_asse.decision.as_slice()[0].evidence[1].status,
+        DecisionStatus::Refused
+    );
 
-#[test]
-fn gemini_and_workers_ai_send_their_native_request_shapes() {
-    let dir = tempfile::tempdir().unwrap();
-    workspace(dir.path());
     for provider in ["gemini", "cloudflare"] {
         let (endpoint, worker) = server(1, move |request, input| {
             let (expected_auth, state) = if provider == "gemini" {
                 assert_eq!(input["model"], "gemini-decision-1");
-                assert!(input.get("state").is_none());
                 let state = serde_json::from_str(input["input"].as_str().unwrap()).unwrap();
                 (("x-goog-api-key", "fixture-key"), state)
             } else {
@@ -770,14 +572,9 @@ fn gemini_and_workers_ai_send_their_native_request_shapes() {
                 )
             };
             assert!(state["citations"][0].as_str().unwrap().contains("復旧作業"));
-            assert_eq!(
-                state["claims"][0].as_str().unwrap().trim(),
-                "13:42 に復旧した。"
-            );
             assert!(request.headers().iter().any(|header| {
                 header.field.equiv(expected_auth.0) && header.value == expected_auth.1
             }));
-            assert!(input["questions"]["q0"]["criteria"]["supported"].is_string());
             let answer = json!({"answers": {"q0": insufficient()}});
             if provider == "cloudflare" {
                 json!({"success": true, "result": answer})
@@ -792,17 +589,17 @@ fn gemini_and_workers_ai_send_their_native_request_shapes() {
         };
         let output = assess(dir.path(), &endpoint)
             .args([
-                "citation-correctness",
                 "--provider",
                 provider,
                 "--api-key-env",
                 "ASSESS_TEST_KEY",
+                "decision",
                 "foo#start",
             ])
             .output()
             .unwrap();
         assert_eq!(
-            output_value(&output, 0)["results"][0]["value"]["label"],
+            output_value(&output, 0)["results"][0]["label"],
             "insufficient"
         );
         worker.join().unwrap();
@@ -810,63 +607,18 @@ fn gemini_and_workers_ai_send_their_native_request_shapes() {
 }
 
 #[test]
-fn records_missing_or_invalid_distributions_as_failures_and_keeps_the_response() {
-    let dir = tempfile::tempdir().unwrap();
-    workspace(dir.path());
-    let (endpoint, worker) = server(1, |_, _| {
-        json!({
-            "answers": {
-                "q0": {"type": "choice", "choice": "supported"},
-                "q1": {"type": "choice", "choice": "supported",
-                       "probabilities": {"supported": 0.8, "partial": 0.6, "insufficient": 0.0, "contradicted": 0.0}}
-            }
-        })
-    });
-    let output = assess(dir.path(), &endpoint)
-        .args([
-            "citation-correctness",
-            "--provider",
-            "system-one",
-            "--model",
-            "test-model",
-            "bar",
-        ])
-        .output()
-        .unwrap();
-    let run = output_value(&output, 1);
-    worker.join().unwrap();
-    for (index, expected) in ["omitted", "invalid"].into_iter().enumerate() {
-        let result = &run["results"][index];
-        assert_eq!(result["status"], "failed");
-        assert!(result["error"].as_str().unwrap().contains(expected));
-    }
-    let project = Project::open(dir.path()).unwrap();
-    let archive = Assessments::new(&project)
-        .archive(
-            project.find("bar").unwrap(),
-            run["id"].as_str().unwrap().parse().unwrap(),
-        )
-        .unwrap();
-    assert_eq!(
-        archive.exchange["requests"][0]["response"]["answers"]["q1"]["probabilities"]["supported"],
-        0.8
-    );
-}
-
-#[test]
 fn refuses_to_send_confidential_excerpts_to_non_loopback_without_allow_confidential() {
     let dir = tempfile::tempdir().unwrap();
     workspace(dir.path());
-    // Default storage is confidential (encrypted); sending to a non-loopback endpoint must fail
-    // with exit code 2 before any network request is attempted.
     let remote = "http://192.0.2.1/v1/decisions";
     let output = assess(dir.path(), remote)
         .args([
-            "citation-correctness",
             "--provider",
             "system-one",
             "--model",
             "test-model",
+            "verify",
+            "--record",
             "foo",
         ])
         .output()

@@ -200,7 +200,7 @@ note = "A cheap change detector over evidence files, subjects, and history, used
 
 [[evidence]]
 id = "bare-peer"
-at = "lines:672-675"
+at = "lines:663-666"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.distributed.worktree#lines:1836-1838",
@@ -215,25 +215,25 @@ note = "Lists the files of a directory snapshot recursively with their short ide
 
 [[evidence]]
 id = "object-types"
-at = "lines:697-702"
+at = "lines:686-704"
 from = ["spec.ledger#heading:## The Object Store", "code.evidence.project#lines:466-507"]
 note = "A stored snapshot as file content or one level of directory entries with their identities."
 
 [[evidence]]
 id = "store-check"
-at = "lines:717-722"
+at = "lines:706-713"
 from = ["spec.ledger#heading:## Identity", "code.evidence.project#lines:528-557"]
 note = "Result of verifying the stores: objects checked and those whose content no longer matches their identity."
 
 [[evidence]]
 id = "pruned"
-at = "lines:621-630"
+at = "lines:715-724"
 from = ["spec.ledger#heading:## The Object Store", "code.evidence.project#lines:559-568"]
 note = "Result of pruning: objects kept, removed, and bytes freed."
 
 [[evidence]]
 id = "record-interfaces"
-at = "lines:231-279"
+at = "lines:258-272"
 from = ["spec.extensions#heading:### Derived Records", "code.evidence.attachments"]
 note = "Offers exact record storage and public link access through the Core project."
 

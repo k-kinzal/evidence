@@ -1,392 +1,710 @@
-//! Versioned claim inputs and evaluation records produced by external evaluators.
+//! Types, validation, TOML serialization, and JSON Schema of assessment files (`*.asse`).
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+use std::path::{Path, PathBuf};
 
-use evidence::format::{ObjectId, RefVersion, SnapshotStorage};
-use evidence::{Error, Pair, Project, Result, SelectedSpan};
+use evidence::Pair;
+use evidence::format::{ObjectId, Reference, Selector, SnapshotIdSchema, TimestampSchema};
 use jiff::Timestamp;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
-const VERSION: u32 = 1;
-const NAMESPACE: &str = "assess";
+use crate::Provider;
+use crate::coverage_config::CoverageConfig;
 
-/// Exact claim definition, statement span, and cited spans frozen together for assessment.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ClaimVersion {
-    /// Claim identifier within `statement.evidence`.
-    pub claim: String,
-    /// Canonical fingerprint of the claim definition.
-    pub definition: ObjectId,
-    /// Frozen statement span of the claim.
-    pub statement: SelectedSpan,
-    /// Frozen cited evidence spans in definition order.
-    pub citations: Vec<SelectedSpan>,
-}
+/// Canonical `$schema` URL and format version for `.asse` evaluation reports.
+pub const ASSE_SCHEMA_URL: &str = "https://evidence-cli.github.io/schemas/v1/asse.schema.json";
 
-/// Frozen text and identity of one claim ready to be sent to an external evaluator.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CapturedClaim {
-    /// Exact claim and input versions.
-    pub target: ClaimVersion,
-    /// Resolved claim statement text.
-    pub statement: String,
-    /// Resolved cited text excerpts, matching `target.citations`.
-    pub citations: Vec<String>,
-}
+/// Default maximum number of evidence entries sharing identical citations grouped per request.
+pub const DEFAULT_QUESTIONS_PER_REQUEST: u16 = 16;
 
-/// The outcome of asking an evaluator about a claim.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "status", rename_all = "snake_case")]
-pub enum AssessmentOutcome {
-    /// The evaluator supplied a value.
-    Assessed {
-        /// Value in the evaluator's chosen format.
-        value: Value,
-    },
-    /// The evaluator declined to answer.
-    Refused,
-    /// No usable answer could be obtained.
-    Failed {
-        /// Description of the failure.
-        error: String,
-    },
-}
-
-/// A single result and its location in the external run.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct AssessmentResult {
-    /// Assessed claim and its inputs.
-    pub target: ClaimVersion,
-    /// Zero-based position of the request in the external record.
-    pub request: usize,
-    /// Name of the question in that request.
-    pub question: String,
-    /// Value or execution status.
-    #[serde(flatten)]
-    pub outcome: AssessmentOutcome,
-}
-
-/// Evaluator and type of assessment.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct AssessmentMethod {
-    /// What was assessed.
-    pub kind: String,
-    /// Name of the external evaluator or service.
-    pub evaluator: String,
-    /// Model or deployment requested by the evaluator.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub model: Option<String>,
-}
-
-/// A recorded run, restricted to the results for one Evidence subject.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct AssessmentRun {
-    /// Content address of the complete run.
-    pub id: ObjectId,
-    /// Storage class of the archive.
-    pub storage: SnapshotStorage,
-    /// When the run was recorded.
-    pub at: Timestamp,
-    /// Evaluator and assessment kind.
-    #[serde(flatten)]
-    pub method: AssessmentMethod,
-    /// Results for this Evidence subject.
-    pub results: Vec<AssessmentResult>,
-}
-
-/// Evaluation history reconstructed from Core's managed evaluation records for one subject.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+/// An evaluation report (`*.asse`) recording what was evaluated and the minimal specification
+/// required for external re-examination.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(
+    title = "Assessment file",
+    description = "Evaluation report recording what subject and grounds were evaluated and the minimal specification required for external re-examination."
+)]
 pub struct AssessmentFile {
-    /// Format version.
-    pub version: u32,
-    /// Evidence ID the record belongs to.
-    pub evidence: String,
-    /// Runs in publication order.
-    pub runs: Vec<AssessmentRun>,
+    /// Schema URL declaring the `.asse` format version.
+    #[serde(rename = "$schema")]
+    pub schema_url: String,
+    /// Subject path relative to this `.asse` file's directory (or absolute) when not using the
+    /// standard `<subject>.asse` sidecar layout.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(min = 1))]
+    pub subject: Option<String>,
+    /// Content identity (`sha256:...`) of the evaluated subject version.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub snapshot: ObjectId,
+    /// Canonical fingerprint (`sha256:...`) of the evaluated `.evid` declaration (excluding `[meta]`).
+    #[schemars(with = "SnapshotIdSchema")]
+    pub definition: ObjectId,
+    /// Deterministic structural coverage and specificity evaluation of the subject.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coverage: Option<CoverageAssessment>,
+    /// Semantic evaluations performed by Decision evaluators (`[decision]` or `[[decision]]`).
+    #[serde(default, skip_serializing_if = "DecisionSet::is_empty")]
+    pub decision: DecisionSet,
 }
 
-/// The complete record of an external run, stored under the project storage policy.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct AssessmentArchive {
-    /// Archive format version.
-    pub version: u32,
-    /// When the run was recorded.
-    pub at: Timestamp,
-    /// Evaluator and assessment kind.
-    #[serde(flatten)]
-    pub method: AssessmentMethod,
-    /// All of the run's results across participating subjects.
-    pub results: Vec<AssessmentResult>,
-    /// Opaque evaluator metadata and the original requests and responses.
-    pub exchange: Value,
-}
-
-/// Reads and writes the assessment extension's records through Core's managed evaluation store.
-#[derive(Debug)]
-pub struct Assessments<'a> {
-    project: &'a Project,
-}
-
-impl<'a> Assessments<'a> {
-    /// Uses the given project's evidence graph and object store for read-only inspection.
-    pub fn new(project: &'a Project) -> Self {
-        Self { project }
+impl AssessmentFile {
+    /// Standard sidecar `<subject>.asse` path next to `pair.evid_path`.
+    #[must_use]
+    pub fn sidecar_path(pair: &Pair) -> PathBuf {
+        pair.evid_path.with_extension("asse")
     }
 
-    /// Freezes the selected claims and their citations in a single Core transaction.
-    pub fn capture(
-        project: &mut Project,
-        targets: &[(String, String)],
-    ) -> Result<Vec<CapturedClaim>> {
-        project.record(|tx| {
-            let mut captured = Vec::with_capacity(targets.len());
-            for (evidence_id, claim_id) in targets {
-                let pair = tx
-                    .pair(evidence_id)
-                    .ok_or_else(|| Error::NotFound(evidence_id.clone()))?;
-                let claim = pair
-                    .file
-                    .citation(claim_id)
-                    .ok_or_else(|| Error::NotFound(format!("{evidence_id}#{claim_id}")))?
-                    .clone();
-                let resolved_refs: Vec<_> = claim
-                    .from
-                    .refs()
-                    .into_iter()
-                    .map(|reference| {
-                        let target = pair
-                            .resolve_target(reference.target())
-                            .unwrap_or_else(|| reference.target())
-                            .to_owned();
-                        (
-                            target,
-                            reference.version(),
-                            reference.path().map(str::to_owned),
-                            reference.selector().cloned(),
-                        )
-                    })
-                    .collect();
-                let definition = tx.claim_fingerprint(&claim);
-                let (statement_span, statement) = tx.select_span(
-                    evidence_id,
-                    RefVersion::Current,
-                    None,
-                    claim.at.as_ref(),
-                )?;
-                let mut citation_spans = Vec::with_capacity(resolved_refs.len());
-                let mut citations = Vec::with_capacity(resolved_refs.len());
-                for (target, version, path, selector) in resolved_refs {
-                    let (span, text) =
-                        tx.select_span(&target, version, path.as_deref(), selector.as_ref())?;
-                    citation_spans.push(span);
-                    citations.push(text);
-                }
-                captured.push(CapturedClaim {
-                    target: ClaimVersion {
-                        claim: claim.key(),
-                        definition,
-                        statement: statement_span,
-                        citations: citation_spans,
-                    },
-                    statement,
-                    citations,
-                });
-            }
-            Ok(captured)
-        })
+    /// Validates structural invariants of this evaluation report.
+    pub fn validate(&self) -> evidence::Result<()> {
+        if self.schema_url != ASSE_SCHEMA_URL {
+            return Err(evidence::Error::Invalid(format!(
+                "unsupported `$schema` `{}` (expected `{ASSE_SCHEMA_URL}`)",
+                self.schema_url
+            )));
+        }
+        if let Some(subject) = &self.subject
+            && subject.trim().is_empty()
+        {
+            return Err(evidence::Error::Invalid(
+                "assessment `subject` cannot be empty".into(),
+            ));
+        }
+        if let Some(cov) = &self.coverage {
+            cov.validate()?;
+        }
+        for dec in &self.decision {
+            dec.validate()?;
+        }
+        Ok(())
     }
 
-    /// Records an evaluator exchange and its results through Core's evaluation API.
-    pub fn record(
-        project: &mut Project,
-        method: AssessmentMethod,
-        exchange: Value,
-        results: Vec<AssessmentResult>,
-    ) -> Result<ObjectId> {
-        record_run(project, method, exchange, results, None)
+    /// Serializes this evaluation report as canonical pretty TOML after validating invariants.
+    pub fn to_toml(&self) -> evidence::Result<String> {
+        self.validate()?;
+        let mut out =
+            toml::to_string_pretty(self).map_err(|e| evidence::Error::Invalid(e.to_string()))?;
+        if !out.ends_with('\n') {
+            out.push('\n');
+        }
+        Ok(out)
     }
 
-    /// Records another evaluation of the exact inputs and requests of a previous run.
-    pub fn record_replay(
-        project: &mut Project,
-        target: &str,
-        source: ObjectId,
-        method: AssessmentMethod,
-        exchange: Value,
-        results: Vec<AssessmentResult>,
-    ) -> Result<ObjectId> {
-        let target_id = project.find(target)?.id.clone();
-        record_run(
-            project,
-            method,
-            exchange,
-            results,
-            Some((&target_id, source)),
-        )
+    /// Parses and validates a TOML `.asse` evaluation report.
+    pub fn parse(text: &str) -> evidence::Result<Self> {
+        let file: Self =
+            toml::from_str(text).map_err(|e| evidence::Error::Invalid(e.to_string()))?;
+        file.validate()?;
+        Ok(file)
     }
 
-    /// Reads local and ledger-linked evaluation runs for a pair.
-    pub fn file(&self, pair: &Pair) -> Result<Option<AssessmentFile>> {
-        let records = self.project.evaluations(&pair.id, NAMESPACE)?;
-        let mut runs_by_id = BTreeMap::new();
-        for record in records {
-            let id = record.object.snapshot;
-            let storage = record.object.storage.unwrap_or(SnapshotStorage::Encrypted);
-            let archive = decode_archive(&record.bytes, id)?;
-            let results: Vec<_> = archive
-                .results
-                .iter()
-                .filter(|result| result.target.statement.evidence == pair.id)
-                .cloned()
-                .collect();
-            if results.is_empty() || (storage == SnapshotStorage::Plain && !public_inputs(&archive))
-            {
-                return Err(Error::Invalid(format!(
-                    "{}: invalid assessment archive {id}",
-                    pair.id
+    /// Reads and validates an `.asse` file if it exists (`Ok(None)` when absent).
+    pub fn read(path: &Path) -> evidence::Result<Option<Self>> {
+        match std::fs::symlink_metadata(path) {
+            Ok(meta) if meta.is_file() => {}
+            Ok(_) => {
+                return Err(evidence::Error::Invalid(format!(
+                    "{} is not a regular file",
+                    path.display()
                 )));
             }
-            runs_by_id.entry(id).or_insert(AssessmentRun {
-                id,
-                storage,
-                at: archive.at,
-                method: archive.method,
-                results,
-            });
-        }
-        if runs_by_id.is_empty() {
-            return Ok(None);
-        }
-        let mut runs: Vec<_> = runs_by_id.into_values().collect();
-        runs.sort_by(|left, right| left.at.cmp(&right.at).then_with(|| left.id.cmp(&right.id)));
-        Ok(Some(AssessmentFile {
-            version: VERSION,
-            evidence: pair.id.clone(),
-            runs,
-        }))
-    }
-
-    /// Opens the original exchange and results, verifying the recorded identity.
-    pub fn archive(&self, pair: &Pair, id: ObjectId) -> Result<AssessmentArchive> {
-        read_archive(self.project, pair, id).map(|(_, archive, _)| archive)
-    }
-}
-
-fn record_run(
-    project: &mut Project,
-    method: AssessmentMethod,
-    exchange: Value,
-    results: Vec<AssessmentResult>,
-    replay: Option<(&str, ObjectId)>,
-) -> Result<ObjectId> {
-    if results.is_empty() {
-        return Err(Error::Invalid(
-            "an assessment must have at least one result".into(),
-        ));
-    }
-    let replay_source = if let Some((id, source)) = replay {
-        let pair = project
-            .pair(id)
-            .ok_or_else(|| Error::NotFound(id.to_owned()))?;
-        let (bytes, original, storage) = read_archive(project, pair, source)?;
-        if original.results.len() != results.len()
-            || original.results.iter().zip(&results).any(|(old, next)| {
-                old.target != next.target
-                    || old.request != next.request
-                    || old.question != next.question
-            })
-        {
-            return Err(Error::Invalid(format!(
-                "replay inputs do not match assessment {source}"
-            )));
-        }
-        Some((bytes, storage))
-    } else {
-        None
-    };
-
-    let at = project.timestamp();
-    project.record(|tx| {
-        let archive = AssessmentArchive {
-            version: VERSION,
-            at,
-            method,
-            results,
-            exchange,
-        };
-        let archive_bytes =
-            serde_json::to_vec(&archive).map_err(|e| Error::Invalid(e.to_string()))?;
-        let owners: BTreeSet<String> = archive
-            .results
-            .iter()
-            .map(|result| result.target.statement.evidence.clone())
-            .collect();
-        for owner in &owners {
-            if tx.pair(owner).is_none() {
-                return Err(Error::NotFound(owner.clone()));
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(e) => {
+                return Err(evidence::Error::Io {
+                    path: path.to_path_buf(),
+                    source: e,
+                });
             }
         }
-        let mut inputs: Vec<_> = inputs(&archive).map(SelectedSpan::version).collect();
-        let object = if let Some((bytes, storage)) = replay_source {
-            inputs.push(tx.restore_blob(&bytes, storage)?);
-            tx.recover_attachment(NAMESPACE, owners, &archive_bytes, inputs, storage)?
-        } else {
-            tx.record_evaluation(NAMESPACE, owners, &archive_bytes, inputs)?
-        };
-        Ok(object.snapshot)
-    })
+        let text = std::fs::read_to_string(path).map_err(|source| evidence::Error::Io {
+            path: path.to_path_buf(),
+            source,
+        })?;
+        Self::parse(&text)
+            .map(Some)
+            .map_err(|e| evidence::Error::Invalid(format!("{}: {e}", path.display())))
+    }
+
+    /// Reads the sidecar `<subject>.asse` for `pair` if present.
+    pub fn read_pair(pair: &Pair) -> evidence::Result<Option<Self>> {
+        Self::read(&Self::sidecar_path(pair))
+    }
 }
 
-fn read_archive(
-    project: &Project,
-    pair: &Pair,
-    id: ObjectId,
-) -> Result<(Vec<u8>, AssessmentArchive, SnapshotStorage)> {
-    for record in project.evaluations(&pair.id, NAMESPACE)? {
-        if record.object.snapshot != id {
-            continue;
+fn default_broad_share() -> f64 {
+    CoverageConfig::DEFAULT_BROAD_SHARE
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_default_broad_share(value: &f64) -> bool {
+    (*value - CoverageConfig::DEFAULT_BROAD_SHARE).abs() <= f64::EPSILON
+}
+
+fn default_broad_min_lines() -> usize {
+    CoverageConfig::DEFAULT_BROAD_MIN_LINES
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_default_broad_min_lines(value: &usize) -> bool {
+    *value == CoverageConfig::DEFAULT_BROAD_MIN_LINES
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_zero(value: &usize) -> bool {
+    *value == 0
+}
+
+/// Deterministic structural coverage and specificity evaluation (`[coverage]`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CoverageAssessment {
+    /// Share (`0.0..=1.0`) of counted non-blank lines above which a selection is broad.
+    #[serde(
+        default = "default_broad_share",
+        skip_serializing_if = "is_default_broad_share"
+    )]
+    #[schemars(range(min = 0.0, max = 1.0))]
+    pub broad_share: f64,
+    /// Minimum counted non-blank lines before a file can have broad ranges.
+    #[serde(
+        default = "default_broad_min_lines",
+        skip_serializing_if = "is_default_broad_min_lines"
+    )]
+    pub broad_min_lines: usize,
+    /// Counted non-blank lines covered by matched evidence entries.
+    pub matched: usize,
+    /// Counted non-blank lines covered by stale or unpinned evidence entries.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub stale: usize,
+    /// Counted non-blank lines covered by broken evidence entries.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub broken: usize,
+    /// Counted non-blank lines covered by no evidence entry.
+    pub uncovered: usize,
+    /// Counted non-blank lines covered by matched non-broad evidence entries.
+    pub narrow_matched: usize,
+    /// 1-based inclusive line ranges (`"N"` or `"START-END"`) containing uncovered non-blank lines.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub uncovered_lines: Vec<String>,
+    /// Broad selections detected in this subject's evidence entries or their cited `from` references.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub broad: Vec<BroadFinding>,
+}
+
+impl CoverageAssessment {
+    /// Total counted non-blank lines of the subject.
+    #[must_use]
+    pub fn total(&self) -> usize {
+        self.matched + self.stale + self.broken + self.uncovered
+    }
+
+    /// Share (`0.0..=1.0`) of counted non-blank lines in matched entries.
+    #[must_use]
+    #[allow(clippy::cast_precision_loss)]
+    pub fn ratio(&self) -> f64 {
+        let total = self.total();
+        if total == 0 {
+            0.0
+        } else {
+            self.matched as f64 / total as f64
         }
-        let storage = record.object.storage.unwrap_or(SnapshotStorage::Encrypted);
-        let archive = decode_archive(&record.bytes, id)?;
-        let has_pair = archive
-            .results
-            .iter()
-            .any(|result| result.target.statement.evidence == pair.id);
-        if !has_pair || (storage == SnapshotStorage::Plain && !public_inputs(&archive)) {
-            return Err(Error::Invalid(format!(
-                "{}: invalid assessment archive {id}",
-                pair.id
+    }
+
+    /// Share (`0.0..=1.0`) of counted non-blank lines in matched non-broad entries.
+    #[must_use]
+    #[allow(clippy::cast_precision_loss)]
+    pub fn narrow_ratio(&self) -> f64 {
+        let total = self.total();
+        if total == 0 {
+            0.0
+        } else {
+            self.narrow_matched as f64 / total as f64
+        }
+    }
+
+    fn validate(&self) -> evidence::Result<()> {
+        if !(0.0..=1.0).contains(&self.broad_share) {
+            return Err(evidence::Error::Invalid(
+                "coverage.broad_share must be in 0.0..=1.0".into(),
+            ));
+        }
+        if self.narrow_matched > self.matched {
+            return Err(evidence::Error::Invalid(
+                "coverage.narrow_matched cannot exceed coverage.matched".into(),
+            ));
+        }
+        for finding in &self.broad {
+            if finding.selected == 0 || finding.selected > finding.total {
+                return Err(evidence::Error::Invalid(
+                    "coverage.broad entry has invalid selected/total line counts".into(),
+                ));
+            }
+            if let Some(reference) = &finding.from
+                && !reference.is_fixed()
+            {
+                return Err(evidence::Error::Invalid(format!(
+                    "coverage.broad reference `{reference}` must include a fixed `@sha256:...` revision"
+                )));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// A broad selection detected on the subject or on one of its cited references (`[[coverage.broad]]`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct BroadFinding {
+    /// Explicit `id` of the evidence entry in `.evid`, when declared.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    /// Selector `at` of the evidence entry on this subject, when declared.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<Selector>,
+    /// Fixed reference (`<target>[:<path>]@sha256:<snapshot>[#<at>]`) when a cited `from` selection
+    /// is broad; omitted when the entry's own `at` range on the subject is broad.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<Reference>,
+    /// 1-based inclusive line range (`"N"` or `"START-END"`) of the broad selection.
+    #[schemars(length(min = 1))]
+    pub lines: String,
+    /// Counted non-blank lines inside the selection.
+    pub selected: usize,
+    /// Total counted non-blank lines of the measured file.
+    pub total: usize,
+}
+
+impl BroadFinding {
+    /// Display key for the owning evidence entry (`id`, else `at`, else `"whole"`).
+    #[must_use]
+    pub fn entry_key(&self) -> String {
+        if let Some(id) = &self.id {
+            return id.clone();
+        }
+        self.at
+            .as_ref()
+            .map_or_else(|| "whole".to_owned(), ToString::to_string)
+    }
+}
+
+/// Single `[decision]` or multiple `[[decision]]` semantic evaluations.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DecisionSet(pub Vec<DecisionAssessment>);
+
+impl DecisionSet {
+    /// Whether no decision evaluations are recorded.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// Number of decision evaluations.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    /// Iterates over every decision evaluation.
+    pub fn iter(&self) -> std::slice::Iter<'_, DecisionAssessment> {
+        self.0.iter()
+    }
+
+    /// Underlying slice.
+    #[must_use]
+    pub fn as_slice(&self) -> &[DecisionAssessment] {
+        &self.0
+    }
+}
+
+impl<'a> IntoIterator for &'a DecisionSet {
+    type Item = &'a DecisionAssessment;
+    type IntoIter = std::slice::Iter<'a, DecisionAssessment>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
+    }
+}
+
+impl Serialize for DecisionSet {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.0.len() == 1 {
+            self.0[0].serialize(serializer)
+        } else {
+            self.0.serialize(serializer)
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for DecisionSet {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct DecisionSetVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for DecisionSetVisitor {
+            type Value = DecisionSet;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a `[decision]` table or `[[decision]]` array of tables")
+            }
+
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                map: A,
+            ) -> Result<Self::Value, A::Error> {
+                let entry = DecisionAssessment::deserialize(
+                    serde::de::value::MapAccessDeserializer::new(map),
+                )?;
+                Ok(DecisionSet(vec![entry]))
+            }
+
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(
+                self,
+                seq: A,
+            ) -> Result<Self::Value, A::Error> {
+                let entries = Vec::<DecisionAssessment>::deserialize(
+                    serde::de::value::SeqAccessDeserializer::new(seq),
+                )?;
+                Ok(DecisionSet(entries))
+            }
+        }
+
+        deserializer.deserialize_any(DecisionSetVisitor)
+    }
+}
+
+impl JsonSchema for DecisionSet {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "DecisionSet".into()
+    }
+
+    fn json_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        let item = generator.subschema_for::<DecisionAssessment>();
+        schemars::json_schema!({
+            "description": "Single `[decision]` evaluation or array of `[[decision]]` evaluations.",
+            "anyOf": [
+                item,
+                {
+                    "type": "array",
+                    "items": item
+                }
+            ]
+        })
+    }
+}
+
+/// One semantic evaluation performed with a Decision API (`[decision]` / `[[decision]]`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct DecisionAssessment {
+    /// Evaluation kind defining the question template and rubric (e.g. `"citation-correctness"`).
+    #[schemars(length(min = 1))]
+    pub kind: String,
+    /// Decision API provider / protocol used.
+    pub provider: Provider,
+    /// Model or deployment identifier evaluated.
+    #[schemars(length(min = 1))]
+    pub model: String,
+    /// Self-reported UTC timestamp when the evaluation was performed.
+    #[schemars(with = "TimestampSchema")]
+    pub timestamp: Timestamp,
+    /// Maximum entries sharing identical citation excerpts grouped per request (omitted when `16`
+    /// or when at most one entry was evaluated).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(range(min = 1, max = 64))]
+    pub questions_per_request: Option<u16>,
+    /// Evaluated manual evidence entries in `.evid` declaration order.
+    #[schemars(length(min = 1))]
+    pub evidence: Vec<EvaluatedEvidence>,
+}
+
+impl DecisionAssessment {
+    /// Effective `questions_per_request` parameter (`16` when omitted).
+    #[must_use]
+    pub fn effective_questions_per_request(&self) -> u16 {
+        self.questions_per_request
+            .unwrap_or(DEFAULT_QUESTIONS_PER_REQUEST)
+    }
+
+    fn validate(&self) -> evidence::Result<()> {
+        if self.kind.trim().is_empty() || self.model.trim().is_empty() {
+            return Err(evidence::Error::Invalid(
+                "decision `kind` and `model` must not be empty".into(),
+            ));
+        }
+        if let Some(qpr) = self.questions_per_request
+            && !(1..=64).contains(&qpr)
+        {
+            return Err(evidence::Error::Invalid(
+                "decision.questions_per_request must be in 1..=64".into(),
+            ));
+        }
+        if self.evidence.is_empty() {
+            return Err(evidence::Error::Invalid(
+                "decision.evidence must contain at least one entry".into(),
+            ));
+        }
+        for entry in &self.evidence {
+            entry.validate()?;
+        }
+        Ok(())
+    }
+}
+
+/// Execution status of one evaluated evidence entry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum DecisionStatus {
+    /// The evaluator supplied a valid classification and probability distribution.
+    Assessed,
+    /// The evaluator explicitly declined to answer.
+    Refused,
+}
+
+/// Classification label for `citation-correctness`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum DecisionLabel {
+    /// Citations establish every material part and contradict none.
+    Supported,
+    /// Citations establish at least one material part, leave another open, and contradict none.
+    Partial,
+    /// Citations establish none of the material parts and do not show the opposite.
+    Insufficient,
+    /// An excerpt explicitly shows the opposite of a material part under the same conditions.
+    Contradicted,
+}
+
+impl DecisionLabel {
+    /// Canonical lowercase label string.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Supported => "supported",
+            Self::Partial => "partial",
+            Self::Insufficient => "insufficient",
+            Self::Contradicted => "contradicted",
+        }
+    }
+}
+
+impl fmt::Display for DecisionLabel {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// Calibrated probability distribution over the four `citation-correctness` labels.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct DecisionProbabilities {
+    /// Probability of `supported`.
+    #[schemars(range(min = 0.0, max = 1.0))]
+    pub supported: f64,
+    /// Probability of `partial`.
+    #[schemars(range(min = 0.0, max = 1.0))]
+    pub partial: f64,
+    /// Probability of `insufficient`.
+    #[schemars(range(min = 0.0, max = 1.0))]
+    pub insufficient: f64,
+    /// Probability of `contradicted`.
+    #[schemars(range(min = 0.0, max = 1.0))]
+    pub contradicted: f64,
+}
+
+impl DecisionProbabilities {
+    /// Probability assigned to `label`.
+    #[must_use]
+    pub fn get(&self, label: DecisionLabel) -> f64 {
+        match label {
+            DecisionLabel::Supported => self.supported,
+            DecisionLabel::Partial => self.partial,
+            DecisionLabel::Insufficient => self.insufficient,
+            DecisionLabel::Contradicted => self.contradicted,
+        }
+    }
+
+    /// Checks that all probabilities lie in `0.0..=1.0`, sum to `1.0` within `0.02`, and give
+    /// `chosen` a probability at least as large as every other label.
+    #[must_use]
+    pub fn is_valid_for(&self, chosen: DecisionLabel) -> bool {
+        let values = [
+            self.supported,
+            self.partial,
+            self.insufficient,
+            self.contradicted,
+        ];
+        let selected = self.get(chosen);
+        let mut sum = 0.0;
+        for p in values {
+            if !(0.0..=1.0).contains(&p) || p > selected {
+                return false;
+            }
+            sum += p;
+        }
+        (sum - 1.0).abs() <= 0.02 + f64::EPSILON
+    }
+}
+
+/// One cited reference pinned to its exact evaluated snapshot and extracted fragment digest.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CitedFragment {
+    /// Cited reference (`<target>[:<path>]@sha256:<snapshot>[#<at>]`) with fixed `@sha256:...` revision.
+    #[serde(rename = "ref")]
+    pub reference: Reference,
+    /// Content digest (`sha256:...`) of the exact extracted citation text evaluated.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub fragment: ObjectId,
+}
+
+/// One evaluated manual evidence entry (`[[decision.evidence]]`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct EvaluatedEvidence {
+    /// Explicit `id` of the evidence entry in `.evid`, when declared.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    /// Selector `at` on the subject; omitted when covering the whole subject.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<Selector>,
+    /// Canonical fingerprint (`sha256:...`) of the `.evid` evidence entry declaration.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub definition: ObjectId,
+    /// Content digest (`sha256:...`) of the exact extracted statement text evaluated.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub fragment: ObjectId,
+    /// Execution status (`"assessed"` or `"refused"`).
+    pub status: DecisionStatus,
+    /// Chosen classification label when `status = "assessed"`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<DecisionLabel>,
+    /// Optional evaluator-reported confidence in `0.0..=1.0` when `status = "assessed"`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(range(min = 0.0, max = 1.0))]
+    pub confidence: Option<f64>,
+    /// Class probability distribution when `status = "assessed"`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub probabilities: Option<DecisionProbabilities>,
+    /// Exact cited grounds (`<target>[:<path>]@sha256:<snapshot>[#<at>]`) and their fragment digests.
+    #[schemars(length(min = 1))]
+    pub from: Vec<CitedFragment>,
+}
+
+impl EvaluatedEvidence {
+    /// Entry key matching `.evid` (`id`, else normalized `at` selector, else `"whole"`).
+    #[must_use]
+    pub fn key(&self) -> String {
+        if let Some(id) = &self.id {
+            return id.clone();
+        }
+        self.at
+            .as_ref()
+            .map_or_else(|| "whole".to_owned(), ToString::to_string)
+    }
+
+    fn validate(&self) -> evidence::Result<()> {
+        if self.from.is_empty() {
+            return Err(evidence::Error::Invalid(format!(
+                "decision.evidence `{}` must cite at least one `from` reference",
+                self.key()
             )));
         }
-        return Ok((record.bytes, archive, storage));
+        for ground in &self.from {
+            if !ground.reference.is_fixed() {
+                return Err(evidence::Error::Invalid(format!(
+                    "decision.evidence `{}` reference `{}` must include a fixed `@sha256:...` revision",
+                    self.key(),
+                    ground.reference
+                )));
+            }
+        }
+        match self.status {
+            DecisionStatus::Assessed => {
+                let (Some(label), Some(probs)) = (self.label, self.probabilities) else {
+                    return Err(evidence::Error::Invalid(format!(
+                        "assessed entry `{}` requires `label` and `probabilities`",
+                        self.key()
+                    )));
+                };
+                if !probs.is_valid_for(label) {
+                    return Err(evidence::Error::Invalid(format!(
+                        "assessed entry `{}` has invalid probability distribution for `{label}`",
+                        self.key()
+                    )));
+                }
+                if let Some(c) = self.confidence
+                    && !(0.0..=1.0).contains(&c)
+                {
+                    return Err(evidence::Error::Invalid(format!(
+                        "assessed entry `{}` confidence must be in 0.0..=1.0",
+                        self.key()
+                    )));
+                }
+            }
+            DecisionStatus::Refused => {
+                if self.label.is_some() || self.probabilities.is_some() || self.confidence.is_some()
+                {
+                    return Err(evidence::Error::Invalid(format!(
+                        "refused entry `{}` cannot set `label`, `probabilities`, or `confidence`",
+                        self.key()
+                    )));
+                }
+            }
+        }
+        Ok(())
     }
-    Err(Error::NotFound(format!("{} assessment {id}", pair.id)))
 }
 
-fn decode_archive(bytes: &[u8], id: ObjectId) -> Result<AssessmentArchive> {
-    if ObjectId::of(bytes) != id {
-        return Err(Error::Invalid(format!(
-            "assessment archive {id} does not match its digest"
-        )));
+/// JSON Schema of assessment files (`*.asse`).
+#[must_use]
+pub fn asse_schema() -> serde_json::Value {
+    let schema = schemars::generate::SchemaSettings::draft2020_12()
+        .into_generator()
+        .into_root_schema_for::<AssessmentFile>();
+    let mut value = schema.to_value();
+    strip_null(&mut value);
+    if let Some(obj) = value.as_object_mut() {
+        obj.insert(
+            "$id".into(),
+            serde_json::Value::String(ASSE_SCHEMA_URL.into()),
+        );
     }
-    let archive: AssessmentArchive = serde_json::from_slice(bytes)
-        .map_err(|e| Error::Invalid(format!("assessment archive {id}: {e}")))?;
-    if archive.version != VERSION {
-        return Err(Error::Invalid(format!(
-            "unsupported assessment archive version in {id}"
-        )));
-    }
-    Ok(archive)
+    value["properties"]["$schema"]["const"] = serde_json::json!(ASSE_SCHEMA_URL);
+    value
 }
 
-fn inputs(archive: &AssessmentArchive) -> impl Iterator<Item = &SelectedSpan> {
-    archive.results.iter().flat_map(|result| {
-        std::iter::once(&result.target.statement).chain(&result.target.citations)
-    })
-}
-
-fn public_inputs(archive: &AssessmentArchive) -> bool {
-    inputs(archive).all(|input| input.storage == Some(SnapshotStorage::Plain))
+/// TOML has no `null`: optional fields are simply omitted when unset.
+fn strip_null(value: &mut serde_json::Value) {
+    use serde_json::Value;
+    match value {
+        Value::Object(map) => {
+            if let Some(Value::Array(types)) = map.get_mut("type") {
+                types.retain(|t| t != "null");
+                if types.len() == 1 {
+                    let only = types.remove(0);
+                    map.insert("type".into(), only);
+                }
+            }
+            if let Some(Value::Array(alts)) = map.get("anyOf") {
+                let non_null: Vec<Value> = alts
+                    .iter()
+                    .filter(|a| a.get("type").is_none_or(|t| t != "null"))
+                    .cloned()
+                    .collect();
+                if non_null.len() == 1 && alts.len() == 2 {
+                    map.remove("anyOf");
+                    if let Value::Object(inner) = &non_null[0] {
+                        for (k, v) in inner {
+                            map.entry(k.clone()).or_insert_with(|| v.clone());
+                        }
+                    }
+                }
+            }
+            for v in map.values_mut() {
+                strip_null(v);
+            }
+        }
+        Value::Array(items) => items.iter_mut().for_each(strip_null),
+        _ => {}
+    }
 }

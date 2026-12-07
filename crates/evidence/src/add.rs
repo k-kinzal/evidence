@@ -149,7 +149,10 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
             text.push_str(&format!("\n[commands.{name}.reproduce]\nlocate = {{}}\n"));
         }
         if let Some(i) = &opts.interval {
-            text.push_str(&format!("\n[commands.{name}.refresh]\ninterval = {}\n", q(i)));
+            text.push_str(&format!(
+                "\n[commands.{name}.refresh]\ninterval = {}\n",
+                q(i)
+            ));
         }
     };
     match opts.template {

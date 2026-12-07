@@ -104,10 +104,7 @@ from = "pending"
         .unwrap();
     assert_eq!(citation["labels"], json!(["CITES"]));
     assert_eq!(citation["directionality"], "->");
-    assert_eq!(
-        citation["props"],
-        json!({"ref": "spec", "at": "lines:1"})
-    );
+    assert_eq!(citation["props"], json!({"ref": "spec", "at": "lines:1"}));
     let pending_from: Vec<_> = edges
         .iter()
         .filter(|edge| edge["endpoints"][1] == "pending")

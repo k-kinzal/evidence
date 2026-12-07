@@ -56,13 +56,13 @@ at = "heading:## Assessment record"
 from = [
   "agents#heading:### Verification of Evidence Correctness",
   "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Replaying a Run",
-  "code.evidence.assessment#lines:48-102",
-  "code.evidence.assessment#lines:104-133",
-  "code.evidence-assess.lib#lines:311-369",
+  "spec.verification#heading:## External Re-examination",
+  "code.evidence.assessment#lines:16-159",
+  "code.evidence-assess.lib#lines:218-507",
+  "schema.asse",
   "doc.book.tools.citation-assessment#lines:1",
 ]
-note = "The assessment record stored in the Ledger with its archive of requests, replayable and not a certificate of correctness, follows Verification's Assessment Records, the assessment records module, and the Extension's replay."
+note = "An `.asse` sidecar evaluation report issued by `evidence assess verify --record` (`--output`), recording what was evaluated and the minimal digests and parameters needed for external re-examination without certifying truth."
 
 [[evidence]]
 id = "bare-peer"
@@ -518,13 +518,12 @@ at = "heading:## Replay"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.ledger#heading:## Confidentiality",
-  "spec.verification#heading:## Replaying a Run",
+  "spec.verification#heading:## External Re-examination",
   "code.evidence.replay#lines:282-369",
   "code.evidence.replay#lines:377-443",
-  "code.evidence-assess.lib#lines:311-369",
   "doc.book.internals.replay#lines:1",
 ]
-note = "Replay opens an encrypted accepted version with a key derived from the exact bytes of its inputs, and `evidence assess replay` is a different operation that resends recorded requests, as Replay and Replaying a Run define and the replay key derivation and restoration and the Extension's replay implement."
+note = "Replay opens an encrypted accepted version with a key derived from the exact bytes of its inputs, whereas `.asse` evaluation reports provide the digests and parameters needed for independent external re-examination."
 
 [[evidence]]
 id = "run"

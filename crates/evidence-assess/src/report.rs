@@ -157,6 +157,15 @@ fn share(n: usize, total: usize) -> f64 {
 /// Computes subject coverage of any pair, on its current version.
 pub fn coverage(project: &Project, pair: &Pair) -> Result<CoverageReport> {
     let config = coverage_config(project)?;
+    coverage_with_config(project, pair, &config)
+}
+
+/// Computes subject coverage of `pair` on its current version using an explicit [`CoverageConfig`].
+pub fn coverage_with_config(
+    project: &Project,
+    pair: &Pair,
+    config: &CoverageConfig,
+) -> Result<CoverageReport> {
     let inspect = project.inspect();
     let version = inspect.subject(&pair.id, RefVersion::Current)?;
     let text = version.text(None).map_err(|error| {
@@ -174,7 +183,11 @@ pub fn coverage(project: &Project, pair: &Pair) -> Result<CoverageReport> {
     let mut spans: Vec<(span_select::Span, LineStatus, String)> = Vec::new();
     for eval in &evals {
         if let Some(span) = &eval.span {
-            spans.push((span.clone(), eval.status.health.into(), eval.status.id.clone()));
+            spans.push((
+                span.clone(),
+                eval.status.health.into(),
+                eval.status.id.clone(),
+            ));
         }
     }
     let cov = span_select::Coverage::new(&text, spans.iter().map(|(s, st, _)| (s.clone(), *st)));

@@ -662,9 +662,10 @@ fn stage(
     let pair = ws
         .get(&node.pair)
         .ok_or_else(|| format!("unknown evidence `{}`", node.pair))?;
-    let (entry, cmd_name, Some(cmd)) = pair.file.subject_producer().ok_or_else(|| {
-        format!("`{}` has no automated command `{}`", pair.id, node.command)
-    })?
+    let (entry, cmd_name, Some(cmd)) = pair
+        .file
+        .subject_producer()
+        .ok_or_else(|| format!("`{}` has no automated command `{}`", pair.id, node.command))?
     else {
         return Err(format!("`{}` has no command `{}`", pair.id, node.command));
     };
@@ -871,9 +872,7 @@ fn stage(
                 )
                 .map_err(|error| error.to_string())?
             {
-                return Err(
-                    "reacquired content does not match the recorded acquisition".into(),
-                );
+                return Err("reacquired content does not match the recorded acquisition".into());
             }
             source.locator
         }
@@ -1124,8 +1123,8 @@ fn adopt_staged(
             .map(|replay| (replay, &previous_state)),
     )
     .map_err(|e| e.to_string())?;
-    let plain =
-        crate::plain::publish(layout, ws.store(), pair, published_subject).map_err(|e| e.to_string())?;
+    let plain = crate::plain::publish(layout, ws.store(), pair, published_subject)
+        .map_err(|e| e.to_string())?;
     let acquisition = if cmd.can_reacquire() {
         let previous_proof = previous
             .acquisition
@@ -1261,7 +1260,11 @@ fn write_context(
         inputs: &'a [RunInput],
         previous: Previous<'a>,
     }
-    let title = pair.file.meta.get("title").and_then(serde_json::Value::as_str);
+    let title = pair
+        .file
+        .meta
+        .get("title")
+        .and_then(serde_json::Value::as_str);
     let file = ContextFile {
         version: 2,
         id: &pair.id,

@@ -53,9 +53,8 @@ The sidebar keeps the current branch, local branches, and peers in view during i
   ID and shows local run or pin events below them. Open a record to inspect its parent IDs or
   right-click a revision to compare it with a specific parent or the working copy. Reverting
   records a new version. **Review Queue** exposes the recorded sides of a conflict.
-- **Inspect evaluations.** **Assess** in the inspector shows recorded citation evaluations and
-  provides access to the assessment extension. An evaluation records its judgment and the versions
-  it assessed.
+- **Inspect evaluations.** **Assess** in the inspector displays `<subject>.asse` evaluation reports
+  and runs `verify` through the assessment extension.
 - **Inspect the underlying project.** **Branches & Peers** handles branch management and
   exchange. **Graph Query** runs read-only GQL. **Project Settings** shows the effective settings
   and their sources and provides local store maintenance.

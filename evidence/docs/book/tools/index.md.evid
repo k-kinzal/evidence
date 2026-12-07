@@ -25,7 +25,7 @@ from = [
   "spec.interfaces#heading:## Extensions",
   "spec.extensions#heading:## What Makes Something an Extension",
   "doc.book.tools.querying-the-graph#lines:1-8",
-  "doc.book.tools.citation-assessment#heading:## How Assessment Works",
+  "doc.book.tools.citation-assessment#heading:## Stateless Checks vs. Evaluation Reports",
   "doc.book.tools.wikis#heading:## A Wiki over a Project",
 ]
 note = "Navigational overview: `graph` is built in while assess and wiki are Extensions run as `evidence NAME`, as the spec's command table and Extensions chapter define; each sentence summarizes one page of the chapter."

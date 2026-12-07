@@ -11,6 +11,7 @@ fn writes_current_schemas_and_checks_the_saved_files() {
     sync_schemas(&dir, false).unwrap();
     for (filename, expected) in [
         ("evid.schema.json", evidence::format::evid_schema()),
+        ("asse.schema.json", evidence_assess::asse_schema()),
         ("config.schema.json", evidence::format::config_schema()),
     ] {
         let saved = fs::read_to_string(dir.join(filename)).unwrap();
@@ -43,6 +44,7 @@ fn check_reports_stale_schemas_and_write_repairs_only_published_outputs() {
     let error = sync_schemas(&dir, true).unwrap_err().to_string();
     for filename in [
         "schemas/evid.schema.json",
+        "schemas/asse.schema.json",
         "schemas/config.schema.json",
         "schemas/retired.schema.json",
         "schemas/retired-directory",

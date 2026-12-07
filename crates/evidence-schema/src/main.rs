@@ -37,6 +37,7 @@ fn workspace_root() -> PathBuf {
 fn all_schemas() -> Vec<(&'static str, serde_json::Value)> {
     vec![
         ("evid.schema.json", evidence::format::evid_schema()),
+        ("asse.schema.json", evidence_assess::asse_schema()),
         ("config.schema.json", evidence::format::config_schema()),
     ]
 }

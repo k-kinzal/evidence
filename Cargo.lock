@@ -714,14 +714,17 @@ dependencies = [
  "evidence",
  "insta",
  "jiff",
+ "jsonschema",
  "predicates",
  "rustls",
  "rustls-native-certs",
+ "schemars",
  "serde",
  "serde_json",
  "span-select",
  "tempfile",
  "tiny_http",
+ "toml",
  "ureq",
 ]
 
@@ -829,6 +832,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "evidence",
+ "evidence-assess",
  "serde_json",
  "tempfile",
 ]

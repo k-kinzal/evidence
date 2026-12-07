@@ -12,280 +12,110 @@ from = [
   "code.evidence-cli.extensions#lines:15-88",
   "doc.reference.extensions#lines:1",
 ]
-note = "Top-anchored: the title and the note that `evidence assess` is the separately installed Extension `evidence-assess`, which the CLI runs as `evidence-NAME`."
+note = "Top-anchored: `evidence assess` is the separately installed Extension `evidence-assess`, invoked by `evidence` as `evidence-NAME`."
 
 [[evidence]]
 id = "name"
 at = "heading:## Name"
-from = ["spec.verification#lines:1-11", "code.evidence-assess.main#lines:16-51"]
-note = "The one-line description is the program's clap `about` text."
+from = ["spec.verification#lines:1-10", "code.evidence-assess.main#lines:14-19"]
+note = "The one-line description matches the CLI binary's `about` text."
 
 [[evidence]]
 id = "synopsis"
 at = "heading:## Synopsis"
 from = [
+  "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Coverage as a Check",
   "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Replaying a Run",
-  "code.evidence-assess.main#lines:16-51",
-  "code.evidence-assess.main#lines:53-80",
-  "code.evidence-assess.coverage#lines:22-54",
+  "code.evidence-assess.main#lines:14-93",
+  "code.evidence-assess.coverage#lines:22-50",
 ]
-note = "The three subcommands with their options, and the global options accepted before or after the subcommand, match the clap declarations."
+note = "The three subcommands (`verify`, `coverage`, `decision`) and global options match the clap declarations."
 
 [[evidence]]
-id = "description-overview"
-at = "lines:28-43"
+id = "description-overview-and-verify"
+at = "lines:27-65"
 from = [
   "agents#heading:### Verification of Evidence Correctness",
-  "spec.verification#heading:## What Currency Leaves Open",
   "spec.verification#heading:## Assessment Records",
-  "code.evidence-assess.main#lines:1-14",
-  "code.evidence-assess.coverage#lines:1-20",
+  "spec.verification#heading:## External Re-examination",
+  "code.evidence-assess.lib#lines:218-507",
+  "code.evidence.assessment#lines:16-159",
+  "schema.asse",
 ]
-note = "Coverage is measured locally without writing or contacting anyone, while citation assessment sends claimed and cited texts to a decision API and keeps an assessment record that is an account of the evaluation, not a judgment of truth."
+note = "Describes the three-part model (`verify`, `coverage`, `decision`), `<subject>.asse` as a minimal evaluation report without HTTP logs or prose, snapshot retention without mutating Subject Ledger history, and external re-examination outside `evidence-assess`."
 
 [[evidence]]
-id = "description-coverage"
-at = "lines:44-96"
+id = "description-coverage-and-decision"
+at = "lines:66-88"
 from = [
   "spec.verification#heading:## Counted Lines",
   "spec.verification#heading:## Claim Coverage",
   "spec.verification#heading:## Usage Coverage",
   "spec.verification#heading:## Broad Ranges",
-  "code.evidence.coverage#lines:188-228",
-  "code.evidence.coverage#lines:337-355",
-  "code.evidence.coverage#lines:478-497",
-  "code.evidence.coverage#lines:499-526",
-  "code.evidence.coverage",
-  "code.evidence-assess.coverage#lines:56-88",
-  "code.evidence-assess.coverage#lines:471-536",
-  "test.evidence-assess.coverage#lines:141-168",
-  "test.evidence-assess.coverage#lines:170-205",
-  "test.evidence-assess.coverage#lines:207-261",
-  "test.evidence-assess.coverage#lines:305-328",
-  "test.evidence-assess.coverage#lines:330-390",
-]
-note = "The line statuses, the backed, by-claims and narrow shares over non-blank lines in scope, the adopted version for produced subjects, the table with skipped non-text pairs, usage coverage, the five requirement states, and broad ranges until acknowledged follow the spec's coverage sections and the Core's coverage, as the coverage tests verify."
-
-[[evidence]]
-id = "description-citation-correctness"
-at = "lines:97-149"
-from = [
-  "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence.assessment#lines:48-102",
-  "code.evidence.assessment#lines:104-133",
-  "code.evidence.assessment#lines:135-202",
-  "code.evidence.assessment#lines:230",
-  "code.evidence-assess.lib#lines:162-249",
-  "code.evidence-assess.lib#lines:277-309",
-  "code.evidence-assess.adapter#lines:11-28",
-  "code.evidence-assess.adapter#lines:214-260",
-  "code.evidence-assess.adapter#lines:329-378",
-  "code.evidence-assess.adapter#lines:380-416",
-  "test.evidence-assess.cli#lines:320-400",
-  "test.evidence-assess.cli#lines:548-598",
-  "test.evidence-assess.cli#lines:628-677",
-  "test.evidence-assess.cli#lines:803-845",
+  "code.evidence-assess.coverage#lines:51-72",
+  "code.evidence-assess.lib#lines:509-568",
 ]
-note = "Capture of present texts, grouping of identical citations into named questions, separate claims and citations fields, `--jobs` and `--timeout` without redirects, the archive as run ID encrypted with `store.encryption`, assessment records recorded per pair in the Ledger, the four labels with contradiction first, and refused or failed results still recorded follow the spec and the Extension and Core code, as the CLI tests show."
-
-[[evidence]]
-id = "description-replay"
-at = "lines:150-162"
-from = [
-  "spec.verification#heading:## Replaying a Run",
-  "code.evidence-assess.lib#lines:311-369",
-  "code.evidence.assessment#lines:128-324",
-  "test.evidence-assess.cli#lines:402-437",
-  "test.evidence-assess.cli#lines:439-479",
-  "test.evidence-assess.cli#lines:600-626",
-]
-note = "Replays archived requests with the original provider, model, and endpoint and records a new run. Public archives can be shared through Git or Ledger."
+note = "Stateless `coverage` (claim, `--used`, `--broad`) and stateless `decision` (including `<pair>#<entry>`) never write `.asse` files."
 
 [[evidence]]
 id = "description-providers"
 at = "heading:### Decision API Providers"
 from = [
   "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.adapter#lines:31-51",
-  "code.evidence-assess.adapter#lines:53-94",
-  "code.evidence-assess.adapter#lines:143-212",
-  "code.evidence-assess.lib#lines:117-160",
-  "test.evidence-assess.cli#lines:91-183",
-  "test.evidence-assess.cli#lines:481-546",
-  "test.evidence-assess.cli#lines:679-743",
-  "test.evidence-assess.cli#lines:745-801",
+  "code.evidence-assess.adapter#lines:49-256",
+  "test.evidence-assess.unit.adapter#lines:18-149",
+  "test.evidence-assess.cli#lines:145-294",
 ]
-note = "The provider table with default models, endpoints, credential variables and headers, the requirement of a model or endpoint where none is defaulted, and HTTPS verification against system roots match the spec's table and the adapter, as the provider tests check."
+note = "The provider table of default models, endpoints, and header-only credential environment variables matches the specification and adapter implementation."
 
 [[evidence]]
-id = "common-options"
-at = "lines:189-238"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Replaying a Run",
-  "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.main#lines:16-51",
-  "code.evidence-assess.lib#lines:117-160",
-  "code.evidence-assess.lib#lines:311-369",
-  "code.evidence-assess.adapter#lines:143-212",
-  "test.evidence-assess.cli#lines:91-183",
-  "test.evidence-assess.cli#lines:185-246",
-]
-note = "`-C`, `--provider` (default `jev`), `--endpoint`, `--model`, `--api-key-env` with their `ASSESS_*` defaults, `--jobs` 1-64 default 4, `--timeout` at least 1 default 120, and `--json` are the global arguments, with the endpoint, credential, and replay rules of the adapter and replay plan; the tests check incomplete configuration and credentials exit 2."
-
-[[evidence]]
-id = "coverage-options"
-at = "lines:239-280"
+id = "options"
+at = "lines:108-153"
 from = [
   "spec.verification#heading:## Coverage as a Check",
-  "spec.verification#heading:## Usage Coverage",
-  "spec.verification#heading:## Broad Ranges",
-  "code.evidence-assess.coverage#lines:22-54",
-  "code.evidence-assess.coverage#lines:56-88",
-  "test.evidence-assess.coverage#lines:81-100",
-  "test.evidence-assess.coverage#lines:278-303",
-  "test.evidence-assess.coverage#lines:330-390",
-]
-note = "The coverage targets and `--lines`, `--min`, `--used`, `--from`, `--files`, `--requirements`, `--revision`, and `--broad` with their conflicts match the coverage arguments and the report chosen for them, and the coverage tests exercise each."
-
-[[evidence]]
-id = "citation-correctness-options"
-at = "lines:281-291"
-from = [
   "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.main#lines:53-80",
-  "code.evidence-assess.lib#lines:251-275",
-  "code.evidence-assess.lib#lines:277-309",
-  "test.evidence-assess.cli#lines:248-274",
+  "spec.verification#heading:## Evaluators and Credentials",
+  "code.evidence-assess.main#lines:20-93",
+  "code.evidence-assess.lib#lines:162-216",
 ]
-note = "Targets with optional `#CLAIM`, at least one claim, and `--questions-per-request` 1-64 default 16, as declared and checked by the selection test."
-
-[[evidence]]
-id = "replay-options"
-at = "lines:292-299"
-from = ["spec.verification#heading:## Replaying a Run", "code.evidence-assess.main#lines:53-80"]
-note = "`replay` takes a target linked to the run and the run ID."
+note = "Global options (`-C`, `--provider`, `--endpoint`, `--model`, `--api-key-env`, `--jobs`, `--timeout`, `--json`, `--allow-confidential`) and `verify` flags (`--record`, `--output`, `--no-coverage`, `--no-decision`, `--min`, `--narrow-min`, `--disallow-broad`, `--questions-per-request`)."
 
 [[evidence]]
 id = "configuration"
 at = "heading:## Configuration"
 from = [
   "spec.verification#heading:## Broad Ranges",
+  "spec.verification#heading:## Coverage as a Check",
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence.format.config#lines:32",
-  "code.evidence.format.config#lines:65-83",
-  "code.evidence.layout#lines:38-80",
-  "test.evidence-assess.coverage#lines:170-205",
-  "doc.reference.evidence-config#lines:1",
+  "code.evidence-assess.coverage-config#lines:12-270",
+  "test.evidence-assess.records#lines:476-572",
 ]
-note = "`extensions.assess.coverage.broad_share` (0.5), `extensions.assess.coverage.broad_min_lines` (40), and `store.encryption` (true) come from the layered configuration, including `EVIDENCE_`-prefixed environment variables, and the broad test uses a configured share."
-
-[[evidence]]
-id = "environment"
-at = "heading:## Environment"
-from = [
-  "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.main#lines:16-51",
-  "code.evidence-assess.adapter#lines:53-94",
-  "code.evidence-assess.coverage#lines:591-612",
-]
-note = "The `ASSESS_*` defaults, the providers' credential variables, and `NO_COLOR` with colors only on a terminal, as the arguments, provider defaults, and output context define."
-
-[[evidence]]
-id = "output-text"
-at = "lines:329-369"
-from = [
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Usage Coverage",
-  "spec.verification#heading:## Broad Ranges",
-  "code.evidence-assess.coverage#lines:90-180",
-  "code.evidence-assess.coverage#lines:186-208",
-  "code.evidence-assess.coverage#lines:210-307",
-  "code.evidence-assess.coverage#lines:309-469",
-  "code.evidence-assess.coverage#lines:471-536",
-  "code.evidence-assess.coverage#lines:537-584",
-  "code.evidence-assess.main#lines:154-181",
-  "test.evidence-assess.coverage#lines:81-100",
-  "test.evidence-assess.coverage#lines:278-303",
-  "test.evidence-assess.coverage#lines:170-205",
-]
-note = "The column headers and lines of the coverage table, the detailed report, `--used`, `--requirements`, `--broad`, and the `Assessment RUN` lines of an evaluation are the formats the Extension prints, as the coverage and CLI tests compare."
-
-[[evidence]]
-id = "output-json"
-at = "heading:### JSON"
-from = [
-  "spec.interfaces#heading:### Output",
-  "code.evidence-assess.coverage",
-  "code.evidence.coverage#lines:273-312",
-  "code.evidence.coverage#lines:528-571",
-  "code.evidence.coverage",
-  "code.evidence-assess.main#lines:154-181",
-  "test.evidence-assess.coverage#lines:13-79",
-  "test.evidence-assess.coverage",
-  "test.evidence-assess.cli#lines:548-598",
-]
-note = "Coverage reports are written in the envelope under `coverage`, `usage`, `requirements`, or `broad` with the fields of the Core's report types, while an evaluation prints `id` and `results` as the run printer does."
+note = "`[extensions.assess.coverage]`, `[extensions.assess.decision]`, and per-subject `[meta.assess]` overrides."
 
 [[evidence]]
 id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.verification#heading:## Exit Statuses",
-  "code.evidence-assess.main#lines:82-91",
-  "code.evidence-assess.coverage#lines:1-20",
-  "test.evidence-assess.cli#lines:185-246",
-  "test.evidence-assess.cli#lines:248-274",
-  "test.evidence-assess.cli#lines:320-400",
-  "test.evidence-assess.coverage#lines:81-100",
-  "test.evidence-assess.coverage#lines:170-205",
+  "code.evidence-assess.main#lines:95-104",
+  "test.evidence-assess.cli#lines:145-378",
 ]
-note = "1 for a failed threshold, an unacknowledged broad range, or a refused or failed claim after recording, and 2 for input, configuration, or storage errors detected before sending, per the spec's exit statuses, the Extension's exit mapping, and the tests."
-
-[[evidence]]
-id = "examples-coverage"
-at = "lines:410-486"
-from = [
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Broad Ranges",
-  "spec.verification#heading:## Coverage as a Check",
-  "code.evidence-assess.coverage#lines:90-180",
-  "code.evidence-assess.coverage#lines:210-307",
-  "code.evidence-assess.coverage#lines:309-469",
-  "code.evidence-assess.coverage#lines:471-536",
-  "code.evidence-assess.coverage#lines:537-584",
-  "test.evidence-assess.coverage#lines:81-100",
-  "test.evidence-assess.coverage#lines:170-205",
-  "test.evidence-assess.coverage#lines:278-303",
-  "test.evidence-assess.coverage#lines:330-390",
-  "test.evidence-assess.coverage",
-]
-note = "The coverage transcripts (project table, detailed report, requirement coverage below `--min` exiting 1, `--used --lines`, and broad ranges before and after acknowledgment and with a configured share) show the formats and statuses the coverage code prints and the coverage tests verify."
+note = "`0` when all checks pass, `1` when thresholds/broadness/verdicts/refusals fail, and `2` on invalid input, configuration, confidentiality, or transport errors."
 
 [[evidence]]
 id = "see-also"
 at = "heading:## See Also"
 from = [
-  "spec.verification#lines:1-11",
+  "spec.verification#lines:1-10",
   "doc.book.tools.coverage#lines:1",
   "doc.book.tools.citation-assessment#lines:1",
-  "doc.book.internals.replay#lines:1",
-  "doc.book.internals.encryption#lines:1",
   "doc.reference.evidence-status#lines:1",
-  "doc.reference.evidence-update#lines:1",
   "doc.reference.evidence-config#lines:1",
   "doc.reference.guides.evid-format#lines:1",
 ]
-note = "Navigational links to the book's coverage, assessment, replay and encryption chapters and the status, update, config, and evidence file references."
-
-[[evidence]]
-id = "show"
-at = "heading:### show"
-from = ["spec.verification#heading:## Assessment Records", "code.evidence.assessment"]
-note = "Reads assessment runs and archives through their owning Extension."
+note = "Navigational links to coverage, citation assessment, status, config, and evidence file references."
 
 [meta]
 title = "evidence assess"

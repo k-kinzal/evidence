@@ -31,19 +31,20 @@ synchronization rules. The [Extension contract](extensions.md#boundary-of-the-co
 any caller.
 
 `evidence assess` computes subject claim coverage, inbound usage coverage, and broad-range
-detection purely from the Evidence Graph and its `[extensions.assess.coverage]` configuration,
-without requiring coverage annotations inside `.evid` files. It also defines the evaluation
-requests and outcomes, the sidecar and archive formats, and the interpretation and replay of
-those records.
+detection from the Evidence Graph and `[extensions.assess]` / `[meta.assess]` policy without
+requiring coverage annotations inside `.evid` files. It provides stateless check commands
+(`coverage`, `decision`) and a primary `verify` command that evaluates targets according to
+policy and, when `--record` or `--output` is passed, issues minimal self-contained `.asse`
+evaluation reports for external re-examination.
 
 ```mermaid
 flowchart LR
     cov["Assess coverage"] --> inspect["Core: versions, ranges, and freshness"]
-    assess["Assess citation correctness"] --> capture["Core: freeze claim text and citations"]
-    assess --> record["Core: record opaque payload and inputs"]
-    replay["Assess replay"] --> record
-    assess -- "claimed and cited text" --> evaluator["Evaluator"]
-    replay -- "archived requests" --> evaluator
+    dec["Assess decision"] --> inspect
+    ver["Assess verify"] --> cov
+    ver --> dec
+    ver -- "--record / --output" --> asse["<subject>.asse evaluation report"]
+    dec -- "claimed and cited text" --> evaluator["Evaluator"]
 ```
 
 ## A Running Example
@@ -263,88 +264,74 @@ their output.
 
 ## Assessment Records
 
-An evaluation of evidence is made outside the system, and what evidence keeps of it is a record.
-An **assessment record** is stored through Core's managed evaluation record store (under the
-`assess` namespace) linked to each evaluated pair. It accumulates the **runs** of
-evaluations of that pair's claims, in the order they were recorded, and it changes only by
-recording a new run. A run that evaluated claims of several pairs is linked to
-each of those pairs, with the results for that pair's claims and the same ID everywhere. A
-cited pair whose own claims were not evaluated gets no record.
+An evaluation of evidence is made to verify knowledge continuously, and what `evidence assess`
+issues when `--record` or `--output` is requested on `verify` is an **evaluation report**
+(`<subject>.asse`, validated by `schemas/asse.schema.json`). Like a proof certificate in formal
+methods—except that empirical knowledge cannot be deductively proven true—an `.asse` file is not
+an execution log: it omits raw HTTP requests, raw HTTP responses, prose excerpts, storage engine
+classes, and network endpoints, and records only **what was evaluated** and **the minimal
+specification required for anyone outside to re-examine it**.
 
-| A run records | Why |
+Each `<subject>.asse` file is self-contained for one subject version:
+
+| An `.asse` report records | Why |
 |---|---|
-| its ID | names the complete exchange, kept in the archive |
-| when it was recorded | self-reported, like every timestamp |
-| the kind of evaluation, the evaluator, and the model requested | says how the evaluation was made |
-| for each claim, the identity of its definition | a changed definition is a different claim |
-| for the claimed part and each cited part, the pair, the version, the file and selector, and the identity of the exact text | names exactly what was shown to the evaluator |
-| for each claim, its outcome: a value, a refusal, or a failure with its error | the result, including the absence of one |
+| `"$schema"` (`https://evidence-cli.github.io/schemas/v1/asse.schema.json`) | declares the format contract |
+| `subject` (when not using the standard `<subject>.asse` sidecar layout) | locates the evaluated subject |
+| `snapshot` and `definition` (`sha256:...`) | binds the exact evaluated subject version and normalized `.evid` declaration (excluding `[meta]`) |
+| `[coverage]`: `matched`, `stale`, `broken`, `uncovered`, `narrow_matched`, `uncovered_lines`, `broad`, and non-default thresholds | records how completely and narrowly evidence covered the subject, deterministically checkable from the snapshots |
+| `[decision]` / `[[decision]]`: `kind`, `provider`, `model`, `timestamp`, and non-default `questions_per_request` | specifies the exact protocol, rubric, model, and batching needed to reconstruct the evaluator requests |
+| `[[decision.evidence]]`: `id`, `at`, `definition`, `fragment`, `from` (`{ ref = "...@sha256:...", fragment = "sha256:..." }`), and outcome (`assessed` with `label`, `probabilities`, optional `confidence`, or `refused`) | binds the exact statement and cited excerpts by content digest and records the observed probability distribution or refusal |
 
-The identity of an exact text covers the text as it was sent, whitespace included, so a record
-says precisely what the evaluator saw rather than something equivalent to it.
+The `fragment` digest covers the exact extracted text sent to the evaluator, whitespace included,
+and every `from` reference fixes `@sha256:<snapshot>`. Because the texts are deterministically
+recoverable from the snapshots, `.asse` never copies confidential prose. Its bytes are identical
+whether snapshots are stored in plaintext or encrypted.
 
-The complete exchange with the evaluator, every request and response and everything the
-evaluator returned about them, is stored as one **archive** in the object store of the working
-copy that ran the evaluation. The run's ID is the identity of the archive. Records and archive
-check each other: an archive is read back only if it matches its ID and agrees with the record
-that names it. The versions a record names are kept in the store as long as the record exists,
-so that what was evaluated remains available after the knowledge has moved on and old versions
-have been collected.
+When `evidence assess verify --record` writes `<subject>.asse`, Core stages the file atomically
+through the project journal and retains the evaluated subject and cited snapshots in the local
+object store without adding synthetic `define` records to the subject's Ledger history.
+Transport failures or malformed evaluator responses exit before any `.asse` file is written, so
+transient execution errors never enter an evaluation report.
 
-A run is recorded entirely or not at all, following [Atomicity](ledger.md). The archive is
-stored first, then the records of every pair involved are written together, so a run never
-appears in one record and is missing from another. A run with no results is not recorded.
-
-An assessment record is a record of an evaluation, never a certificate. It does not change the
-state of any claim, it is not read when currency is decided, and it never pins anything.
-A claim judged `contradicted` by an evaluator stays matched if its judgment still applies, and a
-claim judged `supported` stays stale if its source has changed. Whether to act on an evaluation
-is for a person to decide, and if they do, they act on the claim and pin it again, which is the
-only way a judgment enters the record.
-
-Use `evidence assess show TARGET` to list runs and `evidence assess show TARGET RUN` to
-read an archive. Public archives travel through the generic `assess` links of the owning
-pairs' Ledger histories. The Extension checks the archive format, the public input classes,
-and the result's relationship to the selected pair after Core verifies the content identity.
-Git can carry public sidecars and archives independently.
+An assessment report is a record of an evaluation, never a certificate guaranteeing correctness.
+Having `supported` on declared entries says nothing if most of the subject is `uncovered` or
+`broad`, and a Decision model is a fallible probabilistic observer rather than an oracle. The
+report does not change the state of any evidence entry, is not read when currency is decided,
+and never pins anything.
 
 ## Evaluating Citation Correctness
 
-`evidence assess citation-correctness` is the one kind of evaluation the Extension defines. It
-asks an evaluator, for each selected claim, whether its citations establish what it claims.
-Targets are pairs, paths, or directories, and a single entry is selected with `#`, as in
-`summary#alice`.
+`evidence assess decision` runs citation evaluation on its own without writing files, and
+`evidence assess verify` runs both structural coverage and citation evaluation according to
+`[extensions.assess]` (in `config.toml` / `config.local.toml`) and per-subject `[meta.assess]`
+(in `<subject>.evid`). In `decision`, targets are pairs, paths, or directories, optionally
+narrowed to a single entry with `#` (`summary#alice`); `verify` operates on whole pairs.
 
 ```mermaid
 sequenceDiagram
     participant A as evidence assess
     participant C as Core
     participant E as evaluator
-    A->>C: capture the selected claims
-    Note over C: resolves the present version of every subject once,<br/>keeps those versions, extracts the exact texts
-    C-->>A: claimed text and cited texts, with their identities
-    A->>A: group claims that cite identical texts
+    A->>C: inspect present subject and cited snapshots
+    Note over C: resolves the present or fixed version,<br/>extracts exact texts and hashes fragments
+    C-->>A: statement and cited texts, with snapshot and fragment digests
+    A->>A: group entries within each pair that cite identical texts
     A->>E: one request per group, claims and citations in separate fields
-    E-->>A: one answer per question, or a refusal or an error
-    A->>C: submit archive bytes, snapshot inputs, and companion files
-    C-->>A: run ID
-    Note over A: only now are results printed
+    E-->>A: probability distribution per question, or a refusal
+    opt verify --record
+        A->>C: retain snapshots and atomically stage <subject>.asse
+    end
 ```
 
 The texts are taken from the present versions, as [The Present Version](freshness.md) defines
-them: the content as it stands for knowledge written by hand, the adopted version for generated
-knowledge, and the named revision for a fixed citation. An evaluation therefore concerns the
-text as it is now, whatever the claim's state. A stale claim is evaluated on its present text
-and sources, and that is often exactly what one wants to know about it. A claim whose claimed or
-cited part cannot be found cannot be evaluated, and the whole command stops before anything is
-sent.
+them: the content as it stands for editable knowledge, the adopted version for produced
+knowledge, and the named revision for a fixed citation. Any entry whose statement or cited part
+cannot be resolved stops the command before any request is sent.
 
-The claimed text and the cited texts are sent in separate fields, the claims as one list and the
-citations as another, and each question names its claim by its position in the list. Separating
-them lets the evaluator tell the statement under examination from the sources it is examined
-against. Each question tells the evaluator to treat both as quoted data, so that text in a
-document cannot pose as an instruction to the evaluator. For the summary's entry `alice`, after
-Alice's score has been corrected in the table but not in the summary, the evaluator receives:
+The statement texts and cited texts are sent in separate `claims` and `citations` fields, and
+each question names its statement by index, instructing the evaluator to treat both as quoted
+data:
 
 ```json
 {
@@ -353,76 +340,59 @@ Alice's score has been corrected in the table but not in the summary, the evalua
 }
 ```
 
-Claims whose cited texts are identical, in the same order, are asked about in one request with
-one question per claim, also across pairs, because they are to be judged against the same
-excerpts. A request holds at most 16 questions by default (`--questions-per-request`, from 1 to
-64), at most 4 requests are in flight at once (`--jobs`, from 1 to 64), and each request has a
-deadline of 120 seconds (`--timeout`).
+Entries within the same pair whose cited texts are identical, in the same order, are grouped
+into one request (never across different pairs, so every `<subject>.asse` remains self-contained).
+A request holds at most 16 questions by default (`--questions-per-request`, 1 to 64), at most 4
+requests run concurrently (`--jobs`, 1 to 64), and each request has a deadline of 120 seconds
+(`--timeout`).
 
-Each claim is judged against its citations as a whole, for the subject, behavior, and conditions
+Each entry is judged against its citations as a whole, for the subject, behavior, and conditions
 it describes, and the answer is one of four labels:
 
 | Label | The citations |
 |---|---|
-| `contradicted` | contain an excerpt that explicitly shows the opposite of a material part of the claim, for the same subject and conditions |
-| `supported` | establish every material part of the claim, and contradict none |
+| `contradicted` | contain an excerpt that explicitly shows the opposite of a material part of the statement, for the same subject and conditions |
+| `supported` | establish every material part of the statement, and contradict none |
 | `partial` | establish at least one material part and leave another unestablished, and contradict none |
 | `insufficient` | establish none of the material parts and do not show the opposite |
 
-Contradiction takes precedence over everything else. A claim of which one material part is
-contradicted is `contradicted`, however well the rest is supported, because a source showing
-the opposite is the most important thing an evaluation can find. Requiring direct evidence of
-the opposite under the same conditions keeps a merely different statement from counting as a
-contradiction.
+Contradiction takes precedence over everything else. Requiring direct evidence of the opposite
+under the same conditions keeps a merely different statement from counting as a contradiction.
 
-An answer is accepted only as a probability distribution over the four labels: it names one of
-them, gives a probability between 0 and 1 for each of the four and for nothing else, gives the
-chosen label a probability no lower than any other, and sums to 1 within 0.02, which allows for
-four values rounded to two decimals. The probabilities of all four labels are kept, so that
-`partial` at 0.30 and `partial` at 0.90 can be told apart. A confidence is kept as well when the
-evaluator provides one between 0 and 1; its meaning is the evaluator's.
-
-An evaluator that declines a question is recorded as having refused. A request that cannot be
-sent, that receives an error, or whose answer is missing or is not a valid distribution is
-recorded as failed, with its error, and the evaluator's response is kept in the archive. A
-failed evaluation is still part of the account of how the knowledge was examined, and dropping it
-would make the remaining results look more complete than they are.
+An answer is accepted only as a probability distribution over the four labels: each probability
+lies between 0 and 1, the chosen label has probability no lower than any other, and the four sum
+to 1 within 0.02. Optional `confidence` in `0..=1` is preserved when supplied. An evaluator that
+explicitly declines a question is recorded as `refused`. A transport failure, HTTP error,
+missing answer, or invalid distribution aborts the command with status 2 without writing `.asse`.
 
 ```console
-$ evidence assess citation-correctness --provider system-one \
+$ evidence assess verify --record --provider system-one \
     --endpoint http://127.0.0.1:18765/decision --model test summary
-Assessment sha256:938e589a4b8589a7533cc278e63653a99775c3f2e5237da1878e6b367df31066
-summary#total  supported  P(supported)=0.9
-summary#alice  refused
+ok    summary  backed 57.1% (narrow 57.1%, broad 0)
+      summary#total  supported  P(supported)=0.9
+      summary#alice  supported  P(supported)=0.85
+      recorded summary.md.asse
 ```
 
-## Replaying a Run
+## External Re-examination
 
-A recorded run can be **replayed**. Replaying sends every request of the original run again,
-exactly as archived, with the same grouping, the same questions, and the same model, and records
-the answers as a new run whose archive refers to the original. The new run is appended to the
-record of every pair the original run had results for, and it names the same versions and texts
-as the original, because those are what its requests contain.
+Re-examining (追試) an `.asse` evaluation report is intentionally outside `evidence assess`'s own
+command set: `evidence assess` issues `.asse` reports so independent external tools, auditors, or
+harnesses can verify and re-evaluate them without trusting `evidence assess`.
 
-```console
-$ evidence assess --endpoint http://127.0.0.1:18765/decision replay summary \
-    sha256:938e589a4b8589a7533cc278e63653a99775c3f2e5237da1878e6b367df31066
-```
+An `.asse` report supports three levels of external re-examination by anyone holding the
+referenced snapshots:
 
-A replay answers whether the same question receives the same answer today. It does not answer
-whether the claim is supported now. The sources may have changed since, and the replay still
-asks about the texts of the original run, which remain available because the record keeps the
-versions it names. To evaluate the present texts, one evaluates again. Hosted evaluators may
-answer the same request differently over time, and a replay is how that difference is made
-visible.
-
-The run is named by its ID together with any pair whose record contains it. The provider and
-model must be those of the recorded run, and the endpoint must be the recorded one, either given
-explicitly or as the provider's default. A recorded run is data in the project, and anyone who
-can change project files could change it, so the endpoint recorded in a run must never be able to
-direct a credential to another destination. Replaying requires the archive. A public run
-can be obtained from a peer or Git. A confidential archive requires the worktree
-store and its key.
+1. **Deterministic offline verification**: recompute `snapshot` and `definition`, extract each
+   `at` and `from` selector from its `@sha256:...` snapshot to check `sha256(text) == fragment`,
+   recompute `[coverage]` counts and `broad` ranges, and check probability distribution axioms.
+2. **Same-evaluator reproduction**: reconstruct the exact `citation-correctness` request payload
+   from the verified statement and citation texts together with `provider`, `model`, and
+   `questions_per_request`, and send it to an endpoint for that provider to check consistency or
+   model drift over time. Because `.asse` records no network URL, an untrusted `.asse` file can
+   never redirect credentials to another host.
+3. **Cross-evaluator examination**: pass the same verified `(statement, citations)` pairs to a
+   different model, provider, or human reviewer to obtain an independent second opinion.
 
 ## Evaluators and Credentials
 
@@ -458,29 +428,27 @@ anywhere, neither in the record nor in the archive. A record must be shareable w
 revealing how its author authenticates.
 
 An evaluation sent to a remote endpoint requires `--allow-confidential` when any excerpt
-has confidential or unknown storage. Local evaluators can use a loopback endpoint. The archive contains the
-requests and responses. The sidecar contains the run metadata, excerpt identities, and outcomes.
-Both are encrypted when any evaluated text is confidential or its storage is unknown. Public
-archives are written to `.evidence/assessments/` and can be shared with their sidecars through
-Git for independent re-examination. The Ledger can also carry public archives linked
-by captured records for each assessed pair.
+has confidential or unknown storage. Local evaluators can use a loopback endpoint. Because an
+`.asse` report stores only snapshot and fragment digests (`sha256:...`), never raw prose or raw
+HTTP payloads, confidential text never enters `.asse`; external re-examination of confidential
+subjects requires access to the underlying snapshots (via the project key or exact dependency
+possession).
 
 ## Exit Statuses
 
 Every command of `evidence assess` distinguishes three outcomes, so that a check can tell a
 failed verification from a misuse:
 
-| Status | `coverage` | `citation-correctness` and `replay` |
+| Status | `coverage` | `decision` and `verify` |
 |---|---|---|
-| 0 | the report was produced and no check failed | every claim was assessed |
-| 1 | a threshold or the breadth check failed | at least one claim was refused or failed, after the run was recorded |
-| 2 | the targets, options, or project could not be read | the input, configuration, or credential is invalid and nothing was sent, or the run could not be recorded |
+| 0 | the report was produced and no check failed | every evaluated entry was assessed and all active policy gates passed |
+| 1 | a threshold or the breadth check failed | at least one entry was refused or a coverage/decision policy gate failed (after `.asse` was written when `--record` or `--output` was given) |
+| 2 | the targets, options, or project could not be read | the input, configuration, credential, network transport, or evaluator response is invalid and nothing was written |
 
-Problems with the input are detected before anything is sent: an unknown claim, a part that
-cannot be found, a missing credential, an invalid endpoint, or a replay that does not match the
-recorded run. Status 1 of an evaluation never means that a claim was found unsupported. A label
-is an outcome, not a failure, and an evaluation that ends with every claim `contradicted` exits
-with 0.
+Problems with input, configuration, transport, or malformed distributions exit with status 2
+without writing `.asse`. By default, status 1 on `decision` or `verify` means an entry was
+refused or a configured coverage/label policy gate failed; without `allow_labels` configured,
+any valid assessed label (including `contradicted`) exits with 0.
 
 ## What Verification Guarantees
 
@@ -491,10 +459,12 @@ what is reported as broad. Because coverage is computed from the Evidence Graph 
 states that decide currency, it falls whenever a source changes, and it rises only through a
 new judgment or a new citation.
 
-Assessment guarantees that an evaluation can be examined. A record states which evaluator was
-asked, about exactly which texts at exactly which versions, and what it answered, including when
-it did not. The archive allows the same questions to be put again, and anyone who holds the
-texts can put them to a different evaluator.
+Assessment guarantees that an evaluation can be examined independently. An `.asse` report states
+exactly what subject version and evidence definitions were evaluated, how completely and narrowly
+evidence covered the subject, which provider and model judged each citation, which exact fragment
+digests were shown, and what probability distribution came back. Anyone holding the snapshots can
+verify every digest and coverage count offline and put the exact same excerpts to the same or a
+different evaluator.
 
 Neither guarantees that knowledge is correct. Coverage shows where evidence is, not whether it
 supports anything, and an assessment shows what an evaluator said, not whether the evaluator was

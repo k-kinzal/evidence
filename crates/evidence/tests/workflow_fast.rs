@@ -617,7 +617,10 @@ from = \"./raw.txt\"\n"
         .unwrap();
     let p = repo.open();
     let raw_id = p.find("raw.txt").unwrap().id.clone();
-    assert!(raw_id.starts_with("ev_") && !raw_id.starts_with("ev_new_"), "{raw_id}");
+    assert!(
+        raw_id.starts_with("ev_") && !raw_id.starts_with("ev_new_"),
+        "{raw_id}"
+    );
 
     // Moving `raw.txt` + `raw.txt.evid` into a subdirectory preserves its Ledger ID!
     fs::create_dir_all(repo.root.join("archive")).unwrap();

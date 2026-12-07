@@ -9,76 +9,60 @@ at = "lines:1-9"
 from = [
   "spec.verification#heading:## What Currency Leaves Open",
   "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.main#lines:1-14",
+  "spec.verification#heading:## Assessment Records",
+  "code.evidence-assess.main#lines:14-19",
 ]
-note = "Pins, coverage, and the graph leave open whether citations support claims, which is the question the one evaluation kind of `evidence assess` asks and records."
+note = "Pins, coverage, and the graph leave open whether citations support claims; `evidence assess` combines structural coverage with Decision evaluation and issues minimal `.asse` reports for external re-examination."
 
 [[evidence]]
-id = "how-assessment-works"
-at = "heading:## How Assessment Works"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence.assessment#lines:230",
-  "code.evidence-assess.adapter#lines:214-260",
-  "code.evidence-assess.lib#lines:162-249",
-  "code.evidence-assess.main#lines:154-181",
-]
-note = "The evaluator receives captured excerpts as data with four outcome labels. Confidential excerpts require authorization for a non-loopback endpoint."
-
-[[evidence]]
-id = "running-an-assessment"
-at = "heading:## Running an Assessment"
-from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.main#lines:16-51",
-  "code.evidence-assess.main#lines:53-80",
-  "code.evidence-assess.lib#lines:117-160",
-  "code.evidence-assess.lib#lines:251-275",
-  "code.evidence-assess.lib#lines:277-309",
-  "code.evidence-assess.adapter#lines:31-51",
-  "code.evidence-assess.adapter#lines:53-94",
-  "code.evidence-assess.adapter#lines:143-212",
-  "test.evidence-assess.unit.adapter#lines:17-58",
-  "test.evidence-assess.cli#lines:628-677",
-]
-note = "Targets with `#CLAIM`, the provider list with `jev` as default, the `ASSESS_*` variables, `--api-key-env`, grouping by identical citations, and the defaults 16, 4, and 120 are the options and adapter defaults of the Extension."
-
-[[evidence]]
-id = "assessment-records"
-at = "heading:## Assessment Records"
+id = "stateless-checks-vs-evaluation-reports"
+at = "heading:## Stateless Checks vs. Evaluation Reports"
 from = [
   "spec.verification#heading:## Assessment Records",
-  "code.evidence.assessment#lines:128-366",
-  "code.evidence.assessment#lines:373-375",
+  "spec.verification#heading:## Coverage as a Check",
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "code.evidence-assess.main#lines:51-93",
+  "code.evidence-assess.adapter#lines:14-40",
+  "code.evidence-assess.lib#lines:218-568",
 ]
-note = "The sidecar gives the pair-specific results. The shared run ID identifies the full exchange. Input confidentiality determines archive storage and whether it can be shared."
+note = "Distinguishes stateless spot checks (`coverage` and `decision`) from policy-driven `verify` (with `--record` / `--output`) and summarizes the four-class Decision probability distribution."
 
 [[evidence]]
-id = "replaying-a-run"
-at = "heading:## Replaying a Run"
+id = "running-spot-checks-and-issuing-asse-reports"
+at = "lines:48-83"
 from = [
-  "spec.verification#heading:## Replaying a Run",
-  "code.evidence-assess.main#lines:53-80",
-  "code.evidence-assess.lib#lines:311-369",
-  "test.evidence-assess.cli#lines:402-437",
-  "test.evidence-assess.cli#lines:439-479",
+  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.verification#heading:## Coverage as a Check",
+  "code.evidence-assess.main#lines:20-93",
+  "code.evidence-assess.coverage-config#lines:12-270",
+  "code.evidence-assess.adapter#lines:49-256",
+  "test.evidence-assess.records#lines:476-572",
 ]
-note = "`replay TARGET RUN` resends the archived requests with the recorded provider, model, and endpoint and appends a new run, answering whether the same request gets the same answer, as Replaying a Run specifies and the replay tests check."
+note = "Shows single-entry `decision`, directory `verify --record`, `[extensions.assess]` configuration in `config.toml`, per-subject `[meta.assess]` opt-out, and `--allow-confidential`."
+
+[[evidence]]
+id = "what-asse-records-and-leaves-out"
+at = "heading:## What .asse Records (and Leaves Out)"
+from = [
+  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## External Re-examination",
+  "code.evidence.assessment#lines:16-665",
+  "schema.asse",
+  "test.evidence-assess.records#lines:78-402",
+]
+note = "Explains that `.asse` is a minimal TOML evaluation report (`$schema`, `snapshot`, `definition`, `[coverage]`, `[decision]` with fixed `@sha256:...` snapshots and fragment digests) omitting HTTP logs, prose excerpts, storage classes, and endpoint URLs."
 
 [[evidence]]
 id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.verification#heading:## Exit Statuses",
-  "code.evidence-assess.main#lines:82-91",
-  "code.evidence-assess.adapter#lines:329-378",
-  "test.evidence-assess.cli#lines:320-400",
-  "test.evidence-assess.cli#lines:803-845",
-  "test.evidence-assess.cli#lines:185-246",
+  "code.evidence-assess.main#lines:95-104",
+  "code.evidence-assess.lib#lines:1007-1048",
+  "test.evidence-assess.cli#lines:145-378",
 ]
-note = "Refused or failed claims exit 1 after the run is recorded with its response, and input, configuration, or recording problems exit 2, as the Exit Statuses table and `main` define."
+note = "`0` when all checks pass, `1` on refusals or policy gate failures (after writing `.asse` when requested), and `2` on invalid input, configuration, confidentiality, or transport errors without writing `.asse`."
 
 [meta]
 title = "Citation Assessment"

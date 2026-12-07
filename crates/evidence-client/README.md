@@ -52,7 +52,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 | Extension implementation | Request | Response |
 |---|---|---|
-| `evidence_assess::Assess` | `AssessRequest` for evaluation or replay | `AssessReport` with the recorded run |
+| `evidence_assess::Assess` | `AssessRequest` for `Verify` or stateless `Decision` | `AssessReport` with verification or decision results |
 | `evidence_graph::GraphExtension` | `GraphRequest` with optional GQL query | `GraphReport` with graph nodes, edges, and table |
 | `evidence_wiki::WikiExtension` | `()` | `Wiki` for searching, browsing, exporting, and serving the selected project |
 | `evidence_daemon::Daemon` | Listen address as `String` | `()` when the foreground server returns |

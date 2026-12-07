@@ -275,7 +275,10 @@ fn merging_two_independent_subject_producers_keeps_a_valid_conflicted_definition
     let base = Record::new(
         "notes".into(),
         "notes.md.evid".into(),
-        format!("\"$schema\" = \"{}\"\nid = 'notes'\n", format::EVID_SCHEMA_URL),
+        format!(
+            "\"$schema\" = \"{}\"\nid = 'notes'\n",
+            format::EVID_SCHEMA_URL
+        ),
     );
     let ancestor = store.save(&base).unwrap();
     let parents = [("first", "a"), ("second", "b")].map(|(cmd, arg)| {
