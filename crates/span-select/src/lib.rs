@@ -13,8 +13,7 @@
 //! | `Marker("intro")` | lines between `span:intro` and `/span:intro` markers (any comment syntax) |
 //!
 //! Resolving a selector against a text yields a [`Span`] (byte range + line range).
-//! [`find_unique`] re-anchors previously selected content after a document was edited, and
-//! [`Coverage`] computes per-line status from a set of spans.
+//! [`find_unique`] re-anchors previously selected content after a document was edited.
 //!
 //! ```
 //! use span_select::Selector;
@@ -27,7 +26,6 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-mod coverage;
 mod delimited;
 mod json;
 mod lines;
@@ -45,7 +43,6 @@ use std::fmt;
 use std::ops::{Range, RangeInclusive};
 use std::str::FromStr;
 
-pub use coverage::{Coverage, CoverageLine, Segment};
 pub use delimited::delimited_records;
 pub use lines::LineIndex;
 pub use markdown::markdown_outline;

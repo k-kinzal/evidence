@@ -5,7 +5,7 @@
 //! - `span-select`: no internal workspace dependencies
 //! - `evidence` (Core): `evidence-ledger`, `span-select`
 //! - Extensions (`assess`, `daemon`, `reconcile`, `completions`, `graph`, `wiki`, `knowledge`):
-//!   `evidence` (plus utilities like `span-select`), never `evidence-client` or `evidence-ledger`
+//!   `evidence` only (never `evidence-client`, `evidence-ledger`, or `span-select`)
 //! - `evidence-client`: `evidence`
 //! - `evidence-cli`: `evidence-client` (never `evidence` or `evidence-ledger`)
 //! - `evidence-gui`: `evidence-client` + registered Extensions (never `evidence` or `evidence-ledger`)
@@ -27,14 +27,14 @@ fn workspace_dependency_directions_match_agents_architecture() {
         ("evidence", &["evidence-ledger", "span-select"]),
         ("evidence-client", &["evidence"]),
         ("evidence-cli", &["evidence-client"]),
-        // Extensions -> Core (`evidence`)
-        ("evidence-assess", &["evidence", "span-select"]),
+        // Extensions -> Core (`evidence`) strictly, with zero side-channel internal dependencies.
+        ("evidence-assess", &["evidence"]),
         ("evidence-completions", &["evidence"]),
         ("evidence-daemon", &["evidence"]),
         ("evidence-reconcile", &["evidence"]),
         ("evidence-graph", &["evidence"]),
         ("evidence-wiki", &["evidence"]),
-        ("evidence-knowledge", &["evidence", "span-select"]),
+        ("evidence-knowledge", &["evidence"]),
         // GUI host -> Client + registered Extensions
         (
             "evidence-gui",
@@ -128,5 +128,134 @@ fn workspace_dependency_directions_match_agents_architecture() {
         "evidence-gui",
     ] {
         assert!(seen.contains(required), "missing package `{required}`");
+    }
+}
+
+fn walk_rs_sources(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let entry = entry.unwrap();
+        let path = entry.path();
+        if path.is_dir() {
+            if path.file_name().is_some_and(|n| n == "tests") {
+                continue;
+            }
+            walk_rs_sources(&path, out);
+        } else if path.extension().is_some_and(|e| e == "rs") {
+            out.push(path);
+        }
+    }
+}
+
+/// Strip `#[cfg(test)]` tail modules from a Rust source file so boundary guards inspect only
+/// production code (without false positives from unit tests).
+fn prod_source(text: &str) -> &str {
+    text.split("\n#[cfg(test)]").next().unwrap_or(text)
+}
+
+#[test]
+fn lower_layers_do_not_leak_upper_layer_concepts_or_bypass_client() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+
+    // 1. Ledger must remain domain-agnostic: no Core stream prefixes, Core/CLI env vars,
+    //    or Core "ProjectKey" concepts.
+    let mut ledger_files = Vec::new();
+    walk_rs_sources(&root.join("crates/evidence-ledger/src"), &mut ledger_files);
+    for file in ledger_files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        let prod = prod_source(&text);
+        for forbidden in ["\"ev_\"", "EVIDENCE_TLS_", "ProjectKey", ".evid"] {
+            assert!(
+                !prod.contains(forbidden),
+                "Ledger boundary leak: `{}` contains forbidden Core token `{forbidden}`",
+                file.display()
+            );
+        }
+    }
+
+    // 2. span-select is strictly span selection, never assessment coverage.
+    let mut span_files = Vec::new();
+    walk_rs_sources(&root.join("crates/span-select/src"), &mut span_files);
+    for file in span_files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        let prod = prod_source(&text);
+        for forbidden in ["Coverage", "coverage"] {
+            assert!(
+                !prod.contains(forbidden),
+                "span-select boundary leak: `{}` contains forbidden token `{forbidden}`",
+                file.display()
+            );
+        }
+    }
+
+    // 3. Core must never expose Extension-specific domain names or backdoors.
+    let mut core_files = Vec::new();
+    walk_rs_sources(&root.join("crates/evidence/src"), &mut core_files);
+    for file in core_files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        let prod = prod_source(&text);
+        for forbidden in [
+            "EvaluationRecord",
+            "record_evaluation",
+            "ignore_runtime_paths",
+            "evidence-assess",
+            "evidence-wiki",
+        ] {
+            assert!(
+                !prod.contains(forbidden),
+                "Core boundary leak: `{}` contains forbidden Extension token `{forbidden}`",
+                file.display()
+            );
+        }
+    }
+
+    // 4. Client must encapsulate Core's Project instead of re-exporting it to applications.
+    let mut client_files = Vec::new();
+    walk_rs_sources(&root.join("crates/evidence-client/src"), &mut client_files);
+    for file in client_files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        let prod = prod_source(&text);
+        assert!(
+            !prod.contains("pub fn project(") && !prod.contains("pub fn project_for_status("),
+            "Client encapsulation leak: `{}` exposes Core `Project` directly",
+            file.display()
+        );
+        for line in prod.lines() {
+            assert!(
+                !(line.contains("pub use") && line.contains("Project")),
+                "Client encapsulation leak: `{}` re-exports `Project`: {line}",
+                file.display()
+            );
+        }
+    }
+
+    // 5. Applications (CLI / GUI) must not import or invoke Core Project or internal assess report fns.
+    for app_dir in [
+        "crates/evidence-cli/src",
+        "experimental/evidence-gui/src",
+    ] {
+        let mut app_files = Vec::new();
+        walk_rs_sources(&root.join(app_dir), &mut app_files);
+        for file in app_files {
+            if file
+                .file_name()
+                .is_some_and(|n| n.to_string_lossy().ends_with("_tests.rs"))
+            {
+                continue;
+            }
+            let text = std::fs::read_to_string(&file).unwrap();
+            let prod = prod_source(&text);
+            for forbidden in [
+                "evidence_client::Project",
+                "evidence_assess::report::coverage",
+                "evidence_assess::report::usage",
+                "AssessmentFile::read_pair",
+            ] {
+                assert!(
+                    !prod.contains(forbidden),
+                    "Application bypass leak: `{}` contains forbidden `{forbidden}`",
+                    file.display()
+                );
+            }
+        }
     }
 }

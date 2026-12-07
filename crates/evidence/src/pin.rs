@@ -13,10 +13,8 @@ use serde::Serialize;
 use crate::adoption::AdoptedSubjects;
 use crate::error::{Error, Result};
 use crate::fingerprint;
-use crate::format::{
-    ContentMode, EvidenceEntry, PinRecord, PinnedContent, PinnedReference, PinnedTarget, Reference,
-    SnapshotStorage,
-};
+use crate::format::{KnowledgeOrigin, EvidenceEntry, Reference};
+use crate::state::{PinRecord, PinnedContent, PinnedReference, PinnedTarget, SnapshotStorage};
 use crate::layout::Layout;
 use crate::snapshot::{ResolveError, Resolver, Version, capture, disk_snapshot};
 use crate::status::ANCHOR_LIMIT;
@@ -235,7 +233,7 @@ pub(crate) fn pin(
     cwd: &Path,
     now: Timestamp,
     opts: &PinOptions,
-    work: &mut crate::distributed::Worktree,
+    work: &mut crate::history::Worktree,
 ) -> Result<PinReport> {
     if opts.targets.is_empty() {
         return Err(Error::Usage(
@@ -316,7 +314,7 @@ pub(crate) fn pin(
                 if !reference.is_fixed()
                     && let Ok(ver) = resolved
                     && let Some(ref_pair) = ws.resolve_ref(pair, reference)
-                    && ref_pair.file.content_mode() == ContentMode::Editable
+                    && ref_pair.file.origin() == KnowledgeOrigin::Written
                 {
                     referenced_editables.push((
                         ref_pair.subject_path.clone(),
@@ -446,7 +444,7 @@ fn subject_for_pin(
     require_text: bool,
 ) -> std::result::Result<(Version, Option<String>), String> {
     if pair
-        .file
+        
         .state
         .as_ref()
         .is_some_and(|state| state.pins_locked)
@@ -455,9 +453,9 @@ fn subject_for_pin(
             "the existing shared pins are encrypted; open them before pinning again".into(),
         );
     }
-    if pair.file.content_mode() == ContentMode::Produced {
+    if pair.file.origin() == KnowledgeOrigin::Generated {
         let adopted = pair
-            .file
+            
             .state
             .as_ref()
             .and_then(|s| s.content.as_ref())
@@ -482,9 +480,9 @@ fn subject_for_pin(
             Some(_) => {}
         }
     }
-    let version = match pair.file.content_mode() {
-        ContentMode::Produced => resolver.current(pair),
-        ContentMode::Editable => capture(
+    let version = match pair.file.origin() {
+        KnowledgeOrigin::Generated => resolver.current(pair),
+        KnowledgeOrigin::Written => capture(
             &pair.subject_path,
             &pair.subject_rel,
             SnapshotStorage::Encrypted,
@@ -505,7 +503,7 @@ fn subject_for_pin(
 
 /// Records the planned pins of every pair together, refusing on any conflict.
 fn commit(
-    work: &mut crate::distributed::Worktree,
+    work: &mut crate::history::Worktree,
     layout: &Layout,
     resolver: &Resolver<'_>,
     planned: &[Planned<'_>],
@@ -579,31 +577,39 @@ fn commit(
         if p.captured.is_some() {
             state.shared_baseline = None;
         }
-        let replay = if plain.is_some() {
-            None
+        let content = if let Some(snapshot) = plain {
+            Some(crate::adoption::SharedContent::Public {
+                snapshot,
+                run: None,
+            })
+        } else if let Some(located) = previous
+            .as_ref()
+            .and_then(crate::adoption::SharedContent::located)
+            .cloned()
+        {
+            Some(crate::adoption::SharedContent::Located(located))
         } else {
+            let prev_conf = previous
+                .as_ref()
+                .and_then(crate::adoption::SharedContent::confidential);
             let prior = p
                 .pins
                 .is_empty()
-                .then_some(previous.replay.as_ref())
+                .then_some(prev_conf)
                 .flatten()
                 .map(|replay| (replay, &state));
             crate::replay::publish(layout, resolver, p.pair, &state, version, prior)?
-                .or_else(|| p.pins.is_empty().then_some(previous.replay).flatten())
+                .or_else(|| p.pins.is_empty().then_some(prev_conf.cloned()).flatten())
+                .map(crate::adoption::SharedContent::Confidential)
         };
-        let shared = crate::protection::SharedSnapshots {
-            replay,
-            plain,
-            acquisition: previous.acquisition,
-        };
-        lock.stage_state(layout, &mut tx, &p.pair.id, &p.text, &state, shared)?;
+        lock.stage_state(layout, &mut tx, &p.pair.id, &p.text, &state, content)?;
         transitions.push(work.stage_subject(
             p.pair,
             &p.text,
             Some(p.subject.snapshot()),
             Some(p.subject.object()),
             lock.entry(&p.pair.id),
-            crate::distributed::RecordKind::Pin,
+            crate::history::RecordKind::Pin,
             now,
             &mut tx,
         )?);
@@ -660,7 +666,7 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
     }
     between();
     commit(
-        &mut crate::distributed::Worktree::open(layout)?,
+        &mut crate::history::Worktree::open(layout)?,
         layout,
         &resolver,
         &[Planned {

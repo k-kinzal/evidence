@@ -2,7 +2,8 @@
 
 mod adapter;
 /// Assessment policy configuration (`[extensions.assess]` and `[meta.assess]`).
-pub mod coverage_config;
+pub mod policy;
+mod line_coverage;
 mod records;
 /// Coverage of evidence ranges and inbound citations.
 pub mod report;
@@ -20,13 +21,14 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail, ensure};
-use evidence::format::{EvidenceEntry, ObjectId, RefVersion, SnapshotStorage};
+use evidence::format::{EvidenceEntry, ObjectId, RefVersion};
+use evidence::state::SnapshotStorage;
 use evidence::{Error, Extension, Inspection, Pair, Project, SnapshotRef};
 use serde::Serialize;
 use serde_json::Value;
 
 use adapter::{Adapter, Connection, DecisionAnswer};
-use coverage_config::{AssessConfig, CoverageConfig, DecisionConfig};
+use policy::{AssessPolicy, CoveragePolicy, DecisionPolicy};
 use report::LineStatus;
 
 /// Built-in semantic evaluation kind for citation support.
@@ -82,6 +84,16 @@ pub enum AssessRequest {
         targets: Vec<String>,
         /// Override maximum entries sharing identical citations per request (`1..=64`).
         questions_per_request: Option<u16>,
+    },
+    /// Compute subject claim coverage and inbound usage coverage for one target pair.
+    Coverage {
+        /// Evidence ID or path selecting one pair.
+        target: String,
+    },
+    /// Read the recorded `<subject>.asse` evaluation report for one target pair, if present.
+    ReadReport {
+        /// Evidence ID or path selecting one pair.
+        target: String,
     },
 }
 
@@ -139,6 +151,15 @@ pub enum AssessReport {
         /// Per-entry evaluation results.
         results: Vec<DecisionResult>,
     },
+    /// Subject and inbound usage coverage reports for one pair.
+    Coverage {
+        /// Subject claim coverage report, or error message when not countable.
+        subject: std::result::Result<Box<report::CoverageReport>, String>,
+        /// Inbound usage coverage report, or error message when not countable.
+        usage: std::result::Result<Box<report::UsageReport>, String>,
+    },
+    /// Recorded `.asse` evaluation report for one pair, if present.
+    Report(Option<Box<AssessmentFile>>),
 }
 
 struct CapturedEntry {
@@ -162,7 +183,7 @@ struct CapturedEntry {
 impl Assess {
     fn resolve_decision(
         &self,
-        cfg: &DecisionConfig,
+        cfg: &DecisionPolicy,
         qpr_override: Option<u16>,
     ) -> Result<(Adapter, u16, usize)> {
         let provider = self.provider.or(cfg.provider).unwrap_or(Provider::Jev);
@@ -251,6 +272,26 @@ impl Extension for Assess {
                 targets,
                 questions_per_request,
             } => self.run_decision(&project, &targets, questions_per_request),
+            AssessRequest::Coverage { target } => {
+                let pair = project.find(&target)?;
+                let subject = report::coverage(&project, pair)
+                    .map(Box::new)
+                    .map_err(|e| e.to_string());
+                let usage = report::usage(&project, &[(pair, None)], None)?
+                    .into_iter()
+                    .next()
+                    .context("no usage report")?
+                    .1
+                    .map(Box::new)
+                    .map_err(|e| e.to_string());
+                Ok(AssessReport::Coverage { subject, usage })
+            }
+            AssessRequest::ReadReport { target } => {
+                let pair = project.find(&target)?;
+                Ok(AssessReport::Report(
+                    AssessmentFile::read_pair(pair)?.map(Box::new),
+                ))
+            }
         }
     }
 }
@@ -300,7 +341,7 @@ impl Assess {
             );
         }
 
-        let base_cfg = coverage_config::load_assess(project)?;
+        let base_cfg = policy::load_assess(project)?;
         let selected_ids: Vec<String> = project
             .select(targets)?
             .into_iter()
@@ -325,7 +366,7 @@ impl Assess {
                 let pair = project
                     .pair(pair_id)
                     .ok_or_else(|| Error::NotFound(pair_id.clone()))?;
-                let mut cfg = coverage_config::load_for_pair(&base_cfg, pair)?;
+                let mut cfg = policy::load_for_pair(&base_cfg, pair)?;
                 if no_coverage {
                     cfg.coverage.enabled = Some(false);
                 }
@@ -516,7 +557,7 @@ impl Assess {
             !targets.is_empty(),
             "at least one assessment target is required"
         );
-        let base_cfg = coverage_config::load_assess(project)?;
+        let base_cfg = policy::load_assess(project)?;
         let selected = select_entries(project, targets)?;
         let inspect = project.inspect();
 
@@ -525,7 +566,7 @@ impl Assess {
             let pair = project
                 .pair(&pair_id)
                 .ok_or_else(|| Error::NotFound(pair_id.clone()))?;
-            let cfg = coverage_config::load_for_pair(&base_cfg, pair)?;
+            let cfg = policy::load_for_pair(&base_cfg, pair)?;
             let (adapter, qpr, jobs) =
                 self.resolve_decision(&cfg.decision, questions_per_request)?;
             let entries_in_order: Vec<_> = assessable(pair)
@@ -833,7 +874,7 @@ fn compute_coverage_assessment(
     project: &Project,
     inspect: &Inspection<'_>,
     pair: &Pair,
-    config: &CoverageConfig,
+    config: &CoveragePolicy,
 ) -> Result<Option<CoverageAssessment>> {
     let cov = match report::coverage_with_config(project, pair, config) {
         Ok(report) => report,
@@ -875,7 +916,7 @@ fn compute_coverage_assessment(
                     total: subject_total,
                 });
             } else {
-                narrow_spans.push((span.clone(), LineStatus::from(eval.status.health)));
+                narrow_spans.push((span.clone(), LineStatus::from(eval.status.state)));
             }
         }
         // Also detect broad `from` references made by this entry.
@@ -898,7 +939,7 @@ fn compute_coverage_assessment(
                 };
                 let n = file_text.lines().count();
                 let span = match r.selector() {
-                    None => span_select::Span {
+                    None => evidence::format::Span {
                         bytes: 0..file_text.len(),
                         lines: 1..=n.max(1),
                     },
@@ -934,7 +975,7 @@ fn compute_coverage_assessment(
         }
     }
 
-    let ncov = span_select::Coverage::new(&text, narrow_spans);
+    let ncov = crate::line_coverage::LineCoverage::new(&text, narrow_spans);
     let narrow_matched = ncov
         .lines()
         .iter()
@@ -976,7 +1017,7 @@ fn format_line_range(start: usize, end: usize) -> String {
     }
 }
 
-fn policy_failures(cfg: &AssessConfig, file: &AssessmentFile) -> Vec<String> {
+fn policy_failures(cfg: &AssessPolicy, file: &AssessmentFile) -> Vec<String> {
     let mut reasons = Vec::new();
     if let Some(cov) = &file.coverage {
         if let Some(min) = cfg.coverage.min {

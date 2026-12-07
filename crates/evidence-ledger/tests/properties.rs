@@ -394,7 +394,7 @@ proptest! {
             &record_id,
             &meta,
             body.as_slice(),
-            GrantKeySource::ProjectKey(&master),
+            GrantKeySource::MasterKey(&master),
             &mut entropy,
         )
         .unwrap();
@@ -409,7 +409,7 @@ proptest! {
             &shared,
             &record_id,
             &decoded,
-            GrantKeySource::ProjectKey(&master),
+            GrantKeySource::MasterKey(&master),
             &mut out,
         )
         .unwrap()
@@ -938,7 +938,7 @@ fn prop_chunk_4mib_and_cipher_64kib_frame_boundaries() {
             "boundary",
             b"meta",
             plain.as_slice(),
-            GrantKeySource::ProjectKey(&key),
+            GrantKeySource::MasterKey(&key),
             &mut rng,
         )
         .unwrap();
@@ -947,7 +947,7 @@ fn prop_chunk_4mib_and_cipher_64kib_frame_boundaries() {
             &shared,
             "boundary",
             &grant,
-            GrantKeySource::ProjectKey(&key),
+            GrantKeySource::MasterKey(&key),
             &mut grant_out,
         )
         .unwrap()

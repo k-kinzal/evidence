@@ -11,8 +11,8 @@ use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use evidence::distributed::{SyncOptions, clone_peer};
-use evidence::format::RunStatus;
+use evidence::{SyncOptions, clone_peer};
+use evidence::state::RunStatus;
 use evidence::{PinOptions, Project, UpdateOptions};
 use evidence_ledger::journal::Journal;
 use evidence_ledger::objects::{ObjectKind, Store};

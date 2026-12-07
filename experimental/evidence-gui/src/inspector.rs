@@ -1,4 +1,4 @@
-use evidence_assess::{AssessmentFile, DecisionStatus};
+use evidence_assess::{Assess, AssessReport, AssessRequest, AssessmentFile, DecisionStatus};
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -83,7 +83,7 @@ impl Workbench {
                             .when_some(pair, |bar, pair| {
                                 let (label, color) = match &self.detail {
                                     Some(Ok(Detail::Pair { pair, .. })) => {
-                                        health(pair.status.health)
+                                        health(pair.status.currency)
                                     }
                                     _ => pair.health.map_or(("Pending", DIM), health),
                                 };
@@ -212,7 +212,7 @@ impl Workbench {
     ) -> Div {
         let id = pair.id.clone();
         let definition = &pair.definition;
-        let state = definition.state.as_ref();
+        let state = pair.state.as_ref();
         column()
             .gap_4()
             .when_some(description, |body, description| {
@@ -264,12 +264,20 @@ impl Workbench {
                                     .child(icon("lock", AMBER, 13.))
                                     .child(chip("Awaiting restoration", AMBER)),
                             )
-                            .when_some(pending.replay.as_ref(), |card, replay| {
-                                card.child(subtext(format!(
-                                    "Replay requires {}",
-                                    replay.inputs.join(", ")
-                                )))
-                            }),
+                            .when_some(
+                                match &pending.source {
+                                    evidence_client::PendingSource::Confidential(replay) => {
+                                        Some(replay)
+                                    }
+                                    evidence_client::PendingSource::Public { .. } => None,
+                                },
+                                |card, replay| {
+                                    card.child(subtext(format!(
+                                        "Replay requires {}",
+                                        replay.inputs.join(", ")
+                                    )))
+                                },
+                            ),
                     )
                 },
             )
@@ -342,7 +350,7 @@ impl Workbench {
                 |body, (entry, name, command)| {
                     let state = pair
                         .status
-                        .productions
+                        .commands
                         .iter()
                         .find(|state| state.name == name);
                     body.child(
@@ -498,7 +506,7 @@ impl Workbench {
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .child(claim.id.clone()),
                             )
-                            .child(chip(claim.health.as_str(), claim_color(claim.health))),
+                            .child(chip(claim.state.as_str(), claim_color(claim.state))),
                     )
                     .when_some(claim.note.clone(), |card, note| card.child(subtext(note)))
                     .when_some(definition, |card, definition| {
@@ -1063,17 +1071,19 @@ impl Workbench {
                                                 "Assessment report (.asse)".into(),
                                                 snapshot.clone(),
                                                 move |root| {
-                                                    let project =
-                                                        evidence_client::Client::new(root)
-                                                            .project()?;
-                                                    let pair = project.find(&id)?;
-                                                    let report =
-                                                        AssessmentFile::read_pair(pair)?
-                                                            .ok_or_else(|| {
-                                                                anyhow::anyhow!(
-                                                                    "No .asse file for {id}"
-                                                                )
-                                                            })?;
+                                                    let mut client =
+                                                        evidence_client::Client::new(root);
+                                                    let assess = client.register(Assess::default());
+                                                    let AssessReport::Report(Some(report)) = client
+                                                        .call(
+                                                            assess,
+                                                            AssessRequest::ReadReport {
+                                                                target: id.clone(),
+                                                            },
+                                                        )?
+                                                    else {
+                                                        anyhow::bail!("No .asse file for {id}");
+                                                    };
                                                     Ok(report.to_toml()?)
                                                 },
                                                 cx,

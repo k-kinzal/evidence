@@ -19,7 +19,7 @@ evidence-wiki new wiki/terms/sbom.md --title "SBOM" --kind term \
 Every pair in the project is a page, also data files: `sources/vulns.json` shows as a
 table, an image as an image. Only Markdown pages are written by these skills.
 
-Where pages go (relative to `pages` in `.evidence/wiki.toml`, usually `wiki/`):
+Where pages go (relative to `pages` in `.evidence-wiki/wiki.toml`, usually `wiki/`):
 
 | kind | path | id |
 |------|------|----|

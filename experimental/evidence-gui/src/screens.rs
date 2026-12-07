@@ -1,13 +1,13 @@
 use std::path::PathBuf;
 
-use evidence_client::{ContentMode, Health};
+use evidence_client::{KnowledgeOrigin, Currency};
 use gpui::{
     AnyElement, Context, CursorStyle, Div, FontWeight, MouseButton, Pixels, Window, div,
     prelude::*, px, rgb,
 };
 use serde_json::Value;
 
-use crate::model::{Operation, Row, Tab, Workspace};
+use crate::model::{Operation, ReportDetail, Row, Tab, Workspace};
 use crate::theme::*;
 use crate::workbench::{LibraryFilter, Page, PanelText, Workbench};
 
@@ -465,9 +465,9 @@ impl Workbench {
             .values()
             .filter(|row| match filter {
                 LibraryFilter::All => true,
-                LibraryFilter::Review => row.health.is_some_and(|health| health != Health::Ok),
-                LibraryFilter::Produced => row.content == ContentMode::Produced,
-                LibraryFilter::Authored => row.content == ContentMode::Editable,
+                LibraryFilter::Review => row.health.is_some_and(|health| health != Currency::Ok),
+                LibraryFilter::Produced => row.content == KnowledgeOrigin::Generated,
+                LibraryFilter::Authored => row.content == KnowledgeOrigin::Written,
             })
             .filter(|row| {
                 words.is_empty() || {
@@ -553,7 +553,7 @@ impl Workbench {
         let mut pairs = workspace
             .rows
             .values()
-            .filter(|row| row.health.is_some_and(|health| health != Health::Ok))
+            .filter(|row| row.health.is_some_and(|health| health != Currency::Ok))
             .collect::<Vec<_>>();
         pairs.sort_by(|a, b| b.health.cmp(&a.health).then(a.title.cmp(&b.title)));
         column()
@@ -935,7 +935,7 @@ impl Workbench {
             .children(self.activity.iter().enumerate().map(|(index, report)| {
                 let title = report.title.clone();
                 let summary = report.summary.clone();
-                let body = preview_report(&report.data);
+                let body = preview_report(&report.detail);
                 let error = report.attention;
                 surface()
                     .child(
@@ -1156,57 +1156,77 @@ pub(crate) fn json(value: &Value) -> String {
     serde_json::to_string_pretty(value).unwrap_or_else(|_| value.to_string())
 }
 
-pub(crate) fn preview_report(value: &Value) -> String {
-    if value.is_null() {
-        return "No additional report.".into();
-    }
-    let mut report = Vec::new();
-    for run in value["runs"].as_array().into_iter().flatten() {
-        let id = run["id"].as_str().unwrap_or_default();
-        let production = run["production"].as_str().unwrap_or_default();
-        let state = run["status"].as_str().unwrap_or("planned");
-        let reasons = run["reasons"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|reason| reason["message"].as_str())
-            .collect::<Vec<_>>();
-        report.push(format!(
-            "{id} / {production} · {state}\n  {}",
-            reasons.join("\n  ")
-        ));
-        if let Some(message) = run["message"].as_str() {
-            report.push(message.into());
+pub(crate) fn preview_report(detail: &ReportDetail) -> String {
+    match detail {
+        ReportDetail::None => "No additional report.".into(),
+        ReportDetail::Update(update) => {
+            let mut lines = Vec::new();
+            for run in &update.runs {
+                let state = run.status.map_or("planned", |s| s.as_str());
+                let reasons = run
+                    .reasons
+                    .iter()
+                    .map(|reason| reason.message.as_str())
+                    .collect::<Vec<_>>();
+                lines.push(format!(
+                    "{} / {} · {state}\n  {}",
+                    run.id,
+                    run.command,
+                    reasons.join("\n  ")
+                ));
+                if let Some(message) = &run.message {
+                    lines.push(message.clone());
+                }
+            }
+            if !update.affected.is_empty() {
+                lines.push(format!("AFFECTED\n  {}", update.affected.join("\n  ")));
+            }
+            if !update.distributed.is_empty() {
+                let notes = update
+                    .distributed
+                    .iter()
+                    .map(|issue| format!("{}: {} ({})", issue.id, issue.message, issue.code))
+                    .collect::<Vec<_>>();
+                lines.push(format!("DISTRIBUTED\n  {}", notes.join("\n  ")));
+            }
+            if !update.restored.is_empty() {
+                lines.push(format!("RESTORED\n  {}", update.restored.join("\n  ")));
+            }
+            if !update.skipped.is_empty() {
+                let notes = update
+                    .skipped
+                    .iter()
+                    .map(|item| format!("{}: {}", item.id, item.message))
+                    .collect::<Vec<_>>();
+                lines.push(format!("SKIPPED\n  {}", notes.join("\n  ")));
+            }
+            if !update.diagnostics.is_empty() {
+                let notes = update
+                    .diagnostics
+                    .iter()
+                    .map(|d| format!("[{}] {}", d.code, d.message))
+                    .collect::<Vec<_>>();
+                lines.push(format!("DIAGNOSTICS\n  {}", notes.join("\n  ")));
+            }
+            if lines.is_empty() || !update.dry_run {
+                lines.push(pretty_json(update));
+            }
+            lines.join("\n\n")
         }
+        ReportDetail::Pin(report) => pretty_json(report),
+        ReportDetail::Sync(report) => pretty_json(report),
+        ReportDetail::Gc(report) => pretty_json(report),
+        ReportDetail::Removed(removed) => pretty_json(removed),
+        ReportDetail::Issues(issues) => pretty_json(issues),
+        ReportDetail::Assess(report) => pretty_json(report),
+        ReportDetail::Path(path) => path.display().to_string(),
+        ReportDetail::Version(Some(id)) => id.to_string(),
+        ReportDetail::Version(None) => "No version recorded.".into(),
     }
-    for key in [
-        "affected",
-        "distributed",
-        "restored",
-        "skipped",
-        "schema_issues",
-        "members",
-    ] {
-        if let Some(values) = value[key].as_array().filter(|items| !items.is_empty()) {
-            let notes = values
-                .iter()
-                .map(|entry| {
-                    entry
-                        .as_str()
-                        .map_or_else(|| entry.to_string(), str::to_owned)
-                })
-                .collect::<Vec<_>>()
-                .join("\n  ");
-            report.push(format!(
-                "{}\n  {notes}",
-                key.replace('_', " ").to_uppercase()
-            ));
-        }
-    }
-    if report.is_empty() || !value.get("dry_run").is_some_and(Value::is_boolean) {
-        report.push(json(value));
-    }
-    report.join("\n\n")
+}
+
+fn pretty_json<T: serde::Serialize>(value: &T) -> String {
+    serde_json::to_string_pretty(value).unwrap_or_else(|_| "{}".into())
 }
 
 pub(crate) fn absolute_input(value: &str) -> anyhow::Result<PathBuf> {

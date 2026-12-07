@@ -9,8 +9,9 @@ use serde::Serialize;
 use super::merge;
 use super::record::{self, Record, RecordKind};
 use super::worktree::{self, Worktree};
-use crate::adoption::Pins;
-use crate::format::{self, PlainSnapshot, document};
+use crate::adoption::{Pins, SharedContent};
+use crate::format::{self, document};
+use crate::state::PublicSnapshot;
 use crate::layout::Layout;
 use crate::{Error, Result};
 use evidence_ledger::{SharedObjects, Visibility};
@@ -142,12 +143,12 @@ fn parts(old: Option<&Record>, new: Option<&Record>) -> Difference {
             .map(toml::Value::Table)
     };
     fields("", toml(old).as_ref(), toml(new).as_ref(), &mut result);
-    if old.map(|r| (&r.adoption.plain, &r.adoption.replay))
-        != new.map(|r| (&r.adoption.plain, &r.adoption.replay))
+    if old.map(|r| (r.adoption.public_snapshot(), r.adoption.confidential()))
+        != new.map(|r| (r.adoption.public_snapshot(), r.adoption.confidential()))
         && old
             .into_iter()
             .chain(new)
-            .any(|r| r.adoption.plain.is_some() || r.adoption.replay.is_some())
+            .any(|r| r.adoption.has_snapshot())
     {
         result.changes.push("subject".into());
     }
@@ -172,10 +173,8 @@ fn parts(old: Option<&Record>, new: Option<&Record>) -> Difference {
     {
         result.changes.push("pins (encrypted)".into());
     }
-    if old.and_then(|r| r.adoption.acquisition.as_ref())
-        != new.and_then(|r| r.adoption.acquisition.as_ref())
-    {
-        result.changes.push("acquisition".into());
+    if old.and_then(|r| r.adoption.located()) != new.and_then(|r| r.adoption.located()) {
+        result.changes.push("locator".into());
     }
     result
 }
@@ -250,7 +249,7 @@ fn fields(
 
 const TEXT_LIMIT: u64 = 512 * 1024;
 
-pub(super) fn plain_text(objects: &SharedObjects, plain: PlainSnapshot) -> Result<Option<String>> {
+pub(super) fn plain_text(objects: &SharedObjects, plain: PublicSnapshot) -> Result<Option<String>> {
     if plain.directory {
         return Ok(None);
     }
@@ -279,7 +278,7 @@ enum Body {
     Directory(BTreeMap<String, ObjectId>),
 }
 
-fn plain_body(objects: &SharedObjects, plain: PlainSnapshot, path: Option<&str>) -> Result<Body> {
+fn plain_body(objects: &SharedObjects, plain: PublicSnapshot, path: Option<&str>) -> Result<Body> {
     if !objects.contains(Visibility::Public, &plain.object) {
         return Ok(Body::Locked);
     }
@@ -363,31 +362,33 @@ fn compare(
         let Some(record) = record.filter(|record| !record.deleted) else {
             return Ok(Body::Absent);
         };
-        if let Some(plain) = record.adoption.plain {
-            plain_body(&objects, plain, path)
-        } else if let Some(replay) = &record.adoption.replay {
-            let ws = crate::workspace::Workspace::load(wt.layout)?;
-            // Decode into an isolated system tempdir so diff never writes to `.evidence/`.
-            let scratch = tempfile::tempdir().map_err(|e| Error::io("diff scratch", e))?;
-            let scratch_store = evidence_ledger::objects::Store::at(scratch.path().join("store"));
-            let Some(id) = crate::replay::open_snapshot_readonly(
-                wt.layout,
-                &ws,
-                &scratch_store,
-                scratch.path(),
-                &record.id,
-                replay,
-            )?
-            else {
-                return Ok(Body::Locked);
-            };
-            let subject = scratch.path().join("subject");
-            scratch_store.materialize(&id, &subject)?;
-            working_body(&path.map_or(subject.clone(), |p| subject.join(p)))
-        } else if record.local_only.is_some() {
-            Ok(Body::Locked)
-        } else {
-            Ok(Body::Absent)
+        match &record.adoption.content {
+            Some(SharedContent::Public { snapshot, .. }) => plain_body(&objects, *snapshot, path),
+            Some(SharedContent::Confidential(replay)) => {
+                let ws = crate::workspace::Workspace::load(wt.layout)?;
+                // Decode into an isolated system tempdir so diff never writes to `.evidence/`.
+                let scratch = tempfile::tempdir().map_err(|e| Error::io("diff scratch", e))?;
+                let scratch_store =
+                    evidence_ledger::objects::Store::at(scratch.path().join("store"));
+                let Some(id) = crate::replay::open_snapshot_readonly(
+                    wt.layout,
+                    &ws,
+                    &scratch_store,
+                    scratch.path(),
+                    &record.id,
+                    replay,
+                )?
+                else {
+                    return Ok(Body::Locked);
+                };
+                let subject = scratch.path().join("subject");
+                scratch_store.materialize(&id, &subject)?;
+                working_body(&path.map_or(subject.clone(), |p| subject.join(p)))
+            }
+            Some(SharedContent::Located(_)) | None if record.local_only.is_some() => {
+                Ok(Body::Locked)
+            }
+            Some(SharedContent::Located(_)) | None => Ok(Body::Absent),
         }
     };
     let from = read(a)?;
@@ -565,7 +566,10 @@ fn verify_with(layout: &Layout, work: &Worktree<'_>) -> Result<crate::StoreCheck
             }
         }
     }
-    let plain = crate::plain::verify(layout, ledger.values().filter_map(|r| r.adoption.plain))?;
+    let plain = crate::plain::verify(
+        layout,
+        ledger.values().filter_map(|r| r.adoption.public_snapshot()),
+    )?;
     report.checked += plain.checked;
     report.corrupt.extend(plain.corrupt);
     for record in ledger.values() {
@@ -668,7 +672,7 @@ mod tests {
         crate::Project::init(dir.path()).unwrap();
         let layout = Layout::open(dir.path()).unwrap();
         let objects = layout.shared_objects();
-        let snapshot = |bytes: &[u8]| PlainSnapshot {
+        let snapshot = |bytes: &[u8]| PublicSnapshot {
             object: objects.put(Visibility::Public, bytes).unwrap(),
             definition: ObjectId::of(b"version = 1\nid = 'notes'\n"),
             directory: false,

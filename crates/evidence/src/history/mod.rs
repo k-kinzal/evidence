@@ -18,7 +18,7 @@ use crate::{Error, PinOptions, PinReport, Result, UpdateOptions, UpdateReport};
 
 pub use inspect::{Difference, GcReport, LogEntry};
 pub use record::{Record, RecordKind};
-pub use worktree::{Issue, SyncReport};
+pub use worktree::{SyncIssue, SyncReport};
 
 /// Access control and rate-limit configuration for serving a project's peer sync endpoint.
 #[derive(Debug, Clone, Default)]
@@ -35,6 +35,16 @@ pub struct PeerPolicy {
     pub peer_bytes: Option<u64>,
 }
 
+/// Loads the optional mTLS identity from `EVIDENCE_TLS_CA`, `EVIDENCE_TLS_CERT`, and
+/// `EVIDENCE_TLS_KEY`.
+pub(crate) fn tls_identity_from_env() -> Result<Option<evidence_ledger::transport::TlsIdentity>> {
+    Ok(evidence_ledger::transport::TlsIdentity::from_env_vars(
+        "EVIDENCE_TLS_CA",
+        "EVIDENCE_TLS_CERT",
+        "EVIDENCE_TLS_KEY",
+    )?)
+}
+
 /// Serves an Evidence project (or bare peer store) over the peer synchronization protocol.
 pub fn serve_peer(dir: &Path, listen: &str, policy: PeerPolicy) -> Result<()> {
     let root = Layout::discover(dir)?;
@@ -48,10 +58,12 @@ pub fn serve_peer(dir: &Path, listen: &str, policy: PeerPolicy) -> Result<()> {
     if !policy.read_allow.is_empty() {
         transport_policy = transport_policy.with_read_allow(&policy.read_allow)?;
     }
+    let identity = tls_identity_from_env()?;
     Ok(evidence_ledger::transport::serve(
         ledger,
         listen,
         transport_policy,
+        identity,
     )?)
 }
 
@@ -61,7 +73,7 @@ pub fn peer_config(dir: &Path) -> Result<crate::LoadedConfig> {
     crate::LoadedConfig::load(Some(&root))
 }
 
-pub(crate) use record::Acquisition;
+pub(crate) use record::LocatedSource;
 pub(crate) use worktree::{Worktree, bare};
 
 /// Synchronization options for an update.
@@ -145,11 +157,11 @@ pub(crate) fn linked_objects(
     layout: &Layout,
     id: &str,
     namespace: Option<&str>,
-) -> Result<crate::attachments::ObjectLinks> {
+) -> Result<crate::derived::ObjectLinks> {
     Ok(Worktree::open_history(layout, Some(id))?.linked_objects(id, namespace))
 }
 
-pub(crate) fn status(layout: &Layout, ws: &Workspace) -> Result<Vec<Issue>> {
+pub(crate) fn status(layout: &Layout, ws: &Workspace) -> Result<Vec<SyncIssue>> {
     Ok(Worktree::open(layout)?.issues(ws))
 }
 
@@ -357,7 +369,7 @@ pub(crate) fn switch(layout: &Layout, branch: &str) -> Result<()> {
     write(layout, |wt| wt.switch(branch))
 }
 
-pub(crate) fn merge(layout: &Layout, branch: &str) -> Result<Vec<Issue>> {
+pub(crate) fn merge(layout: &Layout, branch: &str) -> Result<Vec<SyncIssue>> {
     write(layout, |wt| wt.merge_branch(branch))
 }
 

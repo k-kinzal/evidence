@@ -1,7 +1,8 @@
 #![allow(clippy::unwrap_used)]
 
 use super::*;
-use crate::format::{EVID_SCHEMA_URL, ReplayState};
+use crate::format::EVID_SCHEMA_URL;
+use crate::state::ConfidentialSnapshot;
 use evidence_ledger::{decode_record, encode_record};
 
 fn notes() -> Record {
@@ -194,7 +195,7 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
             "{record:?}"
         );
     }
-    let replay = ReplayState {
+    let replay = ConfidentialSnapshot {
         object: ObjectId::of(b"replay"),
         project_key_wrap: None,
         inputs_wrap: Some("deadbeef".into()),
@@ -203,7 +204,7 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
     let mut record = Record {
         dependencies: replay.inputs.iter().cloned().collect(),
         adoption: AcceptedSubject {
-            replay: Some(replay.clone()),
+            content: Some(SharedContent::Confidential(replay.clone())),
             ..AcceptedSubject::default()
         },
         ..candidate
@@ -214,28 +215,28 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
         record
     );
     for replay in [
-        ReplayState {
+        ConfidentialSnapshot {
             inputs_wrap: None,
             ..replay.clone()
         },
-        ReplayState {
+        ConfidentialSnapshot {
             inputs: Vec::new(),
             ..replay.clone()
         },
-        ReplayState {
+        ConfidentialSnapshot {
             inputs: vec!["log".into(), "log".into()],
             ..replay.clone()
         },
-        ReplayState {
+        ConfidentialSnapshot {
             inputs: vec!["source".into(), "log".into()],
             ..replay.clone()
         },
-        ReplayState {
+        ConfidentialSnapshot {
             inputs: vec!["missing".into()],
             ..replay
         },
     ] {
-        record.adoption.replay = Some(replay);
+        record.adoption.content = Some(SharedContent::Confidential(replay));
         assert!(
             matches!(
                 encode_record(&record),
@@ -244,7 +245,7 @@ fn validates_parent_order_conflict_fields_and_snapshot_dependencies() {
             "{record:?}"
         );
     }
-    record.adoption.replay = None;
+    record.adoption.content = None;
     for dependency in ["notes", "source#", "source#\n", "#member"] {
         record.dependencies = BTreeSet::from([dependency.into()]);
         assert!(
@@ -274,7 +275,7 @@ fn namespaced_links_survive_a_canonical_round_trip() {
     let object = ObjectId::of(b"object");
     let manifest = ObjectId::of(b"manifest");
     record
-        .attachments
+        .derived
         .insert("example".into(), [(object, manifest)].into());
     let bytes = encode_record(&record).unwrap();
     let decoded = decode_record::<Record>(ObjectId::of(&bytes), &bytes).unwrap();

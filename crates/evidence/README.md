@@ -20,9 +20,9 @@ or tell it to change something. What the caller never has to know:
 |---|---|
 | `Extension` | Define the typed request, response, and error for an operation an application can register and call through `evidence-client`. |
 | `Project::add` and `Project::remove` | Create an evidence definition or remove the selected definition and its member definitions. Removal preserves subjects. The historical `keep_subject` argument has no effect. The project refreshes its loaded workspace after a successful operation. |
-| `Project::show` and `PairView` | Read Core's view of the definition, status, and direct relationships. JSON omits absent optional fields and omits `working_differs` when false. That flag compares a produced subject on disk to its adopted snapshot. `membership` describes a list member when present. |
-| `Project::inspect` | Resolve current or fixed subject versions, content and storage, and the ranges and freshness of claims. |
-| `Project::record` | Capture exact claim inputs and atomically adopt opaque payloads with their evidence inputs and companion files. |
+| `Project::show` and `PairView` | Read Core's view of the declaration (`definition`), loaded worktree state (`state`), currency status, and direct relationships. JSON omits absent optional fields and omits `working_differs` when false. That flag compares a generated subject on disk to its adopted snapshot. |
+| `Project::inspect` | Resolve current or fixed subject versions (`SubjectSnapshot`), content and storage, and the ranges and freshness of claims. |
+| `Project::record_derived` | Capture exact claim inputs and atomically adopt opaque derived payloads with their evidence inputs and companion files. |
 | `Project::history` | Read local run and pin events oldest first. The ID also works after its pair is removed. `version_log` reads the separate causal Ledger history. |
 | `Project::verify_store` | Check local objects and the shared roots in the Git lockfile. `StoreCheck` gives the count checked and sorted, deduplicated corrupt IDs. `Project::gc` also verifies the local Ledger replica. |
 | `Project::prune_store` | Keep snapshots required by current definitions and state, fixed citations, and registered derived records. Passing `true` for `drop_history` also permits dropping snapshots kept solely by local run/pin history. The history events and Ledger records are preserved. The default retention policy for CLI garbage collection keeps local history snapshots. |
@@ -53,13 +53,13 @@ std::fs::write(
 ).unwrap();
 project.reload()?;
 
-project.update(&UpdateOptions::default())?;           // run productions that are due or stale
+project.update(&UpdateOptions::default())?;           // run commands that are due or stale
 project.pin(&PinOptions {                              // record claims (explicit targets only)
     targets: vec!["notes".into()],
     ..PinOptions::default()
 })?;
 for status in project.statuses() {
-    println!("{} {}", status.health, status.id);       // ok, due, stale, …
+    println!("{} {}", status.currency, status.id);     // ok, due, stale, …
 }
 let inspect = project.inspect();
 let notes = inspect.subject("notes", evidence::format::RefVersion::Current)?;
@@ -82,11 +82,10 @@ Derived record transactions share that lock. `Project::at(time)` evaluates fresh
 The result types (`PairStatus`, `UpdateReport`, `PinReport`, …) serialize to
 the CLI's `--json` output.
 
-The `format` module is the public API of the file formats.
+The `format` module is the public API of the declarative file formats, and `state` holds worktree runtime state.
 
-- the types (`EvidenceFile`, `EvidenceEntry`, `Command`, `Reference`, `State`, `Config`, …);
-- `parse`, which runs schema and semantic checks on definitions and returns diagnostics;
-- `evid_schema` and `config_schema`.
+- `format`: the declaration types (`EvidenceFile`, `EvidenceEntry`, `Evidence`, `KnowledgeOrigin`, `Command`, `Reference`, `Config`, …), `parse`, `render`, `evid_schema`, and `config_schema`;
+- `state`: runtime worktree state (`State`, `ContentRecord`, `RunRecord`, `PinRecord`, `PublicSnapshot`, `ConfidentialSnapshot`, …).
 
 ## What `update` does for one command
 
@@ -108,21 +107,19 @@ The `format` module is the public API of the file formats.
 
 ## Inside
 
-The public surface is defined in `lib.rs`, with public `format` and `distributed` modules.
+The public surface is defined in `lib.rs`, with public `format` and `state` modules.
 
 | Module | Hides |
 |--------|-------|
 | `project` | The `Project` facade: sequencing, target resolution, and the clock |
 | `layout` | Project discovery, configuration layers with origins, and the paths of the Ledger stores |
-| `workspace` | Discovery (honors `.evidenceignore`; never enters directory subjects), typed edges (input, claim, member), the production graph and its levels |
-| `update`, `exec`, `subject_schema`, `snapshot` | Runs, inputs and outputs, checks, locators, and snapshots |
-| `distributed` | Evidence record schema, merge and adoption policy, branches, and peer operations |
-| `status`, `inspection`, `pin`, `fingerprint` | Health and reasons; claim evaluation against Current and Revision references, resolved claim selections, pins |
-| `capture`, `attachments`, `lockfile`, `protection`, `replay` | Exact claim inputs, opaque derived records, shared and local state, confidentiality, and restoration |
-| `membership` | Discovery and synchronization of generated members |
-| `history` | Append-only local run and pin history |
-| `add`, `remove`, `store`, `validate`, `output` | Scaffolding, removal, pruning, validation, `--json` shapes |
-| `format` | The `.evid` and config formats (public) |
+| `workspace` | Discovery (honors `.evidenceignore`; never enters directory subjects), typed edges (`input`, `claim`), the command graph and its levels |
+| `update`, `exec`, `reproduce`, `subject_schema`, `snapshot` | Runs, reproduction, inputs and outputs, checks, locators, and snapshots |
+| `history` | Evidence record schema, merge and adoption policy, branches, diffs, GC, and peer synchronization |
+| `status`, `inspection`, `pin`, `fingerprint`, `graph` | Currency and reasons; claim evaluation against `Current` and `Revision` references, resolved claim selections, pins, GQL property graph |
+| `derived`, `adoption`, `protection`, `plain`, `replay`, `storage_policy` | Opaque derived records, unified `SharedContent` adoption, worktree state protection, confidentiality, and restoration |
+| `add`, `remove`, `store`, `validate` | Scaffolding, removal, pruning, validation |
+| `format`, `state` | Declarative `.evid`/config formats and runtime worktree state (public) |
 
 ## Tests
 

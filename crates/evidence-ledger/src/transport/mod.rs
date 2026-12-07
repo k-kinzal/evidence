@@ -91,15 +91,8 @@ impl<R: Record> Peer<R> {
         Ok(Self(Connection::Tcp(Client::connect(address, None)?), None))
     }
 
-    /// Connects using mutually authenticated TLS and a locally provisioned identity.
-    pub fn tls(address: &str) -> Result<Self> {
-        let identity =
-            tls::Identity::load()?.ok_or_else(|| tls::invalid("missing participant identity"))?;
-        Self::tls_with(address, identity)
-    }
-
     /// Connects using mutually authenticated TLS with an explicitly supplied [`TlsIdentity`].
-    pub fn tls_with(address: &str, identity: TlsIdentity) -> Result<Self> {
+    pub fn tls(address: &str, identity: TlsIdentity) -> Result<Self> {
         Ok(Self(
             Connection::Tcp(Client::connect(address, Some(identity))?),
             None,
@@ -588,19 +581,8 @@ impl<R: Record> PeerServer<R> {
     }
 }
 
-/// Serves an initialized ledger over TCP/mTLS until interrupted, loading optional TLS
-/// configuration from `EVIDENCE_TLS_CA`, `EVIDENCE_TLS_CERT`, and `EVIDENCE_TLS_KEY`.
-pub fn serve<R: Record + Send + Sync + 'static>(
-    store: Ledger<R>,
-    listen: &str,
-    policy: Policy,
-) -> Result<()> {
-    let tls = tls::Identity::load()?;
-    serve_with_tls(store, listen, policy, tls)
-}
-
 /// Serves an initialized ledger over TCP/mTLS using an explicitly supplied optional [`TlsIdentity`].
-pub fn serve_with_tls<R: Record + Send + Sync + 'static>(
+pub fn serve<R: Record + Send + Sync + 'static>(
     store: Ledger<R>,
     listen: &str,
     policy: Policy,

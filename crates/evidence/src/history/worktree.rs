@@ -13,10 +13,11 @@ use evidence_ledger::{History, Ledger};
 
 type Records = History<Record>;
 type Store = Ledger<Record>;
-use crate::adoption::{AcceptedSubject, AdoptedSubjects, Pins};
-use crate::format::{self, ContentMode, document};
+use crate::adoption::{AcceptedSubject, AdoptedSubjects, Pins, SharedContent};
+use crate::format::{self, KnowledgeOrigin, document};
 use crate::layout::{DIR, Layout};
 use crate::snapshot::disk_snapshot;
+use crate::state;
 use crate::workspace::{Pair, Workspace};
 use crate::{Error, Result};
 use evidence_ledger::journal::Transaction;
@@ -34,7 +35,7 @@ pub struct SyncReport {
 
 /// An item that needs attention in the distributed worktree.
 #[derive(Debug, Clone, Serialize)]
-pub struct Issue {
+pub struct SyncIssue {
     /// Evidence ID.
     pub id: String,
     /// Stable diagnostic code.
@@ -85,11 +86,11 @@ struct View {
 struct LocalSnapshot(ObjectRef);
 
 impl LocalSnapshot {
-    fn resolve(self, layout: &Layout) -> Result<Option<(ObjectRef, format::SnapshotStorage)>> {
+    fn resolve(self, layout: &Layout) -> Result<Option<(ObjectRef, state::SnapshotStorage)>> {
         let local = layout.store()?;
         for class in [
-            format::SnapshotStorage::Encrypted,
-            format::SnapshotStorage::Plain,
+            state::SnapshotStorage::Encrypted,
+            state::SnapshotStorage::Plain,
         ] {
             let store = local.scoped(class.into());
             let object = self.0;
@@ -109,8 +110,8 @@ pub(crate) struct Transition {
 
 struct Restoration {
     snapshot: ObjectRef,
-    storage: format::SnapshotStorage,
-    state: Option<format::State>,
+    storage: state::SnapshotStorage,
+    state: Option<state::State>,
 }
 
 enum DerivedComparison {
@@ -227,7 +228,7 @@ impl<'a> Worktree<'a> {
             kind
         };
         record.dependencies = pair.dependencies().into_iter().collect();
-        if let Some(replay) = &adoption.replay {
+        if let Some(replay) = adoption.confidential() {
             record.dependencies.extend(replay.inputs.iter().cloned());
         }
         record.dependencies.remove(&pair.id);
@@ -239,8 +240,7 @@ impl<'a> Worktree<'a> {
         )
         .or_else(|| {
             adoption
-                .replay
-                .as_ref()?
+                .confidential()?
                 .inputs
                 .iter()
                 .find(|id| {
@@ -273,15 +273,12 @@ impl<'a> Worktree<'a> {
         local: Option<ObjectRef>,
         tx: &mut Transaction,
     ) -> Result<Transition> {
-        let keep_local = record.adoption.acquisition.is_some()
+        let keep_local = record.adoption.located().is_some()
             || record
                 .adoption
-                .replay
-                .as_ref()
+                .confidential()
                 .is_some_and(|r| r.project_key_wrap.is_some())
-            || (record.local_only.is_some()
-                && record.adoption.plain.is_none()
-                && record.adoption.replay.is_none());
+            || (record.local_only.is_some() && !record.adoption.has_snapshot());
         let record = record.for_publication(self.layout)?;
         let hash = self.store.stage_authored(&self.records, &record, tx)?;
         let applied = Applied {
@@ -590,7 +587,7 @@ impl<'a> Worktree<'a> {
         self.records.open_payloads(|r| r.opened(self.layout))?;
         if !dry_run {
             let selected = self.records.select(branch, scope);
-            self.fetch_roots(selected.values().flat_map(Record::attachment_objects))?;
+            self.fetch_roots(selected.values().flat_map(Record::derived_objects))?;
         }
         Ok(added)
     }
@@ -599,7 +596,7 @@ impl<'a> Worktree<'a> {
         &self,
         id: &str,
         namespace: Option<&str>,
-    ) -> crate::attachments::ObjectLinks {
+    ) -> crate::derived::ObjectLinks {
         self.records
             .ancestors(self.applied(id))
             .iter()
@@ -613,7 +610,7 @@ impl<'a> Worktree<'a> {
         &mut self,
         targets: Option<&BTreeSet<String>>,
         dry_run: bool,
-    ) -> Result<(Vec<Issue>, BTreeSet<String>)> {
+    ) -> Result<(Vec<SyncIssue>, BTreeSet<String>)> {
         let heads = self.current_heads();
         let scope = targets.map(|ids| self.records.dependencies(ids.clone()));
         let applying = !dry_run
@@ -683,7 +680,7 @@ impl<'a> Worktree<'a> {
                     .chain(self.records.common_ancestor(&parents))
                 {
                     let lock = self.records[&hash].adoption.clone();
-                    if lock.plain.is_some() && !self.fetch_objects(&lock)? {
+                    if lock.public_snapshot().is_some() && !self.fetch_objects(&lock)? {
                         ready = false;
                     }
                 }
@@ -829,7 +826,7 @@ impl<'a> Worktree<'a> {
         let Some(first) = parents.first().map(|id| &self.records[id]) else {
             return Ok(DerivedComparison::NotApplicable);
         };
-        let Some(basis) = first.adoption.replay.as_ref() else {
+        let Some(basis) = first.adoption.confidential() else {
             return Ok(DerivedComparison::NotApplicable);
         };
         let parsed = format::parse(&first.definition, Path::new(&first.path));
@@ -845,8 +842,7 @@ impl<'a> Worktree<'a> {
                     || candidate.definition != first.definition
                     || candidate
                         .adoption
-                        .replay
-                        .as_ref()
+                        .confidential()
                         .is_none_or(|replay| replay.inputs != basis.inputs)
             })
         {
@@ -858,7 +854,7 @@ impl<'a> Worktree<'a> {
             .collect::<Vec<_>>();
         if candidates
             .iter()
-            .all(|(_, candidate)| candidate.adoption.replay == first.adoption.replay)
+            .all(|(_, candidate)| candidate.adoption.confidential() == first.adoption.confidential())
         {
             return Ok(DerivedComparison::NotApplicable);
         }
@@ -868,7 +864,7 @@ impl<'a> Worktree<'a> {
             if !self.install_objects(&candidate)? {
                 return Ok(DerivedComparison::Unreadable);
             }
-            if let Some(replay) = candidate.adoption.replay.as_ref()
+            if let Some(replay) = candidate.adoption.confidential()
                 && let Some(snapshot) =
                     crate::replay::open_snapshot(self.layout, &ws, &candidate.id, replay)?
             {
@@ -893,7 +889,7 @@ impl<'a> Worktree<'a> {
         let heads = self.current_heads();
         let inputs_are_current = parents
             .first()
-            .and_then(|id| self.records[id].adoption.replay.as_ref())
+            .and_then(|id| self.records[id].adoption.confidential())
             .is_some_and(|replay| {
                 replay.inputs.iter().all(|id| {
                     let current = heads.get(id).and_then(|heads| match heads.as_slice() {
@@ -903,7 +899,7 @@ impl<'a> Worktree<'a> {
                     current.is_some()
                         && self.applied(id) == current
                         && ws.get(id).is_some_and(|pair| {
-                            let state = pair.file.state();
+                            let state = pair.state();
                             state.pending.is_none()
                                 && self.view.applied.get(id).is_some_and(|a| {
                                     !a.replacing
@@ -930,7 +926,7 @@ impl<'a> Worktree<'a> {
     }
 
     fn restore_record(&mut self, hash: ObjectId, ancestor: &Record) -> Result<Option<Restoration>> {
-        if let Some(plain) = ancestor.adoption.plain
+        if let Some(plain) = ancestor.adoption.public_snapshot()
             && self.install_objects(ancestor)?
         {
             let snapshot = self.store.object_store().restore_snapshot(
@@ -946,11 +942,11 @@ impl<'a> Worktree<'a> {
                     digest: snapshot,
                     kind: crate::plain::snapshot_kind(plain),
                 },
-                storage: format::SnapshotStorage::Plain,
+                storage: state::SnapshotStorage::Plain,
                 state: None,
             }));
         }
-        if let Some(replay) = &ancestor.adoption.replay
+        if let Some(replay) = ancestor.adoption.confidential()
             && self.install_objects(ancestor)?
         {
             let workspace = Workspace::load(self.layout)?;
@@ -959,7 +955,7 @@ impl<'a> Worktree<'a> {
             {
                 return Ok(Some(Restoration {
                     snapshot,
-                    storage: format::SnapshotStorage::Encrypted,
+                    storage: state::SnapshotStorage::Encrypted,
                     state: Some(state),
                 }));
             }
@@ -1029,7 +1025,7 @@ impl<'a> Worktree<'a> {
             usable.pins = None;
         }
         let mut roots = usable.objects();
-        roots.extend(record.attachment_objects());
+        roots.extend(record.derived_objects());
         self.fetch_roots(roots)
     }
 
@@ -1164,18 +1160,14 @@ impl<'a> Worktree<'a> {
 
         let lock_id = entry.id.clone();
         let prev = locks.entry(&lock_id);
-        let subject_changed = old.is_none_or(|old| {
-            old.adoption.plain != entry.adoption.plain
-                || old.adoption.public_run != entry.adoption.public_run
-                || old.adoption.replay != entry.adoption.replay
-                || old.adoption.acquisition != entry.adoption.acquisition
-        }) || existing.is_some_and(|p| p.subject_path != next_subject);
-        let has_subject = entry.adoption.plain.is_some() || entry.adoption.replay.is_some();
+        let subject_changed = old.is_none_or(|old| old.adoption.content != entry.adoption.content)
+            || existing.is_some_and(|p| p.subject_path != next_subject);
+        let has_subject = entry.adoption.has_snapshot();
         let disk = crate::snapshot::observed_disk(self.layout, &next_subject, None)?;
         let checkout_snapshot = if matches_checkout {
             entry
                 .adoption
-                .plain
+                .public_snapshot()
                 .map(|plain| crate::plain::snapshot_id(self.layout, plain))
                 .transpose()?
         } else {
@@ -1185,7 +1177,7 @@ impl<'a> Worktree<'a> {
             .and_then(|a| a.disk)
             .or(checkout_snapshot)
             .or_else(|| {
-                existing.and_then(|p| p.file.state.as_ref()?.content.as_ref().map(|c| c.snapshot))
+                existing.and_then(|p| p.state.as_ref()?.content.as_ref().map(|c| c.snapshot))
             });
         let local_snapshot = if let Some(version) = &restoration {
             Some((version.snapshot, version.storage))
@@ -1199,10 +1191,10 @@ impl<'a> Worktree<'a> {
         };
         let withdraw_public_subject = !entry.deleted
             && entry.local_only.is_some()
-            && entry.adoption.acquisition.is_none()
+            && entry.adoption.located().is_none()
             && !has_subject
             && local_snapshot.is_none()
-            && old.is_some_and(|old| old.adoption.plain.is_some())
+            && old.is_some_and(|old| old.adoption.public_snapshot().is_some())
             && disk.is_some();
         if withdraw_public_subject && disk != accepted {
             return Err(dirty());
@@ -1289,33 +1281,35 @@ impl<'a> Worktree<'a> {
                     .state(self.layout, &entry.id)
                     .map_err(Error::Invalid)?
             };
-            if entry.adoption.replay.is_none() {
+            if entry.adoption.confidential().is_none() {
                 let file = format::parse(&entry.definition, &next_path).file;
                 if let Some((_, cmd_name, _)) = file
                     .as_ref()
                     .and_then(format::EvidenceFile::subject_producer)
                 {
-                    state.content = Some(format::ContentRecord {
+                    state.content = Some(state::ContentRecord {
                         directory: version.snapshot.kind == ObjectKind::Tree,
                         snapshot: version.snapshot.digest,
                         storage: version.storage,
                         updated_at: entry
                             .adoption
-                            .public_run
-                            .as_ref()
+                            .public_run()
                             .map_or(jiff::Timestamp::UNIX_EPOCH, |run| run.at),
                         command: Some(cmd_name.to_owned()),
                         run: None,
                     });
                     state.runs.remove(cmd_name);
-                    if let Some(run) = &entry.adoption.public_run {
+                    if let Some(run) = entry.adoption.public_run() {
                         state.runs.insert(cmd_name.to_owned(), run.clone());
                     }
                 }
-                if entry.adoption.plain.is_some() {
-                    state.observation = Some(format::SubjectObservation::RestoredPlain);
+                if entry.adoption.public_snapshot().is_some() {
+                    state.observation = Some(state::SubjectObservation::RestoredPlain);
                 }
-                state.shared_baseline = entry.adoption.plain.map(|plain| plain.definition);
+                state.shared_baseline = entry
+                    .adoption
+                    .public_snapshot()
+                    .map(|plain| plain.definition);
             }
             state.pending = None;
             locks.stage_restored_state(self.layout, tx, &entry.id, &state)?;
@@ -1346,7 +1340,7 @@ impl<'a> Worktree<'a> {
             &ws,
             now,
             skip,
-            &crate::attachments::load(self.layout)?,
+            &crate::derived::load(self.layout)?,
             &mut subjects,
             &mut tx,
         )? {
@@ -1362,7 +1356,7 @@ impl<'a> Worktree<'a> {
         ws: &Workspace,
         now: Timestamp,
         skip: &BTreeSet<String>,
-        attachments: &[crate::attachments::Attachment],
+        derived: &[crate::derived::DerivedEntry],
         subjects: &mut AdoptedSubjects,
         tx: &mut Transaction,
     ) -> Result<bool> {
@@ -1427,24 +1421,23 @@ impl<'a> Worktree<'a> {
                 .and_then(|(_, _, cmd)| cmd)
                 .is_some_and(format::Command::has_reproduce);
             if adoption
-                .acquisition
-                .as_ref()
+                .located()
                 .is_some_and(|a| !a.matches(producer))
-                || has_reproduce && (adoption.plain.is_some() || adoption.replay.is_some())
+                || has_reproduce && adoption.has_snapshot()
             {
                 subjects.stage_state(
                     self.layout,
                     tx,
                     &key,
                     &text,
-                    &pair.file.state(),
-                    crate::protection::SharedSnapshots::default(),
+                    &pair.state(),
+                    None,
                 )?;
                 adoption = subjects.entry(&key);
             }
-            if adoption.plain.is_some()
+            if adoption.public_snapshot().is_some()
                 && pair.subject_path.exists()
-                && pair.file.state().pending.is_none()
+                && pair.state().pending.is_none()
             {
                 let allowed = if let Some((entry, cmd_name, Some(cmd))) = producer {
                     crate::status::command_reasons(ws, pair, entry, cmd_name, cmd, now)
@@ -1459,7 +1452,7 @@ impl<'a> Worktree<'a> {
                         )
                 } else {
                     crate::storage_policy::editable(&resolver, pair)
-                        == Ok(format::SnapshotStorage::Plain)
+                        == Ok(state::SnapshotStorage::Plain)
                 };
                 if !allowed {
                     subjects.stage_state(
@@ -1467,8 +1460,8 @@ impl<'a> Worktree<'a> {
                         tx,
                         &key,
                         &text,
-                        &pair.file.state(),
-                        crate::protection::SharedSnapshots::default(),
+                        &pair.state(),
+                        None,
                     )?;
                     adoption = subjects.entry(&key);
                 }
@@ -1483,10 +1476,10 @@ impl<'a> Worktree<'a> {
             let old = previous.and_then(|a| self.records.get(&a.record));
             let adoption = entries.remove(pair.id.as_str()).unwrap_or_default();
             let local_only = availability.get(pair.id.as_str()).cloned();
-            let mut inherited: Option<crate::attachments::NamespacedLinks> = None;
-            let links = crate::attachments::publish(
+            let mut inherited: Option<crate::derived::NamespacedLinks> = None;
+            let links = crate::derived::publish(
                 self.layout,
-                attachments,
+                derived,
                 pair,
                 |namespace, id| {
                     if let Some(head) = old
@@ -1498,10 +1491,10 @@ impl<'a> Worktree<'a> {
                     }
                     if inherited.is_none() {
                         let history = self.store.records_for(&pair.id)?;
-                        let mut all = crate::attachments::NamespacedLinks::new();
+                        let mut all = crate::derived::NamespacedLinks::new();
                         for hash in history.ancestors(self.applied(&pair.id)) {
                             if let Some(record) = history.get(&hash) {
-                                for (namespace, links) in &record.attachments {
+                                for (namespace, links) in &record.derived {
                                     all.entry(namespace.clone()).or_default().extend(links);
                                 }
                             }
@@ -1541,22 +1534,17 @@ impl<'a> Worktree<'a> {
                 .author
                 .clone_from(&self.layout.config().config.user.name);
             record.dependencies = pair.dependencies().into_iter().collect();
-            if let Some(replay) = &adoption.replay {
+            if let Some(replay) = adoption.confidential() {
                 record.dependencies.extend(replay.inputs.iter().cloned());
             }
             record.dependencies.remove(&pair.id);
             record.adoption = adoption;
-            record.attachments = links;
+            record.derived = links;
             record.local_only = local_only;
             let disk = if previous.is_none()
-                && (record.adoption.plain.is_some()
-                    || record.adoption.replay.is_some()
-                    || pair.file.content_mode() == ContentMode::Produced
-                        && pair
-                            .file
-                            .state
-                            .as_ref()
-                            .is_some_and(|s| s.pending.is_none()))
+                && (record.adoption.has_snapshot()
+                    || pair.file.origin() == KnowledgeOrigin::Generated
+                        && pair.state.as_ref().is_some_and(|s| s.pending.is_none()))
             {
                 crate::snapshot::observed_disk(self.layout, &pair.subject_path, Some(tx))?
             } else {
@@ -1616,18 +1604,18 @@ impl<'a> Worktree<'a> {
             return (!cmd.can_reacquire())
                 .then(|| "the command has no `reproduce.run` command".into());
         }
-        if lock.plain.is_some() || lock.replay.is_some() {
+        if lock.has_snapshot() {
             return None;
         }
         if pair.file.is_local_only() {
             return Some("`visibility = \"local\"` keeps this subject on its worktree".into());
         }
         if encryption
-            && pair.file.content_mode() == ContentMode::Editable
+            && pair.file.origin() == KnowledgeOrigin::Written
             && pair.dependencies().is_empty()
             && pair.file.visibility != Some(format::VisibilityPolicy::Public)
             && pair
-                .file
+                
                 .state
                 .as_ref()
                 .is_none_or(|state| state.content.is_none())
@@ -1638,7 +1626,7 @@ impl<'a> Worktree<'a> {
             || (pair.subject_path.exists()
                 && (lock.pins.is_some()
                     || pair
-                        .file
+                        
                         .state
                         .as_ref()
                         .is_some_and(|s| s.content.is_some()))))
@@ -1662,7 +1650,7 @@ impl<'a> Worktree<'a> {
                 frontier.insert(id);
                 continue;
             }
-            if let Some(replay) = &entry.replay {
+            if let Some(replay) = entry.confidential() {
                 for input in &replay.inputs {
                     let input = input.as_str();
                     dependents.entry(input).or_default().push(id);
@@ -1698,7 +1686,7 @@ impl<'a> Worktree<'a> {
         unavailable
     }
 
-    pub(super) fn issues(&self, ws: &Workspace) -> Vec<Issue> {
+    pub(super) fn issues(&self, ws: &Workspace) -> Vec<SyncIssue> {
         let mut issues = Vec::new();
         let heads = self.current_heads();
         let entries = ws
@@ -1802,8 +1790,8 @@ fn load_view(layout: &Layout) -> Result<View> {
     Ok(view)
 }
 
-pub(super) fn issue(issues: &mut Vec<Issue>, id: &str, code: &'static str, message: &str) {
-    issues.push(Issue {
+pub(super) fn issue(issues: &mut Vec<SyncIssue>, id: &str, code: &'static str, message: &str) {
+    issues.push(SyncIssue {
         id: id.to_owned(),
         code,
         message: message.to_owned(),
@@ -1874,7 +1862,10 @@ pub(super) fn targets(
 
 fn open_peer(root: &Path, url: &str) -> Result<Peer<Record>> {
     if let Some(address) = url.strip_prefix("tls://") {
-        return Ok(Peer::tls(address)?);
+        let identity = super::tls_identity_from_env()?.ok_or_else(|| {
+            Error::Config("peer TLS: missing participant identity".into())
+        })?;
+        return Ok(Peer::tls(address, identity)?);
     }
     if let Some(address) = url.strip_prefix("tcp://") {
         return Ok(Peer::tcp(address)?);
@@ -1983,25 +1974,25 @@ impl Worktree<'_> {
             if drop_history && !retained.contains(hash) {
                 continue;
             }
-            if let Some(plain) = record.adoption.plain {
+            if let Some(SharedContent::Public { snapshot: plain, run }) = &record.adoption.content {
                 let kind = if plain.directory {
                     ObjectKind::Tree
                 } else {
                     ObjectKind::Blob
                 };
                 snapshots.push((plain.object, Some(kind)));
-            }
-            if let Some(run) = &record.adoption.public_run {
-                if let Some(subject) = run.subject {
-                    snapshots.push((subject, None));
-                }
-                for input in run.inputs.values() {
-                    let kind = if input.directory {
-                        ObjectKind::Tree
-                    } else {
-                        ObjectKind::Blob
-                    };
-                    snapshots.push((input.snapshot, Some(kind)));
+                if let Some(run) = run {
+                    if let Some(subject) = run.subject {
+                        snapshots.push((subject, None));
+                    }
+                    for input in run.inputs.values() {
+                        let kind = if input.directory {
+                            ObjectKind::Tree
+                        } else {
+                            ObjectKind::Blob
+                        };
+                        snapshots.push((input.snapshot, Some(kind)));
+                    }
                 }
             }
         }
@@ -2189,7 +2180,7 @@ impl Worktree<'_> {
             fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
         if let Some(previous) = previous
             && self.records[&previous.record].definition == definition
-            && (pair.file.content_mode() != ContentMode::Editable
+            && (pair.file.origin() != KnowledgeOrigin::Written
                 || !pair.subject_path.exists()
                 || previous.disk.is_none()
                     && self.records[&previous.record].adoption == AcceptedSubject::default()
@@ -2277,9 +2268,7 @@ impl Worktree<'_> {
                 } else {
                     self.read_version(*hash)?
                 };
-                if restoration.is_none()
-                    && (entry.adoption.plain.is_some() || entry.adoption.replay.is_some())
-                {
+                if restoration.is_none() && entry.adoption.has_snapshot() {
                     return Err(Error::Conflict(format!(
                         "cannot restore {} on branch `{name}`",
                         entry.id
@@ -2321,7 +2310,7 @@ impl Worktree<'_> {
         result
     }
 
-    pub(super) fn merge_branch(&mut self, name: &str) -> Result<Vec<Issue>> {
+    pub(super) fn merge_branch(&mut self, name: &str) -> Result<Vec<SyncIssue>> {
         if name == self.branch() {
             return Err(Error::Usage("cannot merge the current branch".into()));
         }
@@ -2401,10 +2390,7 @@ impl Worktree<'_> {
                 );
             }
             let restoration = self.restore_record(hash, &entry)?;
-            if !entry.deleted
-                && restoration.is_none()
-                && (entry.adoption.plain.is_some() || entry.adoption.replay.is_some())
-            {
+            if !entry.deleted && restoration.is_none() && entry.adoption.has_snapshot() {
                 return Err(Error::Conflict(format!(
                     "cannot restore merged subject for {id}"
                 )));
@@ -2466,7 +2452,7 @@ impl Worktree<'_> {
         }
         entry.parents = vec![parent];
         entry.kind = kind;
-        entry.clear_attachments();
+        entry.clear_derived();
         entry.at = Some(now);
         entry
             .author
@@ -2480,8 +2466,7 @@ impl Worktree<'_> {
         } else if let Some(snapshot) = self.read_version(version)? {
             if entry
                 .adoption
-                .public_run
-                .as_ref()
+                .public_run()
                 .is_some_and(|run| run.subject != Some(snapshot.snapshot.digest))
             {
                 return Err(Error::Invalid(
@@ -2489,10 +2474,7 @@ impl Worktree<'_> {
                 ));
             }
             Some(snapshot)
-        } else if entry.adoption.plain.is_some()
-            || entry.adoption.replay.is_some()
-            || entry.adoption.acquisition.is_some()
-        {
+        } else if entry.adoption.content.is_some() {
             return Err(Error::Invalid(format!(
                 "version {} cannot be restored",
                 version.short()
@@ -2625,7 +2607,7 @@ impl Worktree<'_> {
             }
             for parent in &conflict.parents {
                 if !self.fetch_objects(&self.records[parent].adoption.clone())?
-                    || self.records[parent].adoption.plain.is_none()
+                    || self.records[parent].adoption.public_snapshot().is_none()
                 {
                     tx.abort();
                     return Err(Error::Usage(
@@ -2634,7 +2616,7 @@ impl Worktree<'_> {
                 }
                 let plain = self.records[parent]
                     .adoption
-                    .plain
+                    .public_snapshot()
                     .ok_or_else(|| Error::Invalid("missing snapshot".into()))?;
                 let body = super::inspect::plain_text(&self.store.object_store(), plain)?
                     .ok_or_else(|| {

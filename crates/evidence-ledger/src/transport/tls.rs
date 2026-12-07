@@ -1,4 +1,4 @@
-//! Transport identities are provisioned locally, independently of the project content key.
+//! Transport identities are provisioned locally, independently of the participant master key.
 
 use std::sync::Arc;
 
@@ -37,31 +37,27 @@ pub(super) fn peer_fingerprint(conn: &rustls::ServerConnection) -> Option<Object
 }
 
 impl TlsIdentity {
-    /// Loads a mTLS identity from `EVIDENCE_TLS_CA`, `EVIDENCE_TLS_CERT`, and `EVIDENCE_TLS_KEY`.
-    pub fn from_env() -> Result<Option<Self>> {
-        Self::load()
-    }
-
-    pub(super) fn load() -> Result<Option<Self>> {
+    /// Loads a mTLS identity from the given environment variable names for CA, cert, and key.
+    pub fn from_env_vars(ca_var: &str, cert_var: &str, key_var: &str) -> Result<Option<Self>> {
         let get = |name| std::env::var_os(name).map(std::path::PathBuf::from);
-        Self::from_env_tuple(
-            get("EVIDENCE_TLS_CA"),
-            get("EVIDENCE_TLS_CERT"),
-            get("EVIDENCE_TLS_KEY"),
+        Self::from_optional_paths(
+            get(ca_var),
+            get(cert_var),
+            get(key_var),
+            &format!("set {ca_var}, {cert_var} and {key_var} together"),
         )
     }
 
-    pub(super) fn from_env_tuple(
+    pub(super) fn from_optional_paths(
         ca: Option<std::path::PathBuf>,
         cert: Option<std::path::PathBuf>,
         key: Option<std::path::PathBuf>,
+        incomplete_message: &str,
     ) -> Result<Option<Self>> {
         match (ca, cert, key) {
             (None, None, None) => Ok(None),
             (Some(ca), Some(cert), Some(key)) => Ok(Some(Self::from_paths(&ca, &cert, &key)?)),
-            _ => Err(invalid(
-                "set EVIDENCE_TLS_CA, EVIDENCE_TLS_CERT and EVIDENCE_TLS_KEY together",
-            )),
+            _ => Err(invalid(incomplete_message)),
         }
     }
 

@@ -102,7 +102,7 @@ includes up to 4,000 characters of body text per page.
 
 ## Agents
 
-The server runs agents from `.evidence/wiki.toml` on a schedule, one at a time, in the
+The server runs agents from `.evidence-wiki/wiki.toml` on a schedule, one at a time, in the
 project root:
 
 ```toml
@@ -124,7 +124,7 @@ interval = "1d"
 ```
 
 Each run gets `EVIDENCE_WIKI_URL`, `EVIDENCE_WIKI_MCP`, and `EVIDENCE_WIKI_AGENT`. Logs
-are in `.evidence/wiki/logs/<name>/` (20 kept); last runs in `.evidence/wiki/agents.json`.
+are in `.evidence-wiki/logs/<name>/` (20 kept); last runs in `.evidence-wiki/agents.json`.
 `agents.html` shows the schedule and logs and has a "Run now" button.
 `evidence-wiki agents run <name>` runs one in the foreground (cron, CI).
 
@@ -206,9 +206,9 @@ MCP is not configured).
 | `mcp`, `tool <name> [json] \| --list` | MCP |
 
 `-C <dir>` or `--project <dir>` selects the project (default: the current directory).
-Set `lang` in `.evidence/wiki.toml` to control the HTML language (default: `en`).
+Set `lang` in `.evidence-wiki/wiki.toml` to control the HTML language (default: `en`).
 
-## Configuration (`.evidence/wiki.toml`)
+## Configuration (`.evidence-wiki/wiki.toml`)
 
 | Key | Default | Meaning |
 |-----|---------|---------|
@@ -232,7 +232,7 @@ Set `lang` in `.evidence/wiki.toml` to control the HTML language (default: `en`)
 | `html`, `export`, `server` | the site's HTML; static output; the HTTP server and API |
 | `mcp` | MCP tools and JSON-RPC (stdio and HTTP) |
 | `agents` | the scheduler, runs, logs |
-| `scaffold`, `config` | `init`, `new`, skills; `.evidence/wiki.toml` |
+| `scaffold`, `config` | `init`, `new`, skills; `.evidence-wiki/wiki.toml` |
 | `assets/`, `skills/` | CSS and JS (embedded); the skills (embedded, installed by `init`) |
 
 License: MIT OR Apache-2.0.

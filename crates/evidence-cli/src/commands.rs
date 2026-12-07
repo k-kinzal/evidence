@@ -4,10 +4,17 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 use evidence_client::{
-    ClaimHealth, Client, Diagnostic, DiffFilter, Error, Issue, Layer, ObjectId, PinOptions,
-    RecordKind, ReproductionOutcome, RunStatus, Severity, StatusReport, SyncOptions, UpdateOptions,
+    ClaimState, Client, Diagnostic, Error, Layer, ObjectId, PinOptions, RecordKind, SyncIssue,
+    Reproducibility, RunStatus, Severity, StatusReport, SyncOptions, UpdateOptions,
     UpdateReport,
 };
+
+#[derive(Debug, Clone, Copy, Default)]
+struct DiffFilter {
+    definition: bool,
+    subject: bool,
+    stat: bool,
+}
 
 use crate::cli::{Cli, Command, ConfigCommand};
 use crate::output::{Out, Style};
@@ -181,14 +188,14 @@ fn run_reproduce(ctx: &Ctx, targets: &[String]) -> Result<i32> {
     let mismatched = report
         .results
         .iter()
-        .any(|item| matches!(item.outcome, ReproductionOutcome::Mismatch { .. }));
+        .any(|item| matches!(item.status, Reproducibility::Mismatch { .. }));
     if ctx.out.json {
         ctx.out.emit("reproduce", &report)?;
         return Ok(i32::from(mismatched));
     }
     for item in &report.results {
-        match &item.outcome {
-            ReproductionOutcome::Reproduced { snapshot } => {
+        match &item.status {
+            Reproducibility::Reproduced { snapshot } => {
                 say!(
                     "{} {}  {}",
                     ctx.out.paint("reproduced", Style::Green),
@@ -196,7 +203,7 @@ fn run_reproduce(ctx: &Ctx, targets: &[String]) -> Result<i32> {
                     snapshot.short()
                 );
             }
-            ReproductionOutcome::Mismatch { expected, actual } => {
+            Reproducibility::Mismatch { expected, actual } => {
                 say!(
                     "{} {}  expected {}, got {}",
                     ctx.out.paint("mismatch  ", Style::Red),
@@ -205,7 +212,7 @@ fn run_reproduce(ctx: &Ctx, targets: &[String]) -> Result<i32> {
                     actual.short()
                 );
             }
-            ReproductionOutcome::NonReproducible { reason } => {
+            Reproducibility::NonReproducible { reason } => {
                 say!(
                     "{} {}  {}",
                     ctx.out.paint("non-repro ", Style::Yellow),
@@ -333,7 +340,7 @@ fn show_update(ctx: &Ctx, report: &UpdateReport) -> Result<i32> {
         say!(
             "{status} {}/{}  {}  {}",
             o.paint(&run.id, Style::Bold),
-            run.production,
+            run.command,
             detail.join(", "),
             o.paint(reasons.join("; "), Style::Dim)
         );
@@ -373,7 +380,7 @@ fn show_status(ctx: &Ctx) -> Result<i32> {
     for status in &pairs {
         say!(
             "{} {}  {}",
-            ctx.out.health(status.health),
+            ctx.out.currency(status.currency),
             status.id,
             status.subject
         );
@@ -383,7 +390,7 @@ fn show_status(ctx: &Ctx) -> Result<i32> {
         for claim in status
             .claims
             .iter()
-            .filter(|claim| claim.health != ClaimHealth::Matched)
+            .filter(|claim| claim.state != ClaimState::Matched)
         {
             for reason in &claim.reasons {
                 say!("  #{} {}", claim.id, reason.message);
@@ -425,7 +432,7 @@ fn show_diagnostic(ctx: &Ctx, diagnostic: &Diagnostic) {
     );
 }
 
-fn show_issues(ctx: &Ctx, kind: &str, issues: &[Issue]) -> Result<()> {
+fn show_issues(ctx: &Ctx, kind: &str, issues: &[SyncIssue]) -> Result<()> {
     if ctx.out.json {
         ctx.out.emit(kind, &issues)?;
     } else {
@@ -467,7 +474,21 @@ fn show_log(ctx: &Ctx, id: &str, branch: Option<&str>, all: bool) -> Result<i32>
 }
 
 fn show_diff(ctx: &Ctx, a: &str, b: Option<&str>, filter: DiffFilter) -> Result<i32> {
-    let diff = ctx.client.version_diff(a, b, filter)?;
+    let mut diff = ctx.client.version_diff(a, b)?;
+    if filter.definition || filter.stat {
+        diff.subject = None;
+        diff.claims.clear();
+    }
+    if filter.subject || filter.stat {
+        diff.definition.clear();
+    }
+    if filter.definition {
+        diff.changes
+            .retain(|field| field.starts_with(['+', '-', '~']));
+    }
+    if filter.subject {
+        diff.changes.retain(|field| field == "subject");
+    }
     if ctx.out.json {
         ctx.out.emit("diff", &diff)?;
     } else if filter.stat {
@@ -487,7 +508,7 @@ fn show_diff(ctx: &Ctx, a: &str, b: Option<&str>, filter: DiffFilter) -> Result<
         for change in diff
             .changes
             .iter()
-            .filter(|c| c.starts_with("pin") || *c == "acquisition")
+            .filter(|c| c.starts_with("pin") || *c == "locator")
         {
             say!("{change}");
         }

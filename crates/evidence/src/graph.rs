@@ -15,7 +15,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::error::{Error, Result};
-use crate::format::{PinnedTarget, Reference};
+use crate::format::Reference;
+use crate::state::PinnedTarget;
 use crate::workspace::{Pair, Workspace};
 
 /// A node in the graph of loaded evidence definitions.
@@ -141,14 +142,14 @@ impl Graph {
             props["resolved_subject"] = json!(pair.subject_rel);
             props["dirs"] = json!(directories(&pair.subject_rel));
             props["evid"] = json!(pair.evid_rel);
-            props["content"] = json!(definition.content_mode().as_str());
+            props["origin"] = json!(definition.origin().as_str());
             graph.nodes[index].props = props;
             if let Some((entry, name, Some(command))) = definition.subject_producer() {
-                let id = format!("{}#production:{name}", pair.id);
+                let id = format!("{}#command:{name}", pair.id);
                 let mut properties = to_json(command)?;
                 properties["name"] = json!(name);
-                graph.node(&id, "Production", properties);
-                graph.edge(&pair.id, &id, "HAS_PRODUCTION", json!({}));
+                graph.node(&id, "Command", properties);
+                graph.edge(&pair.id, &id, "HAS_COMMAND", json!({}));
                 for input in entry.from.refs() {
                     graph.reference(pair, &id, input, "INPUT")?;
                 }

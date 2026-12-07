@@ -10,11 +10,14 @@ use evidence_ledger::journal::Transaction;
 use evidence_ledger::objects::ObjectId;
 use serde::{Deserialize, Serialize};
 
-use crate::format::{
-    self, PendingSnapshot, PinRecord, PlainSnapshot, ReplayState, SnapshotStorage, State,
-};
+use crate::format;
+use crate::history::LocatedSource;
 use crate::layout::Layout;
-use crate::protection::{self, SharedSnapshots};
+use crate::protection;
+use crate::state::{
+    ConfidentialSnapshot, PendingSnapshot, PendingSource, PinRecord, PublicSnapshot, RunRecord,
+    SnapshotStorage, State,
+};
 use crate::{Error, Result};
 
 const STATE_ENC_PREFIX: &[u8] = b"EVENC1";
@@ -39,19 +42,59 @@ pub(crate) struct AdoptedSubjects {
     pub(crate) staged_public: BTreeMap<String, ObjectId>,
 }
 
+/// How an accepted subject's content is shared or restored across participants.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub(crate) enum SharedContent {
+    /// Publicly shareable plaintext snapshot, with optional public command inputs.
+    Public {
+        snapshot: PublicSnapshot,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        run: Option<RunRecord>,
+    },
+    /// Confidential snapshot encrypted under a DEK dual-wrapped for master key and exact inputs.
+    Confidential(ConfidentialSnapshot),
+    /// Reacquirable from an external source via a command locator and optional verification proof.
+    Located(LocatedSource),
+}
+
+impl SharedContent {
+    pub(crate) fn public_snapshot(&self) -> Option<PublicSnapshot> {
+        match self {
+            Self::Public { snapshot, .. } => Some(*snapshot),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn public_run(&self) -> Option<&RunRecord> {
+        match self {
+            Self::Public { run, .. } => run.as_ref(),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn confidential(&self) -> Option<&ConfidentialSnapshot> {
+        match self {
+            Self::Confidential(snapshot) => Some(snapshot),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn located(&self) -> Option<&LocatedSource> {
+        match self {
+            Self::Located(source) => Some(source),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct AcceptedSubject {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(crate) plain: Option<PlainSnapshot>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(crate) public_run: Option<format::RunRecord>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(crate) replay: Option<ReplayState>,
+    pub(crate) content: Option<SharedContent>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) pins: Option<Pins>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(crate) acquisition: Option<crate::distributed::Acquisition>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -62,18 +105,44 @@ pub(crate) enum Pins {
 }
 
 impl AcceptedSubject {
+    pub(crate) fn public_snapshot(&self) -> Option<PublicSnapshot> {
+        self.content.as_ref().and_then(SharedContent::public_snapshot)
+    }
+
+    pub(crate) fn public_run(&self) -> Option<&RunRecord> {
+        self.content.as_ref().and_then(SharedContent::public_run)
+    }
+
+    pub(crate) fn confidential(&self) -> Option<&ConfidentialSnapshot> {
+        self.content.as_ref().and_then(SharedContent::confidential)
+    }
+
+    pub(crate) fn located(&self) -> Option<&LocatedSource> {
+        self.content.as_ref().and_then(SharedContent::located)
+    }
+
+    pub(crate) fn has_snapshot(&self) -> bool {
+        matches!(
+            self.content,
+            Some(SharedContent::Public { .. } | SharedContent::Confidential(_))
+        )
+    }
+
     pub(crate) fn objects(&self) -> Vec<evidence_ledger::ObjectRoot> {
         use evidence_ledger::ObjectRoot;
 
         let mut objects = Vec::new();
-        if let Some(plain) = self.plain {
-            objects.push(ObjectRoot::public(
-                plain.object,
-                crate::plain::snapshot_kind(plain),
-            ));
-        }
-        if let Some(replay) = &self.replay {
-            objects.push(ObjectRoot::confidential(replay.object));
+        match &self.content {
+            Some(SharedContent::Public { snapshot, .. }) => {
+                objects.push(ObjectRoot::public(
+                    snapshot.object,
+                    crate::plain::snapshot_kind(*snapshot),
+                ));
+            }
+            Some(SharedContent::Confidential(snapshot)) => {
+                objects.push(ObjectRoot::confidential(snapshot.object));
+            }
+            Some(SharedContent::Located(_)) | None => {}
         }
         if let Some(Pins::Encrypted { object, .. }) = self.pins {
             objects.push(ObjectRoot::confidential(object));
@@ -132,13 +201,13 @@ impl AdoptedSubjects {
             layout,
             layout
                 .ledger()
-                .accepted_heads(&crate::distributed::current_line(layout)?)?,
+                .accepted_heads(&crate::history::current_line(layout)?)?,
         )
     }
 
     pub(crate) fn for_id(layout: &Layout, id: &str) -> Result<Self> {
         let ledger = layout.ledger();
-        let head = ledger.accepted_head(&crate::distributed::current_line(layout)?, id)?;
+        let head = ledger.accepted_head(&crate::history::current_line(layout)?, id)?;
         Self::from_heads(layout, head.map(|hash| (id.to_owned(), hash)))
     }
 
@@ -252,17 +321,11 @@ impl AdoptedSubjects {
         Ok(entry.pending(&context(id, Some(entry))?))
     }
 
-    pub(crate) fn shared(&self, id: &str) -> SharedSnapshots {
-        self.entries
-            .get(id)
-            .map_or_else(SharedSnapshots::default, |entry| SharedSnapshots {
-                plain: entry.plain,
-                replay: entry.replay.clone(),
-                acquisition: entry.acquisition.clone(),
-            })
+    pub(crate) fn shared(&self, id: &str) -> Option<SharedContent> {
+        self.entries.get(id).and_then(|entry| entry.content.clone())
     }
 
-    /// Stages the private state and updates the in-memory lock in a single transaction.
+    /// Stages the private state and updates the in-memory adoption entry in a single transaction.
     pub(crate) fn stage_state(
         &mut self,
         layout: &Layout,
@@ -270,15 +333,50 @@ impl AdoptedSubjects {
         id: &str,
         text: &str,
         state: &State,
-        shared: SharedSnapshots,
+        shared: Option<SharedContent>,
     ) -> Result<()> {
         let prior = self.state(layout, id).map_err(Error::Invalid)?;
         let previous = self.entries.get(id);
         let parsed = format::parse(text, Path::new("definition.evid")).file;
+        let has_reproduce = parsed
+            .as_ref()
+            .and_then(format::EvidenceFile::subject_producer)
+            .and_then(|(_, _, cmd)| cmd)
+            .is_some_and(format::Command::has_reproduce);
+        let content = match shared {
+            Some(SharedContent::Public { .. } | SharedContent::Confidential(_))
+                if has_reproduce =>
+            {
+                None
+            }
+            Some(SharedContent::Public { snapshot, .. }) => {
+                let run = parsed.as_ref().and_then(|file| {
+                    let (_, cmd_name, cmd) = file.subject_producer()?;
+                    let cmd = cmd?;
+                    let mut run = state.runs.get(cmd_name)?.clone();
+                    if state.content.as_ref()?.snapshot != run.subject?
+                        || run.subject_storage != Some(SnapshotStorage::Plain)
+                        || run
+                            .inputs
+                            .values()
+                            .any(|input| input.storage != Some(SnapshotStorage::Plain))
+                        || cmd.has_reproduce()
+                    {
+                        return None;
+                    }
+                    run.run = None;
+                    run.locator.clear();
+                    Some(run)
+                });
+                Some(SharedContent::Public { snapshot, run })
+            }
+            other => other,
+        };
+        let next_plain = content.as_ref().and_then(SharedContent::public_snapshot);
         let pins = if let Some(previous) = previous
             && (state.pins_locked
                 || prior.pins == state.pins
-                    && (previous.plain == shared.plain
+                    && (previous.public_snapshot() == next_plain
                         || !matches!(previous.pins, Some(Pins::Plain { .. }))))
         {
             previous.pins.clone()
@@ -296,13 +394,16 @@ impl AdoptedSubjects {
                     }
                     let digest = checked.entry(target_id.to_owned()).or_insert_with(|| {
                         let plain = if target_id == id {
-                            shared.plain
+                            next_plain
                         } else {
                             self.entries
                                 .get(target_id)
-                                .and_then(|entry| entry.plain)
+                                .and_then(AcceptedSubject::public_snapshot)
                                 .or_else(|| {
-                                    Self::for_id(layout, target_id).ok()?.entry(target_id).plain
+                                    Self::for_id(layout, target_id)
+                                        .ok()?
+                                        .entry(target_id)
+                                        .public_snapshot()
                                 })
                         }?;
                         crate::plain::snapshot_id(layout, plain).ok()
@@ -311,48 +412,14 @@ impl AdoptedSubjects {
                 },
             )?
         };
-        let public_run = shared.plain.and_then(|_| {
-            let file = parsed.as_ref()?;
-            let (_, cmd_name, cmd) = file.subject_producer()?;
-            let cmd = cmd?;
-            let mut run = state.runs.get(cmd_name)?.clone();
-            if state.content.as_ref()?.snapshot != run.subject?
-                || run.subject_storage != Some(SnapshotStorage::Plain)
-                || run
-                    .inputs
-                    .values()
-                    .any(|input| input.storage != Some(SnapshotStorage::Plain))
-                || cmd.has_reproduce()
-            {
-                return None;
-            }
-            run.run = None;
-            run.locator.clear();
-            Some(run)
-        });
-        let mut entry = AcceptedSubject {
-            plain: shared.plain,
-            public_run,
-            replay: shared.replay,
-            pins,
-            acquisition: shared.acquisition,
+        let pins = if matches!(pins, Some(Pins::Plain { .. }))
+            && (next_plain.is_none() || has_reproduce)
+        {
+            None
+        } else {
+            pins
         };
-        let has_reproduce = parsed
-            .as_ref()
-            .and_then(format::EvidenceFile::subject_producer)
-            .and_then(|(_, _, cmd)| cmd)
-            .is_some_and(format::Command::has_reproduce);
-        // Enforce mutual exclusion: confidential replay or reproduction lifecycle clears public snapshot.
-        if entry.replay.is_some() || entry.acquisition.is_some() || has_reproduce {
-            entry.plain = None;
-            entry.public_run = None;
-            if entry.acquisition.is_some() || has_reproduce {
-                entry.replay = None;
-            }
-            if matches!(entry.pins, Some(Pins::Plain { .. })) {
-                entry.pins = None;
-            }
-        }
+        let entry = AcceptedSubject { content, pins };
         let next = (entry != AcceptedSubject::default()).then_some(entry);
         if previous != next.as_ref() {
             if let Some(entry) = next {
@@ -389,11 +456,19 @@ impl AdoptedSubjects {
 
 impl AcceptedSubject {
     fn pending(&self, auth: &[u8]) -> Option<PendingSnapshot> {
-        (self.plain.is_some() || self.replay.is_some()).then(|| PendingSnapshot {
+        let source = match &self.content {
+            Some(SharedContent::Public { snapshot, run }) => PendingSource::Public {
+                snapshot: *snapshot,
+                run: run.clone(),
+            },
+            Some(SharedContent::Confidential(snapshot)) => {
+                PendingSource::Confidential(snapshot.clone())
+            }
+            Some(SharedContent::Located(_)) | None => return None,
+        };
+        Some(PendingSnapshot {
             lock_revision: ObjectId::of(auth),
-            plain: self.plain,
-            replay: self.replay.clone(),
-            public_run: self.public_run.clone(),
+            source,
         })
     }
 

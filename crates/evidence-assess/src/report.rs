@@ -4,13 +4,13 @@
 //! For a produced subject that is the adopted version, never a modified working file.
 //! *Usage coverage* shows how much of a subject is cited by other pairs in the Evidence Graph.
 
-use evidence::format::{ContentMode, ObjectId, RefVersion, Selector};
+use evidence::format::{KnowledgeOrigin, ObjectId, RefVersion, Selector, Span};
 use evidence::{
-    ClaimHealth, ClaimSelection, ClaimStatus, Error, Inspection, Pair, Project, Result,
+    ClaimState, ClaimSelection, ClaimStatus, Error, Inspection, Pair, Project, Result,
 };
 use serde::Serialize;
 
-use crate::coverage_config::{CoverageConfig, load as coverage_config};
+use crate::policy::{CoveragePolicy, load as coverage_policy};
 
 /// Resolves evidence citations for `pair`.
 pub fn claim_selections(inspect: &Inspection<'_>, pair: &Pair) -> Vec<ClaimSelection> {
@@ -33,13 +33,13 @@ pub enum LineStatus {
     Broken,
 }
 
-impl From<ClaimHealth> for LineStatus {
-    fn from(h: ClaimHealth) -> Self {
+impl From<ClaimState> for LineStatus {
+    fn from(h: ClaimState) -> Self {
         match h {
-            ClaimHealth::Matched => Self::Matched,
-            ClaimHealth::Suspect => Self::Suspect,
-            ClaimHealth::Stale => Self::Stale,
-            ClaimHealth::Broken => Self::Broken,
+            ClaimState::Matched => Self::Matched,
+            ClaimState::Suspect => Self::Suspect,
+            ClaimState::Stale => Self::Stale,
+            ClaimState::Broken => Self::Broken,
         }
     }
 }
@@ -98,7 +98,7 @@ pub struct CoverageReport {
     /// Evidence id.
     pub id: String,
     /// Whether the subject is editable or produced.
-    pub content: ContentMode,
+    pub content: KnowledgeOrigin,
     /// Subject path relative to the root.
     pub subject: String,
     /// The version the coverage is about.
@@ -162,15 +162,15 @@ fn share(n: usize, total: usize) -> f64 {
 
 /// Computes subject coverage of any pair, on its current version.
 pub fn coverage(project: &Project, pair: &Pair) -> Result<CoverageReport> {
-    let config = coverage_config(project)?;
+    let config = coverage_policy(project)?;
     coverage_with_config(project, pair, &config)
 }
 
-/// Computes subject coverage of `pair` on its current version using an explicit [`CoverageConfig`].
+/// Computes subject coverage of `pair` on its current version using an explicit [`CoveragePolicy`].
 pub fn coverage_with_config(
     project: &Project,
     pair: &Pair,
-    config: &CoverageConfig,
+    config: &CoveragePolicy,
 ) -> Result<CoverageReport> {
     let inspect = project.inspect();
     let version = inspect.subject(&pair.id, RefVersion::Current)?;
@@ -182,21 +182,21 @@ pub fn coverage_with_config(
             Error::Invalid(message)
         }
     })?;
-    let working_differs = pair.file.content_mode() == ContentMode::Produced
+    let working_differs = pair.file.origin() == KnowledgeOrigin::Generated
         && !version.matches_path(&pair.subject_path);
     let evals = claim_selections(&inspect, pair);
 
-    let mut spans: Vec<(span_select::Span, LineStatus, String)> = Vec::new();
+    let mut spans: Vec<(Span, LineStatus, String)> = Vec::new();
     for eval in &evals {
         if let Some(span) = &eval.span {
             spans.push((
                 span.clone(),
-                eval.status.health.into(),
+                eval.status.state.into(),
                 eval.status.id.clone(),
             ));
         }
     }
-    let cov = span_select::Coverage::new(&text, spans.iter().map(|(s, st, _)| (s.clone(), *st)));
+    let cov = crate::line_coverage::LineCoverage::new(&text, spans.iter().map(|(s, st, _)| (s.clone(), *st)));
     let mut lines = Vec::new();
     let mut counts = CoverageCounts::default();
     for line in cov.lines() {
@@ -237,7 +237,7 @@ pub fn coverage_with_config(
     let blank: Vec<bool> = cov.lines().iter().map(|l| l.blank).collect();
     let counted_total = counts.total();
     let mut broad = Vec::new();
-    let mut narrow: Vec<(span_select::Span, LineStatus)> = Vec::new();
+    let mut narrow: Vec<(Span, LineStatus)> = Vec::new();
     for eval in &evals {
         let Some(span) = &eval.span else { continue };
         let selected = counted(&blank, &span.lines);
@@ -252,10 +252,10 @@ pub fn coverage_with_config(
                 share: share(selected, counted_total),
             });
         } else {
-            narrow.push((span.clone(), eval.status.health.into()));
+            narrow.push((span.clone(), eval.status.state.into()));
         }
     }
-    let ncov = span_select::Coverage::new(&text, narrow);
+    let ncov = crate::line_coverage::LineCoverage::new(&text, narrow);
     let mut n_matched = 0;
     for line in ncov.lines() {
         if !line.blank && line.status == Some(LineStatus::Matched) {
@@ -268,7 +268,7 @@ pub fn coverage_with_config(
         narrow_ratio: share(n_matched, total),
         broad,
         id: pair.id.clone(),
-        content: pair.file.content_mode(),
+        content: pair.file.origin(),
         subject: pair.subject_rel.clone(),
         snapshot: version.snapshot().to_string(),
         working_differs,
@@ -447,7 +447,7 @@ struct Use {
     path: Option<String>,
     selector: Option<Selector>,
     revision: Option<ObjectId>,
-    health: ClaimHealth,
+    state: ClaimState,
     claim: String,
 }
 
@@ -474,7 +474,7 @@ fn collect_uses(project: &Project, inspect: &Inspection<'_>, from: Option<&[&Pai
                         RefVersion::Revision(v) => Some(v),
                         RefVersion::Current => None,
                     },
-                    health: eval.status.health,
+                    state: eval.status.state,
                     claim: format!("{}#{key}", other.id),
                 });
             }
@@ -499,7 +499,7 @@ pub fn usage(
     from: Option<&[&Pair]>,
 ) -> Result<Vec<(String, Result<UsageReport>)>> {
     let inspect = project.inspect();
-    let config = coverage_config(project)?;
+    let config = coverage_policy(project)?;
     let uses = collect_uses(project, &inspect, from);
     Ok(targets
         .iter()
@@ -517,7 +517,7 @@ fn usage_of(
     pair: &Pair,
     within: Option<&str>,
     uses: &[Use],
-    config: &CoverageConfig,
+    config: &CoveragePolicy,
 ) -> Result<UsageReport> {
     let version = inspect.subject(&pair.id, RefVersion::Current)?;
     let current = version.snapshot();
@@ -570,16 +570,16 @@ fn usage_of(
             }
         };
         let n = text.lines().count();
-        let mut spans: Vec<(span_select::Span, UsageStatus, String)> = Vec::new();
+        let mut spans: Vec<(Span, UsageStatus, String)> = Vec::new();
         for u in here {
-            let status = match u.health {
-                ClaimHealth::Matched => UsageStatus::Matched,
-                ClaimHealth::Suspect => UsageStatus::Suspect,
-                ClaimHealth::Stale => UsageStatus::Stale,
-                ClaimHealth::Broken => UsageStatus::Broken,
+            let status = match u.state {
+                ClaimState::Matched => UsageStatus::Matched,
+                ClaimState::Suspect => UsageStatus::Suspect,
+                ClaimState::Stale => UsageStatus::Stale,
+                ClaimState::Broken => UsageStatus::Broken,
             };
             let span = match &u.selector {
-                None => span_select::Span {
+                None => Span {
                     bytes: 0..text.len(),
                     lines: 1..=n.max(1),
                 },
@@ -596,8 +596,10 @@ fn usage_of(
             };
             spans.push((span, status, u.claim.clone()));
         }
-        let cov =
-            span_select::Coverage::new(&text, spans.iter().map(|(s, st, _)| (s.clone(), *st)));
+        let cov = crate::line_coverage::LineCoverage::new(
+            &text,
+            spans.iter().map(|(s, st, _)| (s.clone(), *st)),
+        );
         let blank: Vec<bool> = cov.lines().iter().map(|l| l.blank).collect();
         let file_total = blank.iter().filter(|&&b| !b).count();
         let mut narrow_lines = vec![false; blank.len()];

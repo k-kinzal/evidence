@@ -103,7 +103,7 @@ fn write_project(
         project
             .last
             .as_ref()
-            .map_or("pending", |pass| pass.outcome.as_str())
+            .map_or("pending", |cycle| cycle.state.as_str())
     };
     writeln!(
         out,
@@ -112,27 +112,27 @@ fn write_project(
         status,
         if project.sync { "peer sync" } else { "local" }
     )?;
-    if let Some(pass) = project.last.as_ref().filter(|_| detailed) {
-        writeln!(out, "  {} at {}", pass.outcome.as_str(), pass.finished_at)?;
+    if let Some(cycle) = project.last.as_ref().filter(|_| detailed) {
+        writeln!(out, "  {} at {}", cycle.state.as_str(), cycle.finished_at)?;
         writeln!(
             out,
             "  {} run(s), {} failed, {} fetched, {} restored, {} definition error(s)",
-            pass.runs, pass.failed_runs, pass.fetched, pass.restored, pass.definition_errors
+            cycle.runs, cycle.failed_runs, cycle.fetched, cycle.restored, cycle.definition_errors
         )?;
-        if let Some(error) = &pass.error {
+        if let Some(error) = &cycle.error {
             writeln!(out, "  {error}")?;
         }
-        for finding in &pass.findings {
-            writeln!(out, "  {}  {}", finding.health, finding.id)?;
-            for reason in &finding.reasons {
+        for item in &cycle.attention {
+            writeln!(out, "  {}  {}", item.currency, item.id)?;
+            for reason in &item.reasons {
                 writeln!(out, "    {reason}")?;
             }
-            if !finding.claims.is_empty() {
+            if !item.claims.is_empty() {
                 writeln!(
                     out,
                     "    Claims to review in {}: {}",
-                    finding.id,
-                    finding.claims.join(", ")
+                    item.id,
+                    item.claims.join(", ")
                 )?;
             }
         }

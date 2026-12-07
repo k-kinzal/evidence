@@ -12,7 +12,7 @@ use anyhow::{Context, Result, bail};
 use evidence::{Extension, Project};
 use serde::Serialize;
 
-pub use controller::{Finding, Outcome, Pass};
+pub use controller::{AttentionItem, ReconcileCycle, ReconcileState};
 use registry::{Registration, Store};
 
 /// Environment variable that overrides the local controller state directory.
@@ -83,8 +83,8 @@ pub struct ProjectStatus {
     pub queued: bool,
     /// Whether a pass is in progress.
     pub running: bool,
-    /// Most recent completed pass.
-    pub last: Option<Pass>,
+    /// Most recent completed cycle.
+    pub last: Option<ReconcileCycle>,
 }
 
 impl ProjectStatus {

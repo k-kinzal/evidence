@@ -56,7 +56,7 @@ pub struct Transaction {
 }
 
 impl Transaction {
-    /// Starts a transaction in the project's journal.
+    /// Starts a transaction in the ledger's journal.
     fn begin(root: &Path, label: &str) -> Result<Self> {
         std::fs::create_dir_all(root).map_err(|e| Error::io(root, e))?;
         let dir = tempfile::Builder::new()
@@ -425,7 +425,7 @@ impl Journal {
     }
 
     /// Rolls committed journal entries forward and discards uncommitted ones. Call with the
-    /// project lock held. Returns how many entries were rolled forward.
+    /// writer lock held. Returns how many entries were rolled forward.
     pub fn recover(&self) -> Result<usize> {
         let root = self.root.join("journal");
         let mut rolled = operation::recover(&root)?;
@@ -607,18 +607,18 @@ fn remove_path(path: &Path) -> Result<()> {
     .map_err(|e| Error::io(path, e))
 }
 
-/// Renames `from` to `to`. When they are on different file systems (a subject outside the
-/// project), `from` is first copied next to `to`, so the final step is still an atomic rename.
+/// Renames `from` to `to`. When they are on different file systems, `from` is first copied
+/// next to `to`, so the final step is still an atomic rename.
 fn move_path(from: &Path, to: &Path) -> Result<()> {
     match std::fs::rename(from, to) {
         Ok(()) => Ok(()),
         Err(e) if e.kind() == std::io::ErrorKind::CrossesDevices => {
             let parent = to.parent().unwrap_or(Path::new("."));
             let staging = tempfile::Builder::new()
-                .prefix(".evidence-")
+                .prefix(".ledger-")
                 .tempdir_in(parent)
                 .map_err(|e| Error::io(parent, e))?;
-            let staged = staging.path().join("subject");
+            let staged = staging.path().join("entry");
             copy_tree(from, &staged)?;
             sync_tree(&staged)?;
             std::fs::rename(&staged, to).map_err(|e| Error::io(to, e))?;

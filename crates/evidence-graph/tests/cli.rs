@@ -208,7 +208,7 @@ fn graph_queries_productions_claims_and_rejects_mutations() {
     );
 
     let subgraph = p.json(&[
-        "MATCH p = (:Evidence {id: 'high'})-[:HAS_PRODUCTION]->(:Production)-[:INPUT]->(:Evidence {id: 'raw'}) RETURN p",
+        "MATCH p = (:Evidence {id: 'high'})-[:HAS_COMMAND]->(:Command)-[:INPUT]->(:Evidence {id: 'raw'}) RETURN p",
     ]);
     assert_eq!(subgraph["graph"]["nodes"].as_array().unwrap().len(), 3);
     assert_eq!(subgraph["graph"]["edges"].as_array().unwrap().len(), 2);

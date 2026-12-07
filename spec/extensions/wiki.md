@@ -353,12 +353,12 @@ to it still lead somewhere.
 
 ### The Scheduler
 
-The server runs the agents declared as `[[agents]]` in `.evidence/wiki.toml`. An agent is a
+The server runs the agents declared as `[[agents]]` in `.evidence-wiki/wiki.toml`. An agent is a
 command, run without a shell in the project root with standard input closed. Agents run one
 at a time, because they edit the same files. A run is due its interval after the agent last
 started, or after the server started if it never ran; an agent without an interval runs only
 when asked, from the agents page, the API, or `evidence-wiki agents run NAME`, which runs it
-once in the foreground. When each agent last ran is kept in `.evidence/wiki/agents.json`, so a
+once in the foreground. When each agent last ran is kept in `.evidence-wiki/agents.json`, so a
 restarted server does not run everything again. A changed list of agents takes effect without
 a restart.
 
@@ -382,14 +382,14 @@ timeout = "1h"
 
 A run started by the server receives `EVIDENCE_WIKI_URL` and `EVIDENCE_WIKI_MCP`, the
 addresses of the server and of its MCP endpoint, and every run receives `EVIDENCE_WIKI_AGENT`,
-its own name. The output of each run is kept in `.evidence/wiki/logs/NAME/`, the latest 20
+its own name. The output of each run is kept in `.evidence-wiki/logs/NAME/`, the latest 20
 runs per agent. Records and logs describe one machine, and initializing a wiki excludes them
 from version control.
 
 ## Setting Up a Wiki
 
 `evidence-wiki init` creates the Evidence project if there is none, then writes
-`.evidence/wiki.toml`, a home page in the pages directory, the exclusion of the agents' records
+`.evidence-wiki/wiki.toml`, a home page in the pages directory, the exclusion of the agents' records
 and logs, and the skills. Files that already exist are kept. The configuration is shared with
 the project and rejects unknown keys:
 

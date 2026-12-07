@@ -5,7 +5,7 @@ use std::io::Write as _;
 use anyhow::Result;
 use clap::Args;
 use evidence::format::ObjectId;
-use evidence::{ClaimHealth, Project};
+use evidence::{ClaimState, Project};
 use evidence_assess::report::{LineStatus, UsageStatus};
 use serde::Serialize;
 
@@ -131,7 +131,7 @@ fn run_coverage(ctx: &Coverage<'_>, target: &str, min: Option<f64>, lines: bool)
             .map_or_else(|| "?".into(), |(a, b)| format!("{a}-{b}"));
         say!(
             "  claim {} {:<24} lines {lines}  {}",
-            o.claim(claim.health),
+            o.claim(claim.state),
             claim.id,
             o.paint(
                 claim
@@ -217,7 +217,7 @@ fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Re
     let broad: usize = reports.iter().map(|r| r.broad.len()).sum();
     if ctx.out.json {
         #[derive(serde::Serialize)]
-        struct Summary<'a> {
+        struct CoverageSummary<'a> {
             reports: &'a [evidence_assess::report::CoverageReport],
             skipped: &'a [serde_json::Value],
             #[serde(skip_serializing_if = "slice_empty")]
@@ -229,7 +229,7 @@ fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Re
         }
         ctx.out.emit(
             "coverage",
-            &Summary {
+            &CoverageSummary {
                 reports: &reports,
                 skipped: &skipped,
                 errors: &errors,
@@ -322,7 +322,7 @@ fn run_usage(
     let broad: usize = reports.iter().map(|r| r.broad.len()).sum();
     if ctx.out.json {
         #[derive(serde::Serialize)]
-        struct Summary<'a> {
+        struct UsageSummary<'a> {
             reports: &'a [evidence_assess::report::UsageReport],
             skipped: &'a [serde_json::Value],
             counts: &'a evidence_assess::report::UsageCounts,
@@ -333,7 +333,7 @@ fn run_usage(
         }
         ctx.out.emit(
             "usage",
-            &Summary {
+            &UsageSummary {
                 reports: &reports,
                 skipped: &skipped,
                 counts: &total,
@@ -463,10 +463,10 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
         }
     }
     let failed = !errors.is_empty();
-    let cfg = evidence_assess::coverage_config::load(project)?;
+    let cfg = evidence_assess::policy::load(project)?;
     if ctx.out.json {
         #[derive(serde::Serialize)]
-        struct Summary<'a> {
+        struct BroadSummary<'a> {
             broad_share: f64,
             broad_min_lines: usize,
             broad: &'a [evidence_assess::report::BroadRange],
@@ -475,13 +475,13 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
         }
         ctx.out.emit(
             "broad",
-            &Summary {
-                broad_share: cfg.broad_share.unwrap_or(
-                    evidence_assess::coverage_config::CoverageConfig::DEFAULT_BROAD_SHARE,
-                ),
-                broad_min_lines: cfg.broad_min_lines.unwrap_or(
-                    evidence_assess::coverage_config::CoverageConfig::DEFAULT_BROAD_MIN_LINES,
-                ),
+            &BroadSummary {
+                broad_share: cfg
+                    .broad_share
+                    .unwrap_or(evidence_assess::policy::CoveragePolicy::DEFAULT_BROAD_SHARE),
+                broad_min_lines: cfg
+                    .broad_min_lines
+                    .unwrap_or(evidence_assess::policy::CoveragePolicy::DEFAULT_BROAD_MIN_LINES),
                 broad: &found,
                 errors: &errors,
             },
@@ -498,12 +498,11 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
         o.paint(
             format!(
                 "broad: a range over {:.0}% of the counted lines of a file of at least {} lines",
-                cfg.broad_share.unwrap_or(
-                    evidence_assess::coverage_config::CoverageConfig::DEFAULT_BROAD_SHARE
-                ) * 100.0,
-                cfg.broad_min_lines.unwrap_or(
-                    evidence_assess::coverage_config::CoverageConfig::DEFAULT_BROAD_MIN_LINES
-                )
+                cfg.broad_share
+                    .unwrap_or(evidence_assess::policy::CoveragePolicy::DEFAULT_BROAD_SHARE)
+                    * 100.0,
+                cfg.broad_min_lines
+                    .unwrap_or(evidence_assess::policy::CoveragePolicy::DEFAULT_BROAD_MIN_LINES)
             ),
             Style::Dim
         )
@@ -571,11 +570,11 @@ impl Out {
         }
     }
 
-    fn claim(self, health: ClaimHealth) -> String {
+    fn claim(self, health: ClaimState) -> String {
         let style = match health {
-            ClaimHealth::Matched => Style::Green,
-            ClaimHealth::Suspect | ClaimHealth::Stale => Style::Yellow,
-            ClaimHealth::Broken => Style::Red,
+            ClaimState::Matched => Style::Green,
+            ClaimState::Suspect | ClaimState::Stale => Style::Yellow,
+            ClaimState::Broken => Style::Red,
         };
         self.paint(format!("{:<8}", health.as_str()), style)
     }

@@ -484,7 +484,7 @@ impl Wiki {
             let inspection = self.project.inspect();
             let subject = inspection.working_subject(&pair.id).ok()?;
             if self.publishing
-                && subject.storage() != Some(evidence::format::SnapshotStorage::Plain)
+                && subject.storage() != Some(evidence::state::SnapshotStorage::Plain)
             {
                 return None;
             }

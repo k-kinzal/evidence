@@ -14,9 +14,8 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 
 use crate::format::template::{self, Placeholder};
-use crate::format::{
-    Command, ExecSpec, LocatorValue, Reference, ReproduceCommand, SnapshotStorage,
-};
+use crate::format::{Command, ExecSpec, LocatorValue, Reference, ReproduceCommand};
+use crate::state::SnapshotStorage;
 
 /// An input made available to a command: a materialized copy of the version used.
 #[derive(Debug, Clone, Serialize)]

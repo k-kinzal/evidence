@@ -505,7 +505,7 @@ impl Layout {
             .join("/")
     }
 
-    pub(crate) fn ledger(&self) -> evidence_ledger::Ledger<crate::distributed::Record> {
+    pub(crate) fn ledger(&self) -> evidence_ledger::Ledger<crate::history::Record> {
         evidence_ledger::Ledger::at(Self::distributed_dir(self.root()))
             .with_journal(self.journal())
             .with_objects(self.objects.clone().unwrap_or_else(|| {
@@ -514,7 +514,7 @@ impl Layout {
             }))
     }
 
-    pub(crate) fn ledger_at(root: &Path) -> evidence_ledger::Ledger<crate::distributed::Record> {
+    pub(crate) fn ledger_at(root: &Path) -> evidence_ledger::Ledger<crate::history::Record> {
         let store_dir = LoadedConfig::load(Some(root))
             .ok()
             .and_then(|c| c.config.store.path)

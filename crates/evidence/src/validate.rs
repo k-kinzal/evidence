@@ -3,10 +3,10 @@
 use jiff::Timestamp;
 
 use crate::exec::find_program;
-use crate::format::{Command, Config, ContentMode, Diagnostic, LocatorValue};
+use crate::format::{Command, Config, KnowledgeOrigin, Diagnostic, LocatorValue};
 use crate::layout::{Layer, Layout};
 use crate::snapshot::Resolver;
-use crate::status::{ClaimHealth, evaluate_claims_at};
+use crate::status::{ClaimState, evaluate_claims_at};
 use crate::subject_schema;
 use crate::workspace::{Pair, Workspace};
 
@@ -91,7 +91,7 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
     }
 
     let exists = pair.subject_path.exists();
-    if !exists && pair.file.content_mode() == ContentMode::Editable {
+    if !exists && pair.file.origin() == KnowledgeOrigin::Written {
         out.push(
             Diagnostic::warning(
                 "missing-subject",
@@ -104,7 +104,7 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
         out.extend(subject_schema::check_pair(pair, resolver.ws.root()));
     }
     if let Some(snapshot) = pair
-        .file
+        
         .state
         .as_ref()
         .and_then(|s| s.content.as_ref())
@@ -123,7 +123,7 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
         );
     }
     for eval in evaluate_claims_at(resolver, pair, now) {
-        if eval.status.health == ClaimHealth::Broken {
+        if eval.status.state == ClaimState::Broken {
             out.push(
                 Diagnostic::error(
                     "claim-broken",
@@ -166,7 +166,7 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
             let Some(dep) = resolver.ws.resolve_ref(pair, input) else {
                 continue;
             };
-            if dep.file.content_mode() == ContentMode::Produced
+            if dep.file.origin() == KnowledgeOrigin::Generated
                 && resolver.current_snapshot(dep).is_none()
             {
                 out.push(

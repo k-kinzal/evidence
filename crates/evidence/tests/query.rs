@@ -3,8 +3,9 @@
 
 use std::path::PathBuf;
 
-use evidence::format::{EVID_SCHEMA_URL, PinnedTarget};
-use evidence::{ClaimHealth, ClaimStatus, Health, PinOptions, PinReport, Project};
+use evidence::format::EVID_SCHEMA_URL;
+use evidence::state::PinnedTarget;
+use evidence::{ClaimState, ClaimStatus, Currency, PinOptions, PinReport, Project};
 
 /// Every entry that cites `a`.
 const CITES_A: &str = "MATCH (c:Claim)-[:CITES]->(:Evidence {id: 'a'}) RETURN c";
@@ -84,10 +85,10 @@ fn citing(id: &str, target: &str) -> String {
 fn a_new_entry_in_the_space_makes_the_pinned_entry_suspect_until_it_is_pinned_again() {
     let fx = Fx::new(CITES_A);
     assert!(fx.pin("b").recorded);
-    assert_eq!(fx.auth().health, ClaimHealth::Matched);
+    assert_eq!(fx.auth().state, ClaimState::Matched);
 
     fx.pair("unrelated", "");
-    assert_eq!(fx.auth().health, ClaimHealth::Matched);
+    assert_eq!(fx.auth().state, ClaimState::Matched);
 
     fx.pair("c", &citing("mfa", "a"));
     assert_eq!(
@@ -97,11 +98,11 @@ fn a_new_entry_in_the_space_makes_the_pinned_entry_suspect_until_it_is_pinned_ag
             "`c.md#mfa` is newly selected since the pin".to_owned()
         )]
     );
-    assert_eq!(fx.auth().health, ClaimHealth::Suspect);
+    assert_eq!(fx.auth().state, ClaimState::Suspect);
     let project = fx.project();
     assert_eq!(
-        project.status(project.pair("b").unwrap()).health,
-        Health::Suspect
+        project.status(project.pair("b").unwrap()).currency,
+        Currency::Suspect
     );
 
     let report = fx.pin("b");
@@ -113,7 +114,7 @@ fn a_new_entry_in_the_space_makes_the_pinned_entry_suspect_until_it_is_pinned_ag
             entry: Some("mfa".into())
         }]
     );
-    assert_eq!(fx.auth().health, ClaimHealth::Matched);
+    assert_eq!(fx.auth().state, ClaimState::Matched);
 
     // An entry added to a file that is already in the space is new too.
     fx.pair(
@@ -133,9 +134,9 @@ fn editing_or_removing_what_was_selected_changes_nothing() {
     fx.pin("b");
 
     std::fs::write(fx.root.join("c.md"), "Rewritten.\n").unwrap();
-    assert_eq!(fx.auth().health, ClaimHealth::Matched);
+    assert_eq!(fx.auth().state, ClaimState::Matched);
     fx.pair("c", "");
-    assert_eq!(fx.auth().health, ClaimHealth::Matched);
+    assert_eq!(fx.auth().state, ClaimState::Matched);
 }
 
 #[test]
@@ -162,9 +163,9 @@ fn files_are_selected_by_directory_and_metadata() {
         let (_, diagnostics) = fx.project().checked_statuses();
         assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
         assert_eq!(diagnostics[0].code, "query-empty", "{query}");
-        assert_eq!(fx.auth().health, ClaimHealth::Matched, "{query}");
+        assert_eq!(fx.auth().state, ClaimState::Matched, "{query}");
         fx.pair("other", "[meta]\ntopic = \"billing\"\n");
-        assert_eq!(fx.auth().health, ClaimHealth::Matched, "{query}");
+        assert_eq!(fx.auth().state, ClaimState::Matched, "{query}");
         fx.pair_at(dir, "c", body);
         assert_eq!(fx.reasons()[0].0, "newly-selected", "{query}");
     }
@@ -181,7 +182,7 @@ fn files_without_an_id_keep_their_identity_when_they_are_first_recorded() {
     )
     .unwrap();
     fx.pin("b");
-    assert_eq!(fx.auth().health, ClaimHealth::Matched);
+    assert_eq!(fx.auth().state, ClaimState::Matched);
 }
 
 #[test]
@@ -193,7 +194,7 @@ fn changing_the_query_needs_a_new_pin() {
     let reasons = fx.reasons();
     assert_eq!(reasons.len(), 1, "{reasons:?}");
     assert_eq!(reasons[0].0, "definition-changed");
-    assert_eq!(fx.auth().health, ClaimHealth::Stale);
+    assert_eq!(fx.auth().state, ClaimState::Stale);
 }
 
 #[test]
@@ -203,7 +204,7 @@ fn a_query_that_selects_no_definite_space_is_broken_and_cannot_be_pinned() {
         "MATCH (e:Evidence)",
         "MATCH (e:Evidence) RETURN e LIMIT 1",
         "MATCH (e:Evidence) RETURN e.id",
-        "MATCH (p:Production) RETURN p",
+        "MATCH (p:Command) RETURN p",
     ] {
         let fx = Fx::new(query);
         fx.pair(
@@ -211,7 +212,7 @@ fn a_query_that_selects_no_definite_space_is_broken_and_cannot_be_pinned() {
             "[evidence]\nby = \"make\"\n[commands.make]\nrun = [\"true\"]\n",
         );
         assert!(fx.pin("b").has_failures(), "{query}");
-        assert_eq!(fx.auth().health, ClaimHealth::Broken, "{query}");
+        assert_eq!(fx.auth().state, ClaimState::Broken, "{query}");
         assert_eq!(fx.reasons()[0].0, "query-invalid", "{query}");
     }
 }
@@ -270,11 +271,11 @@ fn public_pins_are_encrypted_when_the_space_contains_a_sealed_definition() {
         );
         fx.pin("a");
         assert!(fx.pin("b").recorded);
-        assert_eq!(fx.auth().health, ClaimHealth::Matched);
+        assert_eq!(fx.auth().state, ClaimState::Matched);
         let history = fx.project().version_log("b", None, false).unwrap();
         let record = serde_json::to_value(&history[0].record).unwrap();
         assert_eq!(record["adoption"]["pins"]["storage"], storage, "{record}");
-        assert!(record["adoption"]["plain"].is_object(), "{record}");
+        assert_eq!(record["adoption"]["content"]["kind"], "public", "{record}");
         assert_eq!(record["dependencies"], serde_json::json!(["a"]));
     }
 }

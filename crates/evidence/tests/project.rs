@@ -8,8 +8,9 @@
 
 use std::path::{Path, PathBuf};
 
-use evidence::format::{EVID_SCHEMA_URL, RunStatus};
-use evidence::{ClaimHealth, Health, Object, PinOptions, Project, UpdateOptions, UpdateReport};
+use evidence::format::EVID_SCHEMA_URL;
+use evidence::state::RunStatus;
+use evidence::{ClaimState, Currency, Object, PinOptions, Project, UpdateOptions, UpdateReport};
 use serde_json::json;
 
 fn evid(body: &str) -> String {
@@ -34,7 +35,7 @@ fn copy_adopted_records(source: &std::path::Path, destination: &std::path::Path)
 }
 
 fn adoption_document(root: &std::path::Path) -> String {
-    let ledger = evidence_ledger::Ledger::<evidence::distributed::Record>::at(
+    let ledger = evidence_ledger::Ledger::<evidence::Record>::at(
         root.join(".evidence/distributed"),
     );
     let mut entries = serde_json::Map::new();
@@ -94,9 +95,9 @@ impl Fixture {
         assert!(report.recorded, "{report:?}");
     }
 
-    fn health(&self, id: &str) -> Health {
+    fn currency(&self, id: &str) -> Currency {
         let p = self.project();
-        p.status(p.pair(id).unwrap()).health
+        p.status(p.pair(id).unwrap()).currency
     }
 
     /// upstream/vulns.json (outside evidence) -> raw (fetched with `cp`) -> high (filtered with
@@ -324,12 +325,12 @@ fn project_views_serialize_state_and_neighbors_independently_of_companion_files(
 
     let project = f.project();
     let high = project.pair("high").unwrap();
-    let adopted = high.file.state().content.unwrap().snapshot;
+    let adopted = high.state().content.unwrap().snapshot;
     let view = serde_json::to_value(project.show(high)).unwrap();
     assert_eq!(view["evid"], "data/high.json.evid");
     assert_eq!(view["subject"], "data/high.json");
     assert_eq!(
-        view["definition"]["state"]["content"]["snapshot"],
+        view["state"]["content"]["snapshot"],
         adopted.to_string()
     );
     assert_eq!(
@@ -351,7 +352,7 @@ fn project_views_serialize_state_and_neighbors_independently_of_companion_files(
     let high = serde_json::to_value(project.show(project.pair("high").unwrap())).unwrap();
     assert_eq!(high["working_differs"], true);
     assert_eq!(
-        high["definition"]["state"]["content"]["snapshot"],
+        high["state"]["content"]["snapshot"],
         adopted.to_string()
     );
 }
@@ -381,10 +382,10 @@ fn a_configured_store_can_read_adopted_bytes_and_reports_a_blocked_parent_path()
         }])
     );
     let project = fx.project();
-    let content = project.pair("high").unwrap().file.state().content.unwrap();
+    let content = project.pair("high").unwrap().state().content.unwrap();
     assert_eq!(
         content.storage,
-        evidence::format::SnapshotStorage::Encrypted
+        evidence::state::SnapshotStorage::Encrypted
     );
     assert_eq!(
         fx.read("separate/store/.gitignore"),
@@ -417,7 +418,7 @@ fn a_configured_store_can_read_adopted_bytes_and_reports_a_blocked_parent_path()
 
 #[test]
 fn circular_claim_references_propagate_an_explicit_encryption_requirement() {
-    use evidence::format::SnapshotStorage::{Encrypted, Plain};
+    use evidence::state::SnapshotStorage::{Encrypted, Plain};
 
     for (protection, storage) in [
         ("visibility = \"public\"\n\n", Plain),
@@ -503,7 +504,8 @@ run = ['cp', '{input.input}', '{output}']
     );
     let replay = || {
         let lock: serde_json::Value = serde_json::from_str(&adoption_document(&fx.root)).unwrap();
-        let replay = &lock["evidence"]["output"]["replay"];
+        let replay = &lock["evidence"]["output"]["content"];
+        assert_eq!(replay["kind"], "confidential", "{replay}");
         assert_eq!(replay["inputs"], json!(["input"]));
         assert!(replay["project_key_wrap"].is_string(), "{replay}");
         assert!(replay["inputs_wrap"].is_string(), "{replay}");
@@ -535,7 +537,7 @@ run = ['cp', '{input.input}', '{output}']
 
 #[test]
 fn a_production_using_its_previous_subject_cannot_publish_it_as_plaintext() {
-    use evidence::format::SnapshotStorage::Encrypted;
+    use evidence::state::SnapshotStorage::Encrypted;
 
     let f = Fixture::new();
     let recipe = evid(
@@ -556,7 +558,7 @@ stdout = true
     let accepted = "entry\nentry\n";
     assert_eq!(f.read("journal.txt"), accepted);
     let project = f.project();
-    let state = project.pair("journal").unwrap().file.state();
+    let state = project.pair("journal").unwrap().state();
     let recorded = state.content.unwrap();
     assert_eq!(recorded.storage, Encrypted);
     assert_eq!(
@@ -580,7 +582,7 @@ stdout = true
         project
             .pair("journal")
             .unwrap()
-            .file
+            
             .state()
             .content
             .unwrap()
@@ -591,7 +593,7 @@ stdout = true
 
 #[test]
 fn snapshot_encryption_follows_used_versions_and_keeps_metadata_private() {
-    use evidence::format::SnapshotStorage::{Encrypted, Plain};
+    use evidence::state::SnapshotStorage::{Encrypted, Plain};
 
     let fx = Fixture::new();
     for (id, storage) in [("public", "visibility = \"public\"\n"), ("private", "")] {
@@ -662,22 +664,23 @@ stdout = true
         ("mixed-result", Encrypted, "derive"),
         ("forced-result", Encrypted, "derive"),
     ] {
-        let state = project.pair(id).unwrap().file.state();
+        let state = project.pair(id).unwrap().state();
         assert_eq!(state.content.as_ref().unwrap().storage, storage, "{id}");
         assert_eq!(state.runs[name].subject_storage, Some(storage), "{id}");
         let evid = fx.read(&format!("{id}.txt.evid"));
         assert!(!evid.contains("[state"), "{id}");
         if storage == Plain {
-            assert!(lock["evidence"][id]["plain"].is_object(), "{id}");
+            assert_eq!(lock["evidence"][id]["content"]["kind"], "public", "{id}");
         } else {
-            let replay = &lock["evidence"][id]["replay"];
+            let replay = &lock["evidence"][id]["content"];
+            assert_eq!(replay["kind"], "confidential", "{id}: {replay}");
             assert!(replay["project_key_wrap"].is_string(), "{id}: {replay}");
             // `private` has the same bytes as `public`, so its snapshot is already in the plain
             // store and is not used as a high-entropy input wrap.
             assert!(replay.get("inputs_wrap").is_none(), "{id}: {replay}");
         }
     }
-    let mixed = project.pair("mixed-result").unwrap().file.state();
+    let mixed = project.pair("mixed-result").unwrap().state();
     let used = &mixed.runs["derive"].inputs;
     assert_eq!(used["public"].snapshot, used["private"].snapshot);
     assert_eq!(used["public"].storage, Some(Plain));
@@ -713,7 +716,7 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
     assert!(!report.has_failures(), "{report:?}");
     fx.pin(&["triage"]);
     let project = fx.project();
-    let expected = project.pair("triage").unwrap().file.state().pins;
+    let expected = project.pair("triage").unwrap().state().pins;
     assert_eq!(expected.len(), 1);
     let findings = &expected["findings"];
     assert_eq!(findings.recorded_by.as_deref(), Some("tester"));
@@ -751,7 +754,7 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
     )
     .unwrap();
     let reopened = fx.project();
-    let actual = reopened.pair("triage").unwrap().file.state();
+    let actual = reopened.pair("triage").unwrap().state();
     assert_eq!(actual.pins, expected);
     assert!(!actual.pins_locked);
 
@@ -793,7 +796,7 @@ stdout = true
     let result = fx.update(|_| {});
     assert!(!result.has_failures(), "{result:?}");
     let lock: serde_json::Value = serde_json::from_str(&adoption_document(&fx.root)).unwrap();
-    let ledger = evidence_ledger::Ledger::<evidence::distributed::Record>::at(
+    let ledger = evidence_ledger::Ledger::<evidence::Record>::at(
         fx.root.join(".evidence/distributed"),
     );
     let prior = ledger.accepted_head("main", "high").unwrap().unwrap();
@@ -801,31 +804,33 @@ stdout = true
     let mut unsupported = record.clone();
     unsupported["version"] = json!(99);
     let mut replay_inputs = record.clone();
-    replay_inputs["adoption"]["replay"]["inputs"] = json!(["unexpected"]);
-    let mut both = record.clone();
-    both["adoption"]["plain"] = lock["evidence"]["public"]["plain"].clone();
+    replay_inputs["adoption"]["content"]["inputs"] = json!(["unexpected"]);
     let mut no_wraps = record.clone();
-    no_wraps["adoption"]["replay"]
+    no_wraps["adoption"]["content"]
         .as_object_mut()
         .unwrap()
         .remove("project_key_wrap");
-    no_wraps["adoption"]["replay"]
+    no_wraps["adoption"]["content"]
         .as_object_mut()
         .unwrap()
         .remove("inputs_wrap");
-    for value in [unsupported, replay_inputs, both, no_wraps] {
-        let invalid: evidence::distributed::Record = serde_json::from_value(value).unwrap();
+    for value in [unsupported, replay_inputs, no_wraps] {
+        let invalid: evidence::Record = serde_json::from_value(value).unwrap();
         assert!(ledger.save(&invalid).is_err());
         assert_eq!(ledger.accepted_head("main", "high").unwrap(), Some(prior));
         assert_eq!(fx.read("public.txt"), "published text");
     }
+    let mut mixed = record.clone();
+    mixed["adoption"]["content"]["snapshot"] =
+        lock["evidence"]["public"]["content"]["snapshot"].clone();
+    assert!(serde_json::from_value::<evidence::Record>(mixed).is_err());
     let mut unknown_field = record;
-    unknown_field["adoption"]["replay"]["grant"] = json!("unknown");
-    assert!(serde_json::from_value::<evidence::distributed::Record>(unknown_field).is_err());
+    unknown_field["adoption"]["content"]["grant"] = json!("unknown");
+    assert!(serde_json::from_value::<evidence::Record>(unknown_field).is_err());
     let reopened = fx.project();
     assert!(reopened.verify_store().unwrap().corrupt.is_empty());
     let published: evidence_ledger::objects::ObjectId =
-        lock["evidence"]["public"]["plain"]["object"]
+        lock["evidence"]["public"]["content"]["snapshot"]["object"]
             .as_str()
             .unwrap()
             .parse()
@@ -849,7 +854,7 @@ stdout = true
         reopened
             .pair("high")
             .unwrap()
-            .file
+            
             .state()
             .content
             .is_some()
@@ -858,7 +863,7 @@ stdout = true
 
 #[test]
 fn policy_change_on_identical_bytes_cascades_and_preserves_the_previous_copy_in_history() {
-    use evidence::format::SnapshotStorage::Encrypted;
+    use evidence::state::SnapshotStorage::Encrypted;
 
     let fx = Fixture::new();
     let source = evid(
@@ -909,7 +914,7 @@ run = ["cp", "{input.raw}", "{output}"]
         assert!(!run.content.as_ref().unwrap().changed);
     }
     let mut project = fx.project();
-    let state = project.pair("derived").unwrap().file.state();
+    let state = project.pair("derived").unwrap().state();
     assert_eq!(state.content.as_ref().unwrap().storage, Encrypted);
     assert_eq!(state.runs["copy"].inputs["raw"].storage, Some(Encrypted));
     project.prune_store(false).unwrap();
@@ -925,7 +930,7 @@ run = ["cp", "{input.raw}", "{output}"]
 
 #[test]
 fn written_citations_inherit_protection_before_a_snapshot_is_written() {
-    use evidence::format::SnapshotStorage::{Encrypted, Plain};
+    use evidence::state::SnapshotStorage::{Encrypted, Plain};
 
     let fx = Fixture::new();
     for (id, visibility) in [
@@ -954,11 +959,11 @@ from = ["{target}"]
         fx.pin(&[id]);
     }
     let p = fx.project();
-    let private = p.pair("manual-private").unwrap().file.state();
+    let private = p.pair("manual-private").unwrap().state();
     assert_eq!(private.pins["boundary"].content.storage, Some(Encrypted));
-    let public = p.pair("manual-public").unwrap().file.state();
+    let public = p.pair("manual-public").unwrap().state();
     assert_eq!(public.pins["boundary"].content.storage, Some(Plain));
-    let derived = p.pair("manual-derived").unwrap().file.state();
+    let derived = p.pair("manual-derived").unwrap().state();
     assert_eq!(derived.pins["boundary"].content.storage, Some(Plain));
     assert!(!plain_snapshot(&fx.root, b"manual-private body\n").exists());
     assert!(plain_snapshot(&fx.root, b"manual-derived body\n").exists());
@@ -1020,7 +1025,7 @@ from = [{{ ref = "manual-private", revision = "{revision}" }}]
     );
     fx.pin(&["historical"]);
     let p = fx.project();
-    let state = p.pair("historical").unwrap().file.state();
+    let state = p.pair("historical").unwrap().state();
     assert_eq!(state.pins["check"].content.storage, Some(Encrypted));
     assert_eq!(state.pins["check"].evidence[0].storage, Some(Encrypted));
     assert!(!plain_snapshot(&fx.root, b"cites archived encrypted version\n").exists());
@@ -1028,7 +1033,7 @@ from = [{{ ref = "manual-private", revision = "{revision}" }}]
 
 #[test]
 fn an_unpinned_input_checks_the_current_citation_before_publication() {
-    use evidence::format::SnapshotStorage::{Encrypted, Plain};
+    use evidence::state::SnapshotStorage::{Encrypted, Plain};
 
     let fx = Fixture::new();
     fx.write("source.txt", "cited source\n");
@@ -1062,12 +1067,12 @@ fn an_unpinned_input_checks_the_current_citation_before_publication() {
             project
                 .pair("reading")
                 .unwrap()
-                .file
+                
                 .state()
                 .pins
                 .is_empty()
         );
-        let state = project.pair("report").unwrap().file.state();
+        let state = project.pair("report").unwrap().state();
         assert_eq!(state.runs["copy"].inputs["reading"].storage, Some(storage));
         assert_eq!(state.content.unwrap().storage, storage);
         let public_object = plain_snapshot(&fx.root, body.as_bytes());
@@ -1112,7 +1117,7 @@ fn full_pipeline_update_and_pin() {
         "locator: {evid}"
     );
     let project = fx.project();
-    let raw = project.pair("raw").unwrap().file.state();
+    let raw = project.pair("raw").unwrap().state();
     assert!(raw.content.is_some());
     assert_eq!(raw.runs["fetch"].locator["path"], "upstream/vulns.json");
     assert!(!project.version_log("raw", None, false).unwrap().is_empty());
@@ -1121,9 +1126,9 @@ fn full_pipeline_update_and_pin() {
     assert!(fx.update(|_| {}).runs.is_empty());
 
     // The report is not pinned yet: stale claim; primary lines count as primary.
-    assert_eq!(fx.health("triage"), Health::Stale);
+    assert_eq!(fx.currency("triage"), Currency::Stale);
     fx.pin(&["triage"]);
-    assert_eq!(fx.health("triage"), Health::Ok);
+    assert_eq!(fx.currency("triage"), Currency::Ok);
     // An upstream change irrelevant to the claimed fragment keeps the claim covered.
     fx.write(
         "upstream/vulns.json",
@@ -1132,7 +1137,7 @@ fn full_pipeline_update_and_pin() {
     let report = fx.update(|o| o.force = true);
     assert_eq!(report.runs.len(), 2, "forced raw, then high cascades");
     assert_eq!(report.runs[1].status, Some(RunStatus::Unchanged));
-    assert_eq!(fx.health("triage"), Health::Ok);
+    assert_eq!(fx.currency("triage"), Currency::Ok);
 
     // A relevant change makes the report stale, pointing at the claim's reference.
     fx.write(
@@ -1148,11 +1153,11 @@ fn full_pipeline_update_and_pin() {
     assert_eq!(report.affected, vec!["triage".to_owned()]);
     let p = fx.project();
     let st = p.status(p.pair("triage").unwrap());
-    assert_eq!(st.health, Health::Stale);
-    assert_eq!(st.health.to_string(), "stale");
+    assert_eq!(st.currency, Currency::Stale);
+    assert_eq!(st.currency.to_string(), "stale");
     let findings = st.claims.iter().find(|c| c.id == "findings").unwrap();
-    assert_eq!(findings.health, ClaimHealth::Stale);
-    assert_eq!(findings.health.to_string(), "stale");
+    assert_eq!(findings.state, ClaimState::Stale);
+    assert_eq!(findings.state.to_string(), "stale");
     assert_eq!(findings.reasons[0].code, "reference-changed");
     assert!(
         findings.reasons[0].message.contains("high#json:/0"),
@@ -1223,14 +1228,14 @@ from = [{ ref = 'source', at = { lines = '1' } }]
     project.switch_branch("left-pins").unwrap();
     let mut project = project.at(left_at);
     let left = pin(&mut project, &["shared", "left"]);
-    let left_pins = project.pair("notes").unwrap().file.state().pins;
+    let left_pins = project.pair("notes").unwrap().state().pins;
     assert_eq!(left_pins["shared"].recorded_at, left_at);
     assert!(!left_pins.contains_key("right"));
 
     project.switch_branch("right-pins").unwrap();
     let mut project = project.at(right_at);
     let right = pin(&mut project, &["shared", "right"]);
-    let right_pins = project.pair("notes").unwrap().file.state().pins;
+    let right_pins = project.pair("notes").unwrap().state().pins;
     assert_eq!(right_pins["shared"].recorded_at, right_at);
     assert!(!right_pins.contains_key("left"));
 
@@ -1239,14 +1244,14 @@ from = [{ ref = 'source', at = { lines = '1' } }]
     assert_eq!(issues[0].code, "conflict");
     let history = project.version_log("notes", None, false).unwrap();
     let last = &history[0].record;
-    assert_eq!(last.kind, evidence::distributed::RecordKind::Conflict);
+    assert_eq!(last.kind, evidence::RecordKind::Conflict);
     assert_eq!(last.conflicts, ["pins.shared"]);
     assert_eq!(last.ancestor, Some(base));
     let mut parents = [left, right];
     parents.sort_unstable();
     assert_eq!(last.parents, parents);
     let notes = project.pair("notes").unwrap();
-    let pins = notes.file.state().pins;
+    let pins = notes.state().pins;
     assert_eq!(pins, right_pins);
     assert_eq!(fx.read("notes.txt"), body);
     assert_eq!(fx.read("notes.txt.evid"), definition);
@@ -1271,8 +1276,8 @@ fn fixed_revisions_ignore_upstream_changes_but_not_edits() {
     );
     fx.update(|o| o.force = true);
     assert_eq!(
-        fx.health("triage"),
-        Health::Ok,
+        fx.currency("triage"),
+        Currency::Ok,
         "a fixed revision does not follow upstream changes"
     );
 
@@ -1284,8 +1289,8 @@ fn fixed_revisions_ignore_upstream_changes_but_not_edits() {
     let p = fx.project();
     let st = p.status(p.pair("triage").unwrap());
     assert_eq!(
-        st.health,
-        Health::Broken,
+        st.currency,
+        Currency::Broken,
         "heading no longer exists: {:?}",
         st.reasons
     );
@@ -1314,7 +1319,7 @@ fn invalid_output_keeps_previous_snapshot() {
         before,
         "good data is never replaced by bad data"
     );
-    assert_eq!(fx.health("raw"), Health::Failed);
+    assert_eq!(fx.currency("raw"), Currency::Failed);
     assert_eq!(report.runs.len(), 1, "failed runs do not cascade");
 
     // Fails verification (empty array).
@@ -1335,7 +1340,7 @@ fn invalid_output_keeps_previous_snapshot() {
         r#"[{"id":"CVE-5","severity":"high"}]"#,
     );
     fx.update(|o| o.targets = vec!["raw".into()]);
-    assert_eq!(fx.health("raw"), Health::Ok);
+    assert_eq!(fx.currency("raw"), Currency::Ok);
 }
 
 #[test]
@@ -1381,7 +1386,7 @@ fn intervals_isolation_and_dry_run() {
         report.affected,
         vec!["high".to_owned(), "triage".to_owned()]
     );
-    assert_eq!(fx.health("high"), Health::Stale);
+    assert_eq!(fx.currency("high"), Currency::Stale);
 
     // A plain update now catches up the stale filtered pair.
     let report = fx.update(|_| {});
@@ -1395,13 +1400,13 @@ fn modified_subjects_and_missing_subjects_are_detected() {
     fx.pipeline();
     fx.update(|_| {});
     fx.write("data/high.json", "[]\n");
-    assert_eq!(fx.health("high"), Health::Modified);
+    assert_eq!(fx.currency("high"), Currency::Modified);
     let report = fx.update(|_| {});
     assert_eq!(report.runs[0].id, "high");
-    assert_eq!(fx.health("high"), Health::Ok);
+    assert_eq!(fx.currency("high"), Currency::Ok);
 
     std::fs::remove_file(fx.root.join("data/high.json")).unwrap();
-    assert_eq!(fx.health("high"), Health::Missing);
+    assert_eq!(fx.currency("high"), Currency::Missing);
     fx.update(|_| {});
     assert!(fx.root.join("data/high.json").is_file());
 }
@@ -1455,7 +1460,7 @@ locate = { remote = "upstream-repo", ref = "main", commit = ["git", "-C", "{outp
     fx.update(|_| {});
     assert_eq!(fx.read("mirror/sub/b.txt"), "b");
     let p = fx.project();
-    let state = p.pair("mirror").unwrap().file.state();
+    let state = p.pair("mirror").unwrap().state();
     assert_eq!(state.runs["sync"].locator["commit"], first);
     assert_eq!(state.runs["sync"].locator["ref"], "main");
     let snap = state.content.unwrap().snapshot;
@@ -1479,7 +1484,7 @@ locate = { remote = "upstream-repo", ref = "main", commit = ["git", "-C", "{outp
     let report = fx.update(|o| o.force = true);
     assert_eq!(report.runs[0].status, Some(RunStatus::Changed));
     let p = fx.project();
-    let state = p.pair("mirror").unwrap().file.state();
+    let state = p.pair("mirror").unwrap().state();
     assert_eq!(
         state.runs["sync"].locator["commit"],
         git(&upstream, &["rev-parse", "HEAD"])
@@ -1617,12 +1622,12 @@ description = "Obsolete notes"
     let history = project.version_log("notes", None, false).unwrap();
     assert_eq!(
         history[0].record.kind,
-        evidence::distributed::RecordKind::Pin
+        evidence::RecordKind::Pin
     );
     assert_eq!(history[0].changes, ["subject", "pin:fact"]);
     assert_eq!(
         history[1].record.kind,
-        evidence::distributed::RecordKind::Define
+        evidence::RecordKind::Define
     );
     assert_eq!(
         history[1].changes,
@@ -1642,7 +1647,7 @@ description = "Obsolete notes"
 
 #[test]
 fn merges_disjoint_text_edits_at_the_size_limit_and_keeps_both_oversized_versions() {
-    use evidence::distributed::RecordKind;
+    use evidence::RecordKind;
 
     const LIMIT: usize = 256 * 1024;
     for size in [LIMIT, LIMIT + 1] {
@@ -1732,23 +1737,23 @@ locate.version = ["cat", "source/latest"]
     let first = acquire();
     let previous = serde_json::to_value(&first.record).unwrap();
     assert_eq!(
-        previous["adoption"]["acquisition"]["locator"]["version"],
+        previous["adoption"]["content"]["locator"]["version"],
         "v1"
     );
     fx.write("source/latest", "v2\n");
     let latest = acquire();
     assert_eq!(latest.record.parents, [first.version]);
-    assert_eq!(latest.changes, ["acquisition"]);
+    assert_eq!(latest.changes, ["locator"]);
     let current = serde_json::to_value(&latest.record).unwrap();
     assert_eq!(
-        current["adoption"]["acquisition"]["locator"]["version"],
+        current["adoption"]["content"]["locator"]["version"],
         "v2"
     );
     let diff = fx
         .project()
         .version_diff(&format!("raw@{}", first.version), Some("raw"))
         .unwrap();
-    assert_eq!(diff.changes, ["acquisition"]);
+    assert_eq!(diff.changes, ["locator"]);
     assert!(diff.definition.is_empty());
     assert_eq!(diff.subject, None);
 }
@@ -1838,7 +1843,7 @@ run = ["cp", "seed.txt", "{output}"]
 
     let hash = evidence_ledger::objects::ObjectId::of(subject.as_bytes());
     let project = fx.project();
-    let adopted = project.pair("notes").unwrap().file.state().content.unwrap();
+    let adopted = project.pair("notes").unwrap().state().content.unwrap();
     assert_eq!(adopted.snapshot, hash);
     fx.write(
         "notes.txt.evid",
@@ -2017,7 +2022,7 @@ run = ["cp", "source.txt", "{output}"]
         .project()
         .pair("output")
         .unwrap()
-        .file
+        
         .state()
         .content
         .unwrap();
@@ -2041,7 +2046,7 @@ run = ["cp", "source.txt", "{output}"]
         .project()
         .pair("output")
         .unwrap()
-        .file
+        
         .state()
         .content
         .unwrap();
@@ -2086,7 +2091,7 @@ run = ["cp", "upstream.txt", "{output}"]
     fx.write("note.txt.evid", &definition);
     let initial = fx.update(|_| {});
     assert!(!initial.has_failures(), "{initial:?}");
-    let state = || fx.project().pair("note").unwrap().file.state();
+    let state = || fx.project().pair("note").unwrap().state();
     let previous = state().content.unwrap().snapshot;
     assert_eq!(fx.read("note.txt"), "approved output\n");
 
@@ -2156,7 +2161,7 @@ locate.revision = ["cat", "../payload.txt"]
         fx.root.join("reports").display()
     );
     assert_eq!(fx.read("reports/note.txt"), output);
-    let state = || fx.project().pair("report").unwrap().file.state();
+    let state = || fx.project().pair("report").unwrap().state();
     let adopted = state().content.unwrap().snapshot;
     assert_eq!(state().runs["render"].locator["revision"], "actual input");
 
@@ -2247,7 +2252,7 @@ fn declared_subjects_live_elsewhere() {
     assert!(
         matches!(p.select(&[nested.into()]), Err(evidence::Error::NotFound(target)) if target == nested)
     );
-    assert_eq!(p.status(p.pair("raw").unwrap()).health, Health::Ok);
+    assert_eq!(p.status(p.pair("raw").unwrap()).currency, Currency::Ok);
 
     // Two evidence files cannot describe the same subject.
     fx.write(
@@ -2373,7 +2378,7 @@ run = ["cp", "{input.sources}", "{output}"]
     assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Changed));
     assert_eq!(fx.read("copy.yaml"), original);
     let revision =
-        fx.project().pair("copy").unwrap().file.state().runs["copy"].inputs["sources"].snapshot;
+        fx.project().pair("copy").unwrap().state().runs["copy"].inputs["sources"].snapshot;
     fx.write("fixed.tsv", "id\tpoint\n1\t7\n");
     fx.write(
         "fixed.tsv.evid",
@@ -2391,26 +2396,26 @@ run = ["cp", "{input.sources}", "{output}"]
         project.status(project.pair(id).unwrap()).claims.remove(0)
     };
     assert_eq!(claim_status("report").lines, Some((2, 2)));
-    assert_eq!(claim_status("report").health, ClaimHealth::Matched);
+    assert_eq!(claim_status("report").state, ClaimState::Matched);
 
     fx.write(
         "sources/policy.yaml",
         "other: changed\nlimits:\n  min: 2\n  max: 7\n",
     );
     fx.write("report.tsv", "id\tpoint\tother\n1\t\"7\"\tchanged\n");
-    assert_eq!(claim_status("report").health, ClaimHealth::Matched);
+    assert_eq!(claim_status("report").state, ClaimState::Matched);
     assert!(fx.update(|_| {}).runs.is_empty());
     assert_eq!(fx.read("copy.yaml"), original);
 
     let changed = "limits: {max: 8, min: 2}\n";
     fx.write("sources/policy.yaml", changed);
-    assert_eq!(claim_status("report").health, ClaimHealth::Stale);
+    assert_eq!(claim_status("report").state, ClaimState::Stale);
     assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Changed));
     assert_eq!(fx.read("copy.yaml"), changed);
 
     fx.write("sources/policy.yaml", "renamed: {max: 8, min: 2}\n");
-    assert_eq!(claim_status("report").health, ClaimHealth::Broken);
-    assert_eq!(claim_status("fixed").health, ClaimHealth::Matched);
+    assert_eq!(claim_status("report").state, ClaimState::Broken);
+    assert_eq!(claim_status("fixed").state, ClaimState::Matched);
 }
 
 #[test]
@@ -2438,14 +2443,14 @@ fn status_reads_fresh_citations_on_each_inspection() {
             .recorded
     );
     let before = project.statuses();
-    assert_eq!(before[0].claims[0].health, ClaimHealth::Matched);
-    assert_eq!(before[1].claims[0].health, ClaimHealth::Matched);
+    assert_eq!(before[0].claims[0].state, ClaimState::Matched);
+    assert_eq!(before[1].claims[0].state, ClaimState::Matched);
 
     fx.write("source.txt", "new\n");
     let after = project.statuses();
     assert_ne!(before[2].snapshot, after[2].snapshot);
     for report in &after[..2] {
-        assert_eq!(report.claims[0].health, ClaimHealth::Stale);
+        assert_eq!(report.claims[0].state, ClaimState::Stale);
         assert_eq!(report.claims[0].references[0].snapshot, after[2].snapshot);
     }
 }
@@ -2501,7 +2506,7 @@ fn an_upstream_edit_invalidates_a_later_command_in_the_same_update() {
 
 #[test]
 fn a_restored_result_and_a_comparison_of_two_executions_have_distinct_observations() {
-    use evidence::format::SubjectObservation::{
+    use evidence::state::SubjectObservation::{
         Executed, RerunDiffered, RerunMatched, RestoredPlain,
     };
     let fx = Fixture::new();

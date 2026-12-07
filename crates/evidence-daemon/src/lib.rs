@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use evidence::{Error, Extension, Result, distributed};
+use evidence::{Error, Extension, PeerPolicy, Result, peer_config, serve_peer};
 
 /// Serve the records of a worktree or bare peer over TCP or mTLS.
 /// The request is a listen address, and the call serves in the foreground.
@@ -20,21 +20,21 @@ impl Extension for Daemon {
             path: directory.to_owned(),
             source,
         })?;
-        let loaded = distributed::peer_config(&directory)?;
+        let loaded = peer_config(&directory)?;
         let config: DaemonConfig = loaded
             .get("extensions.daemon")
             .map(serde_json::from_value)
             .transpose()
             .map_err(|error| Error::Config(format!("daemon: {error}")))?
             .unwrap_or_default();
-        let policy = distributed::PeerPolicy {
+        let policy = PeerPolicy {
             receive: config.receive,
             read_allow: config.read,
             write_allow: config.write,
             push_bytes: config.push_bytes,
             peer_bytes: config.peer_bytes,
         };
-        distributed::serve_peer(&directory, &listen, policy)
+        serve_peer(&directory, &listen, policy)
     }
 }
 

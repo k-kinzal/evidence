@@ -157,6 +157,12 @@ fn run(args: Args) -> Result<bool> {
             print_decision(&report, results, args.json)?;
             Ok(*passed)
         }
+        AssessReport::Coverage { .. } | AssessReport::Report(_) => {
+            let mut stdout = io::stdout().lock();
+            serde_json::to_writer_pretty(&mut stdout, &report)?;
+            writeln!(stdout)?;
+            Ok(true)
+        }
     }
 }
 

@@ -4,8 +4,10 @@ use std::collections::HashSet;
 
 use evidence_ledger::objects::{ObjectId, ObjectKind, Storage, Store};
 
-use crate::format::{
-    Command, ContentMode, ContentRecord, PendingSnapshot, PlainSnapshot, SnapshotStorage, State,
+use crate::format::{Command, KnowledgeOrigin};
+use crate::state::{
+    ContentRecord, PendingSnapshot, PendingSource, PublicSnapshot, RunRecord, SnapshotStorage,
+    State,
 };
 use crate::layout::Layout;
 use crate::replay;
@@ -18,7 +20,7 @@ pub(crate) fn publish(
     store: &Store,
     pair: &Pair,
     version: (evidence_ledger::objects::ObjectRef, Option<SnapshotStorage>),
-) -> Result<Option<PlainSnapshot>> {
+) -> Result<Option<PublicSnapshot>> {
     let (snapshot, Some(SnapshotStorage::Plain)) = version else {
         return Ok(None);
     };
@@ -42,7 +44,7 @@ pub(crate) fn publish(
         .shared_objects()
         .publish_snapshot(&store, kind, snapshot.digest)?;
     let definition = definition_id(pair).ok_or_else(invalid)?;
-    Ok(Some(PlainSnapshot {
+    Ok(Some(PublicSnapshot {
         object,
         definition,
         directory: kind == ObjectKind::Tree,
@@ -61,7 +63,7 @@ pub(crate) fn definition_id(pair: &Pair) -> Option<ObjectId> {
         .map(|encoded| ObjectId::of(&encoded))
 }
 
-pub(crate) fn snapshot_kind(plain: PlainSnapshot) -> ObjectKind {
+pub(crate) fn snapshot_kind(plain: PublicSnapshot) -> ObjectKind {
     if plain.directory {
         ObjectKind::Tree
     } else {
@@ -69,7 +71,7 @@ pub(crate) fn snapshot_kind(plain: PlainSnapshot) -> ObjectKind {
     }
 }
 
-pub(crate) fn snapshot_id(layout: &Layout, plain: PlainSnapshot) -> Result<ObjectId> {
+pub(crate) fn snapshot_id(layout: &Layout, plain: PublicSnapshot) -> Result<ObjectId> {
     Ok(layout
         .shared_objects()
         .snapshot_id(plain.object, snapshot_kind(plain))?)
@@ -77,7 +79,7 @@ pub(crate) fn snapshot_id(layout: &Layout, plain: PlainSnapshot) -> Result<Objec
 
 pub(crate) fn verify(
     layout: &Layout,
-    roots: impl IntoIterator<Item = PlainSnapshot>,
+    roots: impl IntoIterator<Item = PublicSnapshot>,
 ) -> Result<evidence_ledger::objects::VerifyReport> {
     Ok(layout.shared_objects().verify_snapshots(
         roots
@@ -87,7 +89,7 @@ pub(crate) fn verify(
 }
 
 pub(crate) fn restore_available(
-    work: &mut crate::distributed::Worktree<'_>,
+    work: &mut crate::history::Worktree<'_>,
     ws: &mut Workspace,
     only: Option<&HashSet<String>>,
 ) -> Result<HashSet<String>> {
@@ -99,7 +101,7 @@ pub(crate) fn restore_available(
         {
             continue;
         }
-        let local = pair.file.state();
+        let local = pair.state();
         let unresolved = local.pending.is_some();
         let replacement = work.replacement(&pair.id);
         if !unresolved && pair.subject_path.exists() && replacement.is_none() {
@@ -115,9 +117,14 @@ pub(crate) fn restore_available(
             };
             value
         };
-        let Some(plain) = pending.plain else {
+        let PendingSource::Public {
+            snapshot: plain,
+            run: public_run,
+        } = &pending.source
+        else {
             continue;
         };
+        let plain = *plain;
         if !unresolved
             && pair.subject_path.exists()
             && replacement == Some(snapshot_id(layout, plain)?)
@@ -129,7 +136,7 @@ pub(crate) fn restore_available(
             layout
                 .shared_objects()
                 .restore_snapshot(&store, plain.object, snapshot_kind(plain))?;
-        let state = recovered_state(pair, &pending, local, actual, plain)?;
+        let state = recovered_state(pair, &pending, local, actual, plain, public_run.as_ref())?;
         let tmp = replay::staging_dir(layout)?;
         let body = tmp.path().join("subject");
         if !pair.subject_path.exists() || replacement.is_some() {
@@ -150,7 +157,7 @@ pub(crate) fn restore_available(
     let mut restored = HashSet::new();
     for (id, state) in recovered {
         if let Some(pair) = ws.get_mut(&id) {
-            pair.file.state = Some(state);
+            pair.state = Some(state);
         }
         restored.insert(id);
     }
@@ -162,13 +169,14 @@ fn recovered_state(
     pending: &PendingSnapshot,
     mut local: State,
     snapshot: ObjectId,
-    plain: PlainSnapshot,
+    plain: PublicSnapshot,
+    public_run: Option<&RunRecord>,
 ) -> Result<State> {
-    local.observation = Some(crate::format::SubjectObservation::RestoredPlain);
+    local.observation = Some(crate::state::SubjectObservation::RestoredPlain);
     if local.pending.as_ref() == Some(pending) {
         let producer = pair.file.subject_producer();
         let mut runs = std::collections::BTreeMap::new();
-        if let (Some((_, cmd_name, _)), Some(run)) = (producer, &pending.public_run) {
+        if let (Some((_, cmd_name, _)), Some(run)) = (producer, public_run) {
             if run.subject != Some(snapshot) {
                 return Err(invalid());
             }
@@ -180,7 +188,7 @@ fn recovered_state(
             pins_locked: local.pins_locked,
             shared_baseline: Some(plain.definition),
             runs,
-            content: (pair.file.content_mode() == ContentMode::Produced).then(|| ContentRecord {
+            content: (pair.file.origin() == KnowledgeOrigin::Generated).then(|| ContentRecord {
                 directory: plain.directory,
                 snapshot,
                 storage: SnapshotStorage::Plain,

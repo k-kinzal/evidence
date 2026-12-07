@@ -1,4 +1,4 @@
-//! `.evidence/wiki.toml`: the front page, where pages are written, and scheduled agents.
+//! `.evidence-wiki/wiki.toml`: the front page, where pages are written, and scheduled agents.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -7,22 +7,25 @@ use anyhow::{Context, Result};
 use evidence::format::Interval;
 use serde::{Deserialize, Serialize};
 
-/// File name of the wiki configuration inside `.evidence/`.
+/// Directory name holding wiki configuration and local runtime state at the project root.
+pub const STORAGE_DIR: &str = ".evidence-wiki";
+
+/// File name of the wiki configuration inside `.evidence-wiki/`.
 pub const CONFIG_FILE: &str = "wiki.toml";
 
-/// Project-local paths used by the wiki extension under `.evidence/`.
+/// Project-local paths owned by the wiki extension under `.evidence-wiki/`.
 pub(crate) struct WikiStorage;
 
 impl WikiStorage {
     #[cfg(feature = "agent-execution")]
     #[allow(clippy::unused_self)]
     pub(crate) fn data(self, root: &Path) -> PathBuf {
-        root.join(".evidence").join("wiki")
+        root.join(STORAGE_DIR)
     }
 
     #[allow(clippy::unused_self)]
     pub(crate) fn configuration(self, root: &Path) -> PathBuf {
-        root.join(".evidence").join(CONFIG_FILE)
+        root.join(STORAGE_DIR).join(CONFIG_FILE)
     }
 }
 
@@ -239,7 +242,7 @@ limit = 50           # entries per list in `evidence-wiki check`
 
 # Agents the server (`evidence-wiki serve`) runs on a schedule, one at a time, in the
 # project root. Each run gets EVIDENCE_WIKI_URL and EVIDENCE_WIKI_MCP (the server's MCP
-# endpoint). Logs: .evidence/wiki/logs/<name>/.
+# endpoint). Logs: .evidence-wiki/logs/<name>/.
 #
 # [[agents]]
 # name = "maintain"

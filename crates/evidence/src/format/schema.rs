@@ -1,7 +1,27 @@
 //! JSON Schemas of the evidence file and configuration formats.
 
+use schemars::JsonSchema;
+
 use crate::format::config::Config;
 use crate::format::evid::{EVID_SCHEMA_URL, EvidenceFile};
+
+/// JSON Schema for snapshot IDs (`sha256:` followed by 64 lowercase hex characters).
+#[derive(Debug, JsonSchema)]
+#[schemars(
+    description = "Content id: `sha256:` followed by 64 lowercase hex characters.",
+    extend("pattern" = "^sha256:[0-9a-f]{64}$")
+)]
+#[allow(dead_code)]
+pub struct SnapshotIdSchema(String);
+
+/// JSON Schema for RFC 3339 timestamps in UTC.
+#[derive(Debug, JsonSchema)]
+#[schemars(
+    description = "RFC 3339 timestamp in UTC.",
+    extend("format" = "date-time")
+)]
+#[allow(dead_code)]
+pub struct TimestampSchema(String);
 
 /// `$id` of the evidence file schema.
 pub(super) const EVID_SCHEMA_ID: &str = EVID_SCHEMA_URL;

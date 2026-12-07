@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use evidence_client::{
-    Client, Error, Extension, ExtensionCallError, Project, RegistrationError, Result as EvResult,
+    Client, Error, Extension, ExtensionCallError, RegistrationError, Result as EvResult,
 };
 
 struct Root;
@@ -12,7 +12,9 @@ impl Extension for Root {
     type Error = Error;
 
     fn call(&self, directory: &Path, path: PathBuf) -> EvResult<PathBuf> {
-        Project::open(&directory.join(path)).map(|project| project.root().to_owned())
+        Client::new(directory.join(path))
+            .snapshot()
+            .map(|snap| snap.root)
     }
 }
 
@@ -36,7 +38,7 @@ impl Extension for PairCount {
     type Error = Error;
 
     fn call(&self, directory: &Path, (): ()) -> EvResult<usize> {
-        Ok(Project::open(directory)?.pairs().len())
+        Ok(Client::new(directory).snapshot()?.pairs.len())
     }
 }
 
@@ -44,7 +46,7 @@ impl Extension for PairCount {
 fn dispatches_a_typed_extension_in_the_clients_directory() -> Result<(), Box<dyn std::error::Error>>
 {
     let temp = tempfile::tempdir()?;
-    let client = Client::new(temp.path());
+    let mut client = Client::new(temp.path());
     let root = client.initialize(Some(Path::new("project")), false)?;
     let nested = root.join("nested");
     std::fs::create_dir(&nested)?;
@@ -56,36 +58,40 @@ fn dispatches_a_typed_extension_in_the_clients_directory() -> Result<(), Box<dyn
     assert_eq!(nested_client.call(root_handle, PathBuf::new())?, root);
     assert_eq!(nested_client.call(count_handle, ())?, 0);
 
-    // Homogeneous named registry on Client
-    let mut extensions = client.extensions();
-    let mut nested_extensions = nested_client.extensions();
-    extensions.register("root", Root)?;
+    // Named dispatch on the same Client registry
+    client.register_named("root", Root)?;
 
     assert!(matches!(
-        nested_extensions.call("root", PathBuf::new()),
+        nested_client.call_named::<PathBuf, PathBuf, Error>("root", PathBuf::new()),
         Err(ExtensionCallError::NotRegistered(_))
     ));
-    nested_extensions.register("root", Root)?;
+    nested_client.register_named("root", Root)?;
     assert!(matches!(
-        nested_extensions.register("root", Other),
+        nested_client.register_named("root", Other),
         Err(RegistrationError::Duplicate(_))
     ));
     assert!(matches!(
-        nested_extensions.register("../root", Root),
+        nested_client.register_named("../root", Root),
         Err(RegistrationError::InvalidName(_))
     ));
-    nested_extensions.register("other", Other)?;
+    nested_client.register_named("other", Other)?;
     assert_eq!(
-        nested_extensions.call("other", "file".into())?,
+        nested_client.call_named::<PathBuf, PathBuf, Error>("other", "file".into())?,
         root.join("nested/file")
     );
     assert!(matches!(
-        nested_extensions.call("root", "missing".into()),
+        nested_client.call_named::<PathBuf, PathBuf, Error>("root", "missing".into()),
         Err(ExtensionCallError::Failed(Error::Io { .. }))
     ));
-    assert_eq!(extensions.call("root", "project".into())?, root);
-    assert_eq!(nested_extensions.call("root", PathBuf::new())?, root);
-    assert_eq!(nested_client.project()?.root(), root);
+    assert_eq!(
+        client.call_named::<PathBuf, PathBuf, Error>("root", "project".into())?,
+        root
+    );
+    assert_eq!(
+        nested_client.call_named::<PathBuf, PathBuf, Error>("root", PathBuf::new())?,
+        root
+    );
+    assert_eq!(nested_client.snapshot()?.root, root);
     Ok(())
 }
 
@@ -93,14 +99,13 @@ fn dispatches_a_typed_extension_in_the_clients_directory() -> Result<(), Box<dyn
 fn extension_registry_rejects_empty_and_backslash_names() -> Result<(), Box<dyn std::error::Error>>
 {
     let temp = tempfile::tempdir()?;
-    let client = Client::new(temp.path());
-    let mut extensions = client.extensions();
+    let mut client = Client::new(temp.path());
     assert!(matches!(
-        extensions.register("", Root),
+        client.register_named("", Root),
         Err(RegistrationError::InvalidName(_))
     ));
     assert!(matches!(
-        extensions.register(r"bad\name", Root),
+        client.register_named(r"bad\name", Root),
         Err(RegistrationError::InvalidName(_))
     ));
     Ok(())
@@ -110,7 +115,7 @@ fn extension_registry_rejects_empty_and_backslash_names() -> Result<(), Box<dyn 
 fn client_facade_covers_status_diff_filters_revert_and_config()
 -> Result<(), Box<dyn std::error::Error>> {
     use evidence_client::{
-        AddOptions, DiffFilter, Layer, PinOptions, SyncOptions, Template, UpdateOptions,
+        AddOptions, Layer, PinOptions, SyncOptions, Template, UpdateOptions,
     };
 
     let temp = tempfile::tempdir()?;
@@ -133,7 +138,7 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
     let client = Client::new(&root);
     assert_eq!(client.directory(), root.as_path());
 
-    // Add, pin, status filtering (Health::Ok omitted), show, validate
+    // Add, pin, status filtering (Currency::Ok omitted), show, validate
     std::fs::write(root.join("notes.txt"), "first line\n")?;
     let added = client.add(&AddOptions {
         subject: PathBuf::from("notes.txt"),
@@ -167,7 +172,7 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
     assert_eq!(status.pending_adoptions, 0);
     assert!(
         status.pairs.is_empty(),
-        "Health::Ok pairs must be filtered out"
+        "Currency::Ok pairs must be filtered out"
     );
     assert!(status.diagnostics.is_empty());
 
@@ -195,49 +200,10 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
     assert!(log2.len() > log1.len());
     let v2 = log2[0].version.to_string();
 
-    let def_only = client.version_diff(
-        &format!("notes@{v1}"),
-        Some(&format!("notes@{v2}")),
-        DiffFilter {
-            definition: true,
-            subject: false,
-            stat: false,
-        },
-    )?;
-    assert!(def_only.subject.is_none());
-    assert!(!def_only.definition.is_empty());
-    assert!(
-        def_only
-            .changes
-            .iter()
-            .all(|c| c.starts_with(['+', '-', '~']))
-    );
-
-    let subj_only = client.version_diff(
-        &format!("notes@{v1}"),
-        Some(&format!("notes@{v2}")),
-        DiffFilter {
-            definition: false,
-            subject: true,
-            stat: false,
-        },
-    )?;
-    assert!(subj_only.definition.is_empty());
-    assert!(subj_only.subject.is_some());
-    assert_eq!(subj_only.changes, ["subject"]);
-
-    let stat_only = client.version_diff(
-        &format!("notes@{v1}"),
-        Some(&format!("notes@{v2}")),
-        DiffFilter {
-            definition: false,
-            subject: false,
-            stat: true,
-        },
-    )?;
-    assert!(stat_only.definition.is_empty());
-    assert!(stat_only.subject.is_none());
-    assert!(!stat_only.changes.is_empty());
+    let diff = client.version_diff(&format!("notes@{v1}"), Some(&format!("notes@{v2}")))?;
+    assert!(!diff.definition.is_empty());
+    assert!(diff.subject.is_some());
+    assert!(diff.changes.iter().any(|c| c == "subject"));
 
     let (reverted_id, _created) = client.revert_version(&format!("notes@{v1}"))?;
     assert_eq!(reverted_id, "notes");
@@ -287,7 +253,7 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
         client.branches().unwrap_err(),
         client.version_log("notes", None, false).unwrap_err(),
         client
-            .version_diff(&format!("notes@{v1}"), None, DiffFilter::default())
+            .version_diff(&format!("notes@{v1}"), None)
             .unwrap_err(),
     ] {
         assert!(

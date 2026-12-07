@@ -13,7 +13,7 @@
 //! let mut project = Project::open(std::path::Path::new("."))?;
 //! let report = project.update(&UpdateOptions::default())?; // due and stale pairs
 //! for status in project.statuses() {
-//!     println!("{} {}", status.health, status.id);
+//!     println!("{} {}", status.currency, status.id);
 //! }
 //! # let _ = report; Ok(()) }
 //! ```
@@ -27,9 +27,7 @@
 
 mod add;
 mod adoption;
-mod attachments;
-/// File-level records and peer synchronization.
-pub mod distributed;
+mod derived;
 mod error;
 mod exec;
 mod extension;
@@ -38,6 +36,7 @@ pub mod format;
 mod graph;
 #[cfg(test)]
 mod graph_props;
+mod history;
 mod inspection;
 mod layout;
 mod pin;
@@ -46,9 +45,10 @@ mod project;
 mod protection;
 mod remove;
 mod replay;
-mod replay_archive;
 mod reproduce;
 mod snapshot;
+/// Worktree runtime state for pairs (runs, pins, adopted content).
+pub mod state;
 mod status;
 mod storage_policy;
 mod store;
@@ -58,18 +58,27 @@ mod validate;
 mod workspace;
 
 pub use add::{AddOptions, Template};
-pub use attachments::{EvaluationRecord, RecordTransaction, SelectedSpan, SnapshotRef};
+pub use derived::{DerivedRecord, RecordTransaction, SelectedSpan, SnapshotRef};
 pub use error::{Error, Result};
 pub use extension::Extension;
 pub use graph::{GraphEdge, GraphNode, GraphReport, GraphTable};
-pub use inspection::{CitationView, ClaimSelection, Inspection, PairView, Subject};
+pub use history::{
+    Difference, GcReport, LogEntry, PeerPolicy, Record, RecordKind, SyncIssue, SyncOptions,
+    SyncReport, clone_peer, initialize_bare, peer_config, serve_peer,
+};
+pub use inspection::{CitationView, ClaimSelection, Inspection, PairView, SubjectSnapshot};
 pub use layout::{Layer, LoadedConfig};
 pub use pin::{PairPins, PinFailure, PinOptions, PinReport, PinnedClaim, PinnedVersion};
 pub use project::{DirEntry, Object, Project, Pruned, StoreCheck};
 pub use remove::Removed;
-pub use reproduce::{PairReproduction, ReproductionOutcome, ReproductionReport};
+pub use reproduce::{PairReproduction, Reproducibility, ReproductionReport};
+pub use state::{
+    ConfidentialSnapshot, ContentRecord, FailedAttempt, InputVersion, PendingSnapshot,
+    PendingSource, PinRecord, PinnedContent, PinnedReference, PinnedTarget, PublicSnapshot,
+    RunRecord, RunStatus, SnapshotStorage, State, SubjectObservation,
+};
 pub use status::{
-    ClaimHealth, ClaimReason, ClaimStatus, Health, Notice, PairStatus, ProductionStatus, Reason,
+    ClaimReason, ClaimState, ClaimStatus, CommandStatus, Currency, Notice, PairStatus, Reason,
     ReferenceStatus,
 };
 pub use update::{

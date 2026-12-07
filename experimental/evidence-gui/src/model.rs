@@ -6,15 +6,14 @@ use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail};
-use evidence_assess::report::{self, CoverageReport, UsageReport};
+use evidence_assess::report::{CoverageReport, UsageReport};
 use evidence_assess::{Assess, AssessReport, AssessRequest, AssessmentFile};
 use evidence_client::{
-    AddOptions, Client, ContentMode, Diagnostic, DiffFilter, Difference, Edge, Error, Health,
-    Issue, Layer, LogEntry, Pair, PairView, PinOptions, Project, RefVersion, Relation, Selector,
-    SyncOptions, UpdateOptions,
+    AddOptions, Client, Currency, Diagnostic, Difference, Edge, Error, GcReport, KnowledgeOrigin,
+    Layer, LogEntry, ObjectId, Pair, PairView, PinOptions, PinReport, Relation, Removed, Selector,
+    SyncIssue, SyncOptions, SyncReport, UpdateOptions, UpdateReport,
 };
-use evidence_graph::{GraphExtension, GraphReport, GraphRequest};
-use serde::Serialize;
+use evidence_graph::{Graph, GraphReport, GraphRequest};
 use serde_json::Value;
 
 #[derive(Debug)]
@@ -23,8 +22,8 @@ pub(crate) struct Row {
     pub tags: Vec<String>,
     pub id: String,
     pub subject: String,
-    pub content: ContentMode,
-    pub health: Option<Health>,
+    pub content: KnowledgeOrigin,
+    pub health: Option<Currency>,
     pub edges: Vec<Edge>,
 }
 
@@ -37,7 +36,7 @@ pub(crate) struct Workspace {
     pub rows: BTreeMap<String, Row>,
     pub incoming: BTreeMap<String, Vec<Edge>>,
     pub diagnostics: Vec<Diagnostic>,
-    pub issues: Vec<Issue>,
+    pub issues: Vec<SyncIssue>,
     pub pending: usize,
     pub review_complete: bool,
     pub peers: Vec<(String, String)>,
@@ -56,15 +55,16 @@ impl Workspace {
             .into_owned()
     }
 
-    pub fn open(directory: &Path) -> Result<(Self, Project)> {
-        let (project, config_error) = Client::new(directory).project_for_status()?;
-        let config_valid = config_error.is_none();
-        let mut diagnostics = project.problems().to_vec();
-        diagnostics.extend(config_error);
-        let (branch, branches) = project.branches()?;
+    pub fn open(directory: &Path) -> Result<Self> {
+        let snapshot = Client::new(directory).snapshot()?;
+        let config_valid = snapshot.config_error.is_none();
+        let mut diagnostics = snapshot.problems;
+        diagnostics.extend(snapshot.config_error);
+        let branch = snapshot.branch;
+        let branches = snapshot.branches;
         let mut rows = BTreeMap::new();
         let mut incoming: BTreeMap<String, Vec<Edge>> = BTreeMap::new();
-        for pair in project.pairs() {
+        for pair in &snapshot.pairs {
             let edges = pair_edges(pair);
             for edge in &edges {
                 incoming.entry(edge.id.clone()).or_default().push(Edge {
@@ -79,7 +79,7 @@ impl Workspace {
                     tags: meta_tags(&pair.file.meta),
                     id: pair.id.clone(),
                     subject: pair.subject_rel.clone(),
-                    content: pair.file.content_mode(),
+                    content: pair.file.origin(),
                     health: None,
                     edges,
                 },
@@ -88,10 +88,10 @@ impl Workspace {
         for edges in incoming.values_mut() {
             edges.sort_by(|a, b| a.id.cmp(&b.id).then(a.relation.cmp(&b.relation)));
         }
-        let config = project.config();
+        let config = &snapshot.config;
         let workspace = Self {
-            root: project.root().to_owned(),
-            bare: project.is_bare(),
+            root: snapshot.root,
+            bare: snapshot.bare,
             branch_peer: config
                 .config
                 .branch
@@ -103,7 +103,7 @@ impl Workspace {
             incoming,
             diagnostics,
             issues: Vec::new(),
-            pending: project.pending_adoptions(),
+            pending: snapshot.pending_adoptions,
             review_complete: false,
             peers: config
                 .config
@@ -129,7 +129,7 @@ impl Workspace {
             config_files: config.files().to_vec(),
             config_valid,
         };
-        Ok((workspace, project))
+        Ok(workspace)
     }
 
     pub fn apply_review(&mut self, review: Review) {
@@ -147,15 +147,15 @@ impl Workspace {
 
     #[cfg(test)]
     pub fn load(directory: &Path) -> Result<Self> {
-        let (mut workspace, project) = Self::open(directory)?;
-        workspace.apply_review(inspect_review(&project)?);
+        let mut workspace = Self::open(directory)?;
+        workspace.apply_review(inspect_review(&workspace.root)?);
         Ok(workspace)
     }
 
     pub fn changed_count(&self) -> usize {
         self.rows
             .values()
-            .filter(|row| row.health.is_some_and(|health| health != Health::Ok))
+            .filter(|row| row.health.is_some_and(|health| health != Currency::Ok))
             .count()
     }
 
@@ -186,21 +186,22 @@ impl Workspace {
 }
 
 pub(crate) struct Review {
-    health: Vec<(String, Health)>,
+    health: Vec<(String, Currency)>,
     diagnostics: Vec<Diagnostic>,
-    issues: Vec<Issue>,
+    issues: Vec<SyncIssue>,
 }
 
-pub(crate) fn inspect_review(project: &Project) -> Result<Review> {
-    let health = project
-        .statuses()
+pub(crate) fn inspect_review(root: &Path) -> Result<Review> {
+    let client = Client::new(root);
+    let health = client
+        .all_statuses()?
         .into_iter()
-        .map(|status| (status.id, status.health))
+        .map(|status| (status.id, status.currency))
         .collect();
     Ok(Review {
         health,
-        diagnostics: project.validate(&[])?,
-        issues: project.distributed_status()?,
+        diagnostics: client.validate(&[])?,
+        issues: client.distributed_status()?,
     })
 }
 
@@ -282,26 +283,37 @@ pub(crate) enum Detail {
 
 #[cfg(test)]
 pub(crate) fn detail(root: &Path, id: &str, tab: Tab, all_branches: bool) -> Result<Detail> {
-    let (project, _) = Client::new(root).project_for_status()?;
-    inspect_pair(&project, id, tab, all_branches)
+    inspect_pair(root, id, tab, all_branches)
 }
 
 pub(crate) fn inspect_pair(
-    project: &Project,
+    root: &Path,
     id: &str,
     tab: Tab,
     all_branches: bool,
 ) -> Result<Detail> {
+    let mut client = Client::new(root);
     if tab == Tab::History {
-        let versions = match project.version_log(id, None, all_branches) {
+        let versions = match client.version_log(id, None, all_branches) {
             Ok(versions) => versions,
-            Err(Error::NotFound(_)) if project.pair(id).is_some() => Vec::new(),
+            Err(Error::NotFound(_))
+                if client
+                    .snapshot()?
+                    .pairs
+                    .iter()
+                    .any(|pair| pair.id == id) =>
+            {
+                Vec::new()
+            }
             Err(error) => return Err(error.into()),
         };
         return Ok(Detail::History(History { versions }));
     }
-    let pair = project
-        .pair(id)
+    let snapshot = client.snapshot()?;
+    let pair = snapshot
+        .pairs
+        .iter()
+        .find(|pair| pair.id == id)
         .with_context(|| format!("No working definition for {id}"))?;
     Ok(match tab {
         Tab::Content => Detail::Files {
@@ -311,23 +323,41 @@ pub(crate) fn inspect_pair(
             definition: preview(&pair.evid_path),
         },
         Tab::Coverage => {
-            let usage = report::usage(project, &[(pair, None)], None)?
-                .into_iter()
-                .next()
-                .context("No usage report")?
-                .1
-                .map_err(Into::into);
+            let assess = client.register(Assess::default());
+            let AssessReport::Coverage { subject, usage } = client.call(
+                assess,
+                AssessRequest::Coverage {
+                    target: id.to_owned(),
+                },
+            )?
+            else {
+                bail!("unexpected assess coverage response");
+            };
             Detail::Coverage(Box::new(Coverage {
-                subject: report::coverage(project, pair).map_err(Into::into),
-                usage,
+                subject: subject.map(|r| *r).map_err(|e| anyhow::anyhow!(e)),
+                usage: usage.map(|r| *r).map_err(|e| anyhow::anyhow!(e)),
             }))
         }
-        Tab::Assessments => Detail::Assessments {
-            pair: Box::new(project.show(pair)),
-            file: AssessmentFile::read_pair(pair).map_err(Into::into),
-        },
+        Tab::Assessments => {
+            let assess = client.register(Assess::default());
+            let file = client
+                .call(
+                    assess,
+                    AssessRequest::ReadReport {
+                        target: id.to_owned(),
+                    },
+                )
+                .and_then(|report| match report {
+                    AssessReport::Report(file) => Ok(file.map(|f| *f)),
+                    _ => bail!("unexpected assess report response"),
+                });
+            Detail::Assessments {
+                pair: Box::new(client.show(id)?),
+                file,
+            }
+        }
         _ => Detail::Pair {
-            pair: Box::new(project.show(pair)),
+            pair: Box::new(client.show(id)?),
             description: meta_string(&pair.file.meta, "description"),
             author: meta_string(&pair.file.meta, "author"),
             tags: meta_tags(&pair.file.meta),
@@ -454,24 +484,13 @@ pub(crate) struct Excerpt {
 }
 
 pub(crate) fn excerpt(root: &Path, request: Excerpt) -> Result<String> {
-    let project = Client::new(root).project()?;
-    let text = if let Some(revision) = request.revision {
-        project.revision_text(
-            &request.id,
-            revision.parse()?,
-            request.path.as_deref(),
-            false,
-        )?
-    } else {
-        project
-            .inspect()
-            .subject(&request.id, RefVersion::Current)?
-            .text(request.path.as_deref())?
-    };
-    let text = match request.select {
-        Some(select) => select.extract(&text)?,
-        None => &text,
-    };
+    let revision = request.revision.as_deref().map(str::parse).transpose()?;
+    let text = Client::new(root).excerpt(
+        &request.id,
+        revision,
+        request.path.as_deref(),
+        request.select.as_ref(),
+    )?;
     let mut chars = text.chars();
     let mut output = chars.by_ref().take(40_000).collect::<String>();
     if chars.next().is_some() {
@@ -481,12 +500,12 @@ pub(crate) fn excerpt(root: &Path, request: Excerpt) -> Result<String> {
 }
 
 pub(crate) fn diff(root: &Path, left: &str, right: Option<&str>) -> Result<Difference> {
-    Ok(Client::new(root).version_diff(left, right, DiffFilter::default())?)
+    Ok(Client::new(root).version_diff(left, right)?)
 }
 
 pub(crate) fn query(root: &Path, query: &str) -> Result<GraphReport> {
     let mut client = Client::new(root);
-    let graph = client.register(GraphExtension);
+    let graph = client.register(Graph);
     client.call(
         graph,
         GraphRequest {
@@ -543,29 +562,46 @@ pub(crate) enum Operation {
     },
 }
 
-pub(crate) struct Outcome {
+#[derive(Debug, Clone)]
+pub(crate) enum ReportDetail {
+    None,
+    Update(Box<UpdateReport>),
+    Pin(Box<PinReport>),
+    Sync(SyncReport),
+    Gc(GcReport),
+    Removed(Removed),
+    Issues(Vec<SyncIssue>),
+    Assess(Box<AssessReport>),
+    Path(PathBuf),
+    Version(Option<ObjectId>),
+}
+
+impl ReportDetail {
+    pub(crate) fn is_none(&self) -> bool {
+        matches!(self, Self::None)
+    }
+}
+
+#[derive(Debug)]
+pub(crate) struct ActionReport {
     pub summary: String,
-    pub data: Value,
+    pub detail: ReportDetail,
     pub needs_attention: bool,
     pub open: Option<PathBuf>,
 }
 
-impl Outcome {
-    fn report(
-        summary: impl Into<String>,
-        data: impl Serialize,
-        needs_attention: bool,
-    ) -> Result<Self> {
-        Ok(Self {
+impl ActionReport {
+    fn new(summary: impl Into<String>, detail: ReportDetail, needs_attention: bool) -> Self {
+        Self {
             summary: summary.into(),
-            data: serde_json::to_value(data)?,
+            detail,
             needs_attention,
             open: None,
-        })
+        }
     }
 
-    fn message(summary: impl Into<String>) -> Result<Self> {
-        Self::report(summary, (), false)
+    fn message(summary: impl Into<String>) -> Self {
+        Self::new(summary, ReportDetail::None, false)
     }
 }
 
@@ -606,14 +642,14 @@ impl Operation {
         )
     }
 
-    pub fn run(self, directory: &Path) -> Result<Outcome> {
+    pub fn run(self, directory: &Path) -> Result<ActionReport> {
         let client = Client::new(directory);
         let operation = match self {
             Self::Initialize(path, bare) => {
                 let root = client.initialize(Some(&path), bare)?;
-                return Ok(Outcome {
+                return Ok(ActionReport {
                     open: Some(root),
-                    ..Outcome::message("Project initialized")?
+                    ..ActionReport::message("Project initialized")
                 });
             }
             Self::Clone {
@@ -622,9 +658,13 @@ impl Operation {
             } => {
                 let (root, report) = client.clone_peer(&remote, Some(&destination))?;
                 let attention = report.needs_attention();
-                return Ok(Outcome {
+                return Ok(ActionReport {
                     open: Some(root),
-                    ..Outcome::report("Peer cloned", report, attention)?
+                    ..ActionReport::new(
+                        "Peer cloned",
+                        ReportDetail::Update(Box::new(report)),
+                        attention,
+                    )
                 });
             }
             Self::Assess {
@@ -650,7 +690,6 @@ impl Operation {
             }
             operation => operation,
         };
-        let mut project = client.project()?;
         match operation {
             Self::Update {
                 target,
@@ -661,7 +700,7 @@ impl Operation {
                 branch,
                 jobs,
             } => {
-                let report = project.update_with_sync(
+                let report = client.update(
                     &UpdateOptions {
                         targets: target.into_iter().collect(),
                         dry_run,
@@ -686,10 +725,14 @@ impl Operation {
                     let suffix = if count == 1 { "" } else { "s" };
                     summary.push_str(&format!(" · {count} definition diagnostic{suffix}"));
                 }
-                Outcome::report(summary, report, attention)
+                Ok(ActionReport::new(
+                    summary,
+                    ReportDetail::Update(Box::new(report)),
+                    attention,
+                ))
             }
             Self::Pin { target, dry_run } => {
-                let report = project.pin_with_sync(
+                let report = client.pin(
                     &PinOptions {
                         targets: vec![target],
                         dry_run,
@@ -699,103 +742,118 @@ impl Operation {
                 )?;
                 let summary = if dry_run { "Pin plan" } else { "Pin recorded" };
                 let attention = report.has_failures();
-                Outcome::report(summary, report, attention)
+                Ok(ActionReport::new(
+                    summary,
+                    ReportDetail::Pin(Box::new(report)),
+                    attention,
+                ))
             }
-            Self::Add(opts) => Outcome::report("Definition created", project.add(&opts)?, false),
-            Self::Remove(id) => Outcome::report(
-                format!("Removed definition for {id}"),
-                project.remove(&id, true, false)?,
+            Self::Add(opts) => Ok(ActionReport::new(
+                "Definition created",
+                ReportDetail::Path(client.add(&opts)?),
                 false,
-            ),
+            )),
+            Self::Remove(id) => Ok(ActionReport::new(
+                format!("Removed definition for {id}"),
+                ReportDetail::Removed(client.remove(&id, false, false)?),
+                false,
+            )),
             Self::CreateBranch(name) => {
-                project.change_branch(&name, false)?;
-                Outcome::message(format!("Created branch {name}"))
+                client.change_branch(&name, false)?;
+                Ok(ActionReport::message(format!("Created branch {name}")))
             }
             Self::Switch(name) => {
-                project.switch_branch(&name)?;
-                Outcome::message(format!("Switched to {name}"))
+                client.switch_branch(&name)?;
+                Ok(ActionReport::message(format!("Switched to {name}")))
             }
             Self::Merge(name) => {
-                let issues = project.merge_branch(&name)?;
+                let issues = client.merge_branch(&name)?;
                 let attention = !issues.is_empty();
-                Outcome::report(
+                Ok(ActionReport::new(
                     format!("Merged {name} · {} findings", issues.len()),
-                    issues,
+                    ReportDetail::Issues(issues),
                     attention,
-                )
+                ))
             }
             Self::DeleteBranch(name) => {
-                project.change_branch(&name, true)?;
-                Outcome::message(format!("Removed branch {name}"))
+                client.change_branch(&name, true)?;
+                Ok(ActionReport::message(format!("Removed branch {name}")))
             }
             Self::Resolve { id, side } => {
-                let result = project.resolve_version(&id, side.as_deref())?;
-                Outcome::report(
+                let result = client.resolve_version(&id, side.as_deref())?;
+                Ok(ActionReport::new(
                     if result.is_some() {
                         "Resolution recorded"
                     } else {
                         "Working definition prepared for resolution"
                     },
-                    result,
+                    ReportDetail::Version(result),
                     false,
-                )
+                ))
             }
-            Self::Revert { id, version } => Outcome::report(
-                format!("Reverted {id} by recording a new version"),
-                project.revert_version(&id, Some(&version))?,
-                false,
-            ),
+            Self::Revert { id, version } => {
+                let (_, created) = client.revert_version(&format!("{id}@{version}"))?;
+                Ok(ActionReport::new(
+                    format!("Reverted {id} by recording a new version"),
+                    ReportDetail::Version(Some(created)),
+                    false,
+                ))
+            }
             Self::Push(peer) => {
-                let report = project.push(Some(&peer))?;
+                let report = client.push(Some(&peer))?;
                 let attention = !report.unshared.is_empty();
-                Outcome::report(
+                Ok(ActionReport::new(
                     format!(
                         "Sent {} records and {} objects to {peer}",
                         report.records, report.objects
                     ),
-                    report,
+                    ReportDetail::Sync(report),
                     attention,
-                )
+                ))
             }
-            Self::SetConfig { layer, key, value } => Outcome::report(
+            Self::SetConfig { layer, key, value } => Ok(ActionReport::new(
                 format!("Saved {key}"),
-                project.config().set(layer, &key, &value)?,
+                ReportDetail::Path(client.config_set(layer, &key, &value)?),
                 false,
-            ),
+            )),
             Self::Gc => {
-                let report = project.gc()?;
+                let report = client.gc()?;
                 let attention = !report.corrupt.is_empty();
-                Outcome::report(
+                Ok(ActionReport::new(
                     format!(
                         "Checked {} · {} corrupt · {} removed",
                         report.checked,
                         report.corrupt.len(),
                         report.removed
                     ),
-                    report,
+                    ReportDetail::Gc(report),
                     attention,
-                )
+                ))
             }
             _ => unreachable!("operations handled before opening a worktree"),
         }
     }
 }
 
-fn assess(mut client: Client, settings: Assess, request: AssessRequest) -> Result<Outcome> {
+fn assess(mut client: Client, settings: Assess, request: AssessRequest) -> Result<ActionReport> {
     let handle = client.register(settings);
     let report = client.call(handle, request)?;
-    match &report {
-        AssessReport::Verify { passed, pairs } => Outcome::report(
-            format!("Verified {} pair(s)", pairs.len()),
-            serde_json::to_value(&report)?,
-            !passed,
-        ),
-        AssessReport::Decision { passed, results } => Outcome::report(
-            format!("Evaluated {} citation(s)", results.len()),
-            serde_json::to_value(&report)?,
-            !passed,
-        ),
-    }
+    let (summary, attention) = match &report {
+        AssessReport::Verify { passed, pairs } => {
+            (format!("Verified {} pair(s)", pairs.len()), !passed)
+        }
+        AssessReport::Decision { passed, results } => {
+            (format!("Evaluated {} citation(s)", results.len()), !passed)
+        }
+        AssessReport::Coverage { .. } | AssessReport::Report(_) => {
+            ("Assessment loaded".to_owned(), false)
+        }
+    };
+    Ok(ActionReport::new(
+        summary,
+        ReportDetail::Assess(Box::new(report)),
+        attention,
+    ))
 }
 
 #[cfg(test)]

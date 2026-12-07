@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use evidence::Extension as _;
 use evidence::format::EVID_SCHEMA_URL;
 use evidence_knowledge::{Knowledge, Read, Request};
-use evidence_reconcile::{Outcome, Reconcile, Request as Control, Response};
+use evidence_reconcile::{Reconcile, ReconcileCycle, ReconcileState, Request as Control, Response};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
@@ -142,7 +142,7 @@ printf '}'
             .unwrap()
     }
 
-    fn pass(&self) -> evidence_reconcile::Pass {
+    fn pass(&self) -> ReconcileCycle {
         let start = Instant::now();
         loop {
             if let Response::Project(status) = self.control(Control::Status(self.root.clone()))
@@ -223,7 +223,10 @@ fn reconcile_regenerates_and_keeps_the_previous_graph_on_rejection() {
     fixture.reply(SOURCE, "source");
     let _daemon = fixture.reconcile();
     let created = fixture.pass();
-    assert!(matches!(created.outcome, Outcome::Current), "{created:?}");
+    assert!(
+        matches!(created.state, ReconcileState::Current),
+        "{created:?}"
+    );
     assert_eq!(created.runs, 1);
     assert!(fixture.prompt().contains(SOURCE));
     assert!(!fixture.prompt().contains("Outside the selected range"));
@@ -232,7 +235,7 @@ fn reconcile_regenerates_and_keeps_the_previous_graph_on_rejection() {
     assert_eq!(queried["result"]["seeds"], json!(["graph"]));
     assert_eq!(queried["result"]["statements"][0]["id"], "grounds");
     let trace = &queried["result"]["statements"][0]["evidence"][0];
-    assert_eq!(trace["health"], "matched");
+    assert_eq!(trace["state"], "matched");
     assert_eq!(trace["sources"][0]["excerpt"]["text"], SOURCE);
     assert!(trace["sources"][0]["pinned_snapshot"].is_string());
     assert_eq!(
@@ -246,7 +249,7 @@ fn reconcile_regenerates_and_keeps_the_previous_graph_on_rejection() {
     fixture.control(Control::Trigger(fixture.root.clone()));
     let regenerated = fixture.pass();
     assert!(
-        matches!(regenerated.outcome, Outcome::Current),
+        matches!(regenerated.state, ReconcileState::Current),
         "{regenerated:?}"
     );
     assert_eq!(regenerated.runs, 1);
@@ -260,12 +263,12 @@ fn reconcile_regenerates_and_keeps_the_previous_graph_on_rejection() {
     fs::write(fixture.root.join("notes.txt"), bad).unwrap();
     fixture.control(Control::Trigger(fixture.root.clone()));
     let rejected = fixture.pass();
-    assert!(matches!(rejected.outcome, Outcome::Failed), "{rejected:?}");
+    assert!(matches!(rejected.state, ReconcileState::Failed), "{rejected:?}");
     let preserved = fixture.context("graph", "2026-11-30");
     assert_eq!(preserved["snapshot"], new_graph["snapshot"]);
-    assert_eq!(preserved["health"], "failed");
+    assert_eq!(preserved["currency"], "failed");
     assert_eq!(
-        preserved["result"]["statements"][0]["evidence"][0]["health"],
+        preserved["result"]["statements"][0]["evidence"][0]["state"],
         "broken"
     );
     assert_eq!(

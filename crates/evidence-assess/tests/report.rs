@@ -2,8 +2,8 @@
 #![cfg(unix)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use evidence::format::RunStatus;
-use evidence::{ClaimHealth, Health};
+use evidence::state::RunStatus;
+use evidence::{ClaimState, Currency};
 use evidence_assess::report::{LineStatus, coverage};
 
 mod support;
@@ -40,7 +40,7 @@ fn coverage_follows_the_pipeline_update_and_pin() {
         "locator: {evid}"
     );
     let project = fx.project();
-    let raw = project.pair("raw").unwrap().file.state();
+    let raw = project.pair("raw").unwrap().state();
     assert!(raw.content.is_some());
     assert_eq!(raw.runs["fetch"].locator["path"], "upstream/vulns.json");
     assert_eq!(
@@ -48,7 +48,7 @@ fn coverage_follows_the_pipeline_update_and_pin() {
             .version_log("raw", None, false)
             .unwrap()
             .iter()
-            .filter(|entry| entry.record.kind == evidence::distributed::RecordKind::Run)
+            .filter(|entry| entry.record.kind == evidence::RecordKind::Run)
             .count(),
         1
     );
@@ -57,9 +57,9 @@ fn coverage_follows_the_pipeline_update_and_pin() {
     assert!(fx.update(|_| {}).runs.is_empty());
 
     // The report is not pinned yet: stale claim.
-    assert_eq!(fx.health("triage"), Health::Stale);
+    assert_eq!(fx.currency("triage"), Currency::Stale);
     fx.pin(&["triage"]);
-    assert_eq!(fx.health("triage"), Health::Ok);
+    assert_eq!(fx.currency("triage"), Currency::Ok);
     let p = fx.project();
     let cov = coverage(&p, p.pair("triage").unwrap()).unwrap();
     assert_eq!(cov.counts.matched, 2, "{:?}", cov.segments);
@@ -80,7 +80,7 @@ fn coverage_follows_the_pipeline_update_and_pin() {
     let report = fx.update(|o| o.force = true);
     assert_eq!(report.runs.len(), 2, "forced raw, then high cascades");
     assert_eq!(report.runs[1].status, Some(RunStatus::Unchanged));
-    assert_eq!(fx.health("triage"), Health::Ok);
+    assert_eq!(fx.currency("triage"), Currency::Ok);
 
     // A relevant change makes the report stale, pointing at the claim's reference.
     fx.write(
@@ -96,11 +96,11 @@ fn coverage_follows_the_pipeline_update_and_pin() {
     assert_eq!(report.affected, vec!["triage".to_owned()]);
     let p = fx.project();
     let st = p.status(p.pair("triage").unwrap());
-    assert_eq!(st.health, Health::Stale);
-    assert_eq!(st.health.to_string(), "stale");
+    assert_eq!(st.currency, Currency::Stale);
+    assert_eq!(st.currency.to_string(), "stale");
     let findings = st.claims.iter().find(|c| c.id == "findings").unwrap();
-    assert_eq!(findings.health, ClaimHealth::Stale);
-    assert_eq!(findings.health.to_string(), "stale");
+    assert_eq!(findings.state, ClaimState::Stale);
+    assert_eq!(findings.state.to_string(), "stale");
     assert_eq!(findings.reasons[0].code, "reference-changed");
     let stale = coverage(&p, p.pair("triage").unwrap()).unwrap();
     assert_eq!(stale.lines[4].as_str(), "stale");

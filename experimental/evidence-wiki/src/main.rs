@@ -51,7 +51,7 @@ impl From<Kind> for PageKind {
 
 #[derive(Debug, Subcommand)]
 enum Command {
-    /// Set up a wiki: `.evidence/wiki.toml`, a home page, and the skills in `.claude/skills`.
+    /// Set up a wiki: `.evidence-wiki/wiki.toml`, a home page, and the skills in `.claude/skills`.
     Init {
         /// Directory for wiki pages.
         #[arg(long, default_value = "wiki")]
@@ -428,9 +428,9 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let root = wiki.project().root().to_path_buf();
             match action.unwrap_or(AgentsAction::List) {
                 AgentsAction::List => {
-                    let records = agents::records(&root);
+                    let records = agents::runs(&root);
                     if wiki.config().agents.is_empty() {
-                        out("no agents; add [[agents]] to .evidence/wiki.toml")?;
+                        out("no agents; add [[agents]] to .evidence-wiki/wiki.toml")?;
                     }
                     for a in &wiki.config().agents {
                         let last = records.get(&a.name).map_or_else(
@@ -458,7 +458,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
                         .agents
                         .iter()
                         .find(|a| a.name == name)
-                        .with_context(|| format!("no agent `{name}` in .evidence/wiki.toml"))?;
+                        .with_context(|| format!("no agent `{name}` in .evidence-wiki/wiki.toml"))?;
                     let record =
                         agents::run(&root, agent, "manual", &std::collections::BTreeMap::new())?;
                     out(&format!(

@@ -13,15 +13,15 @@ use serde::Serialize;
 
 use crate::error::{Error, Result};
 use crate::exec::{self, RunContext, RunInput};
-use crate::format::{ContentMode, FromRefs};
+use crate::format::{FromRefs, KnowledgeOrigin};
 use crate::layout::Layout;
 use crate::snapshot::{Resolver, snapshot_filter};
 use crate::workspace::{Pair, Workspace};
 
-/// Outcome of attempting to reproduce one pair's adopted knowledge.
+/// Reproducibility of one pair's adopted knowledge.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(tag = "outcome", rename_all = "snake_case")]
-pub enum ReproductionOutcome {
+#[serde(tag = "status", rename_all = "snake_case")]
+pub enum Reproducibility {
     /// Re-executing the recorded method produced byte-for-byte identical content.
     Reproduced {
         /// Verified content identity.
@@ -34,7 +34,7 @@ pub enum ReproductionOutcome {
         /// Newly produced content identity.
         actual: ObjectId,
     },
-    /// Knowledge cannot be reproduced (e.g., manual/editable subject, missing inputs,
+    /// Knowledge cannot be reproduced (e.g., manually written subject, missing inputs,
     /// reproduce lifecycle without `reproduce.run`, or failed execution).
     NonReproducible {
         /// Why reproduction could not complete.
@@ -49,16 +49,16 @@ pub struct PairReproduction {
     pub id: String,
     /// Command name, when applicable.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub production: Option<String>,
-    /// Reproduction outcome.
+    pub command: Option<String>,
+    /// Reproducibility verification status.
     #[serde(flatten)]
-    pub outcome: ReproductionOutcome,
+    pub status: Reproducibility,
 }
 
 /// Aggregate result of [`crate::Project::reproduce`].
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct ReproductionReport {
-    /// Per-pair reproduction outcomes.
+    /// Per-pair reproduction results.
     pub results: Vec<PairReproduction>,
 }
 
@@ -67,7 +67,7 @@ impl ReproductionReport {
     pub fn has_mismatches(&self) -> bool {
         self.results
             .iter()
-            .any(|r| matches!(r.outcome, ReproductionOutcome::Mismatch { .. }))
+            .any(|r| matches!(r.status, Reproducibility::Mismatch { .. }))
     }
 
     /// Whether every checked pair reproduced identically.
@@ -76,7 +76,7 @@ impl ReproductionReport {
             && self
                 .results
                 .iter()
-                .all(|r| matches!(r.outcome, ReproductionOutcome::Reproduced { .. }))
+                .all(|r| matches!(r.status, Reproducibility::Reproduced { .. }))
     }
 }
 
@@ -99,16 +99,16 @@ fn reproduce_pair(
     resolver: &Resolver<'_>,
     pair: &Pair,
 ) -> Result<PairReproduction> {
-    let non_reproducible = |production: Option<String>, reason: String| PairReproduction {
+    let non_reproducible = |command: Option<String>, reason: String| PairReproduction {
         id: pair.id.clone(),
-        production,
-        outcome: ReproductionOutcome::NonReproducible { reason },
+        command,
+        status: Reproducibility::NonReproducible { reason },
     };
 
-    if pair.file.content_mode() == ContentMode::Editable {
+    if pair.file.origin() == KnowledgeOrigin::Written {
         return Ok(non_reproducible(
             None,
-            "editable subject has no automated generation method".into(),
+            "written subject has no automated generation method".into(),
         ));
     }
     let Some((entry, cmd_name, Some(cmd))) = pair.file.subject_producer() else {
@@ -118,7 +118,7 @@ fn reproduce_pair(
         ));
     };
     let prod_name = Some(cmd_name.to_owned());
-    let state = pair.file.state();
+    let state = pair.state();
     let Some(content) = &state.content else {
         return Ok(non_reproducible(
             prod_name,
@@ -260,15 +260,15 @@ fn reproduce_pair(
             ));
         }
     };
-    let outcome = if actual == expected {
-        ReproductionOutcome::Reproduced { snapshot: actual }
+    let status = if actual == expected {
+        Reproducibility::Reproduced { snapshot: actual }
     } else {
-        ReproductionOutcome::Mismatch { expected, actual }
+        Reproducibility::Mismatch { expected, actual }
     };
     Ok(PairReproduction {
         id: pair.id.clone(),
-        production: prod_name,
-        outcome,
+        command: prod_name,
+        status,
     })
 }
 

@@ -1,5 +1,5 @@
-//! Opaque evaluation & derived records tied to evidence inputs, with confidentiality propagation
-//! and public history links.
+//! Opaque derived records and snapshot retention tied to evidence inputs, with confidentiality
+//! propagation and public history links.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read as _;
@@ -10,7 +10,8 @@ use evidence_ledger::objects::Storage;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::format::{ObjectId, RefVersion, Selector, SnapshotStorage};
+use crate::format::{ObjectId, RefVersion, Selector};
+use crate::state::SnapshotStorage;
 use crate::layout::Layout;
 use crate::snapshot::Resolver;
 use crate::workspace::Workspace;
@@ -58,9 +59,9 @@ impl SelectedSpan {
     }
 }
 
-/// One stored evaluation or derived record returned by [`crate::Project::evaluations`].
+/// One stored derived record returned by [`crate::Project::derived_records`].
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct EvaluationRecord {
+pub struct DerivedRecord {
     /// Owning namespace (e.g. an extension name).
     pub namespace: String,
     /// Evidence IDs owning this record.
@@ -74,7 +75,7 @@ pub struct EvaluationRecord {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub(crate) struct Attachment {
+pub(crate) struct DerivedEntry {
     pub(crate) namespace: String,
     pub(crate) owners: BTreeSet<String>,
     pub(crate) object: SnapshotRef,
@@ -82,12 +83,12 @@ pub(crate) struct Attachment {
 }
 
 fn index_path(layout: &Layout) -> PathBuf {
-    layout.meta_dir().join("private").join("attachments.json")
+    layout.meta_dir().join("private").join("derived.json")
 }
 
-pub(crate) fn load(layout: &Layout) -> Result<Vec<Attachment>> {
+pub(crate) fn load(layout: &Layout) -> Result<Vec<DerivedEntry>> {
     let path = index_path(layout);
-    let bytes = if let Some(bytes) = layout.index().get("attachments", "all")? {
+    let bytes = if let Some(bytes) = layout.index().get("derived", "all")? {
         bytes
     } else {
         match std::fs::read(&path) {
@@ -109,7 +110,7 @@ pub(crate) fn load_retentions(layout: &Layout) -> Result<Retentions> {
 }
 
 pub(crate) fn roots(
-    index: &[Attachment],
+    index: &[DerivedEntry],
 ) -> impl Iterator<Item = (ObjectId, Option<Storage>)> + '_ {
     index.iter().flat_map(|entry| {
         std::iter::once(entry.object)
@@ -129,11 +130,11 @@ pub(crate) fn retention_roots(
         .map(SnapshotRef::root)
 }
 
-pub(crate) fn evaluations(
+pub(crate) fn records(
     layout: &Layout,
     owner: &str,
     namespace: &str,
-) -> Result<Vec<EvaluationRecord>> {
+) -> Result<Vec<DerivedRecord>> {
     let mut results = Vec::new();
     let mut seen = BTreeSet::new();
     let store = layout.store()?;
@@ -150,7 +151,7 @@ pub(crate) fn evaluations(
         {
             Ok(bytes) => {
                 seen.insert(entry.object.snapshot);
-                results.push(EvaluationRecord {
+                results.push(DerivedRecord {
                     namespace: entry.namespace,
                     owners: entry.owners,
                     object: entry.object,
@@ -166,15 +167,15 @@ pub(crate) fn evaluations(
             }
         }
     }
-    // Also surface public linked evaluations synced via the ledger history.
-    if let Ok(links) = crate::distributed::linked_objects(layout, owner, Some(namespace)) {
+    // Also surface public linked derived records synced via the ledger history.
+    if let Ok(links) = crate::history::linked_objects(layout, owner, Some(namespace)) {
         for (id, manifest) in links {
             if !seen.insert(id) {
                 continue;
             }
             match read_link(layout, id, manifest) {
                 Ok(bytes) => {
-                    results.push(EvaluationRecord {
+                    results.push(DerivedRecord {
                         namespace: namespace.to_owned(),
                         owners: BTreeSet::from([owner.to_owned()]),
                         object: SnapshotRef {
@@ -198,7 +199,7 @@ pub(crate) type NamespacedLinks = BTreeMap<String, ObjectLinks>;
 
 pub(crate) fn publish(
     layout: &Layout,
-    index: &[Attachment],
+    index: &[DerivedEntry],
     pair: &Pair,
     mut known: impl FnMut(&str, ObjectId) -> Result<bool>,
     objects: &evidence_ledger::SharedObjects,
@@ -259,7 +260,7 @@ pub struct RecordTransaction<'a> {
     pub(crate) layout: &'a Layout,
     pub(crate) ws: &'a Workspace,
     files: BTreeMap<PathBuf, Vec<u8>>,
-    attachments: Vec<Attachment>,
+    derived: Vec<DerivedEntry>,
     retentions: BTreeMap<(String, String), Vec<SnapshotRef>>,
 }
 
@@ -272,11 +273,6 @@ impl RecordTransaction<'_> {
     /// The pair with this ID in the locked worktree.
     pub fn pair(&self, id: &str) -> Option<&Pair> {
         self.ws.get(id)
-    }
-
-    /// Computes the canonical fingerprint of an evidence entry definition using Core's rules.
-    pub fn claim_fingerprint(&self, entry: &crate::format::EvidenceEntry) -> ObjectId {
-        crate::fingerprint::evidence_entry(entry)
     }
 
     /// Resolves and freezes the present version of `evidence` (file or directory) in the store.
@@ -410,24 +406,11 @@ impl RecordTransaction<'_> {
         Ok(())
     }
 
-    /// Records an immutable evaluation report linked to `owners` and exact `inputs`.
+    /// Adopts opaque derived bytes with their owners and exact input versions.
     ///
     /// Confidentiality propagates automatically from `inputs`: public only when every input
-    /// is verified public; confidential otherwise.
-    pub fn record_evaluation(
-        &mut self,
-        namespace: &str,
-        owners: BTreeSet<String>,
-        bytes: &[u8],
-        inputs: Vec<SnapshotRef>,
-    ) -> Result<SnapshotRef> {
-        self.record_attachment(namespace, owners, bytes, inputs)
-    }
-
-    /// Adopts opaque bytes with their owners and exact input versions.
-    ///
-    /// Missing inputs stop adoption. Unknown storage classes force local encryption.
-    pub fn record_attachment(
+    /// is verified public; confidential otherwise. Missing inputs stop adoption.
+    pub fn record_derived(
         &mut self,
         namespace: &str,
         owners: BTreeSet<String>,
@@ -450,10 +433,10 @@ impl RecordTransaction<'_> {
                 )));
             }
         }
-        self.stage_attachment(namespace, owners, bytes, inputs)
+        self.stage_derived(namespace, owners, bytes, inputs)
     }
 
-    fn stage_attachment(
+    fn stage_derived(
         &mut self,
         namespace: &str,
         owners: BTreeSet<String>,
@@ -466,7 +449,7 @@ impl RecordTransaction<'_> {
             || owners.iter().any(|id| self.pair(id).is_none())
         {
             return Err(Error::Invalid(
-                "an attachment requires a namespace, owners and inputs".into(),
+                "a derived record requires a namespace, owners and inputs".into(),
             ));
         }
         let mut seen = std::collections::HashSet::new();
@@ -484,7 +467,7 @@ impl RecordTransaction<'_> {
             snapshot,
             storage: Some(storage),
         };
-        self.attachments.push(Attachment {
+        self.derived.push(DerivedEntry {
             namespace: namespace.into(),
             owners,
             object,
@@ -507,11 +490,11 @@ pub(crate) fn transact<T>(
         layout,
         ws: &ws,
         files: BTreeMap::new(),
-        attachments: Vec::new(),
+        derived: Vec::new(),
         retentions: BTreeMap::new(),
     };
     let value = action(&mut record)?;
-    let mut tx = layout.journal().begin("attachments")?;
+    let mut tx = layout.journal().begin("derived")?;
     if !record.retentions.is_empty() {
         let mut retentions = load_retentions(layout)?;
         for ((namespace, owner), inputs) in record.retentions {
@@ -526,24 +509,24 @@ pub(crate) fn transact<T>(
         let bytes = serde_json::to_vec(&retentions).map_err(|e| Error::Invalid(e.to_string()))?;
         tx.stage_index(&layout.index(), "retentions", "all", Some(&bytes))?;
     }
-    if !record.attachments.is_empty() {
+    if !record.derived.is_empty() {
         let mut index = load(layout)?;
         let mut owners = BTreeSet::new();
-        for attachment in record.attachments {
-            if !index.contains(&attachment) {
-                owners.extend(attachment.owners.iter().cloned());
-                index.push(attachment);
+        for entry in record.derived {
+            if !index.contains(&entry) {
+                owners.extend(entry.owners.iter().cloned());
+                index.push(entry);
             }
         }
         if !owners.is_empty() {
             let bytes = serde_json::to_vec(&index).map_err(|e| Error::Invalid(e.to_string()))?;
-            tx.stage_index(&layout.index(), "attachments", "all", Some(&bytes))?;
+            tx.stage_index(&layout.index(), "derived", "all", Some(&bytes))?;
             let old = index_path(layout);
             if old.exists() {
                 tx.stage_delete(&old);
             }
             let staged = layout.staging(&mut tx)?;
-            let mut work = crate::distributed::Worktree::open(&staged)?;
+            let mut work = crate::history::Worktree::open(&staged)?;
             let mut locks = crate::adoption::AdoptedSubjects::load(layout)?;
             let skip = ws
                 .pairs()
@@ -569,7 +552,8 @@ mod tests {
     use std::collections::BTreeSet;
     use std::fs;
 
-    use crate::format::{RefVersion, SnapshotStorage};
+    use crate::format::RefVersion;
+    use crate::state::SnapshotStorage;
     use crate::{Error, PinOptions, Project};
 
     #[test]
@@ -616,15 +600,15 @@ mod tests {
                     Err(Error::Invalid(_))
                 ));
                 // Valid companion file inside worktree succeeds
-                tx.stage_file(&root.join("note.asse"), b"{}".to_vec())?;
+                tx.stage_file(&root.join("note.sidecar"), b"{}".to_vec())?;
                 Ok(())
             })
             .unwrap();
-        assert_eq!(fs::read(root.join("note.asse")).unwrap(), b"{}");
+        assert_eq!(fs::read(root.join("note.sidecar")).unwrap(), b"{}");
     }
 
     #[test]
-    fn record_attachment_propagates_confidentiality_and_validates_inputs() {
+    fn record_derived_propagates_confidentiality_and_validates_inputs() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
         let mut project = Project::init(root).unwrap();
@@ -662,16 +646,16 @@ mod tests {
                 let (span, _) = tx.select_span("pub", RefVersion::Current, None, None)?;
                 let snap = span.version();
                 assert!(matches!(
-                    tx.record_attachment("Bad Namespace", pub_owner.clone(), b"{}", vec![snap]),
+                    tx.record_derived("Bad Namespace", pub_owner.clone(), b"{}", vec![snap]),
                     Err(Error::Invalid(_))
                 ));
                 assert!(matches!(
-                    tx.record_attachment("eval", BTreeSet::new(), b"{}", vec![snap]),
+                    tx.record_derived("derived", BTreeSet::new(), b"{}", vec![snap]),
                     Err(Error::Invalid(_))
                 ));
                 assert!(matches!(
-                    tx.record_attachment(
-                        "eval",
+                    tx.record_derived(
+                        "derived",
                         BTreeSet::from(["ghost".to_owned()]),
                         b"{}",
                         vec![snap],
@@ -679,25 +663,25 @@ mod tests {
                     Err(Error::Invalid(_))
                 ));
                 assert!(matches!(
-                    tx.record_attachment("eval", pub_owner.clone(), b"{}", vec![]),
+                    tx.record_derived("derived", pub_owner.clone(), b"{}", vec![]),
                     Err(Error::Invalid(_))
                 ));
                 // Missing input snapshot produces Error::Conflict
                 let mut bogus = snap;
                 bogus.snapshot = evidence_ledger::objects::ObjectId::of(b"never-stored");
                 assert!(matches!(
-                    tx.record_attachment("eval", pub_owner.clone(), b"{}", vec![bogus]),
+                    tx.record_derived("derived", pub_owner.clone(), b"{}", vec![bogus]),
                     Err(Error::Conflict(_))
                 ));
                 Ok(snap)
             })
             .unwrap();
 
-        // All-plain input => public attachment
+        // All-plain input => public derived record
         let stored_pub = project
             .record(|tx| {
-                tx.record_attachment(
-                    "eval-pub",
+                tx.record_derived(
+                    "derived-pub",
                     pub_owner.clone(),
                     br#"{"ok":true}"#,
                     vec![pub_snap],
@@ -706,12 +690,12 @@ mod tests {
             .unwrap();
         assert_eq!(stored_pub.storage, Some(SnapshotStorage::Plain));
 
-        // Confidential input => forced encrypted attachment
+        // Confidential input => forced encrypted derived record
         let stored_priv = project
             .record(|tx| {
                 let (span, _) = tx.select_span("priv", RefVersion::Current, None, None)?;
-                tx.record_attachment(
-                    "eval-priv",
+                tx.record_derived(
+                    "derived-priv",
                     priv_owner.clone(),
                     br#"{"secret":true}"#,
                     vec![pub_snap, span.version()],
@@ -720,13 +704,13 @@ mod tests {
             .unwrap();
         assert_eq!(stored_priv.storage, Some(SnapshotStorage::Encrypted));
 
-        // Unknown input storage (None) => forced encrypted attachment
+        // Unknown input storage (None) => forced encrypted derived record
         let mut unknown_input = pub_snap;
         unknown_input.storage = None;
         let stored_unknown = project
             .record(|tx| {
-                tx.record_attachment(
-                    "eval-unk",
+                tx.record_derived(
+                    "derived-unk",
                     pub_owner.clone(),
                     br#"{"unknown":true}"#,
                     vec![unknown_input],
@@ -736,11 +720,11 @@ mod tests {
         assert_eq!(stored_unknown.storage, Some(SnapshotStorage::Encrypted));
 
         assert_eq!(
-            project.evaluations("pub", "eval-pub").unwrap()[0].bytes,
+            project.derived_records("pub", "derived-pub").unwrap()[0].bytes,
             br#"{"ok":true}"#
         );
         assert_eq!(
-            project.evaluations("priv", "eval-priv").unwrap()[0].bytes,
+            project.derived_records("priv", "derived-priv").unwrap()[0].bytes,
             br#"{"secret":true}"#
         );
     }

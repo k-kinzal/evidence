@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use evidence_wiki::agents::{Scheduler, last_log, records, run};
+use evidence_wiki::agents::{Scheduler, last_log, run, runs};
 use evidence_wiki::config::AgentConfig;
 
 fn agent(name: &str, script: &str) -> AgentConfig {
@@ -23,7 +23,7 @@ fn agent(name: &str, script: &str) -> AgentConfig {
 fn timeout_logs_record_the_duration_and_prune_only_the_oldest_logs() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
-    let logs = root.join(".evidence/wiki/logs/slow");
+    let logs = root.join(".evidence-wiki/logs/slow");
     std::fs::create_dir_all(&logs).unwrap();
     for second in 0..20 {
         std::fs::write(
@@ -42,7 +42,7 @@ fn timeout_logs_record_the_duration_and_prune_only_the_oldest_logs() {
     let log = last_log(root, "slow", 10_000).unwrap();
     assert!(log.contains("# killed after 1s\n"), "{log}");
     assert!(log.ends_with(" (timeout)\n"), "{log}");
-    assert_eq!(records(root)["slow"], record);
+    assert_eq!(runs(root)["slow"], record);
     assert!(!logs.join("20000101T000000Z.log").exists());
     assert_eq!(
         std::fs::read_to_string(logs.join("20000101T000001Z.log")).unwrap(),
@@ -126,7 +126,7 @@ fn scheduler_serializes_startup_and_manual_runs_and_drops_removed_jobs() {
             !s.queued && s.running.is_none() && s.last.as_ref().is_some_and(|r| r.ok)
         })
     });
-    let records = records(root);
+    let records = runs(root);
     assert_eq!(records.len(), 2);
     assert_eq!(records["startup"].reason, "start");
     assert_eq!(records["manual"].reason, "manual");
@@ -146,13 +146,13 @@ fn startup_respects_recent_runs_and_deduplicates_already_queued_agents() {
     recent.at_start = true;
     let prior = run(root, &recent, "manual", &BTreeMap::new()).unwrap();
     assert!(prior.ok);
-    let mut history = records(root);
+    let mut history = runs(root);
     let overdue_run = history.get_mut("overdue").unwrap();
     overdue_run.started = "2000-01-01T00:00:00Z".parse().unwrap();
     overdue_run.finished = Some("2000-01-01T00:00:01Z".parse().unwrap());
     let old_start = overdue_run.started;
     std::fs::write(
-        root.join(".evidence/wiki/agents.json"),
+        root.join(".evidence-wiki/agents.json"),
         serde_json::to_vec(&history).unwrap(),
     )
     .unwrap();
@@ -187,7 +187,7 @@ fn startup_respects_recent_runs_and_deduplicates_already_queued_agents() {
         assert!(Instant::now() < deadline, "{status:?}");
         std::thread::sleep(Duration::from_millis(20));
     }
-    let saved = records(root);
+    let saved = runs(root);
     assert_eq!(saved["recent"], prior);
     assert!(!saved.contains_key("unscheduled"));
     assert_eq!(saved["queued"].reason, "manual");

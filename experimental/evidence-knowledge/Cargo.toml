@@ -19,7 +19,6 @@ percent-encoding.workspace = true
 schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-span-select.workspace = true
 tempfile.workspace = true
 
 [target.'cfg(unix)'.dependencies]

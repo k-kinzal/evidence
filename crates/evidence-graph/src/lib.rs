@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 /// Version of the `--json` output envelope produced by `evidence-graph`.
 pub const JSON_VERSION: u32 = 1;
 
-/// Request passed to [`GraphExtension`].
+/// Request passed to [`Graph`].
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GraphRequest {
     /// Optional GQL query string; when `None`, the full graph is returned.
@@ -22,9 +22,9 @@ pub struct GraphRequest {
 
 /// Extension implementation exposing read-only property graph inspection and GQL queries.
 #[derive(Debug, Clone, Copy, Default)]
-pub struct GraphExtension;
+pub struct Graph;
 
-impl Extension for GraphExtension {
+impl Extension for Graph {
     type Request = GraphRequest;
     type Response = GraphReport;
     type Error = anyhow::Error;
@@ -101,14 +101,14 @@ mod tests {
         )
         .unwrap();
 
-        let full = GraphExtension
+        let full = Graph
             .call(dir.path(), GraphRequest { query: None })
             .unwrap();
         assert!(full.nodes.iter().any(|n| n.id == "raw"));
         assert!(full.nodes.iter().any(|n| n.id == "note"));
         assert!(full.edges.iter().any(|e| e.labels[0] == "CITES"));
 
-        let projected = GraphExtension
+        let projected = Graph
             .call(
                 dir.path(),
                 GraphRequest {

@@ -11,7 +11,7 @@ use jiff::Timestamp;
 use serde::Serialize;
 
 use crate::add::{self, AddOptions};
-use crate::attachments::EvaluationRecord;
+use crate::derived::DerivedRecord;
 use crate::error::{Error, Result};
 use crate::format::{Diagnostic, ObjectId};
 use crate::graph::GraphReport;
@@ -146,35 +146,6 @@ impl Project {
         self.layout.relative(path)
     }
 
-    /// Registers extension runtime paths in the metadata directory's Git ignore rules.
-    pub fn ignore_runtime_paths(&mut self, paths: &[&str]) -> Result<bool> {
-        let mut patterns = Vec::new();
-        for &path in paths {
-            if !evidence_ledger::portable_path(path.trim_end_matches('/'))
-                || !path
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b"/._-".contains(&b))
-            {
-                return Err(Error::Invalid(format!(
-                    "invalid extension runtime path {path}"
-                )));
-            }
-            patterns.extend_from_slice(path.as_bytes());
-            patterns.push(b'\n');
-        }
-        let _lock = self.layout.lock()?;
-        let journal = self.layout.journal();
-        journal.recover()?;
-        let ignore = self.layout.meta_dir().join(".gitignore");
-        let Some(next) = crate::layout::missing_rules(&ignore, &patterns)? else {
-            return Ok(false);
-        };
-        let mut tx = journal.begin("extension-rules")?;
-        tx.stage_bytes(&ignore, &next)?;
-        tx.commit()?;
-        Ok(true)
-    }
-
     /// Effective configuration and where each value came from.
     pub fn config(&self) -> &LoadedConfig {
         self.layout.config()
@@ -266,14 +237,14 @@ impl Project {
         &mut self,
         action: impl FnOnce(&mut crate::RecordTransaction<'_>) -> Result<T>,
     ) -> Result<T> {
-        let value = crate::attachments::transact(&self.layout, self.now(), action)?;
+        let value = crate::derived::transact(&self.layout, self.now(), action)?;
         self.reload()?;
         Ok(value)
     }
 
-    /// Lists stored evaluation or derived records for `owner` in `namespace`.
-    pub fn evaluations(&self, owner: &str, namespace: &str) -> Result<Vec<EvaluationRecord>> {
-        crate::attachments::evaluations(&self.layout, owner, namespace)
+    /// Lists stored derived records for `owner` in `namespace`.
+    pub fn derived_records(&self, owner: &str, namespace: &str) -> Result<Vec<DerivedRecord>> {
+        crate::derived::records(&self.layout, owner, namespace)
     }
 
     /// Timestamp used by operations on this project.
@@ -321,20 +292,21 @@ impl Project {
 
     /// IDs whose current worktree content is safe to publish.
     pub fn public_subjects(&self) -> std::collections::HashSet<&str> {
-        use crate::format::{ContentMode, SnapshotStorage};
+        use crate::format::KnowledgeOrigin;
+        use crate::state::SnapshotStorage;
         let resolver = crate::snapshot::Resolver::new(&self.ws);
         self.pairs()
             .iter()
             .filter(|pair| {
                 !pair.outside_project
                     && crate::replay::safe_subject(self.root(), &pair.subject_path)
-                    && match pair.file.content_mode() {
-                        ContentMode::Editable => {
+                    && match pair.file.origin() {
+                        KnowledgeOrigin::Written => {
                             crate::storage_policy::editable(&resolver, pair)
                                 == Ok(SnapshotStorage::Plain)
                         }
-                        ContentMode::Produced => {
-                            let state = pair.file.state();
+                        KnowledgeOrigin::Generated => {
+                            let state = pair.state();
                             state.pending.is_none()
                                 && state.content.as_ref().is_some_and(|content| {
                                     content.storage == SnapshotStorage::Plain
@@ -374,7 +346,7 @@ impl Project {
     ) -> Result<String> {
         let inspect = self.inspect();
         let version = inspect.subject(id, crate::format::RefVersion::Revision(revision))?;
-        if public_only && version.storage() != Some(crate::format::SnapshotStorage::Plain) {
+        if public_only && version.storage() != Some(crate::state::SnapshotStorage::Plain) {
             return Err(Error::NotFound(format!("{id}@{revision}")));
         }
         version.text(path)
@@ -422,16 +394,16 @@ impl Project {
 
     /// Fetches peer records, restores accepted snapshots, and runs due and stale pairs.
     pub fn update(&mut self, opts: &UpdateOptions) -> Result<UpdateReport> {
-        self.update_with_sync(opts, &crate::distributed::SyncOptions::default())
+        self.update_with_sync(opts, &crate::history::SyncOptions::default())
     }
 
     /// Updates with explicit synchronization options.
     pub fn update_with_sync(
         &mut self,
         opts: &UpdateOptions,
-        sync: &crate::distributed::SyncOptions,
+        sync: &crate::history::SyncOptions,
     ) -> Result<UpdateReport> {
-        let report = crate::distributed::update(&self.layout, &self.cwd, self.now(), opts, sync)?;
+        let report = crate::history::update(&self.layout, &self.cwd, self.now(), opts, sync)?;
         if !opts.dry_run {
             self.reload()?;
         }
@@ -445,7 +417,7 @@ impl Project {
 
     /// Records pins, with an option to work offline.
     pub fn pin_with_sync(&mut self, opts: &PinOptions, offline: bool) -> Result<PinReport> {
-        let report = crate::distributed::pin(&self.layout, &self.cwd, self.now(), opts, offline)?;
+        let report = crate::history::pin(&self.layout, &self.cwd, self.now(), opts, offline)?;
         if !opts.dry_run {
             self.reload()?;
         }
@@ -453,49 +425,49 @@ impl Project {
     }
 
     /// Sends recorded versions and available shared snapshots to a named peer.
-    pub fn push(&self, remote: Option<&str>) -> Result<crate::distributed::SyncReport> {
-        crate::distributed::push(&self.layout, remote)
+    pub fn push(&self, remote: Option<&str>) -> Result<crate::history::SyncReport> {
+        crate::history::push(&self.layout, remote)
     }
 
     /// Reports local-only snapshots and distributed conflicts.
-    pub fn distributed_status(&self) -> Result<Vec<crate::distributed::Issue>> {
-        crate::distributed::status(&self.layout, &self.ws)
+    pub fn distributed_status(&self) -> Result<Vec<crate::history::SyncIssue>> {
+        crate::history::status(&self.layout, &self.ws)
     }
 
     /// Lists the current branch and the known branch names.
     pub fn branches(&self) -> Result<(String, std::collections::BTreeSet<String>)> {
-        crate::distributed::branches(&self.layout)
+        crate::history::branches(&self.layout)
     }
 
     /// Creates or removes a local branch.
     pub fn change_branch(&mut self, name: &str, delete: bool) -> Result<()> {
-        crate::distributed::change_branch(&self.layout, name, delete, self.now())?;
+        crate::history::change_branch(&self.layout, name, delete, self.now())?;
         self.reload()
     }
 
     /// Switches the working tree to the named branch.
     pub fn switch_branch(&mut self, name: &str) -> Result<()> {
-        crate::distributed::switch(&self.layout, name)?;
+        crate::history::switch(&self.layout, name)?;
         self.reload()
     }
 
     /// Integrates versions from the named branch into the current branch.
-    pub fn merge_branch(&mut self, name: &str) -> Result<Vec<crate::distributed::Issue>> {
-        let result = crate::distributed::merge(&self.layout, name)?;
+    pub fn merge_branch(&mut self, name: &str) -> Result<Vec<crate::history::SyncIssue>> {
+        let result = crate::history::merge(&self.layout, name)?;
         self.reload()?;
         Ok(result)
     }
 
     /// Writes conflict markers for editing or resolves the conflict by adopting a parent.
     pub fn resolve_version(&mut self, id: &str, side: Option<&str>) -> Result<Option<ObjectId>> {
-        let result = crate::distributed::resolve(&self.layout, id, side, self.now())?;
+        let result = crate::history::resolve(&self.layout, id, side, self.now())?;
         self.reload()?;
         Ok(result)
     }
 
     /// Copies an earlier version into a new record.
     pub fn revert_version(&mut self, id: &str, version: Option<&str>) -> Result<ObjectId> {
-        let result = crate::distributed::revert(&self.layout, id, version, self.now())?;
+        let result = crate::history::revert(&self.layout, id, version, self.now())?;
         self.reload()?;
         Ok(result)
     }
@@ -506,18 +478,18 @@ impl Project {
         id: &str,
         branch: Option<&str>,
         all: bool,
-    ) -> Result<Vec<crate::distributed::LogEntry>> {
-        crate::distributed::log(&self.layout, id, branch, all)
+    ) -> Result<Vec<crate::history::LogEntry>> {
+        crate::history::log(&self.layout, id, branch, all)
     }
 
     /// Compares two versions, or compares a recorded version with the working tree.
-    pub fn version_diff(&self, a: &str, b: Option<&str>) -> Result<crate::distributed::Difference> {
-        crate::distributed::diff(&self.layout, a, b)
+    pub fn version_diff(&self, a: &str, b: Option<&str>) -> Result<crate::history::Difference> {
+        crate::history::diff(&self.layout, a, b)
     }
 
     /// Verifies and collects unreferenced objects in the local object and record stores.
-    pub fn gc(&mut self) -> Result<crate::distributed::GcReport> {
-        let report = crate::distributed::gc(&self.layout)?;
+    pub fn gc(&mut self) -> Result<crate::history::GcReport> {
+        let report = crate::history::gc(&self.layout)?;
         self.reload()?;
         Ok(report)
     }
@@ -610,7 +582,7 @@ impl Project {
 
     /// Checks that every stored object still matches its id.
     pub fn verify_store(&self) -> Result<StoreCheck> {
-        crate::distributed::verify(&self.layout)
+        crate::history::verify(&self.layout)
     }
 
     /// Removes objects no evidence file refers to. Snapshots referenced only by history are
@@ -640,7 +612,7 @@ impl Project {
             }
         };
         let ledger = self.layout.ledger();
-        let line = crate::distributed::current_line(&self.layout).ok();
+        let line = crate::history::current_line(&self.layout).ok();
         stamp(self.layout.root());
         stamp(self.layout.index().path());
         for (_, path) in self.layout.config().files() {
@@ -668,7 +640,7 @@ impl Project {
 
     /// Whether this project stores peer records without a working tree for subjects.
     pub fn is_bare(&self) -> bool {
-        crate::distributed::bare(self.root())
+        crate::history::bare(self.root())
     }
 }
 

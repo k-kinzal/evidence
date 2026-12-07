@@ -1,13 +1,11 @@
 # span-select
 
-Select, extract, and re-anchor ranges of text documents, and compute line coverage from a
-set of ranges.
+Select, extract, and re-anchor ranges of text documents.
 
-**Role in Evidence:** this crate supplies three things to the rest of Evidence:
+**Role in Evidence:** this crate supplies two things to Evidence Core:
 
 - evidence entries (`at = "heading:## Findings"`) and references into other evidence
   (`"findings.json#json:/findings/12"`) resolve with these selectors;
-- `evidence assess coverage` is computed with `Coverage`;
 - moved text is found again with `find_unique`.
 
 This crate is generic: it knows nothing about evidence files.
@@ -44,11 +42,6 @@ pointer it represents the parsed value. For CSV and TSV it represents decoded fi
 - **Re-anchoring:** `find_unique(text, needle)` finds previously selected text after the
   document was edited. It returns an error if the text is not found, or is found more than
   once.
-- **Coverage:** `Coverage::new(text, spans)` assigns each line the status of the spans
-  covering it. You choose the status type; where several spans overlap, the highest status
-  wins. It also provides:
-  - `counts` / `ratio` for totals;
-  - `segments` for contiguous runs of lines with the same status.
 - **`LineIndex`:** fast conversion between byte offsets and line numbers.
 
 ## Example

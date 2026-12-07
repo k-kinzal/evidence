@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-use evidence_client::{ClaimHealth, Client, Health, Relation};
+use evidence_client::{ClaimState, Client, Currency, Relation};
 
 use super::{Detail, Excerpt, Operation, Preview, Tab, Workspace, detail, excerpt, preview};
 
@@ -119,11 +119,14 @@ stdout = true
         ),
     );
     for dry_run in [true, false] {
-        let outcome = update(None, dry_run).run(root).unwrap();
-        assert!(outcome.needs_attention);
-        assert!(outcome.summary.ends_with("1 definition diagnostic"));
-        assert_eq!(outcome.data["diagnostics"][0]["code"], "placeholder");
-        assert_eq!(outcome.data["runs"], serde_json::json!([]));
+        let report = update(None, dry_run).run(root).unwrap();
+        assert!(report.needs_attention);
+        assert!(report.summary.ends_with("1 definition diagnostic"));
+        let super::ReportDetail::Update(update_report) = report.detail else {
+            panic!("expected update report");
+        };
+        assert_eq!(update_report.diagnostics[0].code, "placeholder");
+        assert!(update_report.runs.is_empty());
     }
     let workspace = Workspace::load(root).unwrap();
     assert!(
@@ -155,10 +158,13 @@ fn browse_preview_update_pin_and_review_a_changed_citation() {
     );
 
     let plan = update(Some("total"), true).run(root).unwrap();
-    assert_eq!(plan.data["runs"][0]["id"], "total");
+    let super::ReportDetail::Update(plan_report) = plan.detail else {
+        panic!("expected update plan report");
+    };
+    assert_eq!(plan_report.runs[0].id, "total");
     assert!(!root.join("total.txt").exists());
     let applied = update(Some("total"), false).run(root).unwrap();
-    assert!(!applied.needs_attention, "{}", applied.data);
+    assert!(!applied.needs_attention, "{:?}", applied.detail);
     assert_eq!(
         fs::read_to_string(root.join("total.txt")).unwrap(),
         "2026: 18\n"
@@ -173,7 +179,7 @@ fn browse_preview_update_pin_and_review_a_changed_citation() {
     let workspace = Workspace::load(root).unwrap();
     assert_eq!(workspace.rows["brief"].title, "Rainfall summary");
     assert_eq!(workspace.rows["brief"].tags, vec!["weather"]);
-    assert_eq!(workspace.rows["brief"].health, Some(Health::Stale));
+    assert_eq!(workspace.rows["brief"].health, Some(Currency::Stale));
     let Detail::Pair {
         pair,
         description,
@@ -187,11 +193,11 @@ fn browse_preview_update_pin_and_review_a_changed_citation() {
     assert_eq!(description.as_deref(), Some("Annual rainfall summary"));
     assert_eq!(author.as_deref(), Some("analyst"));
     assert_eq!(tags, vec!["weather"]);
-    assert_eq!(pair.status.claims[0].health, ClaimHealth::Stale);
+    assert_eq!(pair.status.claims[0].state, ClaimState::Stale);
     let citation = pair.definition.citation("rainfall").unwrap();
     let refs = citation.from.refs();
     assert_eq!(resolved_targets[refs[0].target()], "source");
-    let pin = &pair.definition.state().pins["rainfall"];
+    let pin = &pair.state().pins["rainfall"];
     let current = pair.status.claims[0].references[0]
         .snapshot
         .as_deref()
@@ -317,7 +323,7 @@ fn branches_peers_and_diffs_use_the_durable_records() {
     }
     .run(root)
     .unwrap();
-    assert!(!outcome.needs_attention, "{}", outcome.data);
+    assert!(!outcome.needs_attention, "{:?}", outcome.detail);
     let copy = Workspace::load(&destination).unwrap();
     assert!(copy.rows.contains_key("brief"));
     assert_eq!(copy.peers[0].0, "origin");

@@ -30,7 +30,7 @@ fn fixture() -> (tempfile::TempDir, Wiki) {
     evidence::Project::init(root).unwrap();
     write(
         root,
-        ".evidence/wiki.toml",
+        ".evidence-wiki/wiki.toml",
         "home = \"home\"\n[check]\nterm_pages = 2\n",
     );
     write(
@@ -295,7 +295,7 @@ fn wiki_health_reports_ambiguous_links_and_invalid_evidence_files() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     evidence::Project::init(root).unwrap();
-    write(root, ".evidence/wiki.toml", "home = 'home'\n");
+    write(root, ".evidence-wiki/wiki.toml", "home = 'home'\n");
     write(
         root,
         "wiki/home.md",
@@ -339,7 +339,7 @@ hidden = true
     assert_eq!(report.summary.pages, 4);
     assert_eq!(report.summary.articles, 4);
     let private = wiki.project().pair("private").unwrap();
-    assert_eq!(wiki.project().status(private).health.as_str(), "broken");
+    assert_eq!(wiki.project().status(private).currency.as_str(), "broken");
     assert!(report.stale.iter().all(|page| page.id != "private"));
     assert_eq!(report.ambiguous.len(), 1, "{report:?}");
     assert_eq!(report.ambiguous[0].name, "Shared name");
@@ -1462,14 +1462,14 @@ stdout = true
         ..evidence::UpdateOptions::default()
     };
     for (date, status) in [
-        ("2026-05-10T01:00:00Z", evidence::format::RunStatus::Changed),
+        ("2026-05-10T01:00:00Z", evidence::state::RunStatus::Changed),
         (
             "2026-05-11T01:00:00Z",
-            evidence::format::RunStatus::Unchanged,
+            evidence::state::RunStatus::Unchanged,
         ),
-        ("2026-05-12T01:00:00Z", evidence::format::RunStatus::Failed),
+        ("2026-05-12T01:00:00Z", evidence::state::RunStatus::Failed),
     ] {
-        if status == evidence::format::RunStatus::Failed {
+        if status == evidence::state::RunStatus::Failed {
             std::fs::remove_file(root.join("wiki/source.txt")).unwrap();
         }
         let mut project = evidence::Project::open(root)
@@ -1503,7 +1503,7 @@ stdout = true
 fn renders_text_directories_binary_and_missing_subjects_with_their_downloads() {
     let (dir, _) = fixture();
     let root = dir.path();
-    write(root, ".evidence/wiki.toml", "");
+    write(root, ".evidence-wiki/wiki.toml", "");
     write(root, "files/transcript.txt", "Line <&>\n");
     write(
         root,

@@ -13,7 +13,6 @@ anyhow.workspace = true
 clap.workspace = true
 evidence.workspace = true
 jiff.workspace = true
-span-select.workspace = true
 rustls.workspace = true
 rustls-native-certs = "0.8"
 schemars.workspace = true

@@ -4,18 +4,19 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
-use evidence::distributed::SyncOptions;
-use evidence::format::{RunStatus, Severity};
-use evidence::{ClaimHealth, Error, Health, Project, UpdateOptions};
+use evidence::SyncOptions;
+use evidence::format::Severity;
+use evidence::state::RunStatus;
+use evidence::{ClaimState, Error, Currency, Project, UpdateOptions};
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::registry::Store;
 
-/// Result of one controller pass over a working tree.
+/// Reconciled state of a working tree after one controller cycle.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum Outcome {
+pub enum ReconcileState {
     /// The Core reports current knowledge.
     Current,
     /// Some evidence still needs attention.
@@ -26,8 +27,8 @@ pub enum Outcome {
     Failed,
 }
 
-impl Outcome {
-    /// The outcome as shown by the control CLI.
+impl ReconcileState {
+    /// The state as shown by the control CLI.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Current => "current",
@@ -40,28 +41,28 @@ impl Outcome {
 
 /// A pair that needs attention according to Core after an update.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Finding {
+pub struct AttentionItem {
     /// Evidence ID.
     pub id: String,
-    /// Core's pair health.
-    pub health: String,
+    /// Core's pair currency.
+    pub currency: String,
     /// Claim IDs whose citations need review.
     pub claims: Vec<String>,
-    /// Schema diagnostics and failed production messages.
+    /// Schema diagnostics and failed command messages.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub reasons: Vec<String>,
 }
 
-/// Local summary of an update attempt.
+/// Summary of one reconciliation cycle over a working tree.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Pass {
-    /// Time when the pass finished.
+pub struct ReconcileCycle {
+    /// Time when the cycle finished.
     pub finished_at: Timestamp,
-    /// Result of the pass.
-    pub outcome: Outcome,
-    /// Number of productions attempted.
+    /// Resulting state of the working tree.
+    pub state: ReconcileState,
+    /// Number of commands attempted.
     pub runs: usize,
-    /// Number of failed productions.
+    /// Number of failed commands.
     pub failed_runs: usize,
     /// Count of records received from peers.
     pub fetched: usize,
@@ -70,36 +71,36 @@ pub struct Pass {
     /// Count of errors while loading definitions.
     pub definition_errors: usize,
     /// Pairs and citations still needing attention.
-    pub findings: Vec<Finding>,
+    pub attention: Vec<AttentionItem>,
     /// Error of the update as a whole, if it stopped early.
     pub error: Option<String>,
 }
 
-impl Pass {
-    fn error(outcome: Outcome, error: impl std::fmt::Display) -> Self {
+impl ReconcileCycle {
+    fn error(state: ReconcileState, error: impl std::fmt::Display) -> Self {
         Self {
             finished_at: Timestamp::now(),
-            outcome,
+            state,
             runs: 0,
             failed_runs: 0,
             fetched: 0,
             restored: 0,
             definition_errors: 0,
-            findings: Vec::new(),
+            attention: Vec::new(),
             error: Some(error.to_string()),
         }
     }
 }
 
-fn reconcile(root: &Path, sync: bool) -> Pass {
+fn reconcile(root: &Path, sync: bool) -> ReconcileCycle {
     match update(root, sync) {
-        Ok(pass) => pass,
-        Err(error @ Error::Locked(_)) => Pass::error(Outcome::Busy, error),
-        Err(error) => Pass::error(Outcome::Failed, error),
+        Ok(cycle) => cycle,
+        Err(error @ Error::Locked(_)) => ReconcileCycle::error(ReconcileState::Busy, error),
+        Err(error) => ReconcileCycle::error(ReconcileState::Failed, error),
     }
 }
 
-fn update(root: &Path, sync: bool) -> evidence::Result<Pass> {
+fn update(root: &Path, sync: bool) -> evidence::Result<ReconcileCycle> {
     let mut project = Project::open(root)?;
     if project.root() != root || project.is_bare() {
         return Err(Error::Invalid(format!(
@@ -114,18 +115,18 @@ fn update(root: &Path, sync: bool) -> evidence::Result<Pass> {
             ..SyncOptions::default()
         },
     )?;
-    let findings: BTreeMap<_, _> = project
+    let attention: BTreeMap<_, _> = project
         .statuses()
         .into_iter()
-        .filter(|pair| pair.health != Health::Ok)
+        .filter(|pair| pair.currency != Currency::Ok)
         .map(|pair| {
-            let finding = Finding {
+            let item = AttentionItem {
                 id: pair.id.clone(),
-                health: pair.health.as_str().to_owned(),
+                currency: pair.currency.as_str().to_owned(),
                 claims: pair
                     .claims
                     .into_iter()
-                    .filter(|claim| claim.health != ClaimHealth::Matched)
+                    .filter(|claim| claim.state != ClaimState::Matched)
                     .map(|claim| claim.id)
                     .collect(),
                 reasons: pair
@@ -135,7 +136,7 @@ fn update(root: &Path, sync: bool) -> evidence::Result<Pass> {
                     .map(|reason| reason.message)
                     .collect(),
             };
-            (pair.id, finding)
+            (pair.id, item)
         })
         .collect();
     let definition_errors = project
@@ -143,17 +144,17 @@ fn update(root: &Path, sync: bool) -> evidence::Result<Pass> {
         .iter()
         .filter(|problem| problem.severity == Severity::Error)
         .count();
-    let outcome = if report.has_failures() {
-        Outcome::Failed
-    } else if definition_errors != 0 || !findings.is_empty() {
-        Outcome::NeedsAttention
+    let state = if report.has_failures() {
+        ReconcileState::Failed
+    } else if definition_errors != 0 || !attention.is_empty() {
+        ReconcileState::NeedsAttention
     } else {
-        Outcome::Current
+        ReconcileState::Current
     };
 
-    Ok(Pass {
+    Ok(ReconcileCycle {
         finished_at: Timestamp::now(),
-        outcome,
+        state,
         runs: report.runs.len(),
         failed_runs: report
             .runs
@@ -163,7 +164,7 @@ fn update(root: &Path, sync: bool) -> evidence::Result<Pass> {
         fetched: report.fetched,
         restored: report.restored.len(),
         definition_errors,
-        findings: findings.into_values().collect(),
+        attention: attention.into_values().collect(),
         error: None,
     })
 }
@@ -171,7 +172,7 @@ fn update(root: &Path, sync: bool) -> evidence::Result<Pass> {
 enum Job {
     Running {
         revision: u64,
-        worker: JoinHandle<Pass>,
+        worker: JoinHandle<ReconcileCycle>,
     },
     Idle {
         revision: u64,
@@ -234,7 +235,10 @@ pub(crate) fn serve(store: &Store, interval: Duration) -> Result<()> {
                     jobs.insert(path, Job::Running { revision, worker });
                 }
                 Err(error) => {
-                    let pass = Pass::error(Outcome::Failed, format!("starting worker: {error}"));
+                    let pass = ReconcileCycle::error(
+                        ReconcileState::Failed,
+                        format!("starting worker: {error}"),
+                    );
                     jobs.insert(path.clone(), finish(store, &path, revision, pass)?);
                 }
             }
@@ -264,16 +268,16 @@ fn finish_passes(store: &Store, jobs: &mut BTreeMap<PathBuf, Job>) -> Result<()>
         .collect();
     for path in finished {
         if let Some(Job::Running { revision, worker }) = jobs.remove(&path) {
-            let pass = worker
+            let cycle = worker
                 .join()
-                .unwrap_or_else(|_| Pass::error(Outcome::Failed, "worker panicked"));
-            jobs.insert(path.clone(), finish(store, &path, revision, pass)?);
+                .unwrap_or_else(|_| ReconcileCycle::error(ReconcileState::Failed, "worker panicked"));
+            jobs.insert(path.clone(), finish(store, &path, revision, cycle)?);
         }
     }
     Ok(())
 }
 
-fn finish(store: &Store, path: &Path, revision: u64, pass: Pass) -> Result<Job> {
+fn finish(store: &Store, path: &Path, revision: u64, cycle: ReconcileCycle) -> Result<Job> {
     store.edit(|registry| {
         let entry = registry
             .projects
@@ -281,7 +285,7 @@ fn finish(store: &Store, path: &Path, revision: u64, pass: Pass) -> Result<Job> 
             .filter(|entry| entry.revision == revision);
         if let Some(entry) = entry {
             entry.running = false;
-            entry.last = Some(pass);
+            entry.last = Some(cycle);
             return Ok(((), true));
         }
         Ok(((), false))

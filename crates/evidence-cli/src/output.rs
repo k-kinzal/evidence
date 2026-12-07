@@ -2,7 +2,7 @@
 
 use std::io::{IsTerminal, Write};
 
-use evidence_client::Health;
+use evidence_client::Currency;
 use serde::Serialize;
 
 use crate::cli::ColorChoice;
@@ -58,13 +58,13 @@ impl Out {
         }
     }
 
-    pub(crate) fn health(self, h: Health) -> String {
-        let style = match h {
-            Health::Ok => Style::Green,
-            Health::Due | Health::Suspect | Health::Stale | Health::Modified => Style::Yellow,
-            Health::Failed | Health::Missing | Health::Broken => Style::Red,
+    pub(crate) fn currency(self, c: Currency) -> String {
+        let style = match c {
+            Currency::Ok => Style::Green,
+            Currency::Due | Currency::Suspect | Currency::Stale | Currency::Modified => Style::Yellow,
+            Currency::Failed | Currency::Missing | Currency::Broken => Style::Red,
         };
-        self.paint(format!("{:<8}", h.as_str()), style)
+        self.paint(format!("{:<8}", c.as_str()), style)
     }
 
     /// Prints `{"version": 1, "<key>": value}`.

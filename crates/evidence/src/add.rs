@@ -112,7 +112,7 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
             }
             explicit.clone()
         }
-        None => evidence_ledger::issue_id()?,
+        None => evidence_ledger::issue_id("ev_")?,
     };
 
     let q = |s: &str| toml_edit::Value::from(s).to_string();
@@ -197,7 +197,7 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
         .collect();
     let mut tx = layout.journal().begin("add")?;
     tx.stage_bytes(&evid, text.as_bytes())?;
-    let mut work = crate::distributed::Worktree::open(layout)?;
+    let mut work = crate::history::Worktree::open(layout)?;
     work.stage_definition(
         &ledger_id,
         &evid,

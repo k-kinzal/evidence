@@ -1,9 +1,9 @@
-//! Agents run on a schedule by the server (`[[agents]]` in `.evidence/wiki.toml`).
+//! Agents run on a schedule by the server (`[[agents]]` in `.evidence-wiki/wiki.toml`).
 //!
 //! An agent is a command such as `claude -p /evidence-wiki`. Agents run one at a time (they
 //! edit the same files), in the project root, with their output in
-//! `.evidence/wiki/logs/<name>/<time>.log`. When each agent last ran is kept in
-//! `.evidence/wiki/agents.json`, so a restart does not run everything again.
+//! `.evidence-wiki/logs/<name>/<time>.log`. When each agent last ran is kept in
+//! `.evidence-wiki/agents.json`, so a restart does not run everything again.
 
 use std::collections::{BTreeMap, VecDeque};
 use std::io::Write as _;
@@ -25,7 +25,7 @@ const DEFAULT_TIMEOUT: Duration = Duration::from_secs(3600);
 
 /// The record of an agent's last run.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Record {
+pub struct AgentRun {
     /// When it started.
     pub started: Timestamp,
     /// When it finished (absent while running or when interrupted).
@@ -58,7 +58,7 @@ pub struct AgentStatus {
     /// Next scheduled run.
     pub next: Option<String>,
     /// Last run.
-    pub last: Option<Record>,
+    pub last: Option<AgentRun>,
 }
 
 fn state_path(root: &Path) -> PathBuf {
@@ -69,16 +69,16 @@ fn log_dir(root: &Path, name: &str) -> PathBuf {
     crate::config::STORAGE.data(root).join("logs").join(name)
 }
 
-/// Reads the run records.
-pub fn records(root: &Path) -> BTreeMap<String, Record> {
+/// Reads the agent run records.
+pub fn runs(root: &Path) -> BTreeMap<String, AgentRun> {
     std::fs::read_to_string(state_path(root))
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_default()
 }
 
-fn save_record(root: &Path, name: &str, record: &Record) -> Result<()> {
-    let mut all = records(root);
+fn save_run(root: &Path, name: &str, record: &AgentRun) -> Result<()> {
+    let mut all = runs(root);
     all.insert(name.to_owned(), record.clone());
     let path = state_path(root);
     if let Some(dir) = path.parent() {
@@ -97,7 +97,7 @@ pub fn run(
     agent: &AgentConfig,
     reason: &str,
     env: &BTreeMap<String, String>,
-) -> Result<Record> {
+) -> Result<AgentRun> {
     let dir = log_dir(root, &agent.name);
     std::fs::create_dir_all(&dir).with_context(|| format!("creating {}", dir.display()))?;
     let started = Timestamp::now();
@@ -113,7 +113,7 @@ pub fn run(
         |_| log_path.display().to_string(),
         |p| p.to_string_lossy().replace('\\', "/"),
     );
-    let mut record = Record {
+    let mut record = AgentRun {
         started,
         finished: None,
         exit: None,
@@ -121,7 +121,7 @@ pub fn run(
         reason: reason.to_owned(),
         log: rel,
     };
-    save_record(root, &agent.name, &record)?;
+    save_run(root, &agent.name, &record)?;
 
     let (program, args) = agent.run.split_first().context("`run` is empty")?;
     let spawned = Command::new(program)
@@ -139,7 +139,7 @@ pub fn run(
         Err(e) => {
             writeln!(log, "\n# could not start `{program}`: {e}")?;
             record.finished = Some(Timestamp::now());
-            save_record(root, &agent.name, &record)?;
+            save_run(root, &agent.name, &record)?;
             return Ok(record);
         }
     };
@@ -169,7 +169,7 @@ pub fn run(
             None => "timeout".into(),
         }
     )?;
-    save_record(root, &agent.name, &record)?;
+    save_run(root, &agent.name, &record)?;
     prune_logs(&dir);
     Ok(record)
 }
@@ -196,7 +196,7 @@ fn prune_logs(dir: &Path) {
 
 /// The end of an agent's last log.
 pub fn last_log(root: &Path, name: &str, max_bytes: usize) -> Option<String> {
-    let rec = records(root).remove(name)?;
+    let rec = runs(root).remove(name)?;
     let logs_root = std::fs::canonicalize(crate::config::STORAGE.data(root).join("logs")).ok()?;
     let path = std::fs::canonicalize(root.join(&rec.log)).ok()?;
     if !path.starts_with(&logs_root) {
@@ -278,7 +278,7 @@ impl Scheduler {
     /// Every agent and when it runs next.
     pub fn status(&self) -> Vec<AgentStatus> {
         let inner = self.lock();
-        let records = records(&self.root);
+        let records = runs(&self.root);
         inner
             .agents
             .iter()
@@ -315,7 +315,7 @@ impl Scheduler {
             let job = {
                 let mut inner = self.lock();
                 let now = Timestamp::now();
-                let records = records(&self.root);
+                let records = runs(&self.root);
                 let first = !inner.started_once;
                 inner.started_once = true;
                 let due: Vec<(String, &'static str)> = inner
@@ -379,7 +379,7 @@ fn add(t: Timestamp, d: Duration) -> Timestamp {
 
 /// When an agent runs next: its interval after the last start, or after the server started
 /// when it never ran. `None` without an interval.
-fn next_run(agent: &AgentConfig, last: Option<&Record>, since: Timestamp) -> Option<Timestamp> {
+fn next_run(agent: &AgentConfig, last: Option<&AgentRun>, since: Timestamp) -> Option<Timestamp> {
     let interval = agent.interval?;
     let start = last.map_or(since, |r| r.started);
     Some(add(start, interval.0))
@@ -424,7 +424,7 @@ mod tests {
         assert_eq!(r.exit, Some(0));
         let log = last_log(dir.path(), "t", 10_000).unwrap();
         assert!(log.contains("hello http://x t"), "{log}");
-        assert_eq!(records(dir.path())["t"], r);
+        assert_eq!(runs(dir.path())["t"], r);
 
         let slow = run(dir.path(), &agent(&["sleep", "10"]), "manual", &env).unwrap();
         assert!(!slow.ok);
@@ -447,7 +447,7 @@ mod tests {
             next_run(&a, None, since).unwrap().to_string(),
             "2026-01-01T01:00:00Z"
         );
-        let rec = Record {
+        let rec = AgentRun {
             started: "2026-01-01T05:00:00Z".parse().unwrap(),
             finished: None,
             exit: None,

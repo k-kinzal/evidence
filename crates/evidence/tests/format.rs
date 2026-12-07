@@ -2,7 +2,7 @@
 use std::path::Path;
 
 use evidence::format::{
-    ContentMode, EVID_SCHEMA_URL, Format, FromRefs, RefVersion, Selector, Severity, evid_path,
+    KnowledgeOrigin, EVID_SCHEMA_URL, Format, FromRefs, RefVersion, Selector, Severity, evid_path,
     parse, render, subject_path,
 };
 
@@ -15,13 +15,13 @@ fn parses_every_shape() {
     for (name, mode, label, verifier) in [
         (
             "source.json.evid",
-            ContentMode::Produced,
-            "produced",
+            KnowledgeOrigin::Generated,
+            "generated",
             Some("jq"),
         ),
-        ("derived.json.evid", ContentMode::Produced, "produced", None),
-        ("authored.md.evid", ContentMode::Editable, "editable", None),
-        ("generated.md.evid", ContentMode::Produced, "produced", None),
+        ("derived.json.evid", KnowledgeOrigin::Generated, "generated", None),
+        ("authored.md.evid", KnowledgeOrigin::Written, "written", None),
+        ("generated.md.evid", KnowledgeOrigin::Generated, "generated", None),
     ] {
         let parsed = parse(&fixture(name), Path::new(name));
         assert!(
@@ -30,7 +30,7 @@ fn parses_every_shape() {
             parsed.diagnostics
         );
         let file = parsed.file.unwrap();
-        let found = file.content_mode();
+        let found = file.origin();
         assert_eq!(found, mode, "{name}");
         assert_eq!(found.to_string(), label, "{name}");
         let actual_verifier = file

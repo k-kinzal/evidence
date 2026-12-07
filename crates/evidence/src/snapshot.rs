@@ -14,7 +14,8 @@ use std::sync::Arc;
 
 use evidence_ledger::objects::{ObjectId, ObjectKind, ObjectRef, Store};
 
-use crate::format::{ContentMode, PinnedTarget, RefVersion, Reference, Selector, SnapshotStorage};
+use crate::format::{KnowledgeOrigin, RefVersion, Reference, Selector};
+use crate::state::{PinnedTarget, SnapshotStorage};
 use crate::graph::DeclaredGraph;
 use crate::workspace::{Pair, Workspace};
 
@@ -339,15 +340,15 @@ impl<'a> Resolver<'a> {
     /// The current version of a pair's subject: the captured file when editable, the
     /// adopted version when produced.
     pub(crate) fn current(&self, pair: &Pair) -> Result<Version, ResolveError> {
-        match pair.file.content_mode() {
-            ContentMode::Produced => {
-                let Some(content) = pair.file.state.as_ref().and_then(|s| s.content.as_ref())
+        match pair.file.origin() {
+            KnowledgeOrigin::Generated => {
+                let Some(content) = pair.state.as_ref().and_then(|s| s.content.as_ref())
                 else {
                     return Err(ResolveError::NeverProduced(pair.id.clone()));
                 };
                 self.stored(content.snapshot, Some(content.storage), content.directory)
             }
-            ContentMode::Editable => {
+            KnowledgeOrigin::Written => {
                 let captures = self.capture_cache(pair);
                 if let Some(captures) = captures
                     && let Some(version) = captures.borrow().files.get(&pair.id)
@@ -366,14 +367,14 @@ impl<'a> Resolver<'a> {
 
     /// The current snapshot id of a pair (cheap for produced subjects).
     pub(crate) fn current_snapshot(&self, pair: &Pair) -> Option<ObjectId> {
-        match pair.file.content_mode() {
-            ContentMode::Produced => pair
-                .file
+        match pair.file.origin() {
+            KnowledgeOrigin::Generated => pair
+                
                 .state
                 .as_ref()
                 .and_then(|s| s.content.as_ref())
                 .map(|c| c.snapshot),
-            ContentMode::Editable => self
+            KnowledgeOrigin::Written => self
                 .capture_cache(pair)
                 .and_then(|captures| captures.borrow().files.get(&pair.id).map(Version::snapshot))
                 .or_else(|| disk_snapshot(&pair.subject_path)),
@@ -407,7 +408,7 @@ impl<'a> Resolver<'a> {
     /// Use a recorded class when possible. A digest with competing classes is conservative.
     pub(crate) fn fixed(&self, pair: Option<&Pair>, id: ObjectId) -> Result<Version, ResolveError> {
         use evidence_ledger::objects::Storage;
-        let storage = pair.and_then(|p| p.file.state.as_ref()).and_then(|state| {
+        let storage = pair.and_then(|p| p.state.as_ref()).and_then(|state| {
             state
                 .content
                 .iter()
@@ -432,7 +433,7 @@ impl<'a> Resolver<'a> {
             storage => storage,
         };
         let directory = if let Some(directory) = pair
-            .and_then(|p| p.file.state.as_ref()?.content.as_ref())
+            .and_then(|p| p.state.as_ref()?.content.as_ref())
             .filter(|c| c.snapshot == id)
             .map(|c| c.directory)
         {

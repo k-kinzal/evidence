@@ -11,7 +11,7 @@ use crate::{Error, Result};
 const OPERATION: &str = "operation";
 
 /// Preserve the pre-operation value before making a provisional change visible to
-/// the next production. Readers hold the shared project lock. The one operation
+/// subsequent steps. Readers hold the shared reader lock. The one operation
 /// marker decides whether recovery keeps these changes or walks the undo log.
 pub(super) fn provisional(dir: &Path, manifest: &Manifest) -> Result<bool> {
     let root = dir

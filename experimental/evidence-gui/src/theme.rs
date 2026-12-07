@@ -1,4 +1,4 @@
-use evidence_client::{ClaimHealth, Health, Relation};
+use evidence_client::{ClaimState, Currency, Relation};
 use gpui::{
     AnyElement, Div, ElementId, FontWeight, PathBuilder, SharedString, Stateful, canvas, div,
     point, prelude::*, px, rgb,
@@ -139,20 +139,20 @@ pub(crate) fn button(
         .child(label.into())
 }
 
-pub(crate) fn health(health: Health) -> (&'static str, u32) {
+pub(crate) fn health(health: Currency) -> (&'static str, u32) {
     match health {
-        Health::Ok => ("Current", MINT),
-        Health::Due => ("Due", BLUE),
-        Health::Suspect => ("Suspect", BLUE),
-        Health::Stale => ("Needs review", AMBER),
-        Health::Modified => ("Modified", AMBER),
-        Health::Failed => ("Failed", RED),
-        Health::Missing => ("Missing", RED),
-        Health::Broken => ("Broken", RED),
+        Currency::Ok => ("Current", MINT),
+        Currency::Due => ("Due", BLUE),
+        Currency::Suspect => ("Suspect", BLUE),
+        Currency::Stale => ("Needs review", AMBER),
+        Currency::Modified => ("Modified", AMBER),
+        Currency::Failed => ("Failed", RED),
+        Currency::Missing => ("Missing", RED),
+        Currency::Broken => ("Broken", RED),
     }
 }
 
-pub(crate) fn claim_color(health: ClaimHealth) -> u32 {
+pub(crate) fn claim_color(health: ClaimState) -> u32 {
     match health.as_str() {
         "matched" => MINT,
         "suspect" => BLUE,

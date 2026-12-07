@@ -66,17 +66,20 @@ impl Project {
         self.dir.child(rel).write_str(text).unwrap();
     }
 
-    fn open(&self) -> evidence_client::Project {
-        evidence_client::Project::open(self.dir.path()).unwrap()
+    fn client(&self) -> evidence_client::Client {
+        evidence_client::Client::new(self.dir.path())
     }
 
     fn pin(&self, targets: &[&str]) {
         let report = self
-            .open()
-            .pin(&evidence_client::PinOptions {
-                targets: targets.iter().map(|target| (*target).to_owned()).collect(),
-                ..evidence_client::PinOptions::default()
-            })
+            .client()
+            .pin(
+                &evidence_client::PinOptions {
+                    targets: targets.iter().map(|target| (*target).to_owned()).collect(),
+                    ..evidence_client::PinOptions::default()
+                },
+                true,
+            )
             .unwrap();
         assert!(report.recorded, "{report:?}");
     }
@@ -486,7 +489,7 @@ fn update_status_and_impact() {
 
     let status = p.json(&["status"]);
     assert_eq!(status["status"]["pairs"][0]["id"], "report");
-    assert_eq!(status["status"]["pairs"][0]["health"], "stale");
+    assert_eq!(status["status"]["pairs"][0]["currency"], "stale");
 
     p.pin(&["report"]);
     p.cmd(&["status"])
@@ -504,7 +507,7 @@ fn update_status_and_impact() {
     assert_eq!(report["update"]["affected"], serde_json::json!(["report"]));
     let status = p.json(&["status"]);
     assert_eq!(status["status"]["pairs"].as_array().unwrap().len(), 1);
-    assert_eq!(status["status"]["pairs"][0]["health"], "stale");
+    assert_eq!(status["status"]["pairs"][0]["currency"], "stale");
 }
 
 #[test]
@@ -580,14 +583,14 @@ fn failed_runs_exit_non_zero_and_keep_the_last_good_subject() {
             .contains("CVE-1")
     );
     // --force selects `high` too; it re-runs on the last good input and is unchanged.
-    let project = p.open();
+    let client = p.client();
     assert_eq!(
-        project.status(project.pair("high").unwrap()).health,
-        evidence_client::Health::Ok
+        client.pair_status("high").unwrap().currency,
+        evidence_client::Currency::Ok
     );
     assert_eq!(
-        project.status(project.pair("raw").unwrap()).health,
-        evidence_client::Health::Failed
+        client.pair_status("raw").unwrap().currency,
+        evidence_client::Currency::Failed
     );
 }
 
@@ -808,16 +811,15 @@ fn interrupted_adoptions_recover() {
         } else {
             assert_eq!(newest["version"], old_head, "{point}");
         }
-        let project = p.open();
-        let raw = project.status(project.find("raw").unwrap());
+        let raw = p.client().pair_status("raw").unwrap();
         if adopted {
             assert!(read(&p, "raw.json").contains("CVE-5"), "{point}");
         } else {
             assert_eq!(read(&p, "raw.json"), old_subject, "{point}");
         }
         assert_ne!(
-            raw.health,
-            evidence_client::Health::Modified,
+            raw.currency,
+            evidence_client::Currency::Modified,
             "{point}: subject and state agree"
         );
         assert!(
@@ -858,10 +860,11 @@ fn normal_update_encrypts_objects_and_metadata_and_recovers_accepted_file() {
     let evidence = std::fs::read_to_string(p.dir.path().join("article.md.evid")).unwrap();
     let lock_text = adoption_document(p.dir.path());
     let lock: Value = serde_json::from_str(&lock_text).unwrap();
-    assert!(lock["evidence"]["article"]["replay"]["inputs_wrap"].is_string());
-    assert!(lock["evidence"]["article"]["replay"]["project_key_wrap"].is_string());
+    assert_eq!(lock["evidence"]["article"]["content"]["kind"], "confidential");
+    assert!(lock["evidence"]["article"]["content"]["inputs_wrap"].is_string());
+    assert!(lock["evidence"]["article"]["content"]["project_key_wrap"].is_string());
     assert_eq!(
-        lock["evidence"]["article"]["replay"]["inputs"],
+        lock["evidence"]["article"]["content"]["inputs"],
         serde_json::json!(["raw"])
     );
     assert!(!evidence.contains("[state"));
@@ -886,9 +889,9 @@ fn normal_update_encrypts_objects_and_metadata_and_recovers_accepted_file() {
             .any(|w| w == b"Approved private article")
     );
     assert!(
-        matches!(p.open().object(&snapshot.to_string()).unwrap(), evidence_client::Object::File(bytes) if bytes == article)
+        matches!(p.client().object(&snapshot.to_string()).unwrap(), evidence_client::Object::File(bytes) if bytes == article)
     );
-    assert!(p.open().verify_store().unwrap().corrupt.is_empty());
+    assert!(p.client().verify_store().unwrap().corrupt.is_empty());
 
     // Simulate a fresh checkout with its normal definitions and the shared ciphertext only.
     let restored = Project::new();
@@ -939,7 +942,7 @@ fn normal_update_encrypts_objects_and_metadata_and_recovers_accepted_file() {
         evidence
     );
     assert!(
-        matches!(restored.open().object(&snapshot.to_string()).unwrap(), evidence_client::Object::File(bytes) if bytes == article)
+        matches!(restored.client().object(&snapshot.to_string()).unwrap(), evidence_client::Object::File(bytes) if bytes == article)
     );
 
     p.write(
@@ -947,7 +950,7 @@ fn normal_update_encrypts_objects_and_metadata_and_recovers_accepted_file() {
         "[store]\nencryption = false\n",
     );
     assert!(
-        matches!(p.open().object(&snapshot.to_string()).unwrap(), evidence_client::Object::File(bytes) if bytes == article)
+        matches!(p.client().object(&snapshot.to_string()).unwrap(), evidence_client::Object::File(bytes) if bytes == article)
     );
     let new = b"plain opt-out fixture\n";
     std::fs::write(&origin, new).unwrap();
@@ -1048,7 +1051,10 @@ fn verify_git_clone_restores_chunked_public_directory(mib: usize) {
     let expected = file_digest(&source);
     let original_evid = std::fs::read_to_string(p.dir.path().join("archive.evid")).unwrap();
     let lock: Value = serde_json::from_str(&adoption_document(p.dir.path())).unwrap();
-    assert_eq!(lock["evidence"]["archive"]["plain"]["directory"], true);
+    assert_eq!(
+        lock["evidence"]["archive"]["content"]["snapshot"]["directory"],
+        true
+    );
     assert!(!original_evid.contains("[state"));
 
     let clone = commit_and_clone(&p, &["archive.evid", "produce.sh"]);
@@ -1071,7 +1077,7 @@ fn verify_git_clone_restores_chunked_public_directory(mib: usize) {
             .unwrap()
             <= CHUNK_SIZE
     }));
-    assert!(clone.open().verify_store().unwrap().corrupt.is_empty());
+    assert!(clone.client().verify_store().unwrap().corrupt.is_empty());
     clone.cmd(&["update"]).assert().success();
     clone.cmd(&["update"]).assert().success();
     assert!(!clone.dir.path().join("producer-ran").exists());
@@ -1092,7 +1098,7 @@ fn verify_git_clone_restores_chunked_public_directory(mib: usize) {
         })
         .unwrap();
     std::fs::remove_file(clone.dir.path().join(chunk)).unwrap();
-    assert!(!clone.open().verify_store().unwrap().corrupt.is_empty());
+    assert!(!clone.client().verify_store().unwrap().corrupt.is_empty());
     let fresh = Project {
         dir: TempDir::new().unwrap(),
         config: TempDir::new().unwrap(),
@@ -1209,9 +1215,10 @@ fn replay_restores_a_directory_from_directory_and_file_inputs() {
     );
     p.cmd(&["update"]).assert().success();
     let lock: Value = serde_json::from_str(&adoption_document(p.dir.path())).unwrap();
-    assert!(lock["evidence"]["bundle"]["replay"]["inputs_wrap"].is_string());
+    assert_eq!(lock["evidence"]["bundle"]["content"]["kind"], "confidential");
+    assert!(lock["evidence"]["bundle"]["content"]["inputs_wrap"].is_string());
     assert_eq!(
-        lock["evidence"]["bundle"]["replay"]["inputs"],
+        lock["evidence"]["bundle"]["content"]["inputs"],
         serde_json::json!(["label", "raw"])
     );
 
@@ -1274,7 +1281,7 @@ fn git_does_not_convert_line_endings_in_published_chunks() {
         std::fs::read(clone.dir.path().join("notes.txt")).unwrap(),
         body.as_bytes()
     );
-    assert!(clone.open().verify_store().unwrap().corrupt.is_empty());
+    assert!(clone.client().verify_store().unwrap().corrupt.is_empty());
 }
 
 #[test]
@@ -1321,10 +1328,9 @@ fn git_shares_pins_without_rewriting_definitions_or_exposing_private_fragments()
     );
     assert_eq!(read_lock(), before);
     assert!(
-        p.open()
-            .pair("public")
+        p.client()
+            .show("public")
             .unwrap()
-            .file
             .state()
             .pins
             .is_empty()
@@ -1353,22 +1359,28 @@ fn git_shares_pins_without_rewriting_definitions_or_exposing_private_fragments()
     }
 
     let clone = commit_and_clone(&p, &["raw.txt.evid", "public.txt.evid", "private.txt.evid"]);
-    assert!(clone.open().verify_store().unwrap().corrupt.is_empty());
-    let loaded = evidence_client::Project::open(clone.dir.path()).unwrap();
-    assert!(loaded.pair("private").unwrap().file.state().pins_locked);
+    assert!(clone.client().verify_store().unwrap().corrupt.is_empty());
+    assert!(
+        clone
+            .client()
+            .show("private")
+            .unwrap()
+            .state()
+            .pins_locked
+    );
 
     clone.cmd(&["update", "raw"]).assert().success();
-    let loaded = evidence_client::Project::open(clone.dir.path()).unwrap();
+    let loaded = clone.client();
     for id in ["public", "private"] {
-        let status = loaded.status(loaded.pair(id).unwrap());
+        let status = loaded.pair_status(id).unwrap();
         assert_eq!(
-            status.claims[0].health,
-            evidence_client::ClaimHealth::Matched,
+            status.claims[0].state,
+            evidence_client::ClaimState::Matched,
             "{status:?}"
         );
     }
     assert_eq!(adoption_document(clone.dir.path()), lock);
-    clone.open().remove("public", true, false).unwrap();
+    clone.client().remove("public", false, false).unwrap();
     let updated: Value = serde_json::from_str(&adoption_document(clone.dir.path())).unwrap();
     assert!(updated["evidence"]["public"].is_null());
     assert_eq!(

@@ -91,7 +91,8 @@ fn public(dir: &Path, id: &str, text: &str) {
 }
 
 fn relay_manifest(relay: &Path, version: &Value) -> PathBuf {
-    let object: evidence_client::ObjectId = version["record"]["adoption"]["plain"]["object"]
+    let object: evidence_client::ObjectId =
+        version["record"]["adoption"]["content"]["snapshot"]["object"]
         .as_str()
         .unwrap()
         .parse()
@@ -1152,7 +1153,7 @@ fn switching_branches_restores_private_snapshots_without_exporting_their_bytes()
     test.run(&repo, &["update", "--pin", "notes"]).success();
     let main = test.json(&repo, &["log", "notes"])["log"][0].clone();
     assert!(main["record"]["local_only"].is_string());
-    assert_eq!(main["record"]["adoption"]["plain"], Value::Null);
+    assert_eq!(main["record"]["adoption"]["content"], Value::Null);
     test.run(&repo, &["branch", "preview"]).success();
     test.run(&repo, &["switch", "preview"])
         .success()
@@ -1212,9 +1213,9 @@ fn switching_a_branch_hides_its_definitions_until_it_is_checked_out_again() {
         fs::read_to_string(repo.join("notes.txt")).unwrap(),
         "common\n"
     );
-    let project = evidence_client::Project::open(&repo).unwrap();
-    assert!(project.pair("proposal").is_none());
-    assert!(project.pair("notes").is_some());
+    let client = evidence_client::Client::new(&repo);
+    assert!(client.show("proposal").is_err());
+    assert!(client.show("notes").is_ok());
     assert_eq!(
         fs::read_to_string(repo.join("proposal.txt")).unwrap(),
         "proposed changes\n"
@@ -1235,12 +1236,9 @@ fn switching_a_branch_hides_its_definitions_until_it_is_checked_out_again() {
         test.json(&repo, &["log", "proposal"])["log"][0]["version"],
         version
     );
-    let project = evidence_client::Project::open(&repo).unwrap();
+    let client = evidence_client::Client::new(&repo);
     assert_eq!(
-        project
-            .status(project.pair("proposal").unwrap())
-            .health
-            .as_str(),
+        client.pair_status("proposal").unwrap().currency.as_str(),
         "ok"
     );
 }
@@ -1281,7 +1279,7 @@ fn merging_disjoint_edits_writes_a_snapshot_for_both_parents() {
     assert_eq!(parents.len(), 2);
     assert!(parents.contains(&main));
     assert!(parents.contains(&proposal));
-    assert!(top["record"]["adoption"]["plain"]["object"].is_string());
+    assert!(top["record"]["adoption"]["content"]["snapshot"]["object"].is_string());
 
     assert_eq!(test.json(&repo, &["merge", "proposal"])["merge"], json!([]));
     assert_eq!(test.json(&repo, &["log", "notes"]), log);
@@ -1479,7 +1477,7 @@ fn gc_reports_corrupt_shared_chunks_without_pruning_the_snapshot() {
     public(&repo, "notes", body);
     test.run(&repo, &["update", "--pin", "notes"]).success();
     let log = test.json(&repo, &["log", "notes"]);
-    let object = log["log"][0]["record"]["adoption"]["plain"]["object"]
+    let object = log["log"][0]["record"]["adoption"]["content"]["snapshot"]["object"]
         .as_str()
         .unwrap();
     let store = repo.join(".evidence/objects/public/v1");
@@ -1852,20 +1850,27 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
     );
     assert!(!clone.join("generated.marker").exists());
     let version = test.json(&hub, &["log", "raw"]);
-    assert!(version["log"][0]["record"]["adoption"]["plain"].is_null());
-    assert!(version["log"][0]["record"]["adoption"]["acquisition"].is_null());
+    assert!(version["log"][0]["record"]["adoption"]["content"].is_null());
     let opened = test.json(&author, &["log", "raw"]);
     assert_eq!(
-        opened["log"][0]["record"]["adoption"]["acquisition"]["locator"]["version"],
+        opened["log"][0]["record"]["adoption"]["content"]["kind"],
+        "located"
+    );
+    assert_eq!(
+        opened["log"][0]["record"]["adoption"]["content"]["locator"]["version"],
         "1"
     );
     let derived = test.json(&hub, &["log", "derived"]);
+    assert_eq!(
+        derived["log"][0]["record"]["adoption"]["content"]["kind"],
+        "confidential"
+    );
     assert!(
-        derived["log"][0]["record"]["adoption"]["replay"]["project_key_wrap"].is_string(),
+        derived["log"][0]["record"]["adoption"]["content"]["project_key_wrap"].is_string(),
         "{derived}"
     );
     assert!(
-        derived["log"][0]["record"]["adoption"]["replay"]["inputs_wrap"].is_string(),
+        derived["log"][0]["record"]["adoption"]["content"]["inputs_wrap"].is_string(),
         "{derived}"
     );
     let derived_version = derived["log"][0]["version"].as_str().unwrap();
@@ -1891,7 +1896,7 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
     fs::write(item, "original data from source\n").unwrap();
 
     let replay: evidence_client::ObjectId =
-        derived["log"][0]["record"]["adoption"]["replay"]["object"]
+        derived["log"][0]["record"]["adoption"]["content"]["object"]
             .as_str()
             .unwrap()
             .parse()
@@ -1902,11 +1907,11 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
         .join(&hash[..2])
         .join(&hash[2..]);
     let contents = fs::read(&manifest).unwrap();
-    let project = evidence_client::Project::open(&clone).unwrap();
-    assert!(project.verify_store().unwrap().corrupt.is_empty());
+    let client = evidence_client::Client::new(&clone);
+    assert!(client.verify_store().unwrap().corrupt.is_empty());
     fs::remove_file(&manifest).unwrap();
     assert_eq!(
-        project.verify_store().unwrap().corrupt,
+        client.verify_store().unwrap().corrupt,
         [replay.to_string()]
     );
     assert_eq!(
@@ -1914,7 +1919,7 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
         "original data from source\n"
     );
     fs::write(manifest, contents).unwrap();
-    assert!(project.verify_store().unwrap().corrupt.is_empty());
+    assert!(client.verify_store().unwrap().corrupt.is_empty());
 
     let git_dir = clone.join("derived/.git");
     fs::create_dir(&git_dir).unwrap();
@@ -1929,10 +1934,10 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
     );
     let first = format!("raw@{}", version["log"][0]["version"].as_str().unwrap());
     let difference = test.json(&author, &["diff", &first]);
-    assert_eq!(difference["diff"]["changes"], json!(["acquisition"]));
+    assert_eq!(difference["diff"]["changes"], json!(["locator"]));
     test.run(&author, &["diff", &first])
         .success()
-        .stdout(predicate::str::is_match("(?m)^acquisition$").unwrap());
+        .stdout(predicate::str::is_match("(?m)^locator$").unwrap());
     test.run(&author, &["push"]).success();
     test.run(&clone, &["update"])
         .failure()
@@ -2246,7 +2251,7 @@ fn a_confidential_head_leaves_no_plaintext_snapshot_to_restore() {
     test.run(&author, &["update", "--offline", "--pin", "notes"])
         .success();
     let history = test.json(&author, &["log", "notes"]);
-    assert!(history["log"][0]["record"]["adoption"]["plain"].is_null());
+    assert!(history["log"][0]["record"]["adoption"]["content"].is_null());
     assert!(history["log"][0]["record"]["local_only"].is_string());
     fs::copy(
         author.join(".evidence/private/key"),
@@ -2334,7 +2339,7 @@ run = ["cp", "{{input.{input}}}", "{{output}}"]
     test.run(&author, &["update", "--offline"]).success();
     let leaf = || test.json(&author, &["log", "leaf"])["log"][0].clone();
     let before = leaf();
-    assert!(before["record"]["adoption"]["replay"].is_object());
+    assert_eq!(before["record"]["adoption"]["content"]["kind"], "confidential");
     assert!(before["record"]["local_only"].is_null());
 
     fs::write(&definition, &acquired).unwrap();

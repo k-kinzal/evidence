@@ -10,7 +10,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::Provider;
-use crate::coverage_config::CoverageConfig;
+use crate::policy::CoveragePolicy;
 
 /// Canonical `$schema` URL and format version for `.asse` evaluation reports.
 pub const ASSE_SCHEMA_URL: &str = "https://evidence-cli.github.io/schemas/v1/asse.schema.json";
@@ -133,21 +133,21 @@ impl AssessmentFile {
 }
 
 fn default_broad_share() -> f64 {
-    CoverageConfig::DEFAULT_BROAD_SHARE
+    CoveragePolicy::DEFAULT_BROAD_SHARE
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]
 fn is_default_broad_share(value: &f64) -> bool {
-    (*value - CoverageConfig::DEFAULT_BROAD_SHARE).abs() <= f64::EPSILON
+    (*value - CoveragePolicy::DEFAULT_BROAD_SHARE).abs() <= f64::EPSILON
 }
 
 fn default_broad_min_lines() -> usize {
-    CoverageConfig::DEFAULT_BROAD_MIN_LINES
+    CoveragePolicy::DEFAULT_BROAD_MIN_LINES
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]
 fn is_default_broad_min_lines(value: &usize) -> bool {
-    *value == CoverageConfig::DEFAULT_BROAD_MIN_LINES
+    *value == CoveragePolicy::DEFAULT_BROAD_MIN_LINES
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]

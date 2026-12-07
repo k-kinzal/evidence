@@ -524,7 +524,7 @@ fn read_page(wiki: &Wiki, i: usize, args: &Value) -> String {
         let _ = writeln!(
             out,
             "evidence: {} ({} claims; call `evidence` for sources)",
-            s.health,
+            s.currency,
             s.claims.len()
         );
     }
@@ -724,7 +724,7 @@ fn evidence(wiki: &Wiki, i: usize) -> Value {
             });
             json!({
                 "id": c.id,
-                "health": c.health.as_str(),
+                "health": c.state.as_str(),
                 "lines": c.lines.map(|(a, b)| format!("{a}-{b}")),
                 "text": excerpt,
                 "sources": c.references.iter().map(|r| json!({"id": r.id, "title": title(&r.id), "ref": r.key, "revision": r.revision})).collect::<Vec<_>>(),
@@ -736,7 +736,7 @@ fn evidence(wiki: &Wiki, i: usize) -> Value {
         .collect();
     let producer = pair.file.subject_producer();
     let productions: Vec<Value> = s
-        .productions
+        .commands
         .iter()
         .map(|prod| {
             let matching = producer.filter(|(_, name, _)| *name == prod.name);
@@ -754,7 +754,7 @@ fn evidence(wiki: &Wiki, i: usize) -> Value {
                     .collect::<Vec<_>>()
             });
             let locator = pair
-                .file
+                
                 .state
                 .as_ref()
                 .and_then(|st| st.runs.get(&prod.name))
@@ -778,8 +778,8 @@ fn evidence(wiki: &Wiki, i: usize) -> Value {
     json!({
         "id": p.id,
         "title": p.title,
-        "health": s.health,
-        "content": s.content,
+        "currency": s.currency,
+        "origin": s.origin,
         "reasons": s.reasons.iter().map(|r| r.message.clone()).collect::<Vec<_>>(),
         "claims": claims,
         "productions": productions,

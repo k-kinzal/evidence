@@ -18,7 +18,7 @@ use std::fmt::Write as _;
 
 use crate::PageKind;
 use evidence::format::Selector;
-use evidence::{ClaimHealth, ClaimStatus, Health, PairStatus, ReferenceStatus};
+use evidence::{ClaimState, ClaimStatus, Currency, PairStatus, ReferenceStatus};
 use serde_json::json;
 
 use crate::assets;
@@ -345,12 +345,12 @@ fn when(t: jiff::Timestamp) -> String {
     t.strftime("%Y-%m-%d %H:%M").to_string()
 }
 
-fn health_class(h: Health) -> &'static str {
+fn health_class(h: Currency) -> &'static str {
     match h {
-        Health::Ok => "ok",
-        Health::Due | Health::Suspect => "notice",
-        Health::Stale | Health::Modified => "warning",
-        Health::Failed | Health::Missing | Health::Broken => "error",
+        Currency::Ok => "ok",
+        Currency::Due | Currency::Suspect => "notice",
+        Currency::Stale | Currency::Modified => "warning",
+        Currency::Failed | Currency::Missing | Currency::Broken => "error",
     }
 }
 
@@ -634,7 +634,7 @@ impl Site<'_> {
                         notes.push(Note {
                             first,
                             last,
-                            html: reference_marker(n + 1, c.health),
+                            html: reference_marker(n + 1, c.state),
                         });
                         notes.len() - 1
                     }));
@@ -923,7 +923,7 @@ impl Site<'_> {
         } else {
             body.push_str("<div class=\"table-scroll\"><table class=\"wikitable full\"><thead><tr><th>When</th><th>What happened</th><th>Version</th><th>By</th></tr></thead><tbody>");
             for entry in &events {
-                use evidence::distributed::RecordKind;
+                use evidence::RecordKind;
                 let (iso, at_label) = match entry.record.at {
                     Some(ts) => (ts.to_string(), when(ts)),
                     None => (String::new(), String::new()),
@@ -1328,7 +1328,7 @@ impl Site<'_> {
                     format!(
                         "{} {} <span class=\"subtle\">{}</span>",
                         link(&s.id),
-                        status_label(&s.health.to_string(), health_class(s.health)),
+                        status_label(&s.currency.to_string(), health_class(s.currency)),
                         esc(&s.reasons.join("; "))
                     )
                 })
@@ -1470,7 +1470,7 @@ impl Site<'_> {
         self.special(
             "Agents",
             "agents.html",
-            "Commands the server runs on a schedule, one at a time, in the project root. They are configured as <code>[[agents]]</code> in <code>.evidence/wiki.toml</code>.",
+            "Commands the server runs on a schedule, one at a time, in the project root. They are configured as <code>[[agents]]</code> in <code>.evidence-wiki/wiki.toml</code>.",
             body,
         )
     }
@@ -1566,21 +1566,21 @@ fn claim_section(p: &Page, c: &ClaimStatus) -> String {
 /// Whether a claim still matches what it was checked against, in words.
 fn evidence_state(c: &ClaimStatus) -> String {
     let date = c.pinned_at.map(|t| t.strftime("%Y-%m-%d").to_string());
-    match (c.health, date) {
-        (ClaimHealth::Matched, Some(d)) => format!(
+    match (c.state, date) {
+        (ClaimState::Matched, Some(d)) => format!(
             "<span class=\"evidence-state\">Checked on <time datetime=\"{d}\">{d}</time></span>"
         ),
-        (ClaimHealth::Matched, None) => String::new(),
-        (ClaimHealth::Suspect, _) => {
+        (ClaimState::Matched, None) => String::new(),
+        (ClaimState::Suspect, _) => {
             "<span class=\"evidence-state status-notice\">Related evidence was added since it was checked</span>".to_owned()
         }
-        (ClaimHealth::Stale, Some(d)) => format!(
+        (ClaimState::Stale, Some(d)) => format!(
             "<span class=\"evidence-state status-warning\">Changed since it was checked on {d}</span>"
         ),
-        (ClaimHealth::Stale, None) => {
+        (ClaimState::Stale, None) => {
             "<span class=\"evidence-state status-warning\">Not checked yet</span>".to_owned()
         }
-        (ClaimHealth::Broken, _) => {
+        (ClaimState::Broken, _) => {
             "<span class=\"evidence-state status-error\">The source cannot be found</span>"
                 .to_owned()
         }
@@ -1638,26 +1638,26 @@ fn plain_passage(md: &str, max: usize) -> String {
 }
 
 /// `[n]` after the text a claim is about.
-fn reference_marker(n: usize, health: ClaimHealth) -> String {
+fn reference_marker(n: usize, health: ClaimState) -> String {
     let class = match health {
-        ClaimHealth::Matched | ClaimHealth::Suspect => "reference",
-        ClaimHealth::Stale => "reference reference-warning",
-        ClaimHealth::Broken => "reference reference-error",
+        ClaimState::Matched | ClaimState::Suspect => "reference",
+        ClaimState::Stale => "reference reference-warning",
+        ClaimState::Broken => "reference reference-error",
     };
     format!("<sup class=\"{class}\" id=\"cite-ref-{n}\"><a href=\"#cite-note-{n}\">[{n}]</a></sup>")
 }
 
 /// What the page's evidence says, as a message box above the text.
 fn health_box(s: &PairStatus, show_diagnostics: bool) -> String {
-    let title = match s.health {
-        Health::Ok => return String::new(),
-        Health::Due => "A production of this page is due to run again.",
-        Health::Suspect => "Related evidence was added after this page was last checked.",
-        Health::Stale => "Some evidence of this page changed after it was last checked.",
-        Health::Modified => "This page was edited by hand after its production wrote it.",
-        Health::Failed => "The last run of this page's production failed.",
-        Health::Missing => "The file of this page does not exist.",
-        Health::Broken => "Some evidence of this page cannot be resolved.",
+    let title = match s.currency {
+        Currency::Ok => return String::new(),
+        Currency::Due => "A production of this page is due to run again.",
+        Currency::Suspect => "Related evidence was added after this page was last checked.",
+        Currency::Stale => "Some evidence of this page changed after it was last checked.",
+        Currency::Modified => "This page was edited by hand after its production wrote it.",
+        Currency::Failed => "The last run of this page's production failed.",
+        Currency::Missing => "The file of this page does not exist.",
+        Currency::Broken => "Some evidence of this page cannot be resolved.",
     };
     let mut detail = String::new();
     if show_diagnostics && !s.reasons.is_empty() {
@@ -1670,7 +1670,7 @@ fn health_box(s: &PairStatus, show_diagnostics: bool) -> String {
         }
         detail.push_str("</ul>");
     }
-    message_box(health_class(s.health), title, &detail)
+    message_box(health_class(s.currency), title, &detail)
 }
 
 fn category_tree(

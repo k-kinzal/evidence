@@ -60,19 +60,20 @@ fn encrypted_state_rows_in_worktree_index_carry_evenc1_header_and_hide_snapshot_
 fn pending_snapshot_locks_refuse_replacement_until_their_data_is_restored() {
     use evidence_ledger::objects::ObjectId;
 
-    use crate::adoption::AcceptedSubject;
-    use crate::format::{EVID_SCHEMA_URL, PlainSnapshot, ReplayState};
+    use crate::adoption::{AcceptedSubject, SharedContent};
+    use crate::format::EVID_SCHEMA_URL;
+    use crate::state::{ConfidentialSnapshot, PendingSource, PublicSnapshot};
 
     let dir = tempfile::tempdir().unwrap();
     crate::Project::init(dir.path()).unwrap();
     let layout = Layout::open(dir.path()).unwrap();
     let definition = format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = 'snapshot'\n");
-    let plain = PlainSnapshot {
+    let plain = PublicSnapshot {
         object: ObjectId::of(b"plaintext manifest held by the peer"),
         definition: ObjectId::of(definition.as_bytes()),
         directory: false,
     };
-    let replay = ReplayState {
+    let replay = ConfidentialSnapshot {
         object: ObjectId::of(b"authenticated replay manifest held by the peer"),
         project_key_wrap: None,
         inputs_wrap: Some("deadbeef".into()),
@@ -81,14 +82,17 @@ fn pending_snapshot_locks_refuse_replacement_until_their_data_is_restored() {
     for (entry, reason) in [
         (
             AcceptedSubject {
-                plain: Some(plain),
+                content: Some(SharedContent::Public {
+                    snapshot: plain,
+                    run: None,
+                }),
                 ..AcceptedSubject::default()
             },
             "the accepted snapshot is locked; restore its plaintext chunks from Git first",
         ),
         (
             AcceptedSubject {
-                replay: Some(replay),
+                content: Some(SharedContent::Confidential(replay)),
                 ..AcceptedSubject::default()
             },
             "the accepted snapshot is locked; retrieve its exact input versions first",
@@ -98,8 +102,14 @@ fn pending_snapshot_locks_refuse_replacement_until_their_data_is_restored() {
         lock.replace("snapshot", entry.clone());
         let state = lock.state(&layout, "snapshot").unwrap();
         let pending = state.pending.as_ref().unwrap();
-        assert_eq!(pending.plain, entry.plain);
-        assert_eq!(pending.replay, entry.replay);
+        match &pending.source {
+            PendingSource::Public { snapshot, .. } => {
+                assert_eq!(Some(*snapshot), entry.public_snapshot());
+            }
+            PendingSource::Confidential(conf) => {
+                assert_eq!(Some(conf), entry.confidential());
+            }
+        }
         assert_eq!(writable(state).unwrap_err(), reason);
         assert_eq!(lock.entry("snapshot"), entry);
     }

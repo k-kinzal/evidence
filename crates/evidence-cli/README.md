@@ -45,7 +45,7 @@ evidence graph "MATCH (e:Evidence) RETURN e.id AS id ORDER BY id"
 - `Evidence` nodes expose the definition fields including `meta`, the `.evid` path (`evid`), the
   resolved subject path (`resolved_subject`), the directories containing it (`dirs`), and its
   content mode (`content`).
-- `HAS_PRODUCTION` and `HAS_CLAIM` connect evidence to its declarations.
+- `HAS_COMMAND` and `HAS_CLAIM` connect evidence to its declarations.
   `INPUT` connects a production to an evidence node. `CITES` connects a claim to its source.
   `SELECTS` connects a claim to what a query in its `from` selects.
   Reference edges carry the declared fields such as `ref`, `at`, `path`, and `revision`.

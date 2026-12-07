@@ -8,9 +8,10 @@ use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::Error;
-use crate::adoption::AcceptedSubject;
-use crate::attachments::{NamespacedLinks, ObjectLinks};
+use crate::adoption::{AcceptedSubject, SharedContent};
+use crate::derived::{NamespacedLinks, ObjectLinks};
 use crate::format::{self, document};
+use crate::state;
 
 pub(super) use evidence_ledger::fs::{read_bounded as read, write_once as put};
 pub(super) use evidence_ledger::{MAIN, MAX_RECORD, valid_name};
@@ -37,14 +38,14 @@ pub enum RecordKind {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct Acquisition {
+pub(crate) struct LocatedSource {
     pub(crate) command: String,
     pub(crate) locator: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(crate) proof: Option<crate::replay::AcquisitionProof>,
+    pub(crate) proof: Option<crate::replay::SnapshotProof>,
 }
 
-impl Acquisition {
+impl LocatedSource {
     pub(crate) fn matches(
         &self,
         producer: Option<(&format::EvidenceEntry, &str, Option<&format::Command>)>,
@@ -121,9 +122,9 @@ pub struct Record {
     pub local_only: Option<String>,
     #[serde(default, skip_serializing_if = "entry_empty")]
     pub(crate) adoption: AcceptedSubject,
-    /// Opaque public objects linked to this version, grouped by namespace.
+    /// Opaque derived records linked to this version, grouped by namespace.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub attachments: NamespacedLinks,
+    pub derived: NamespacedLinks,
     /// Last common version for a conflict, if one exists.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[serde(rename = "base")]
@@ -209,22 +210,22 @@ impl Record {
         let public_root = self.dependencies.is_empty()
             && !requested_encrypted
                 .unwrap_or_else(|| layout.config().config.store.encryption_enabled());
-        let published_plain = self.adoption.plain.is_some_and(|plain| {
+        let published_plain = self.adoption.public_snapshot().is_some_and(|plain| {
             serde_json::to_vec(&doc).is_ok_and(|bytes| plain.definition == ObjectId::of(&bytes))
         });
         let private = !public_root
             && !published_plain
             && !matches!(
                 self.adoption
-                    .acquisition
-                    .as_ref()
+                    .located()
                     .and_then(|a| a.proof.as_ref()),
-                Some(crate::replay::AcquisitionProof::Public { .. })
+                Some(crate::replay::SnapshotProof::Public { .. })
             );
         if private {
             // Clear any stale public snapshot references when upgrading to confidential.
-            self.adoption.plain = None;
-            self.adoption.public_run = None;
+            if matches!(self.adoption.content, Some(SharedContent::Public { .. })) {
+                self.adoption.content = None;
+            }
             if matches!(
                 self.adoption.pins,
                 Some(crate::adoption::Pins::Plain { .. })
@@ -249,19 +250,19 @@ impl Record {
     pub(super) fn linked_objects(&self, namespace: Option<&str>) -> Option<&ObjectLinks> {
         match namespace {
             None => None,
-            Some(name) => self.attachments.get(name),
+            Some(name) => self.derived.get(name),
         }
     }
 
-    pub(super) fn attachment_objects(&self) -> impl Iterator<Item = ObjectRoot> + '_ {
-        self.attachments
+    pub(super) fn derived_objects(&self) -> impl Iterator<Item = ObjectRoot> + '_ {
+        self.derived
             .values()
             .flat_map(BTreeMap::values)
             .map(|&id| ObjectRoot::public(id, evidence_ledger::objects::ObjectKind::Blob))
     }
 
-    pub(super) fn clear_attachments(&mut self) {
-        self.attachments.clear();
+    pub(super) fn clear_derived(&mut self) {
+        self.derived.clear();
     }
 
     pub(super) fn new(id: String, path: String, definition: String) -> Self {
@@ -282,7 +283,7 @@ impl Record {
             deleted: false,
             local_only: None,
             adoption: AcceptedSubject::default(),
-            attachments: BTreeMap::new(),
+            derived: BTreeMap::new(),
             ancestor: None,
             conflicts: Vec::new(),
         }
@@ -296,9 +297,9 @@ impl evidence_ledger::Record for Record {
         if self.envelope.is_some() && !self.definition.is_empty() {
             let mut wire = self.clone();
             wire.definition.clear();
-            wire.adoption.acquisition = None;
-            wire.adoption.plain = None;
-            wire.adoption.public_run = None;
+            if !matches!(wire.adoption.content, Some(SharedContent::Confidential(_))) {
+                wire.adoption.content = None;
+            }
             if matches!(
                 wire.adoption.pins,
                 Some(crate::adoption::Pins::Plain { .. })
@@ -325,7 +326,7 @@ impl evidence_ledger::Record for Record {
 
     fn objects(&self) -> Vec<ObjectRoot> {
         let mut roots = self.adoption.objects();
-        roots.extend(self.attachment_objects());
+        roots.extend(self.derived_objects());
         roots
     }
 
@@ -339,19 +340,17 @@ impl evidence_ledger::Record for Record {
         let path = Path::new(&self.path);
         if self.version != RECORD_VERSION
             || !document::valid_id(&self.id)
-            || self.attachments.keys().any(|key| !document::valid_id(key))
+            || self.derived.keys().any(|key| !document::valid_id(key))
             || self.dependencies.iter().any(|id| !document::valid_id(id))
             || !portable_path(&self.path)
             || document::subject_path(path).is_none()
-            || self.adoption.plain.is_some() && self.adoption.replay.is_some()
-            || self.adoption.public_run.as_ref().is_some_and(|run| {
-                self.adoption.plain.is_none()
-                    || run.subject.is_none()
+            || self.adoption.public_run().is_some_and(|run| {
+                run.subject.is_none()
                     || run.run.is_some()
                     || !run.locator.is_empty()
-                    || run.subject_storage != Some(format::SnapshotStorage::Plain)
+                    || run.subject_storage != Some(state::SnapshotStorage::Plain)
                     || run.inputs.values().any(|input| {
-                        input.storage != Some(format::SnapshotStorage::Plain)
+                        input.storage != Some(state::SnapshotStorage::Plain)
                             || !self.dependencies.contains(&input.id)
                     })
             })
@@ -360,7 +359,7 @@ impl evidence_ledger::Record for Record {
         {
             return Err(invalid());
         }
-        if let Some(replay) = &self.adoption.replay
+        if let Some(replay) = self.adoption.confidential()
             && (!replay.valid()
                 || replay
                     .inputs
@@ -370,14 +369,13 @@ impl evidence_ledger::Record for Record {
             return Err(invalid());
         }
         if self.locked() {
-            if self.adoption.plain.is_some()
-                || self.adoption.public_run.is_some()
-                || self.adoption.acquisition.is_some()
-                || matches!(
-                    self.adoption.pins,
-                    Some(crate::adoption::Pins::Plain { .. })
-                )
-            {
+            if matches!(
+                self.adoption.content,
+                Some(SharedContent::Public { .. } | SharedContent::Located(_))
+            ) || matches!(
+                self.adoption.pins,
+                Some(crate::adoption::Pins::Plain { .. })
+            ) {
                 return Err(invalid());
             }
             return Ok(());
@@ -408,8 +406,7 @@ impl evidence_ledger::Record for Record {
             .and_then(|(_, _, cmd)| cmd)
             .is_some_and(format::Command::has_reproduce);
         if has_reproduce
-            && (self.adoption.plain.is_some()
-                || self.adoption.replay.is_some()
+            && (self.adoption.has_snapshot()
                 || matches!(
                     self.adoption.pins,
                     Some(crate::adoption::Pins::Plain { .. })
@@ -417,22 +414,22 @@ impl evidence_ledger::Record for Record {
         {
             return Err(invalid());
         }
-        if let Some(acquisition) = &self.adoption.acquisition
-            && !acquisition.matches(producer)
+        if let Some(located) = self.adoption.located()
+            && !located.matches(producer)
         {
             return Err(invalid());
         }
         if let Some(crate::adoption::Pins::Plain { claims }) = &self.adoption.pins
-            && (self.adoption.plain.is_none()
+            && (self.adoption.public_snapshot().is_none()
                 || claims.values().any(|pin| {
                     pin.anchor.is_some()
                         || pin.recorded_by.is_some()
                         || pin.run.is_some()
-                        || pin.content.storage != Some(format::SnapshotStorage::Plain)
+                        || pin.content.storage != Some(state::SnapshotStorage::Plain)
                         || pin
                             .evidence
                             .iter()
-                            .any(|r| r.storage != Some(format::SnapshotStorage::Plain))
+                            .any(|r| r.storage != Some(state::SnapshotStorage::Plain))
                 }))
         {
             return Err(invalid());

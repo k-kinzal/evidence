@@ -103,8 +103,7 @@ fn a_replay_ancestor_unlocks_by_project_key_and_by_exact_inputs() {
     let ancestor = worktree.default_version("report").unwrap();
     let replay = worktree.records[&ancestor]
         .adoption
-        .replay
-        .as_ref()
+        .confidential()
         .unwrap()
         .clone();
     assert_eq!(replay.inputs, ["raw"]);
@@ -139,7 +138,7 @@ fn a_replay_ancestor_unlocks_by_project_key_and_by_exact_inputs() {
                 digest: expected,
                 kind: ObjectKind::Blob
             },
-            format::SnapshotStorage::Encrypted
+            state::SnapshotStorage::Encrypted
         ))
     );
 }
@@ -313,7 +312,7 @@ fn automatic_gc_collects_orphans_at_the_record_threshold_and_after_a_day() {
     use std::time::{Duration, SystemTime};
 
     const TEST_THRESHOLD: usize = 8;
-    assert_eq!(crate::distributed::inspect::AUTO_GC_RECORD_THRESHOLD, 1024);
+    assert_eq!(crate::history::inspect::AUTO_GC_RECORD_THRESHOLD, 1024);
 
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
@@ -338,7 +337,7 @@ fn automatic_gc_collects_orphans_at_the_record_threshold_and_after_a_day() {
     let first = store.put_bytes(b"orphan before the threshold").unwrap();
     let last = layout.gc_report_path();
     let collect = || {
-        crate::distributed::inspect::auto_gc_with_threshold(
+        crate::history::inspect::auto_gc_with_threshold(
             &layout,
             None,
             i64::try_from(TEST_THRESHOLD).unwrap(),

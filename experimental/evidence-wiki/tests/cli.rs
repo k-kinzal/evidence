@@ -226,7 +226,7 @@ fn serve_starts_the_configured_agent_and_answers_real_http_requests() {
     .unwrap();
     std::fs::write(root.join("wiki/home.md"), "# Home\n\nServed from disk.\n").unwrap();
     std::fs::write(
-        root.join(".evidence/wiki.toml"),
+        root.join(".evidence-wiki/wiki.toml"),
         r#"home = "home"
 
 [[agents]]
@@ -405,10 +405,10 @@ fn agents_report_actual_exit_status_and_persist_logs() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     let init = stdout(run(root, &["init", "--no-skills"], 0));
-    assert!(init.contains("wrote .evidence/wiki.toml"), "{init}");
+    assert!(init.contains("wrote .evidence-wiki/wiki.toml"), "{init}");
     assert!(stdout(run(root, &["agents"], 0)).contains("no agents"));
     std::fs::write(
-        root.join(".evidence/wiki.toml"),
+        root.join(".evidence-wiki/wiki.toml"),
         r#"
 [[agents]]
 name = "visible"
@@ -433,7 +433,7 @@ run = ["/path/does/not/exist"]
     assert!(stdout(run(root, &["agents", "run", "missing"], 1)).contains("no exit code"));
     let unknown = run(root, &["agents", "run", "other"], 2);
     assert!(String::from_utf8_lossy(&unknown.stderr).contains("no agent `other`"));
-    let records = evidence_wiki::agents::records(root);
+    let records = evidence_wiki::agents::runs(root);
     assert_eq!(records.len(), 3);
     assert_eq!(records["visible"].reason, "manual");
     assert_eq!(records["visible"].exit, Some(0));

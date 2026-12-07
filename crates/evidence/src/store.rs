@@ -33,7 +33,7 @@ fn referenced_snapshots(ws: &Workspace) -> HashSet<Root> {
                     .filter_map(|r| r.revision().map(|id| (id, None, None))),
             );
         }
-        let Some(state) = &pair.file.state else {
+        let Some(state) = &pair.state else {
             continue;
         };
         out.extend(
@@ -90,7 +90,7 @@ pub(crate) fn prune(
     prune_locked(
         layout,
         drop_history,
-        crate::distributed::retained_snapshots(layout, drop_history)?,
+        crate::history::retained_snapshots(layout, drop_history)?,
     )
 }
 
@@ -102,11 +102,11 @@ pub(crate) fn prune_locked(
     let ws = Workspace::load(layout)?;
     let mut roots = referenced_snapshots(&ws);
     roots.extend(persisted.into_iter().map(|(id, kind)| (id, kind, None)));
-    let attachments = crate::attachments::load(layout)?;
-    roots.extend(crate::attachments::roots(&attachments).map(|(id, class)| (id, None, class)));
-    let retentions = crate::attachments::load_retentions(layout)?;
+    let derived = crate::derived::load(layout)?;
+    roots.extend(crate::derived::roots(&derived).map(|(id, class)| (id, None, class)));
+    let retentions = crate::derived::load_retentions(layout)?;
     roots.extend(
-        crate::attachments::retention_roots(&retentions).map(|(id, class)| (id, None, class)),
+        crate::derived::retention_roots(&retentions).map(|(id, class)| (id, None, class)),
     );
     Ok(layout.store()?.prune_roots(roots)?)
 }

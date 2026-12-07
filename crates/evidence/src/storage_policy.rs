@@ -6,7 +6,8 @@ use std::collections::{HashMap, HashSet};
 use evidence_ledger::Visibility;
 use evidence_ledger::confidentiality::{DependencyVisibility, propagate};
 
-use crate::format::{ContentMode, Reference, SnapshotStorage, VisibilityPolicy};
+use crate::format::{KnowledgeOrigin, Reference, VisibilityPolicy};
+use crate::state::SnapshotStorage;
 use crate::snapshot::{ResolveError, Resolver};
 use crate::workspace::Pair;
 
@@ -129,12 +130,12 @@ fn target<'a>(resolver: &Resolver<'a>, from_pair: &Pair, reference: &Reference) 
                 .and_then(|version| version.storage()),
         );
     }
-    match pair.file.content_mode() {
-        ContentMode::Produced => {
+    match pair.file.origin() {
+        KnowledgeOrigin::Generated => {
             Target::Known(resolver.current(pair).ok().and_then(|v| v.storage()))
         }
-        ContentMode::Editable if pair.subject_path.exists() => Target::Editable(pair),
-        ContentMode::Editable => Target::Known(None),
+        KnowledgeOrigin::Written if pair.subject_path.exists() => Target::Editable(pair),
+        KnowledgeOrigin::Written => Target::Known(None),
     }
 }
 

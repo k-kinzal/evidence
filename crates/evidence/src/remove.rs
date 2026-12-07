@@ -7,7 +7,7 @@ use jiff::Timestamp;
 use serde::Serialize;
 
 use crate::adoption::AdoptedSubjects;
-use crate::distributed::Worktree;
+use crate::history::Worktree;
 use crate::error::{Error, Result};
 use crate::layout::Layout;
 use crate::workspace::{Pair, Workspace};

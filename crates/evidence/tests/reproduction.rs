@@ -6,7 +6,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use evidence::format::EVID_SCHEMA_URL;
-use evidence::{Project, ReproductionOutcome, UpdateOptions};
+use evidence::{Project, Reproducibility, UpdateOptions};
 
 struct Repo {
     _dir: tempfile::TempDir,
@@ -52,8 +52,8 @@ stdout = true\n"
     let r = repo.open().reproduce(&["unbuilt".into()]).unwrap();
     assert!(
         matches!(
-            r.results[0].outcome,
-            ReproductionOutcome::NonReproducible { .. }
+            r.results[0].status,
+            Reproducibility::NonReproducible { .. }
         ),
         "{r:?}"
     );
@@ -121,8 +121,8 @@ run = [\"sh\", \"-c\", \"mkdir -p \\\"$1/sub\\\" && printf 'ok\\n' > \\\"$1/sub/
 
     let acq_repro = repo.open().reproduce(&["acq".into()]).unwrap();
     assert!(matches!(
-        acq_repro.results[0].outcome,
-        ReproductionOutcome::NonReproducible { .. }
+        acq_repro.results[0].status,
+        Reproducibility::NonReproducible { .. }
     ));
 
     // Modify worktree secret.txt AFTER update: reproduce must still use the recorded historical input!
@@ -161,8 +161,8 @@ run = [\"sh\", \"-c\", \"test \\\"$(cat flag.txt)\\\" = pass && printf ok > \\\"
     let failed_repro = repo.open().reproduce(&["flaky".into()]).unwrap();
     assert!(
         matches!(
-            failed_repro.results[0].outcome,
-            ReproductionOutcome::NonReproducible { .. }
+            failed_repro.results[0].status,
+            Reproducibility::NonReproducible { .. }
         ),
         "{failed_repro:?}"
     );

@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use crate::PageKind;
 use aho_corasick::{AhoCorasick, MatchKind};
-use evidence::Health;
+use evidence::Currency;
 use serde::Serialize;
 
 use crate::wiki::{View, Wiki, normalize};
@@ -124,8 +124,8 @@ pub struct Stale {
     pub id: String,
     /// Subject path.
     pub path: String,
-    /// Health.
-    pub health: Health,
+    /// Currency.
+    pub currency: Currency,
     /// Why (first few reasons).
     pub reasons: Vec<String>,
 }
@@ -249,7 +249,7 @@ pub fn check(wiki: &Wiki) -> Report {
     // Stale evidence.
     let statuses = wiki.project().statuses();
     for s in &statuses {
-        if matches!(s.health, Health::Ok | Health::Due) {
+        if matches!(s.currency, Currency::Ok | Currency::Due) {
             continue;
         }
         let Some(i) = wiki.by_id(&s.id) else { continue };
@@ -273,12 +273,12 @@ pub fn check(wiki: &Wiki) -> Report {
         r.stale.push(Stale {
             id: s.id.clone(),
             path: s.subject.clone(),
-            health: s.health,
+            currency: s.currency,
             reasons,
         });
     }
     r.stale
-        .sort_by(|a, b| b.health.cmp(&a.health).then(a.id.cmp(&b.id)));
+        .sort_by(|a, b| b.currency.cmp(&a.currency).then(a.id.cmp(&b.id)));
     r.stale.truncate(limit);
 
     // Unpaired Markdown files.

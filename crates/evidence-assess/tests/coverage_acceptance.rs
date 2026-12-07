@@ -2,9 +2,9 @@
 #![cfg(unix)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use evidence::format::{RunStatus, State};
+use evidence::state::{RunStatus, State};
 use evidence::{
-    ClaimHealth, ClaimStatus, Health, PairStatus, PinOptions, PinReport, Project, UpdateOptions,
+    ClaimState, ClaimStatus, Currency, PairStatus, PinOptions, PinReport, Project, UpdateOptions,
     UpdateReport,
 };
 use evidence_assess::report::{UsageStatus, claim_selections, usage};
@@ -77,7 +77,7 @@ impl Fx {
     }
 
     fn state(&self, id: &str) -> State {
-        self.project().pair(id).unwrap().file.state()
+        self.project().pair(id).unwrap().state()
     }
 
     fn snapshot(&self, id: &str) -> String {
@@ -262,7 +262,7 @@ fn design_claim_tracks_and_can_pin_a_requirements_revision() {
     assert_eq!(report.runs.len(), 3);
     assert!(fx.codes("design", "login").contains(&"unpinned"));
     fx.pin(&["design"]);
-    assert_eq!(fx.status("design").health, Health::Ok);
+    assert_eq!(fx.status("design").currency, Currency::Ok);
     let pin = fx.state("design").pins["login"].clone();
     let req_v1 = fx.snapshot("req");
 
@@ -280,7 +280,7 @@ fn design_claim_tracks_and_can_pin_a_requirements_revision() {
             .collect::<Vec<_>>(),
         vec!["req"]
     );
-    assert_eq!(fx.claim("design", "login").health, ClaimHealth::Matched);
+    assert_eq!(fx.claim("design", "login").state, ClaimState::Matched);
 
     // The related section changes: the claim is stale, nothing else runs or is pinned.
     fx.write(
@@ -307,7 +307,7 @@ fn design_claim_tracks_and_can_pin_a_requirements_revision() {
 
     // Re-pin the claim: only it changes.
     fx.pin(&["design#login"]);
-    assert_eq!(fx.status("design").health, Health::Ok);
+    assert_eq!(fx.status("design").currency, Currency::Ok);
 
     // Fix the reference to the first requirements version.
     let text = fx.read("design.md.evid").replace(
@@ -318,7 +318,7 @@ fn design_claim_tracks_and_can_pin_a_requirements_revision() {
     assert!(fx.codes("design", "login").contains(&"definition-changed"));
     fx.pin(&["design"]);
     let c = fx.claim("design", "login");
-    assert_eq!(c.health, ClaimHealth::Matched);
+    assert_eq!(c.state, ClaimState::Matched);
     assert_eq!(c.notices[0].detail, Some("fragment-differs"));
     let p = fx.project();
     let reports = usage(&p, &[(p.pair("req").unwrap(), None)], None).unwrap();
@@ -332,7 +332,7 @@ fn fixed_whole_references_keep_the_fixed_bytes_when_the_current_subject_is_missi
     fx.req_and_design(r#""req""#);
     let pinned = fx.pin(&["design"]);
     assert!(pinned.recorded, "{pinned:?}");
-    assert_eq!(fx.claim("design", "totp").health, ClaimHealth::Matched);
+    assert_eq!(fx.claim("design", "totp").state, ClaimState::Matched);
     let revision = fx.snapshot("req");
     fx.write(
         "design.md.evid",
@@ -342,7 +342,7 @@ fn fixed_whole_references_keep_the_fixed_bytes_when_the_current_subject_is_missi
     assert!(fx.pin(&["design"]).recorded);
     std::fs::remove_file(fx.root.join("req.md")).unwrap();
     let fixed = fx.claim("design", "totp");
-    assert_eq!(fixed.health, ClaimHealth::Matched, "{fixed:?}");
+    assert_eq!(fixed.state, ClaimState::Matched, "{fixed:?}");
     assert_eq!(
         fixed.references[0].snapshot.as_deref(),
         Some(revision.as_str())

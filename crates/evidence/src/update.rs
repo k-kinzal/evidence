@@ -17,10 +17,8 @@ use crate::adoption::AdoptedSubjects;
 use crate::error::{Error, Result};
 use crate::exec::{self, RunContext, RunInput};
 use crate::fingerprint;
-use crate::format::{
-    Command, ContentMode, ContentRecord, Diagnostic, EvidenceEntry, FailedAttempt, FromRefs,
-    InputVersion, RunRecord, RunStatus, document,
-};
+use crate::format::{Command, KnowledgeOrigin, Diagnostic, EvidenceEntry, FromRefs, document};
+use crate::state::{ContentRecord, FailedAttempt, InputVersion, RunRecord, RunStatus};
 use crate::layout::Layout;
 use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot, snapshot_filter};
 use crate::status::command_reasons;
@@ -98,7 +96,7 @@ pub struct RunReport {
     /// Evidence id.
     pub id: String,
     /// Command name.
-    pub production: String,
+    pub command: String,
     /// Why it ran.
     pub reasons: Vec<RunReason>,
     /// Result (`None` in a dry run).
@@ -148,7 +146,7 @@ pub struct UpdateReport {
     pub fetched: usize,
     /// Incoming changes and distributed worktree problems.
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub distributed: Vec<crate::distributed::Issue>,
+    pub distributed: Vec<crate::history::SyncIssue>,
     /// Accepted snapshots recovered during this update.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub restored: Vec<String>,
@@ -185,7 +183,7 @@ impl UpdateReport {
 const RUN_CODES: &[&str] = &[
     "due",
     "never-run",
-    "production-changed",
+    "command-changed",
     "input-changed",
     "storage-changed",
     "output-missing",
@@ -199,7 +197,7 @@ pub(crate) fn execute_plan(
     now: Timestamp,
     opts: &UpdateOptions,
     blocked: &BTreeSet<String>,
-    work: &mut crate::distributed::Worktree,
+    work: &mut crate::history::Worktree,
 ) -> Result<UpdateReport> {
     let mut ws = Workspace::load(layout)?;
     let mut report = UpdateReport {
@@ -333,7 +331,7 @@ pub(crate) fn execute_plan(
             for (node, reasons, _) in planned {
                 report.runs.push(RunReport {
                     id: node.pair.clone(),
-                    production: node.command.clone(),
+                    command: node.command.clone(),
                     reasons,
                     status: None,
                     run: None,
@@ -377,11 +375,10 @@ pub(crate) fn execute_plan(
         .filter(|p| (!explicit || selected.contains(&p.id)) && locked(p))
     {
         let shared_plain = pair
-            .file
             .state
             .as_ref()
             .and_then(|s| s.pending.as_ref())
-            .is_some_and(|p| p.plain.is_some());
+            .is_some_and(|p| matches!(p.source, crate::state::PendingSource::Public { .. }));
         report.skipped.push(Skipped {
             id: pair.id.clone(),
             code: "locked-snapshot".into(),
@@ -429,11 +426,7 @@ fn diagnostic_matches_path(layout: &Layout, diagnostic: &Diagnostic, target: &Pa
 }
 
 fn locked(pair: &Pair) -> bool {
-    pair.file
-        .state
-        .as_ref()
-        .and_then(|s| s.pending.as_ref())
-        .is_some_and(|p| p.replay.is_some() || p.plain.is_some())
+    pair.state.as_ref().is_some_and(|s| s.pending.is_some())
 }
 
 /// Pairs whose current version of a changed subject matters, that did not run.
@@ -747,8 +740,8 @@ fn stage(
         deps.add(&input.id, input.storage);
     }
     if cmd.uses_previous_subject()
-        && let Some(content) = pair.file.state.as_ref().and_then(|s| s.content.as_ref())
-        && content.storage != crate::format::SnapshotStorage::Plain
+        && let Some(content) = pair.state.as_ref().and_then(|s| s.content.as_ref())
+        && content.storage != crate::state::SnapshotStorage::Plain
     {
         deps.add("previous subject", Some(content.storage));
     }
@@ -770,7 +763,7 @@ fn stage(
         Err(e) => return Err(format!("subject: {e}")),
     };
 
-    let state = pair.file.state();
+    let state = pair.state();
     let cache = layout.cache_dir(&pair.id);
     std::fs::create_dir_all(&cache).map_err(|e| io(&cache, e))?;
     let output = tmp.join("out").join(file_name(pair));
@@ -780,8 +773,9 @@ fn stage(
         AdoptedSubjects::for_id(layout, &pair.id)
             .map_err(|e| e.to_string())?
             .entry(&pair.id)
-            .acquisition
+            .located()
             .filter(|a| a.command == cmd_name)
+            .cloned()
     };
     let ctx = RunContext {
         id: pair.id.clone(),
@@ -919,7 +913,7 @@ fn check_output_tree(path: &Path) -> Result<(), String> {
 /// Adopts a staged run, or records a failed attempt, and reports it.
 #[allow(clippy::too_many_arguments)]
 fn adopt(
-    work: &mut crate::distributed::Worktree,
+    work: &mut crate::history::Worktree,
     layout: &Layout,
     ws: &Workspace,
     node: &Node,
@@ -931,7 +925,7 @@ fn adopt(
     let pair = ws.get(&node.pair);
     let mut report = RunReport {
         id: node.pair.clone(),
-        production: node.command.clone(),
+        command: node.command.clone(),
         reasons,
         status: Some(RunStatus::Failed),
         run: None,
@@ -991,7 +985,7 @@ fn inputs_used(inputs: &BTreeMap<String, InputVersion>) -> Vec<InputUsed> {
 
 #[allow(clippy::too_many_arguments)]
 fn adopt_staged(
-    work: &mut crate::distributed::Worktree,
+    work: &mut crate::history::Worktree,
     layout: &Layout,
     ws: &Workspace,
     pair: &Pair,
@@ -1071,7 +1065,7 @@ fn adopt_staged(
 
     let fp = fingerprint::command(pair, entry, cmd_name, cmd, ws.root());
     {
-        use crate::format::SubjectObservation;
+        use crate::state::SubjectObservation;
         let prev_run = previous_state
             .runs
             .get(cmd_name)
@@ -1111,25 +1105,12 @@ fn adopt_staged(
     );
     state.failures.remove(cmd_name);
     let version = Some(published_subject);
-    let replay = crate::replay::publish(
-        layout,
-        &resolver,
-        pair,
-        &state,
-        version,
-        previous
-            .replay
-            .as_ref()
-            .map(|replay| (replay, &previous_state)),
-    )
-    .map_err(|e| e.to_string())?;
-    let plain = crate::plain::publish(layout, ws.store(), pair, published_subject)
-        .map_err(|e| e.to_string())?;
-    let acquisition = if cmd.can_reacquire() {
+    let shared = if cmd.can_reacquire() {
         let previous_proof = previous
-            .acquisition
+            .as_ref()
+            .and_then(crate::adoption::SharedContent::located)
             .filter(|old| old.command == cmd_name && old.locator == staged.locator)
-            .and_then(|old| old.proof);
+            .and_then(|old| old.proof.clone());
         let proof = match previous_proof {
             Some(proof)
                 if previous_state.content.as_ref().is_none_or(|c| {
@@ -1141,7 +1122,7 @@ fn adopt_staged(
             {
                 proof
             }
-            _ => crate::replay::AcquisitionProof::new(
+            _ => crate::replay::SnapshotProof::new(
                 layout,
                 pair,
                 published_subject.0,
@@ -1149,18 +1130,35 @@ fn adopt_staged(
             )
             .map_err(|error| error.to_string())?,
         };
-        Some(crate::distributed::Acquisition {
-            command: cmd_name.to_owned(),
-            locator: staged.locator.clone(),
-            proof: Some(proof),
+        Some(crate::adoption::SharedContent::Located(
+            crate::history::LocatedSource {
+                command: cmd_name.to_owned(),
+                locator: staged.locator.clone(),
+                proof: Some(proof),
+            },
+        ))
+    } else if let Some(snapshot) =
+        crate::plain::publish(layout, ws.store(), pair, published_subject)
+            .map_err(|e| e.to_string())?
+    {
+        Some(crate::adoption::SharedContent::Public {
+            snapshot,
+            run: None,
         })
     } else {
-        None
-    };
-    let shared = crate::protection::SharedSnapshots {
-        replay,
-        plain,
-        acquisition,
+        crate::replay::publish(
+            layout,
+            &resolver,
+            pair,
+            &state,
+            version,
+            previous
+                .as_ref()
+                .and_then(crate::adoption::SharedContent::confidential)
+                .map(|replay| (replay, &previous_state)),
+        )
+        .map_err(|e| e.to_string())?
+        .map(crate::adoption::SharedContent::Confidential)
     };
     lock.stage_state(layout, &mut tx, &pair.id, &text, &state, shared)
         .map_err(|e| format!("{}: {e}", pair.evid_rel))?;
@@ -1176,7 +1174,7 @@ fn adopt_staged(
             state.content.as_ref().map(|c| c.snapshot),
             Some(published_subject.0),
             lock.entry(&pair.id),
-            crate::distributed::RecordKind::Run,
+            crate::history::RecordKind::Run,
             now,
             &mut tx,
         )
@@ -1234,7 +1232,7 @@ fn write_context(
     cmd_name: &str,
     run: &str,
     current: Option<ObjectId>,
-    state: &crate::format::State,
+    state: &crate::state::State,
 ) -> Result<(), String> {
     #[derive(Serialize)]
     struct Previous<'a> {
@@ -1249,7 +1247,7 @@ fn write_context(
         id: &'a str,
         run: &'a str,
         command: &'a str,
-        content: ContentMode,
+        content: KnowledgeOrigin,
         #[serde(skip_serializing_if = "Option::is_none")]
         title: Option<&'a str>,
         subject: &'a Path,
@@ -1270,7 +1268,7 @@ fn write_context(
         id: &pair.id,
         run,
         command: cmd_name,
-        content: pair.file.content_mode(),
+        content: pair.file.origin(),
         title,
         subject: &ctx.subject,
         subject_snapshot: current.map(|c| c.to_string()),
@@ -1294,7 +1292,7 @@ impl Workspace {
             return;
         };
         if let Some(pair) = self.get_mut(id) {
-            pair.file.state = (!state.is_empty()).then_some(state);
+            pair.state = (!state.is_empty()).then_some(state);
         }
     }
 }

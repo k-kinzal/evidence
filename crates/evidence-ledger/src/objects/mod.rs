@@ -23,6 +23,7 @@ mod cipher;
 mod id;
 mod store;
 mod tree;
+mod tree_stream;
 
 use std::path::{Path, PathBuf};
 
@@ -35,6 +36,7 @@ pub use store::{
 };
 pub(crate) use store::{is_safe_symlink_target, list_at, split_path, validate_resolved_symlink};
 pub use tree::{EntryKind, Tree, TreeEntry};
+pub use tree_stream::{read_tree_stream, write_tree_stream};
 
 /// Errors returned by this crate.
 #[derive(Debug, thiserror::Error)]

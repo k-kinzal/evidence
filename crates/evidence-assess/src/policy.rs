@@ -16,16 +16,16 @@ pub enum FacetPolicy<T> {
     Config(T),
 }
 
-/// Project/local configuration under `[extensions.assess]`.
+/// Project/local policy under `[extensions.assess]`.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct AssessConfig {
+pub struct AssessPolicy {
     /// Coverage policy and verification thresholds (`[extensions.assess.coverage]`).
     #[serde(default)]
-    pub coverage: CoverageConfig,
+    pub coverage: CoveragePolicy,
     /// Decision evaluator defaults and verification thresholds (`[extensions.assess.decision]`).
     #[serde(default)]
-    pub decision: DecisionConfig,
+    pub decision: DecisionPolicy,
 }
 
 /// Per-subject overrides under `[meta.assess]` in `<subject>.evid`.
@@ -34,10 +34,10 @@ pub struct AssessConfig {
 pub struct MetaAssess {
     /// Subject-specific coverage toggle or overrides (`coverage = false` or `[meta.assess.coverage]`).
     #[serde(default)]
-    pub coverage: Option<FacetPolicy<CoverageConfig>>,
+    pub coverage: Option<FacetPolicy<CoveragePolicy>>,
     /// Subject-specific decision toggle or overrides (`decision = false` or `[meta.assess.decision]`).
     #[serde(default)]
-    pub decision: Option<FacetPolicy<DecisionConfig>>,
+    pub decision: Option<FacetPolicy<DecisionPolicy>>,
 }
 
 /// `[extensions.assess.coverage]` / `[meta.assess.coverage]`
@@ -45,7 +45,7 @@ pub struct MetaAssess {
 /// Configures broad-range detection and optional pass/fail coverage thresholds for `verify`.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct CoverageConfig {
+pub struct CoveragePolicy {
     /// Whether structural coverage is evaluated during `verify`. Defaults to `true`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
@@ -66,7 +66,7 @@ pub struct CoverageConfig {
     pub allow_broad: Option<bool>,
 }
 
-impl CoverageConfig {
+impl CoveragePolicy {
     /// Default of `broad_share`.
     pub const DEFAULT_BROAD_SHARE: f64 = 0.5;
     /// Default of `broad_min_lines`.
@@ -137,7 +137,7 @@ impl CoverageConfig {
 /// `[extensions.assess.decision]` / `[meta.assess.decision]`
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct DecisionConfig {
+pub struct DecisionPolicy {
     /// Whether Decision evaluation runs during `verify` when manual citations exist. Defaults to `true`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
@@ -167,7 +167,7 @@ pub struct DecisionConfig {
     pub allow_labels: Option<Vec<DecisionLabel>>,
 }
 
-impl DecisionConfig {
+impl DecisionPolicy {
     fn validate(&self, origin: &str) -> Result<()> {
         if self
             .questions_per_request
@@ -222,25 +222,25 @@ impl DecisionConfig {
 }
 
 /// Loads `[extensions.assess.coverage]` from the effective project configuration.
-pub fn load(project: &Project) -> Result<CoverageConfig> {
+pub fn load(project: &Project) -> Result<CoveragePolicy> {
     Ok(load_assess(project)?.coverage)
 }
 
-/// Loads the full `[extensions.assess]` configuration from the effective project configuration.
-pub fn load_assess(project: &Project) -> Result<AssessConfig> {
+/// Loads the full `[extensions.assess]` policy from the effective project configuration.
+pub fn load_assess(project: &Project) -> Result<AssessPolicy> {
     let value = project.config().get("extensions.assess");
-    let config: AssessConfig = value
+    let policy: AssessPolicy = value
         .map(serde_json::from_value)
         .transpose()
         .map_err(|error| Error::Config(format!("assess: {error}")))?
         .unwrap_or_default();
-    config.coverage.validate("extensions.assess")?;
-    config.decision.validate("extensions.assess")?;
-    Ok(config)
+    policy.coverage.validate("extensions.assess")?;
+    policy.decision.validate("extensions.assess")?;
+    Ok(policy)
 }
 
 /// Resolves the effective policy for `pair` by overlaying `[meta.assess]` onto `base`.
-pub fn load_for_pair(base: &AssessConfig, pair: &Pair) -> Result<AssessConfig> {
+pub fn load_for_pair(base: &AssessPolicy, pair: &Pair) -> Result<AssessPolicy> {
     let mut effective = base.clone();
     let Some(raw) = pair.file.meta.get("assess") else {
         return Ok(effective);

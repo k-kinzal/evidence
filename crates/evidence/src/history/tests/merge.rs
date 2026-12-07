@@ -84,7 +84,7 @@ fn line_edits_accept_a_four_million_cell_matrix_and_reject_a_larger_one() {
 
 #[test]
 fn concurrent_acquisitions_conflict_even_when_locators_are_ordered() {
-    use super::super::record::Acquisition;
+    use super::super::record::LocatedSource;
 
     for (key, versions) in [
         ("version", ["1", "2", "10"]),
@@ -116,25 +116,27 @@ run = [\"cp\", \"{{locate.{key}}}\", \"{{output}}\"]\n",
             format::EVID_SCHEMA_URL,
         );
         let mut ancestor = Record::new("source".into(), "source.txt.evid".into(), definition);
-        let version = |value: &str| Acquisition {
-            command: "fetch".into(),
-            locator: BTreeMap::from([(key.to_owned(), value.to_owned())]),
-            proof: None,
+        let version = |value: &str| {
+            SharedContent::Located(LocatedSource {
+                command: "fetch".into(),
+                locator: BTreeMap::from([(key.to_owned(), value.to_owned())]),
+                proof: None,
+            })
         };
-        ancestor.adoption.acquisition = Some(version(versions[0]));
+        ancestor.adoption.content = Some(version(versions[0]));
         let ancestor_id = store.save(&ancestor).unwrap();
         let mut heads = Vec::new();
         for value in &versions[1..] {
             let mut record = ancestor.clone();
             record.parents = vec![ancestor_id];
-            record.adoption.acquisition = Some(version(value));
+            record.adoption.content = Some(version(value));
             heads.push(store.save(&record).unwrap());
         }
         let records = store.records().unwrap();
         let merged = combine(&records, heads, "main", "main", &store.object_store(), None).unwrap();
         assert_eq!(merged.ancestor, Some(ancestor_id));
         assert_eq!(merged.kind, RecordKind::Conflict, "{versions:?}");
-        assert_eq!(merged.conflicts, ["acquisition"]);
+        assert_eq!(merged.conflicts, ["locator"]);
         assert_eq!(merged.adoption, ancestor.adoption);
         assert_eq!(
             store.record(store.save(&merged).unwrap()).unwrap(),
@@ -241,10 +243,13 @@ fn merging_a_new_method_discards_conflicting_observations_and_requests_a_run() {
         let mut side = base.clone();
         side.parents = vec![ancestor];
         side.definition = side.definition.replace(from, to);
-        side.adoption.plain = Some(PlainSnapshot {
-            definition: ObjectId::of(side.definition.as_bytes()),
-            object: ObjectId::of(to.as_bytes()),
-            directory: false,
+        side.adoption.content = Some(SharedContent::Public {
+            snapshot: PublicSnapshot {
+                definition: ObjectId::of(side.definition.as_bytes()),
+                object: ObjectId::of(to.as_bytes()),
+                directory: false,
+            },
+            run: None,
         });
         ledger.save(&side).unwrap()
     });
@@ -265,7 +270,7 @@ fn merging_a_new_method_discards_conflicting_observations_and_requests_a_run() {
     assert!(
         parents
             .iter()
-            .all(|id| merged.parents.contains(id) && history[id].adoption.plain.is_some())
+            .all(|id| merged.parents.contains(id) && history[id].adoption.public_snapshot().is_some())
     );
 }
 

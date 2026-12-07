@@ -1,13 +1,12 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use anyhow::{Context as _, Result, bail, ensure};
-use evidence::format::{
-    EvidenceEntry, FromRefs, ObjectId, RefVersion, Reference, RunRecord, SnapshotStorage,
-};
-use evidence::{ClaimHealth, ClaimReason, ClaimStatus, Pair, PairStatus, Project};
+use evidence::format::{EvidenceEntry, FromRefs, ObjectId, RefVersion, Reference};
+use evidence::state::{RunRecord, SnapshotStorage};
+use evidence::{ClaimState, ClaimReason, ClaimStatus, Pair, PairStatus, Project};
 use jiff::civil::Date;
 use serde_json::{Value, json};
-use span_select::Selector;
+use evidence::format::Selector;
 
 use crate::Read;
 use crate::model::{Citation, Graph};
@@ -83,8 +82,8 @@ pub(crate) fn read(project: &Project, id: &str, local: bool, request: Read) -> R
     };
     Ok(json!({
         "version": 1, "graph": id, "snapshot": snapshot, "access": if local { "local" } else { "public" },
-        "health": status.health, "reasons": status.reasons,
-        "productions": status.productions, "result": data
+        "currency": status.currency, "reasons": status.reasons,
+        "commands": status.commands, "result": data
     }))
 }
 
@@ -136,7 +135,7 @@ impl<'a> Provenance<'a> {
                     .filter(|(_, r)| is_external(pair, r))
                     .map(|(alias, r)| (FromRefs::input_name(alias, r), r))
                     .collect();
-                let run = pair.file.state.as_ref().and_then(|s| s.runs.get(cmd_name));
+                let run = pair.state.as_ref().and_then(|s| s.runs.get(cmd_name));
                 ProducedContext {
                     cmd_name,
                     declared,
@@ -206,7 +205,7 @@ impl<'a> Provenance<'a> {
                     json!({
                         "claim": key,
                         "pointer": pointer,
-                        "health": status.map(|s| s.health),
+                        "state": status.map(|s| s.state),
                         "reasons": status.map(|s| &s.reasons),
                         "pinned_at": status.and_then(|s| s.pinned_at),
                         "pinned_by": status.and_then(|s| s.pinned_by.as_deref()),
@@ -221,24 +220,24 @@ impl<'a> Provenance<'a> {
         else {
             return Vec::new();
         };
-        let mut health = ClaimHealth::Matched;
+        let mut health = ClaimState::Matched;
         let mut reasons = Vec::new();
-        let mut push_reason = |next: ClaimHealth, code: &'static str, message: String| {
+        let mut push_reason = |next: ClaimState, code: &'static str, message: String| {
             health = health.max(next);
             reasons.push(ClaimReason {
-                health: next,
+                state: next,
                 code,
                 message,
             });
         };
         match prod.run {
             None => push_reason(
-                ClaimHealth::Stale,
+                ClaimState::Stale,
                 "unpinned",
                 format!("no recorded run for command `{}`", prod.cmd_name),
             ),
             Some(run) if run.subject != Some(prod.current_snapshot) => push_reason(
-                ClaimHealth::Stale,
+                ClaimState::Stale,
                 "subject-changed",
                 "graph changed since the last recorded run".into(),
             ),
@@ -268,7 +267,7 @@ impl<'a> Provenance<'a> {
             if let Some(used) = used {
                 match &current {
                     Err(err) => push_reason(
-                        ClaimHealth::Broken,
+                        ClaimState::Broken,
                         "unknown-evidence",
                         format!("`{}`: {err}", effective_ref.key()),
                     ),
@@ -278,7 +277,7 @@ impl<'a> Provenance<'a> {
                                 Ok(cur_text) => {
                                     if let Err(err) = sel.extract(&cur_text) {
                                         push_reason(
-                                            ClaimHealth::Broken,
+                                            ClaimState::Broken,
                                             "range-unresolvable",
                                             format!("`{}`: {err}", effective_ref.key()),
                                         );
@@ -299,7 +298,7 @@ impl<'a> Provenance<'a> {
                                         };
                                         if input_changed {
                                             push_reason(
-                                                ClaimHealth::Stale,
+                                                ClaimState::Stale,
                                                 "reference-changed",
                                                 format!(
                                                     "`{}` changed since the run",
@@ -310,7 +309,7 @@ impl<'a> Provenance<'a> {
                                     }
                                 }
                                 Err(err) => push_reason(
-                                    ClaimHealth::Broken,
+                                    ClaimState::Broken,
                                     "subject-unavailable",
                                     format!("`{}`: {err}", effective_ref.key()),
                                 ),
@@ -325,7 +324,7 @@ impl<'a> Provenance<'a> {
                             };
                             if input_changed {
                                 push_reason(
-                                    ClaimHealth::Stale,
+                                    ClaimState::Stale,
                                     "reference-changed",
                                     format!("`{}` changed since the run", effective_ref.key()),
                                 );
@@ -335,7 +334,7 @@ impl<'a> Provenance<'a> {
                 }
             } else if prod.run.is_some() {
                 push_reason(
-                    ClaimHealth::Broken,
+                    ClaimState::Broken,
                     "missing-input",
                     format!(
                         "input `{}` was not recorded in run `{}`",
@@ -368,7 +367,7 @@ impl<'a> Provenance<'a> {
         vec![json!({
             "claim": pointer_claim_id(pointer),
             "pointer": pointer,
-            "health": health,
+            "state": health,
             "reasons": reasons,
             "pinned_at": prod.run.map(|r| r.at),
             "pinned_by": Value::Null,

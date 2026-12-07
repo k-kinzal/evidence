@@ -9,8 +9,9 @@ use toml::{Table, Value};
 use toml_edit::{ArrayOfTables, DocumentMut, Item, Table as EditTable};
 
 use super::record::{Record, RecordKind};
-use crate::adoption::{AcceptedSubject, Pins};
-use crate::format::{self, PlainSnapshot, document};
+use crate::adoption::{AcceptedSubject, Pins, SharedContent};
+use crate::format::{self, document};
+use crate::state::PublicSnapshot;
 use crate::{Error, Result};
 
 #[cfg(test)]
@@ -35,7 +36,7 @@ pub(super) fn combine(
         .ok_or_else(|| Error::Invalid("merge requires versions".into()))?;
     let mut result = (*first).clone();
     result.parents = parents;
-    result.clear_attachments();
+    result.clear_derived();
     result.kind = RecordKind::Merge;
     line.clone_into(&mut result.line);
     branch.clone_into(&mut result.branch);
@@ -117,8 +118,10 @@ pub(super) fn combine(
         // The candidate versions remain reachable through the parents. A conflict's
         // object references are only those of its accepted ancestor.
         result.adoption = old.map_or_else(AcceptedSubject::default, |r| r.adoption.clone());
-        if old.is_some_and(|r| r.definition != result.definition) {
-            result.adoption.acquisition = None;
+        if old.is_some_and(|r| r.definition != result.definition)
+            && matches!(result.adoption.content, Some(SharedContent::Located(_)))
+        {
+            result.adoption.content = None;
         }
         if parsed
             .file
@@ -127,9 +130,9 @@ pub(super) fn combine(
             .and_then(|(_, _, cmd)| cmd)
             .is_some_and(format::Command::has_reproduce)
         {
-            result.adoption.plain = None;
-            result.adoption.public_run = None;
-            result.adoption.replay = None;
+            if result.adoption.has_snapshot() {
+                result.adoption.content = None;
+            }
             if matches!(result.adoption.pins, Some(Pins::Plain { .. })) {
                 result.adoption.pins = None;
             }
@@ -418,12 +421,14 @@ fn merge_lock(
 ) -> Result<AcceptedSubject> {
     let default = AcceptedSubject::default();
     let ancestor = old.map_or(&default, |r| &r.adoption);
-    let subject = |lock: &AcceptedSubject| (lock.plain, lock.replay.clone());
+    let subject = |lock: &AcceptedSubject| (lock.public_snapshot(), lock.confidential().cloned());
     let before = subject(ancestor);
     let versions: Vec<_> = sides.iter().map(|r| Some(subject(&r.adoption))).collect();
     let shared = if let Ok(Some(shared)) = choose(Some(&before), &versions) {
         shared
-    } else if let Some(plain) = merge_plain(ancestor.plain, sides, definition, objects)? {
+    } else if let Some(plain) =
+        merge_plain(ancestor.public_snapshot(), sides, definition, objects)?
+    {
         (Some(plain), None)
     } else if let Some(record) = preferred {
         subject(&record.adoption)
@@ -431,13 +436,13 @@ fn merge_lock(
         conflicts.push("subject".into());
         before
     };
-    let acquisitions: Vec<_> = sides
+    let located_sides: Vec<_> = sides
         .iter()
-        .map(|r| r.adoption.acquisition.clone())
+        .map(|r| r.adoption.located().cloned())
         .collect();
-    let acquisition = choose(ancestor.acquisition.as_ref(), &acquisitions).unwrap_or_else(|()| {
-        conflicts.push("acquisition".into());
-        ancestor.acquisition.clone()
+    let located = choose(ancestor.located(), &located_sides).unwrap_or_else(|()| {
+        conflicts.push("locator".into());
+        ancestor.located().cloned()
     });
     let pins: Vec<_> = sides.iter().map(|r| r.adoption.pins.clone()).collect();
     let pins = choose(ancestor.pins.as_ref(), &pins).unwrap_or_else(|()| {
@@ -477,37 +482,40 @@ fn merge_lock(
     });
     let runs: Vec<_> = sides
         .iter()
-        .filter(|record| record.adoption.plain == shared.0)
-        .map(|record| record.adoption.public_run.clone())
+        .filter(|record| record.adoption.public_snapshot() == shared.0)
+        .map(|record| record.adoption.public_run().cloned())
         .collect();
     let public_run = choose(
         ancestor
-            .public_run
-            .as_ref()
-            .filter(|_| ancestor.plain == shared.0),
+            .public_run()
+            .filter(|_| ancestor.public_snapshot() == shared.0),
         &runs,
     )
     .unwrap_or_else(|()| {
         conflicts.push("command inputs".into());
         None
     });
-    Ok(AcceptedSubject {
-        plain: shared.0,
-        public_run,
-        replay: shared.1,
-        pins,
-        acquisition,
-    })
+    let content = if let Some(source) = located {
+        Some(SharedContent::Located(source))
+    } else if let Some(snapshot) = shared.0 {
+        Some(SharedContent::Public {
+            snapshot,
+            run: public_run,
+        })
+    } else {
+        shared.1.map(SharedContent::Confidential)
+    };
+    Ok(AcceptedSubject { content, pins })
 }
 
 fn merge_plain(
-    ancestor: Option<PlainSnapshot>,
+    ancestor: Option<PublicSnapshot>,
     sides: &[&Record],
     definition: &str,
     objects: &SharedObjects,
-) -> Result<Option<PlainSnapshot>> {
+) -> Result<Option<PublicSnapshot>> {
     const LIMIT: u64 = 256 * 1024;
-    let read = |plain: PlainSnapshot| -> Option<String> {
+    let read = |plain: PublicSnapshot| -> Option<String> {
         if plain.directory {
             return None;
         }
@@ -532,7 +540,7 @@ fn merge_plain(
     };
     let Some(values) = sides
         .iter()
-        .map(|r| read(r.adoption.plain?))
+        .map(|r| read(r.adoption.public_snapshot()?))
         .collect::<Option<Vec<_>>>()
     else {
         return Ok(None);
@@ -545,7 +553,7 @@ fn merge_plain(
     let definition =
         ObjectId::of(&serde_json::to_vec(&value).map_err(super::record::invalid_json)?);
     let object = objects.put(Visibility::Public, body.as_bytes())?;
-    Ok(Some(PlainSnapshot {
+    Ok(Some(PublicSnapshot {
         object,
         definition,
         directory: false,

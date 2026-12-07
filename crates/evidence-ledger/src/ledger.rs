@@ -525,9 +525,9 @@ impl<R: Record> Ledger<R> {
         Ok(())
     }
 
-    fn physical_roots(&self, line: &str, subject: Option<&str>) -> Result<BTreeSet<ObjectId>> {
+    fn physical_roots(&self, line: &str, stream: Option<&str>) -> Result<BTreeSet<ObjectId>> {
         let mut roots = BTreeSet::new();
-        if let Some(id) = subject {
+        if let Some(id) = stream {
             if let Some(hash) = self.accepted_head(line, id)? {
                 roots.insert(hash);
             }
@@ -537,26 +537,26 @@ impl<R: Record> Ledger<R> {
         let mut history = self.history()?;
         self.load_with_parents(self.facts.list_records()?, &mut history)?;
         for (stream_id, heads) in history.heads(line, |_| true) {
-            if subject.is_none_or(|id| id == stream_id) {
+            if stream.is_none_or(|id| id == stream_id) {
                 roots.extend(heads);
             }
         }
         Ok(roots)
     }
 
-    fn inventory_roots(&self, line: &str, subject: Option<&str>) -> Result<BTreeSet<ObjectId>> {
+    fn inventory_roots(&self, line: &str, stream: Option<&str>) -> Result<BTreeSet<ObjectId>> {
         if self.is_in_memory() {
-            return self.physical_roots(line, subject);
+            return self.physical_roots(line, stream);
         }
         let index = self.catalog();
         let indexed = index.count("indexed")?;
         let physical = self.facts.list_records()?.len();
         if usize::try_from(indexed).ok() != Some(physical) {
-            return self.physical_roots(line, subject);
+            return self.physical_roots(line, stream);
         }
         let mut roots = BTreeSet::new();
         let table = format!("tips/{line}");
-        let entries = if let Some(id) = subject {
+        let entries = if let Some(id) = stream {
             if let Some(hash) = self.accepted_head(line, id)? {
                 roots.insert(hash);
             }
@@ -585,9 +585,9 @@ impl<R: Record> Ledger<R> {
         })
     }
 
-    /// Loads just the history of one identifier, across its branch lines.
-    pub fn records_for(&self, subject: &str) -> Result<History<R>> {
-        self.indexed_history(Some(subject))
+    /// Loads just the history of one stream identifier, across its branch lines.
+    pub fn records_for(&self, stream: &str) -> Result<History<R>> {
+        self.indexed_history(Some(stream))
     }
 
     /// Loads indexed branch tips and reconciles any immutable facts present in the fact store
@@ -638,21 +638,21 @@ impl<R: Record> Ledger<R> {
         Ok(digest.finish())
     }
 
-    fn indexed_history(&self, subject: Option<&str>) -> Result<History<R>> {
+    fn indexed_history(&self, stream: Option<&str>) -> Result<History<R>> {
         let mut history = self.history()?;
         if self.is_in_memory() {
             let ids = self.facts.list_records()?;
             self.load_with_parents(ids, &mut history)?;
-            if let Some(id) = subject {
+            if let Some(id) = stream {
                 history.records.retain(|_, r| r.links().id == id);
             }
             return Ok(history);
         }
         let lines = self.lines(&history)?;
         for line in lines {
-            self.load_with_parents(self.inventory_roots(&line, subject)?, &mut history)?;
+            self.load_with_parents(self.inventory_roots(&line, stream)?, &mut history)?;
         }
-        if let Some(id) = subject {
+        if let Some(id) = stream {
             let index = self.catalog();
             let physical = self.facts.list_records()?;
             let mut missing = Vec::new();
@@ -672,7 +672,7 @@ impl<R: Record> Ledger<R> {
         Ok(history)
     }
 
-    /// Opens the active tips. Only diverged subjects need their earlier versions for merging.
+    /// Opens the active tips. Only diverged streams need their earlier versions for merging.
     pub fn frontier(&self, line: &str) -> Result<History<R>> {
         self.worktree_frontier(line, [], |_| true)
     }

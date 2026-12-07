@@ -22,7 +22,7 @@ impl TestSite {
         )
         .unwrap();
         std::fs::write(
-            root.path().join(".evidence/wiki.toml"),
+            root.path().join(".evidence-wiki/wiki.toml"),
             "home = \"home\"\n[[agents]]\nname = \"index\"\nrun = [\"echo\", \"indexing\"]\n",
         )
         .unwrap();
@@ -438,7 +438,8 @@ fn reload_updates_page_version_and_configured_agents() {
 
     let version = site.get("/api/version", 200).json()["version"].clone();
     std::fs::write(root.join("wiki/home.md"), "# Home\n\nA new paragraph.\n").unwrap();
-    std::fs::write(root.join(".evidence/wiki.toml"), "home = \"home\"\n").unwrap();
+    std::fs::create_dir_all(root.join(".evidence-wiki")).unwrap();
+    std::fs::write(root.join(".evidence-wiki/wiki.toml"), "home = \"home\"\n").unwrap();
     // Age the refresh check so the request observes both changes without a wall-clock wait.
     let past = Instant::now().checked_sub(Duration::from_secs(61)).unwrap();
     *site.shared.checked.lock().unwrap() = (past, past);

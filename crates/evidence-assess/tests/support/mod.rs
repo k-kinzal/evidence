@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-use evidence::{Health, PinOptions, Project, UpdateOptions, UpdateReport};
+use evidence::{Currency, PinOptions, Project, UpdateOptions, UpdateReport};
 use std::path::PathBuf;
 
 pub(crate) struct Fixture {
@@ -52,9 +52,9 @@ impl Fixture {
     }
 
     #[allow(dead_code)]
-    pub(crate) fn health(&self, id: &str) -> Health {
+    pub(crate) fn currency(&self, id: &str) -> Currency {
         let p = self.project();
-        p.status(p.pair(id).unwrap()).health
+        p.status(p.pair(id).unwrap()).currency
     }
 
     /// upstream/vulns.json (outside evidence) -> raw (fetched with `cp`) -> high (filtered with

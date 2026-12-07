@@ -220,7 +220,7 @@ run = ["cp", "original.txt", "{output}"]
         .unwrap();
     assert_eq!(
         report.runs[0].status,
-        Some(evidence::format::RunStatus::Changed)
+        Some(evidence::state::RunStatus::Changed)
     );
     p.write("generated.txt", "Unadopted edit\n");
     p.cmd(&["coverage", "--lines", "generated"])

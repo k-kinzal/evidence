@@ -538,7 +538,7 @@
       if (!list.length) {
         box.replaceChildren(h("div", { class: "messagebox messagebox-notice" },
           h("p", { class: "messagebox-title" }, "No agents are configured."),
-          h("p", {}, "Add ", h("code", {}, "[[agents]]"), " to ", h("code", {}, ".evidence/wiki.toml"), ".")));
+          h("p", {}, "Add ", h("code", {}, "[[agents]]"), " to ", h("code", {}, ".evidence-wiki/wiki.toml"), ".")));
         return;
       }
       const rows = list.map((a) => h("tr", {},

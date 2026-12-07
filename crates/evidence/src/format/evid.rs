@@ -10,7 +10,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use span_select::Selector;
 
-use crate::format::state::{SnapshotIdSchema, State};
+use crate::format::schema::SnapshotIdSchema;
 
 /// Canonical `$schema` URL and format version for `.evid` files.
 pub const EVID_SCHEMA_URL: &str = "https://evidence-cli.github.io/schemas/v1/evid.schema.json";
@@ -18,7 +18,7 @@ pub const EVID_SCHEMA_URL: &str = "https://evidence-cli.github.io/schemas/v1/evi
 /// Generic metadata opaque to Evidence Core.
 pub type MetaData = BTreeMap<String, serde_json::Value>;
 
-/// A complete evidence file: declaration plus tool-managed state.
+/// A declarative evidence file (`*.evid`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 #[schemars(
@@ -58,10 +58,6 @@ pub struct EvidenceFile {
     /// Generic metadata opaque to Core.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub meta: MetaData,
-
-    /// Tool-managed state loaded separately from the declaration.
-    #[serde(skip)]
-    pub state: Option<State>,
 }
 
 /// Confidentiality and distribution boundary declared in an evidence file.
@@ -88,29 +84,29 @@ pub enum SubjectSchema {
     Boolean(bool),
 }
 
-/// Whether a subject is edited directly or produced by a command.
+/// Whether a subject is written manually or generated automatically by a command.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
 )]
 #[serde(rename_all = "snake_case")]
-pub enum ContentMode {
-    /// Edited directly: its current version is what the file holds.
-    Editable,
-    /// Written by a command: its current version is the one the last successful run adopted.
-    Produced,
+pub enum KnowledgeOrigin {
+    /// Written manually: its current version is what the file holds.
+    Written,
+    /// Generated automatically by a command: its current version is the one the last successful run adopted.
+    Generated,
 }
 
-impl ContentMode {
+impl KnowledgeOrigin {
     /// Lowercase name.
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::Editable => "editable",
-            Self::Produced => "produced",
+            Self::Written => "written",
+            Self::Generated => "generated",
         }
     }
 }
 
-impl fmt::Display for ContentMode {
+impl fmt::Display for KnowledgeOrigin {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.as_str())
     }
@@ -253,15 +249,41 @@ pub struct EvidenceEntry {
     pub note: Option<String>,
 }
 
+/// Typed domain classification of an [`EvidenceEntry`], matching the two kinds of knowledge
+/// in `AGENTS.md`: automatically generated knowledge and manually written knowledge.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Evidence<'a> {
+    /// Automatically generated knowledge backed by a `[commands.<name>]` lifecycle.
+    Generation {
+        /// The underlying syntactic entry.
+        entry: &'a EvidenceEntry,
+        /// Command name declared in `by`.
+        command: &'a str,
+    },
+    /// Manually written knowledge backed by citations (`from`).
+    Claim(&'a EvidenceEntry),
+}
+
 impl EvidenceEntry {
-    /// Whether this entry declares automated generation/acquisition via `[commands.<name>]`.
+    /// Classifies this entry into one of the two domain kinds of evidence.
+    pub fn classify(&self) -> Evidence<'_> {
+        match self.by.as_deref() {
+            Some(command) => Evidence::Generation {
+                entry: self,
+                command,
+            },
+            None => Evidence::Claim(self),
+        }
+    }
+
+    /// Whether this entry declares automated generation via `[commands.<name>]`.
     pub fn is_automated(&self) -> bool {
-        self.by.is_some()
+        matches!(self.classify(), Evidence::Generation { .. })
     }
 
     /// Whether this entry declares manual citations.
     pub fn is_citation(&self) -> bool {
-        self.by.is_none()
+        matches!(self.classify(), Evidence::Claim(_))
     }
 
     /// SHA-256 fingerprint of this entry's normalized definition.
@@ -528,12 +550,12 @@ impl EvidenceFile {
         crate::fingerprint::evidence_file(self)
     }
 
-    /// Whether the subject is editable or produced by a command.
-    pub fn content_mode(&self) -> ContentMode {
+    /// Whether the subject is written manually or generated automatically by a command.
+    pub fn origin(&self) -> KnowledgeOrigin {
         if self.subject_producer().is_some() {
-            ContentMode::Produced
+            KnowledgeOrigin::Generated
         } else {
-            ContentMode::Editable
+            KnowledgeOrigin::Written
         }
     }
 
@@ -561,11 +583,6 @@ impl EvidenceFile {
     /// Whether this subject's snapshots are restricted to the local worktree.
     pub fn is_local_only(&self) -> bool {
         self.visibility == Some(VisibilityPolicy::Local)
-    }
-
-    /// The state, or an empty default.
-    pub fn state(&self) -> State {
-        self.state.clone().unwrap_or_default()
     }
 }
 

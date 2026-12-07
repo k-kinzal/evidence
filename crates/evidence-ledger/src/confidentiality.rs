@@ -5,7 +5,7 @@
 //! and opaque byte streams without interpreting client record semantics.
 
 use std::collections::BTreeMap;
-use std::io::{self, Read, Write};
+use std::io::{self, Read, Seek, Write};
 
 use argon2::{Algorithm, Argon2, Block, Params, Version};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -156,7 +156,7 @@ impl ScopedKey {
         Self::derive(master, b"ledger/grant-body/v1")
     }
 
-    /// Subkey for sealed record metadata fields (e.g. pins, acquisitions).
+    /// Subkey for sealed record metadata fields.
     pub fn record_field(master: &EncryptionKey, field: &str) -> Result<Self> {
         let scope = format!("ledger/record-field/v1/{field}");
         Self::derive(master, scope.as_bytes())
@@ -366,8 +366,8 @@ pub fn hash_dependency_contents(inputs: &BTreeMap<String, &[u8]>) -> Zeroizing<[
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 pub enum GrantAccess {
-    /// Readable by any participant holding the project key.
-    ProjectKey {
+    /// Readable by any participant holding the participant master key.
+    MasterKey {
         /// Scoped grant-body key identifier.
         key: ObjectId,
     },
@@ -426,9 +426,9 @@ pub fn publish_grant_with(
         return Err(Error::Invalid("grant metadata exceeds size limit".into()));
     }
     let (access, salt, enc_key) = match key_source {
-        GrantKeySource::ProjectKey(master) => {
+        GrantKeySource::MasterKey(master) => {
             let scoped = ScopedKey::grant_body(master)?;
-            let access = GrantAccess::ProjectKey { key: scoped.id() };
+            let access = GrantAccess::MasterKey { key: scoped.id() };
             (access, None, scoped.as_encryption_key().clone())
         }
         GrantKeySource::Possession {
@@ -467,7 +467,7 @@ pub fn publish_grant_with(
 #[derive(Debug, Clone, Copy)]
 pub enum GrantKeySource<'a> {
     /// Use the participant's master key (internally scoped to `grant-body`).
-    ProjectKey(&'a EncryptionKey),
+    MasterKey(&'a EncryptionKey),
     /// Use the framed digest of exact dependency contents.
     Possession {
         /// Dependency identifiers in canonical order.
@@ -492,7 +492,7 @@ pub fn open_grant(
         Err(e) => return Err(e.into()),
     };
     let enc_key = match (&grant.access, key_source) {
-        (GrantAccess::ProjectKey { key }, GrantKeySource::ProjectKey(master)) => {
+        (GrantAccess::MasterKey { key }, GrantKeySource::MasterKey(master)) => {
             let scoped = ScopedKey::grant_body(master)?;
             if scoped.id() != *key {
                 return Ok(None);
@@ -558,6 +558,267 @@ pub fn open_grant(
     Ok(Some((metadata, hasher.finish())))
 }
 
+/// One typed dependency byte stream used to derive a possession-based key wrap.
+#[derive(Debug)]
+pub struct DependencyStream {
+    /// Whether the dependency stream represents a blob or a tree archive.
+    pub kind: crate::objects::ObjectKind,
+    /// Seekable stream positioned at byte 0; rewound after hashing.
+    pub file: std::fs::File,
+}
+
+/// Access mechanism that opened a dual-wrapped confidential stream.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DualWrapAccess {
+    /// Opened with the participant's master key.
+    MasterKey,
+    /// Opened by deriving the wrap key from exact dependency streams.
+    Possession,
+}
+
+/// Portable descriptor of a confidential shared stream encrypted once under a random DEK
+/// and wrapped for both master-key holders and exact dependency holders.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DualWrapBody {
+    /// Shared confidential manifest address of the encrypted body.
+    pub object: ObjectId,
+    /// Hex-encoded DEK wrapped under `ScopedKey::grant_body(master)`.
+    pub master_key_wrap: Option<String>,
+    /// Hex-encoded `salt || wrapped_dek` under `dependency_key(salt, prehash)`.
+    pub possession_wrap: Option<String>,
+    /// Sorted unique stream IDs whose exact contents unlock `possession_wrap`.
+    pub dependencies: Vec<String>,
+}
+
+fn dual_wrap_body_context(stream_id: &str) -> Vec<u8> {
+    [b"ledger-dualwrap-body/v1\0".as_slice(), stream_id.as_bytes()].concat()
+}
+
+fn dual_wrap_master_context(stream_id: &str, object: ObjectId) -> Vec<u8> {
+    [
+        b"ledger-dualwrap-master/v1\0".as_slice(),
+        stream_id.as_bytes(),
+        b"\0",
+        object.as_bytes(),
+    ]
+    .concat()
+}
+
+fn dual_wrap_possession_context(
+    stream_id: &str,
+    dependencies: &[String],
+    object: ObjectId,
+) -> Result<Vec<u8>> {
+    serde_json::to_vec(&(
+        "ledger-dualwrap-possession/v1",
+        stream_id,
+        dependencies,
+        object.to_hex(),
+    ))
+    .map_err(|e| Error::Invalid(e.to_string()))
+}
+
+fn prehash_dependency_streams(
+    salt: &[u8; SALT_LEN],
+    context: &[u8],
+    streams: &mut [DependencyStream],
+) -> Result<[u8; 32]> {
+    let mut hasher = Hasher::new();
+    hasher.update(b"ledger-dualwrap-kdf/v1\0");
+    hasher.update(salt);
+    hasher.update(&(context.len() as u64).to_be_bytes());
+    hasher.update(context);
+    for stream in streams {
+        hasher.update(&[u8::from(stream.kind == crate::objects::ObjectKind::Tree)]);
+        let len = stream
+            .file
+            .metadata()
+            .map_err(|e| Error::io("dependency stream", e))?
+            .len();
+        hasher.update(&len.to_be_bytes());
+        if io::copy(&mut stream.file, &mut hasher)
+            .map_err(|e| Error::io("dependency stream", e))?
+            != len
+        {
+            return Err(Error::Invalid(
+                "dependency stream size changed while hashing".into(),
+            ));
+        }
+        stream
+            .file
+            .rewind()
+            .map_err(|e| Error::io("dependency stream", e))?;
+    }
+    Ok(*hasher.finish().as_bytes())
+}
+
+/// Seals a confidential typed stream + metadata blob once under a random DEK and wraps that DEK
+/// under the optional participant master key and/or exact dependency streams.
+pub fn seal_dual_wrap(
+    shared: &SharedObjects,
+    stream_id: &str,
+    kind: crate::objects::ObjectKind,
+    metadata: &[u8],
+    body: impl Read,
+    master: Option<&EncryptionKey>,
+    possession: Option<(&[String], &mut [DependencyStream])>,
+) -> Result<DualWrapBody> {
+    if metadata.len() as u64 > MAX_GRANT_METADATA {
+        return Err(Error::Invalid(
+            "confidential metadata exceeds size limit".into(),
+        ));
+    }
+    if master.is_none() && possession.is_none() {
+        return Err(Error::Invalid(
+            "dual-wrap requires a master key or dependency streams".into(),
+        ));
+    }
+    let dek = EncryptionKey::random().map_err(|e| Error::io("dual-wrap dek", e))?;
+    let body_ctx = dual_wrap_body_context(stream_id);
+    let size = (metadata.len() as u64).to_be_bytes();
+    let tag = [u8::from(kind == crate::objects::ObjectKind::Tree)];
+    let reader = tag
+        .as_slice()
+        .chain(size.as_slice())
+        .chain(metadata)
+        .chain(body);
+    let object = shared.write_stream(Visibility::Confidential, |writer| {
+        dek.encrypt_object(reader, writer, &body_ctx)
+            .map_err(|e| Error::io("dual-wrap body", e))?;
+        Ok::<(), Error>(())
+    })?;
+
+    let master_key_wrap = if let Some(master_key) = master {
+        let scoped = ScopedKey::grant_body(master_key)?;
+        let ctx = dual_wrap_master_context(stream_id, object);
+        let wrapped = dek
+            .wrap(scoped.as_encryption_key(), &ctx)
+            .map_err(|e| Error::io("dual-wrap master", e))?;
+        Some(hex::encode(wrapped))
+    } else {
+        None
+    };
+
+    let (possession_wrap, dependencies) = if let Some((ids, streams)) = possession {
+        let salt = fresh_salt()?;
+        let ctx = dual_wrap_possession_context(stream_id, ids, object)?;
+        let digest = prehash_dependency_streams(&salt, &ctx, streams)?;
+        let kek = dependency_key(&salt, &digest)?;
+        let wrapped = dek
+            .wrap(&kek, &ctx)
+            .map_err(|e| Error::io("dual-wrap possession", e))?;
+        let mut combined = Vec::with_capacity(SALT_LEN + wrapped.len());
+        combined.extend_from_slice(&salt);
+        combined.extend_from_slice(&wrapped);
+        (Some(hex::encode(combined)), ids.to_vec())
+    } else {
+        (None, Vec::new())
+    };
+
+    Ok(DualWrapBody {
+        object,
+        master_key_wrap,
+        possession_wrap,
+        dependencies,
+    })
+}
+
+/// Attempts to unwrap the DEK of a [`DualWrapBody`] with the participant master key.
+pub fn unwrap_dual_wrap_master(
+    stream_id: &str,
+    object: ObjectId,
+    master_key_wrap: &str,
+    master: &EncryptionKey,
+) -> Result<Option<EncryptionKey>> {
+    let Ok(wrapped) = hex::decode(master_key_wrap) else {
+        return Ok(None);
+    };
+    let scoped = ScopedKey::grant_body(master)?;
+    let ctx = dual_wrap_master_context(stream_id, object);
+    Ok(EncryptionKey::unwrap(scoped.as_encryption_key(), &ctx, &wrapped).ok())
+}
+
+/// Computes the possession-wrap prehash marker and attempts to unwrap the DEK using exact
+/// dependency streams. Returns `(prehash_id, Option<dek>)`.
+pub fn unwrap_dual_wrap_possession(
+    stream_id: &str,
+    object: ObjectId,
+    dependencies: &[String],
+    possession_wrap: &str,
+    streams: &mut [DependencyStream],
+) -> Result<(ObjectId, Option<EncryptionKey>)> {
+    let bytes = hex::decode(possession_wrap)
+        .map_err(|_| Error::Invalid("invalid possession wrap encoding".into()))?;
+    if bytes.len() <= SALT_LEN {
+        return Err(Error::Invalid("invalid possession wrap length".into()));
+    }
+    let salt: [u8; SALT_LEN] = bytes[..SALT_LEN]
+        .try_into()
+        .map_err(|_| Error::Invalid("invalid possession salt".into()))?;
+    let wrapped = &bytes[SALT_LEN..];
+    let ctx = dual_wrap_possession_context(stream_id, dependencies, object)?;
+    let digest = prehash_dependency_streams(&salt, &ctx, streams)?;
+    let marker = ObjectId::of(&digest);
+    let kek = dependency_key(&salt, &digest)?;
+    let dek = EncryptionKey::unwrap(&kek, &ctx, wrapped).ok();
+    Ok((marker, dek))
+}
+
+/// Decrypts a dual-wrapped body into `decoded` (positioned at the start of the body payload after
+/// returning), returning `(kind, metadata)`. Returns `Ok(None)` when a chunk is missing or
+/// authentication fails.
+pub fn decrypt_dual_wrap_body(
+    shared: &SharedObjects,
+    stream_id: &str,
+    object: ObjectId,
+    dek: &EncryptionKey,
+    decoded: &mut std::fs::File,
+) -> Result<Option<(crate::objects::ObjectKind, Vec<u8>)>> {
+    let stream = shared.open(Visibility::Confidential, &object)?;
+    match dek.decrypt_object(stream, &mut *decoded, &dual_wrap_body_context(stream_id)) {
+        Ok(_) => {}
+        Err(e)
+            if e.get_ref()
+                .and_then(|err| err.downcast_ref::<crate::objects::Error>())
+                .is_some_and(|err| matches!(err, crate::objects::Error::NotFound(_))) =>
+        {
+            return Ok(None);
+        }
+        Err(e) if e.kind() == io::ErrorKind::InvalidData => {
+            return Ok(None);
+        }
+        Err(e) => return Err(Error::io("dual-wrap decrypt", e)),
+    }
+    decoded
+        .rewind()
+        .map_err(|e| Error::io("dual-wrap rewind", e))?;
+    let mut kind_byte = [0u8; 1];
+    decoded
+        .read_exact(&mut kind_byte)
+        .map_err(|e| Error::io("dual-wrap kind", e))?;
+    let kind = match kind_byte[0] {
+        0 => crate::objects::ObjectKind::Blob,
+        1 => crate::objects::ObjectKind::Tree,
+        _ => return Err(Error::Invalid("invalid confidential snapshot kind".into())),
+    };
+    let mut size = [0u8; 8];
+    decoded
+        .read_exact(&mut size)
+        .map_err(|e| Error::io("dual-wrap metadata length", e))?;
+    let len = u64::from_be_bytes(size);
+    if len > MAX_GRANT_METADATA {
+        return Err(Error::Invalid(
+            "confidential metadata exceeds size limit".into(),
+        ));
+    }
+    let len = usize::try_from(len).map_err(|e| Error::Invalid(e.to_string()))?;
+    let mut metadata = vec![0u8; len];
+    decoded
+        .read_exact(&mut metadata)
+        .map_err(|e| Error::io("dual-wrap metadata", e))?;
+    Ok(Some((kind, metadata)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -571,8 +832,8 @@ mod tests {
         let master = test_master();
         let env_key = ScopedKey::record_envelope(&master).unwrap();
         let state_key = ScopedKey::local_state(&master).unwrap();
-        let ext_a = ScopedKey::derived(&master, "assess", "doc-1").unwrap();
-        let ext_b = ScopedKey::derived(&master, "wiki", "doc-1").unwrap();
+        let ext_a = ScopedKey::derived(&master, "ns-a", "doc-1").unwrap();
+        let ext_b = ScopedKey::derived(&master, "ns-b", "doc-1").unwrap();
         assert_ne!(env_key.id(), state_key.id());
         assert_ne!(ext_a.id(), ext_b.id());
 
@@ -683,7 +944,7 @@ mod tests {
             "note",
             br#"{"meta":1}"#,
             b"secret body".as_slice(),
-            GrantKeySource::ProjectKey(&master),
+            GrantKeySource::MasterKey(&master),
         )
         .unwrap();
         let mut out = Vec::new();
@@ -691,7 +952,7 @@ mod tests {
             &shared,
             "note",
             &grant,
-            GrantKeySource::ProjectKey(&master),
+            GrantKeySource::MasterKey(&master),
             &mut out,
         )
         .unwrap()
@@ -700,13 +961,13 @@ mod tests {
         assert_eq!(out, b"secret body");
         assert_eq!(digest, ObjectId::of(b"secret body"));
 
-        // Wrong subject ID fails AAD authentication (guards grant_aad)
+        // Wrong stream ID fails AAD authentication (guards grant_aad)
         assert!(
             open_grant(
                 &shared,
-                "other-subject",
+                "other-stream",
                 &grant,
-                GrantKeySource::ProjectKey(&master),
+                GrantKeySource::MasterKey(&master),
                 io::sink(),
             )
             .is_err()
@@ -795,7 +1056,7 @@ mod tests {
                 "huge",
                 &huge,
                 b"body".as_slice(),
-                GrantKeySource::ProjectKey(&master),
+                GrantKeySource::MasterKey(&master),
             )
             .is_err()
         );

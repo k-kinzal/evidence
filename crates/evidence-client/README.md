@@ -15,7 +15,7 @@ use evidence_client::{Client, SyncOptions, UpdateOptions};
 fn main() -> evidence_client::Result<()> {
     let client = Client::new("my-project");
     let report = client.update(&UpdateOptions::default(), &SyncOptions::default())?;
-    println!("{} production runs", report.runs.len());
+    println!("{} command runs", report.runs.len());
     Ok(())
 }
 ```
@@ -23,12 +23,13 @@ fn main() -> evidence_client::Result<()> {
 ## Register and call an extension
 
 Implement Core's `Extension` trait with the request, response, and error types for the operation.
-Register implementations directly on a `Client` (returning a typed `ExtensionHandle`) or in a
-named `ExtensionRegistry`. Each call receives the client's directory.
+Register implementations directly on a `Client` via `register` (returning a typed
+`ExtensionHandle`) or `register_named` (for name-based dispatch via `call_named`). Each call
+receives the client's directory.
 
 ```rust,no_run
 use std::path::Path;
-use evidence_client::{Client, Error, Extension, Project};
+use evidence_client::{Client, Error, Extension};
 
 struct PairCount;
 
@@ -38,7 +39,7 @@ impl Extension for PairCount {
     type Error = Error;
 
     fn call(&self, directory: &Path, (): ()) -> Result<usize, Error> {
-        Ok(Project::open(directory)?.pairs().len())
+        Ok(Client::new(directory).snapshot()?.pairs.len())
     }
 }
 
@@ -53,7 +54,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 | Extension implementation | Request | Response |
 |---|---|---|
 | `evidence_assess::Assess` | `AssessRequest` for `Verify` or stateless `Decision` | `AssessReport` with verification or decision results |
-| `evidence_graph::GraphExtension` | `GraphRequest` with optional GQL query | `GraphReport` with graph nodes, edges, and table |
+| `evidence_graph::Graph` | `GraphRequest` with optional GQL query | `GraphReport` with graph nodes, edges, and table |
 | `evidence_wiki::WikiExtension` | `()` | `Wiki` for searching, browsing, exporting, and serving the selected project |
 | `evidence_daemon::Daemon` | Listen address as `String` | `()` when the foreground server returns |
 | `evidence_completions::Completions` | `Shell` | Completion script as `&'static str` |

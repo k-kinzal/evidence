@@ -1,18 +1,15 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 
 use anyhow::Result;
-use evidence_client::{Error, Project, Relation};
+use evidence_client::{Client, Error, Relation};
 use evidence_graph::GraphReport;
 use gpui::{
     App, ClipboardItem, Context, Entity, FocusHandle, Focusable, KeyBinding, PathPromptOptions,
     Pixels, Render, ScrollHandle, Window, actions, div, point, prelude::*, px, rgb,
 };
-use serde_json::Value;
-
 use crate::input::TextInput;
-use crate::model::{self, Detail, Excerpt, Operation, Tab, Workspace};
+use crate::model::{self, Detail, Excerpt, Operation, ReportDetail, Tab, Workspace};
 use crate::theme::*;
 
 actions!(
@@ -105,7 +102,7 @@ pub(crate) enum LibraryFilter {
 pub(crate) struct Activity {
     pub title: String,
     pub summary: String,
-    pub data: Value,
+    pub detail: ReportDetail,
     pub attention: bool,
 }
 
@@ -150,7 +147,6 @@ pub(crate) enum Modal {
 pub(crate) struct Workbench {
     focus: FocusHandle,
     pub workspace: Option<Workspace>,
-    project: Option<Arc<Project>>,
     review_epoch: u64,
     pub reviewing: bool,
     pub page: Page,
@@ -203,7 +199,6 @@ impl Workbench {
         Self {
             focus: cx.focus_handle(),
             workspace: None,
-            project: None,
             review_epoch: 0,
             reviewing: false,
             page: Page::Graph,
@@ -264,7 +259,7 @@ impl Workbench {
             let _ = this.update(cx, |view, cx| {
                 view.loading = false;
                 match result {
-                    Ok((workspace, project)) => {
+                    Ok(workspace) => {
                         let same = view
                             .workspace
                             .as_ref()
@@ -300,10 +295,9 @@ impl Workbench {
                         }) {
                             view.selected = workspace.initial_pair();
                         }
-                        let project = Arc::new(project);
+                        let root = workspace.root.clone();
                         view.workspace = Some(workspace);
-                        view.project = Some(project.clone());
-                        view.load_review(project, cx);
+                        view.load_review(root, cx);
                         view.clear_detail();
                         view.load_detail(cx);
                     }
@@ -321,11 +315,11 @@ impl Workbench {
         .detach();
     }
 
-    fn load_review(&mut self, project: Arc<Project>, cx: &mut Context<Self>) {
+    fn load_review(&mut self, root: PathBuf, cx: &mut Context<Self>) {
         self.review_epoch += 1;
         let epoch = self.review_epoch;
         self.reviewing = true;
-        let task = cx.background_spawn(async move { model::inspect_review(&project) });
+        let task = cx.background_spawn(async move { model::inspect_review(&root) });
         cx.spawn(async move |this, cx| {
             let result = task.await;
             let _ = this.update(cx, |view, cx| {
@@ -354,7 +348,6 @@ impl Workbench {
             return;
         }
         self.workspace = None;
-        self.project = None;
         self.selected = None;
         self.review_epoch += 1;
         self.reviewing = false;
@@ -367,14 +360,14 @@ impl Workbench {
     }
 
     pub fn show_impact(&mut self, id: String, cx: &mut Context<Self>) {
-        let Some(project) = self.project.clone() else {
+        if self.workspace.is_none() {
             return;
-        };
+        }
         self.fetch_text(
             "Transitive impact".into(),
             id.clone(),
-            move |_| {
-                let downstream = project.downstream(&id);
+            move |root| {
+                let downstream = Client::new(root).downstream(&id)?;
                 if downstream.is_empty() {
                     return Ok("No downstream pairs follow the current version.".into());
                 }
@@ -502,17 +495,19 @@ impl Workbench {
             self.detail = Some(detail);
             return;
         }
-        let (Some(project), Some(id)) = (&self.project, &self.selected) else {
+        let (Some(root), Some(id)) = (
+            self.workspace.as_ref().map(|ws| ws.root.clone()),
+            &self.selected,
+        ) else {
             return;
         };
-        let project = project.clone();
         let id = id.clone();
         let tab = self.tab;
         let all_branches = self.all_branches;
         self.detail_epoch += 1;
         let epoch = self.detail_epoch;
         let task = cx
-            .background_spawn(async move { model::inspect_pair(&project, &id, tab, all_branches) });
+            .background_spawn(async move { model::inspect_pair(&root, &id, tab, all_branches) });
         cx.spawn(async move |this, cx| {
             let detail = task.await;
             let _ = this.update(cx, |view, cx| {
@@ -562,23 +557,23 @@ impl Workbench {
             let _ = this.update(cx, |view, cx| {
                 view.busy = None;
                 match result {
-                    Ok(outcome) => {
-                        let opened = outcome.open.is_some();
-                        if let Some(root) = outcome.open {
+                    Ok(report) => {
+                        let opened = report.open.is_some();
+                        if let Some(root) = report.open {
                             view.open(root, false, cx);
                         }
-                        view.notice = Some((outcome.summary.clone(), outcome.needs_attention));
+                        view.notice = Some((report.summary.clone(), report.needs_attention));
                         if preview {
-                            let text = crate::screens::preview_report(&outcome.data);
+                            let text = crate::screens::preview_report(&report.detail);
                             view.show_text(
                                 PanelText {
                                     title: title.clone(),
-                                    subtitle: outcome.summary.clone(),
+                                    subtitle: report.summary.clone(),
                                     text,
-                                    error: outcome.needs_attention,
+                                    error: report.needs_attention,
                                     actions: apply
                                         .into_iter()
-                                        .filter(|_| !outcome.needs_attention)
+                                        .filter(|_| !report.needs_attention)
                                         .map(|operation| ("Continue to apply…", operation))
                                         .collect(),
                                 },
@@ -588,13 +583,13 @@ impl Workbench {
                         if opened {
                             // Opening a different workspace clears its predecessor’s activity.
                             // The clone report remains available in this panel.
-                            if !outcome.data.is_null() {
+                            if !report.detail.is_none() {
                                 view.show_text(
                                     PanelText {
                                         title: title.clone(),
-                                        subtitle: outcome.summary.clone(),
-                                        text: crate::screens::preview_report(&outcome.data),
-                                        error: outcome.needs_attention,
+                                        subtitle: report.summary.clone(),
+                                        text: crate::screens::preview_report(&report.detail),
+                                        error: report.needs_attention,
                                         actions: Vec::new(),
                                     },
                                     cx,
@@ -603,9 +598,9 @@ impl Workbench {
                         }
                         view.record(Activity {
                             title,
-                            summary: outcome.summary,
-                            data: outcome.data,
-                            attention: outcome.needs_attention,
+                            summary: report.summary,
+                            detail: report.detail,
+                            attention: report.needs_attention,
                         });
                     }
                     Err(error) => {
@@ -614,7 +609,7 @@ impl Workbench {
                         view.record(Activity {
                             title,
                             summary,
-                            data: Value::Null,
+                            detail: ReportDetail::None,
                             attention: true,
                         });
                     }

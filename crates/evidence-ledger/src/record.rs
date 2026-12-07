@@ -23,7 +23,7 @@ pub struct RecordLinks<'a> {
     pub parents: &'a [ObjectId],
     /// Optional common ancestor of the parents.
     pub ancestor: Option<ObjectId>,
-    /// Project-relative path associated with the record.
+    /// Portable relative path associated with the record.
     pub path: &'a str,
     /// Other identifiers required by this record.
     pub dependencies: &'a BTreeSet<String>,
@@ -61,7 +61,7 @@ pub trait Record: Clone + Serialize + DeserializeOwned {
         Vec::new()
     }
 
-    /// Additional project path that selects this record, if any.
+    /// Additional portable path alias that selects this record, if any.
     fn path_alias(&self) -> Option<&str> {
         None
     }
@@ -145,9 +145,9 @@ pub(crate) fn invalid_json(error: serde_json::Error) -> Error {
     Error::io("distributed record", io::Error::from(error))
 }
 
-/// Issues a fresh opaque identifier for a new record history stream (`ev_<32 hex>`).
-pub fn issue_id() -> Result<String> {
-    issue_id_with("ev_", &mut crate::entropy::OsEntropy)
+/// Issues a fresh opaque identifier for a new record history stream (`<prefix><32 hex>`).
+pub fn issue_id(prefix: &str) -> Result<String> {
+    issue_id_with(prefix, &mut crate::entropy::OsEntropy)
 }
 
 /// Issues a fresh opaque identifier with a custom prefix using an injected [`crate::Entropy`] source.
@@ -194,10 +194,10 @@ mod canonical_tests {
 
     #[test]
     fn issued_ids_are_opaque_unique_and_valid() {
-        let a = super::issue_id().unwrap();
-        let b = super::issue_id().unwrap();
+        let a = super::issue_id("id_").unwrap();
+        let b = super::issue_id("id_").unwrap();
         assert_ne!(a, b);
-        assert!(a.starts_with("ev_"));
+        assert!(a.starts_with("id_"));
         assert_eq!(a.len(), 35);
         assert!(super::valid_name(&a));
         assert!(super::valid_record_id(&a));

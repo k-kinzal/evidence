@@ -13,6 +13,7 @@ use crate::error::{Error, Result};
 use crate::format::document::{self, EVID_SUFFIX};
 use crate::format::{Diagnostic, EvidenceFile, Format, RefVersion, Reference};
 use crate::layout::{DIR, Layout};
+use crate::state::State;
 
 const EPHEMERAL_PREFIX: &str = "ev_new_";
 
@@ -40,8 +41,10 @@ pub struct Pair {
     pub evid_rel: String,
     /// Subject path relative to the project root.
     pub subject_rel: String,
-    /// Parsed evidence file.
+    /// Parsed evidence declaration (`.evid`).
     pub file: EvidenceFile,
+    /// Worktree runtime state loaded separately from the `.evid` declaration.
+    pub state: Option<State>,
     /// The subject lies outside the project root (allowed, with a warning). Such subjects
     /// are never deleted by `remove`.
     pub outside_project: bool,
@@ -80,6 +83,14 @@ pub struct Edge {
     pub relation: Relation,
     /// Only through fixed revisions: the current version of `id` does not matter.
     pub fixed: bool,
+}
+
+struct LoadedPair<'a> {
+    path: &'a Path,
+    id: String,
+    file: EvidenceFile,
+    state: Option<State>,
+    subject: PathBuf,
 }
 
 /// A node of the run graph: the automated command of one pair.
@@ -134,6 +145,11 @@ impl Pair {
         self.file
             .format
             .unwrap_or_else(|| Format::from_path(&self.subject_path))
+    }
+
+    /// The loaded worktree state, or an empty default.
+    pub fn state(&self) -> State {
+        self.state.clone().unwrap_or_default()
     }
 }
 
@@ -342,16 +358,29 @@ impl Workspace {
         let mut by_subject: HashMap<PathBuf, String> = HashMap::new();
         for ((path, parsed, subject, _), id) in parsed.iter_mut().zip(assigned) {
             let rel = layout.relative(path);
-            if let Some(id) = &id {
-                crate::protection::attach_state(layout, &lock, id, path, parsed);
-            }
+            let state = match (&parsed.file, &id) {
+                (Some(_), Some(id)) => {
+                    crate::protection::load_state(layout, &lock, id, path, &mut parsed.diagnostics)
+                }
+                _ => None,
+            };
             ws.diagnostics
                 .extend(parsed.diagnostics.iter().cloned().map(|d| d.in_file(&rel)));
             let (Some(file), Some(subject), Some(id)) = (parsed.file.clone(), subject.clone(), id)
             else {
                 continue;
             };
-            ws.insert(layout, &mut by_subject, path, id, file, subject);
+            ws.insert(
+                layout,
+                &mut by_subject,
+                LoadedPair {
+                    path,
+                    id,
+                    file,
+                    state,
+                    subject,
+                },
+            );
         }
 
         ws.rebuild_edges();
@@ -371,7 +400,7 @@ impl Workspace {
         let mut changed = false;
         for pair in &mut self.pairs {
             if is_ephemeral_id(&pair.id) {
-                pair.id = evidence_ledger::issue_id()?;
+                pair.id = evidence_ledger::issue_id("ev_")?;
                 changed = true;
             }
         }
@@ -501,11 +530,15 @@ impl Workspace {
         &mut self,
         layout: &Layout,
         by_subject: &mut HashMap<PathBuf, String>,
-        path: &Path,
-        id: String,
-        file: EvidenceFile,
-        subject: PathBuf,
+        loaded: LoadedPair<'_>,
     ) {
+        let LoadedPair {
+            path,
+            id,
+            file,
+            state,
+            subject,
+        } = loaded;
         let rel = layout.relative(path);
         if let Some(&existing) = self.by_id.get(&id) {
             self.diagnostics.push(
@@ -582,6 +615,7 @@ impl Workspace {
             subject_path: subject,
             evid_rel: rel,
             file,
+            state,
             outside_project,
             edges: Vec::new(),
             resolved_targets: BTreeMap::new(),

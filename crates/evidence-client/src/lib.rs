@@ -6,38 +6,50 @@ mod extensions;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-pub use evidence::distributed::{
-    Difference, GcReport, Issue, LogEntry, Record, RecordKind, SyncOptions, SyncReport,
-};
+use evidence::Project;
 pub use evidence::format::{
-    ContentMode, Diagnostic, ObjectId, RefVersion, Reference, RunStatus, Selector, Severity,
-    SnapshotStorage,
+    Diagnostic, Evidence, KnowledgeOrigin, ObjectId, RefVersion, Reference, Selector, Severity,
 };
+pub use evidence::state::{PendingSource, RunStatus, SnapshotStorage};
 pub use evidence::{
-    AddOptions, ClaimHealth, Edge, Error, Extension, Health, Layer, LoadedConfig, Object, Pair,
-    PairStatus, PairView, PinOptions, PinReport, Project, Relation, Removed, ReproductionOutcome,
-    ReproductionReport, Result, Template, UpdateOptions, UpdateReport,
+    AddOptions, ClaimState, CommandStatus, Currency, Difference, Edge, Error, Extension, GcReport,
+    Layer, LoadedConfig, LogEntry, Object, Pair, PairReproduction, PairStatus, PairView,
+    PinOptions, PinReport, Record, RecordKind, Relation, Removed, Reproducibility,
+    ReproductionReport, Result, StoreCheck, SubjectSnapshot, SyncIssue, SyncOptions, SyncReport,
+    Template, UpdateOptions, UpdateReport,
 };
-use extensions::RegisteredExtensions;
-pub use extensions::{ExtensionCallError, ExtensionHandle, ExtensionRegistry, RegistrationError};
+use extensions::ExtensionRegistry;
+pub use extensions::{ExtensionCallError, ExtensionHandle, RegistrationError};
 use serde::Serialize;
 
 /// Access to the Evidence project containing a directory and to caller-registered extensions.
 #[derive(Debug)]
 pub struct Client {
     directory: PathBuf,
-    registered: RegisteredExtensions,
+    extensions: ExtensionRegistry,
 }
 
-/// Optional filters applied to [`Client::version_diff`].
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct DiffFilter {
-    /// Show only definition changes.
-    pub definition: bool,
-    /// Show only subject changes.
-    pub subject: bool,
-    /// Show only changed section summaries.
-    pub stat: bool,
+/// Read-only snapshot of a project's workspace metadata, pairs, branches, and configuration.
+#[derive(Debug)]
+pub struct ProjectSnapshot {
+    /// Canonical project root directory.
+    pub root: PathBuf,
+    /// Whether this project is a bare peer without a working copy.
+    pub bare: bool,
+    /// Active branch name.
+    pub branch: String,
+    /// All known branch names.
+    pub branches: BTreeSet<String>,
+    /// Loaded evidence pairs in discovery order.
+    pub pairs: Vec<Pair>,
+    /// Diagnostics found while discovering and parsing definitions.
+    pub problems: Vec<Diagnostic>,
+    /// Configuration error when project configuration fell back to defaults.
+    pub config_error: Option<Diagnostic>,
+    /// Effective configuration with value origins.
+    pub config: LoadedConfig,
+    /// Number of interrupted adoptions waiting for recovery.
+    pub pending_adoptions: usize,
 }
 
 impl Client {
@@ -45,7 +57,7 @@ impl Client {
     pub fn new(directory: impl Into<PathBuf>) -> Self {
         Self {
             directory: directory.into(),
-            registered: RegisteredExtensions::default(),
+            extensions: ExtensionRegistry::default(),
         }
     }
 
@@ -54,21 +66,80 @@ impl Client {
         &self.directory
     }
 
-    /// Open a project for direct in-process inspection (for example, to pass into registered extensions).
-    pub fn project(&self) -> Result<Project> {
+    fn open_project(&self) -> Result<Project> {
         Project::open(&self.directory)
     }
 
-    /// Open a project for inspection even when configuration is invalid.
-    pub fn project_for_status(&self) -> Result<(Project, Option<Diagnostic>)> {
+    fn open_project_for_status(&self) -> Result<(Project, Option<Diagnostic>)> {
         Project::open_for_status(&self.directory)
+    }
+
+    /// Load a read-only snapshot of the project's pairs, branches, and effective configuration,
+    /// tolerating invalid configuration files and pending adoptions.
+    pub fn snapshot(&self) -> Result<ProjectSnapshot> {
+        let (project, config_error) = self.open_project_for_status()?;
+        let (branch, branches) = project.branches()?;
+        Ok(ProjectSnapshot {
+            root: project.root().to_owned(),
+            bare: project.is_bare(),
+            branch,
+            branches,
+            pairs: project.pairs().to_vec(),
+            problems: project.problems().to_vec(),
+            config_error,
+            config: project.config().clone(),
+            pending_adoptions: project.pending_adoptions(),
+        })
+    }
+
+    /// Return status for every pair in the project, including `ok` pairs.
+    pub fn all_statuses(&self) -> Result<Vec<PairStatus>> {
+        let (project, _) = self.open_project_for_status()?;
+        Ok(project.statuses())
+    }
+
+    /// Return findings from the distributed record store.
+    pub fn distributed_status(&self) -> Result<Vec<SyncIssue>> {
+        let (project, _) = self.open_project_for_status()?;
+        project.distributed_status()
+    }
+
+    /// Return every pair transitively downstream of `id`.
+    pub fn downstream(&self, id: &str) -> Result<Vec<Pair>> {
+        let (project, _) = self.open_project_for_status()?;
+        Ok(project.downstream(id).into_iter().cloned().collect())
+    }
+
+    /// Read text from a subject (current or fixed revision), optionally narrowed by path and selector.
+    pub fn excerpt(
+        &self,
+        id: &str,
+        revision: Option<ObjectId>,
+        path: Option<&str>,
+        selector: Option<&Selector>,
+    ) -> Result<String> {
+        let project = self.open_project()?;
+        let text = match revision {
+            Some(rev) => project.revision_text(id, rev, path, false)?,
+            None => project
+                .inspect()
+                .subject(id, RefVersion::Current)?
+                .text(path)?,
+        };
+        match selector {
+            Some(sel) => sel
+                .extract(&text)
+                .map(str::to_owned)
+                .map_err(|e| Error::Invalid(e.to_string())),
+            None => Ok(text),
+        }
     }
 
     /// Initialize a worktree or a bare peer and return its canonical root.
     pub fn initialize(&self, path: Option<&Path>, bare: bool) -> Result<PathBuf> {
         let path = self.directory.join(path.unwrap_or_else(|| Path::new("")));
         if bare {
-            evidence::distributed::initialize_bare(&path)
+            evidence::initialize_bare(&path)
         } else {
             Project::initialize(&path)
         }
@@ -80,7 +151,7 @@ impl Client {
         remote: &str,
         destination: Option<&Path>,
     ) -> Result<(PathBuf, UpdateReport)> {
-        evidence::distributed::clone_peer(&self.directory, remote, destination)
+        evidence::clone_peer(&self.directory, remote, destination)
     }
 
     /// Inspect pairs that need attention, validation diagnostics, and pending changes.
@@ -94,11 +165,11 @@ impl Client {
                 distributed: vec![],
             });
         }
-        let (project, config_error) = self.project_for_status()?;
+        let (project, config_error) = self.open_project_for_status()?;
         let (statuses, mut diagnostics) = project.checked_statuses();
         let pairs = statuses
             .into_iter()
-            .filter(|status| status.health != Health::Ok)
+            .filter(|status| status.currency != Currency::Ok)
             .collect();
         if !diagnostics.iter().any(|diagnostic| {
             matches!(diagnostic.code, "config" | "toml")
@@ -133,12 +204,12 @@ impl Client {
         if guard.pending() != 0 {
             return Err(Error::Conflict("worktree recovery is pending".into()));
         }
-        self.project()?.reproduce(targets)
+        self.open_project()?.reproduce(targets)
     }
 
     /// Send recorded versions and shared objects to a configured peer.
     pub fn push(&self, remote: Option<&str>) -> Result<SyncReport> {
-        self.project()?.push(remote)
+        self.open_project()?.push(remote)
     }
 
     /// List the current branch and all known branch names.
@@ -147,7 +218,7 @@ impl Client {
         if guard.pending() != 0 {
             return Err(Error::Conflict("worktree recovery is pending".into()));
         }
-        self.project()?.branches()
+        self.open_project()?.branches()
     }
 
     /// Create or delete a local branch.
@@ -161,7 +232,7 @@ impl Client {
     }
 
     /// Integrate `branch` into the current branch.
-    pub fn merge_branch(&self, branch: &str) -> Result<Vec<Issue>> {
+    pub fn merge_branch(&self, branch: &str) -> Result<Vec<SyncIssue>> {
         Project::open_for_recovery(&self.directory)?.merge_branch(branch)
     }
 
@@ -185,31 +256,16 @@ impl Client {
         if guard.pending() != 0 {
             return Err(Error::Conflict("worktree recovery is pending".into()));
         }
-        self.project()?.version_log(id, branch, all)
+        self.open_project()?.version_log(id, branch, all)
     }
 
-    /// Compare recorded versions or a version and the worktree, applying optional section filters.
-    pub fn version_diff(&self, a: &str, b: Option<&str>, filter: DiffFilter) -> Result<Difference> {
+    /// Compare recorded versions or a version and the worktree.
+    pub fn version_diff(&self, a: &str, b: Option<&str>) -> Result<Difference> {
         let guard = Project::read_scope(&self.directory)?;
         if guard.pending() != 0 {
             return Err(Error::Conflict("worktree recovery is pending".into()));
         }
-        let mut diff = self.project()?.version_diff(a, b)?;
-        if filter.definition || filter.stat {
-            diff.subject = None;
-            diff.claims.clear();
-        }
-        if filter.subject || filter.stat {
-            diff.definition.clear();
-        }
-        if filter.definition {
-            diff.changes
-                .retain(|field| field.starts_with(['+', '-', '~']));
-        }
-        if filter.subject {
-            diff.changes.retain(|field| field == "subject");
-        }
-        Ok(diff)
+        self.open_project()?.version_diff(a, b)
     }
 
     /// Verify and clean up the local object store.
@@ -217,30 +273,48 @@ impl Client {
         Project::open_for_recovery(&self.directory)?.gc()
     }
 
+    /// Verify integrity of the local object store without pruning.
+    pub fn verify_store(&self) -> Result<evidence::StoreCheck> {
+        self.open_project()?.verify_store()
+    }
+
+    /// Read a stored snapshot object by its hex content ID.
+    pub fn object(&self, id: &str) -> Result<Object> {
+        self.open_project()?.object(id)
+    }
+
+    /// Compute freshness status for a single pair by ID or path.
+    pub fn pair_status(&self, target: &str) -> Result<PairStatus> {
+        let project = self.open_project()?;
+        let pair = project.find(target)?;
+        Ok(project.status(pair))
+    }
+
     /// Add a new evidence definition.
     pub fn add(&self, options: &AddOptions) -> Result<PathBuf> {
-        self.project()?.add(options)
+        self.open_project()?.add(options)
     }
 
     /// Remove an evidence definition (and optionally its subject).
     pub fn remove(&self, id: &str, delete_subject: bool, force: bool) -> Result<Removed> {
-        self.project()?.remove(id, !delete_subject, force)
+        self.open_project()?.remove(id, !delete_subject, force)
     }
 
     /// Return a read-only view of one pair.
     pub fn show(&self, target: &str) -> Result<PairView> {
-        let project = self.project()?;
+        let (project, _) = self.open_project_for_status()?;
         let pair = project.find(target)?;
         Ok(project.show(pair))
     }
 
     /// Validate all or selected pairs.
     pub fn validate(&self, targets: &[String]) -> Result<Vec<Diagnostic>> {
-        self.project()?.validate(targets)
+        let (project, _) = self.open_project_for_status()?;
+        project.validate(targets)
     }
 
     fn load_config(&self, strict: bool) -> Result<(LoadedConfig, bool)> {
-        match self.project_for_status() {
+        match self.open_project_for_status() {
             Ok((_, Some(error))) if strict => Err(Error::Invalid(error.message)),
             Ok((project, _)) => Ok((project.config().clone(), true)),
             Err(Error::NoProject(_)) => Ok((LoadedConfig::global()?, false)),
@@ -292,7 +366,7 @@ pub struct StatusReport {
     /// Number of interrupted adoptions that the next update will complete.
     pub pending_adoptions: usize,
     /// Findings from the distributed record store.
-    pub distributed: Vec<Issue>,
+    pub distributed: Vec<SyncIssue>,
 }
 
 #[cfg(doctest)]

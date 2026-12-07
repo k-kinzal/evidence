@@ -4,9 +4,10 @@
 
 use std::path::PathBuf;
 
-use evidence::format::{EVID_SCHEMA_URL, RunStatus, State};
+use evidence::format::EVID_SCHEMA_URL;
+use evidence::state::{RunStatus, State};
 use evidence::{
-    ClaimHealth, ClaimStatus, Health, PairStatus, PinOptions, PinReport, Project, UpdateOptions,
+    ClaimState, ClaimStatus, Currency, PairStatus, PinOptions, PinReport, Project, UpdateOptions,
     UpdateReport,
 };
 
@@ -84,7 +85,7 @@ impl Fx {
     }
 
     fn state(&self, id: &str) -> State {
-        self.project().pair(id).unwrap().file.state()
+        self.project().pair(id).unwrap().state()
     }
 
     fn snapshot(&self, id: &str) -> String {
@@ -156,9 +157,9 @@ fn editing_a_produced_subject_keeps_its_adopted_version() {
         raw_before,
         "produced: the adopted version stays"
     );
-    assert_eq!(fx.status("raw").health, Health::Modified);
+    assert_eq!(fx.status("raw").currency, Currency::Modified);
     assert_eq!(fx.state("note").pins, pins_before, "no pin changes");
-    assert_eq!(fx.claim("note", "a").health, ClaimHealth::Matched);
+    assert_eq!(fx.claim("note", "a").state, ClaimState::Matched);
 }
 
 #[test]
@@ -175,7 +176,7 @@ fn subject_run_keeps_hand_written_pins_but_marks_them_stale() {
     fx.update(|_| {});
     fx.pin(&["doc"]);
     let pin = fx.state("doc").pins["c"].clone();
-    assert_eq!(fx.claim("doc", "c").health, ClaimHealth::Matched);
+    assert_eq!(fx.claim("doc", "c").state, ClaimState::Matched);
 
     fx.write("src.md", "# Doc\n\nline changed\n");
     let report = fx.update(|_| {});
@@ -206,7 +207,7 @@ fn definition_pins_ignore_formatting_and_detect_value_changes() {
     fx.write("other.md.evid", &evid("id = \"other\"\n"));
     fx.pin(&["design"]);
     let c = fx.claim("design", "totp");
-    assert_eq!(c.health, ClaimHealth::Matched, "{c:?}");
+    assert_eq!(c.state, ClaimState::Matched, "{c:?}");
 
     // Whitespace and comments leave the fingerprint intact.
     fx.redefine(
@@ -215,7 +216,7 @@ fn definition_pins_ignore_formatting_and_detect_value_changes() {
             "id = \"design\"\n\n# a comment\n[[evidence]]\nid   = \"totp\"\nat = {lines=\"3\"}\nfrom = [ { ref = \"req\", at = { heading = \"## Login MFA\" } } ]\n",
         ),
     );
-    assert_eq!(fx.claim("design", "totp").health, ClaimHealth::Matched);
+    assert_eq!(fx.claim("design", "totp").state, ClaimState::Matched);
 
     for changed in [
         // The note.
@@ -299,9 +300,9 @@ fn current_and_fixed_references_respond_differently_to_source_edits() {
         "req.md",
         "# Requirements\n\n## Login MFA\n\nLogin needs MFA.\n\n## Audit logs\n\nAudit logs for a year.\n",
     );
-    assert_eq!(fx.claim("design", "cur").health, ClaimHealth::Matched);
+    assert_eq!(fx.claim("design", "cur").state, ClaimState::Matched);
     let fix = fx.claim("design", "fix");
-    assert_eq!(fix.health, ClaimHealth::Matched);
+    assert_eq!(fix.state, ClaimState::Matched);
     assert_eq!(fix.notices[0].detail, Some("other-revision"));
 
     // Change the referenced login requirements.
@@ -311,15 +312,15 @@ fn current_and_fixed_references_respond_differently_to_source_edits() {
     );
     assert!(fx.codes("design", "cur").contains(&"reference-changed"));
     let fix = fx.claim("design", "fix");
-    assert_eq!(fix.health, ClaimHealth::Matched, "the fixed base holds");
+    assert_eq!(fix.state, ClaimState::Matched, "the fixed base holds");
     assert_eq!(fix.notices[0].detail, Some("fragment-differs"));
-    assert_eq!(fx.status("design").health, Health::Stale);
+    assert_eq!(fx.status("design").currency, Currency::Stale);
 
     // Remove the login section from the current version.
     fx.write("req.md", "# Requirements\n\n## Audit logs\n\nAudit logs.\n");
-    assert_eq!(fx.claim("design", "cur").health, ClaimHealth::Broken);
+    assert_eq!(fx.claim("design", "cur").state, ClaimState::Broken);
     let fix = fx.claim("design", "fix");
-    assert_eq!(fix.health, ClaimHealth::Matched);
+    assert_eq!(fix.state, ClaimState::Matched);
     assert_eq!(fix.notices[0].detail, Some("range-missing"));
 }
 
@@ -361,36 +362,36 @@ from = [{{ ref = "manual", path = "sections/door.md", revision = "{revision}" }}
                 b"Use the north door.\n"
             ))
         );
-        assert_eq!(fx.claim("directions", claim).health, ClaimHealth::Matched);
+        assert_eq!(fx.claim("directions", claim).state, ClaimState::Matched);
     }
 
     fx.write("manual/hours.md", "Open every day.\n");
     assert_eq!(
-        fx.claim("directions", "current").health,
-        ClaimHealth::Matched
+        fx.claim("directions", "current").state,
+        ClaimState::Matched
     );
     let fixed = fx.claim("directions", "fixed");
-    assert_eq!(fixed.health, ClaimHealth::Matched);
+    assert_eq!(fixed.state, ClaimState::Matched);
     assert_eq!(fixed.notices[0].detail, Some("other-revision"));
 
     fx.write("manual/sections/door.md", "Use the south door.\n");
-    assert_eq!(fx.claim("directions", "current").health, ClaimHealth::Stale);
+    assert_eq!(fx.claim("directions", "current").state, ClaimState::Stale);
     assert!(
         fx.codes("directions", "current")
             .contains(&"reference-changed")
     );
     let fixed = fx.claim("directions", "fixed");
-    assert_eq!(fixed.health, ClaimHealth::Matched);
+    assert_eq!(fixed.state, ClaimState::Matched);
     assert_eq!(fixed.notices[0].detail, Some("fragment-differs"));
 
     std::fs::remove_file(fx.root.join("manual/sections/door.md")).unwrap();
     assert_eq!(
-        fx.claim("directions", "current").health,
-        ClaimHealth::Broken
+        fx.claim("directions", "current").state,
+        ClaimState::Broken
     );
     assert!(fx.codes("directions", "current").contains(&"unreadable"));
     let fixed = fx.claim("directions", "fixed");
-    assert_eq!(fixed.health, ClaimHealth::Matched);
+    assert_eq!(fixed.state, ClaimState::Matched);
     assert_eq!(fixed.notices[0].detail, Some("range-missing"));
 }
 
@@ -407,7 +408,7 @@ fn unavailable_fixed_revision_is_broken() {
     );
     // Never stored: the current file has exactly this content, but it is not used instead.
     let c = fx.claim("design", "totp");
-    assert_eq!(c.health, ClaimHealth::Broken);
+    assert_eq!(c.state, ClaimState::Broken);
     assert!(
         c.reasons.iter().any(|r| r.code == "revision-missing"),
         "{c:?}"
@@ -426,7 +427,7 @@ fn moved_sections_preserve_heading_selectors_and_suggest_line_ranges() {
     fx.write("doc.md.evid", &doc_evid);
     fx.pin(&["doc"]);
     fx.write("doc.md", "# Doc\n\n## B\n\nbeta\n\n## A\n\nalpha\n");
-    assert_eq!(fx.claim("doc", "h").health, ClaimHealth::Matched);
+    assert_eq!(fx.claim("doc", "h").state, ClaimState::Matched);
     let l = fx.claim("doc", "l");
     assert!(l.reasons.iter().any(|r| r.code == "subject-changed"));
     assert!(
@@ -526,7 +527,7 @@ fn modified_produced_file_cannot_be_pinned() {
     let report = fx.pin(&["doc"]);
     assert!(!report.recorded && report.has_failures());
     assert_eq!(fx.read("doc.md.evid"), before);
-    assert_eq!(fx.status("doc").health, Health::Modified);
+    assert_eq!(fx.status("doc").currency, Currency::Modified);
 }
 
 #[test]
@@ -548,7 +549,7 @@ fn failed_verification_keeps_the_previous_result() {
     let after = fx.state("raw");
     assert_eq!(after.content, before.content);
     assert_eq!(after.runs, before.runs);
-    assert_eq!(fx.status("raw").health, Health::Failed);
+    assert_eq!(fx.status("raw").currency, Currency::Failed);
 }
 
 #[test]
@@ -577,7 +578,7 @@ fn recorded_inputs_are_the_versions_used() {
         "{st:?}"
     );
     assert!(
-        st.productions[0].succeeded_at.is_some(),
+        st.commands[0].succeeded_at.is_some(),
         "success and stale at once"
     );
 }
@@ -797,7 +798,7 @@ fn differences_from_fixed_revisions_are_notices() {
     fx.pin(&["design"]);
     fx.write("req.md", "# Requirements\n\nall new\n");
     let st = fx.status("design");
-    assert_eq!(st.health, Health::Ok, "{st:?}");
+    assert_eq!(st.currency, Currency::Ok, "{st:?}");
     assert!(
         st.notices
             .iter()
@@ -820,7 +821,7 @@ fn produced_references_use_the_adopted_version() {
     let adopted = fx.snapshot("raw");
     fx.write("raw.json", "{\"a\": 100, \"b\": 200}\n");
     // Whole and fragment references resolve to the adopted version.
-    assert_eq!(fx.claim("note", "a").health, ClaimHealth::Matched);
+    assert_eq!(fx.claim("note", "a").state, ClaimState::Matched);
     let c = fx.claim("note", "a");
     assert_eq!(c.references[0].snapshot.as_deref(), Some(adopted.as_str()));
     // A run reads the adopted version too.
@@ -877,8 +878,8 @@ fn prune_keeps_what_current_definitions_need() {
     assert!(p.object(&pinned_design.to_string()).is_ok());
     assert!(p.object(&v).is_ok());
     assert_eq!(
-        fx.claim("other", "o").health,
-        ClaimHealth::Stale,
+        fx.claim("other", "o").state,
+        ClaimState::Stale,
         "unpinned, not broken"
     );
 }
@@ -889,7 +890,7 @@ fn whole_references_keep_the_fixed_bytes_when_the_current_subject_is_missing() {
     fx.req_and_design(r#"{ ref = "req" }"#);
     let pinned = fx.pin(&["design"]);
     assert!(pinned.recorded, "{pinned:?}");
-    assert_eq!(fx.claim("design", "totp").health, ClaimHealth::Matched);
+    assert_eq!(fx.claim("design", "totp").state, ClaimState::Matched);
     let revision = fx.snapshot("req");
     fx.write(
         "design.md.evid",
@@ -901,7 +902,7 @@ fn whole_references_keep_the_fixed_bytes_when_the_current_subject_is_missing() {
     assert!(fx.pin(&["design"]).recorded);
     std::fs::remove_file(fx.root.join("req.md")).unwrap();
     let fixed = fx.claim("design", "totp");
-    assert_eq!(fixed.health, ClaimHealth::Matched, "{fixed:?}");
+    assert_eq!(fixed.state, ClaimState::Matched, "{fixed:?}");
     assert_eq!(
         fixed.references[0].snapshot.as_deref(),
         Some(revision.as_str())
@@ -937,7 +938,7 @@ fn removing_a_pair_referenced_only_by_revision() {
     fx.pin(&["design"]);
     fx.project().remove("req", false, false).unwrap();
     let c = fx.claim("design", "totp");
-    assert_eq!(c.health, ClaimHealth::Matched, "{c:?}");
+    assert_eq!(c.state, ClaimState::Matched, "{c:?}");
     assert_eq!(c.notices[0].detail, Some("current-unavailable"));
     assert!(
         fx.project()
@@ -1104,7 +1105,7 @@ fn fixed_inputs_do_not_follow_the_current_version() {
     fx.write("req.md", "# Requirements\n\nrewritten\n");
     let report = fx.update(|_| {});
     assert!(run(&report, "copy").is_none(), "{report:?}");
-    assert_eq!(fx.status("copy").health, Health::Ok);
+    assert_eq!(fx.status("copy").currency, Currency::Ok);
     let report = fx.update(|o| o.force = true);
     assert_eq!(
         run(&report, "copy").unwrap().status,
@@ -1122,7 +1123,7 @@ fn fixed_inputs_do_not_follow_the_current_version() {
     let report = fx.update(|_| {});
     let r = run(&report, "copy").unwrap();
     assert!(
-        r.reasons.iter().any(|x| x.code == "production-changed"),
+        r.reasons.iter().any(|x| x.code == "command-changed"),
         "{r:?}"
     );
     assert_eq!(fx.read("copy.md"), "# Requirements\n\nrewritten\n");

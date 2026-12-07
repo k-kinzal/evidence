@@ -93,7 +93,7 @@ pub struct InitOptions {
 
 /// Sets up a wiki in the project containing `dir` (creating the project if there is none).
 pub fn init(dir: &Path, opts: &InitOptions) -> Result<Written> {
-    let mut project = match Project::open(dir) {
+    let project = match Project::open(dir) {
         Ok(p) => p,
         Err(_) => Project::init(dir).context("creating an Evidence project")?,
     };
@@ -137,9 +137,13 @@ pub fn init(dir: &Path, opts: &InitOptions) -> Result<Written> {
             &mut out,
         )?;
     }
-    if project.ignore_runtime_paths(&["wiki/agents.json", "wiki/logs/"])? {
-        out.written.push(".evidence/.gitignore".into());
-    }
+    write_new(
+        &root,
+        &root.join(config::STORAGE_DIR).join(".gitignore"),
+        "agents.json\nlogs/\n",
+        false,
+        &mut out,
+    )?;
     if opts.skills {
         let s = install_skills(&root, &root.join(".claude").join("skills"), false)?;
         out.written.extend(s.written);

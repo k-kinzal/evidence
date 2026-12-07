@@ -7,9 +7,9 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 
-use evidence::distributed::SyncOptions;
+use evidence::SyncOptions;
 use evidence::format::{EVID_SCHEMA_URL, RefVersion};
-use evidence::{Health, PinOptions, Project, ReproductionOutcome, UpdateOptions};
+use evidence::{Currency, PinOptions, Project, Reproducibility, UpdateOptions};
 
 struct Repo {
     _dir: tempfile::TempDir,
@@ -104,7 +104,7 @@ from = [\"derived\"]\n"
 
     // Manual entry is unpinned -> stale; after pinning -> ok
     let p = author.open();
-    assert_eq!(p.status(p.pair("note").unwrap()).health, Health::Stale);
+    assert_eq!(p.status(p.pair("note").unwrap()).currency, Currency::Stale);
     author
         .open()
         .pin(&PinOptions {
@@ -114,17 +114,17 @@ from = [\"derived\"]\n"
         })
         .unwrap();
     let p = author.open();
-    assert_eq!(p.status(p.pair("note").unwrap()).health, Health::Ok);
+    assert_eq!(p.status(p.pair("note").unwrap()).currency, Currency::Ok);
 
     // 2. Ground changes propagate through graph: source -> derived -> note
     author.write("source.txt", "beta\n");
     let p = author.open();
-    assert_eq!(p.status(p.pair("derived").unwrap()).health, Health::Stale);
+    assert_eq!(p.status(p.pair("derived").unwrap()).currency, Currency::Stale);
     let report = author.open().update(&UpdateOptions::default()).unwrap();
     assert!(!report.has_failures(), "{report:?}");
     assert_eq!(author.read("derived.txt"), "beta\n");
     let p = author.open();
-    assert_eq!(p.status(p.pair("note").unwrap()).health, Health::Stale);
+    assert_eq!(p.status(p.pair("note").unwrap()).currency, Currency::Stale);
 
     // 2b. Knowledge Reproducibility: re-execute derived command in isolation & verify content ID
     let empty_report = evidence::ReproductionReport::default();
@@ -139,15 +139,15 @@ from = [\"derived\"]\n"
     assert!(!repro.all_reproduced());
     assert!(
         matches!(
-            repro.results[0].outcome,
-            ReproductionOutcome::Reproduced { .. }
+            repro.results[0].status,
+            Reproducibility::Reproduced { .. }
         ),
         "{repro:?}"
     );
     assert!(
         matches!(
-            repro.results[1].outcome,
-            ReproductionOutcome::NonReproducible { .. }
+            repro.results[1].status,
+            Reproducibility::NonReproducible { .. }
         ),
         "{repro:?}"
     );
@@ -247,11 +247,11 @@ run = [\"sh\", \"-c\", \"cp \\\"$1\\\" \\\"$2\\\" && touch \\\"$3\\\"\", \"sh\",
                 tx.select_span("note", RefVersion::Current, None, entry.at.as_ref())?;
             assert!(text.contains("Based on alpha"));
             let inputs = vec![span.version()];
-            tx.record_evaluation("eval-fast", owners.clone(), eval_bytes, inputs)
+            tx.record_derived("derived-fast", owners.clone(), eval_bytes, inputs)
         })
         .unwrap();
     assert!(stored.snapshot.to_string().starts_with("sha256:"));
-    let evals = author.open().evaluations("note", "eval-fast").unwrap();
+    let evals = author.open().derived_records("note", "derived-fast").unwrap();
     assert_eq!(evals.len(), 1);
     assert_eq!(evals[0].bytes, eval_bytes);
 
@@ -345,8 +345,8 @@ run = [\"cp\", \"external.txt\", \"{{output}}\"]\n"
     assert!(!ok.has_mismatches());
     assert!(ok.all_reproduced());
     assert!(matches!(
-        ok.results[0].outcome,
-        evidence::ReproductionOutcome::Reproduced { .. }
+        ok.results[0].status,
+        evidence::Reproducibility::Reproduced { .. }
     ));
 
     repo.write("external.txt", "tampered\n");
@@ -355,8 +355,8 @@ run = [\"cp\", \"external.txt\", \"{{output}}\"]\n"
     assert!(mismatch.has_mismatches());
     assert!(!mismatch.all_reproduced());
     assert!(matches!(
-        mismatch.results[0].outcome,
-        evidence::ReproductionOutcome::Mismatch { .. }
+        mismatch.results[0].status,
+        evidence::Reproducibility::Mismatch { .. }
     ));
     assert_eq!(repo.read("fetched.txt"), "original\n");
 
@@ -420,8 +420,8 @@ run = [\"ln\", \"-s\", \"{{root}}/acq_src.txt\", \"{{output}}\"]\n"
     let sym_repro = repo.open().reproduce(&["acq_sym".into()]).unwrap();
     assert!(
         matches!(
-            &sym_repro.results[0].outcome,
-            evidence::ReproductionOutcome::NonReproducible { reason } if reason.contains("non-symlink")
+            &sym_repro.results[0].status,
+            evidence::Reproducibility::NonReproducible { reason } if reason.contains("non-symlink")
         ),
         "{sym_repro:?}"
     );
@@ -562,7 +562,7 @@ stdout = true\n"
     let ok = repo.open().update(&UpdateOptions::default()).unwrap();
     assert!(!ok.has_failures(), "{ok:?}");
     let p = repo.open();
-    assert_eq!(p.status(p.pair("data").unwrap()).health, Health::Ok);
+    assert_eq!(p.status(p.pair("data").unwrap()).currency, Currency::Ok);
 
     // Manual subject violating inline schema is reported as Broken in status.
     repo.write("manual.json", r#"{"count":"wrong"}"#);
@@ -580,7 +580,7 @@ type = \"integer\"\n"
     );
     let p = repo.open();
     let manual = p.find("manual.json").unwrap();
-    assert_eq!(p.status(manual).health, Health::Broken);
+    assert_eq!(p.status(manual).currency, Currency::Broken);
 }
 
 #[test]

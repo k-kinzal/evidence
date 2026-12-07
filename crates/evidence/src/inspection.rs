@@ -1,6 +1,7 @@
 //! Resolves the versions, files and selections that make up the evidence graph.
 
-use crate::format::{ObjectId, RefVersion, SnapshotStorage};
+use crate::format::{ObjectId, RefVersion};
+use crate::state::SnapshotStorage;
 use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot};
 use crate::{Error, Pair, Result, status};
 
@@ -25,7 +26,7 @@ impl<'a> Inspection<'a> {
     }
 
     /// Resolves a current or fixed subject, with its storage and bytes from the same version.
-    pub fn subject(&self, id: &str, revision: RefVersion) -> Result<Subject<'_, 'a>> {
+    pub fn subject(&self, id: &str, revision: RefVersion) -> Result<SubjectSnapshot<'_, 'a>> {
         let pair = self.resolver.ws.get(id);
         let version = match revision {
             RefVersion::Current => self
@@ -34,32 +35,31 @@ impl<'a> Inspection<'a> {
             RefVersion::Revision(revision) => self.resolver.fixed(pair, revision),
         }
         .map_err(|error| Error::Invalid(format!("`{id}`: {error}")))?;
-        Ok(Subject {
+        Ok(SubjectSnapshot {
             resolver: &self.resolver,
             version,
         })
     }
 
-    /// Captures the live working copy, including manual changes to a produced subject.
+    /// Captures the live working copy, including manual changes to a generated subject.
     /// The returned bytes and version are frozen together for presentation.
-    pub fn working_subject(&self, id: &str) -> Result<Subject<'_, 'a>> {
+    pub fn working_subject(&self, id: &str) -> Result<SubjectSnapshot<'_, 'a>> {
         let pair = self
             .resolver
             .ws
             .get(id)
             .ok_or_else(|| Error::NotFound(id.into()))?;
-        if pair.file.content_mode() == crate::format::ContentMode::Editable {
+        if pair.file.origin() == crate::format::KnowledgeOrigin::Written {
             return self.subject(id, RefVersion::Current);
         }
         let class = pair
-            .file
             .state
             .as_ref()
             .and_then(|s| s.content.as_ref())
-            .map_or(crate::format::SnapshotStorage::Encrypted, |c| c.storage);
+            .map_or(crate::state::SnapshotStorage::Encrypted, |c| c.storage);
         let version = crate::snapshot::capture(&pair.subject_path, id, class)
             .map_err(|e| Error::Invalid(e.to_string()))?;
-        Ok(Subject {
+        Ok(SubjectSnapshot {
             resolver: &self.resolver,
             version,
         })
@@ -90,7 +90,7 @@ impl<'a> Inspection<'a> {
         version: Version,
         public_only: bool,
     ) -> Result<Option<String>> {
-        let subject = Subject {
+        let subject = SubjectSnapshot {
             resolver: &self.resolver,
             version,
         };
@@ -168,21 +168,21 @@ pub struct ClaimSelection {
     pub span: Option<span_select::Span>,
 }
 
-/// A resolved subject version.
-pub struct Subject<'reader, 'project> {
+/// A resolved subject version snapshot.
+pub struct SubjectSnapshot<'reader, 'project> {
     resolver: &'reader Resolver<'project>,
     version: Version,
 }
 
-impl std::fmt::Debug for Subject<'_, '_> {
+impl std::fmt::Debug for SubjectSnapshot<'_, '_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Subject")
+        f.debug_struct("SubjectSnapshot")
             .field("snapshot", &self.snapshot())
             .finish_non_exhaustive()
     }
 }
 
-impl Subject<'_, '_> {
+impl SubjectSnapshot<'_, '_> {
     /// Content identity of the entire subject.
     pub fn snapshot(&self) -> ObjectId {
         self.version.snapshot()
@@ -272,9 +272,11 @@ pub struct PairView {
     pub subject: String,
     /// Subject format.
     pub format: crate::format::Format,
-    /// Parsed definition and loaded worktree state as understood by Core.
-    #[serde(serialize_with = "definition_with_state")]
+    /// Parsed `.evid` declaration as understood by Core.
     pub definition: crate::format::EvidenceFile,
+    /// Loaded worktree state for this pair, if any has been recorded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub state: Option<crate::state::State>,
     /// Current freshness status.
     pub status: crate::PairStatus,
     /// Direct dependencies of this pair.
@@ -286,31 +288,16 @@ pub struct PairView {
     pub working_differs: bool,
 }
 
-fn definition_with_state<S: serde::Serializer>(
-    file: &crate::format::EvidenceFile,
-    serializer: S,
-) -> std::result::Result<S::Ok, S::Error> {
-    use serde::Serialize as _;
-    #[derive(serde::Serialize)]
-    struct Definition<'a> {
-        #[serde(flatten)]
-        file: &'a crate::format::EvidenceFile,
-        #[serde(skip_serializing_if = "Option::is_none")]
-        state: Option<&'a crate::format::State>,
-    }
-    Definition {
-        file,
-        state: file.state.as_ref(),
-    }
-    .serialize(serializer)
-}
-
 impl PairView {
+    /// Returns the loaded worktree state, or an empty default.
+    pub fn state(&self) -> crate::state::State {
+        self.state.clone().unwrap_or_default()
+    }
+
     pub(crate) fn new(ws: &crate::workspace::Workspace, pair: &Pair, now: jiff::Timestamp) -> Self {
         let status = status::status(ws, pair, now);
-        let working_differs = pair.file.content_mode() == crate::format::ContentMode::Produced
+        let working_differs = pair.file.origin() == crate::format::KnowledgeOrigin::Generated
             && pair
-                .file
                 .state
                 .as_ref()
                 .and_then(|s| s.content.as_ref())
@@ -334,6 +321,7 @@ impl PairView {
             subject: pair.subject_rel.clone(),
             format: pair.format(),
             definition: pair.file.evidence_definition(),
+            state: pair.state.clone(),
             status,
             dependencies: pair.edges(),
             dependents,

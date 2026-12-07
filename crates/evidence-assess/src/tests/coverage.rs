@@ -37,10 +37,10 @@ fn coverage_statuses_have_the_same_labels_in_plain_and_colored_output() {
         );
     }
     for (status, label, color) in [
-        (ClaimHealth::Matched, "matched ", 32),
-        (ClaimHealth::Suspect, "suspect ", 33),
-        (ClaimHealth::Stale, "stale   ", 33),
-        (ClaimHealth::Broken, "broken  ", 31),
+        (ClaimState::Matched, "matched ", 32),
+        (ClaimState::Suspect, "suspect ", 33),
+        (ClaimState::Stale, "stale   ", 33),
+        (ClaimState::Broken, "broken  ", 31),
     ] {
         assert_eq!(plain.claim(status), label);
         assert_eq!(

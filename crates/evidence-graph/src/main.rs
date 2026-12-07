@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 use clap::Parser;
 use evidence::Extension as _;
-use evidence_graph::{GraphExtension, GraphRequest, JSON_VERSION, render_text};
+use evidence_graph::{Graph, GraphRequest, JSON_VERSION, render_text};
 use serde_json::json;
 
 #[derive(Debug, Parser)]
@@ -27,7 +27,7 @@ struct Args {
 }
 
 fn run(args: Args) -> anyhow::Result<()> {
-    let report = GraphExtension.call(&args.directory, GraphRequest { query: args.query })?;
+    let report = Graph.call(&args.directory, GraphRequest { query: args.query })?;
     let mut stderr = std::io::stderr().lock();
     for warning in &report.warnings {
         writeln!(stderr, "warning: {warning}")?;

@@ -366,7 +366,7 @@ fn run_cluster_simulation(seed: u64, steps: usize) -> (Vec<ObjectId>, u64, usize
                             stream,
                             br#"{"sim":true}"#,
                             body.as_bytes(),
-                            GrantKeySource::ProjectKey(&master_key),
+                            GrantKeySource::MasterKey(&master_key),
                             &mut rng,
                         )
                         .ok()
@@ -761,11 +761,11 @@ fn run_cluster_simulation(seed: u64, steps: usize) -> (Vec<ObjectId>, u64, usize
             if let Some(grant) = &rec.grant {
                 let mut plain = Vec::new();
                 let opened = match &grant.access {
-                    evidence_ledger::confidentiality::GrantAccess::ProjectKey { .. } => open_grant(
+                    evidence_ledger::confidentiality::GrantAccess::MasterKey { .. } => open_grant(
                         &objs,
                         &rec.id,
                         grant,
-                        GrantKeySource::ProjectKey(&master_key),
+                        GrantKeySource::MasterKey(&master_key),
                         &mut plain,
                     )
                     .unwrap()

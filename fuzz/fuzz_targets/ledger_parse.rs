@@ -149,14 +149,14 @@ fuzz_target!(|data: &[u8]| {
         if let Ok(conf_manifest) = shared.put(Visibility::Confidential, data) {
             let grant_pk = ConfidentialGrant {
                 object: conf_manifest,
-                access: GrantAccess::ProjectKey { key: scoped.id() },
+                access: GrantAccess::MasterKey { key: scoped.id() },
             };
             let mut body_out = Vec::new();
             let _ = open_grant(
                 &shared,
                 "fuzz",
                 &grant_pk,
-                GrantKeySource::ProjectKey(&key),
+                GrantKeySource::MasterKey(&key),
                 &mut body_out,
             );
             let inputs = vec!["dep".to_owned()];
@@ -183,7 +183,7 @@ fuzz_target!(|data: &[u8]| {
         // 6b. Authenticated ciphertext wrapping arbitrary fuzz plaintext so the fuzzer
         //     passes XChaCha20-Poly1305 AEAD and directly exercises post-decrypt EVGRNT01
         //     magic, u64 metadata-length bounds, truncation, and body streaming!
-        let access = GrantAccess::ProjectKey { key: scoped.id() };
+        let access = GrantAccess::MasterKey { key: scoped.id() };
         if let Ok(val) = serde_json::to_value(("ledger-grant/v1", "fuzz", &access))
             && let Ok(aad) = evidence_ledger::canonical_json(&val)
         {
@@ -210,7 +210,7 @@ fuzz_target!(|data: &[u8]| {
                         &shared,
                         "fuzz",
                         &grant,
-                        GrantKeySource::ProjectKey(&key),
+                        GrantKeySource::MasterKey(&key),
                         &mut body_out,
                     );
                 }

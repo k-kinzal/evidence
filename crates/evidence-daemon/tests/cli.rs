@@ -69,7 +69,7 @@ fn rejects_a_missing_directory_before_opening_a_listener() {
 #[test]
 fn reports_the_bind_error_when_the_peer_address_is_in_use() {
     let dir = tempfile::tempdir().unwrap();
-    let root = evidence::distributed::initialize_bare(dir.path()).unwrap();
+    let root = evidence::initialize_bare(dir.path()).unwrap();
     assert_eq!(root, dir.path().canonicalize().unwrap());
     assert_eq!(std::fs::read(root.join(".evidence/bare")).unwrap(), b"");
     assert!(root.join(".evidence/distributed/records").is_dir());
@@ -84,7 +84,7 @@ fn reports_the_bind_error_when_the_peer_address_is_in_use() {
 #[test]
 fn accepts_thirty_two_sessions_and_reports_the_limit_to_the_next_connection() {
     let relay = tempfile::tempdir().unwrap();
-    evidence::distributed::initialize_bare(relay.path()).unwrap();
+    evidence::initialize_bare(relay.path()).unwrap();
     let (_daemon, addr, initial) = start_daemon(relay.path());
     let timeout = Duration::from_secs(5);
     let mut sessions = vec![initial];
@@ -120,7 +120,7 @@ fn accepts_thirty_two_sessions_and_reports_the_limit_to_the_next_connection() {
 #[test]
 fn transfers_pinned_public_versions_through_the_running_daemon() {
     let relay = tempfile::tempdir().unwrap();
-    evidence::distributed::initialize_bare(relay.path()).unwrap();
+    evidence::initialize_bare(relay.path()).unwrap();
     std::fs::write(
         relay.path().join(".evidence/config.toml"),
         "[extensions.daemon]\nreceive = true\n[extensions.daemon.write]\nmain = [\"127.0.0.0/24\"]\n",
@@ -186,7 +186,7 @@ fn transfers_pinned_public_versions_through_the_running_daemon() {
 
     let clones = tempfile::tempdir().unwrap();
     let (cloned, update) =
-        evidence::distributed::clone_peer(clones.path(), &format!("tcp://{addr}"), None).unwrap();
+        evidence::clone_peer(clones.path(), &format!("tcp://{addr}"), None).unwrap();
     assert_eq!(
         cloned,
         clones.path().join("evidence").canonicalize().unwrap()
@@ -276,7 +276,7 @@ fn transfers_pinned_public_versions_through_the_running_daemon() {
 fn default_daemon_is_read_only_and_enforces_read_acl_quota_and_strict_config() {
     // 1. Unknown field in [extensions.daemon] fails daemon startup with exit code 1.
     let bad = tempfile::tempdir().unwrap();
-    evidence::distributed::initialize_bare(bad.path()).unwrap();
+    evidence::initialize_bare(bad.path()).unwrap();
     std::fs::write(
         bad.path().join(".evidence/config.toml"),
         "[extensions.daemon]\nunknown_option = true\n",
@@ -292,7 +292,7 @@ fn default_daemon_is_read_only_and_enforces_read_acl_quota_and_strict_config() {
 
     // 2. Default daemon has receive = false (read-only) and rejects push.
     let ro = tempfile::tempdir().unwrap();
-    evidence::distributed::initialize_bare(ro.path()).unwrap();
+    evidence::initialize_bare(ro.path()).unwrap();
     let (daemon, addr, startup) = start_daemon(ro.path());
     drop(startup);
     let author = tempfile::tempdir().unwrap();
@@ -366,7 +366,7 @@ fn default_daemon_is_read_only_and_enforces_read_acl_quota_and_strict_config() {
 #[test]
 fn daemon_rejects_partial_tls_env_configuration() {
     let relay = tempfile::tempdir().unwrap();
-    evidence::distributed::initialize_bare(relay.path()).unwrap();
+    evidence::initialize_bare(relay.path()).unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_evidence-daemon"))
         .arg("-C")
         .arg(relay.path())

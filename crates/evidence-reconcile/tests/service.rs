@@ -163,7 +163,7 @@ stdout = true
         fs::read_to_string(root.join("derived.txt")).unwrap(),
         "FIRST\n"
     );
-    wait_for(|| fixture.status(&failing)["last"]["outcome"] == "failed");
+    wait_for(|| fixture.status(&failing)["last"]["state"] == "failed");
     // Pin the written claim between passes, using exactly the version the controller adopted.
     drop(daemon);
     let previous_pass = fixture.status(&root)["last"]["finished_at"].clone();
@@ -176,8 +176,8 @@ stdout = true
         .unwrap();
     assert!(review.recorded, "{review:?}");
     assert_eq!(
-        project.status(project.pair("review").unwrap()).claims[0].health,
-        evidence::ClaimHealth::Matched
+        project.status(project.pair("review").unwrap()).claims[0].state,
+        evidence::ClaimState::Matched
     );
 
     fs::write(upstream, "second\n").unwrap();
@@ -186,10 +186,10 @@ stdout = true
         let status = fixture.status(&root);
         let pass = &status["last"];
         pass["finished_at"] != previous_pass
-            && pass["findings"].as_array().is_some_and(|findings| {
-                findings
+            && pass["attention"].as_array().is_some_and(|items| {
+                items
                     .iter()
-                    .any(|finding| finding["id"] == "review" && finding["claims"][0] == "result")
+                    .any(|item| item["id"] == "review" && item["claims"][0] == "result")
             })
     });
     assert_eq!(
@@ -205,7 +205,7 @@ stdout = true
         .status(project.pair("source").unwrap())
         .snapshot
         .unwrap();
-    let state = project.pair("derived").unwrap().file.state();
+    let state = project.pair("derived").unwrap().state();
     assert_eq!(
         state
             .runs
@@ -221,7 +221,7 @@ fn controls_a_single_daemon_with_a_persistent_registry() {
     let fixture = Fixture::new();
     let root = fixture.project("project");
     let unrelated = fixture.project("unrelated");
-    let bare = evidence::distributed::initialize_bare(&fixture.dir.path().join("bare")).unwrap();
+    let bare = evidence::initialize_bare(&fixture.dir.path().join("bare")).unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_evidence-reconcile"))
         .arg("--state-dir")
         .arg(&fixture.state)
@@ -235,7 +235,7 @@ fn controls_a_single_daemon_with_a_persistent_registry() {
     fixture.control("register", Some(&root));
     assert_eq!(fixture.control("list", None)["running"], false);
     let daemon = Daemon::spawn(&mut fixture.daemon("300"));
-    wait_for(|| fixture.status(&root)["last"]["outcome"] == "current");
+    wait_for(|| fixture.status(&root)["last"]["state"] == "current");
     assert_eq!(
         fixture.control("list", None)["projects"]
             .as_array()
@@ -313,7 +313,7 @@ visibility = "public"
 
     fixture.control("register", Some(&root));
     let _daemon = Daemon::spawn(&mut fixture.daemon("300"));
-    wait_for(|| fixture.status(&root)["last"]["outcome"] == "current");
+    wait_for(|| fixture.status(&root)["last"]["state"] == "current");
     assert!(!root.join("public.txt").exists());
 
     let output = Command::new(env!("CARGO_BIN_EXE_evidence-reconcile"))
@@ -356,7 +356,7 @@ from = "missing"
     .unwrap();
     fixture.control("register", Some(&root));
     let _daemon = Daemon::spawn(&mut fixture.daemon("60"));
-    wait_for(|| fixture.status(&root)["last"]["outcome"] == "needs-attention");
+    wait_for(|| fixture.status(&root)["last"]["state"] == "needs-attention");
     let status = fixture.status(&root);
     assert!(status["last"]["definition_errors"].as_u64().unwrap() >= 1);
     assert_eq!(
@@ -370,7 +370,7 @@ from = "missing"
     )
     .unwrap();
     fixture.control("trigger", Some(&root));
-    wait_for(|| fixture.status(&root)["last"]["outcome"] == "current");
+    wait_for(|| fixture.status(&root)["last"]["state"] == "current");
 
     fs::write(root.join("incoming.txt"), "{not json").unwrap();
     fs::write(
@@ -386,9 +386,9 @@ stdout = true
     )
     .unwrap();
     fixture.control("trigger", Some(&root));
-    wait_for(|| fixture.status(&root)["last"]["outcome"] == "failed");
+    wait_for(|| fixture.status(&root)["last"]["state"] == "failed");
     let status = fixture.status(&root);
-    let finding = &status["last"]["findings"][0];
+    let finding = &status["last"]["attention"][0];
     assert_eq!(finding["id"], "data");
     assert!(
         finding["reasons"][0]

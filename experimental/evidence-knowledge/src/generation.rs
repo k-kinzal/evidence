@@ -8,12 +8,13 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail, ensure};
 use clap::{Args, ValueEnum};
-use evidence::format::{ContentMode, ObjectId, Reference, SnapshotStorage};
+use evidence::format::{KnowledgeOrigin, ObjectId, Reference};
+use evidence::state::SnapshotStorage;
 use jiff::civil::Date;
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use span_select::Selector;
+use evidence::format::Selector;
 
 use crate::model::{Citation, Decision, Entity, Graph, Ontology, Statement, parse_json};
 
@@ -54,7 +55,7 @@ pub struct Generator {
 #[derive(Debug, Deserialize)]
 struct Context {
     version: u32,
-    content: ContentMode,
+    content: KnowledgeOrigin,
     output: PathBuf,
     inputs: Vec<Input>,
 }
@@ -136,7 +137,7 @@ pub fn generate(options: &Generator) -> Result<()> {
         "unsupported Evidence run context version"
     );
     ensure!(
-        context.content == ContentMode::Produced,
+        context.content == KnowledgeOrigin::Generated,
         "generation requires a subject-producing command"
     );
 

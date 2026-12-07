@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
-use crate::Pass;
+use crate::ReconcileCycle;
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub(crate) struct Registration {
@@ -14,7 +14,7 @@ pub(crate) struct Registration {
     pub(crate) sync: bool,
     pub(crate) queued: bool,
     pub(crate) running: bool,
-    pub(crate) last: Option<Pass>,
+    pub(crate) last: Option<ReconcileCycle>,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]

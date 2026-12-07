@@ -170,6 +170,7 @@ mod tests {
             evid_rel: "x.txt.evid".into(),
             subject_rel: "x.txt".into(),
             file,
+            state: None,
             outside_project: false,
             edges: Vec::new(),
             resolved_targets: std::collections::BTreeMap::new(),

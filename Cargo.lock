@@ -722,7 +722,6 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
- "span-select",
  "tempfile",
  "tiny_http",
  "toml",

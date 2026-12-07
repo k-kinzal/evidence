@@ -1,6 +1,7 @@
-//! Tool-managed state for an evidence declaration.
+//! Worktree runtime state for an evidence pair.
 //!
-//! Records adopted content, successful runs, failed attempts, and evidence pins.
+//! Records adopted content, successful command runs, failed attempts, and manual evidence pins.
+//! Kept separate from the declarative `.evid` format ([`crate::format::EvidenceFile`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -9,6 +10,8 @@ use evidence_ledger::objects::ObjectId;
 use jiff::Timestamp;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+
+use crate::format::{SnapshotIdSchema, TimestampSchema};
 
 /// Local observation about how the adopted subject was obtained.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -30,7 +33,7 @@ pub enum SubjectObservation {
     RerunDiffered,
 }
 
-/// State recorded by the tool after runs and pins.
+/// Worktree state recorded for a pair after runs and pins.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct State {
@@ -44,7 +47,7 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<SnapshotIdSchema>")]
     pub shared_baseline: Option<ObjectId>,
-    /// Produced subjects: the version adopted by the last successful run that wrote it.
+    /// Generated subjects: the version adopted by the last successful run that wrote it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content: Option<ContentRecord>,
     /// The last successful run of each command, by command name.
@@ -62,23 +65,33 @@ pub struct State {
     pub pins_locked: bool,
 }
 
-/// A lock entry whose snapshot has yet to be restored locally.
+/// How a pending snapshot can be restored into the local worktree.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PendingSource {
+    /// Public plaintext snapshot, with optional public command inputs.
+    Public {
+        /// Public manifest of a shareable plaintext snapshot.
+        snapshot: PublicSnapshot,
+        /// Input versions used to produce this public snapshot, if any.
+        run: Option<RunRecord>,
+    },
+    /// Confidential snapshot recoverable with the project key or exact dependency snapshots.
+    Confidential(ConfidentialSnapshot),
+}
+
+/// A shared adoption record whose snapshot has yet to be restored locally.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PendingSnapshot {
-    /// Worktree state identity derived from the evidence ID and lock entry.
+    /// Worktree state identity derived from the evidence ID and adoption entry.
     pub lock_revision: ObjectId,
-    /// Optional protected revision recoverable with project key or exact inputs.
-    pub replay: Option<ReplayState>,
-    /// The public manifest of a shareable plaintext snapshot.
-    pub plain: Option<PlainSnapshot>,
-    /// Input versions used to produce a public snapshot.
-    pub public_run: Option<RunRecord>,
+    /// Shared snapshot awaiting restoration.
+    pub source: PendingSource,
 }
 
 /// A shared plaintext snapshot, with the kind needed to reconstruct it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-pub struct PlainSnapshot {
+pub struct PublicSnapshot {
     /// Digest of the root chunk manifest.
     #[schemars(with = "SnapshotIdSchema")]
     pub object: ObjectId,
@@ -94,8 +107,8 @@ pub struct PlainSnapshot {
 /// holders and holders of the exact confidential dependency snapshots.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-pub struct ReplayState {
-    /// SHA-256 of the encrypted replay manifest (encrypted under a random DEK).
+pub struct ConfidentialSnapshot {
+    /// SHA-256 of the encrypted snapshot manifest (encrypted under a random DEK).
     #[schemars(with = "SnapshotIdSchema")]
     pub object: ObjectId,
     /// DEK wrapped under the project key (`ScopedKey::grant_body`), hex-encoded.
@@ -109,7 +122,7 @@ pub struct ReplayState {
     pub inputs: Vec<String>,
 }
 
-impl ReplayState {
+impl ConfidentialSnapshot {
     pub(crate) fn valid(&self) -> bool {
         let has_wrap = self.project_key_wrap.is_some() || self.inputs_wrap.is_some();
         let inputs_ok = match &self.inputs_wrap {
@@ -150,7 +163,7 @@ impl From<SnapshotStorage> for evidence_ledger::objects::Storage {
     }
 }
 
-/// The adopted version of a produced subject.
+/// The adopted version of a generated subject.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ContentRecord {
@@ -323,7 +336,7 @@ pub struct PinnedReference {
     pub fragment: Option<ObjectId>,
 }
 
-/// Result of a run.
+/// Result of a command run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum RunStatus {
@@ -351,22 +364,3 @@ impl fmt::Display for RunStatus {
         f.write_str(self.as_str())
     }
 }
-
-/// JSON Schema for snapshot ids.
-/// JSON Schema for snapshot IDs (`sha256:` + 64 hex chars).
-#[derive(Debug, JsonSchema)]
-#[schemars(
-    description = "Content id: `sha256:` followed by 64 lowercase hex characters.",
-    extend("pattern" = "^sha256:[0-9a-f]{64}$")
-)]
-#[allow(dead_code)]
-pub struct SnapshotIdSchema(String);
-
-/// JSON Schema for timestamps.
-#[derive(Debug, JsonSchema)]
-#[schemars(
-    description = "RFC 3339 timestamp in UTC.",
-    extend("format" = "date-time")
-)]
-#[allow(dead_code)]
-pub struct TimestampSchema(String);
