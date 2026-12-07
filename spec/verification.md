@@ -20,7 +20,7 @@ lines of a subject, which ones rest on matched, suspect, stale, or broken eviden
 ones rest on nothing.
 
 The second is whether a judgment was any good. A matched claim rests on exactly what was
-judged, but the person who pinned it may have been wrong. Evidence cannot decide this. It can
+judged, but the judgment itself may have been wrong. Evidence cannot decide this. It can
 let an evaluator, such as a model behind a decision API, give its opinion, and it can record
 that opinion together with exactly what the evaluator was shown. Assessment does this.
 
@@ -128,8 +128,8 @@ the lines it was meant to cover become uncovered.
 From these statuses, claim coverage reports the **backed** share (`ratio`): the matched
 non-blank lines divided by all non-blank lines (0 when the file has no non-blank lines), along
 with the **narrow** share (`narrow_ratio`) computed without broad entries. A suspect, stale, or broken
-line does not count as backed until someone reviews and pins it again, so coverage falls when a
-source changes, just as it falls when someone adds unsupported text.
+line does not count as backed until it is reviewed and pinned again, so coverage falls when a
+source changes, just as it falls when unsupported text is added.
 
 In the example the report reads:
 
@@ -236,7 +236,7 @@ over the remaining five is 100% backed, but only 10% without broad entries.
 ## Coverage as a Check
 
 Coverage is meant to be used as a check that runs alongside tests: a document that falls behind
-its sources fails it, just as a document to which someone adds unsupported text does. All
+its sources fails it, just as a document to which unsupported text is added does. All
 coverage reports are computed locally from the Evidence Graph, pins, and present versions. They
 change nothing and contact no peer and no evaluator, so a check gives the same answer whenever
 it is run against the same state.
@@ -393,7 +393,7 @@ referenced snapshots:
    model drift over time. Because `.asse` records no network URL, an untrusted `.asse` file can
    never redirect credentials to another host.
 3. **Cross-evaluator examination**: pass the same verified `(statement, citations)` pairs to a
-   different model, provider, or human reviewer to obtain an independent second opinion.
+   different evaluator to obtain an independent second opinion.
 
 ## Evaluators and Credentials
 

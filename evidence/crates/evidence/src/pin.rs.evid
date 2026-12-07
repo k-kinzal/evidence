@@ -10,7 +10,7 @@ from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.updating#heading:## Updating and Pinning",
 ]
-note = "Module documentation and imports: pins record the versions a claim was judged against, both explicit pins and the pins a run makes for its own claims."
+note = "Module documentation and imports: an explicit pin records the versions a claim was judged against."
 
 [[evidence]]
 id = "pin-source"

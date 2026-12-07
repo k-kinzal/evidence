@@ -173,7 +173,7 @@ stale    summary  reports/summary.md
 ```
 
 This is the part a merge can't do for you. The merged knowledge is consistent and every
-produced result matches its inputs, but a human still needs to bring the prose up to date.
+produced result matches its inputs, but the prose still has to be brought up to date by hand.
 Rewrite the two sections:
 
 ```sh

@@ -167,7 +167,7 @@
       "definition": "Schedule ordinary Evidence updates from a local registry of explicitly registered working trees.",
       "decision": {
         "outcome": "Schedule ordinary Evidence updates from a local registry of explicitly registered working trees.",
-        "rationale": "Automatic maintenance and human review can share Core's existing freshness and adoption rules.",
+        "rationale": "Automatic updates and manual review can share Core's existing freshness and adoption rules.",
         "decided_on": "2026-11-29"
       },
       "class": "decision"

@@ -1,7 +1,7 @@
 # Citing Knowledge
 
 Productions cover knowledge that a command can generate, but much important knowledge isn't
-like that—a report, an analysis, a decision record, or a handbook page. Someone writes it,
+like that—a report, an analysis, a decision record, or a handbook page. It's written by hand,
 and it's only as good as the sources it rests on. In this section, you'll write such a
 document and connect its statements to their sources so Evidence can tell you whenever a
 source changes underneath them.
@@ -39,8 +39,8 @@ records the version of each cited source.*
 
 This is the key difference from productions. Evidence can rebuild a produced result itself,
 but it can't rewrite your prose. When something a document rests on changes, Evidence
-doesn't update the document—it *reports* the change, leaving a person (or an agent acting
-for one) to decide what to do.
+doesn't update the document—it *reports* the change, and the document stays as it is until
+you revise it or pin it again.
 
 ## Writing a Claim
 

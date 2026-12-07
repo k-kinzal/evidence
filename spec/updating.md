@@ -7,7 +7,7 @@ of date. This chapter defines what is done about it: how generated knowledge is 
 again, in what order, under what conditions a result becomes the knowledge, and how a change
 travels from one piece of knowledge to the next. Only generated knowledge is brought up to
 date this way. Written knowledge is never rewritten by an update. The update reports where
-it has become stale and leaves the judgment to a person.
+it has become stale, and a new judgment is recorded only by an explicit pin.
 
 ## What an Update Is
 
@@ -152,7 +152,7 @@ named, since nothing inside the project can tell that its source has moved on.
 An update without targets covers the whole project and runs every command that has a
 reason. An update with **targets**, given as Ledger IDs, explicit `id` aliases, subject paths,
 `.evid` paths, or directories that contain subjects, runs the named pairs unconditionally,
-which is how a person asks for an external source to be fetched again. The targets do not extend
+which is how an external source is fetched again at any chosen time. The targets do not extend
 upstream. A target reads the present version of each of its inputs, and that present version is
 always the adopted one, which exists whether or not the input is stale (see
 [The Present Version](freshness.md)). Running the stale inputs first would be a different
@@ -350,7 +350,7 @@ reconsidered, and how depends on the kind of knowledge downstream. A command tha
 new version as an input runs in a later stage of the same update, with the reason that its
 input changed in this update, so a change crosses any number of generated layers in a single
 update. A manual evidence entry that cites the new version becomes stale, as
-[The Currency of Knowledge](freshness.md) defines, and stays stale until a person judges it
+[The Currency of Knowledge](freshness.md) defines, and stays stale until it is pinned
 again. An update does not decide anything about written knowledge, so it only reports it.
 
 At its end, the update reports as **affected** every pair that lies downstream of a subject
@@ -364,8 +364,8 @@ of the total alone.
 
 ## Updating and Pinning
 
-An update never pins a manual evidence entry. Pinning records that a person has judged, and
-a program cannot make that judgment on a person's behalf (see
+An update never pins a manual evidence entry. Pinning records a judgment, which a run of
+a command does not make about written knowledge (see
 [Remembering a Judgment](freshness.md)). When a run adopts a new version of a generated
 subject, any manual evidence entries about it keep their pins and become stale if their claimed
 part changed. `evidence update --pin TARGET…` is the explicit act of pinning. It records the
@@ -419,7 +419,7 @@ changed   mean/divide  subject changed sha256:10159baf262b  upstream `total` cha
 Affected: summary
 ```
 
-The author reads the report, judges it, and pins it with `evidence update --pin summary scores`.
+The report is then reviewed and pinned with `evidence update --pin summary scores`.
 Bob's score is then corrected from 7 to 8:
 
 ```console

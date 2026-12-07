@@ -125,10 +125,10 @@ evidence differs.
 
 | | Written by hand (*editable*) | Generated (*produced*) |
 |---|---|---|
-| Who writes the content | a person or an agent | a command declared in the evidence file |
+| How the content is updated | manually | by a command declared in the evidence file |
 | Its evidence | manual evidence entries citing grounds (`from`) | an automated evidence entry (`by`, `from`) and the exact inputs a run read |
 | Its present version | the content as it stands | the version the last successful run adopted |
-| How a judgment is recorded | a person pins the evidence entries | the run is the judgment |
+| How a judgment is recorded | by explicitly pinning the evidence entries | the run is the judgment |
 | In the example | `scores`, `summary` | `total` |
 
 Both kinds of evidence are written in the unified `[evidence]` (single entry) or `[[evidence]]`

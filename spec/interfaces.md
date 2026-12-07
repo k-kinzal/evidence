@@ -7,7 +7,7 @@ is written in configuration. Rust programs use `evidence-client` to operate on a
 
 ```mermaid
 flowchart LR
-    author(("person or agent"))
+    author(("author"))
     evid["evidence files<br/><i>definitions, shared</i>"]
     config["configuration<br/><i>per participant</i>"]
     cli["evidence"]
@@ -77,11 +77,11 @@ at = "heading:## Alice"
 from = "./scores.csv#lines:3"
 note = "Alice's score is the third line of the table."
 
-[meta]                            # opaque to Core; for people and Extensions
+[meta]                            # opaque to Core; interpreted by Extensions
 title = "Score summary"
 description = "A short report on the scores."
 tags = ["report"]
-author = "human"
+author = "Ada Lovelace"
 ```
 
 ```toml

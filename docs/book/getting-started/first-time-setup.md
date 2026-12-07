@@ -50,7 +50,7 @@ default. If you want a different name for a specific project, run the same comma
 
 Like a Git commit author, `user.name` is *self-reported*: Evidence records whatever you
 configure, doesn't use it to establish trust, and doesn't rely on it to validate record
-IDs. Its sole purpose is to help humans reading the history see who recorded each change.
+IDs. Its sole purpose is to show in the history who recorded each change.
 
 Once configured, your name appears in `evidence log` output:
 

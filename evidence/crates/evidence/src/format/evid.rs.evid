@@ -125,7 +125,7 @@ from = [
   "spec.extensions#heading:### Boundary of the Core",
   "spec.interfaces#heading:### Keys by Concept",
 ]
-note = "`[meta]` holds metadata for people and Extensions, which Core does not interpret."
+note = "`[meta]` holds metadata for Extensions, which Core does not interpret."
 
 [[evidence]]
 id = "format-version"

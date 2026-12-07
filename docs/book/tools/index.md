@@ -9,8 +9,8 @@ grows, you start asking questions that status doesn't answer:
 - *How much of this report is actually backed by citations?* A document whose claims are
   all `ok` might still have long passages that cite nothing.
 - *Do the citations support what the claims say?* Evidence guarantees that a claim was
-  pinned against a particular version of its sources. It doesn't know whether the person
-  who pinned it read them carefully.
+  pinned against a particular version of its sources. It doesn't know whether those
+  sources really support it.
 - *How do other people read all this?* Evidence files and status output are for the people
   maintaining the knowledge, not for its readers.
 

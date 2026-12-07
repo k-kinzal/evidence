@@ -18,7 +18,7 @@ from = [
   "code.evidence.project#lines:227-235",
   "code.evidence.project#lines:423-453",
 ]
-note = "A temporary project opened through `Project`, with helpers to write files, update, pin as a named person, and read pair status, claim status and reason codes, recorded state, and the present snapshot; plus a requirements document and a design citing it."
+note = "A temporary project opened through `Project`, with helpers to write files, update, pin under a given name, and read pair status, claim status and reason codes, recorded state, and the present snapshot; plus a requirements document and a design citing it."
 
 [[evidence]]
 id = "test-fixture-produced-and-note"

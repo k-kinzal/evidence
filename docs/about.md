@@ -22,7 +22,7 @@ ways, and the evidence file captures both:
   *production*: the command to run, the inputs it reads, and the subject it writes.
   Re-running the production on the same inputs reproduces the same output, so the
   production itself serves as the evidence.
-- **Written knowledge** is authored by a person. Its evidence file declares *claims*,
+- **Written knowledge** is written and updated by hand. Its evidence file declares *claims*,
   linking a specific part of the subject (such as a Markdown section) to the sources it
   relies on, down to the exact section or line range. Those citations serve as the
   evidence.

@@ -60,16 +60,16 @@ Knowledge rests on other knowledge through evidence entries. A manual evidence e
 states that a part of one subject, the claimed part (`at`, or the whole subject when `at` is
 omitted), is based on parts of other knowledge, the cited parts (`from`). Whether the cited
 parts actually support the claimed part is not something evidence can know. It is a
-judgment, and it is made outside the system: by a person who reads both and is satisfied,
-or, for generated knowledge, by the command of generation itself, since generated knowledge is
-by definition whatever its method yields from its inputs.
+judgment. For written knowledge it is made outside the system and recorded by an explicit pin.
+For generated knowledge the run itself is the judgment, since generated knowledge is by
+definition whatever its method yields from its inputs.
 
 What evidence can know is whether a judgment still applies. A judgment was made about
 particular content: the claimed part as it read at that moment, each cited part as it read at
 that moment, and the evidence entry as it was then defined, including the note in which its author
 recorded the reasoning. If all of these are still what they were, the judgment applies to the
 present as it applied then, whatever it was worth. If any of them is different, the judgment
-was not made about the present, and someone has to judge again.
+was not made about the present, and a new one is needed.
 
 ```mermaid
 flowchart LR
@@ -78,7 +78,7 @@ flowchart LR
         claimed["the claimed part<br/><i>summary, section ## Alice</i>"]
         cited["the cited part<br/><i>scores, line 3</i>"]
     end
-    person(("person")) -- "judges" --> judged
+    pin(["pin"]) -- "records" --> judged
 ```
 
 Knowledge is therefore **current** when every judgment it rests on applies to its present
@@ -158,7 +158,7 @@ the report like this:
 
 ```mermaid
 sequenceDiagram
-    actor P as person
+    actor P as participant
     participant S as scores
     participant T as total
     participant R as summary
@@ -210,8 +210,8 @@ nothing is recorded. A pin can be made against generated knowledge only when the
 looked at is its adopted version. A pin against content the command did not produce would
 remember a judgment about something that is not the knowledge.
 
-Pinning is the only way a person's judgment enters the record, and nothing in the system
-makes such a judgment on a person's behalf: updating generated knowledge never pins a manual
+Pinning is the only way a judgment about a manual evidence entry enters the record, and it
+happens only when it is explicitly requested: updating generated knowledge never pins a manual
 evidence entry.
 
 A source with no manual evidence entries, such as `AGENTS.md` itself, has no judgments to
@@ -244,12 +244,12 @@ current nor out of date, and it has to be repaired before anything can be said a
 A **stale** claim always names what differs. When the claimed part differs only because its
 text has moved, and the pinned text can still be found in exactly one place, exactly or apart from
 the whitespace around its lines, that place is offered as a suggestion (using `at = "lines:A-B"`
-or a heading/marker selector). It is never applied automatically, because only a person can
-tell whether the text that moved is the text that was meant.
+or a heading/marker selector). It is never applied automatically, because whether
+the text that moved is the text that was meant is itself a judgment.
 
 A **suspect** claim still rests on exactly what was judged, but its space has grown. Something
-that did not exist at the time of the judgment may change its conclusion, and only a person can
-tell whether it does. Nothing but an addition makes a claim suspect: knowledge that leaves the
+that did not exist at the time of the judgment may change its conclusion, and whether it does
+is a new judgment. Nothing but an addition makes a claim suspect: knowledge that leaves the
 space, or changes within it, was already there to be considered, and knowledge whose content
 the claim depends on is cited. Pinning the claim again accepts the space as it is now. The
 entry's own pair is never part of its space.
@@ -303,7 +303,7 @@ each is distinguished as its own state.
 |---|---|---|
 | `due` | `[commands.<name>.refresh].interval` has elapsed since the last run | the next update runs it; this keeps knowledge fetched from outside the project fresh |
 | `stale` | its method or an input changed, or it has never run | the next update runs it |
-| `modified` | the content where it is kept is not its adopted version | someone edited generated content; the next update replaces it |
+| `modified` | the content where it is kept is not its adopted version | generated content was edited manually; the next update replaces it |
 | `failed` | its most recent attempt did not succeed | fix the cause; the adopted version stays in place |
 | `missing` | its content is gone, or it is waiting for a locked accepted version | the next update restores or produces it |
 

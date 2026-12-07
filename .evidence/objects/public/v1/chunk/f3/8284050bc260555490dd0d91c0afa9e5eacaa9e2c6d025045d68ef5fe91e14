@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "ontology": {
+    "version": 1,
+    "label": "Evidence architecture and decisions",
+    "classes": {
+      "concept": {
+        "label": "Concept",
+        "description": "A term defined by the Evidence specification."
+      },
+      "component": {
+        "label": "Component",
+        "description": "A library, interface, or executable that fulfils part of the architecture.",
+        "parent": "concept"
+      },
+      "extension": {
+        "label": "Extension",
+        "description": "An independently implemented Evidence operation.",
+        "parent": "component"
+      },
+      "decision": {
+        "label": "Decision",
+        "description": "A recorded change to design or behaviour."
+      }
+    },
+    "predicates": {
+      "uses": {
+        "label": "uses",
+        "description": "Calls or builds on the public interface of another component.",
+        "domain": [
+          "component"
+        ],
+        "range": [
+          "component"
+        ]
+      },
+      "provides": {
+        "label": "provides",
+        "description": "Implements a domain capability.",
+        "domain": [
+          "component"
+        ],
+        "range": [
+          "concept"
+        ]
+      },
+      "tracks": {
+        "label": "tracks",
+        "description": "Records the grounds or changes associated with a concept.",
+        "domain": [
+          "concept"
+        ],
+        "range": [
+          "concept"
+        ]
+      },
+      "introduced": {
+        "label": "introduced",
+        "description": "A documented change that introduced a capability or extension.",
+        "domain": [
+          "decision"
+        ],
+        "range": [
+          "concept"
+        ]
+      },
+      "affects": {
+        "label": "affects",
+        "description": "A documented decision concerning a component or concept.",
+        "domain": [
+          "decision"
+        ],
+        "range": [
+          "concept"
+        ]
+      }
+    }
+  },
+  "entities": {
+    "ledger": {
+      "label": "Evidence Ledger",
+      "definition": "The decentralized record layer. It provides content identity, immutable history, atomic adoption of records, and synchronization between participants.",
+      "aliases": [
+        "Ledger",
+        "evidence-ledger",
+        "台帳"
+      ],
+      "class": "component"
+    },
+    "core": {
+      "label": "Evidence Core",
+      "definition": "The domain library that builds dependency edges from production inputs and citations and handles freshness, adoption, verification, and reproduction.",
+      "aliases": [
+        "Core"
+      ],
+      "class": "component"
+    },
+    "client": {
+      "label": "Evidence Client",
+      "definition": "The Rust application interface that calls Core and invokes registered extensions for a selected project directory.",
+      "aliases": [
+        "Client"
+      ],
+      "class": "component"
+    },
+    "reconcile": {
+      "label": "Reconciliation",
+      "definition": "The local controller for periodic Core updates across registered working trees. It reports stale claims, failed productions, and invalid subjects.",
+      "aliases": [
+        "Reconcile",
+        "reconciled",
+        "照合"
+      ],
+      "class": "extension"
+    },
+    "citation": {
+      "label": "Evidence citation",
+      "definition": "A reference on a claim that identifies its grounds. It can select a specific part of a current subject or identify a fixed historical snapshot.",
+      "aliases": [
+        "Claim reference",
+        "Citation"
+      ],
+      "class": "concept"
+    },
+    "freshness": {
+      "label": "Freshness",
+      "definition": "Evidence compares current content, methods, and selected grounds against previous runs or pins to identify exactly what needs updating or review.",
+      "class": "concept"
+    },
+    "schema": {
+      "label": "Subject schema",
+      "definition": "A constraint on the shape of a subject. The declared schema is checked during status, pinning, and before a produced candidate can be adopted.",
+      "aliases": [
+        "JSON Schema",
+        "Schema"
+      ],
+      "class": "concept"
+    },
+    "atomic-adoption": {
+      "label": "Atomic adoption",
+      "definition": "Evidence adopts a candidate subject, its generated claims and pins, and the associated state as one change. A failed check leaves prior knowledge in place.",
+      "aliases": [
+        "Atomicity"
+      ],
+      "class": "concept"
+    },
+    "record-history": {
+      "label": "Record history",
+      "definition": "Per-ID causal history ordered by links to parents. Records may branch and merge as participants decide what to adopt.",
+      "aliases": [
+        "Ledger history"
+      ],
+      "class": "concept"
+    },
+    "core-ledger-boundary": {
+      "label": "Separate Core and Ledger",
+      "definition": "Keep file-level recording and synchronization in Ledger, and keep freshness and reproduction in Core.",
+      "decision": {
+        "outcome": "Keep file-level recording and synchronization in Ledger, and keep freshness and reproduction in Core.",
+        "rationale": "Evidence needs record identity and history independently of domain-specific production, evaluation, and review.",
+        "decided_on": "2026-11-29"
+      },
+      "class": "decision"
+    },
+    "reconciliation-controller": {
+      "label": "Add multi-project reconciliation",
+      "definition": "Schedule ordinary Evidence updates from a local registry of explicitly registered working trees.",
+      "decision": {
+        "outcome": "Schedule ordinary Evidence updates from a local registry of explicitly registered working trees.",
+        "rationale": "Automatic updates and manual review can share Core's existing freshness and adoption rules.",
+        "decided_on": "2026-11-29"
+      },
+      "class": "decision"
+    },
+    "inline-subject-schema": {
+      "label": "Validate inline subject schemas",
+      "definition": "Validate editable structured subjects and generated candidates against declared JSON Schemas.",
+      "decision": {
+        "outcome": "Validate editable structured subjects and generated candidates against declared JSON Schemas.",
+        "rationale": "Schemas can describe the shape of knowledge and stop invalid candidates before adoption.",
+        "decided_on": "2026-11-30"
+      },
+      "class": "decision"
+    }
+  },
+  "statements": {
+    "core-uses-ledger": {
+      "subject": "core",
+      "predicate": "uses",
+      "object": "ledger"
+    },
+    "client-uses-core": {
+      "subject": "client",
+      "predicate": "uses",
+      "object": "core"
+    },
+    "reconcile-uses-core": {
+      "subject": "reconcile",
+      "predicate": "uses",
+      "object": "core",
+      "valid_from": "2026-11-29"
+    },
+    "core-provides-freshness": {
+      "subject": "core",
+      "predicate": "provides",
+      "object": "freshness"
+    },
+    "core-provides-schema": {
+      "subject": "core",
+      "predicate": "provides",
+      "object": "schema"
+    },
+    "freshness-tracks-citations": {
+      "subject": "freshness",
+      "predicate": "tracks",
+      "object": "citation"
+    },
+    "ledger-provides-atomic-adoption": {
+      "subject": "ledger",
+      "predicate": "provides",
+      "object": "atomic-adoption"
+    },
+    "ledger-provides-history": {
+      "subject": "ledger",
+      "predicate": "provides",
+      "object": "record-history"
+    },
+    "schema-boundary": {
+      "subject": "inline-subject-schema",
+      "predicate": "affects",
+      "object": "schema",
+      "valid_from": "2026-11-30"
+    },
+    "reconcile-introduced": {
+      "subject": "reconciliation-controller",
+      "predicate": "introduced",
+      "object": "reconcile",
+      "valid_from": "2026-11-29"
+    },
+    "separation-affects-ledger": {
+      "subject": "core-ledger-boundary",
+      "predicate": "affects",
+      "object": "ledger",
+      "valid_from": "2026-11-29"
+    },
+    "separation-affects-core": {
+      "subject": "core-ledger-boundary",
+      "predicate": "affects",
+      "object": "core",
+      "valid_from": "2026-11-29"
+    }
+  }
+}

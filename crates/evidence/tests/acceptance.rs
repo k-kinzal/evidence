@@ -1046,7 +1046,7 @@ from = [{ ref = "normal" }]
 fn a_definition_edited_during_the_run_is_not_adopted() {
     let fx = Fx::new();
     fx.write("up.md", "up\n");
-    // The command edits the evidence file (as a person might meanwhile), then succeeds.
+    // The command edits the evidence file (as a manual edit might meanwhile), then succeeds.
     fx.write(
         "edit.sh",
         "cp up.md \"$1\"\nprintf '\\n[meta]\\ntitle = \"edited\"\\n' >> out.md.evid\n",

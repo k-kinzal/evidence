@@ -39,7 +39,7 @@ differently:
   *production*: the command to execute, the knowledge it reads as *inputs*, and the subject
   it writes. Because anyone can re-run the command on the same inputs to reproduce the
   result, the production itself is the evidence.
-- **Written knowledge** is authored by a person. Its evidence file defines *claims*. Each
+- **Written knowledge** is written and updated by hand. Its evidence file defines *claims*. Each
   claim selects a region of the subject—such as a Markdown section, a line range, or a JSON
   value—and lists the *references* that support it. References can also target specific
   regions of a cited source, so unrelated edits elsewhere in that source won't trigger
@@ -77,8 +77,8 @@ according to the kind of knowledge it finds:
 - **Generated knowledge is rebuilt.** Running `evidence update` executes affected
   productions in dependency order so each one receives fresh inputs. Productions whose
   inputs and definitions haven't changed are skipped.
-- **Written knowledge is marked stale.** Because no command can automatically rewrite human
-  prose, Evidence flags the pair as *stale* and identifies the exact claim and reference
+- **Written knowledge is marked stale.** Because no declared command produces
+  it, Evidence flags the pair as *stale* and identifies the exact claim and reference
   that changed. Once you've reviewed or updated the text, you *pin* it with
   `evidence update --pin`, recording the exact source versions you verified it against. The
   next time any of those cited parts change, the claim becomes stale again.

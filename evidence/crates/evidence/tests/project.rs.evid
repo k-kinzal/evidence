@@ -18,7 +18,7 @@ from = [
   "code.evidence.project#lines:42-114",
   "code.evidence.project#lines:423-453",
 ]
-note = "Helpers that open the project afresh per call, update, pin as a named person, and read health; and a pipeline of an acquisition with locator and verification, a filter produced from it, and a hand-written report with a claim."
+note = "Helpers that open the project afresh per call, update, pin under a given name, and read health; and a pipeline of an acquisition with locator and verification, a filter produced from it, and a hand-written report with a claim."
 
 [[evidence]]
 id = "test-init-preserves-marker-or-reports-occupied-path"

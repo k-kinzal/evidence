@@ -365,9 +365,9 @@ A wiki decays unless someone tends it: links come to point at nothing, statement
 behind their sources, and pages end up in no category. The wiki is designed so that agents do
 this work, and it gives them four things: tools to read the wiki, a report of what it lacks, a
 skill for each kind of finding, and a scheduler that runs them. None of these makes a
-judgment. Agents edit pages and evidence files like any author, and what they judge enters
-the record only by pinning through the Core, so the rule that a judgment is recorded only by
-whoever made it holds for agents too.
+judgment. Agents edit pages and evidence files manually in the sense of the Core, so what they
+judge enters the record only by an explicit pin, under the same rules as any other manual
+change.
 
 #### Tools for Agents
 
@@ -630,12 +630,12 @@ current branch and command definitions. Each external acquisition is a command w
 fetches data and whose `[commands.<name>.reproduce]` records version locators. Set
 `[commands.<name>.refresh].interval` when the source needs polling. The daemon's polling
 interval determines when Core next has a chance to check whether that command is due.
-Derived commands, including commands that invoke an AI tool, declare their `from` inputs the
+Derived commands declare their `from` inputs the
 same way. Core schedules them in dependency order, checks results against declared schemas and
 verification commands, and records adoptions atomically. Written knowledge uses manual evidence
-entries. When they go stale, the controller reports the claims that need review. A person can
-revise the subject or pin the reviewed citations through Core. Core also reports working
-subject schema violations as findings for the relevant evidence ID. They require attention
+entries. When they go stale, the controller reports the claims that need review. They are
+resolved by revising the subject or pinning the reviewed citations through Core. Core also reports
+working subject schema violations as findings for the relevant evidence ID. They require attention
 even if no command is due. A command whose candidate fails its schema contributes a failed run
 and retains its prior adopted version.
 
