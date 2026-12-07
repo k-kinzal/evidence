@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "object-id-and-canonical-formatting"
-at = "lines:1-101"
+at = "lines:1-99"
 from = "spec.ledger#heading:## Identity"
 note = "Defines `ObjectId`, SHA-256 hashing (`of`), lowercase hex formatting (`Display`), strict lowercase `FromStr` parsing (`ParseObjectIdError`), and canonical string Serde round-trip."
 
 [[evidence]]
 id = "streaming-hasher-and-tests"
-at = "lines:103-164"
+at = "lines:101-164"
 from = "spec.ledger#heading:## Identity"
 note = "Implements streaming `Hasher` (`std::io::Write` -> `ObjectId`) and unit tests verifying known digests, canonical round-trips, and uppercase/garbage rejection."
 

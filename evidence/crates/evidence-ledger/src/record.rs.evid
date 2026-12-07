@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "record-trait-and-canonical-codec"
-at = "lines:9-147"
+at = "lines:8-146"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Identity",
@@ -14,7 +14,7 @@ note = "Defines `Record`, `RecordLinks`, `MAX_RECORD`, `canonical_json` (RFC 878
 
 [[evidence]]
 id = "id-issuance-and-portable-paths"
-at = "lines:149-215"
+at = "lines:148-215"
 from = [
   "spec.ledger#heading:## Records",
   "code.evidence-ledger.entropy",

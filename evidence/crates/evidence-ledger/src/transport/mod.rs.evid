@@ -5,20 +5,20 @@ visibility = "public"
 
 [[evidence]]
 id = "peer-transport-and-client"
-at = "lines:35-524"
+at = "lines:34-522"
 from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Peer transport",
   "formal.ledger.sync#lines:197-364",
   "formal.ledger.sync#lines:366-694",
-  "code.evidence-ledger.transport.reconcile#lines:18-180",
+  "code.evidence-ledger.transport.reconcile#lines:17-180",
 ]
 note = "Implements `PeerTransport`, `Peer` (memory, local, TCP, mTLS via `tls_with`, and arbitrary stream via `from_stream`), uniform full-branch `ManifestClosed` fetch enforcement across all transports, and range descent delegated to `RangeReconciler`."
 
 [[evidence]]
 id = "peer-server-and-session-handler"
-at = "lines:526-966"
+at = "lines:524-964"
 from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -31,7 +31,7 @@ note = "Implements `PeerIdentity`, `PeerServer`, `serve`/`serve_with_tls`, out-o
 
 [[evidence]]
 id = "policy-acl-and-quotas"
-at = "lines:968-1073"
+at = "lines:966-1073"
 from = [
   "spec.ledger#heading:## Peer transport",
   "agents#heading:#### Security",

@@ -16,7 +16,7 @@ rests on still apply. That decision says nothing about two things.
 
 The first is the text that no judgment covers. A document can be completely current and still
 consist mostly of statements that cite nothing. Coverage answers this question: of the non-blank
-lines of a subject, which ones rest on matched, stale, or broken evidence entries, and which
+lines of a subject, which ones rest on matched, suspect, stale, or broken evidence entries, and which
 ones rest on nothing.
 
 The second is whether a judgment was any good. A matched claim rests on exactly what was
@@ -114,19 +114,20 @@ in the Evidence Graph. Every line gets one status:
 | Status | The line lies in |
 |---|---|
 | `matched` | the range of a matched evidence entry |
+| `suspect` | the range of a suspect evidence entry |
 | `stale` | the range of a stale (or never pinned) evidence entry |
 | `broken` | the range of a broken evidence entry, where that range can still be found |
 | `uncovered` | no evidence entry |
 
-Where ranges overlap, the most severe status wins, in the order `broken`, `stale`, `matched`,
-`uncovered`. A line that rests on a judgment that has to be made again needs attention whatever
+Where ranges overlap, the most severe status wins, in the order `broken`, `stale`,
+`suspect`, `matched`, `uncovered`. A line that rests on a judgment that has to be made again needs attention whatever
 else covers it, so overlapping with a matched entry must not hide it. An entry whose `at` range
 cannot be found covers no lines at all, since there are no lines it can be said to cover, and
 the lines it was meant to cover become uncovered.
 
 From these statuses, claim coverage reports the **backed** share (`ratio`): the matched
 non-blank lines divided by all non-blank lines (0 when the file has no non-blank lines), along
-with the **narrow** share (`narrow_ratio`) computed without broad entries. A stale or broken
+with the **narrow** share (`narrow_ratio`) computed without broad entries. A suspect, stale, or broken
 line does not count as backed until someone reviews and pins it again, so coverage falls when a
 source changes, just as it falls when someone adds unsupported text.
 
@@ -135,7 +136,7 @@ In the example the report reads:
 ```console
 $ evidence assess coverage summary
 summary.md sha256:5679df86ce0a  57.1% backed; without broad claims 57.1%
-  matched 4  stale 0  broken 0  uncovered 3  (non-blank lines)
+  matched 4  suspect 0  stale 0  broken 0  uncovered 3  (non-blank lines)
   uncovered lines 1-2
   matched   lines 3-6       total
   matched   lines 7-10      alice
@@ -161,8 +162,8 @@ the running example of [The State of a Claim](freshness.md):
 
 Usage coverage looks at a source from the other side of the Evidence Graph and asks which of
 its parts are cited by other pairs. A line of a source is **used** when a reference of some
-manual evidence entry selects it, and its status is the state of that entry: `matched`, `stale`,
-or `broken`, the most severe winning where references overlap. A non-blank line that no
+manual evidence entry selects it, and its status is the state of that entry: `matched`, `suspect`,
+`stale`, or `broken`, the most severe winning where references overlap. A non-blank line that no
 reference selects is `unused`.
 
 Only manual citation entries count. The inputs of an automated command are evidence too, but a
@@ -279,7 +280,7 @@ Each `<subject>.asse` file is self-contained for one subject version:
 | `"$schema"` (`https://evidence-cli.github.io/schemas/v1/asse.schema.json`) | declares the format contract |
 | `subject` (when not using the standard `<subject>.asse` sidecar layout) | locates the evaluated subject |
 | `snapshot` and `definition` (`sha256:...`) | binds the exact evaluated subject version and normalized `.evid` declaration (excluding `[meta]`) |
-| `[coverage]`: `matched`, `stale`, `broken`, `uncovered`, `narrow_matched`, `uncovered_lines`, `broad`, and non-default thresholds | records how completely and narrowly evidence covered the subject, deterministically checkable from the snapshots |
+| `[coverage]`: `matched`, `suspect`, `stale`, `broken`, `uncovered`, `narrow_matched`, `uncovered_lines`, `broad`, and non-default thresholds | records how completely and narrowly evidence covered the subject, deterministically checkable from the snapshots |
 | `[decision]` / `[[decision]]`: `kind`, `provider`, `model`, `timestamp`, and non-default `questions_per_request` | specifies the exact protocol, rubric, model, and batching needed to reconstruct the evaluator requests |
 | `[[decision.evidence]]`: `id`, `at`, `definition`, `fragment`, `from` (`{ ref = "...@sha256:...", fragment = "sha256:..." }`), and outcome (`assessed` with `label`, `probabilities`, optional `confidence`, or `refused`) | binds the exact statement and cited excerpts by content digest and records the observed probability distribution or refusal |
 

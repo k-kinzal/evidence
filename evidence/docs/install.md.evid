@@ -16,14 +16,14 @@ note = "Top-anchored: the CLI is the single `evidence` executable and each Exten
 [[evidence]]
 id = "requirements"
 at = "heading:## Requirements"
-from = "manifest.workspace#lines:53-96"
+from = "manifest.workspace#lines:18-24"
 note = "The workspace declares `rust-version = \"1.92\"`."
 
 [[evidence]]
 id = "installing-the-cli"
 at = "heading:## Installing the CLI"
 from = [
-  "manifest.workspace#lines:3-29",
+  "manifest.workspace#lines:3-24",
   "manifest.evidence-cli#lines:1-11",
   "manifest.evidence-cli#lines:13-17",
 ]
@@ -34,10 +34,10 @@ id = "checking-the-installation"
 at = "heading:## Checking the Installation"
 from = [
   "spec.interfaces#heading:### Commands",
-  "manifest.workspace#lines:53-96",
+  "manifest.workspace#lines:18-24",
   "code.evidence-cli.cli#lines:8-28",
-  "code.evidence-cli.cli#lines:98-112",
-  "test.evidence-cli.cli#lines:198-221",
+  "code.evidence-cli.cli#lines:96-111",
+  "test.evidence-cli.cli#lines:244-280",
 ]
 note = "`--version` prints the workspace version 0.1.0, and `--help` lists the built-in commands, with help on every subcommand."
 
@@ -59,7 +59,7 @@ from = [
   "manifest.evidence-daemon#lines:1-9",
   "manifest.evidence-reconcile#lines:1-10",
   "manifest.evidence-completions#lines:1-9",
-  "test.evidence-cli.cli#lines:107-181",
+  "test.evidence-cli.cli#lines:119-227",
 ]
 note = "Document the extension packages, their executables, and how to discover commands with `--list-cmds`."
 
@@ -73,7 +73,7 @@ from = [
   "code.evidence-completions._evidence#lines:29-37",
   "code.evidence-completions.evidence-bash#lines:29-36",
   "code.evidence-completions.evidence-fish#lines:38-47",
-  "test.evidence-completions.cli#lines:5-23",
+  "test.evidence-completions.cli#lines:5-40",
 ]
 note = "`evidence completions bash|zsh|fish` prints a script (the zsh one a `#compdef` function) that asks the installed binary for commands and options each time, so it follows upgrades and new Extensions."
 

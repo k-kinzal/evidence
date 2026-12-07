@@ -5,19 +5,19 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-10"
+at = "lines:1-4"
 from = ["spec.interfaces#heading:## Validation", "spec.overview#heading:## Components"]
 note = "The JSON Schemas of the evidence file and configuration formats and their identifiers."
 
 [[evidence]]
 id = "evid-schema"
-at = "lines:12-58"
+at = "lines:12-20"
 from = "spec.interfaces#heading:## Validation"
-note = "The evidence file schema: a full definition, or a member file holding `version`, `member_of`, and `member`, which may not set `state`, `id`, `subject`, or `members`."
+note = "The schema of evidence files, generated from the definition type with the format version fixed to the `$schema` URL."
 
 [[evidence]]
 id = "generated-schemas"
-at = "lines:60-80"
+at = "lines:12-32"
 from = [
   "spec.interfaces#heading:## Validation",
   "spec.overview#heading:## Components",
@@ -27,14 +27,14 @@ note = "Schemas generated from the types the Core reads: a complete definition, 
 
 [[evidence]]
 id = "strip-null"
-at = "lines:34-79"
+at = "lines:34-77"
 from = "spec.interfaces#heading:## Validation"
 note = "Removes `null` alternatives, which TOML cannot express, so validators report errors at the offending field."
 
 [[evidence]]
 id = "test-strip-null"
-at = "lines:81-115"
-from = ["spec.interfaces#heading:## Validation", "code.evidence.format.schema#lines:34-79"]
+at = "lines:79-116"
+from = ["spec.interfaces#heading:## Validation", "code.evidence.format.schema#lines:34-77"]
 note = "Tests that optional alternatives are normalized and that the result still accepts and rejects the right values."
 
 [meta]

@@ -5,21 +5,21 @@ visibility = "public"
 
 [[evidence]]
 id = "crate-docs"
-at = "lines:1-26"
+at = "lines:1-78"
 from = "spec.overview#heading:## Components"
 note = "Project is the Core entry point for evidence operations. Core also defines the Extension interface."
 
 [[evidence]]
 id = "core-modules"
-at = "lines:28-60"
+at = "lines:28-58"
 from = ["spec.overview#heading:## Components", "spec.ledger#heading:## Records"]
 note = "The Core's internal modules, with the Ledger's record and synchronization layer exposed as `distributed` and the file formats as `format`."
 
 [[evidence]]
 id = "public-interface"
-at = "lines:58-75"
+at = "lines:60-77"
 from = "spec.overview#heading:## Components"
-note = "Re-exports Project, its result types, and the Extension trait alongside the file-format API."
+note = "Re-exports Project, its result types, the graph report, and the Extension trait."
 
 [meta]
 title = "crates/evidence/src/lib.rs"

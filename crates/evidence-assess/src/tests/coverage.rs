@@ -13,6 +13,7 @@ fn coverage_statuses_have_the_same_labels_in_plain_and_colored_output() {
     for (status, label, color) in [
         (LineStatus::Uncovered, "uncovered", 35),
         (LineStatus::Matched, "matched  ", 32),
+        (LineStatus::Suspect, "suspect  ", 33),
         (LineStatus::Stale, "stale    ", 33),
         (LineStatus::Broken, "broken   ", 31),
     ] {
@@ -25,6 +26,7 @@ fn coverage_statuses_have_the_same_labels_in_plain_and_colored_output() {
     for (status, label, color) in [
         (UsageStatus::Unused, "unused   ", 35),
         (UsageStatus::Matched, "matched  ", 32),
+        (UsageStatus::Suspect, "suspect  ", 33),
         (UsageStatus::Stale, "stale    ", 33),
         (UsageStatus::Broken, "broken   ", 31),
     ] {
@@ -36,6 +38,7 @@ fn coverage_statuses_have_the_same_labels_in_plain_and_colored_output() {
     }
     for (status, label, color) in [
         (ClaimHealth::Matched, "matched ", 32),
+        (ClaimHealth::Suspect, "suspect ", 33),
         (ClaimHealth::Stale, "stale   ", 33),
         (ClaimHealth::Broken, "broken  ", 31),
     ] {

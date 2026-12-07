@@ -5,19 +5,19 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-10"
+at = "lines:1-9"
 from = "spec.ledger#heading:## The Object Store"
 note = "Collection of the local object store. Inconsistent: documented as `evidence store prune`, a command the specification does not define; collection is part of `gc`."
 
 [[evidence]]
 id = "roots-definitions-and-content"
-at = "lines:24-54"
+at = "lines:21-81"
 from = "spec.ledger#heading:## The Object Store"
 note = "Collection roots: fixed revisions written in definitions and the adopted content of every pair."
 
 [[evidence]]
 id = "roots-runs-and-pins"
-at = "lines:55-89"
+at = "lines:21-81"
 from = "spec.ledger#heading:## The Object Store"
 note = "Collection roots: the results and inputs of runs and the versions named by pins."
 

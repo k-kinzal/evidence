@@ -16,14 +16,14 @@ note = "Restates Querying the Graph: `evidence graph` shows what depends on what
 
 [[evidence]]
 id = "coverage"
-at = "lines:10-14"
+at = "lines:10-13"
 from = [
   "doc.book.tools.coverage#heading:## Broad Claims",
   "doc.book.tools.coverage#heading:## Coverage Changes with the Sources",
   "spec.verification#heading:## Coverage as a Check",
   "spec.verification#heading:## Broad Ranges",
 ]
-note = "Restates Coverage: claim, usage, and requirement coverage count lines, `--min` fails a check, and `--broad` keeps whole-document claims from inflating shares."
+note = "Restates Coverage: claim and usage coverage count lines, `--min` fails a check, and `--broad` flags ranges that inflate shares."
 
 [[evidence]]
 id = "citation-assessment"
@@ -38,7 +38,7 @@ note = "Restates Citation Assessment: `decision` checks support statelessly whil
 
 [[evidence]]
 id = "wikis"
-at = "lines:21-24"
+at = "lines:22-25"
 from = [
   "doc.book.tools.wikis#heading:## Publishing the Wiki",
   "doc.book.tools.wikis#heading:## Checking What the Wiki Lacks",
@@ -50,7 +50,7 @@ note = "Restates Wikis: the wiki is served or built, shows each statement's evid
 
 [[evidence]]
 id = "closing-and-next"
-at = "lines:26-28"
+at = "lines:27-30"
 from = [
   "spec.verification#heading:## What Verification Guarantees",
   "agents#heading:### Verification of Evidence Correctness",

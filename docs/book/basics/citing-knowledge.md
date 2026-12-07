@@ -320,5 +320,24 @@ requirements in mind:
   earlier). Otherwise, the claim is broken with `version sha256:… is not in the object
   store`.
 
+## Citing Knowledge That Doesn't Exist Yet
+
+A reference tells you when a source *changes*. It can't tell you when someone writes something
+new that you would have cited. To be told about that, add a query to `from` that describes
+where such knowledge would appear:
+
+```toml
+from = [
+  "top",
+  { query = "MATCH (c:Claim)-[:CITES]->(:Evidence {id: 'scores'}) RETURN c" },
+]
+```
+
+This claim now also rests on every claim that cites `scores`. Pinning it records the ones that
+exist today. When another document cites `scores`, the claim becomes `suspect`: nothing it was
+checked against has changed, but there is something new to read. Revise the claim if it matters,
+then pin it again. See [Queries](../../reference/guides/evid-format.md#queries-query) for other
+ways to describe a space, such as a directory or your own tags.
+
 You now have both kinds of knowledge connected into one graph. Next, you'll take a closer
 look at the tool you've been using all along to inspect that graph: `evidence status`.

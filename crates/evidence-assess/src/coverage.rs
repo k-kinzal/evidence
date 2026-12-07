@@ -95,8 +95,9 @@ fn run_coverage(ctx: &Coverage<'_>, target: &str, min: Option<f64>, lines: bool)
         );
     }
     say!(
-        "  matched {}  stale {}  broken {}  uncovered {}  (non-blank lines)",
+        "  matched {}  suspect {}  stale {}  broken {}  uncovered {}  (non-blank lines)",
         c.matched,
+        c.suspect,
         c.stale,
         c.broken,
         c.uncovered,
@@ -199,6 +200,7 @@ fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Re
     for r in &reports {
         let c = &r.counts;
         total.matched += c.matched;
+        total.suspect += c.suspect;
         total.stale += c.stale;
         total.broken += c.broken;
         total.uncovered += c.uncovered;
@@ -304,6 +306,7 @@ fn run_usage(
     for r in &reports {
         let c = &r.counts;
         total.matched += c.matched;
+        total.suspect += c.suspect;
         total.stale += c.stale;
         total.broken += c.broken;
         total.unused += c.unused;
@@ -571,7 +574,7 @@ impl Out {
     fn claim(self, health: ClaimHealth) -> String {
         let style = match health {
             ClaimHealth::Matched => Style::Green,
-            ClaimHealth::Stale => Style::Yellow,
+            ClaimHealth::Suspect | ClaimHealth::Stale => Style::Yellow,
             ClaimHealth::Broken => Style::Red,
         };
         self.paint(format!("{:<8}", health.as_str()), style)
@@ -580,7 +583,7 @@ impl Out {
     fn line_status(self, s: LineStatus) -> String {
         let style = match s {
             LineStatus::Matched => Style::Green,
-            LineStatus::Stale => Style::Yellow,
+            LineStatus::Suspect | LineStatus::Stale => Style::Yellow,
             LineStatus::Broken => Style::Red,
             LineStatus::Uncovered => Style::Magenta,
         };
@@ -590,7 +593,7 @@ impl Out {
     fn usage_status(self, s: UsageStatus) -> String {
         let style = match s {
             UsageStatus::Matched => Style::Green,
-            UsageStatus::Stale => Style::Yellow,
+            UsageStatus::Suspect | UsageStatus::Stale => Style::Yellow,
             UsageStatus::Broken => Style::Red,
             UsageStatus::Unused => Style::Magenta,
         };

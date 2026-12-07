@@ -13,7 +13,7 @@ note = "Extension dispatch on PATH and the introspection used by shell completio
 id = "run-extension"
 at = "lines:15-88"
 from = [
-  "code.evidence-client.extensions#lines:56-90",
+  "code.evidence-client.extensions#lines:81-110",
   "spec.interfaces#heading:## Extensions",
   "spec.extensions#heading:## What Makes Something an Extension",
 ]

@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "no-project-errors"
-at = "lines:1-14"
+at = "lines:1-22"
 from = [
   "spec.interfaces#heading:### Global Options",
   "spec.interfaces#heading:### Commands",
@@ -15,7 +15,7 @@ note = "Errors for a directory outside any project and for `init` in a directory
 
 [[evidence]]
 id = "io-config-store-errors"
-at = "lines:15-32"
+at = "lines:3-53"
 from = [
   "spec.interfaces#heading:### Strict Validation",
   "spec.ledger#heading:## The Object Store",
@@ -25,7 +25,7 @@ note = "Errors for I/O, invalid configuration (which stops commands), object sto
 
 [[evidence]]
 id = "request-errors"
-at = "lines:36-54"
+at = "lines:24-53"
 from = [
   "spec.interfaces#heading:### Targets",
   "spec.updating#heading:## Order and Parallelism",
@@ -38,7 +38,7 @@ note = "Errors for a target that selects nothing, a cycle among inputs, the proj
 [[evidence]]
 id = "error-helpers"
 at = "lines:56-95"
-from = ["spec.interfaces#heading:### Exit Status", "code.evidence.error#lines:15-32"]
+from = ["spec.interfaces#heading:### Exit Status", "code.evidence.error#lines:3-53"]
 note = "A constructor for I/O errors with their path, and the Result alias used by every Project operation, whose errors make a command exit with a non-zero status."
 
 [meta]

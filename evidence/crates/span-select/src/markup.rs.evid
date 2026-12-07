@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "xpath"
-at = "lines:2-116"
+at = "lines:3-116"
 from = ["spec.interfaces#heading:### XML and HTML", "spec.model#heading:## Parts of Knowledge"]
 note = "Evaluates XPath 1.0 against XML and locates the source of a single resulting node."
 
 [[evidence]]
 id = "css"
-at = "lines:119-154"
+at = "lines:118-154"
 from = ["spec.interfaces#heading:### XML and HTML", "spec.model#heading:## Parts of Knowledge"]
 note = "Uses the streaming CSS matcher and requires explicit source bounds for the unique element."
 

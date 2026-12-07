@@ -1,0 +1,68 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "test.evidence.query"
+subject = "../../../../crates/evidence/tests/query.rs"
+visibility = "public"
+
+[[evidence]]
+id = "fixture"
+at = "lines:1-81"
+from = ["spec.model#heading:## Claims and Citations", "code.evidence.project"]
+note = "A project whose entry `auth` cites one pair and names a space with a query, with helpers to pin it and read its state."
+
+[[evidence]]
+id = "a-new-entry-in-the-space-makes-the-pinned-entry-suspect-until-it-is-pinned-again"
+at = "lines:83-127"
+from = ["spec.freshness#heading:## The State of a Claim", "spec.freshness#heading:## Remembering a Judgment", "code.evidence.graph"]
+note = "A new entry selected by the query makes the claim and its pair suspect and is named; pinning records it and matches again. An entry added to a file already in the space counts too."
+
+[[evidence]]
+id = "editing-or-removing-what-was-selected-changes-nothing"
+at = "lines:129-139"
+from = ["spec.freshness#heading:## The State of a Claim", "code.evidence.graph"]
+note = "Rewriting a selected subject or removing a selected entry leaves the claim matched."
+
+[[evidence]]
+id = "files-are-selected-by-directory-and-metadata"
+at = "lines:141-171"
+from = ["spec.interfaces#heading:### Claims and Citations", "code.evidence.graph"]
+note = "Spaces written with `dirs` and `[meta]` values notice only matching files, and an empty space draws a warning."
+
+[[evidence]]
+id = "files-without-an-id-keep-their-identity-when-they-are-first-recorded"
+at = "lines:173-185"
+from = ["spec.freshness#heading:## Remembering a Judgment", "code.evidence.graph"]
+note = "A selected file without an explicit id is pinned by its Ledger ID, so recording it does not look like an addition."
+
+[[evidence]]
+id = "changing-the-query-needs-a-new-pin"
+at = "lines:187-197"
+from = ["spec.freshness#heading:## Remembering a Judgment", "spec.freshness#heading:## The State of a Claim", "code.evidence.graph"]
+note = "A changed query is a changed definition: the claim is stale, not suspect."
+
+[[evidence]]
+id = "a-query-that-selects-no-definite-space-is-broken-and-cannot-be-pinned"
+at = "lines:199-217"
+from = ["spec.interfaces#heading:### Claims and Citations", "spec.freshness#heading:## The State of a Claim", "code.evidence.graph"]
+note = "Invalid GQL, a missing `RETURN`, `LIMIT`, scalar results, and other nodes make the entry broken and block its pin."
+
+[[evidence]]
+id = "a-command-cannot-take-a-query-as-input"
+at = "lines:219-235"
+from = ["spec.interfaces#heading:### Claims and Citations", "code.evidence.graph"]
+note = "A query in the `from` of an entry with `by` is rejected."
+
+[[evidence]]
+id = "selections-are-edges-of-the-graph-but-not-dependencies"
+at = "lines:237-259"
+from = ["spec.model#heading:## The Knowledge Graph", "code.evidence.graph"]
+note = "Selections appear as `SELECTS` edges, are invisible to other queries, and add no dependency."
+
+[[evidence]]
+id = "public-pins-are-encrypted-when-the-space-contains-a-sealed-definition"
+at = "lines:261-280"
+from = ["spec.model#heading:## The Knowledge Graph", "spec.model#heading:## Confidentiality", "code.evidence.graph"]
+note = "A space containing a sealed definition is pinned encrypted, while the subject stays public and the record gains no dependency."
+
+[meta]
+title = "crates/evidence/tests/query.rs"
+tags = ["test"]

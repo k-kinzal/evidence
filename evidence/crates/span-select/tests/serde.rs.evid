@@ -10,30 +10,26 @@ from = "spec.interfaces#heading:## Selectors"
 note = "A table holding one `select` value, as in an evidence file."
 
 [[evidence]]
-id = "test-selector-forms"
-at = "lines:11-67"
-from = [
-  "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:166-189",
-  "code.span-select.lib#lines:208-253",
-]
-note = "Lists every written form of a selector from the specification with the value it reads as."
-
-[[evidence]]
 id = "test-round-trip-and-rejections"
-at = "lines:68-83"
+at = "lines:94-111"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:123-189",
-  "code.span-select.lib#lines:208-253",
+  "code.span-select.lib#lines:118-184",
+  "code.span-select.lib#lines:208-239",
 ]
 note = "Checks that each form round-trips and that zero line numbers and unknown keys are rejected."
 
 [[evidence]]
 id = "test-line-range-schema"
-at = "lines:85-101"
-from = ["spec.interfaces#heading:## Validation", "code.span-select.lib#lines:191-206"]
+at = "lines:116-132"
+from = ["spec.interfaces#heading:## Validation", "code.span-select.lib#lines:186-201"]
 note = "Checks that the generated schema accepts exactly the text and integer forms of a line range."
+
+[[evidence]]
+id = "test-shorthand-and-tables"
+at = "lines:11-114"
+from = "spec.interfaces#heading:## Selectors"
+note = "Every written form of a selector, as text and as a table, with the value it reads as."
 
 [meta]
 title = "crates/span-select/tests/serde.rs"

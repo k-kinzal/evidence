@@ -110,7 +110,7 @@ pub struct Record {
     /// Public evidence definition.
     pub definition: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(super) envelope: Option<Envelope>,
+    pub(crate) envelope: Option<Envelope>,
     /// Public evidence IDs required by the definition or snapshot.
     pub dependencies: BTreeSet<String>,
     /// Whether this version removes the definition.

@@ -264,6 +264,11 @@ impl EvidenceEntry {
         self.by.is_none()
     }
 
+    /// SHA-256 fingerprint of this entry's normalized definition.
+    pub fn definition_fingerprint(&self) -> ObjectId {
+        crate::fingerprint::evidence_entry(self)
+    }
+
     /// Stable key identifying this entry within its file: explicit `id`, else `by:<name>`
     /// for automated entries, else the normalized `at` selector or `"whole"`.
     pub fn key(&self) -> String {
@@ -279,7 +284,39 @@ impl EvidenceEntry {
     }
 }
 
-/// Grounds referenced by `from`: a single reference, a list, or a named map (for commands).
+/// One element of a `from` list.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(untagged)]
+pub enum Ground {
+    /// A space of knowledge: whatever the query selects.
+    Query(GraphQuery),
+    /// One piece of knowledge.
+    Reference(Reference),
+}
+
+/// A GQL query over the evidence graph whose `RETURN` selects `Evidence` or `Claim` nodes
+/// (manual entries only).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct GraphQuery {
+    /// GQL text.
+    #[schemars(length(min = 1))]
+    pub query: String,
+}
+
+impl<'de> Deserialize<'de> for Ground {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = serde_json::Value::deserialize(deserializer)?;
+        if value.get("query").is_some() {
+            serde_json::from_value(value).map(Self::Query)
+        } else {
+            serde_json::from_value(value).map(Self::Reference)
+        }
+        .map_err(serde::de::Error::custom)
+    }
+}
+
+/// Grounds declared by `from`: a single reference, a list, or a named map (for commands).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum FromRefs {
     /// No references.
@@ -287,14 +324,14 @@ pub enum FromRefs {
     Empty,
     /// Single reference.
     One(Reference),
-    /// Multiple positional references.
-    List(Vec<Reference>),
+    /// Multiple positional references and queries.
+    List(Vec<Ground>),
     /// Named references mapping placeholder names to references (automated commands only).
     Named(BTreeMap<String, Reference>),
 }
 
 impl FromRefs {
-    /// Whether no references are present.
+    /// Whether no grounds are present.
     pub fn is_empty(&self) -> bool {
         match self {
             Self::Empty => true,
@@ -304,7 +341,7 @@ impl FromRefs {
         }
     }
 
-    /// Number of references.
+    /// Number of grounds.
     pub fn len(&self) -> usize {
         match self {
             Self::Empty => 0,
@@ -319,7 +356,7 @@ impl FromRefs {
         match self {
             Self::Empty => Vec::new(),
             Self::One(r) => vec![(None, r)],
-            Self::List(v) => v.iter().map(|r| (None, r)).collect(),
+            Self::List(_) => self.refs().into_iter().map(|r| (None, r)).collect(),
             Self::Named(m) => m.iter().map(|(k, r)| (Some(k.as_str()), r)).collect(),
         }
     }
@@ -329,9 +366,27 @@ impl FromRefs {
         match self {
             Self::Empty => Vec::new(),
             Self::One(r) => vec![r],
-            Self::List(v) => v.iter().collect(),
+            Self::List(v) => v
+                .iter()
+                .filter_map(|ground| match ground {
+                    Ground::Reference(r) => Some(r),
+                    Ground::Query(_) => None,
+                })
+                .collect(),
             Self::Named(m) => m.values().collect(),
         }
+    }
+
+    /// Returns the text of every query.
+    pub fn queries(&self) -> impl Iterator<Item = &str> {
+        let grounds = match self {
+            Self::List(v) => v.as_slice(),
+            _ => &[],
+        };
+        grounds.iter().filter_map(|ground| match ground {
+            Ground::Query(q) => Some(q.query.as_str()),
+            Ground::Reference(_) => None,
+        })
     }
 
     /// Whether this `from` value uses the named map form (`{ name = "ref" }`).
@@ -376,7 +431,9 @@ impl<'de> Deserialize<'de> for FromRefs {
             type Value = FromRefs;
 
             fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                f.write_str("a reference, an array of references, or a named map of references")
+                f.write_str(
+                    "a reference, an array of references and queries, or a named map of references",
+                )
             }
 
             fn visit_str<E: serde::de::Error>(self, value: &str) -> Result<Self::Value, E> {
@@ -387,9 +444,8 @@ impl<'de> Deserialize<'de> for FromRefs {
                 self,
                 seq: A,
             ) -> Result<Self::Value, A::Error> {
-                let items = Vec::<Reference>::deserialize(
-                    serde::de::value::SeqAccessDeserializer::new(seq),
-                )?;
+                let items =
+                    Vec::<Ground>::deserialize(serde::de::value::SeqAccessDeserializer::new(seq))?;
                 if items.is_empty() {
                     Ok(FromRefs::Empty)
                 } else {
@@ -439,13 +495,14 @@ impl JsonSchema for FromRefs {
 
     fn json_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
         let reference = generator.subschema_for::<Reference>();
+        let ground = generator.subschema_for::<Ground>();
         schemars::json_schema!({
-            "description": "One reference, a list of references, or a map of named references (for automated commands).",
+            "description": "One reference, a list of references and queries, or a map of named references (for automated commands).",
             "anyOf": [
                 reference,
                 {
                     "type": "array",
-                    "items": reference
+                    "items": ground
                 },
                 {
                     "type": "object",

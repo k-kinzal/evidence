@@ -29,15 +29,17 @@ current time; an elapsed `interval` makes a production `due` even without change
 | Health | Meaning |
 |--------|---------|
 | `due` | A production's `interval` elapsed since its last run |
+| `suspect` | A query of a claim selects something that was not there when the claim was pinned |
 | `stale` | Something changed since it was last recorded: an input, the production definition, or a claimed or referenced range; or a claim was never pinned |
 | `modified` | A produced subject differs from the adopted version; `evidence update` replaces it |
 | `failed` | The last attempt of a production failed |
 | `missing` | The subject does not exist |
 | `broken` | Something cannot be resolved: an unknown reference, a selector that matches nothing, or an unavailable revision |
 
-A claim is `matched` when all selectors and references resolve and match its pin, `stale`
-when it needs a new pin, and `broken` when something cannot be resolved. `matched` means
-the pinned versions still apply; it does not certify that the statement is true.
+A claim is `matched` when all selectors and references resolve and match its pin, `suspect`
+when only its queries select something new, `stale` when it needs a new pin, and `broken`
+when something cannot be resolved. `matched` means the pinned versions still apply; it does
+not certify that the statement is true.
 
 **Diagnostics** for evidence files and configuration, formatted as
 `SEVERITY[CODE] FILE[:LINE] [POINTER]: MESSAGE`, where `SEVERITY` is `error` or `warning`.

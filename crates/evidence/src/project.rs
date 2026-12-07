@@ -14,6 +14,7 @@ use crate::add::{self, AddOptions};
 use crate::attachments::EvaluationRecord;
 use crate::error::{Error, Result};
 use crate::format::{Diagnostic, ObjectId};
+use crate::graph::GraphReport;
 use crate::inspection::PairView;
 use crate::layout::{Layout, LoadedConfig};
 use crate::pin::{PinOptions, PinReport};
@@ -248,6 +249,11 @@ impl Project {
     pub fn reproduce(&self, targets: &[String]) -> Result<ReproductionReport> {
         let pairs = self.select(targets)?;
         reproduce::reproduce(&self.layout, &self.ws, &pairs)
+    }
+
+    /// The evidence graph, or the part of it a GQL `query` selects.
+    pub fn graph(&self, query: Option<&str>) -> Result<GraphReport> {
+        crate::graph::read(&self.ws, query)
     }
 
     /// Definition, state, status, and direct neighbors of a pair.

@@ -29,7 +29,7 @@ Extensions that define them.
 
 The evidence definition has two uses. As a portable document, it preserves the generic `[meta]`
 table opaque to Core. As a Core inspection result (`evidence_definition()`), `[meta]` is
-cleared so Core graph inspection exposes only the fields Core understands (`$schema`, `id`,
+cleared so the inspection of a pair exposes only the fields Core understands (`$schema`, `id`,
 `subject`, `format`, `schema`, `visibility`, `evidence`, and `commands`). An Extension that
 reads presentation metadata reads it from `[meta]` in the portable definition and chooses how
 to interpret it; Extension configuration lives under `[extensions.NAME]` in `config.toml`.
@@ -38,7 +38,8 @@ to interpret it; Extension configuration lives under `[extensions.NAME]` in `con
 |---|---|
 | `Extension` and the Client | A typed contract implemented by the Extension and invoked in the caller's directory |
 | `Project::inspect` and claim capture | Subject bytes and file paths, snapshot and storage identities, claim ranges, resolved citations and freshness |
-| `Project::show` and Client graph inspection | Evidence definitions and relationships as understood by Core |
+| `Project::show` | The definition, state, and direct relationships of a pair as understood by Core |
+| `Project::graph` | The knowledge graph and GQL queries over it. Core evaluates them, because what a query in `from` selects decides freshness |
 | `Project::record` and public object links | Atomic adoption, retention of input versions, and access to explicitly linked opaque bytes |
 | `[meta]` in `.evid` and `[extensions.NAME]` in `config.toml` | Opaque metadata in evidence files and opaque configuration keyed by Extension name; each Extension validates and interprets its own values |
 | CLI introspection | Command names from `--list-cmds` and options from `--completion-helper` |
@@ -219,6 +220,7 @@ defines it, in words a reader can act on:
 | State of the claim | Its marker in the text | Its evidence says |
 |---|---|---|
 | matched | `[n]` | Checked on *date of the pin* |
+| suspect | `[n]` | Related evidence was added since it was checked |
 | stale, pinned before | `[n]`, marked as a warning | Changed since it was checked on *date* |
 | stale, never pinned | `[n]`, marked as a warning | Not checked yet |
 | broken | `[n]`, marked as an error | The source cannot be found |

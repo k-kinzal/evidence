@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "visibility-parts-and-storage"
-at = "lines:17-366"
+at = "lines:14-366"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## The Object Store",

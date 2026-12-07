@@ -174,6 +174,9 @@ pub struct CoverageAssessment {
     pub broad_min_lines: usize,
     /// Counted non-blank lines covered by matched evidence entries.
     pub matched: usize,
+    /// Counted non-blank lines covered by suspect evidence entries.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub suspect: usize,
     /// Counted non-blank lines covered by stale or unpinned evidence entries.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub stale: usize,
@@ -196,7 +199,7 @@ impl CoverageAssessment {
     /// Total counted non-blank lines of the subject.
     #[must_use]
     pub fn total(&self) -> usize {
-        self.matched + self.stale + self.broken + self.uncovered
+        self.matched + self.suspect + self.stale + self.broken + self.uncovered
     }
 
     /// Share (`0.0..=1.0`) of counted non-blank lines in matched entries.

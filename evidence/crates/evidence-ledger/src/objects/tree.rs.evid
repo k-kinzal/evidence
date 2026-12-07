@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "entry-kind-and-tree-entry"
-at = "lines:1-65"
+at = "lines:1-61"
 from = "spec.ledger#heading:## Identity"
 note = "Defines `EntryKind` (`file`, `exec`, `link`, `tree`) and `TreeEntry` with canonical formatting and parsing."
 
 [[evidence]]
 id = "canonical-tree-codec-and-tests"
-at = "lines:67-215"
+at = "lines:63-215"
 from = "spec.ledger#heading:## Identity"
 note = "Implements `Tree` canonical sorting, LF-only `cas-fs-tree 1` bijection (`encode`/`decode`), entry name validation (rejecting empty, `.`, `..`, `/`, `\\n`, `\\r`, `\\0`), and unit tests."
 

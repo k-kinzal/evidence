@@ -17,7 +17,7 @@ note = "The MCP protocol versions spoken and the instructions sent at initializa
 
 [[evidence]]
 id = "tool-definitions-reading"
-at = "lines:36-91"
+at = "lines:36-147"
 from = [
   "spec.extensions#heading:#### Tools for Agents",
   "spec.extensions#heading:### Search and Grep",
@@ -26,7 +26,7 @@ note = "Definitions of wiki_overview, search, read_page, list_pages, and browse,
 
 [[evidence]]
 id = "tool-definitions-graph-and-evidence"
-at = "lines:92-147"
+at = "lines:93-145"
 from = [
   "spec.extensions#heading:#### Tools for Agents",
   "spec.extensions#heading:### The Server's Security Model",
@@ -56,7 +56,7 @@ note = "Reads tool arguments and filters, resolves a page name (suggesting simil
 
 [[evidence]]
 id = "call-reading-tools"
-at = "lines:304-345"
+at = "lines:304-347"
 from = [
   "spec.extensions#heading:#### Tools for Agents",
   "spec.extensions#heading:### Search and Grep",
@@ -65,7 +65,7 @@ note = "Runs wiki_overview, search, read_page, list_pages, and browse."
 
 [[evidence]]
 id = "call-graph-and-evidence-tools"
-at = "lines:346-404"
+at = "lines:342-402"
 from = [
   "spec.extensions#heading:#### Tools for Agents",
   "spec.extensions#heading:### Names and Links",
@@ -97,7 +97,7 @@ note = "Where to start: counts by kind, the home page, categories with sizes and
 
 [[evidence]]
 id = "read-page-metadata"
-at = "lines:499-563"
+at = "lines:499-612"
 from = "spec.extensions#heading:#### Tools for Agents"
 note = "A page's metadata (ID, path, aliases, categories, tags, description, state of its evidence, links) and its outline."
 
@@ -134,7 +134,7 @@ note = "Links in both directions, missing targets, categories, members of a cate
 
 [[evidence]]
 id = "evidence"
-at = "lines:706-771"
+at = "lines:706-789"
 from = [
   "spec.extensions#heading:#### Tools for Agents",
   "spec.freshness#heading:## The State of a Claim",

@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "title"
-at = "lines:1-2"
+at = "lines:1"
 from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:58-74"]
 note = "The page title names the built-in `merge` command."
 
@@ -23,55 +23,55 @@ note = "`merge` takes exactly one branch name."
 
 [[evidence]]
 id = "description"
-at = "lines:13-38"
+at = "lines:13-37"
 from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.ledger#heading:## Immutability",
-  "code.evidence.distributed.mod#lines:303-308",
-  "code.evidence.distributed.mod#lines:354-362",
-  "code.evidence.distributed.worktree#lines:555-566",
-  "code.evidence.distributed.worktree#lines:1888-1912",
-  "code.evidence.distributed.worktree#lines:1981-2047",
-  "test.evidence-cli.distributed#lines:953-1044",
-  "test.evidence-cli.distributed#lines:1205-1252",
+  "code.evidence.distributed.mod#lines:335-338",
+  "code.evidence.distributed.mod#lines:385-393",
+  "code.evidence.distributed.worktree#lines:544-555",
+  "code.evidence.distributed.worktree#lines:1889-1913",
+  "code.evidence.distributed.worktree#lines:2011-2078",
+  "test.evidence-cli.distributed#lines:1004-1095",
+  "test.evidence-cli.distributed#lines:1248-1295",
 ]
 note = "Integrates branch heads per evidence ID and stops at unrecorded local edits. Earlier IDs may already have merge records when a later ID is refused."
 
 [[evidence]]
 id = "how-versions-are-combined"
-at = "lines:39-64"
+at = "lines:39-63"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.store#lines:664-681",
-  "code.evidence.distributed.merge#lines:65-122",
-  "code.evidence.distributed.merge#lines:123-155",
-  "code.evidence.distributed.merge#lines:157-184",
-  "code.evidence.distributed.merge#lines:215-262",
-  "code.evidence.distributed.merge#lines:360-382",
-  "code.evidence.distributed.merge#lines:386-390",
-  "code.evidence.distributed.merge#lines:391-450",
-  "code.evidence.distributed.merge#lines:452-503",
-  "code.evidence.distributed.worktree#lines:866-968",
-  "code.evidence.distributed.worktree#lines:1800-1836",
-  "code.evidence.distributed.worktree#lines:1914-1980",
-  "test.evidence-cli.distributed#lines:1205-1252",
-  "test.evidence-cli.distributed#lines:1550-1647",
-  "test.evidence-cli.distributed#lines:1649-1688",
-  "test.evidence-cli.distributed#lines:1690-1740",
-  "test.evidence-cli.distributed#lines:1901-2001",
-  "test.evidence-cli.distributed#lines:262-335",
+  "code.evidence.distributed.store#lines:984-1024",
+  "code.evidence.distributed.merge#lines:66-111",
+  "code.evidence.distributed.merge#lines:113-145",
+  "code.evidence.distributed.merge#lines:187-214",
+  "code.evidence.distributed.merge#lines:245-295",
+  "code.evidence.distributed.merge#lines:411-433",
+  "code.evidence.distributed.merge#lines:438-441",
+  "code.evidence.distributed.merge#lines:443-500",
+  "code.evidence.distributed.merge#lines:503-553",
+  "code.evidence.distributed.worktree#lines:828-950",
+  "code.evidence.distributed.worktree#lines:1805-1834",
+  "code.evidence.distributed.worktree#lines:1892-1952",
+  "test.evidence-cli.distributed#lines:1248-1295",
+  "test.evidence-cli.distributed#lines:1600-1697",
+  "test.evidence-cli.distributed#lines:1699-1738",
+  "test.evidence-cli.distributed#lines:1740-1790",
+  "test.evidence-cli.distributed#lines:1971-2119",
+  "test.evidence-cli.distributed#lines:308-382",
 ]
 note = "Merges each part against the common ancestor and keeps the ancestor's snapshot for conflicts. Differing concurrent acquisition locators and different concurrent pins for one claim produce conflicts."
 
 [[evidence]]
 id = "fetching-and-productions"
-at = "lines:65-68"
+at = "lines:65-67"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.mod#lines:26-33",
-  "code.evidence.distributed.worktree#lines:1981-2047",
-  "test.evidence-cli.distributed#lines:400-481",
+  "code.evidence.distributed.mod#lines:67-74",
+  "code.evidence.distributed.worktree#lines:2324-2426",
+  "test.evidence-cli.distributed#lines:447-528",
 ]
 note = "`merge` works on records already held and runs no production; fetching another branch is done by `update --branch`."
 
@@ -81,8 +81,8 @@ at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Global Options",
   "code.evidence-cli.cli#lines:58-74",
-  "code.evidence.distributed.worktree#lines:1981-2047",
-  "test.evidence-cli.distributed#lines:1205-1252",
+  "code.evidence.distributed.worktree#lines:2324-2426",
+  "test.evidence-cli.distributed#lines:1248-1295",
   "doc.reference.setup#heading:## Global Options",
 ]
 note = "`BRANCH` is required and cannot be the current branch, as declared in clap and refused by the merge code and its test; the global options are described in the setup reference."
@@ -92,11 +92,11 @@ id = "output"
 at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:78-135",
-  "code.evidence-cli.commands#lines:444-453",
-  "code.evidence.distributed.worktree#lines:755-772",
-  "test.evidence-cli.distributed#lines:1205-1252",
-  "test.evidence-cli.distributed#lines:1550-1647",
+  "code.evidence-cli.commands#lines:61-114",
+  "code.evidence-cli.commands#lines:428-437",
+  "code.evidence.distributed.worktree#lines:723-735",
+  "test.evidence-cli.distributed#lines:1248-1295",
+  "test.evidence-cli.distributed#lines:1600-1697",
 ]
 note = "Each issue is printed as `CODE  ID  MESSAGE`, or with `--json` under the `merge` key, by the CLI's issue printer, and the merge tests check both forms."
 
@@ -105,11 +105,11 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:78-135",
-  "code.evidence-cli.main#lines:45-61",
-  "code.evidence.distributed.mod#lines:354-362",
-  "test.evidence-cli.distributed#lines:1550-1647",
-  "test.evidence-cli.distributed#lines:1205-1252",
+  "code.evidence-cli.commands#lines:61-114",
+  "code.evidence-cli.main#lines:52-67",
+  "code.evidence.distributed.mod#lines:404-414",
+  "test.evidence-cli.distributed#lines:1600-1697",
+  "test.evidence-cli.distributed#lines:1248-1295",
 ]
 note = "A merge that leaves issues exits 1 and one that cannot run exits 2, per the exit status table, the CLI's `merge` arm and error mapping, and the conflict and current-branch tests."
 
@@ -118,14 +118,14 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:444-483",
-  "code.evidence.distributed.worktree#lines:1981-2047",
-  "code.evidence.distributed.worktree#lines:1701-1745",
-  "code.evidence.distributed.merge#lines:452-528",
-  "test.evidence-cli.distributed#lines:1205-1252",
-  "test.evidence-cli.distributed#lines:953-1044",
-  "test.evidence-cli.distributed#lines:1550-1647",
-  "test.evidence-cli.distributed#lines:262-335",
+  "code.evidence-cli.commands#lines:428-467",
+  "code.evidence.distributed.worktree#lines:2324-2426",
+  "code.evidence.distributed.worktree#lines:1719-1760",
+  "code.evidence.distributed.merge#lines:503-578",
+  "test.evidence-cli.distributed#lines:1248-1295",
+  "test.evidence-cli.distributed#lines:1004-1095",
+  "test.evidence-cli.distributed#lines:1600-1697",
+  "test.evidence-cli.distributed#lines:308-382",
 ]
 note = "The transcripts show disjoint edits combined into a `merge`, a repeated merge recording nothing, a merge recorded without fast-forward, and a same-line edit recorded as a conflict that keeps the working text and is reported by `status`, which the merge and log code produce and the merge tests verify."
 

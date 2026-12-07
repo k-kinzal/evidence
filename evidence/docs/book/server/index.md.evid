@@ -18,8 +18,8 @@ id = "intermediate-bare-peer"
 at = "lines:9-12"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.mod#lines:38",
-  "code.evidence.distributed.worktree#lines:1540-1549",
+  "code.evidence.distributed.mod#lines:76-81",
+  "code.evidence.distributed.worktree#lines:1836-1845",
 ]
 note = "The usual shared peer is a bare peer that holds only records and shared content and has no working files, as `init --bare` creates it."
 
@@ -31,8 +31,8 @@ from = [
   "agents#heading:#### Identity",
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.extensions#heading:### What the Daemon Serves",
-  "code.evidence-ledger.record#lines:69-142",
-  "code.evidence.distributed.store#lines:585-608",
+  "code.evidence-ledger.record#lines:70-142",
+  "code.evidence.distributed.store#lines:1182-1207",
 ]
 note = "A server is a convenience: records are identified by content and verified on receipt, and the receiver decides what to adopt, as AGENTS.md and the Ledger require and record decoding enforces."
 

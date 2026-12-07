@@ -23,19 +23,19 @@ note = "The paths of the drawing and mathematics libraries, which name their ver
 
 [[evidence]]
 id = "own-assets"
-at = "lines:50-52"
+at = "lines:50-61"
 from = "spec.extensions#heading:### Rendering and Safety"
 note = "The wiki's own stylesheet and script, served from the wiki."
 
 [[evidence]]
 id = "diagram-libraries"
-at = "lines:53-63"
+at = "lines:50-69"
 from = "spec.extensions#heading:### Rendering and Safety"
 note = "Mermaid, Graphviz, and Vega-Lite libraries bundled under versioned paths."
 
 [[evidence]]
 id = "math-library"
-at = "lines:64-166"
+at = "lines:50-165"
 from = "spec.extensions#heading:### Rendering and Safety"
 note = "KaTeX and its fonts bundled under versioned paths."
 
@@ -51,9 +51,9 @@ at = "lines:200-225"
 from = [
   "spec.extensions#heading:### Rendering and Safety",
   "code.evidence-wiki.assets#lines:168-198",
-  "code.evidence-wiki.assets#lines:50-52",
-  "code.evidence-wiki.assets#lines:53-63",
-  "code.evidence-wiki.assets#lines:64-166",
+  "code.evidence-wiki.assets#lines:50-61",
+  "code.evidence-wiki.assets#lines:50-69",
+  "code.evidence-wiki.assets#lines:50-165",
 ]
 note = "Unit test: every script, stylesheet, and font a page can load is compiled into the binary, so nothing has to be fetched from another origin."
 

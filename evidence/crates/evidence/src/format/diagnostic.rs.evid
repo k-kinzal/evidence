@@ -17,13 +17,13 @@ note = "A diagnostic: severity, a stable code, a message, and where known the fi
 
 [[evidence]]
 id = "constructors"
-at = "lines:47-66"
+at = "lines:47-94"
 from = "spec.interfaces#heading:## Validation"
 note = "Creates errors and warnings."
 
 [[evidence]]
 id = "builders"
-at = "lines:68-94"
+at = "lines:68-93"
 from = "spec.interfaces#heading:## Validation"
 note = "Attaches the file, line, and JSON Pointer, and tells errors apart."
 

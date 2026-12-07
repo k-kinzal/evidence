@@ -5,71 +5,55 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-186"
+at = "lines:1-13"
 from = ["spec.verification#heading:## Claim Coverage", "spec.verification#heading:## Counted Lines"]
-note = "Module documentation and imports: claim coverage on the present version, the adopted version for generated knowledge, and the assessment policy for requirement citations."
+note = "Module documentation and imports: coverage of subjects by their entries, and of sources by the entries citing them."
 
 [[evidence]]
 id = "line-status"
-at = "lines:188-228"
+at = "lines:20-58"
 from = "spec.verification#heading:## Claim Coverage"
-note = "The line statuses excluded, uncovered, primary, matched, stale and broken, ordered so that the most severe wins where parts overlap, and the claim state each claim's lines take."
+note = "The line statuses uncovered, matched, suspect, stale, and broken, ordered so that the most severe wins where parts overlap, and the status the state of an entry gives its lines."
 
 [[evidence]]
 id = "segments-and-counts"
-at = "lines:230-271"
+at = "lines:60-93"
 from = ["spec.verification#heading:## Claim Coverage", "spec.verification#heading:## Counted Lines"]
 note = "Runs of lines with one status, and counts per status over non-blank lines, with excluded lines outside the total."
 
 [[evidence]]
 id = "coverage-report"
-at = "lines:273-312"
+at = "lines:95-124"
 from = [
   "spec.verification#heading:## Claim Coverage",
   "spec.verification#heading:## Counted Lines",
   "spec.verification#heading:## Broad Ranges",
 ]
-note = "The claim coverage report: the version measured and whether the working file of generated knowledge differs from it, the backed share and the share backed by claims, their narrow shares, broad claims, counts, segments, unresolved primary and scope entries."
+note = "The coverage report of a subject: the version measured and whether the working file of produced knowledge differs from it, the matched share with and without broad entries, broad ranges, counts, lines, segments, and entry states."
 
 [[evidence]]
 id = "broad-range"
-at = "lines:314-335"
+at = "lines:126-144"
 from = "spec.verification#heading:## Broad Ranges"
-note = "A broad claimed or cited range with its counted lines, the file's counted lines, the share, and the acknowledging reason."
+note = "A broad claimed or cited range with its counted lines, the file's counted lines, and the share."
 
 [[evidence]]
 id = "counted-and-share"
-at = "lines:337-355"
+at = "lines:146-161"
 from = ["spec.verification#heading:## Counted Lines", "spec.verification#heading:## Claim Coverage"]
-note = "Counted lines of a range are non-blank and in scope; a share of no counted lines is zero."
+note = "Counted lines of a range are those that are not blank; a share of no counted lines is zero."
 
 [[evidence]]
 id = "claim-coverage-lines"
-at = "lines:357-427"
+at = "lines:163-281"
 from = ["spec.verification#heading:## Claim Coverage", "spec.verification#heading:## Counted Lines"]
-note = "Gives every line of the present version the status of the claims and primary parts covering it; a claimed part that cannot be found covers nothing, an unresolvable primary part is reported, lines outside scope are excluded, and blank lines are not counted."
-
-[[evidence]]
-id = "claim-coverage-narrow"
-at = "lines:429-476"
-from = "spec.verification#heading:## Broad Ranges"
-note = "Reports every claim selecting more than the broad share of a long enough file, with its reason when acknowledged, and computes the shares again without broad claims."
+note = "Gives every line of the present version the status of the entries covering it; a claimed part that cannot be found covers nothing, and blank lines are not counted."
 
 [[evidence]]
 id = "claim-coverage-report"
-at = "lines:478-497"
+at = "lines:266-280"
 from = "spec.verification#heading:## Claim Coverage"
-note = "The backed share counts matched and primary lines, the share backed by claims matched lines alone."
-
-[[evidence]]
-id = "extension-policy"
-at = "lines:18-190"
-from = [
-  "spec.extensions#heading:### Boundary of the Core",
-  "spec.verification#heading:## Counted Lines",
-  "code.evidence.inspection",
-]
-note = "Interprets requirements, scope, and broad acknowledgments over Core citations and claim ranges."
+note = "The matched share counts matched lines alone."
 
 [meta]
 title = "crates/evidence-assess/src/report.rs"

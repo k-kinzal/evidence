@@ -8,9 +8,9 @@ id = "test-manifest-capacity"
 at = "lines:1-39"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.chunks#lines:1-32",
-  "code.evidence-ledger.objects.chunks#lines:392-449",
-  "code.evidence-ledger.objects.chunks#lines:149-161",
+  "code.evidence-ledger.objects.chunks#lines:1-11",
+  "code.evidence-ledger.objects.chunks#lines:390-426",
+  "code.evidence-ledger.objects.chunks#lines:148-160",
 ]
 note = "Checks that a manifest at its 4 MiB limit accepts its last part and rejects the next without storing it."
 

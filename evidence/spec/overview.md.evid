@@ -41,7 +41,6 @@ from = [
   "spec.model#lines:1",
   "spec.freshness#lines:1",
   "spec.updating#lines:1",
-  "spec.reproduction#lines:1",
   "spec.verification#lines:1",
   "spec.ledger#lines:1",
   "spec.interfaces#lines:1",

@@ -44,49 +44,49 @@ note = "Formats the timeout and keeps only the latest 20 logs of an agent."
 
 [[evidence]]
 id = "last-log"
-at = "lines:197-203"
+at = "lines:197-208"
 from = "spec.extensions#heading:#### The Scheduler"
 note = "The end of an agent's last log, for the agents page."
 
 [[evidence]]
 id = "scheduler-state"
-at = "lines:205-220"
+at = "lines:210-225"
 from = "spec.extensions#heading:#### The Scheduler"
 note = "The scheduler state: agents, the run in progress, the queue, and when the server started."
 
 [[evidence]]
 id = "scheduler-control"
-at = "lines:222-271"
+at = "lines:227-371"
 from = "spec.extensions#heading:#### The Scheduler"
 note = "Creates the scheduler, replaces the agent list when the configuration changes (taking effect without a restart), and queues a run on request."
 
 [[evidence]]
 id = "scheduler-status"
-at = "lines:273-306"
+at = "lines:278-311"
 from = "spec.extensions#heading:#### The Scheduler"
 note = "Every agent with its interval, whether it runs or is queued, its next run, and its last run; and starting the background thread."
 
 [[evidence]]
 id = "scheduler-work"
-at = "lines:308-366"
+at = "lines:313-370"
 from = "spec.extensions#heading:#### The Scheduler"
 note = "The background loop: queues agents that are due (or, at server start, those with at_start that never ran, are overdue, or have no interval) and runs one at a time."
 
 [[evidence]]
 id = "next-run"
-at = "lines:368-385"
+at = "lines:373-390"
 from = "spec.extensions#heading:#### The Scheduler"
 note = "A run is due its interval after the agent last started, or after the server started if it never ran; without an interval only on request."
 
 [[evidence]]
 id = "tests"
-at = "lines:387-463"
+at = "lines:392-468"
 from = [
   "spec.extensions#heading:#### The Scheduler",
   "code.evidence-wiki.agents#lines:93-175",
-  "code.evidence-wiki.agents#lines:197-203",
+  "code.evidence-wiki.agents#lines:197-208",
   "code.evidence-wiki.agents#lines:64-91",
-  "code.evidence-wiki.agents#lines:368-385",
+  "code.evidence-wiki.agents#lines:373-390",
 ]
 note = "Unit tests: a run receives its environment, is logged and recorded, is killed at its timeout, and records a program that cannot start; runs are scheduled by interval and never without one."
 

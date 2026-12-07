@@ -9,77 +9,77 @@ at = "lines:1-82"
 from = [
   "spec.verification#heading:## Claim Coverage",
   "spec.verification#heading:## Counted Lines",
-  "code.span-select.coverage#lines:28-69",
+  "code.span-select.coverage#lines:40-116",
   "code.span-select.coverage#lines:71-83",
   "code.span-select.coverage#lines:85-98",
-  "code.span-select.coverage#lines:100-116",
+  "code.span-select.coverage#lines:100-115",
 ]
 note = "Checks that overlapping spans give the higher status, that blank lines are not counted, and the runs of a report."
 
 [[evidence]]
 id = "test-line-boundaries"
-at = "lines:84-121"
+at = "lines:84-120"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:123-164",
-  "code.span-select.lib#lines:255-309",
-  "code.span-select.lines#lines:1-28",
-  "code.span-select.lines#lines:30-49",
-  "code.span-select.lines#lines:51-67",
+  "code.span-select.lib#lines:118-159",
+  "code.span-select.lib#lines:408-441",
+  "code.span-select.lines#lines:1-49",
+  "code.span-select.lines#lines:30-48",
+  "code.span-select.lines#lines:51-53",
 ]
 note = "Checks line boundaries with CRLF and without a final newline, ranges past the end, invalid ranges, and the textual forms of selectors."
 
 [[evidence]]
 id = "test-reanchor"
-at = "lines:123-155"
-from = ["spec.freshness#heading:## The State of a Claim", "code.span-select.lib#lines:432-470"]
+at = "lines:122-154"
+from = ["spec.freshness#heading:## The State of a Claim", "code.span-select.lib#lines:561-599"]
 note = "Checks that exact content is preferred, that whitespace-tolerant matching is a fallback, and that missing or repeated content gives no suggestion."
 
 [[evidence]]
 id = "test-json-whitespace"
-at = "lines:157-172"
+at = "lines:156-171"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.json#lines:16-41",
+  "code.span-select.json#lines:16-39",
   "code.span-select.json#lines:113-225",
 ]
 note = "Checks that a pointer resolves through whitespace, escapes, and exponents without stalling."
 
 [[evidence]]
 id = "test-markers"
-at = "lines:174-193"
+at = "lines:173-192"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.marker#lines:1-11",
   "code.span-select.marker#lines:13-35",
-  "code.span-select.marker#lines:36-53",
+  "code.span-select.marker#lines:36-52",
 ]
 note = "Checks that marker names match whole words and that missing, empty, and duplicated markers fail with their reasons."
 
 [[evidence]]
 id = "test-headings"
-at = "lines:195-222"
+at = "lines:194-221"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.markdown#lines:1-49",
+  "code.span-select.markdown#lines:1-41",
   "code.span-select.markdown#lines:51-60",
-  "code.span-select.markdown#lines:62-93",
+  "code.span-select.markdown#lines:62-64",
 ]
 note = "Checks matching by text including inline code, level prefixes, and surrounding whitespace."
 
 [[evidence]]
 id = "test-json-member-names"
-at = "lines:224-261"
+at = "lines:223-258"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.json#lines:42-110",
-  "code.span-select.json#lines:186-268",
+  "code.span-select.json#lines:43-111",
+  "code.span-select.json#lines:227-322",
 ]
 note = "Checks that member names are decoded before comparison while the selected bytes are returned unchanged, and the pointers that name nothing or are malformed."
 
 [[evidence]]
 id = "test-json-errors"
-at = "lines:263-289"
+at = "lines:260-286"
 from = ["spec.interfaces#heading:## Selectors", "code.span-select.json#lines:43-225"]
 note = "Checks that a document that is not JSON fails with the reason at the offending token."
 

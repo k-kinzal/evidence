@@ -11,21 +11,21 @@ from = [
   "spec.ledger#heading:## Peer transport",
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
-  "code.evidence-ledger.transport.mod#lines:526-966",
-  "code.evidence-ledger.transport.reconcile#lines:18-180",
-  "code.evidence.distributed.store#lines:77-485",
+  "code.evidence-ledger.transport.mod#lines:524-964",
+  "code.evidence-ledger.transport.reconcile#lines:17-180",
+  "code.evidence.distributed.store#lines:75-481",
 ]
 note = "Drives `PeerServer::handle_stream` over raw bytes and structure-aware framed RPC sessions (synthesizing SHA-256-matched `Offer`, 2-parent merge records, non-`main` branches, reverse-order `OfferBranch`, `Scope`, `Range`, `Record`, and `Get`) and asserts `verify_records().is_ok()`."
 
 [[evidence]]
 id = "fuzz-client-adversarial-replies"
-at = "lines:301-427"
+at = "lines:301-426"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Peer transport",
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
-  "code.evidence-ledger.transport.mod#lines:35-524",
-  "code.evidence-ledger.transport.reconcile#lines:18-180",
+  "code.evidence-ledger.transport.mod#lines:34-522",
+  "code.evidence-ledger.transport.reconcile#lines:17-180",
 ]
 note = "Drives client-side `Peer::from_stream` (`fetch`, `get`, `offer`, `offer_branch`) against both raw bytes and structure-aware adversarial `Reply::Range` / `Reply::Found` / `Reply::Branches` server sequences."
 

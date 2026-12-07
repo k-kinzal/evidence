@@ -5,6 +5,7 @@
 //! differences between fixed revisions and current versions are reported separately.
 //! Notices never change health.
 
+use std::collections::BTreeSet;
 use std::fmt;
 
 use evidence_ledger::objects::ObjectId;
@@ -29,6 +30,8 @@ pub enum Health {
     Ok,
     /// A command's refresh interval elapsed.
     Due,
+    /// A query of an evidence entry selects knowledge that did not exist when it was pinned.
+    Suspect,
     /// Something changed since it was last recorded: an input, a definition, a cited or
     /// referenced range, or an evidence entry was never pinned.
     Stale,
@@ -49,6 +52,7 @@ impl Health {
         match self {
             Self::Ok => "ok",
             Self::Due => "due",
+            Self::Suspect => "suspect",
             Self::Stale => "stale",
             Self::Modified => "modified",
             Self::Failed => "failed",
@@ -106,6 +110,9 @@ pub enum ClaimHealth {
     /// Everything resolves and matches the pin. (The recorded versions still apply; this does
     /// not prove the statement true.)
     Matched,
+    /// Everything pinned still matches, but a query selects something new: the statement may
+    /// need to take it into account.
+    Suspect,
     /// Needs a new pin: never pinned, or the definition, covered range, or a referenced range
     /// changed.
     Stale,
@@ -118,6 +125,7 @@ impl ClaimHealth {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Matched => "matched",
+            Self::Suspect => "suspect",
             Self::Stale => "stale",
             Self::Broken => "broken",
         }
@@ -136,7 +144,7 @@ pub struct ClaimReason {
     /// Health this cause implies.
     pub health: ClaimHealth,
     /// Stable code (`unpinned`, `definition-changed`, `subject-changed`, `reference-changed`,
-    /// `range-unresolvable`, `unknown-evidence`, `revision-missing`, …).
+    /// `newly-selected`, `query-invalid`, `range-unresolvable`, `unknown-evidence`, `revision-missing`, …).
     pub code: &'static str,
     /// Explanation.
     pub message: String,
@@ -373,6 +381,11 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
             ClaimHealth::Stale => out.push(Reason::new(
                 Health::Stale,
                 "claim-stale",
+                format!("evidence `{}`: {}", c.id, causes()),
+            )),
+            ClaimHealth::Suspect => out.push(Reason::new(
+                Health::Suspect,
+                "claim-suspect",
                 format!("evidence `{}`: {}", c.id, causes()),
             )),
             ClaimHealth::Matched => {}
@@ -729,6 +742,18 @@ fn evaluate_entry(
         resolved.push(r);
     }
 
+    let mut selected = BTreeSet::new();
+    for query in entry.from.queries() {
+        match resolver.select(query) {
+            Ok(found) => selected.extend(found.into_iter().filter(|t| t.id != pair.id)),
+            Err(e) => status.push(
+                ClaimHealth::Broken,
+                "query-invalid",
+                format!("query `{query}`: {e}"),
+            ),
+        }
+    }
+
     match pin {
         None if state.pins_locked => status.push(
             ClaimHealth::Broken,
@@ -741,7 +766,23 @@ fn evaluate_entry(
             "not pinned yet; run `evidence update --pin`",
         ),
         Some(pin) => {
-            if pin.definition != fingerprint::evidence_entry(entry) {
+            if pin.definition == fingerprint::evidence_entry(entry) {
+                for target in selected.difference(&pin.selected) {
+                    let subject = resolver
+                        .ws
+                        .get(&target.id)
+                        .map_or(&target.id, |p| &p.subject_rel);
+                    let name = match &target.entry {
+                        Some(key) => format!("{subject}#{key}"),
+                        None => subject.clone(),
+                    };
+                    status.push(
+                        ClaimHealth::Suspect,
+                        "newly-selected",
+                        format!("`{name}` is newly selected since the pin"),
+                    );
+                }
+            } else {
                 status.push(
                     ClaimHealth::Stale,
                     "definition-changed",

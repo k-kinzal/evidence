@@ -22,7 +22,7 @@ for health and [evidence log](evidence-log.md) for history.
 
 | Label | Node ID | Properties |
 |-------|---------|------------|
-| `Evidence` | the evidence ID | Core definition fields (`$schema`, `id`, `subject`, `format`, `schema`, `visibility`, `evidence`, `commands`; opaque `[meta]` is stripped), plus `evid` (the path of the evidence file), `resolved_subject` (the subject path), and `content` (`editable` or `produced`) |
+| `Evidence` | the evidence ID | the definition fields (`$schema`, `id`, `subject`, `format`, `schema`, `visibility`, `evidence`, `commands`, `meta`), plus `evid` (the path of the evidence file), `resolved_subject` (the subject path), `dirs` (every directory containing the subject, outermost first), and `content` (`editable` or `produced`) |
 | `Production` | `ID#production:NAME` | the fields of `[commands.NAME]` (`name`, `run`, `stdout`, `verify`, `reproduce`, `refresh`, ...) |
 | `Claim` | `ID#claim:KEY` | the fields of the manual evidence entry (`id`, `at`, `from`, `note`) |
 | `Unresolved` | the referenced target | `id`; created for a reference whose target does not exist |
@@ -38,8 +38,11 @@ does not declare it, `subject` holds the derived subject path.
 | `HAS_CLAIM` | `Evidence` | its `Claim` | none |
 | `INPUT` | `Production` | `Evidence` or `Unresolved` node it reads | Reference fields: `ref`, and optional `path`, `revision`, `at` |
 | `CITES` | `Claim` | `Evidence` or `Unresolved` node it cites | Reference fields: `ref`, and optional `path`, `revision`, `at` |
+| `SELECTS` | `Claim` | `Evidence` or `Claim` node that a [query](guides/evid-format.md#queries-query) in its `from` selects now | `query` |
 
-All edges are directed. Graph properties expose the evidence model without opaque `[meta]`.
+All edges are directed. `SELECTS` is a weak edge: its target may bear on the claim, but the
+claim does not depend on it. Name the edge labels in a query to follow dependencies only. A
+query in `from` that cannot be evaluated adds no edges and is reported as a warning.
 
 ### Queries
 
@@ -175,6 +178,7 @@ $ evidence --json graph "MATCH (e:Evidence) WHERE e.id='notes'"
         "props": {
           "$schema": "https://evidence-cli.github.io/schemas/v1/evid.schema.json",
           "content": "editable",
+          "dirs": [],
           "evid": "notes.md.evid",
           "id": "notes",
           "resolved_subject": "notes.md",

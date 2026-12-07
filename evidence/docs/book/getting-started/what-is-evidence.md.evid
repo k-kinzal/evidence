@@ -20,10 +20,10 @@ at = "heading:## Knowledge, Not Just Files"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.interfaces#heading:### One Subject per File",
-  "code.evidence.workspace#lines:18-38",
-  "code.evidence.workspace#lines:188-255",
-  "code.evidence.workspace#lines:633-640",
-  "code.evidence.format.evid#lines:19-87",
+  "code.evidence.workspace#lines:30-52",
+  "code.evidence.workspace#lines:158-234",
+  "code.evidence.workspace#lines:852-859",
+  "code.evidence.format.evid#lines:21-65",
 ]
 note = "A subject paired with an evidence file named after it with `.evid`, identified by an evidence ID, with recorded state kept in `.evidence/` rather than in the subject; the model, the interface, and pair discovery define this."
 
@@ -34,10 +34,7 @@ from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.model#heading:## Parts of Knowledge",
   "spec.model#heading:## Claims and Citations",
-  "code.evidence.format.evid#lines:113-140",
-  "code.evidence.format.evid#lines:276-339",
-  "code.evidence.format.evid#lines:490-521",
-  "code.evidence.format.evid#lines:544-568",
+  "code.evidence.format.evid#lines:91-117",
 ]
 note = "Generated knowledge is declared by a production with a command and inputs, written knowledge by claims that select parts and cite parts of sources, and one subject can have both."
 
@@ -47,10 +44,10 @@ at = "heading:## Knowledge Forms a Graph"
 from = [
   "spec.model#heading:## The Knowledge Graph",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.workspace#lines:40-72",
-  "code.evidence.workspace#lines:109-143",
+  "code.evidence.workspace#lines:54-83",
+  "code.evidence.workspace#lines:103-108",
   "code.evidence-graph.lib",
-  "test.evidence-cli.cli#lines:537-632",
+  "code.evidence.graph",
 ]
 note = "Inputs and citations are directed edges forming one graph, which `evidence graph` shows."
 
@@ -62,11 +59,11 @@ from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.update#lines:614-691",
-  "code.evidence.workspace#lines:506-546",
-  "code.evidence.status#lines:764-822",
-  "code.evidence.pin#lines:350-397",
-  "test.evidence-cli.cli#lines:411-478",
+  "code.evidence.update#lines:460-512",
+  "code.evidence.workspace#lines:721-761",
+  "code.evidence.status#lines:757-832",
+  "code.evidence.pin#lines:385-438",
+  "test.evidence-cli.cli#lines:460-508",
 ]
 note = "`update` reruns affected productions in dependency order and skips unchanged ones, while written knowledge becomes stale per claim until it is pinned with `update --pin`."
 
@@ -77,8 +74,8 @@ from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
-  "code.evidence.distributed.mod#lines:26-33",
-  "code.evidence.distributed.mod#lines:96-187",
+  "code.evidence.distributed.mod#lines:67-74",
+  "code.evidence.distributed.mod#lines:156-239",
 ]
 note = "Records are held locally, `update` fetches from configured peers first, and `--offline` works from local records only."
 
@@ -90,8 +87,8 @@ from = [
   "spec.ledger#heading:## Identity",
   "code.evidence-ledger.objects.id#lines:1-43",
   "code.evidence-ledger.objects.tree#lines:97-114",
-  "code.evidence-ledger.record#lines:69-142",
-  "code.evidence.distributed.store#lines:53-133",
+  "code.evidence-ledger.record#lines:70-142",
+  "code.evidence.distributed.store#lines:190-209",
 ]
 note = "Snapshots, trees, and records are identified by the SHA-256 of their content, shown shortened to twelve hex digits, and received content is checked against its identity."
 
@@ -104,11 +101,10 @@ from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.record#lines:17-35",
-  "code.evidence-ledger.fs#lines:33-56",
-  "code.evidence.distributed.worktree#lines:1580-1607",
-  "test.evidence-cli.distributed#lines:198-260",
-  "test.evidence-cli.distributed#lines:894-951",
+  "code.evidence.distributed.record#lines:18-36",
+  "code.evidence-ledger.fs#lines:32-55",
+  "test.evidence-cli.distributed#lines:244-306",
+  "test.evidence-cli.distributed#lines:945-1002",
 ]
 note = "Every change, including a removal or revert, is a new record pointing to its parent; fetching never deletes, and divergence becomes a conflict whose resolution is another record."
 
@@ -119,14 +115,13 @@ from = [
   "spec.freshness#heading:## The State of a Pair",
   "spec.freshness#heading:## The State of a Claim",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.status#lines:22-62",
-  "code.evidence.status#lines:429-480",
-  "code.evidence.status#lines:481-498",
-  "code.evidence.status#lines:521-540",
-  "code.evidence-cli.commands#lines:377-388",
-  "test.evidence-cli.cli#lines:411-478",
+  "code.evidence.status#lines:25-69",
+  "code.evidence.status#lines:419-494",
+  "code.evidence.status#lines:496-511",
+  "code.evidence-cli.commands#lines:361-404",
+  "test.evidence-cli.cli#lines:460-508",
 ]
-note = "The seven pair states and their meanings, `status` listing every pair not `ok`, and the edit-status-update-pin loop."
+note = "The pair states and their meanings, `status` listing every pair not `ok`, and the edit-status-update-pin loop."
 
 [[evidence]]
 id = "correctness-is-checked-not-claimed"
@@ -136,8 +131,7 @@ from = [
   "spec.overview#heading:## What Evidence Does Not Do",
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.main#lines:53-80",
-  "code.evidence.assessment#lines:48-102",
+  "code.evidence-assess.main#lines:51-93",
 ]
 note = "Evidence does not certify truth; the assess Extension measures coverage and records citation assessments as reproducible records."
 

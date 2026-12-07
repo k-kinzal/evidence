@@ -14,7 +14,7 @@ note = "The package evidence-assess, whose binary is the Extension program evide
 
 [[evidence]]
 id = "dependencies"
-at = "lines:11-23"
+at = "lines:11-24"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.verification#heading:## Evaluators and Credentials",

@@ -5,19 +5,19 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-25"
+at = "lines:1-27"
 from = "spec.overview#heading:## Components"
 note = "The Project as the one entry point of the Core: callers never deal with discovery, configuration, the lock, or the object store layout."
 
 [[evidence]]
 id = "project-type"
-at = "lines:27-38"
+at = "lines:29-40"
 from = ["spec.overview#heading:## Components", "spec.interfaces#heading:### Targets"]
 note = "The opened project: its layout, its loaded pairs, the directory targets are relative to, and an optional fixed clock."
 
 [[evidence]]
 id = "open"
-at = "lines:40-54"
+at = "lines:42-57"
 from = [
   "spec.interfaces#heading:### Global Options",
   "spec.interfaces#heading:### Layers and Precedence",
@@ -26,25 +26,25 @@ note = "Opens the project found from a directory by searching upward for `.evide
 
 [[evidence]]
 id = "open-for-status"
-at = "lines:56-69"
+at = "lines:69-84"
 from = "spec.interfaces#heading:### Strict Validation"
 note = "For `status`: when the configuration is invalid, opens the project with built-in defaults and returns the configuration error as a diagnostic."
 
 [[evidence]]
 id = "initialize"
-at = "lines:71-80"
+at = "lines:86-95"
 from = "spec.interfaces#heading:### Commands"
 note = "Creates `.evidence/` in a directory, making it a project, and optionally opens it."
 
 [[evidence]]
 id = "load"
-at = "lines:82-95"
+at = "lines:97-116"
 from = ["spec.model#heading:## Pieces of Knowledge", "spec.overview#heading:## Components"]
 note = "Loads the pairs of the project from its evidence files."
 
 [[evidence]]
 id = "clock-and-reload"
-at = "lines:97-114"
+at = "lines:118-135"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.freshness#heading:## The State of a Pair",
@@ -54,25 +54,25 @@ note = "A fixed evaluation time (for due intervals), re-reading configuration an
 
 [[evidence]]
 id = "root-and-config"
-at = "lines:116-160"
+at = "lines:139-181"
 from = ["spec.overview#heading:## Components", "spec.interfaces#heading:### Layers and Precedence"]
 note = "The project root, root-relative paths, and the effective configuration with the origin of each value."
 
 [[evidence]]
 id = "pairs-and-problems"
-at = "lines:162-175"
+at = "lines:183-196"
 from = ["spec.model#heading:## Pieces of Knowledge", "spec.interfaces#heading:## Validation"]
 note = "The pairs of the project, lookup by evidence ID, and the diagnostics found while reading evidence files."
 
 [[evidence]]
 id = "select-and-find"
-at = "lines:177-202"
+at = "lines:198-223"
 from = "spec.interfaces#heading:### Targets"
 note = "Resolves targets to pairs, by evidence ID or path relative to the working directory; no targets select every pair, and `find` demands exactly one."
 
 [[evidence]]
 id = "status-and-show"
-at = "lines:204-228"
+at = "lines:227-262"
 from = [
   "spec.freshness#heading:## The State of a Pair",
   "spec.interfaces#heading:### Commands",
@@ -82,37 +82,31 @@ note = "The state of one pair or of every pair at the project's clock, and a vie
 
 [[evidence]]
 id = "locate"
-at = "lines:265-287"
+at = "lines:284-315"
 from = ["spec.verification#heading:## Coverage as a Check", "spec.interfaces#heading:### Targets"]
 note = "Resolves coverage targets, where a path may also name a file or directory inside a directory subject."
 
 [[evidence]]
 id = "pending-adoptions"
-at = "lines:320-324"
+at = "lines:383-387"
 from = ["spec.ledger#heading:## Atomicity", "spec.interfaces#heading:### Commands"]
 note = "Counts committed adoptions that were interrupted; reading leaves them for the next changing operation."
 
 [[evidence]]
 id = "validate"
-at = "lines:326-335"
+at = "lines:389-402"
 from = "spec.interfaces#heading:## Validation"
 note = "Validates the evidence files of the targets, or of every pair, against the project rules."
 
 [[evidence]]
 id = "graph-queries"
-at = "lines:337-352"
+at = "lines:406-419"
 from = "spec.model#heading:## The Knowledge Graph"
 note = "What a pair depends on, what depends on it, and everything downstream of it."
 
 [[evidence]]
-id = "history"
-at = "lines:354-364"
-from = "spec.ledger#heading:## Sharing Through Git and Peers"
-note = "Reads the local log of runs and pins of a pair, also by the ID of a removed pair."
-
-[[evidence]]
 id = "update"
-at = "lines:366-371"
+at = "lines:423-439"
 from = [
   "spec.updating#heading:## What an Update Is",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -122,7 +116,7 @@ note = "Runs an update, fetching records from peers first, and reloads unless it
 
 [[evidence]]
 id = "pin"
-at = "lines:371"
+at = "lines:441-453"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.updating#heading:## Updating and Pinning",
@@ -131,7 +125,7 @@ note = "Records pins of the selected claims against the versions resolved now, o
 
 [[evidence]]
 id = "push-and-sync-status"
-at = "lines:371-378"
+at = "lines:455-463"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Structure Without Content",
@@ -140,67 +134,67 @@ note = "Sends records and shared content to a peer, and reports content that sta
 
 [[evidence]]
 id = "branches"
-at = "lines:380-401"
+at = "lines:465-487"
 from = ["spec.ledger#heading:### Branches", "spec.ledger#heading:### Merging and Conflicts"]
 note = "Lists, creates, and deletes branches, switches the working tree, and merges another branch."
 
 [[evidence]]
 id = "resolve"
-at = "lines:403-408"
+at = "lines:489-494"
 from = "spec.ledger#heading:### Merging and Conflicts"
 note = "Resolves a conflict by writing conflict markers or by taking one side."
 
 [[evidence]]
 id = "revert"
-at = "lines:425-430"
+at = "lines:496-501"
 from = "spec.ledger#heading:## Immutability"
 note = "Takes back an earlier version by recording a new one."
 
 [[evidence]]
 id = "log-and-diff"
-at = "lines:432-445"
+at = "lines:503-516"
 from = "spec.ledger#heading:## History"
 note = "Lists the versions of an evidence ID and compares two versions, or a version with the working files."
 
 [[evidence]]
 id = "gc"
-at = "lines:447-450"
+at = "lines:518-523"
 from = "spec.ledger#heading:## The Object Store"
 note = "Verifies the stores and collects unreferenced local objects."
 
 [[evidence]]
 id = "object"
-at = "lines:466-507"
+at = "lines:549-590"
 from = ["spec.ledger#heading:## The Object Store", "spec.model#heading:## Versions and Identity"]
 note = "Reads or streams a stored snapshot by its identity, optionally a path inside a directory snapshot, or lists one level of a tree."
 
 [[evidence]]
 id = "snapshot-text"
-at = "lines:509-526"
+at = "lines:592-609"
 from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Identity"]
 note = "A snapshot as text for comparing versions: a file's content, or a listing of a directory's files with their identities."
 
 [[evidence]]
 id = "verify-store"
-at = "lines:528-557"
+at = "lines:515-545"
 from = ["spec.ledger#heading:## Identity", "spec.ledger#heading:## The Object Store"]
 note = "Checks that local objects, replay parts, pins named by adopted records, and shared plaintext snapshots still match their identities."
 
 [[evidence]]
 id = "prune-store"
-at = "lines:559-568"
+at = "lines:616-626"
 from = "spec.ledger#heading:## The Object Store"
 note = "Removes local objects nothing references. Unspecified: a library-only collection outside `gc`, whose `drop_history` option can remove snapshots named only by the local history, which the specification retains."
 
 [[evidence]]
 id = "fingerprint"
-at = "lines:570-601"
+at = "lines:630-667"
 from = "spec.extensions#heading:### Static Site and Server"
 note = "A cheap change detector over evidence files, subjects, and history, used by a server to notice changed files and reload."
 
 [[evidence]]
 id = "bare-peer"
-at = "lines:663-666"
+at = "lines:669-672"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.distributed.worktree#lines:1836-1838",
@@ -209,37 +203,37 @@ note = "Expose whether the opened project is a bare peer without working subject
 
 [[evidence]]
 id = "list-tree"
-at = "lines:603-618"
-from = ["spec.ledger#heading:## Identity", "code.evidence.project#lines:509-526"]
+at = "lines:675-690"
+from = ["spec.ledger#heading:## Identity", "code.evidence.project#lines:592-609"]
 note = "Lists the files of a directory snapshot recursively with their short identities."
 
 [[evidence]]
 id = "object-types"
-at = "lines:686-704"
-from = ["spec.ledger#heading:## The Object Store", "code.evidence.project#lines:466-507"]
+at = "lines:692-710"
+from = ["spec.ledger#heading:## The Object Store", "code.evidence.project#lines:549-590"]
 note = "A stored snapshot as file content or one level of directory entries with their identities."
 
 [[evidence]]
 id = "store-check"
-at = "lines:706-713"
-from = ["spec.ledger#heading:## Identity", "code.evidence.project#lines:528-557"]
+at = "lines:712-719"
+from = ["spec.ledger#heading:## Identity", "code.evidence.project#lines:611-614"]
 note = "Result of verifying the stores: objects checked and those whose content no longer matches their identity."
 
 [[evidence]]
 id = "pruned"
-at = "lines:715-724"
-from = ["spec.ledger#heading:## The Object Store", "code.evidence.project#lines:559-568"]
+at = "lines:721-730"
+from = ["spec.ledger#heading:## The Object Store", "code.evidence.project#lines:616-626"]
 note = "Result of pruning: objects kept, removed, and bytes freed."
 
 [[evidence]]
 id = "record-interfaces"
-at = "lines:258-272"
+at = "lines:264-277"
 from = ["spec.extensions#heading:### Derived Records", "code.evidence.attachments"]
-note = "Offers exact record storage and public link access through the Core project."
+note = "Records data derived from the project in one transaction, and lists such records by owner and namespace."
 
 [[evidence]]
 id = "versions"
-at = "lines:315-372"
+at = "lines:317-381"
 from = ["spec.extensions#heading:### Boundary of the Core", "code.evidence.inspection"]
 note = "Offers observation of resolved versions and storage through the Core project."
 

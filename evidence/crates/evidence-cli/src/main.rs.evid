@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-12"
+at = "lines:1-11"
 from = ["spec.interfaces#heading:## The Command Line", "spec.overview#heading:## Components"]
 note = "The `evidence` binary of the CLI component and the modules that make up its command line."
 
 [[evidence]]
 id = "extension-dispatch"
-at = "lines:14-30"
+at = "lines:13-37"
 from = [
   "spec.interfaces#heading:## Extensions",
   "code.evidence-cli.extensions#lines:15-88",
@@ -21,13 +21,13 @@ note = "Answer introspection flags first and use the client-backed process adapt
 
 [[evidence]]
 id = "log-filter"
-at = "lines:31-44"
+at = "lines:38-51"
 from = ["spec.interfaces#heading:### Global Options", "spec.interfaces#heading:### Output"]
 note = "`-v` raises the log level step by step and `EVIDENCE_LOG` sets the filter directly; logging is written to standard error."
 
 [[evidence]]
 id = "exit-status-and-error-envelope"
-at = "lines:45-61"
+at = "lines:52-67"
 from = ["spec.interfaces#heading:### Exit Status", "spec.interfaces#heading:### Output"]
 note = "Maps the command's result to its exit status and reports a failure as `error: …`, or as the JSON error envelope on standard error with `--json`, exiting 2."
 

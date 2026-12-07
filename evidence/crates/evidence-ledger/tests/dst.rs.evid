@@ -14,7 +14,7 @@ from = [
   "formal.ledger.dag#lines:181-275",
   "formal.ledger.dag#lines:537-674",
   "formal.ledger.sync#lines:24-195",
-  "code.evidence-ledger.sim#lines:20-260",
+  "code.evidence-ledger.sim#lines:18-260",
   "code.evidence-ledger.sim#lines:262-468",
   "code.evidence-ledger.confidentiality#lines:299-559",
 ]
@@ -39,9 +39,9 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## The Object Store",
   "formal.ledger.sync#lines:197-364",
-  "code.evidence-ledger.transport.mod#lines:35-524",
-  "code.evidence-ledger.transport.reconcile#lines:18-180",
-  "code.evidence-ledger.shared#lines:285-368",
+  "code.evidence-ledger.transport.mod#lines:34-522",
+  "code.evidence-ledger.transport.reconcile#lines:17-180",
+  "code.evidence-ledger.shared#lines:283-366",
 ]
 note = "Verifies multi-level radix-16 range reconciliation (>160 records) under fragmented/cut wire streams and partial-replica missing-vs-corrupt distinction."
 
@@ -50,25 +50,25 @@ id = "policy-acl-and-quota-isolation"
 at = "lines:1085-1184"
 from = [
   "spec.ledger#heading:## Peer transport",
-  "code.evidence-ledger.transport.mod#lines:968-1073",
+  "code.evidence-ledger.transport.mod#lines:966-1073",
 ]
 note = "Verifies read allowlists, branch-specific vs wildcard write ACLs, and per-session/per-principal byte quotas over simulated streams."
 
 [[evidence]]
 id = "journal-redo-and-undo-crash-recovery"
-at = "lines:1186-1390"
+at = "lines:1187-1390"
 from = [
   "spec.ledger#heading:## Atomicity",
   "formal.ledger.journal#lines:247-325",
   "formal.ledger.journal#lines:327-446",
-  "code.evidence.journal#lines:48-307",
+  "code.evidence.journal#lines:46-307",
   "code.evidence.journal#lines:308-561",
 ]
 note = "Simulates redo crash phases (including `final_entries` and target-disjointness normalization) and multi-unit undo abort / mid-rollback `.done` crash recovery with `-wal`/`-shm` sidecar cleanup."
 
 [[evidence]]
 id = "adversarial-server-fs-crash-and-concurrency"
-at = "lines:1392-1992"
+at = "lines:1392-1991"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Atomicity",
@@ -77,9 +77,9 @@ from = [
   "formal.ledger.sync#lines:366-694",
   "formal.ledger.journal#lines:30-245",
   "formal.ledger.journal#lines:327-446",
-  "code.evidence-ledger.transport.reconcile#lines:18-180",
-  "code.evidence.distributed.store#lines:487-735",
-  "code.evidence.journal#lines:563-666",
+  "code.evidence-ledger.transport.reconcile#lines:17-180",
+  "code.evidence.distributed.store#lines:483-727",
+  "code.evidence.journal#lines:563-668",
 ]
 note = "Verifies honest `Peer::fetch` defense against adversarial servers (`usize::MAX` count, child-sum mismatch, orphan records, poisoned `Branches`), filesystem `Ledger::at` + `Journal` crash & `catalog.sqlite` deletion rebuild, concurrent `Offer`/author/GC lock contention, hierarchical `DisjointKeys` rejection, and real-path `.previous` / intra-entry undo crash recovery."
 

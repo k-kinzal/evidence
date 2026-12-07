@@ -51,9 +51,9 @@ An update proceeds in this order:
 6. **Run.** Schedules productions level by level in dependency order so each production
    runs after the productions that write its inputs. Up to `--jobs` productions within a
    level run in parallel. Each run reads its inputs from the object store, executes its
-   `run` command, and—if it succeeds—adopts the new subject, its generated claims, and
-   their pins in a single journal transaction. A failed run records only the failed
-   attempt and leaves the previous subject intact.
+   `run` command, and—if it succeeds—adopts the new subject and its run record in a single
+   journal transaction. A failed run records only the failed attempt and leaves the
+   previous subject intact.
 7. **Record results.** Records each accepted run as a `run` version. If `gc.auto` is
    enabled, verifies the object store (see [evidence gc](evidence-gc.md)).
 

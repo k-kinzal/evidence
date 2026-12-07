@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-9"
+at = "lines:1-8"
 from = "spec.interfaces#heading:## Configuration"
 note = "The configuration file types."
 
 [[evidence]]
 id = "config"
-at = "lines:10-41"
+at = "lines:10-42"
 from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.interfaces#heading:### Strict Validation",
@@ -72,12 +72,12 @@ note = "`[gc] auto`: whether updates also verify and collect objects."
 
 [[evidence]]
 id = "extension-data"
-at = "lines:30-36"
+at = "lines:18-42"
 from = [
   "spec.extensions#heading:### Boundary of the Core",
   "spec.interfaces#heading:### Layers and Precedence",
 ]
-note = "Extension configuration is stored in the extensions namespace."
+note = "Settings of Extensions are kept by Extension name and are not interpreted."
 
 [meta]
 title = "crates/evidence/src/format/config.rs"

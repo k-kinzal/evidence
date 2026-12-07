@@ -142,6 +142,22 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
             );
         }
     }
+    for entry in pair.file.citations() {
+        for query in entry.from.queries() {
+            if resolver.select(query).is_ok_and(|found| found.is_empty()) {
+                out.push(
+                    Diagnostic::warning(
+                        "query-empty",
+                        format!(
+                            "evidence `{}`: query `{query}` selects nothing",
+                            entry.key()
+                        ),
+                    )
+                    .in_file(file),
+                );
+            }
+        }
+    }
     if let Some((entry, _, _)) = pair.file.subject_producer() {
         for input in entry.from.refs() {
             if input.is_fixed() {

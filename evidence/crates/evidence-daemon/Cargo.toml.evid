@@ -14,7 +14,7 @@ note = "The package evidence-daemon, whose binary is the Extension program that 
 
 [[evidence]]
 id = "dependencies"
-at = "lines:11-18"
+at = "lines:11-16"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.extensions#heading:### What the Daemon Serves",

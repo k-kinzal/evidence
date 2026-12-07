@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "storage-port-traits"
-at = "lines:17-58"
+at = "lines:16-56"
 from = [
   "agents#heading:### The Foundation Supporting Evidence",
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
@@ -14,7 +14,7 @@ note = "Defines the replaceable `FactStorage` and `PartStorage` port traits sepa
 
 [[evidence]]
 id = "fact-storage-backends"
-at = "lines:60-209"
+at = "lines:58-206"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Immutability",
@@ -24,7 +24,7 @@ note = "Implements filesystem (`FsFactStorage`) and pure in-memory (`MemoryFactS
 
 [[evidence]]
 id = "part-storage-and-memory-state"
-at = "lines:211-476"
+at = "lines:208-476"
 from = [
   "spec.ledger#heading:## The Object Store",
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",

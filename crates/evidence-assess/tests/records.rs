@@ -94,6 +94,7 @@ fn asse_v1_toml_round_trips_and_validates_against_asse_schema() {
             broad_share: 0.5,
             broad_min_lines: 40,
             matched: 4,
+            suspect: 0,
             stale: 0,
             broken: 0,
             uncovered: 2,

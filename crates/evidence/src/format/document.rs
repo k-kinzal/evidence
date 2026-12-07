@@ -219,6 +219,15 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
                 ));
             }
 
+            if entry.from.queries().next().is_some() {
+                out.push(err(
+                    "reference",
+                    "a command takes references as inputs; `query` is only for manual evidence"
+                        .into(),
+                    &format!("{ptr}/from"),
+                ));
+            }
+
             let mut names = Vec::new();
             let mut seen_names = HashSet::new();
             for (alias, reference) in entry.from.entries() {

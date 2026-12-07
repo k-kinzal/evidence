@@ -23,7 +23,7 @@ note = "Proves set-difference head algorithm equivalence (`heads_alg_iff_isHead`
 
 [[evidence]]
 id = "branch-manifest-closure-and-effective-seed"
-at = "lines:484-535"
+at = "lines:484-534"
 from = "spec.ledger#heading:### Branches"
 note = "Proves append-only preservation of `ManifestClosed` (`extends_preserves_manifest_closed`) and soundness/completeness of partial-replica `effectiveSeed` projection."
 

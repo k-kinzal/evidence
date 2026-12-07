@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-10"
+at = "lines:1-9"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -19,13 +19,13 @@ id = "what-a-project-is"
 at = "heading:## What a Project Is"
 from = [
   "spec.interfaces#heading:### Global Options",
-  "spec.interfaces#lines:40-46",
+  "spec.interfaces#lines:40-48",
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## The Object Store",
   "agents#heading:#### History",
-  "code.evidence.layout#lines:260-269",
-  "code.evidence.project#lines:40-54",
+  "code.evidence.layout#lines:365-372",
+  "code.evidence.project#lines:42-57",
 ]
 note = "A project is the nearest directory upward holding `.evidence/`, which keeps one record per version and the objects with their content, each identifier with its own history and no tree-wide commit."
 
@@ -35,31 +35,29 @@ at = "heading:## Initializing a Project in a Directory"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:### Global Options",
-  "code.evidence-cli.commands#lines:186-195",
-  "code.evidence.layout#lines:290-306",
-  "code.evidence.layout#lines:260-269",
-  "code.evidence.project#lines:71-80",
-  "test.evidence.project#lines:162-182",
-  "test.evidence-cli.cli#lines:223-238",
+  "code.evidence-cli.commands#lines:168-177",
+  "code.evidence.layout#lines:399-410",
+  "code.evidence.layout#lines:365-372",
+  "code.evidence.project#lines:86-95",
+  "test.evidence.project#lines:165-185",
+  "test.evidence-cli.cli#lines:282-296",
 ]
 note = "`evidence init` creates an empty `.evidence/`, refuses a directory that already is a project, and a nested directory becomes its own project because discovery stops at the nearest `.evidence/`."
 
 [[evidence]]
 id = "your-first-evidence-file"
-at = "lines:74-123"
+at = "lines:74-124"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
-  "spec.interfaces#lines:40-46",
+  "spec.interfaces#lines:40-48",
   "spec.interfaces#heading:### One Subject per File",
   "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence.format.evid#lines:1-17",
-  "code.evidence.format.evid#lines:19-87",
-  "code.evidence.workspace#lines:633-640",
-  "test.evidence.format#lines:128-149",
-  "test.evidence.format#lines:262-274",
-  "test.evidence.project#lines:2235-2296",
+  "code.evidence.format.evid#lines:1-13",
+  "code.evidence.format.evid#lines:21-65",
+  "code.evidence.workspace#lines:855-859",
+  "test.evidence.project#lines:2071-2187",
 ]
-note = "A pair is a subject and a sidecar TOML evidence file; `version` (must be 2) and `id` (lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit) are required, `title`, `description`, `tags`, `author` are descriptive, and `subject` places the subject elsewhere relative to the evidence file."
+note = "A pair is a subject and a sidecar TOML evidence file; only `\"$schema\"` is required, `id` is an optional alias (lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit), `[meta]` is descriptive, and `subject` places the subject elsewhere relative to the evidence file."
 
 [[evidence]]
 id = "how-evidence-finds-evidence-files"
@@ -67,11 +65,11 @@ at = "heading:### How Evidence Finds Evidence Files"
 from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.workspace#lines:188-255",
-  "code.evidence.workspace#lines:277-312",
+  "code.evidence.workspace#lines:158-234",
+  "code.evidence.workspace#lines:254-366",
   "code.evidence.format.config#lines:85-92",
   "test.evidence.acceptance",
-  "test.evidence.project#lines:1411-1422",
+  "test.evidence.project#lines:1496-1512",
 ]
 note = "Pairs are discovered by walking the project for `.evid` files, skipping hidden paths, `.evidence/`, the content of directory subjects, `.evidenceignore` patterns, and `discovery.ignore`, never `.gitignore`; the CLI has no `add` command."
 
@@ -84,16 +82,15 @@ from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.interfaces#heading:### Keys by Concept",
   "agents#heading:#### Security",
-  "code.evidence.format.evid#lines:89-111",
-  "code.evidence.storage_policy#lines:26-56",
-  "code.evidence.storage_policy#lines:129-166",
-  "code.evidence.distributed.mod#lines:92-94",
-  "code.evidence-cli.commands#lines:412-442",
-  "code.evidence-cli.commands#lines:300-320",
-  "test.evidence.project#lines:488-611",
-  "test.evidence-cli.distributed#lines:1097-1151",
+  "code.evidence.storage_policy#lines:28-62",
+  "code.evidence.storage_policy#lines:94-139",
+  "code.evidence.distributed.mod#lines:152-154",
+  "code.evidence-cli.commands#lines:396-403",
+  "code.evidence-cli.commands#lines:298-316",
+  "test.evidence.project#lines:592-704",
+  "test.evidence-cli.distributed#lines:1140-1194",
 ]
-note = "An editable subject is encrypted by default and so reported local-only, since only its record and not its content can be shared; `[storage] encryption = false` permits plaintext, which knowledge computed only from plaintext inherits."
+note = "An editable subject is encrypted by default and so reported local-only, since only its record and not its content can be shared; `visibility = \"public\"` permits plaintext, which knowledge computed only from plaintext inherits."
 
 [[evidence]]
 id = "recording-the-first-version"
@@ -103,12 +100,12 @@ from = [
   "spec.updating#heading:## Updating and Pinning",
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence-cli.commands#lines:197-243",
-  "code.evidence-cli.commands#lines:455-483",
-  "code.evidence.distributed.mod#lines:221-285",
-  "code.evidence.layout#lines:308-324",
+  "code.evidence-cli.commands#lines:221-267",
+  "code.evidence-cli.commands#lines:439-467",
+  "code.evidence.distributed.mod#lines:255-288",
+  "code.evidence.layout#lines:412-427",
   "code.evidence-ledger.local#lines:47-94",
-  "test.evidence.acceptance#lines:962-996",
+  "test.evidence.acceptance#lines:688-734",
 ]
 note = "Pinning records an editable subject's current content as a version, which `evidence log` lists with its kind, time and changed fields, and the first changing operation writes `.evidence/` with its Git rules, objects, and the private project key."
 
@@ -120,15 +117,15 @@ from = [
   "spec.ledger#heading:## Identity",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.interfaces#heading:### Writing Configuration",
-  "code.evidence.distributed.mod#lines:38",
-  "code.evidence.distributed.mod#lines:38-86",
-  "code.evidence.distributed.mod#lines:88-90",
-  "code.evidence-cli.commands#lines:50-77",
-  "code.evidence-cli.commands#lines:548-569",
-  "code.evidence-cli.commands#lines:260-270",
-  "test.evidence-cli.distributed#lines:105-147",
-  "test.evidence-cli.distributed#lines:337-398",
-  "test.evidence-cli.cli#lines:1169-1258",
+  "code.evidence.distributed.mod#lines:76-81",
+  "code.evidence.distributed.mod#lines:83-131",
+  "code.evidence.distributed.mod#lines:133-135",
+  "code.evidence-cli.commands#lines:33-60",
+  "code.evidence-cli.commands#lines:536-557",
+  "code.evidence-cli.commands#lines:284-354",
+  "test.evidence-cli.distributed#lines:146-188",
+  "test.evidence-cli.distributed#lines:384-445",
+  "test.evidence-cli.cli#lines:1116-1120",
 ]
 note = "A bare peer from `init --bare` receives records and shared objects by `push`, and `clone` creates a worktree, configures the peer as `origin`, and restores every plaintext subject without running anything, verified against its identity."
 

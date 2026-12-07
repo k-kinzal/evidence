@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "assessment-file"
-at = "lines:1-159"
+at = "lines:1-156"
 from = [
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## External Re-examination",
@@ -15,17 +15,17 @@ note = "Defines `AssessmentFile` (`$schema`, optional `subject`, `snapshot`, `de
 
 [[evidence]]
 id = "coverage-assessment"
-at = "lines:161-287"
+at = "lines:158-292"
 from = [
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Claim Coverage",
   "spec.verification#heading:## Broad Ranges",
 ]
-note = "Defines `[coverage]` non-blank line counts (`matched`, `stale`, `broken`, `uncovered`, `narrow_matched`), `uncovered_lines`, and `[[coverage.broad]]` findings with invariant validation."
+note = "Defines `[coverage]` non-blank line counts (`matched`, `suspect`, `stale`, `broken`, `uncovered`, `narrow_matched`), `uncovered_lines`, and `[[coverage.broad]]` findings with invariant validation."
 
 [[evidence]]
 id = "decision-assessment"
-at = "lines:289-658"
+at = "lines:294-659"
 from = [
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Evaluating Citation Correctness",
@@ -35,7 +35,7 @@ note = "Defines `[decision]` / `[[decision]]` (`DecisionSet`, `DecisionAssessmen
 
 [[evidence]]
 id = "asse-schema"
-at = "lines:660-710"
+at = "lines:661-713"
 from = [
   "spec.verification#heading:## Assessment Records",
   "spec.interfaces#heading:## Validation",

@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "members"
-at = "lines:3-29"
+at = "lines:3-15"
 from = [
   "spec.overview#heading:## Components",
   "spec.extensions#heading:## Experimental Applications",
@@ -13,7 +13,7 @@ from = [
   "manifest.evidence-wiki",
   "manifest.evidence-gui",
 ]
-note = "The workspace includes support crates and experimental extensions. Default builds select the regular commands and libraries."
+note = "The workspace holds the regular commands and libraries; fuzz targets and experimental extensions are separate."
 
 [[evidence]]
 id = "dependencies"

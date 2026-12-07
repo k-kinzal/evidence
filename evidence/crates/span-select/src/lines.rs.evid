@@ -5,36 +5,36 @@ visibility = "public"
 
 [[evidence]]
 id = "line-index"
-at = "lines:1-28"
-from = ["spec.interfaces#heading:## Selectors", "code.span-select.lines#lines:51-67"]
+at = "lines:1-49"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.lines#lines:51-53"]
 note = "Indexes the starts of lines; a trailing newline does not start a new line."
 
 [[evidence]]
 id = "line-index-queries"
-at = "lines:30-49"
-from = ["spec.interfaces#heading:## Selectors", "code.span-select.lines#lines:51-67"]
+at = "lines:30-48"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.lines#lines:51-53"]
 note = "Counts lines and maps between byte offsets and 1-based lines."
 
 [[evidence]]
 id = "resolve"
-at = "lines:51-67"
+at = "lines:51-53"
 from = "spec.interfaces#heading:## Selectors"
 note = "Resolves a line range to its bytes and fails when it reaches past the end."
 
 [[evidence]]
 id = "test-line-index"
-at = "lines:69-89"
+at = "lines:69-98"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lines#lines:1-28",
-  "code.span-select.lines#lines:30-49",
+  "code.span-select.lines#lines:1-49",
+  "code.span-select.lines#lines:30-48",
 ]
 note = "Checks line counts with and without a trailing newline and the mapping of offsets."
 
 [[evidence]]
 id = "test-resolve"
-at = "lines:91-98"
-from = ["spec.interfaces#heading:## Selectors", "code.span-select.lines#lines:51-67"]
+at = "lines:91-97"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.lines#lines:51-53"]
 note = "Checks that a range selects exactly its lines and that a range past the end fails."
 
 [meta]

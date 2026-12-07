@@ -216,19 +216,36 @@ from = "./scores.csv#lines:3"
 note = "Alice's score is the third line of the table."
 ```
 
+Knowledge can also rest on a **space** of other knowledge: everything that cites a requirement,
+or every decision about one topic. What belongs to a space is not known when the entry is
+written, so the entry names it with a **query** over the knowledge graph. The query is the
+evidence, and what it selects is found each time it is asked. This is how an entry notices
+knowledge that did not exist when it was judged.
+
+```toml
+[[evidence]]
+id = "auth"
+at = "heading:## Authentication"
+from = [
+  "./requirements.md",
+  { query = "MATCH (c:Claim)-[:CITES]->(:Evidence {id: 'requirements'}) RETURN c" },
+]
+```
+
 A subject that depends on nothing else—such as a primary source document or `AGENTS.md`—simply
 declares no `evidence` entries. Coverage and evaluation policies are defined outside the `.evid`
 declaration and computed from the Evidence Graph, as described in [Verification](verification.md).
 
 ## The Knowledge Graph
 
-The relationships between pairs form the **knowledge graph** of the project. The graph has two
+The relationships between pairs form the **knowledge graph** of the project. The graph has three
 kinds of edge, and they mean different things:
 
 | Edge | From | To | Means | Can form a cycle |
 |---|---|---|---|---|
 | `input` | an automated command entry (`by`) | a pair named in `from` | generating this knowledge needs that knowledge first | no |
 | `claim` | a manual evidence entry | a pair named in `from` | this part was judged against that knowledge | yes, including to the entry's own pair |
+| `selects` | a manual evidence entry | a pair or a manual entry its query selects | this may bear on the judgment | yes, except to the entry's own pair |
 
 ```mermaid
 flowchart LR
@@ -240,6 +257,12 @@ flowchart LR
 Inputs order the work of generating knowledge, which is why they must not form a cycle.
 Citations never cause anything to be generated. They only determine which judgments a change
 affects, so they may point anywhere, including to another part of the same subject.
+
+A `selects` edge is weaker than the other two. An input or a citation says that the knowledge
+depends on the other; a selection says only that it might. It therefore takes no part in the
+order of generation, in reproduction, in the dependency IDs of a record, or in the
+confidentiality of the subject. A query is asked of the graph without `selects` edges, so the
+result of one query never depends on another.
 
 From the graph, three questions can be answered for every pair: what it depends on, what depends
 on it, and everything that lies downstream of it. The rest of the system is built on these

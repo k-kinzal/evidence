@@ -38,7 +38,7 @@ from = [
   "spec.extensions#heading:#### The Maintenance Report",
   "spec.model#heading:## Claims and Citations",
 ]
-note = "Adds claims citing the sources of factual sections and declares navigation or synthesis as primary with a note."
+note = "Adds citations of the sources of factual sections; navigation needs none."
 
 [[evidence]]
 id = "check"

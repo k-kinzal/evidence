@@ -5,19 +5,25 @@ visibility = "public"
 
 [[evidence]]
 id = "test-implementations"
-at = "lines:1-28"
-from = ["code.evidence.extension#lines:9-19", "code.evidence.project#lines:49-55"]
+at = "lines:7-31"
+from = ["code.evidence.extension#lines:4-20", "code.evidence.project#lines:51-59"]
 note = "Typed test extensions implement the Core contract. Root resolves a project from the supplied directory."
 
 [[evidence]]
 id = "registration-and-dispatch"
-at = "lines:29-68"
+at = "lines:43-45"
 from = [
   "spec.interfaces#heading:## The Rust Client",
-  "code.evidence-client.extensions#lines:56-90",
-  "code.evidence-client.lib#lines:25-47",
+  "code.evidence-client.extensions#lines:81-110",
+  "code.evidence-client.lib#lines:44-75",
 ]
 note = "Exercise directory-relative invocation, client isolation, name validation, duplicate rejection, type checks, and propagation of extension errors."
+
+[[evidence]]
+id = "test-client-operations"
+at = "lines:109-308"
+from = "spec.interfaces#heading:## The Rust Client"
+note = "The client initializes, adds, pins, inspects, compares, reverts, and configures a project through typed methods."
 
 [meta]
 title = "crates/evidence-client/tests/client.rs"

@@ -15,17 +15,17 @@ note = "Restates Evidence Configuration: global, project, and local layers with 
 
 [[evidence]]
 id = "storage-policy"
-at = "lines:10-13"
+at = "lines:10-14"
 from = [
   "doc.book.customizing.storage-policy#heading:## The Rule: Content Must Not Leak",
   "doc.book.customizing.storage-policy#heading:## Keeping Derived Knowledge Private",
   "spec.ledger#heading:## Confidentiality",
 ]
-note = "An encrypted project defaults to the project-key grant. Plaintext publication requires eligible public dependencies. A local-only grant keeps the content in the originating worktree."
+note = "Confidential snapshots open for holders of the project key or of the exact confidential inputs. Plaintext needs `visibility = \"public\"` and public dependencies. `visibility = \"local\"` keeps the content in its worktree."
 
 [[evidence]]
 id = "extensions"
-at = "lines:15-18"
+at = "lines:16-19"
 from = [
   "doc.book.customizing.extensions#heading:## How Extensions Are Found",
   "doc.book.customizing.extensions#heading:## Reading the Project",
@@ -36,7 +36,7 @@ note = "Restates Writing Extensions: programs `evidence-NAME` on PATH that read 
 
 [[evidence]]
 id = "next"
-at = "lines:20-23"
+at = "lines:21-24"
 from = [
   "spec.overview#heading:## Components",
   "doc.book.git.index#lines:1",

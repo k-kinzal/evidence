@@ -35,6 +35,7 @@ mod exec;
 mod extension;
 mod fingerprint;
 pub mod format;
+mod graph;
 #[cfg(test)]
 mod graph_props;
 mod inspection;
@@ -60,6 +61,7 @@ pub use add::{AddOptions, Template};
 pub use attachments::{EvaluationRecord, RecordTransaction, SelectedSpan, SnapshotRef};
 pub use error::{Error, Result};
 pub use extension::Extension;
+pub use graph::{GraphEdge, GraphNode, GraphReport, GraphTable};
 pub use inspection::{CitationView, ClaimSelection, Inspection, PairView, Subject};
 pub use layout::{Layer, LoadedConfig};
 pub use pin::{PairPins, PinFailure, PinOptions, PinReport, PinnedClaim, PinnedVersion};

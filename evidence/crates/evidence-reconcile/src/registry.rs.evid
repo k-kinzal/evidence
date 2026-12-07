@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "local-state-and-locks"
-at = "lines:12-114"
+at = "lines:11-113"
 from = ["spec.extensions#heading:## Reconciliation", "spec.extensions#heading:### Local Control"]
 note = "Use a private state directory with separate controller and registry locks."
 
 [[evidence]]
 id = "persistent-gating"
-at = "lines:116-176"
+at = "lines:116-175"
 from = "spec.extensions#heading:## Reconciliation"
 note = "Atomically persist changes to registrations and queued passes, and give replacement registrations distinct revisions."
 

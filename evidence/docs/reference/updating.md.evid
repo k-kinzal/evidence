@@ -9,7 +9,7 @@ at = "lines:1-8"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.updating#heading:## What an Update Is",
-  "code.evidence-cli.cli#lines:98-112",
+  "code.evidence-cli.cli#lines:96-111",
   "doc.reference.evidence-update#lines:1",
   "doc.reference.evidence-status#lines:1",
 ]

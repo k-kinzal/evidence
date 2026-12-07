@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-6"
+at = "lines:1-5"
 from = [
   "agents#heading:#### Identity",
   "agents#heading:#### Immutability",
@@ -21,8 +21,8 @@ from = [
   "spec.ledger#heading:## Identity",
   "code.evidence-ledger.objects.id#lines:1-43",
   "code.evidence-ledger.objects.tree#lines:97-114",
-  "code.evidence-ledger.record#lines:69-142",
-  "code.evidence.distributed.store#lines:53-133",
+  "code.evidence-ledger.record#lines:70-142",
+  "code.evidence.distributed.store#lines:190-209",
   "test.evidence.distributed.record#lines:15-69",
   "test.evidence-ledger.objects.store#lines:477-497",
 ]
@@ -33,11 +33,10 @@ id = "records-never-change"
 at = "heading:## Records Never Change"
 from = [
   "spec.ledger#heading:## Immutability",
-  "code.evidence-ledger.fs#lines:33-56",
-  "code.evidence.distributed.worktree#lines:1580-1607",
-  "code.evidence.distributed.worktree#lines:2041-2063",
-  "code.evidence-ledger.tests.record#lines:90-131",
-  "test.evidence-cli.distributed#lines:198-260",
+  "code.evidence-ledger.fs#lines:32-55",
+  "code.evidence.distributed.worktree#lines:2428-2450",
+  "code.evidence-ledger.tests.record#lines:89-131",
+  "test.evidence-cli.distributed#lines:244-306",
 ]
 note = "Records are written create-only and every update, revert, deletion, merge, or resolution adds a record, so transfers never overwrite, as Immutability tabulates and the deletion and revert tests show."
 
@@ -47,9 +46,8 @@ at = "heading:## History Belongs to Each Evidence ID"
 from = [
   "agents#heading:#### History",
   "spec.ledger#heading:## History",
-  "code.evidence.distributed.worktree#lines:1412-1456",
-  "code.evidence.distributed.store#lines:585-608",
-  "code.evidence.distributed.worktree#lines:2141-2171",
+  "code.evidence.distributed.store#lines:1182-1207",
+  "code.evidence.distributed.worktree#lines:2538-2568",
 ]
 note = "Parents are previous records of the same ID while dependencies on other IDs are named inside the record, parents are part of the hashed bytes, and time and author are self-reported, as History specifies."
 
@@ -58,11 +56,11 @@ id = "histories-fork-and-join"
 at = "heading:## Histories Fork and Join"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.merge#lines:19-64",
-  "code.evidence.distributed.merge#lines:123-155",
-  "code.evidence.distributed.worktree#lines:706-754",
-  "test.evidence-cli.distributed#lines:781-892",
-  "test.evidence-cli.distributed#lines:1550-1647",
+  "code.evidence.distributed.merge#lines:20-65",
+  "code.evidence.distributed.merge#lines:113-145",
+  "code.evidence.distributed.worktree#lines:675-722",
+  "test.evidence-cli.distributed#lines:835-943",
+  "test.evidence-cli.distributed#lines:1600-1697",
 ]
 note = "A fork is joined by the receiver with a `merge` or `conflict` record having the heads as parents, and the resolution is a further record, as Merging and Conflicts specifies and the distributed tests show."
 
@@ -72,12 +70,11 @@ at = "heading:## Transfers Only Add"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence-ledger.shared#lines:166-521",
-  "code.evidence.distributed.store#lines:758-794",
+  "code.evidence-ledger.shared#lines:368-674",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.worktree#lines:610-661",
-  "code.evidence.distributed.worktree#lines:1489-1538",
-  "test.evidence-cli.distributed#lines:149-196",
+  "code.evidence.distributed.worktree#lines:557-596",
+  "code.evidence.distributed.worktree#lines:1604-1646",
+  "test.evidence-cli.distributed#lines:190-242",
   "test.evidence-ledger.transport",
 ]
 note = "Transfers copy only missing records and objects, targeted updates fetch an ID with its dependencies, and a record whose content cannot travel still travels with its `local_only` reason, as the record example shows."
@@ -88,10 +85,10 @@ at = "heading:## The Receiver Decides"
 from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:501-516",
-  "code.evidence.distributed.worktree#lines:776-814",
+  "code.evidence.distributed.worktree#lines:487-502",
+  "code.evidence.distributed.worktree#lines:736-776",
   "code.evidence-ledger.transport.mod",
-  "test.evidence-cli.distributed#lines:337-398",
+  "test.evidence-cli.distributed#lines:384-445",
 ]
 note = "A fetched version is adopted only when it descends from the applied one, concurrent ones are joined locally, `branch.NAME.remote` and the daemon's `write` policy restrict who advances a branch, and no consensus is needed."
 
@@ -100,8 +97,8 @@ id = "adoption-is-atomic"
 at = "heading:## Adoption Is Atomic"
 from = [
   "spec.ledger#heading:## Atomicity",
-  "code.evidence.journal#lines:160-208",
-  "code.evidence.distributed.worktree#lines:1184-1232",
+  "code.evidence.journal#lines:190-253",
+  "code.evidence.distributed.worktree#lines:1060-1337",
 ]
 note = "An adoption stages its files and commits them as one journal transaction, as Atomicity specifies."
 
@@ -110,8 +107,8 @@ id = "structure-is-public"
 at = "heading:## Structure Is Public, Content Can Be Confidential"
 from = [
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence.distributed.record#lines:44-138",
-  "code.evidence.storage_policy#lines:26-56",
+  "code.evidence.distributed.record#lines:84-138",
+  "code.evidence.storage_policy#lines:28-62",
 ]
 note = "A record's ID, parents, definition text, and dependencies travel in the open while content may be encrypted, with confidentiality following the dependency graph."
 

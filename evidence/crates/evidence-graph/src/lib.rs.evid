@@ -10,8 +10,9 @@ from = [
   "spec.model#heading:## The Knowledge Graph",
   "spec.extensions#heading:### Boundary of the Core",
   "spec.interfaces#heading:## Extensions",
+  "code.evidence.graph",
 ]
-note = "Implements `GraphExtension` (`evidence::Extension`): builds a read-only property graph from loaded Evidence definitions, runs GQL queries, and renders text or JSON reports."
+note = "Implements `GraphExtension` (`evidence::Extension`): asks Core for the evidence graph or the part a GQL query selects, and renders it as text."
 
 [meta]
 title = "crates/evidence-graph/src/lib.rs"

@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "store-types-and-configuration"
-at = "lines:11-245"
+at = "lines:11-243"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",
@@ -15,7 +15,7 @@ note = "Defines `ObjectKind`, `ObjectRef`, `VerifyReport`, `PruneReport`, `Stora
 
 [[evidence]]
 id = "put-import-and-read"
-at = "lines:247-494"
+at = "lines:246-491"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## Immutability",
@@ -27,7 +27,7 @@ note = "Implements create-only blob/tree/directory ingestion (`put_bytes`, `put_
 
 [[evidence]]
 id = "resolve-and-materialize"
-at = "lines:496-682"
+at = "lines:493-681"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",
@@ -36,7 +36,7 @@ note = "Implements path resolution (`resolve`, `resolve_ref`) and safe materiali
 
 [[evidence]]
 id = "verify-and-prune"
-at = "lines:684-934"
+at = "lines:683-932"
 from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## The Object Store",
@@ -45,7 +45,7 @@ note = "Implements full-store integrity auditing (`verify`), reachability traver
 
 [[evidence]]
 id = "hashing-snapshots-and-symlink-containment"
-at = "lines:936-1256"
+at = "lines:935-1256"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",

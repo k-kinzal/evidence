@@ -9,7 +9,7 @@ at = "lines:1-8"
 from = [
   "spec.ledger#heading:### Branches",
   "code.evidence-cli.cli#lines:58-74",
-  "code.evidence.distributed.mod#lines:292-308",
+  "code.evidence.distributed.mod#lines:340-362",
 ]
 note = "A branch is a separate line of work on which versions are recorded, switched between and merged, as the Ledger's branches define and the branch commands implement."
 
@@ -18,10 +18,10 @@ id = "per-knowledge-merging"
 at = "lines:10-17"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:1981-2047",
-  "code.evidence.distributed.merge#lines:65-122",
-  "code.evidence.distributed.merge#lines:123-155",
-  "test.evidence.distributed.merge#lines:145-222",
+  "code.evidence.distributed.worktree#lines:2324-2426",
+  "code.evidence.distributed.merge#lines:66-111",
+  "code.evidence.distributed.merge#lines:113-145",
+  "test.evidence.distributed.merge#lines:146-226",
 ]
 note = "Merging works per evidence ID and per part of the record, so disjoint changes never conflict and a conflict names one ID and part, as the merging rules and the per-part combination show."
 
@@ -31,8 +31,7 @@ at = "lines:19-22"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.distributed.mod#lines:188-219",
-  "code.evidence.status#lines:801-822",
+  "code.evidence.status#lines:814-834",
 ]
 note = "Productions rebuild and claims go stale on a branch just as on main, because an update and the Core's judgments apply to whatever branch the working files show."
 

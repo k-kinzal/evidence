@@ -48,7 +48,7 @@ policy (`[extensions.assess]` in `config.toml` / `config.local.toml`), per-subje
 1. Resolves the present version (`snapshot`) and canonical `.evid` declaration fingerprint
    (`definition`, excluding `[meta]`) of each target pair.
 2. Evaluates structural `[coverage]` on text subjects (unless disabled by `--no-coverage` or
-   `coverage = false`), recording `matched`, `stale`, `broken`, `uncovered`, and
+   `coverage = false`), recording `matched`, `suspect`, `stale`, `broken`, `uncovered`, and
    `narrow_matched` non-blank line counts, `uncovered_lines`, and any `broad` selections on
    the subject or its cited `from` references.
 3. Evaluates manual citation entries (`[[evidence]]` without `by`) with the configured
@@ -69,8 +69,8 @@ Stateless structural inspection of subject claim coverage, inbound usage coverag
 or broad selections (`--broad`). It reads evidence files, pins, and snapshots, writes nothing,
 and never contacts a peer or a Decision API.
 
-Each counted (non-blank) line of a text subject receives one status: `matched`, `stale`,
-`broken`, or `uncovered` (with `broken > stale > matched > uncovered` when ranges overlap).
+Each counted (non-blank) line of a text subject receives one status: `matched`, `suspect`,
+`stale`, `broken`, or `uncovered` (with `broken > stale > suspect > matched > uncovered` when ranges overlap).
 The *backed* share is `matched` divided by counted lines; the *narrow* share excludes broad
 entries. `--used` reverses the question to measure which lines of a source are selected by
 manual citations across the project (`--from` narrows citing pairs, `--files` expands

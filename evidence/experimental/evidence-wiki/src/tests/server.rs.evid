@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "test-module-header"
-at = "lines:1-5"
+at = "lines:1-11"
 from = [
   "spec.extensions#heading:### Static Site and Server",
   "code.evidence-wiki.server#lines:531-533",
@@ -14,18 +14,18 @@ note = "Lint allowance and imports of the server's unit tests, which use the ser
 
 [[evidence]]
 id = "test-site-fixture"
-at = "lines:7-68"
+at = "lines:7-147"
 from = [
   "spec.extensions#heading:### Static Site and Server",
   "spec.extensions#heading:### The Server's Security Model",
   "code.evidence-wiki.server#lines:38-99",
-  "code.evidence-wiki.scaffold#lines:94-158",
+  "code.evidence-wiki.scaffold#lines:94-149",
 ]
 note = "Sets up a wiki with a home page, a table page, and one agent, and the shared server state over a loopback listener on a free port."
 
 [[evidence]]
 id = "http-client-helpers"
-at = "lines:70-156"
+at = "lines:73-158"
 from = [
   "spec.extensions#heading:### The Server's Security Model",
   "code.evidence-wiki.server#lines:313-316",
@@ -34,21 +34,21 @@ note = "Sends one raw HTTP request to the server, with the Host header unless gi
 
 [[evidence]]
 id = "test-serves-pages-assets-and-metadata"
-at = "lines:158-270"
+at = "lines:161-276"
 from = [
   "spec.extensions#heading:### Static Site and Server",
   "spec.extensions#heading:### Rendering and Safety",
-  "code.evidence-wiki.html#lines:35-49",
+  "code.evidence-wiki.html#lines:45-48",
   "code.evidence-wiki.server#lines:181-255",
   "code.evidence-wiki.server#lines:318-475",
-  "code.evidence-wiki.wiki#lines:447-469",
+  "code.evidence-wiki.wiki#lines:445-468",
   "code.evidence-wiki.assets#lines:168-171",
 ]
 note = "Verifies that pages are sent with the Content Security Policy including frame-ancestors, no referrer and nosniff, that every listing and page is served, that versioned library assets are cached for good, that files are sandboxed, and the JSON API for pages, search, and the report."
 
 [[evidence]]
 id = "test-request-contract-mcp-and-queries"
-at = "lines:272-384"
+at = "lines:278-390"
 from = [
   "spec.extensions#heading:### The Server's Security Model",
   "spec.extensions#heading:#### Tools for Agents",
@@ -63,20 +63,20 @@ note = "Verifies the refusal of a foreign Host, of methods other than GET and HE
 
 [[evidence]]
 id = "test-reload-updates-version-and-agents"
-at = "lines:386-442"
+at = "lines:392-448"
 from = [
   "spec.extensions#heading:### Static Site and Server",
   "spec.extensions#heading:#### The Scheduler",
   "code.evidence-wiki.server#lines:48-99",
   "code.evidence-wiki.server#lines:318-529",
-  "code.evidence-wiki.wiki#lines:239-265",
-  "code.evidence-wiki.agents#lines:222-366",
+  "code.evidence-wiki.wiki#lines:260-286",
+  "code.evidence-wiki.agents#lines:227-371",
 ]
 note = "Verifies that an agent is queued on request through the API, and that the server re-reads changed pages and configuration, changing the page version and the list of agents without a restart."
 
 [[evidence]]
 id = "test-parses-hosts-queries-and-mime-types"
-at = "lines:444-474"
+at = "lines:450-480"
 from = [
   "spec.extensions#heading:### The Server's Security Model",
   "spec.extensions#heading:### Rendering and Safety",

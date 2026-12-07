@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-7"
+at = "lines:1-6"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "Introduces the maintainer's side of the integration-manager workflow, which rests on the receiver deciding what to adopt."
 
@@ -15,10 +15,10 @@ at = "heading:## The Model: Storing Is Not Adopting"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.extensions#heading:### What the Daemon Serves",
-  "code.evidence.distributed.worktree#lines:663-705",
-  "code.evidence.distributed.worktree#lines:706-754",
-  "code.evidence.distributed.worktree#lines:776-814",
-  "code.evidence.distributed.worktree#lines:501-516",
+  "code.evidence.distributed.worktree#lines:612-674",
+  "code.evidence.distributed.worktree#lines:675-722",
+  "code.evidence.distributed.worktree#lines:736-776",
+  "code.evidence.distributed.worktree#lines:487-502",
 ]
 note = "A received record is stored, then adopted only if it is on the current branch and descends from the applied version, joined if concurrent, and counted only from the upstream when `branch.NAME.remote` is set, as the update's per-ID decisions and the branch-remote restriction implement."
 
@@ -37,11 +37,11 @@ id = "receiving-a-branch"
 at = "heading:## Receiving a Branch"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.mod#lines:26-33",
-  "code.evidence.distributed.mod#lines:96-187",
-  "code.evidence.distributed.worktree#lines:1711-1720",
-  "code.evidence.distributed.worktree#lines:2141-2171",
-  "test.evidence-cli.distributed#lines:400-481",
+  "code.evidence.distributed.mod#lines:67-74",
+  "code.evidence.distributed.mod#lines:156-239",
+  "code.evidence.distributed.worktree#lines:2011-2021",
+  "code.evidence.distributed.worktree#lines:2538-2568",
+  "test.evidence-cli.distributed#lines:447-528",
 ]
 note = "`update --branch NAME` stores another branch's records and lists the branch without changing the working copy, and `log --branch` shows its versions on top of the current head, as the sync options and log implement and the fetch-another-branch test verifies."
 
@@ -51,9 +51,9 @@ at = "heading:## Reviewing the Change"
 from = [
   "spec.ledger#heading:## History",
   "code.evidence.distributed.inspect#lines:136-181",
-  "code.evidence.distributed.inspect#lines:183-244",
-  "code.evidence-cli.commands#lines:455-483",
-  "test.evidence-cli.distributed#lines:1341-1399",
+  "code.evidence.distributed.inspect#lines:183-249",
+  "code.evidence-cli.commands#lines:439-467",
+  "test.evidence-cli.distributed#lines:1386-1447",
 ]
 note = "A log line lists the parts a record changed, `subject` for a content change and definition values key by key, as the log's changed parts implement."
 
@@ -64,13 +64,13 @@ from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.distributed.worktree#lines:1981-2047",
-  "code.evidence.distributed.worktree#lines:986-1001",
-  "code.evidence.distributed.worktree#lines:1618-1678",
-  "code.evidence.distributed.worktree#lines:776-814",
-  "code.evidence.distributed.worktree#lines:1838-1845",
-  "code.evidence.status#lines:801-822",
-  "test.evidence-cli.distributed#lines:953-1044",
+  "code.evidence.distributed.worktree#lines:2324-2426",
+  "code.evidence.distributed.worktree#lines:980-982",
+  "code.evidence.distributed.worktree#lines:1892-1952",
+  "code.evidence.distributed.worktree#lines:736-776",
+  "code.evidence.distributed.worktree#lines:2121-2128",
+  "code.evidence.status#lines:814-834",
+  "test.evidence-cli.distributed#lines:1004-1095",
 ]
 note = "Merging the fetched branch fetches its objects, writes the table and records a `merge` on main that exists only locally until pushed; stale citing claims show in status, the push sends only what the peer lacks, a contributor adopts the merge on update, and deleting the branch only hides it, as merge, push and branch deletion implement."
 
@@ -79,12 +79,12 @@ id = "controlling-which-peer-moves-main"
 at = "heading:## Controlling Which Peer Moves Main"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:501-516",
-  "code.evidence.distributed.worktree#lines:610-661",
-  "code.evidence.distributed.store#lines:102-104",
-  "code.evidence.distributed.worktree#lines:2141-2171",
+  "code.evidence.distributed.worktree#lines:487-502",
+  "code.evidence.distributed.worktree#lines:557-596",
+  "code.evidence.distributed.store#lines:838-854",
+  "code.evidence.distributed.worktree#lines:2538-2568",
   "code.evidence.format.config#lines:94-108",
-  "test.evidence-cli.distributed#lines:337-398",
+  "test.evidence-cli.distributed#lines:384-445",
 ]
 note = "With `branch.main.remote`, records from other remotes are stored and visible to `log --all` but advance `main` only when they are the participant's own or arrived through the named remote, as the branch-remote restriction and receipts implement and the upstream test verifies."
 

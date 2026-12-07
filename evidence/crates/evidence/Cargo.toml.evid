@@ -11,24 +11,24 @@ note = "The Core crate records provenance and maintains the freshness and reprod
 
 [[evidence]]
 id = "dependencies"
-at = "lines:17-37"
+at = "lines:18-33"
 from = [
   "spec.overview#heading:## Components",
   "spec.interfaces#heading:## Validation",
   "spec.ledger#heading:## Confidentiality",
   "spec.reproduction#heading:## Replay",
 ]
-note = "The Core depends on the generic crates `cas-fs` (content-addressed store under the Ledger) and `span-select` (locating parts of text), on schema crates from which the published JSON Schemas are generated and against which definitions and subjects are validated, and on key-derivation and key-handling crates for the project key and replay objects."
+note = "The Core depends on `span-select` for locating parts of text, on froGQL for graph queries, on schema crates from which the published JSON Schemas are generated and against which definitions and subjects are validated, and on key-derivation crates for replay objects."
 
 [[evidence]]
 id = "unix-process-group"
-at = "lines:39-40"
+at = "lines:35-36"
 from = "spec.updating#heading:## What a Run Sees"
 note = "Enables the Unix process-group signal API used for command timeouts."
 
 [[evidence]]
 id = "performance-benchmark"
-at = "lines:43-45"
+at = "lines:46-48"
 from = "bench.core-ledger"
 note = "Registers the public API benchmark as a standalone Cargo benchmark target."
 

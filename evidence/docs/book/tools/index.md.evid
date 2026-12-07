@@ -5,15 +5,15 @@ visibility = "public"
 
 [[evidence]]
 id = "questions-status-leaves-open"
-at = "lines:1-16"
+at = "lines:1-15"
 from = [
   "spec.verification#heading:## What Currency Leaves Open",
   "spec.model#heading:## The Knowledge Graph",
   "spec.interfaces#heading:### Commands",
-  "doc.book.tools.querying-the-graph#lines:1-8",
-  "doc.book.tools.coverage#lines:1-11",
-  "doc.book.tools.citation-assessment#lines:1-9",
-  "doc.book.tools.wikis#lines:1-9",
+  "doc.book.tools.querying-the-graph#lines:1-7",
+  "doc.book.tools.coverage#lines:1-10",
+  "doc.book.tools.citation-assessment#lines:1-8",
+  "doc.book.tools.wikis#lines:1-8",
 ]
 note = "Motivates the chapter with the questions currency leaves open (impact, coverage, support, readers), which the spec names as what verification and the graph add beyond status."
 
@@ -24,7 +24,7 @@ from = [
   "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:## Extensions",
   "spec.extensions#heading:## What Makes Something an Extension",
-  "doc.book.tools.querying-the-graph#lines:1-8",
+  "doc.book.tools.querying-the-graph#lines:1-7",
   "doc.book.tools.citation-assessment#heading:## Stateless Checks vs. Evaluation Reports",
   "doc.book.tools.wikis#heading:## A Wiki over a Project",
 ]

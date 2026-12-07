@@ -39,7 +39,7 @@ note = "The head of a page: its title, the Read and History views, its other nam
 
 [[evidence]]
 id = "math-display"
-at = "lines:390-390"
+at = "lines:390"
 from = "spec.extensions#heading:### Rendering and Safety"
 note = "Display mathematics, typeset in the browser, as its own scrollable block."
 
@@ -173,18 +173,14 @@ note = "The dark palette, chosen by the system's color scheme, redefining every 
 
 [[evidence]]
 id = "base"
-at = "lines:112-130"
-from = ["design.evidence-wiki#lines:48-51", "design.evidence-wiki#lines:59-60"]
+at = "lines:112-129"
+from = ["design.evidence-wiki#lines:48-51", "design.evidence-wiki#lines:59"]
 note = "The base: 16px root type, scroll padding under the sticky header, the scrollbar's space always kept so the frame does not move, and body text in the sans family."
 
 [[evidence]]
 id = "inline-text-and-utilities"
 at = "lines:147-187"
-from = [
-  "design.evidence-wiki#lines:48-51",
-  "design.evidence-wiki#lines:58",
-  "design.evidence-wiki#lines:59-60",
-]
+from = ["design.evidence-wiki#lines:48-51", "design.evidence-wiki#lines:58", "design.evidence-wiki#lines:59"]
 note = "Code, preformatted blocks, keys, images, rules and small utilities, among them the lead that a document's differing first heading becomes; this follows the typesetting and one-title rules, although preformatted blocks scroll sideways where the design reserves that for wide tables."
 
 [[evidence]]
@@ -209,11 +205,11 @@ note = "The sticky header on the frame: the search where the contents start, the
 
 [[evidence]]
 id = "page-layout-and-contents"
-at = "lines:281-324"
+at = "lines:281-323"
 from = [
   "design.evidence-wiki#lines:27-30",
   "design.evidence-wiki#lines:52-57",
-  "design.evidence-wiki#lines:59-60",
+  "design.evidence-wiki#lines:59",
 ]
 note = "The page grid: the contents column beside the text, articles keeping to the measure, table pages reaching into the right column, lists using the whole frame, and the contents following the reader and scrolling on their own only when longer than the screen."
 
@@ -226,14 +222,14 @@ note = "Running text typeset for reading: the measure, 1.85 leading, strict line
 [[evidence]]
 id = "tables"
 at = "lines:392-407"
-from = ["design.evidence-wiki#lines:52-57", "design.evidence-wiki#lines:59-60"]
+from = ["design.evidence-wiki#lines:52-57", "design.evidence-wiki#lines:59"]
 note = "Tables in text and wiki tables: rules between rows, tabular numbers, and tables that may be wider than the measure and scroll sideways, the only thing that does."
 
 [[evidence]]
 id = "page-information-and-scroll"
-at = "lines:517-520"
-from = ["design.evidence-wiki#lines:31-32", "design.evidence-wiki#lines:59-60"]
-note = "Label-and-value tables and the horizontal scroll wrapper used by the History table, keeping its dates on one line; the `.infotable` rules have no element in the current HTML."
+at = "lines:517-519"
+from = ["design.evidence-wiki#lines:31-32", "design.evidence-wiki#lines:59"]
+note = "The horizontal scroll wrapper used by the History table, keeping its dates on one line."
 
 [[evidence]]
 id = "collapsible-summaries"
@@ -246,13 +242,13 @@ note = "Gives expandable summaries in the category and directory trees a pointer
 
 [[evidence]]
 id = "narrow-screens"
-at = "lines:586-621"
+at = "lines:586-620"
 from = "design.evidence-wiki#lines:52-57"
 note = "As the screen narrows, the header links fold into a menu, the right column gives way, the contents fold above the text, and the frame padding shrinks."
 
 [[evidence]]
 id = "print"
-at = "lines:622-626"
+at = "lines:622-625"
 from = "design.evidence-wiki#lines:1-11"
 note = "A printed page keeps only what the page says, without the header, contents, tabs or grid controls, since readers come for what pages say."
 

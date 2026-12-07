@@ -26,7 +26,7 @@ note = "Reads the term candidates with their signals (strong, acronym, katakana,
 id = "write-the-term-page"
 at = "heading:## 2. Write the term page"
 from = ["spec.extensions#heading:### Pages", "spec.model#heading:## Claims and Citations"]
-note = "Creates a page of kind term; its definition is a claim citing a source, or, without one, primary and marked as defined from usage."
+note = "Creates a page of kind term; its definition cites a source or, without one, the pages that use the term."
 
 [[evidence]]
 id = "link-the-pages"

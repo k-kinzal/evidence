@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "title"
-at = "lines:1-2"
+at = "lines:1"
 from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-95"]
 note = "The page title names the built-in `revert` command."
 
@@ -28,14 +28,14 @@ from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## History",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.distributed.mod#lines:342-362",
-  "code.evidence.distributed.worktree#lines:2041-2063",
-  "code.evidence.distributed.worktree#lines:2065-2106",
-  "code.evidence.distributed.worktree#lines:2108-2129",
-  "code.evidence.distributed.worktree#lines:1888-1912",
-  "test.evidence-cli.distributed#lines:953-1044",
-  "test.evidence-cli.distributed#lines:1484-1548",
-  "test.evidence-cli.distributed#lines:198-260",
+  "code.evidence.distributed.mod#lines:395-414",
+  "code.evidence.distributed.worktree#lines:2428-2450",
+  "code.evidence.distributed.worktree#lines:2452-2513",
+  "code.evidence.distributed.worktree#lines:2515-2536",
+  "code.evidence.distributed.worktree#lines:2183-2205",
+  "test.evidence-cli.distributed#lines:1004-1095",
+  "test.evidence-cli.distributed#lines:1532-1598",
+  "test.evidence-cli.distributed#lines:244-306",
 ]
 note = "A `revert` record repeats the earlier content with the current version as parent, the version by prefix from any recorded version or by default the merge base or first parent, the refusals for local edits, concurrent versions, no previous version, and conflict or unavailable versions, follow the Immutability section and the revert code, and the tests show reverts after a merge, to a named revision, and of a deletion."
 
@@ -45,7 +45,7 @@ at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Targets",
   "code.evidence-cli.cli#lines:75-95",
-  "code.evidence-cli.commands#lines:136-158",
+  "code.evidence-cli.commands#lines:115-141",
   "doc.reference.setup#heading:## Global Options",
 ]
 note = "The target is split at the last `@` into ID and version by the CLI's `revert` arm; the global options are described in the setup reference."
@@ -57,8 +57,8 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:2065-2106",
-  "code.evidence.distributed.worktree#lines:555-566",
+  "code.evidence.distributed.worktree#lines:2452-2513",
+  "code.evidence.distributed.worktree#lines:544-555",
 ]
 note = "`user.name` is the author of the `revert` record and configured remotes are opened for the earlier snapshot."
 
@@ -67,8 +67,8 @@ id = "output"
 at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:136-158",
-  "test.evidence-cli.distributed#lines:1484-1548",
+  "code.evidence-cli.commands#lines:115-141",
+  "test.evidence-cli.distributed#lines:1532-1598",
 ]
 note = "The CLI prints `Recorded VERSION for ID.` and with `--json` the `revert` key with `id` and the full `version`, which the revision test reads."
 
@@ -77,9 +77,9 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.main#lines:45-61",
-  "code.evidence.distributed.mod#lines:342-362",
-  "code.evidence.distributed.worktree#lines:2041-2106",
+  "code.evidence-cli.main#lines:52-67",
+  "code.evidence.distributed.mod#lines:395-414",
+  "code.evidence.distributed.worktree#lines:2428-2513",
 ]
 note = "Every refusal of `revert` is an error that exits 2, per the exit status table and the CLI error mapping."
 
@@ -88,13 +88,13 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## Immutability",
-  "code.evidence-cli.commands#lines:136-158",
-  "code.evidence-cli.commands#lines:455-483",
-  "code.evidence.distributed.worktree#lines:2041-2129",
-  "code.evidence.distributed.worktree#lines:1888-1912",
-  "test.evidence-cli.distributed#lines:953-1044",
-  "test.evidence-cli.distributed#lines:1484-1548",
-  "test.evidence-cli.distributed#lines:198-260",
+  "code.evidence-cli.commands#lines:115-141",
+  "code.evidence-cli.commands#lines:439-467",
+  "code.evidence.distributed.worktree#lines:2428-2536",
+  "code.evidence.distributed.worktree#lines:2183-2205",
+  "test.evidence-cli.distributed#lines:1004-1095",
+  "test.evidence-cli.distributed#lines:1532-1598",
+  "test.evidence-cli.distributed#lines:244-306",
 ]
 note = "The transcripts show undoing a merge and restoring the merged side by prefix, returning to the first version, restoring a version of another branch, the refusal of a conflict version, and the refusal with unrecorded edits, as the revert and log code behave and the revert tests verify."
 

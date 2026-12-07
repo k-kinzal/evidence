@@ -143,7 +143,7 @@ note = "`![[Name]]` embeds a table as a grid or an image; relative images lead t
 
 [[evidence]]
 id = "render-html-and-math"
-at = "lines:628-650"
+at = "lines:628-665"
 from = "spec.extensions#heading:### Rendering and Safety"
 note = "Raw HTML that is not harmless is shown as text; mathematics marks the page as needing KaTeX; the HTML is produced and its files collected."
 

@@ -11,7 +11,7 @@ note = "One line of a report with its status and whether it is blank, and runs o
 
 [[evidence]]
 id = "coverage-new"
-at = "lines:28-69"
+at = "lines:40-116"
 from = ["spec.verification#heading:## Claim Coverage", "spec.verification#heading:## Counted Lines"]
 note = "Gives every line one status; where spans overlap the most severe status wins, and blank lines are marked."
 
@@ -29,7 +29,7 @@ note = "The share of counted lines with a status."
 
 [[evidence]]
 id = "segments"
-at = "lines:100-116"
+at = "lines:100-115"
 from = "spec.verification#heading:## Claim Coverage"
 note = "Groups consecutive lines of equal status into the ranges a coverage report lists."
 

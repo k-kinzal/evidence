@@ -5,24 +5,20 @@ visibility = "public"
 
 [[evidence]]
 id = "add-checks"
-at = "lines:64-111"
-from = [
-  "spec.interfaces#heading:### One Subject per File",
-  "spec.interfaces#heading:### One Subject per File",
-  "spec.interfaces#heading:### Keys by Concept",
-]
+at = "lines:66-99"
+from = ["spec.interfaces#heading:### One Subject per File", "spec.interfaces#heading:### Keys by Concept"]
 note = "Places a new evidence file beside its subject or where requested, requires the `.evid` name and a place inside the project, and refuses an existing file, an invalid ID, or an ID already used."
 
 [[evidence]]
 id = "add-validate-and-write"
-at = "lines:174-201"
+at = "lines:184-211"
 from = "spec.interfaces#heading:## Validation"
 note = "Validates the new file and writes it only if it has no errors."
 
 [[evidence]]
 id = "subject-entry"
-at = "lines:203-220"
-from = ["spec.interfaces#heading:### One Subject per File", "code.evidence.add#lines:65-201"]
+at = "lines:214-231"
+from = ["spec.interfaces#heading:### One Subject per File", "code.evidence.add#lines:66-212"]
 note = "The helper writes a path relative to the evidence file within the project and an absolute path for an external subject."
 
 [meta]

@@ -38,12 +38,12 @@ note = "The Ledger performs no consensus and each receiver decides what to adopt
 id = "chapter-overview"
 at = "lines:20-26"
 from = [
-  "doc.book.internals.ledger#lines:1-6",
-  "doc.book.internals.objects#lines:1-4",
-  "doc.book.internals.records#lines:1-7",
-  "doc.book.internals.journal#lines:1-4",
-  "doc.book.internals.encryption#lines:1-8",
-  "doc.book.internals.replay#lines:1-6",
+  "doc.book.internals.ledger#lines:1-5",
+  "doc.book.internals.objects#lines:1-3",
+  "doc.book.internals.records#lines:1-6",
+  "doc.book.internals.journal#lines:1-3",
+  "doc.book.internals.encryption#lines:1-7",
+  "doc.book.internals.replay#lines:1-4",
   "spec.ledger#heading:## The Object Store",
 ]
 note = "Navigational list of the chapter's pages, each summarized in one clause."
@@ -51,10 +51,7 @@ note = "Navigational list of the chapter's pages, each summarized in one clause.
 [[evidence]]
 id = "running-example"
 at = "lines:28-30"
-from = [
-  "doc.book.internals.objects#lines:1-4",
-  "doc.book.internals.objects#heading:## Encrypted Material",
-]
+from = ["doc.book.internals.objects#lines:1-3", "doc.book.internals.objects#heading:## Encrypted Material"]
 note = "Names the running project of the chapter, whose pairs are introduced in Objects."
 
 [meta]

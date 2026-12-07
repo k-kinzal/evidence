@@ -32,7 +32,7 @@ note = "Creates a page of kind category for a wanted category, keeps other spell
 id = "write-or-update-the-page"
 at = "heading:## 3. Write or update the page"
 from = ["spec.extensions#heading:### Categories", "spec.model#heading:## Claims and Citations"]
-note = "Writes the category's text so that it links every member, which clears the outdated finding, and declares the curated overview primary."
+note = "Writes the category's text so that it links every member, which clears the outdated finding; curated navigation needs no citation."
 
 [[evidence]]
 id = "assign-categories"

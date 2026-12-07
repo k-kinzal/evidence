@@ -685,6 +685,7 @@ name = "evidence"
 version = "0.1.0"
 dependencies = [
  "evidence-ledger",
+ "frogql",
  "ignore",
  "insta",
  "jiff",
@@ -783,7 +784,6 @@ dependencies = [
  "assert_cmd",
  "clap",
  "evidence",
- "frogql",
  "predicates",
  "serde",
  "serde_json",

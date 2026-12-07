@@ -20,7 +20,7 @@ note = "Selects a run of records or one field and compares decoded field strings
 
 [[evidence]]
 id = "decoded-records"
-at = "lines:57-73"
+at = "lines:57-72"
 from = "spec.interfaces#heading:### Delimited Records"
 
 [meta]

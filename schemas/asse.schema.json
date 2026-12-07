@@ -108,6 +108,12 @@
           "minimum": 0,
           "type": "integer"
         },
+        "suspect": {
+          "description": "Counted non-blank lines covered by suspect evidence entries.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
         "uncovered": {
           "description": "Counted non-blank lines covered by no evidence entry.",
           "format": "uint",

@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "title"
-at = "lines:1-2"
+at = "lines:1"
 from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:58-74"]
 note = "The page title names the built-in `branch` command."
 
@@ -27,16 +27,15 @@ at = "heading:## Description"
 from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.mod#lines:287-290",
-  "code.evidence.distributed.mod#lines:292-299",
-  "code.evidence.distributed.worktree#lines:1711-1720",
-  "code.evidence.distributed.worktree#lines:1800-1836",
-  "code.evidence.distributed.worktree#lines:1838-1845",
-  "code.evidence-ledger.record#lines:158-161",
-  "code.evidence.distributed.record#lines:429-438",
-  "test.evidence-cli.distributed#lines:1046-1095",
-  "test.evidence-cli.distributed#lines:400-481",
-  "test.evidence-cli.distributed#lines:1550-1647",
+  "code.evidence.distributed.mod#lines:335-338",
+  "code.evidence.distributed.mod#lines:340-354",
+  "code.evidence.distributed.worktree#lines:2011-2021",
+  "code.evidence.distributed.worktree#lines:2080-2119",
+  "code.evidence.distributed.worktree#lines:2121-2128",
+  "code.evidence-ledger.record#lines:174-177",
+  "test.evidence-cli.distributed#lines:1097-1138",
+  "test.evidence-cli.distributed#lines:447-528",
+  "test.evidence-cli.distributed#lines:1600-1697",
 ]
 note = "Branches as named lines with a fixed `main` line and random lines for created branches, listing of own, fetched, and `main` branches without deleted ones, creation that first records changed evidence files and is refused for invalid, known, or forked names, and deletion that only hides the name, as the Branches section and the branch code define and the tests verify."
 
@@ -58,9 +57,8 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:501-516",
-  "code.evidence.distributed.worktree#lines:1412-1456",
-  "code.evidence.distributed.mod#lines:287-299",
+  "code.evidence.distributed.worktree#lines:487-502",
+  "code.evidence.distributed.mod#lines:335-354",
 ]
 note = "`user.name` is the author of the `define` records captured before branching, `branch.NAME.remote` restricts which records advance a branch but not the listed names, and `branch` never connects to peers, as the configuration and branch code show."
 
@@ -69,8 +67,8 @@ id = "output"
 at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:78-135",
-  "test.evidence-cli.distributed#lines:1046-1095",
+  "code.evidence-cli.commands#lines:61-114",
+  "test.evidence-cli.distributed#lines:1097-1138",
 ]
 note = "Listing prints `* NAME` or `  NAME` per branch and, with `--json`, the `branches` key with `current` and `names`; creating and deleting print nothing, as the CLI's `branch` arm prints and the listing test checks."
 
@@ -79,10 +77,10 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.main#lines:45-61",
-  "code.evidence.distributed.mod#lines:354-362",
-  "code.evidence.distributed.worktree#lines:1800-1845",
-  "test.evidence-cli.distributed#lines:1046-1095",
+  "code.evidence-cli.main#lines:52-67",
+  "code.evidence.distributed.mod#lines:404-414",
+  "code.evidence.distributed.worktree#lines:2080-2128",
+  "test.evidence-cli.distributed#lines:1097-1138",
 ]
 note = "Every refusal of `branch` is an error, which the CLI maps to exit status 2; the tests show an existing name and the current branch refused with 2."
 
@@ -91,13 +89,13 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence-cli.commands#lines:78-135",
-  "code.evidence-cli.commands#lines:260-270",
-  "code.evidence.distributed.worktree#lines:1711-1720",
-  "code.evidence.distributed.worktree#lines:1800-1845",
-  "code.evidence.distributed.mod#lines:354-362",
-  "test.evidence-cli.distributed#lines:1046-1095",
-  "test.evidence-cli.distributed#lines:400-481",
+  "code.evidence-cli.commands#lines:61-114",
+  "code.evidence-cli.commands#lines:284-354",
+  "code.evidence.distributed.worktree#lines:2011-2021",
+  "code.evidence.distributed.worktree#lines:2080-2128",
+  "code.evidence.distributed.mod#lines:404-414",
+  "test.evidence-cli.distributed#lines:1097-1138",
+  "test.evidence-cli.distributed#lines:447-528",
 ]
 note = "The transcripts show the moving current-branch marker, a branch listed after `update --branch` fetched it, deletion refused for the current branch, an invalid name, and a bare peer that lists but cannot create, which the listing, fetching, and worktree-requirement code produce and the tests verify."
 

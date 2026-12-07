@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-5"
+at = "lines:1-4"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.interfaces#heading:## Extensions",
@@ -17,7 +17,7 @@ note = "Top-anchored: `evidence assess` is the separately installed Extension `e
 [[evidence]]
 id = "name"
 at = "heading:## Name"
-from = ["spec.verification#lines:1-10", "code.evidence-assess.main#lines:14-19"]
+from = ["spec.verification#lines:1-10", "code.evidence-assess.main#lines:14-48"]
 note = "The one-line description matches the CLI binary's `about` text."
 
 [[evidence]]
@@ -28,34 +28,34 @@ from = [
   "spec.verification#heading:## Coverage as a Check",
   "spec.verification#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.main#lines:14-93",
-  "code.evidence-assess.coverage#lines:22-50",
+  "code.evidence-assess.coverage#lines:22-45",
 ]
 note = "The three subcommands (`verify`, `coverage`, `decision`) and global options match the clap declarations."
 
 [[evidence]]
 id = "description-overview-and-verify"
-at = "lines:27-65"
+at = "lines:27-64"
 from = [
   "agents#heading:### Verification of Evidence Correctness",
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## External Re-examination",
-  "code.evidence-assess.lib#lines:218-507",
-  "code.evidence.assessment#lines:16-159",
+  "code.evidence-assess.lib#lines:218-505",
+  "code.evidence.assessment#lines:15-156",
   "schema.asse",
 ]
 note = "Describes the three-part model (`verify`, `coverage`, `decision`), `<subject>.asse` as a minimal evaluation report without HTTP logs or prose, snapshot retention without mutating Subject Ledger history, and external re-examination outside `evidence-assess`."
 
 [[evidence]]
 id = "description-coverage-and-decision"
-at = "lines:66-88"
+at = "lines:66-87"
 from = [
   "spec.verification#heading:## Counted Lines",
   "spec.verification#heading:## Claim Coverage",
   "spec.verification#heading:## Usage Coverage",
   "spec.verification#heading:## Broad Ranges",
   "spec.verification#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.coverage#lines:51-72",
-  "code.evidence-assess.lib#lines:509-568",
+  "code.evidence-assess.coverage#lines:47-70",
+  "code.evidence-assess.lib#lines:509-565",
 ]
 note = "Stateless `coverage` (claim, `--used`, `--broad`) and stateless `decision` (including `<pair>#<entry>`) never write `.asse` files."
 
@@ -64,20 +64,20 @@ id = "description-providers"
 at = "heading:### Decision API Providers"
 from = [
   "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.adapter#lines:49-256",
-  "test.evidence-assess.unit.adapter#lines:18-149",
-  "test.evidence-assess.cli#lines:145-294",
+  "code.evidence-assess.adapter#lines:33-253",
+  "test.evidence-assess.unit.adapter#lines:17-148",
+  "test.evidence-assess.cli#lines:144-293",
 ]
 note = "The provider table of default models, endpoints, and header-only credential environment variables matches the specification and adapter implementation."
 
 [[evidence]]
 id = "options"
-at = "lines:108-153"
+at = "lines:108-152"
 from = [
   "spec.verification#heading:## Coverage as a Check",
   "spec.verification#heading:## Evaluating Citation Correctness",
   "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.main#lines:20-93",
+  "code.evidence-assess.main#lines:20-92",
   "code.evidence-assess.lib#lines:162-216",
 ]
 note = "Global options (`-C`, `--provider`, `--endpoint`, `--model`, `--api-key-env`, `--jobs`, `--timeout`, `--json`, `--allow-confidential`) and `verify` flags (`--record`, `--output`, `--no-coverage`, `--no-decision`, `--min`, `--narrow-min`, `--disallow-broad`, `--questions-per-request`)."
@@ -89,8 +89,8 @@ from = [
   "spec.verification#heading:## Broad Ranges",
   "spec.verification#heading:## Coverage as a Check",
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence-assess.coverage-config#lines:12-270",
-  "test.evidence-assess.records#lines:476-572",
+  "code.evidence-assess.coverage-config#lines:9-270",
+  "test.evidence-assess.records#lines:476-573",
 ]
 note = "`[extensions.assess.coverage]`, `[extensions.assess.decision]`, and per-subject `[meta.assess]` overrides."
 
@@ -100,7 +100,7 @@ at = "heading:## Exit Status"
 from = [
   "spec.verification#heading:## Exit Statuses",
   "code.evidence-assess.main#lines:95-104",
-  "test.evidence-assess.cli#lines:145-378",
+  "test.evidence-assess.cli#lines:144-377",
 ]
 note = "`0` when all checks pass, `1` when thresholds/broadness/verdicts/refusals fail, and `2` on invalid input, configuration, confidentiality, or transport errors."
 

@@ -11,7 +11,7 @@ note = "A scanner that keeps byte positions, so the selected value is returned w
 
 [[evidence]]
 id = "scanner-basics"
-at = "lines:16-41"
+at = "lines:16-39"
 from = "spec.interfaces#heading:## Selectors"
 note = "Whitespace, lookahead, and the error for a document that is not JSON."
 
@@ -29,41 +29,41 @@ note = "Skips one JSON value and returns its source range. Unspecified: numbers 
 
 [[evidence]]
 id = "child"
-at = "lines:227-280"
+at = "lines:227-279"
 from = "spec.interfaces#heading:## Selectors"
 note = "Moves to the member or array element named by one pointer token; array indexes with leading zeros name nothing. Unspecified: with duplicate member names the first is taken instead of failing as ambiguous."
 
 [[evidence]]
 id = "tokens"
-at = "lines:244-268"
+at = "lines:289-318"
 from = "spec.interfaces#heading:## Selectors"
 note = "Splits an RFC 6901 pointer into tokens, decoding `~0` and `~1`, and rejects malformed pointers."
 
 [[evidence]]
 id = "resolve"
-at = "lines:270-291"
+at = "lines:320-343"
 from = "spec.interfaces#heading:## Selectors"
 note = "Resolves a pointer to the byte range of the value it names, or fails when it names nothing."
 
 [[evidence]]
 id = "test-locates-values"
-at = "lines:293-318"
+at = "lines:345-356"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.json#lines:42-110",
-  "code.span-select.json#lines:186-242",
-  "code.span-select.json#lines:244-291",
+  "code.span-select.json#lines:43-111",
+  "code.span-select.json#lines:227-279",
+  "code.span-select.json#lines:289-343",
 ]
 note = "Checks values at nested pointers, escaped tokens, escaped member names, and the empty pointer."
 
 [[evidence]]
 id = "test-missing-and-invalid"
-at = "lines:320-336"
+at = "lines:387-402"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.json#lines:186-242",
-  "code.span-select.json#lines:244-268",
-  "code.span-select.json#lines:112-184",
+  "code.span-select.json#lines:227-279",
+  "code.span-select.json#lines:289-318",
+  "code.span-select.json#lines:113-225",
 ]
 note = "Checks that missing elements, leading zeros, malformed pointers, and truncated documents fail."
 

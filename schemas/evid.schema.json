@@ -169,7 +169,7 @@
         },
         {
           "items": {
-            "$ref": "#/$defs/Reference"
+            "$ref": "#/$defs/Ground"
           },
           "type": "array"
         },
@@ -180,7 +180,35 @@
           "type": "object"
         }
       ],
-      "description": "One reference, a list of references, or a map of named references (for automated commands)."
+      "description": "One reference, a list of references and queries, or a map of named references (for automated commands)."
+    },
+    "GraphQuery": {
+      "additionalProperties": false,
+      "description": "A GQL query over the evidence graph whose `RETURN` selects `Evidence` or `Claim` nodes\n(manual entries only).",
+      "properties": {
+        "query": {
+          "description": "GQL text.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "Ground": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GraphQuery",
+          "description": "A space of knowledge: whatever the query selects."
+        },
+        {
+          "$ref": "#/$defs/Reference",
+          "description": "One piece of knowledge."
+        }
+      ],
+      "description": "One element of a `from` list."
     },
     "Interval": {
       "description": "Duration such as `30m`, `6h`, `1d`, `2weeks`.",

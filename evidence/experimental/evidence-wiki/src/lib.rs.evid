@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "crate-doc"
-at = "lines:1-15"
+at = "lines:1-35"
 from = [
   "spec.extensions#heading:### Pages",
   "spec.extensions#heading:### Static Site and Server",
@@ -15,7 +15,7 @@ note = "The Wiki renders included pairs as pages and adds publication, maintenan
 
 [[evidence]]
 id = "modules"
-at = "lines:18-35"
+at = "lines:17-31"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.extensions#heading:## The Wiki",
@@ -27,8 +27,8 @@ id = "extension"
 at = "lines:37-49"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "code.evidence.extension#lines:9-19",
-  "code.evidence-wiki.wiki#lines:206-214",
+  "code.evidence.extension#lines:4-20",
+  "code.evidence-wiki.wiki#lines:205-214",
 ]
 note = "The wiki extension opens a Wiki in the caller directory."
 

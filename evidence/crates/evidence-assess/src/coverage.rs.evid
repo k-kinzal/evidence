@@ -5,50 +5,50 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-20"
+at = "lines:14-20"
 from = "spec.verification#heading:## Coverage as a Check"
 note = "Module doc, imports of the assessment report types, the exit status of a failed check, and the context shared by the reports."
 
 [[evidence]]
 id = "coverage-options"
-at = "lines:22-54"
+at = "lines:22-45"
 from = [
   "spec.verification#heading:## Coverage as a Check",
   "spec.verification#heading:## Usage Coverage",
 ]
-note = "Targets and the options --used, --from, --files, --broad, --min, --lines, --requirements and --revision."
+note = "Targets and the options --used, --from, --files, --broad, --min, and --lines."
 
 [[evidence]]
 id = "choose-report"
-at = "lines:56-88"
+at = "lines:47-72"
 from = "spec.verification#heading:## Coverage as a Check"
-note = "Chooses the report: requirement coverage of exactly one target, broad ranges, usage coverage, claim coverage in detail for a target that selects one pair, and otherwise one row per pair with a total."
+note = "Chooses the report: broad ranges, usage coverage, coverage in detail for a target that selects one pair, and otherwise one row per pair with a total."
 
 [[evidence]]
 id = "claim-coverage-detail"
-at = "lines:90-180"
+at = "lines:74-151"
 from = [
   "spec.verification#heading:## Claim Coverage",
   "spec.verification#heading:## Counted Lines",
   "spec.verification#heading:## Coverage as a Check",
 ]
-note = "Claim coverage of one pair: backed and by-claims shares with and without broad claims, counts, a note when coverage is of an adopted version the working file differs from, broad ranges, segments or every line, per-claim states, and unresolved primary and scope entries; fails below --min."
+note = "Coverage of one pair: the matched share with and without broad entries, counts, a note when coverage is of an adopted version the working file differs from, broad ranges, segments or every line, and the state of each entry; fails below --min."
 
 [[evidence]]
 id = "percent-format"
-at = "lines:182-184"
+at = "lines:153-155"
 from = "spec.verification#heading:## Coverage as a Check"
 note = "Formats a share as a percentage for the report rows."
 
 [[evidence]]
 id = "print-broad"
-at = "lines:186-208"
+at = "lines:157-172"
 from = "spec.verification#heading:## Broad Ranges"
-note = "Prints one broad range: the claim, the selected file and lines, the share of counted lines, and the reason when acknowledged."
+note = "Prints one broad range: the entry, the selected file and lines, and the share of counted lines."
 
 [[evidence]]
 id = "several-pairs"
-at = "lines:210-307"
+at = "lines:179-277"
 from = [
   "spec.verification#heading:## Coverage as a Check",
   "spec.verification#heading:## Claim Coverage",
@@ -58,7 +58,7 @@ note = "Claim coverage of several pairs as one row each and a total over all cou
 
 [[evidence]]
 id = "usage-report"
-at = "lines:309-469"
+at = "lines:279-441"
 from = [
   "spec.verification#heading:## Usage Coverage",
   "spec.verification#heading:## Broad Ranges",
@@ -68,28 +68,22 @@ note = "Usage coverage of the targets, optionally restricted to the claims of --
 
 [[evidence]]
 id = "broad-report"
-at = "lines:471-536"
+at = "lines:443-523"
 from = [
   "spec.verification#heading:## Broad Ranges",
   "spec.verification#heading:## Coverage as a Check",
 ]
-note = "Lists the broad claim ranges of the targets and broad citations of them with the configured share and minimum, failing when one is not acknowledged. Pairs whose coverage or usage cannot be computed are silently left out."
-
-[[evidence]]
-id = "requirement-report"
-at = "lines:537-584"
-from = "spec.verification#heading:## Coverage as a Check"
-note = "Requirement coverage of one pair, in its present version or a given revision: the matched share and each requirement's state with the claims satisfying it; fails below --min."
+note = "Lists the broad ranges of the targets and broad citations of them with the configured share and minimum. It fails when one exists or a pair cannot be counted, leaving out subjects that are not text."
 
 [[evidence]]
 id = "short-id"
-at = "lines:586-589"
+at = "lines:525-528"
 from = "spec.verification#heading:## Claim Coverage"
 note = "Shortens a version ID for the report headers."
 
 [[evidence]]
 id = "color-styles"
-at = "lines:591-612"
+at = "lines:530-614"
 from = "spec.interfaces#heading:### Global Options"
 note = "Styles and the output context: colors only on a terminal and never when NO_COLOR is set. The Extension has no --color option."
 

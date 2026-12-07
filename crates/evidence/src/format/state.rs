@@ -2,7 +2,7 @@
 //!
 //! Records adopted content, successful runs, failed attempts, and evidence pins.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use evidence_ledger::objects::ObjectId;
@@ -263,6 +263,22 @@ pub struct PinRecord {
     /// The version of each referenced ground.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub evidence: Vec<PinnedReference>,
+    /// What the queries of the entry selected.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub selected: BTreeSet<PinnedTarget>,
+}
+
+/// Evidence, or one of its manual entries, selected by a query.
+#[derive(
+    Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(deny_unknown_fields)]
+pub struct PinnedTarget {
+    /// Ledger evidence id.
+    pub id: String,
+    /// Key of the manual entry (`None`: the evidence file itself).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entry: Option<String>,
 }
 
 /// The subject side of a pin.

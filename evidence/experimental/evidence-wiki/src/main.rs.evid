@@ -38,11 +38,11 @@ note = "The search command with category, tag, and path filters, and the grep co
 id = "commands-show-new"
 at = "lines:125-167"
 from = ["spec.extensions#heading:#### Tools for Agents", "spec.extensions#heading:### Pages"]
-note = "The show command, which reads a page like read_page, and the new command, which writes a page with its evidence file and `[wiki]` table."
+note = "The show command, which reads a page like read_page, and the new command, which writes a page with its evidence file and `[meta.wiki]` table."
 
 [[evidence]]
 id = "commands-agents-skills-mcp-tool"
-at = "lines:168-220"
+at = "lines:168-219"
 from = [
   "spec.extensions#heading:#### The Scheduler",
   "spec.extensions#heading:#### Skills",
@@ -88,7 +88,7 @@ note = "Shows a page through the read_page tool, and creates a page and its evid
 
 [[evidence]]
 id = "run-agents"
-at = "lines:426-477"
+at = "lines:425-477"
 from = [
   "spec.extensions#heading:#### The Scheduler",
   "spec.extensions#heading:#### Setting Up a Wiki",
@@ -103,7 +103,7 @@ note = "Lists the embedded skills, or installs them into .claude/skills, keeping
 
 [[evidence]]
 id = "run-mcp-and-tool"
-at = "lines:507-523"
+at = "lines:507-530"
 from = "spec.extensions#heading:#### Tools for Agents"
 note = "Serves MCP over stdio, lists the tools, or runs one tool with JSON arguments from the shell."
 

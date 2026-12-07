@@ -11,7 +11,7 @@ note = "Record individual elapsed times with explicit fixture sizes and a separa
 
 [[evidence]]
 id = "core-workloads"
-at = "lines:157-333"
+at = "lines:157-335"
 from = [
   "code.evidence.project",
   "spec.model#heading:## The Knowledge Graph",
@@ -22,7 +22,7 @@ note = "Exercise graph reads, citations, updates, pins, and restoration using th
 
 [[evidence]]
 id = "ledger-workloads"
-at = "lines:335-473"
+at = "lines:337-475"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## Participants and Synchronization",

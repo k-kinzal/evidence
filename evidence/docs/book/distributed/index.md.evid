@@ -20,9 +20,9 @@ from = [
   "agents#heading:#### Decentralization",
   "agents#heading:#### History",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-ledger.fs#lines:33-56",
-  "code.evidence.distributed.worktree#lines:706-754",
-  "test.evidence-cli.distributed#lines:781-892",
+  "code.evidence-ledger.fs#lines:32-55",
+  "code.evidence.distributed.worktree#lines:675-722",
+  "test.evidence-cli.distributed#lines:835-943",
 ]
 note = "A transfer only adds records, the receiver decides what to adopt, and concurrent versions are joined by the next update with a `merge` or `conflict` record, as the Ledger states and the update's integration implements."
 
@@ -32,7 +32,6 @@ at = "lines:17-21"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.reproduction#heading:## What a Record Offers",
-  "code.evidence.distributed.worktree#lines:1311-1341",
 ]
 note = "Acquired content never travels between peers; each participant runs the acquisition itself, as the Ledger's structure-without-content rule and the capture of acquisition records implement."
 

@@ -9,7 +9,7 @@ at = "lines:1-11"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.extensions#heading:## The Daemon",
-  "code.evidence.distributed.mod#lines:96-187",
+  "code.evidence.distributed.mod#lines:156-239",
   "code.evidence.format.config#lines:94-108",
   "code.evidence-cli.cli#lines:51-57",
   "doc.reference.evidence-update#lines:1",

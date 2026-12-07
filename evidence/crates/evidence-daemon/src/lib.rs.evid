@@ -6,16 +6,12 @@ visibility = "public"
 [[evidence]]
 id = "serve"
 at = "lines:1-39"
-from = [
-  "spec.extensions#heading:## The Daemon",
-  "code.evidence.extension#lines:9-19",
-  "code.evidence.distributed.mod#lines:35-44",
-]
+from = ["spec.extensions#heading:## The Daemon", "code.evidence.extension#lines:4-20"]
 note = "Resolve the caller directory and use Core to serve the project Ledger in the foreground on the requested address."
 
 [[evidence]]
 id = "listener-policy"
-at = "lines:14-53"
+at = "lines:13-55"
 from = [
   "spec.extensions#heading:### Boundary of the Core",
   "spec.extensions#heading:### Pushing Records",

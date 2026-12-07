@@ -119,7 +119,7 @@ impl<'a> Provenance<'a> {
         for entry in pair.file.citations() {
             if let Some(Selector::Json(pointer)) = &entry.at
                 && entries.contains(pointer)
-                && !entry.from.is_empty()
+                && !entry.from.refs().is_empty()
                 && entry.from.refs().iter().all(|r| is_external(pair, r))
             {
                 manual.entry(pointer.clone()).or_default().push(entry);

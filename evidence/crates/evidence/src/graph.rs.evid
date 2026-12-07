@@ -1,0 +1,18 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.evidence.graph"
+subject = "../../../../crates/evidence/src/graph.rs"
+visibility = "public"
+
+[evidence]
+id = "knowledge-graph"
+from = [
+  "agents#heading:## Architecture",
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.interfaces#heading:### Claims and Citations",
+  "spec.extensions#heading:### Boundary of the Core",
+]
+note = "Builds the property graph of the loaded definitions, evaluates GQL over it, and selects the pairs and manual entries a query in `from` names. Queries in `from` see only declared edges; their selections are the `SELECTS` edges."
+
+[meta]
+title = "crates/evidence/src/graph.rs"
+tags = ["code"]

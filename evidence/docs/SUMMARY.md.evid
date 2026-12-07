@@ -15,7 +15,6 @@ at = "lines:6-15"
 from = [
   "doc.book.getting-started.index#lines:1",
   "doc.book.getting-started.summary#lines:1",
-  "doc.book.getting-started.about-version-control#lines:1",
   "doc.book.getting-started.what-is-evidence#lines:1",
   "doc.book.getting-started.command-line#lines:1",
   "doc.book.getting-started.installing#lines:1",
@@ -123,7 +122,7 @@ note = "Navigational: the Evidence and Git chapter."
 
 [[evidence]]
 id = "internals"
-at = "lines:56-64"
+at = "lines:56-63"
 from = [
   "doc.book.internals.index#lines:1",
   "doc.book.internals.summary#lines:1",

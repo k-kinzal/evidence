@@ -5,109 +5,103 @@ visibility = "public"
 
 [[evidence]]
 id = "test-module-header-and-fixture-loader"
-at = "lines:1-9"
-from = ["spec.interfaces#heading:### Keys by Concept", "code.evidence.format.document#lines:86-138"]
+at = "lines:1-11"
+from = ["spec.interfaces#heading:### Keys by Concept", "code.evidence.format.document#lines:76-113"]
 note = "Imports the public format API and reads the evidence-file fixtures under tests/fixtures that the parsing tests feed to `parse`."
 
 [[evidence]]
 id = "test-parses-every-shape"
-at = "lines:11-40"
+at = "lines:13-43"
 from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence.format.document#lines:86-138",
-  "code.evidence.format.evid#lines:118-140",
-  "code.evidence.format.evid#lines:186-197",
+  "code.evidence.format.document#lines:76-113",
+  "code.evidence.format.evid#lines:91-117",
+  "code.evidence.format.evid#lines:531-538",
 ]
 note = "Source, derived, generated, and authored fixtures parse without diagnostics; a definition with a subject-writing production is produced, one without is editable."
 
 [[evidence]]
 id = "test-infers-subject-formats"
-at = "lines:42-70"
+at = "lines:45-73"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence.format.evid#lines:678-739",
+  "code.evidence.format.evid#lines:1016-1076",
 ]
 note = "Formats are inferred from the path case-insensitively (JSON, NDJSON as JSON Lines, TOML, Markdown, CSV as text), unknown extensions are binary, and a directory is a directory whatever its name; only text formats are line-addressable."
 
 [[evidence]]
-id = "test-claims-references-and-inputs"
-at = "lines:72-141"
-from = [
-  "spec.model#heading:## Claims and Citations",
-  "spec.interfaces#heading:### Claims and Citations",
-  "code.evidence.format.evid#lines:231-256",
-  "code.evidence.format.evid#lines:393-409",
-  "code.evidence.format.evid#lines:580-677",
-]
-note = "Claim citations, their selectors and fixed revisions, the stable reference key, the inputs of productions with `as` names, and namespace ownership of generated claim IDs are read as the definition declares them."
-
-[[evidence]]
-id = "test-schema-errors-have-lines-and-pointers"
-at = "lines:162-223"
-from = [
-  "spec.interfaces#heading:## Validation",
-  "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence.format.document#lines:66-81",
-  "code.evidence.format.document#lines:140-180",
-  "code.evidence.format.document#lines:205-224",
-  "code.evidence.format.diagnostic#lines:27-45",
-  "code.evidence.format.diagnostic#lines:47-66",
-  "code.evidence.format.diagnostic#lines:68-94",
-]
-note = "A schema violation is reported with code `schema`, its JSON Pointer, and its line; an invalid evidence ID gets an error explaining the allowed characters, both from the file rules and, when the schema already rejects the file, as the schema diagnostic at `/id` with the rule that IDs start with a letter or digit, alongside a schema error at the wrongly typed `subject` and a schema error at a malformed claims namespace explaining the dot-separated form."
-
-[[evidence]]
 id = "test-env-placeholders-allowed-in-commands-not-locators"
-at = "lines:225-267"
-from = [
-  "spec.interfaces#heading:### Placeholders",
-  "spec.updating#heading:## What a Run Sees",
-  "code.evidence.format.document#lines:491-612",
-]
-note = "`{env.NAME}` in `run` and `{locator.KEY}` in `reconstruct` are accepted, while `{env.NAME}` in a fixed locator value is one `placeholder` error at that value, explaining that environment variables may hold secrets."
+at = "lines:151-191"
+from = ["spec.interfaces#heading:### Placeholders", "spec.updating#heading:## What a Run Sees"]
+note = "`{env.NAME}` in `run` and `{locate.KEY}` in `reproduce.run` are accepted, while `{env.NAME}` in a fixed locator value is one `placeholder` error at that value, explaining that environment variables may hold secrets."
 
 [[evidence]]
-id = "test-unknown-fields-and-production-rules"
-at = "lines:269-292"
-from = [
-  "spec.interfaces#heading:### Keys by Concept",
-  "spec.interfaces#heading:### One Subject per File",
-  "spec.interfaces#heading:### Productions",
-  "code.evidence.format.document#lines:253-442",
-]
-note = "Unknown top-level keys (including the removed `kind`) are schema errors, two subject writers are a `subject-writers` error, and a claims-writing production without a namespace is an error."
+id = "test-entries-references-and-commands"
+at = "lines:75-105"
+from = ["spec.interfaces#heading:### Claims and Citations", "spec.interfaces#heading:### Productions"]
+note = "Entries written by hand, their selectors and fixed revisions, reference keys, the command that produces a subject, and the names of its inputs."
 
 [[evidence]]
-id = "test-claim-rules"
-at = "lines:294-308"
-from = [
-  "spec.interfaces#heading:### Claims and Citations",
-  "code.evidence.format.document#lines:442-490",
-]
-note = "A claim without citations is a `claim` error at its line, and a repeated claim ID is a `duplicate` error at the second claim."
+id = "test-schema-url"
+at = "lines:107-126"
+from = "spec.interfaces#heading:### Keys by Concept"
+note = "A definition without `$schema` or with another URL is rejected."
 
 [[evidence]]
-id = "test-misconfigured-productions-located-at-fields"
-at = "lines:396-435"
-from = [
-  "spec.interfaces#heading:## Validation",
-  "spec.interfaces#heading:### One Subject per File",
-  "spec.interfaces#heading:### Productions",
-  "spec.interfaces#heading:### Placeholders",
-  "code.evidence.format.document#lines:236-264",
-  "code.evidence.format.document#lines:253-442",
-  "code.evidence.format.document#lines:442-490",
-  "code.evidence.format.document#lines:491-612",
-]
-note = "Every file rule violation in one definition (subject naming the evidence file, repeated outputs, namespace without claims, self input, duplicate input names, `satisfies` on inputs, empty program, reconstruct without acquisition, unknown placeholders, duplicate names and requirement IDs, empty `satisfies`) is an error at its file, line, and JSON Pointer."
+id = "test-errors-have-lines-and-pointers"
+at = "lines:128-149"
+from = "spec.interfaces#heading:## Validation"
+note = "A wrong type is a `schema` error, and an invalid ID is reported with its line and pointer."
 
 [[evidence]]
-id = "test-definitions-reject-embedded-state"
+id = "test-unknown-fields-and-command-rules"
+at = "lines:193-223"
+from = ["spec.interfaces#heading:### Keys by Concept", "spec.interfaces#heading:### Productions"]
+note = "Unknown keys are schema errors, two producers of one subject are refused, and an unused command draws a warning."
+
+[[evidence]]
+id = "test-entry-rules"
+at = "lines:225-245"
+from = "spec.interfaces#heading:### Claims and Citations"
+note = "An entry without grounds and a repeated entry ID are errors."
+
+[[evidence]]
+id = "test-embedded-state"
 at = "lines:247-260"
-from = ["spec.model#heading:## Pieces of Knowledge", "code.evidence.format.schema#lines:14-58"]
-note = "A definition or member file carrying a `[state]` table is rejected with a message naming `state`, since recorded state lives in `.evidence/`."
+from = "spec.interfaces#heading:## The Evidence File"
+note = "A definition carrying `[state]` is rejected with a message naming it."
+
+[[evidence]]
+id = "test-subject-paths-and-rendering"
+at = "lines:262-294"
+from = "spec.interfaces#heading:### One Subject per File"
+note = "Paths of subjects and evidence files follow from each other, and every fixture survives being written and read again."
+
+[[evidence]]
+id = "test-meta-and-inspection"
+at = "lines:296-322"
+from = "spec.extensions#heading:### Boundary of the Core"
+note = "The inspected definition leaves out `[meta]`, and the written one keeps it."
+
+[[evidence]]
+id = "test-published-schemas"
+at = "lines:324-359"
+from = "spec.interfaces#heading:## Validation"
+note = "The generated schemas carry their IDs and equal the committed files."
+
+[[evidence]]
+id = "test-configuration-defaults"
+at = "lines:361-394"
+from = "spec.interfaces#heading:## Configuration"
+note = "Unset settings are not written, and set ones survive being written and read again."
+
+[[evidence]]
+id = "test-diagnostic-codes"
+at = "lines:396-435"
+from = "spec.interfaces#heading:## Validation"
+note = "Schema, duplicate, syntax, placeholder, and version problems have their own codes."
 
 [meta]
 title = "crates/evidence/tests/format.rs"

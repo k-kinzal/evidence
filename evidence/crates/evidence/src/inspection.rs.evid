@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "reader"
-at = "lines:8-162"
+at = "lines:7-39"
 from = [
   "spec.extensions#heading:### Boundary of the Core",
   "spec.freshness#heading:## The Present Version",
@@ -14,7 +14,7 @@ note = "Resolves a subject or claim through one Core evidence reader."
 
 [[evidence]]
 id = "subject-files"
-at = "lines:165-255"
+at = "lines:171-262"
 from = ["spec.extensions#heading:### Boundary of the Core", "agents#heading:#### Identity"]
 note = "Exposes version identity, storage, text, and file paths using the same subject resolution."
 

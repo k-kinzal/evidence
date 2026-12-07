@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "test-sealed-metadata"
 at = "lines:1-28"
-from = ["spec.ledger#heading:## Confidentiality", "code.evidence-ledger.objects.cipher#lines:86-149"]
+from = ["spec.ledger#heading:## Confidentiality", "code.evidence-ledger.objects.cipher#lines:85-149"]
 note = "Checks that sealed metadata opens only with the same key and context, uses fresh nonces, and rejects truncation and tampering."
 
 [[evidence]]
@@ -15,8 +15,8 @@ at = "lines:30-64"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.cipher#lines:25-72",
-  "code.evidence-ledger.objects.cipher#lines:152-235",
+  "code.evidence-ledger.objects.cipher#lines:23-70",
+  "code.evidence-ledger.objects.cipher#lines:151-234",
 ]
 note = "Checks the frame layout, that both digests are returned, that the key is never printed, and that a damaged header is rejected without output."
 
@@ -26,8 +26,8 @@ at = "lines:66-113"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.cipher#lines:152-235",
-  "code.evidence-ledger.objects.cipher#lines:237-267",
+  "code.evidence-ledger.objects.cipher#lines:151-234",
+  "code.evidence-ledger.objects.cipher#lines:237-263",
 ]
 note = "Checks that a terminal read error aborts encryption, that a truncated object fails authentication, and that the same plaintext encrypts to different ciphertexts with the same plaintext identity."
 

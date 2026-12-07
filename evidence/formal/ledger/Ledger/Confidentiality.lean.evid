@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "policy-lattice-model"
-at = "lines:22-94"
+at = "lines:22-93"
 from = "spec.ledger#heading:## Confidentiality"
 note = "Defines `Visibility`, `DependencyVisibility`, full `propagateWithPolicy` (1-to-1 with Rust `propagate_with_policy`), wrapper `propagate`, and total orders `DepLe` and `ResultLe`."
 

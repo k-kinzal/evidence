@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "objects-module-surface"
-at = "lines:1-40"
+at = "lines:1-37"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",
@@ -14,7 +14,7 @@ note = "Declares and re-exports the content-addressed object store modules (`chu
 
 [[evidence]]
 id = "objects-error-types"
-at = "lines:42-83"
+at = "lines:39-83"
 from = "spec.ledger#heading:## The Object Store"
 note = "Defines typed object-store `Error` variants distinguishing missing objects, corruption, invalid inputs, and I/O errors."
 

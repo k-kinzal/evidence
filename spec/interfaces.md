@@ -137,7 +137,7 @@ not listed is an error, so a misspelt key cannot silently stop meaning anything.
 | confidentiality | `visibility` | optional: `"public"`, `"confidential"`, or `"local"`; omitted inherits from dependencies and `store.encryption` |
 | evidence | `evidence` | optional single `[evidence]` table or `[[evidence]]` array of tables (`id?`, `at?`, `from?`, `by?`, `note?`) |
 | generation | `commands` | optional `[commands.<name>]` command lifecycle definitions referenced by `evidence[].by` |
-| metadata | `meta` | optional generic `[meta]` table opaque to Evidence Core; ignored by freshness, graph edges, and command fingerprints |
+| metadata | `meta` | optional generic `[meta]` table opaque to Evidence Core; ignored by the freshness of its own pair and by fingerprints; a query can compare its values |
 
 #### Subject Schema Validation
 
@@ -270,7 +270,7 @@ Manual evidence entries are entries in `[evidence]` or `[[evidence]]` without `b
 |---|---|
 | `id` | optional entry identifier: letters, digits, `.`, `_`, `-`, starting with a letter or digit, at most 128 bytes |
 | `at` | optional selector narrowing the claimed part of the subject; omitted means the whole subject |
-| `from` | required for manual entries: one reference or a list of references (named maps are only for commands with `by`) |
+| `from` | required for manual entries: one reference or a list of references and queries (named maps are only for commands with `by`) |
 | `note` | optional explanation of why the grounds support the subject; part of the entry's fingerprint |
 
 Every manual entry in a file has a stable key: its explicit `id` if given, else its normalized
@@ -299,6 +299,23 @@ Target resolution follows a fixed order:
 A reference to an unknown target is an error (`unknown-ref`), unless it is fixed to a
 `revision`. A fixed revision names content rather than a live pair, and stays meaningful after
 the pair is removed.
+
+A **query** is a table `{ query = "..." }` in the list form of `from`. It is written in GQL and
+asked of the same graph that `evidence graph` shows, without its `SELECTS` edges. Every value it
+returns must be an `Evidence` node (a pair) or a `Claim` node (a manual entry), so `RETURN`
+decides whether a new file or a new entry counts as an addition. `LIMIT` is rejected, because it
+would choose a part of the space for reasons unrelated to its meaning. A query that cannot be
+evaluated makes its entry broken (`query-invalid`). One that selects nothing draws a warning
+(`query-empty`), because a misspelt property also matches nothing.
+
+| Space | Query |
+|---|---|
+| every entry that cites `req` | `MATCH (c:Claim)-[:CITES]->(:Evidence {id: 'req'}) RETURN c` |
+| every pair whose subject is under `docs/adr` | `MATCH (e:Evidence) WHERE 'docs/adr' IN e.dirs RETURN e` |
+| every pair its author marked | `MATCH (e:Evidence) WHERE 'auth' IN e.meta.tags RETURN e` |
+
+Core gives no meaning to `[meta]`. A query compares the values it names, as a `json` selector
+picks a value out of a document Core does not understand. An entry with `by` cannot use a query.
 
 ### Durations
 
@@ -413,8 +430,8 @@ flowchart LR
 | Layer | Checks | Examples of codes |
 |---|---|---|
 | schema | TOML syntax; the published JSON Schema (`evid.schema.json`): required `"$schema"` and unknown keys, types, shorthand and object forms of selectors and references, line ranges, durations, snapshot IDs | `toml`, `schema` |
-| file rules | rules within one file that a schema cannot express: supported `$schema` URL, valid IDs, `subject` not ending in `.evid`, single automated subject producer, `at` forbidden with `by`, `from` required for manual entries, named `from` only with `by`, unique entry keys and input names, known `by` commands, `reproduce.locate` required for `reproduce.run`, valid placeholders | `version`, `id`, `subject`, `evidence`, `command`, `command-unused`, `duplicate`, `subject-writers`, `reproduce-locate`, `reproduce-placeholder`, `placeholder`, `reference`, `run` |
-| project rules | rules involving other files and present content: unique IDs/aliases and subjects, known references, no self-input, acyclic command inputs, valid subject schemas, resolvable claims, programs on `PATH` | `duplicate-id`, `duplicate-subject`, `unknown-ref`, `self-input`, `cycle`, `schema-file`, `schema-definition`, `subject-schema`, `claim-broken`, `program-not-found`, `missing-subject`, `input-not-ready` |
+| file rules | rules within one file that a schema cannot express: supported `$schema` URL, valid IDs, `subject` not ending in `.evid`, single automated subject producer, `at` forbidden with `by`, `from` required for manual entries, named `from` only with `by`, queries only without `by`, unique entry keys and input names, known `by` commands, `reproduce.locate` required for `reproduce.run`, valid placeholders | `version`, `id`, `subject`, `evidence`, `command`, `command-unused`, `duplicate`, `subject-writers`, `reproduce-locate`, `reproduce-placeholder`, `placeholder`, `reference`, `run` |
+| project rules | rules involving other files and present content: unique IDs/aliases and subjects, known references, no self-input, acyclic command inputs, valid subject schemas, resolvable claims, programs on `PATH` | `duplicate-id`, `duplicate-subject`, `unknown-ref`, `self-input`, `cycle`, `schema-file`, `schema-definition`, `subject-schema`, `claim-broken`, `program-not-found`, `missing-subject`, `input-not-ready`, `query-empty` |
 
 The JSON Schemas in `schemas/` are generated from the types Core reads, so an editor that
 validates against them and Evidence agree on what is well formed.
@@ -525,8 +542,7 @@ has the same semantics as the default values.
 `project()` opens a Core `Project`, which exposes typed operations for reading and changing
 evidence. The client uses the same directory for initialization, cloning, status, and graph
 inspection. Status returns structured findings. Graph inspection returns nodes and edges, an
-optional GQL result table, and any compiler warnings. Graph properties describe the Core
-model. Extensions read opaque metadata from `[meta]` in portable `.evid` definitions and from
+optional GQL result table, and any query warnings. Extensions read opaque metadata from `[meta]` in portable `.evid` definitions and from
 `[extensions.NAME]` in configuration, as described in
 [Boundary of the Core](extensions.md#boundary-of-the-core).
 

@@ -15,13 +15,13 @@ note = "The browser script uses the root and live-mode data attributes and posts
 
 [[evidence]]
 id = "search-terms"
-at = "lines:37-47"
+at = "lines:37-46"
 from = "spec.extensions#heading:### Search and Grep"
 note = "Splits a query into lower-cased terms at whitespace while keeping \"quoted phrases\" together."
 
 [[evidence]]
 id = "local-search"
-at = "lines:48-89"
+at = "lines:48-88"
 from = [
   "spec.extensions#heading:### Search and Grep",
   "spec.extensions#heading:### Static Site and Server",
@@ -30,7 +30,7 @@ note = "Searches the index written with the static site: a page must contain eve
 
 [[evidence]]
 id = "search-page"
-at = "lines:90-133"
+at = "lines:90-132"
 from = [
   "spec.extensions#heading:### Search and Grep",
   "spec.extensions#heading:### Static Site and Server",
@@ -55,7 +55,7 @@ note = "Value comparison shared by tables, and sorting and filtering of rendered
 
 [[evidence]]
 id = "grid-filters-csv-and-column-kinds"
-at = "lines:230-264"
+at = "lines:230-262"
 from = "spec.extensions#heading:### Pages"
 note = "Helpers of the data grid: column filters (text, comparisons, regular expressions), CSV download of the rows shown, and right-aligning numeric columns."
 
@@ -81,13 +81,13 @@ note = "Applies the filters and sort to the rows and renders them page by page, 
 
 [[evidence]]
 id = "diagram-palette-and-mermaid"
-at = "lines:364-405"
+at = "lines:364-404"
 from = "spec.extensions#heading:### Rendering and Safety"
 note = "Draws fenced mermaid diagrams in the browser with the bundled library in strict security mode, in the colors of the page's stylesheet."
 
 [[evidence]]
 id = "graphviz-and-vega"
-at = "lines:406-462"
+at = "lines:406-460"
 from = "spec.extensions#heading:### Rendering and Safety"
 note = "Draws dot/graphviz blocks with the bundled Graphviz (WebAssembly) and Vega-Lite charts with the bundled Vega, evaluating chart expressions with the interpreter instead of `new Function`, as the Content Security Policy requires."
 
@@ -99,7 +99,7 @@ note = "Draws all diagrams, redraws them when the system theme changes, and type
 
 [[evidence]]
 id = "live-reload"
-at = "lines:511-522"
+at = "lines:511-521"
 from = "spec.extensions#heading:### Static Site and Server"
 note = "Only when served: polls the server's version and reloads an open page when the files changed, unless the reader is typing."
 

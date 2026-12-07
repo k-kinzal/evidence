@@ -89,9 +89,7 @@ from = "pending"
     assert_eq!(pending[0]["labels"], json!(["Unresolved"]));
     assert_eq!(pending[0]["props"], json!({"id": "pending"}));
     let spec = nodes.iter().find(|node| node["id"] == "spec").unwrap();
-    for key in ["meta", "wiki"] {
-        assert!(spec["props"].get(key).is_none(), "{spec:?}");
-    }
+    assert_eq!(spec["props"]["meta"], json!({"wiki": {"kind": "category"}}));
     let claim = nodes
         .iter()
         .find(|node| node["id"] == "review#claim:first")

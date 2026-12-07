@@ -61,7 +61,7 @@ impl Out {
     pub(crate) fn health(self, h: Health) -> String {
         let style = match h {
             Health::Ok => Style::Green,
-            Health::Due | Health::Stale | Health::Modified => Style::Yellow,
+            Health::Due | Health::Suspect | Health::Stale | Health::Modified => Style::Yellow,
             Health::Failed | Health::Missing | Health::Broken => Style::Red,
         };
         self.paint(format!("{:<8}", h.as_str()), style)

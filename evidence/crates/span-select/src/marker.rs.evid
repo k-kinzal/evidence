@@ -17,17 +17,17 @@ note = "Finds the line of the `span:NAME` marker and of the `/span:NAME` marker 
 
 [[evidence]]
 id = "resolve-range"
-at = "lines:36-53"
+at = "lines:36-52"
 from = "spec.interfaces#heading:## Selectors"
 note = "Fails when a marker is missing or the markers enclose no line, and otherwise selects the lines strictly between them."
 
 [[evidence]]
 id = "test-between-markers"
-at = "lines:55-65"
+at = "lines:55-78"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.marker#lines:13-35",
-  "code.span-select.marker#lines:36-53",
+  "code.span-select.marker#lines:36-52",
 ]
 note = "Checks that the lines strictly between the markers are selected."
 
@@ -39,8 +39,8 @@ note = "Checks that marker names do not match by prefix."
 
 [[evidence]]
 id = "test-missing-end"
-at = "lines:74-78"
-from = ["spec.interfaces#heading:## Selectors", "code.span-select.marker#lines:36-53"]
+at = "lines:74-77"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.marker#lines:36-52"]
 note = "Checks that a missing end marker fails."
 
 [meta]

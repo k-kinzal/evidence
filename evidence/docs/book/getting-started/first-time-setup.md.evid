@@ -18,15 +18,15 @@ at = "heading:## Where Configuration Lives"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Writing Configuration",
-  "code.evidence.layout#lines:14-19",
-  "code.evidence.layout#lines:27-45",
-  "code.evidence.layout#lines:82-100",
-  "code.evidence.layout#lines:187-198",
-  "code.evidence.layout#lines:308-324",
-  "code.evidence-cli.commands#lines:548-569",
-  "code.evidence-cli.commands#lines:570-580",
-  "test.evidence-cli.cli#lines:715-756",
-  "test.evidence-cli.cli#lines:758-840",
+  "code.evidence.layout#lines:13-18",
+  "code.evidence.layout#lines:26-54",
+  "code.evidence.layout#lines:124-139",
+  "code.evidence.layout#lines:289-300",
+  "code.evidence.layout#lines:412-427",
+  "code.evidence-cli.commands#lines:536-557",
+  "code.evidence-cli.commands#lines:498-580",
+  "test.evidence-cli.cli#lines:594-635",
+  "test.evidence-cli.cli#lines:637-717",
 ]
 note = "The global, project, and local layers with their paths and precedence, the targets of `config set` with `--global` and `--local`, the local file ignored through `.evidence/.gitignore`, and the output of `config path`."
 
@@ -38,9 +38,8 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
-  "code.evidence.pin#lines:110-119",
-  "code.evidence.distributed.worktree#lines:1412-1456",
-  "code.evidence-cli.commands#lines:455-483",
+  "code.evidence.pin#lines:124-133",
+  "code.evidence-cli.commands#lines:439-467",
 ]
 note = "`user.name` is recorded as the self-reported author of pins and records and shown by `evidence log`, and plays no part in identities or trust."
 
@@ -50,13 +49,13 @@ at = "heading:## Checking Your Settings"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### What Belongs in Configuration",
-  "code.evidence.layout#lines:126-185",
-  "code.evidence-cli.commands#lines:549-570",
-  "code.evidence-cli.commands#lines:571-580",
+  "code.evidence.layout#lines:165-198",
+  "code.evidence-cli.commands#lines:499-521",
+  "code.evidence-cli.commands#lines:523-535",
   "code.evidence.format.config#lines:53-63",
   "code.evidence.format.config#lines:65-83",
   "code.evidence.format.config#lines:94-108",
-  "test.evidence-cli.cli#lines:715-756",
+  "test.evidence-cli.cli#lines:594-635",
 ]
 note = "`config list --show-origin` prints each effective value with its layer and file, `config get` prints one value, and the other sections of configuration have usable defaults."
 

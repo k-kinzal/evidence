@@ -194,6 +194,7 @@ judgment itself.
 | the identity of the claimed part | detects a change of the claimed text |
 | for each reference, the resolved Ledger ID and version it resolved to | names the content that was cited |
 | for each reference of a part, the identity of the part | detects a change of exactly what was cited |
+| the Ledger ID, and the entry key if it is an entry, of everything the queries select | detects what is added to the space |
 | who pinned it and when | self-reported; never the basis for any decision |
 
 Shorthand and object forms of `at` and `from` normalize identically, so changing between
@@ -219,22 +220,24 @@ cite it something definite to be pinned against.
 
 ## The State of a Claim
 
-The definition of currency gives every manual evidence entry (claim) exactly one of three
+The definition of currency gives every manual evidence entry (claim) exactly one of four
 states, decided as follows.
 
 ```mermaid
 flowchart TD
-    start(["claim"]) --> found{"the claimed part and every cited part<br/>can be found in their present versions?"}
+    start(["claim"]) --> found{"the claimed part and every cited part<br/>can be found in their present versions,<br/>and every query can be evaluated?"}
     found -- no --> broken["<b>broken</b><br/>cannot be evaluated"]
     found -- yes --> pinned{"pinned?"}
     pinned -- no --> unjudged["<b>stale</b><br/>never judged"]
     pinned -- yes --> same{"definition, claimed part, and every cited part<br/>the same as the pin records?"}
     same -- no --> changed["<b>stale</b><br/>names each part that differs"]
-    same -- yes --> matched["<b>matched</b>"]
+    same -- yes --> added{"a query selects something<br/>the pin does not record?"}
+    added -- yes --> suspect["<b>suspect</b><br/>names each addition"]
+    added -- no --> matched["<b>matched</b>"]
 ```
 
 A claim is **broken** when the question cannot be asked at all, because the knowledge it names
-does not exist, a fixed revision is not available, a part cannot be located, or its shared
+does not exist, a fixed revision is not available, a part cannot be located, a query is invalid, or its shared
 encrypted pin record is unavailable in this worktree (`pin-locked`). A broken claim is neither
 current nor out of date, and it has to be repaired before anything can be said about it.
 
@@ -243,6 +246,13 @@ text has moved, and the pinned text can still be found in exactly one place, exa
 the whitespace around its lines, that place is offered as a suggestion (using `at = "lines:A-B"`
 or a heading/marker selector). It is never applied automatically, because only a person can
 tell whether the text that moved is the text that was meant.
+
+A **suspect** claim still rests on exactly what was judged, but its space has grown. Something
+that did not exist at the time of the judgment may change its conclusion, and only a person can
+tell whether it does. Nothing but an addition makes a claim suspect: knowledge that leaves the
+space, or changes within it, was already there to be considered, and knowledge whose content
+the claim depends on is cited. Pinning the claim again accepts the space as it is now. The
+entry's own pair is never part of its space.
 
 A **matched** claim is one whose judgment applies to the present. It does not mean that the
 claim is true, and no state of a claim depends on whether its citations support it. Examining
@@ -257,6 +267,8 @@ claim.
 | the `## Alice` section reworded | matched | stale: the claimed part changed |
 | a new section added above `## Total` | matched | matched |
 | the note of claim `alice` rewritten | matched | stale: the definition changed |
+| a query is added to claim `alice` | matched | stale: the definition changed |
+| a new entry enters the space that query selects, after a pin | matched | suspect: names the new entry |
 | `scores.csv` deleted | matched (`scores` itself is reported missing) | broken |
 
 ## The Currency of Generated Knowledge
@@ -309,7 +321,7 @@ working subject that violates its declared `schema` (`subject-schema`, which mar
 
 ```mermaid
 flowchart LR
-    ok --> due --> stale --> modified --> failed --> missing --> broken
+    ok --> due --> suspect --> stale --> modified --> failed --> missing --> broken
 ```
 
 The order expresses what has to be dealt with first. Knowledge that cannot be evaluated or
@@ -329,7 +341,8 @@ update has to do is made from the same facts that are reported as the state of t
 ## What Is Guaranteed
 
 These definitions give one guarantee in each direction. Whenever a claimed part, a cited part,
-or the definition of a manual evidence entry changes, the claim is no longer matched. Whenever
+or the definition of a manual evidence entry changes, or something is added to a space it
+names, the claim is no longer matched. Whenever
 the method or an input of generated knowledge changes, that knowledge is no longer current. No
 change to anything a judgment depends on can go unnoticed. Conversely, a change confined to
 content that no judgment depends on leaves every judgment in place, so every report of a change

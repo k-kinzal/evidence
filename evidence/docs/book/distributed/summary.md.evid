@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "what-you-can-do"
-at = "lines:1-11"
+at = "lines:1-12"
 from = [
   "doc.book.distributed.workflows#lines:1",
   "doc.book.distributed.contributing#heading:## The Model: Concurrent Versions Are Normal",
@@ -18,8 +18,8 @@ note = "Navigational: restates the workflows, the contributor's and maintainer's
 
 [[evidence]]
 id = "next-chapter"
-at = "lines:13-15"
-from = ["spec.verification#lines:1-11", "doc.book.tools.index#lines:1"]
+at = "lines:14-16"
+from = ["spec.verification#lines:1-10", "doc.book.tools.index#lines:1"]
 note = "Navigational: points to the chapter on Evidence Tools."
 
 [meta]

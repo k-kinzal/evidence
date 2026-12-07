@@ -7,148 +7,147 @@ visibility = "public"
 id = "intro"
 at = "lines:1-20"
 from = [
-  "spec.extensions#lines:49-58",
+  "spec.extensions#lines:88-97",
   "spec.extensions#heading:### Pages",
   "spec.extensions#heading:### Static Site and Server",
   "spec.extensions#heading:#### Setting Up a Wiki",
-  "code.evidence-wiki.lib#lines:1-15",
-  "code.evidence-wiki.wiki#lines:1-18",
-  "code.evidence-wiki.wiki#lines:25-43",
-  "code.evidence-wiki.wiki#lines:45-100",
+  "code.evidence-wiki.lib#lines:1-35",
+  "code.evidence-wiki.wiki#lines:1-20",
+  "code.evidence-wiki.wiki#lines:27-47",
+  "code.evidence-wiki.wiki#lines:49-102",
   "code.evidence-wiki.main#lines:52-86",
-  "code.evidence-wiki.scaffold#lines:85-158",
+  "code.evidence-wiki.scaffold#lines:85-149",
 ]
-note = "Introduces the wiki as an agent-maintained presentation of the project in which every pair is a page shown by its format, described by its evidence file and `[wiki]`, with nothing stored outside the project, and shows init, serve, build and an agent run; the Wiki section of the Extensions chapter defines this, and the crate docs, page model and commands implement it."
+note = "Introduces the wiki as an agent-maintained presentation of the project in which every pair is a page shown by its format, described by its evidence file and `[meta.wiki]`, with nothing stored outside the project, and shows init, serve, build and an agent run; the Wiki section of the Extensions chapter defines this, and the crate docs, page model and commands implement it."
 
 [[evidence]]
 id = "page-definition"
-at = "lines:22-41"
+at = "lines:22-43"
 from = [
   "spec.extensions#heading:### Pages",
   "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence.format.evid#lines:77",
-  "code.evidence-wiki.scaffold#lines:224-278",
-  "test.evidence-wiki.wiki#lines:1592-1648",
+  "code.evidence-wiki.scaffold#lines:215-270",
+  "test.evidence-wiki.wiki#lines:1599-1655",
 ]
-note = "A page's evidence file with the `[wiki]` keys kind, aliases, categories and hidden; the Pages section defines these keys, the format's WikiPage type validates them, and `new` writes them, as the page-creation test checks."
+note = "A page's evidence file with the `[meta.wiki]` keys kind, aliases, categories and hidden; the Pages section defines these keys, the wiki's page metadata type validates them, and `new` writes them, as the page-creation test checks."
 
 [[evidence]]
 id = "links"
-at = "lines:43-47"
+at = "lines:45-48"
 from = [
   "spec.extensions#heading:### Names and Links",
-  "code.evidence-wiki.wiki#lines:155-159",
-  "code.evidence-wiki.wiki#lines:302-352",
-  "code.evidence-wiki.wiki#lines:563-604",
+  "code.evidence-wiki.wiki#lines:160-164",
+  "code.evidence-wiki.wiki#lines:323-373",
+  "code.evidence-wiki.wiki#lines:615-655",
   "code.evidence-wiki.markdown#lines:524-588",
-  "test.evidence-wiki.wiki#lines:93-135",
+  "test.evidence-wiki.wiki#lines:100-142",
 ]
 note = "Link forms, name resolution ignoring case, `_` versus space and repeated spaces, and missing links shown red and leading to search; the Names and Links section defines resolution and missing names, the resolver and link rendering implement it, and the names-and-links test checks it."
 
 [[evidence]]
 id = "categories-and-tags"
-at = "lines:44-50"
+at = "lines:49-52"
 from = [
   "spec.extensions#heading:### Categories",
   "spec.extensions#heading:### Pages",
-  "code.evidence-wiki.wiki#lines:528-561",
-  "code.evidence-wiki.html#lines:1179-1232",
-  "code.evidence-wiki.html#lines:1234-1270",
-  "code.evidence-wiki.html#lines:1648-1677",
-  "test.evidence-wiki.wiki#lines:443-541",
+  "code.evidence-wiki.wiki#lines:581-611",
+  "code.evidence-wiki.html#lines:1158-1211",
+  "code.evidence-wiki.html#lines:1213-1249",
+  "code.evidence-wiki.html#lines:1676-1705",
+  "test.evidence-wiki.wiki#lines:453-554",
 ]
 note = "Categories declared by members and listed on the category page below its text, wanted categories, and tags from the evidence file listed on `tags.html`; the Categories and Pages sections define them, the category builder and the categories and tags pages implement them, and the category tree test checks them."
 
 [[evidence]]
 id = "search"
-at = "lines:51-52"
+at = "lines:53-54"
 from = [
   "spec.extensions#heading:### Search and Grep",
   "code.evidence-wiki.search#lines:82-109",
   "code.evidence-wiki.search#lines:111-135",
   "code.evidence-wiki.search#lines:218-246",
   "code.evidence-wiki.assets.wiki-js#lines:134-182",
-  "code.evidence-wiki.html#lines:1272-1281",
-  "test.evidence-wiki.wiki#lines:137-167",
+  "code.evidence-wiki.html#lines:1251-1260",
+  "test.evidence-wiki.wiki#lines:144-174",
 ]
 note = "The search box with suggestions and the results page, requiring every word and keeping quoted phrases together; the Search and Grep section defines this, the search module and client script implement it, and the search test checks it."
 
 [[evidence]]
 id = "layout"
-at = "lines:53-59"
+at = "lines:55-61"
 from = [
   "design.evidence-wiki#heading:## A page",
   "spec.extensions#heading:### Evidence on a Page",
-  "code.evidence-wiki.html#lines:305-314",
-  "code.evidence-wiki.html#lines:829-894",
+  "code.evidence-wiki.html#lines:303-313",
+  "code.evidence-wiki.html#lines:827-893",
 ]
 note = "The page and history views, lists, evidence footer, and light and dark rendering follow the Wiki design."
 
 [[evidence]]
 id = "evidence"
-at = "lines:60-64"
+at = "lines:62-66"
 from = [
   "spec.extensions#heading:### Evidence on a Page",
   "code.evidence-wiki.markdown#lines:377-402",
-  "code.evidence-wiki.html#lines:603-660",
-  "code.evidence-wiki.html#lines:989-1032",
-  "code.evidence-wiki.html#lines:1034-1102",
-  "code.evidence-wiki.html#lines:1104-1156",
-  "code.evidence-wiki.html#lines:1587-1606",
+  "code.evidence-wiki.html#lines:602-659",
+  "code.evidence-wiki.html#lines:968-1011",
+  "code.evidence-wiki.html#lines:1013-1081",
+  "code.evidence-wiki.html#lines:1083-1135",
+  "code.evidence-wiki.html#lines:1566-1588",
   "code.evidence-wiki.assets.wiki-js#lines:569-598",
-  "test.evidence-wiki.wiki#lines:786-840",
-  "test.evidence-wiki.wiki#lines:1181-1284",
-  "test.evidence-wiki.wiki#lines:1338-1417",
+  "test.evidence-wiki.wiki#lines:799-854",
+  "test.evidence-wiki.wiki#lines:1195-1298",
+  "test.evidence-wiki.wiki#lines:1357-1437",
 ]
 note = "A `[n]` marker after the covered text with a preview on pointing, and the Evidence list with the quoted passage, its place, the note and when it was checked, plus Evidence for; the Evidence on a Page section defines them, the marker placement, evidence sections and preview script implement them, and the marker, quote and history tests check them."
 
 [[evidence]]
 id = "data"
-at = "lines:65-68"
+at = "lines:67-70"
 from = [
   "spec.extensions#heading:### Pages",
   "spec.extensions#heading:### Names and Links",
   "spec.extensions#heading:### Static Site and Server",
   "code.evidence-wiki.table#lines:8-48",
   "code.evidence-wiki.table#lines:271-356",
-  "code.evidence-wiki.html#lines:155-239",
-  "code.evidence-wiki.assets.wiki-js#lines:230-264",
+  "code.evidence-wiki.html#lines:154-238",
+  "code.evidence-wiki.assets.wiki-js#lines:230-262",
   "code.evidence-wiki.assets.wiki-js#lines:265-313",
   "code.evidence-wiki.server#lines:490-514",
-  "test.evidence-wiki.wiki#lines:1487-1590",
-  "test.evidence-wiki.wiki#lines:1136-1179",
+  "test.evidence-wiki.wiki#lines:1502-1597",
+  "test.evidence-wiki.wiki#lines:1150-1193",
 ]
 note = "Table pages as grids with sorting, filters, paging and CSV download, SQL over tables on the server, and `![[table page]]` embeds; the Pages, Names and Links, and Static Site and Server sections define them, the table module, grid script, embed rendering and query route implement them, and the subject format and table tests check them."
 
 [[evidence]]
 id = "diagrams"
-at = "lines:69-73"
+at = "lines:71-75"
 from = [
   "spec.extensions#heading:### Rendering and Safety",
-  "code.evidence-wiki.markdown#lines:628-650",
+  "code.evidence-wiki.markdown#lines:628-665",
   "code.evidence-wiki.markdown#lines:662-713",
-  "code.evidence-wiki.assets#lines:53-63",
-  "code.evidence-wiki.assets#lines:64-166",
+  "code.evidence-wiki.assets#lines:50-69",
+  "code.evidence-wiki.assets#lines:50-165",
   "code.evidence-wiki.assets#lines:168-198",
-  "code.evidence-wiki.assets.wiki-js#lines:406-462",
+  "code.evidence-wiki.assets.wiki-js#lines:406-460",
   "code.evidence-wiki.assets#lines:200-225",
-  "test.evidence-wiki.wiki#lines:543-784",
+  "test.evidence-wiki.wiki#lines:556-797",
 ]
 note = "Mermaid, Graphviz and Vega-Lite blocks (a chart can take a table page as data) and math, with the libraries compiled in, served by the wiki only where used, and recorded in `assets/vendor/SOURCES.md`; the Rendering and Safety section defines this, the code-block rendering, asset bundle and drawing script implement it, and the asset and chart tests check it."
 
 [[evidence]]
 id = "safety"
-at = "lines:74-77"
+at = "lines:76-79"
 from = [
   "spec.extensions#heading:### Rendering and Safety",
-  "code.evidence-wiki.html#lines:35-49",
+  "code.evidence-wiki.html#lines:45-48",
   "code.evidence-wiki.server#lines:181-201",
   "code.evidence-wiki.markdown#lines:266-280",
   "code.evidence-wiki.markdown#lines:282-298",
   "code.evidence-wiki.markdown#lines:589-627",
   "code.evidence-wiki.markdown#lines:652-660",
-  "test.evidence-wiki.wiki#lines:543-784",
-  "test.evidence-wiki.unit.server#lines:158-270",
+  "test.evidence-wiki.wiki#lines:556-797",
+  "test.evidence-wiki.unit.server#lines:161-246",
 ]
 note = "The Content Security Policy that allows only the wiki's own origin (also sent as a header), images from other sites therefore not shown, raw HTML escaped except formatting tags, and links that never run script; the Rendering and Safety section defines these rules, the policy, headers, escaping and URL checks implement them, and the rendering and server tests check them."
 
@@ -158,7 +157,7 @@ at = "heading:## Server and static site"
 from = [
   "spec.extensions#heading:### Static Site and Server",
   "doc.reference.evidence-wiki#heading:## HTTP routes",
-  "code.evidence-wiki.export#lines:33-122",
+  "code.evidence-wiki.export#lines:31-122",
   "code.evidence-wiki.server#lines:318-475",
 ]
 note = "The static site and server share their rendering. The server adds SQL, live reload, API and agents and enforces Host, origin and content type checks."
@@ -168,15 +167,15 @@ id = "agents"
 at = "heading:## Agents"
 from = [
   "spec.extensions#heading:#### The Scheduler",
-  "code.evidence-wiki.config#lines:99-122",
+  "code.evidence-wiki.config#lines:116-139",
   "code.evidence-wiki.agents#lines:21-24",
   "code.evidence-wiki.agents#lines:64-91",
   "code.evidence-wiki.agents#lines:93-175",
   "code.evidence-wiki.agents#lines:177-195",
-  "code.evidence-wiki.agents#lines:308-366",
-  "code.evidence-wiki.agents#lines:368-385",
-  "code.evidence-wiki.main#lines:426-477",
-  "code.evidence-wiki.html#lines:1488-1497",
+  "code.evidence-wiki.agents#lines:313-370",
+  "code.evidence-wiki.agents#lines:373-390",
+  "code.evidence-wiki.main#lines:425-477",
+  "code.evidence-wiki.html#lines:1467-1476",
   "test.evidence-wiki.agents#lines:22-70",
   "test.evidence-wiki.agents#lines:72-135",
   "test.evidence-wiki.agents#lines:137-198",
@@ -194,8 +193,8 @@ from = [
   "code.evidence-wiki.scaffold#lines:76-83",
   "code.evidence-wiki.check#lines:80-177",
   "code.evidence-wiki.check#lines:249-282",
-  "code.evidence-wiki.check#lines:349-375",
-  "code.evidence-wiki.check#lines:384-475",
+  "code.evidence-wiki.check#lines:349-379",
+  "code.evidence-wiki.check#lines:388-479",
   "code.evidence-wiki.skills.evidence-wiki#lines:1-14",
   "code.evidence-wiki.skills.evidence-wiki-page#lines:1-9",
   "code.evidence-wiki.skills.evidence-wiki-update-category#lines:1-14",
@@ -204,24 +203,24 @@ from = [
   "code.evidence-wiki.skills.evidence-wiki-ingest#lines:1-11",
   "code.evidence-wiki.skills.evidence-wiki-refresh#lines:1-9",
   "code.evidence-wiki.skills.evidence-wiki.conventions#lines:1-31",
-  "test.evidence-wiki.wiki#lines:169-351",
+  "test.evidence-wiki.wiki#lines:176-361",
   "test.evidence-wiki.cli#lines:306-332",
 ]
-note = "Maps the maintenance findings to skills. A stale finding is a visible page whose evidence needs attention, and an uncited article has neither claims nor primary ranges."
+note = "Maps the maintenance findings to skills. A stale finding is a visible page whose evidence needs attention, and an uncited article has no entries."
 
 [[evidence]]
 id = "mcp"
 at = "heading:## MCP: agentic search"
 from = [
   "spec.extensions#heading:#### Tools for Agents",
-  "code.evidence-wiki.mcp#lines:36-91",
-  "code.evidence-wiki.mcp#lines:92-147",
+  "code.evidence-wiki.mcp#lines:36-147",
+  "code.evidence-wiki.mcp#lines:93-145",
   "code.evidence-wiki.mcp#lines:149-212",
   "code.evidence-wiki.mcp#lines:406-422",
   "code.evidence-wiki.main#lines:525-552",
   "code.evidence-wiki.server#lines:477-489",
-  "test.evidence-wiki.wiki#lines:883-965",
-  "test.evidence-wiki.wiki#lines:1036-1134",
+  "test.evidence-wiki.wiki#lines:897-979",
+  "test.evidence-wiki.wiki#lines:1050-1148",
   "test.evidence-wiki.cli#lines:334-399",
 ]
 note = "The same tools over stdio and `POST /mcp`, how to register them with an agent, what each tool returns, and `tool` from the shell; the Tools for Agents section defines them, the MCP module, stdio loop and MCP route implement them, and the MCP tests check the tools and both transports."
@@ -238,7 +237,7 @@ from = [
   "code.evidence-wiki.main#lines:52-86",
   "code.evidence-wiki.main#lines:87-124",
   "code.evidence-wiki.main#lines:125-167",
-  "code.evidence-wiki.main#lines:168-220",
+  "code.evidence-wiki.main#lines:168-219",
   "test.evidence-wiki.cli#lines:35-160",
 ]
 note = "The subcommands and their main options and `-C` for the project; the wiki sections on setup, pages, search, maintenance, scheduling and tools define them and the clap definition implements them, as the CLI tests check. The table is incomplete: `search --limit`, `grep --under/--limit/--json`, `new --json`, and the long form `--project` of `-C` are not listed."
@@ -248,11 +247,11 @@ id = "configuration"
 at = "heading:## Configuration (.evidence/wiki.toml)"
 from = [
   "spec.extensions#heading:#### Setting Up a Wiki",
-  "code.evidence-wiki.config#lines:14-55",
-  "code.evidence-wiki.config#lines:57-72",
-  "code.evidence-wiki.config#lines:74-97",
-  "code.evidence-wiki.config#lines:124-144",
-  "code.evidence-wiki.config#lines:243-297",
+  "code.evidence-wiki.config#lines:31-72",
+  "code.evidence-wiki.config#lines:74-89",
+  "code.evidence-wiki.config#lines:91-114",
+  "code.evidence-wiki.config#lines:141-161",
+  "code.evidence-wiki.config#lines:260-314",
 ]
 note = "The keys of `.evidence/wiki.toml` with their defaults; the Setting Up a Wiki section defines the configuration and the WikiConfig types implement it, as the configuration tests check. The table omits the `lang` key (default `en`) that both define."
 
@@ -261,21 +260,21 @@ id = "structure"
 at = "heading:## Structure"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "code.evidence-wiki.lib#lines:18-35",
-  "code.evidence-wiki.wiki#lines:1-18",
+  "code.evidence-wiki.lib#lines:17-31",
+  "code.evidence-wiki.wiki#lines:1-20",
   "code.evidence-wiki.markdown#lines:1-11",
   "code.evidence-wiki.table#lines:1-6",
   "code.evidence-wiki.search#lines:1-10",
   "code.evidence-wiki.check#lines:1-13",
-  "code.evidence-wiki.html#lines:1-28",
+  "code.evidence-wiki.html#lines:1-27",
   "code.evidence-wiki.export#lines:1-11",
   "code.evidence-wiki.server#lines:1-24",
   "code.evidence-wiki.mcp#lines:1-19",
   "code.evidence-wiki.agents#lines:1-19",
   "code.evidence-wiki.scaffold#lines:1-9",
-  "code.evidence-wiki.config#lines:1-11",
+  "code.evidence-wiki.config#lines:1-8",
   "code.evidence-wiki.assets#lines:1-5",
-  "manifest.workspace#lines:53-96",
+  "manifest.workspace#lines:22",
 ]
 note = "The modules of the crate and what each is responsible for, and the embedded assets and skills; the crate's module list and module headers state the same split, and the license comes from the workspace manifest."
 

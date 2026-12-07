@@ -5,22 +5,22 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-21"
+at = "lines:1-3"
 from = [
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence.storage_policy#lines:26-56",
-  "code.evidence.storage_policy#lines:129-166",
+  "code.evidence.storage_policy#lines:28-62",
+  "code.evidence.storage_policy#lines:94-139",
 ]
-note = "Requesting plaintext for the table also makes the total computed only from it plaintext, while hand-written notes without `[storage]` are encrypted, as the storage decision implements."
+note = "Git carries the records and snapshot manifests that peers exchange, with one accepted revision per evidence ID on each branch."
 
 [[evidence]]
 id = "three-kinds-of-files"
 at = "heading:## Files in .evidence/"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.layout#lines:14-19",
-  "code.evidence-ledger.shared#lines:46-144",
-  "code.evidence.adoption#lines:1-20",
+  "code.evidence.layout#lines:13-18",
+  "code.evidence-ledger.shared#lines:65-212",
+  "code.evidence.adoption#lines:1-18",
 ]
 note = "Git shares immutable records, branch heads and shared objects. Participant keys, receipts and indexes are local."
 
@@ -30,11 +30,11 @@ at = "heading:## What Evidence Writes for Git"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence.layout#lines:14-19",
-  "code.evidence.layout#lines:290-306",
-  "code.evidence.layout#lines:308-324",
-  "code.evidence.layout#lines:470-492",
-  "code.evidence.layout#lines:321-335",
+  "code.evidence.layout#lines:13-15",
+  "code.evidence.layout#lines:382-397",
+  "code.evidence.layout#lines:399-416",
+  "code.evidence.layout#lines:568-591",
+  "code.evidence.layout#lines:412-427",
   "test.evidence-cli.cli",
 ]
 note = "`init` creates an empty `.evidence/`; the first changing operation appends the local-state ignore rules and the `binary -filter -ident` attributes and creates the owner-only `private/` with its own `*` ignore, as `writable`, the Git rules and the project key implement and the protection tests verify."
@@ -44,12 +44,11 @@ id = "what-to-commit"
 at = "heading:## What to Commit"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence-ledger.shared#lines:46-144",
-  "code.evidence.adoption#lines:423-429",
-  "code.evidence-ledger.objects.chunks#lines:1-14",
-  "code.evidence-ledger.objects.chunks#lines:254-273",
-  "test.evidence-cli.cli#lines:1169-1258",
-  "test.evidence-cli.cli#lines:1260-1314",
+  "code.evidence-ledger.shared#lines:65-212",
+  "code.evidence-ledger.objects.chunks#lines:1-11",
+  "code.evidence-ledger.objects.chunks#lines:428-447",
+  "test.evidence-cli.cli#lines:1032-1114",
+  "test.evidence-cli.cli#lines:1116-1173",
 ]
 note = "A portable checkout includes definitions intended for publication, branch heads, the records they name, shared objects, configuration and Git rules."
 
@@ -59,9 +58,9 @@ at = "heading:## Subjects: Commit, Restore, or Keep Out"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence.adoption#lines:22-70",
-  "code.evidence.distributed.worktree#lines:1489-1538",
-  "code.evidence.layout#lines:14-19",
+  "code.evidence.adoption#lines:31-83",
+  "code.evidence.distributed.worktree#lines:1486-1536",
+  "code.evidence.layout#lines:13-18",
 ]
 note = "A public subject can be tracked alongside its accepted snapshot. A private subject's recovery grant determines which participants can restore it."
 
@@ -71,13 +70,12 @@ at = "heading:## Restoring a Fresh Checkout"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
-  "code.evidence-cli.commands#lines:377-442",
-  "code.evidence.distributed.worktree#lines:1685-1709",
+  "code.evidence-cli.commands#lines:361-426",
+  "code.evidence.distributed.worktree#lines:1685-1699",
   "code.evidence.distributed.worktree#lines:1648-1699",
-  "code.evidence.adoption#lines:189-206",
-  "code.evidence.status#lines:521-540",
-  "test.evidence-cli.cli#lines:1169-1258",
-  "test.evidence-cli.cli#lines:1134-1167",
+  "code.evidence.adoption#lines:255-263",
+  "test.evidence-cli.cli#lines:1032-1114",
+  "test.evidence-cli.cli#lines:993-1030",
 ]
 note = "An offline update follows each selected record, verifies its objects and restores accessible versions. Confidential versions require the appropriate grant."
 
@@ -87,8 +85,8 @@ at = "heading:## Git and Peers Together"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.reproduction#heading:## What a Record Offers",
-  "code.evidence.distributed.worktree#lines:1311-1341",
-  "code.evidence.adoption#lines:22-70",
+  "code.evidence.distributed.worktree#lines:1298-1337",
+  "code.evidence.adoption#lines:31-83",
 ]
 note = "Git and peer transfer identify the same immutable record by its canonical bytes. An external acquisition carries a reconstruction contract."
 

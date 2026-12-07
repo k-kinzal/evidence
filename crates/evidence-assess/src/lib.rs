@@ -20,7 +20,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail, ensure};
-use evidence::format::{ObjectId, RefVersion, SnapshotStorage};
+use evidence::format::{EvidenceEntry, ObjectId, RefVersion, SnapshotStorage};
 use evidence::{Error, Extension, Inspection, Pair, Project, SnapshotRef};
 use serde::Serialize;
 use serde_json::Value;
@@ -352,7 +352,7 @@ impl Assess {
                     None
                 };
 
-                let citations = pair.file.citations();
+                let citations = assessable(pair);
                 let decision_plan = if cfg.decision.enabled.unwrap_or(true) && !citations.is_empty()
                 {
                     let (adapter, qpr, jobs) =
@@ -528,9 +528,7 @@ impl Assess {
             let cfg = coverage_config::load_for_pair(&base_cfg, pair)?;
             let (adapter, qpr, jobs) =
                 self.resolve_decision(&cfg.decision, questions_per_request)?;
-            let entries_in_order: Vec<_> = pair
-                .file
-                .citations()
+            let entries_in_order: Vec<_> = assessable(pair)
                 .into_iter()
                 .filter(|e| entry_keys.contains(&e.key()))
                 .collect();
@@ -580,13 +578,18 @@ fn select_entries(
                 "unknown claim {}#{entry_key}",
                 pair.id
             );
+            ensure!(
+                assessable(pair).iter().any(|e| e.key() == entry_key),
+                "claim {}#{entry_key} cites no text to assess",
+                pair.id
+            );
             by_pair
                 .entry(pair.id.clone())
                 .or_default()
                 .insert(entry_key.to_owned());
         } else {
             for pair in project.select(std::slice::from_ref(target))? {
-                for entry in pair.file.citations() {
+                for entry in assessable(pair) {
                     by_pair
                         .entry(pair.id.clone())
                         .or_default()
@@ -602,7 +605,7 @@ fn select_entries(
 fn capture_entries(
     inspect: &Inspection<'_>,
     pair: &Pair,
-    entries: &[&evidence::format::EvidenceEntry],
+    entries: &[&EvidenceEntry],
 ) -> Result<Vec<CapturedEntry>> {
     let subject_ver = inspect.subject(&pair.id, RefVersion::Current)?;
     let subject_text = subject_ver
@@ -620,7 +623,7 @@ fn capture_entries(
             None => subject_text.clone(),
         };
         let statement_fragment = ObjectId::of(statement_text.as_bytes());
-        let definition = project_entry_fingerprint(entry);
+        let definition = entry.definition_fingerprint();
 
         let refs = entry.from.refs();
         let mut grounds = Vec::with_capacity(refs.len());
@@ -675,43 +678,11 @@ fn capture_entries(
     Ok(out)
 }
 
-fn project_entry_fingerprint(entry: &evidence::format::EvidenceEntry) -> ObjectId {
-    let mut file = evidence::format::EvidenceFile {
-        schema_url: evidence::format::EVID_SCHEMA_URL.into(),
-        id: None,
-        subject: None,
-        format: None,
-        schema: None,
-        visibility: None,
-        evidence: evidence::format::EvidenceSet(vec![entry.clone()]),
-        commands: BTreeMap::new(),
-        meta: BTreeMap::new(),
-        state: None,
-    };
-    let _ = &mut file;
-    // Match Core's `evidence-entry-v2` canonical fingerprint identically.
-    let refs: Vec<Value> = entry
-        .from
-        .refs()
-        .into_iter()
-        .map(|r| {
-            serde_json::json!({
-                "target": r.target,
-                "path": r.path,
-                "revision": r.revision.map(|id| id.to_string()),
-                "at": r.at.as_ref().map(ToString::to_string),
-            })
-        })
-        .collect();
-    let val = serde_json::json!({
-        "id": entry.id,
-        "at": entry.at.as_ref().map(ToString::to_string),
-        "from": refs,
-        "note": entry.note,
-    });
-    let mut bytes = b"evidence-entry-v2\n".to_vec();
-    bytes.extend_from_slice(val.to_string().as_bytes());
-    ObjectId::of(&bytes)
+/// The entries whose statement can be compared with cited text. A query cites no text.
+fn assessable(pair: &Pair) -> Vec<&EvidenceEntry> {
+    let mut entries = pair.file.citations();
+    entries.retain(|entry| !entry.from.refs().is_empty());
+    entries
 }
 
 fn check_confidentiality(
@@ -974,6 +945,7 @@ fn compute_coverage_assessment(
         broad_share: config.effective_broad_share(),
         broad_min_lines: config.effective_broad_min_lines(),
         matched: cov.counts.matched,
+        suspect: cov.counts.suspect,
         stale: cov.counts.stale,
         broken: cov.counts.broken,
         uncovered: cov.counts.uncovered,

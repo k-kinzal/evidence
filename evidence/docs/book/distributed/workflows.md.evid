@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "building-blocks"
-at = "lines:1-19"
+at = "lines:1-18"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.extensions#heading:### Pushing Records",
-  "code.evidence.distributed.worktree#lines:555-566",
-  "code.evidence.distributed.worktree#lines:501-516",
-  "code.evidence.distributed.worktree#lines:1894-1954",
+  "code.evidence.distributed.worktree#lines:544-555",
+  "code.evidence.distributed.worktree#lines:487-502",
+  "code.evidence.distributed.worktree#lines:1892-1952",
 ]
 note = "Remotes exchange records and objects. Bare peers have no worktree, and the receiving worktree and daemon apply their respective branch policies."
 
@@ -21,9 +21,9 @@ at = "heading:## Centralized Workflow"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:518-544",
-  "code.evidence.distributed.worktree#lines:706-754",
-  "test.evidence-cli.distributed#lines:781-892",
+  "code.evidence.distributed.worktree#lines:504-530",
+  "code.evidence.distributed.worktree#lines:675-722",
+  "test.evidence-cli.distributed#lines:835-943",
 ]
 note = "A push is never refused for being concurrent: the peer keeps both versions and whoever updates next joins them with a `merge` or `conflict` record that travels like any other, as the Ledger's heads and the update's integration implement and the divergence test verifies."
 
@@ -33,8 +33,8 @@ at = "heading:## Integration-Manager Workflow"
 from = [
   "spec.extensions#heading:### Pushing Records",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.mod#lines:26-33",
-  "test.evidence-daemon.cli#lines:215-273",
+  "code.evidence.distributed.mod#lines:67-74",
+  "test.evidence-daemon.cli#lines:215-272",
 ]
 note = "A daemon that refuses `main` but accepts other branches from the team's network lets contributors push topic branches while the maintainer merges and pushes `main` by path, where the daemon's rules do not apply, as the write policy and the local offer implement."
 
@@ -44,10 +44,10 @@ at = "heading:## Peer-to-Peer Workflow"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.worktree#lines:610-661",
-  "code.evidence.distributed.worktree#lines:501-516",
-  "code.evidence-cli.commands#lines:548-569",
-  "test.evidence-cli.distributed#lines:337-398",
+  "code.evidence.distributed.worktree#lines:557-596",
+  "code.evidence.distributed.worktree#lines:487-502",
+  "code.evidence-cli.commands#lines:536-557",
+  "test.evidence-cli.distributed#lines:384-445",
 ]
 note = "Any project directory can be a remote, every update fetches from all remotes, and `branch.main.remote` keeps records from other remotes stored but unable to advance `main` until they arrive through the named one, as the remotes, the branch-remote restriction and the upstream test show."
 
@@ -57,7 +57,7 @@ at = "heading:## Choosing"
 from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-ledger.fs#lines:33-56",
+  "code.evidence-ledger.fs#lines:32-55",
 ]
 note = "Whatever the workflow, no push destroys records and no project adopts a version it has not decided to, as AGENTS.md's decentralization and the Ledger's transfer rules guarantee."
 

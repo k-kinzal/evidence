@@ -13,6 +13,7 @@ from = [
   "code.evidence.distributed.inspect#lines:42-70",
   "code.evidence.distributed.inspect#lines:72-124",
   "code.evidence-graph.lib",
+  "code.evidence.graph",
   "doc.reference.evidence-log#lines:1",
   "doc.reference.evidence-diff#lines:1",
   "doc.reference.evidence-graph#lines:1",

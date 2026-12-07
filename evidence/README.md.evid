@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-9"
+at = "lines:1-7"
 from = [
   "agents#heading:## Vision",
   "agents#heading:### Knowledge Relationships Through Evidence",

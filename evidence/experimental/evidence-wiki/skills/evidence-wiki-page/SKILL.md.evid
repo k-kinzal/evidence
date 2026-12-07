@@ -22,7 +22,7 @@ note = "Takes wanted pages (most-linked first) and unpaired Markdown files from 
 id = "unpaired-files"
 at = "heading:## 2. Unpaired files: add the evidence file"
 from = ["spec.extensions#heading:### Pages", "spec.model#heading:## Claims and Citations"]
-note = "Writes the missing evidence file beside an existing Markdown file with `evidence-wiki new`, and declares text that cites nothing as primary, saying so."
+note = "Writes the missing evidence file beside an existing Markdown file with `evidence-wiki new`, cites what the text states, and says so when no source is found."
 
 [[evidence]]
 id = "wanted-pages-research"
@@ -38,7 +38,7 @@ note = "Researches a wanted name in the project's sources and does not invent a 
 id = "write"
 at = "heading:## 4. Write"
 from = ["spec.extensions#heading:### Pages", "spec.model#heading:## Claims and Citations"]
-note = "Creates the page with the name the links use, writes it, and covers each factual section with a claim; navigation sections are primary."
+note = "Creates the page with the name the links use, writes it, and covers each factual section with a citation; navigation sections need none."
 
 [[evidence]]
 id = "check"

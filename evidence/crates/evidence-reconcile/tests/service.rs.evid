@@ -11,7 +11,7 @@ note = "Run the real control and service binaries in an isolated registry and wo
 
 [[evidence]]
 id = "knowledge-provenance"
-at = "lines:88-211"
+at = "lines:89-217"
 from = [
   "spec.extensions#heading:### Decisions and Records",
   "spec.updating#heading:## Order and Parallelism",
@@ -21,19 +21,19 @@ note = "Check periodic acquisition, dependency-order regeneration and its record
 
 [[evidence]]
 id = "registry-and-scheduling"
-at = "lines:213-278"
+at = "lines:219-284"
 from = "spec.extensions#heading:## Reconciliation"
 note = "Check project registration, exclusion of bare peers and unregistered trees, singleton and restart behavior, early updates, and removal."
 
 [[evidence]]
 id = "peer-sync"
-at = "lines:280-335"
+at = "lines:286-340"
 from = "spec.extensions#heading:### Local Control"
 note = "Verify that an explicitly enabled peer sync adopts published evidence, with local-only mode as the default."
 
 [[evidence]]
 id = "subject-schema-findings"
-at = "lines:343-398"
+at = "lines:342-400"
 from = [
   "spec.extensions#heading:### Decisions and Records",
   "spec.updating#heading:## Conditions for Adoption",

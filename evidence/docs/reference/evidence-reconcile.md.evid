@@ -14,9 +14,9 @@ at = "heading:## Start and Operate the Controller"
 from = [
   "spec.extensions#heading:## Reconciliation",
   "spec.extensions#heading:### Local Control",
-  "code.evidence-reconcile.cli#lines:13-89",
-  "code.evidence-reconcile.daemon#lines:13-26",
-  "code.evidence-reconcile.lib#lines:18-34",
+  "code.evidence-reconcile.cli#lines:11-89",
+  "code.evidence-reconcile.daemon#lines:11-26",
+  "code.evidence-reconcile.lib#lines:18-33",
 ]
 
 [[evidence]]
@@ -27,7 +27,7 @@ from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## What a Run Sees",
   "spec.freshness#heading:## The State of a Claim",
-  "test.evidence-reconcile.service#lines:88-211",
+  "test.evidence-reconcile.service#lines:89-217",
 ]
 
 [[evidence]]

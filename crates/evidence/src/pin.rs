@@ -3,7 +3,7 @@
 //! [`build`] creates pins from versions provided by the caller. Explicit pinning updates
 //! only the requested pins and commits all planned pairs together or not at all.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use evidence_ledger::objects::ObjectId;
@@ -14,7 +14,7 @@ use crate::adoption::AdoptedSubjects;
 use crate::error::{Error, Result};
 use crate::fingerprint;
 use crate::format::{
-    ContentMode, EvidenceEntry, PinRecord, PinnedContent, PinnedReference, Reference,
+    ContentMode, EvidenceEntry, PinRecord, PinnedContent, PinnedReference, PinnedTarget, Reference,
     SnapshotStorage,
 };
 use crate::layout::Layout;
@@ -91,6 +91,13 @@ pub(crate) fn build(
             Err(e) => problems.push(format!("`{}`: {e}", reference.key())),
         }
     }
+    let mut selected = BTreeSet::new();
+    for query in entry.from.queries() {
+        match resolver.select(query) {
+            Ok(found) => selected.extend(found.into_iter().filter(|t| t.id != pair.id)),
+            Err(e) => problems.push(format!("query `{query}`: {e}")),
+        }
+    }
     let Some(fragment) = fragment else {
         return Err(problems);
     };
@@ -110,6 +117,7 @@ pub(crate) fn build(
         },
         anchor,
         evidence,
+        selected,
     })
 }
 
@@ -147,6 +155,9 @@ pub struct PinnedClaim {
     pub fragment: String,
     /// Reference versions pinned.
     pub evidence: Vec<PinnedVersion>,
+    /// What the queries selected.
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    pub selected: BTreeSet<PinnedTarget>,
 }
 
 /// An evidence entry that could not be pinned.
@@ -397,6 +408,7 @@ pub(crate) fn pin(
                                 fragment: e.fragment.map(|f| f.to_string()),
                             })
                             .collect(),
+                        selected: record.selected.clone(),
                     });
                     pins.insert(key, record);
                 }

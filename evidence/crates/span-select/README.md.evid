@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-8"
+at = "lines:1-13"
 from = [
   "spec.model#heading:## Parts of Knowledge",
   "spec.interfaces#heading:## Selectors",
   "spec.freshness#heading:## The State of a Claim",
   "spec.verification#heading:## Claim Coverage",
-  "code.span-select.lib#lines:1-30",
+  "code.span-select.lib#lines:1-51",
   "manifest.span-select#lines:1-11",
 ]
 note = "States that the crate selects and re-anchors ranges and computes line coverage, and that Evidence uses it for claim and citation selectors, for `evidence assess coverage`, and for finding moved text; the model's parts of knowledge, the selector and coverage specifications, and the crate docs define those uses."
@@ -21,19 +21,19 @@ id = "selectors"
 at = "heading:## Selectors"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:208-253",
-  "code.span-select.lib#lines:276-309",
-  "code.span-select.lib#lines:365-430",
-  "code.span-select.lines#lines:51-67",
-  "code.span-select.markdown#lines:1-49",
-  "code.span-select.markdown#lines:62-93",
-  "code.span-select.json#lines:270-291",
+  "code.span-select.lib#lines:208-239",
+  "code.span-select.lib#lines:408-441",
+  "code.span-select.lib#lines:497-559",
+  "code.span-select.lines#lines:51-53",
+  "code.span-select.markdown#lines:1-41",
+  "code.span-select.markdown#lines:62-64",
+  "code.span-select.json#lines:282-307",
   "code.span-select.marker#lines:13-35",
-  "code.span-select.marker#lines:36-53",
-  "test.span-select.serde#lines:11-67",
-  "test.span-select.boundaries#lines:174-193",
-  "test.span-select.boundaries#lines:195-222",
-  "code.span-select.markdown#lines:127-135",
+  "code.span-select.marker#lines:36-52",
+  "test.span-select.serde#lines:11-93",
+  "test.span-select.boundaries#lines:173-192",
+  "test.span-select.boundaries#lines:194-221",
+  "code.span-select.markdown#lines:127-134",
 ]
 note = "The selectors, their TOML forms, and the heading rules (level from leading `#`s, code blocks ignored, ambiguity is an error) as the selector specification defines them; the Selector type, the per-kind resolvers and the serde and boundary tests implement and check them."
 
@@ -44,16 +44,16 @@ from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.verification#heading:## Counted Lines",
   "spec.verification#heading:## Claim Coverage",
-  "code.span-select.lib#lines:432-470",
+  "code.span-select.lib#lines:561-599",
   "code.span-select.coverage#lines:1-26",
-  "code.span-select.coverage#lines:28-69",
+  "code.span-select.coverage#lines:40-116",
   "code.span-select.coverage#lines:71-83",
   "code.span-select.coverage#lines:85-98",
-  "code.span-select.coverage#lines:100-116",
-  "code.span-select.lines#lines:1-28",
-  "code.span-select.lines#lines:30-49",
+  "code.span-select.coverage#lines:100-115",
+  "code.span-select.lines#lines:1-49",
+  "code.span-select.lines#lines:30-48",
   "test.span-select.boundaries#lines:1-82",
-  "test.span-select.boundaries#lines:123-155",
+  "test.span-select.boundaries#lines:122-154",
 ]
 note = "Re-anchoring with find_unique (an error when the text is missing or occurs more than once), Coverage with the highest status winning, counts, ratio and segments, and LineIndex; the freshness specification offers a moved claim's new place only when the text is found exactly once, and coverage counts each line once, as the code and boundary tests show."
 
@@ -62,10 +62,10 @@ id = "example"
 at = "heading:## Example"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:472-475",
-  "code.span-select.lib#lines:365-430",
-  "code.span-select.lib#lines:432-470",
-  "test.span-select.boundaries#lines:123-155",
+  "code.span-select.lib#lines:601-604",
+  "code.span-select.lib#lines:497-559",
+  "code.span-select.lib#lines:561-599",
+  "test.span-select.boundaries#lines:122-154",
   "test.span-select.props#lines:20-29",
 ]
 note = "A compiled doctest of a heading selection, a JSON pointer selection, and re-anchoring moved text; the README is included as a doctest, and the boundary and property tests check the same behaviors."
@@ -76,11 +76,11 @@ at = "heading:## Features"
 from = [
   "spec.interfaces#heading:## Validation",
   "manifest.span-select#lines:32-38",
-  "code.span-select.lib#lines:166-189",
-  "code.span-select.lib#lines:191-206",
-  "test.span-select.serde#lines:68-83",
-  "test.span-select.serde#lines:85-101",
-  "manifest.workspace#lines:53-96",
+  "code.span-select.lib#lines:161-184",
+  "code.span-select.lib#lines:186-201",
+  "test.span-select.serde#lines:94-111",
+  "test.span-select.serde#lines:116-132",
+  "manifest.workspace#lines:22",
 ]
 note = "The `serde` feature (TOML forms of Selector and LineRange) and the `schemars` feature that implies it, which feeds the published evidence file schema; the manifest declares both, the serde and schema impls implement them, the serde tests check them, and the license comes from the workspace manifest."
 

@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "package"
 at = "lines:1-9"
-from = ["spec.overview#heading:## Components", "manifest.workspace#lines:3-27"]
+from = ["spec.overview#heading:## Components", "manifest.workspace#lines:3-24"]
 note = "The client is a separate library crate in the Evidence workspace."
 
 [[evidence]]
@@ -17,7 +17,7 @@ from = [
   "spec.interfaces#heading:### Commands",
   "spec.overview#heading:## Components",
 ]
-note = "Core supplies the Project and extension contract, froGQL runs the read-only queries, and serialization exposes structured results."
+note = "Core supplies the Project and extension contract, and serialization exposes structured results."
 
 [meta]
 title = "crates/evidence-client/Cargo.toml"

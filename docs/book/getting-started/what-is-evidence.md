@@ -126,13 +126,14 @@ simply adds another record.
 
 ## The States of Knowledge
 
-In day-to-day work, every pair in a project is in one of seven states. Running
+In day-to-day work, every pair in a project is in one of eight states. Running
 `evidence status` lists everything that isn't `ok`:
 
 | State | Meaning |
 |---|---|
 | `ok` | Up to date; nothing needs attention. |
 | `due` | A production's `interval` has elapsed and it's ready to run again. |
+| `suspect` | Knowledge was added that a claim asked to be told about with a query. |
 | `stale` | Something it depends on changed since it was last recorded (an input, its definition, or a cited part of a source), or a claim has never been pinned. |
 | `modified` | A generated subject was edited manually outside Evidence after its last run. |
 | `failed` | The most recent run of its production failed. |

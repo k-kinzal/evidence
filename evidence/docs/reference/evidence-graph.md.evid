@@ -5,30 +5,31 @@ visibility = "public"
 
 [[evidence]]
 id = "title"
-at = "lines:1-2"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:98-112"]
+at = "lines:1"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-111"]
 note = "The page title names the built-in `graph` command."
 
 [[evidence]]
 id = "name"
 at = "heading:## Name"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:98-112"]
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-111"]
 note = "`graph` shows the knowledge graph or the result of a GQL query over it, as the command table and its declaration say."
 
 [[evidence]]
 id = "synopsis"
 at = "heading:## Synopsis"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:98-112"]
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-111"]
 note = "`graph` takes one optional query argument."
 
 [[evidence]]
 id = "description"
-at = "lines:13-20"
+at = "lines:13-19"
 from = [
   "spec.model#heading:## The Knowledge Graph",
   "spec.interfaces#heading:### Commands",
   "code.evidence-graph.lib",
-  "test.evidence-cli.cli#lines:223-238",
+  "code.evidence.graph",
+  "test.evidence-cli.cli#lines:282-296",
 ]
 note = "The graph is built in memory from the loaded definitions only and writes nothing, as the graph module and the read-only test show."
 
@@ -39,7 +40,7 @@ from = [
   "spec.extensions#heading:### Boundary of the Core",
   "spec.model#heading:## The Knowledge Graph",
   "code.evidence-graph.lib",
-  "test.evidence-cli.cli#lines:537-632",
+  "code.evidence.graph",
 ]
 note = "Evidence nodes carry Core fields and resolved paths. Productions and claims get their own nodes. References to one unknown ID share a node."
 
@@ -50,10 +51,10 @@ from = [
   "spec.extensions#heading:### Boundary of the Core",
   "spec.model#heading:## The Knowledge Graph",
   "code.evidence-graph.lib",
-  "test.evidence-cli.cli#lines:537-632",
-  "test.evidence-cli.cli#lines:842-919",
+  "code.evidence.graph",
+  "test.evidence-cli.cli#lines:772-774",
 ]
-note = "Graph edges expose Core reference fields and membership keys. The tests check citations and members."
+note = "Graph edges expose the reference fields of inputs and citations, and `SELECTS` edges the query that selects their target. The tests check them."
 
 [[evidence]]
 id = "queries"
@@ -62,7 +63,7 @@ from = [
   "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:### Output",
   "code.evidence-graph.lib",
-  "test.evidence-cli.cli#lines:634-692",
+  "code.evidence.graph",
 ]
 note = "The query is compiled read-only by froGQL and its warnings go to standard error, as the query code shows."
 
@@ -71,8 +72,9 @@ id = "options"
 at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Commands",
-  "code.evidence-cli.cli#lines:98-112",
+  "code.evidence-cli.cli#lines:96-111",
   "code.evidence-graph.lib",
+  "code.evidence.graph",
 ]
 note = "Without a query the whole graph is selected."
 
@@ -82,7 +84,7 @@ at = "heading:## Configuration"
 from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.format.config#lines:85-92",
-  "code.evidence.workspace#lines:188-255",
+  "code.evidence.workspace#lines:158-234",
 ]
 note = "`discovery.ignore` adds patterns of paths skipped when evidence files are found, so ignored pairs never reach the graph."
 
@@ -92,10 +94,9 @@ at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-graph.lib",
+  "code.evidence.graph",
   "code.evidence-graph.main",
-  "code.evidence-cli.output#lines:70-81",
-  "test.evidence-cli.cli#lines:537-632",
-  "test.evidence-cli.cli#lines:634-692",
+  "code.evidence-cli.output#lines:70-80",
 ]
 note = "Graph results use DOT, scalar results use a table, and RETURN with no matched rows prints the column headers."
 
@@ -104,33 +105,34 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.main#lines:45-61",
+  "code.evidence-cli.main#lines:52-67",
   "code.evidence-graph.lib",
-  "test.evidence-cli.cli#lines:634-692",
+  "code.evidence.graph",
 ]
 note = "An empty result succeeds; a query that cannot be compiled or a project that cannot be loaded is an error, which exits 2."
 
 [[evidence]]
 id = "examples-full-graph"
-at = "lines:97-122"
+at = "lines:97-121"
 from = [
   "spec.model#heading:## The Knowledge Graph",
   "code.evidence-graph.lib",
+  "code.evidence.graph",
+  "test.evidence-graph.cli",
   "code.evidence-graph.main",
-  "test.evidence-cli.cli#lines:537-632",
 ]
 note = "The full DOT graph of a small project with one node line per node and one edge line per edge, as `run` prints it and the graph test checks for its exact form."
 
 [[evidence]]
 id = "examples-scalar-tables"
-at = "lines:123-151"
-from = ["code.evidence-graph.lib", "code.evidence-graph.main", "test.evidence-cli.cli#lines:634-692"]
+at = "lines:123-150"
+from = ["code.evidence-graph.lib", "code.evidence.graph", "code.evidence-graph.main"]
 note = "Queries returning only scalars print a tab-separated table of JSON cells named by alias or `colN`, as the query and `run` code produce and the typed-values test checks."
 
 [[evidence]]
 id = "examples-path-subgraph"
-at = "lines:152-164"
-from = ["code.evidence-graph.lib", "code.evidence-graph.main"]
+at = "lines:152-163"
+from = ["code.evidence-graph.lib", "code.evidence.graph", "code.evidence-graph.main"]
 note = "A returned path selects its nodes and edges, printed as a DOT subgraph."
 
 [[evidence]]
@@ -139,11 +141,12 @@ at = "lines:165-200"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-graph.lib",
+  "code.evidence.graph",
+  "test.evidence-graph.cli",
   "code.evidence-graph.main",
-  "code.evidence-cli.main#lines:45-61",
-  "test.evidence-cli.cli#lines:537-632",
+  "code.evidence-cli.main#lines:52-67",
 ]
-note = "A matched node's properties in the `graph` JSON envelope with `result` null, and a modifying query rejected by the parser, as `run`, `load`, and the query compilation show and the graph test checks node properties."
+note = "A matched node's properties in the `graph` JSON envelope with `result` null, and a modifying query rejected by the parser, as the Core's graph and its query compilation show and the graph test checks."
 
 [[evidence]]
 id = "see-also"

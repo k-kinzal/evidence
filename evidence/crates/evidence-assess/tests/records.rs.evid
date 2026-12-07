@@ -8,7 +8,7 @@ id = "schema-and-invariants"
 at = "lines:1-227"
 from = [
   "spec.verification#heading:## Assessment Records",
-  "code.evidence.assessment#lines:29-710",
+  "code.evidence.assessment#lines:21-713",
   "schema.asse",
 ]
 note = "Validates `.asse` v1 TOML serialization, single `[decision]` vs. multiple `[[decision]]` round-trips against `schemas/asse.schema.json`, and parser rejection of broken invariants or unfixed references."
@@ -26,13 +26,13 @@ note = "Verifies that `<subject>.asse` recorded by `verify --record` retains eva
 
 [[evidence]]
 id = "storage-independence-and-policy"
-at = "lines:404-572"
+at = "lines:404-573"
 from = [
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Coverage as a Check",
   "agents#heading:#### Identity",
   "agents#heading:#### Security",
-  "code.evidence-assess.coverage-config#lines:12-270",
+  "code.evidence-assess.coverage-config#lines:9-270",
 ]
 note = "Verifies that `.asse` content is identical across encrypted and plaintext object stores and that `verify` honors `[extensions.assess]` and `[meta.assess]` policies."
 

@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-20"
+at = "lines:1-18"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "The selected Ledger records supply accepted snapshots and pins. Execution state is local to the worktree."
 
 [[evidence]]
 id = "lock-types"
-at = "lines:22-70"
+at = "lines:31-83"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
@@ -21,13 +21,13 @@ note = "An accepted subject names its public or encrypted representation and its
 
 [[evidence]]
 id = "entry-and-replace"
-at = "lines:75-88"
+at = "lines:120-126"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "The in-memory view can replace or remove a single accepted subject by ID."
 
 [[evidence]]
 id = "load"
-at = "lines:90-134"
+at = "lines:130-190"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.reproduction#heading:## What a Record Offers",
@@ -36,7 +36,7 @@ note = "The active branch heads identify the immutable records from which the wo
 
 [[evidence]]
 id = "state"
-at = "lines:136-187"
+at = "lines:192-246"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
@@ -46,7 +46,7 @@ note = "Reads a pair's private state, falling back to the shared entry: its acce
 
 [[evidence]]
 id = "pending-and-shared"
-at = "lines:189-206"
+at = "lines:255-263"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.updating#heading:## The Boundary with Reproduction",
@@ -55,41 +55,41 @@ note = "The accepted subject identifies a pending restoration and its shared rep
 
 [[evidence]]
 id = "stage-state"
-at = "lines:208-304"
+at = "lines:265-365"
 from = [
   "spec.ledger#heading:## Atomicity",
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Sharing Through Git and Peers",
 ]
-note = "Stages a pair's state and lock entry together. Shares plain pins when the selected subject and citations match published plaintext snapshots."
+note = "Stages a pair's state and accepted head together. Shares plain pins when the subject and citations match published plaintext snapshots and everything its queries selected has a public definition."
 
 [[evidence]]
 id = "stage-restored-and-lock"
-at = "lines:306-322"
+at = "lines:367-376"
 from = ["spec.ledger#heading:## Atomicity", "spec.ledger#heading:## Sharing Through Git and Peers"]
 note = "Restoration stages private worktree state against the selected record."
 
 [[evidence]]
 id = "stage-remove"
-at = "lines:324-334"
+at = "lines:378-387"
 from = ["spec.ledger#heading:## Atomicity", "spec.ledger#heading:## Sharing Through Git and Peers"]
 note = "Removes a pair's lock entry and stages the deletion of its private state within the removing transaction."
 
 [[evidence]]
 id = "collection-support"
-at = "lines:52-69"
+at = "lines:65-82"
 from = "spec.ledger#heading:## The Object Store"
 note = "Lists the shared snapshots that collection retains and verifies the shared pin store, reporting a sealed pin object that is missing."
 
 [[evidence]]
 id = "render"
-at = "lines:105-134"
+at = "lines:145-190"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "The worktree builds its in-memory adoption map from selected Ledger heads."
 
 [[evidence]]
 id = "entry-pending-and-locked-pins"
-at = "lines:337-354"
+at = "lines:390-411"
 from = [
   "spec.updating#heading:## The Boundary with Reproduction",
   "spec.ledger#heading:## Confidentiality",
@@ -98,13 +98,13 @@ note = "An entry with a shared snapshot is an accepted version waiting to be ope
 
 [[evidence]]
 id = "lock-path-and-identity"
-at = "lines:356-371"
+at = "lines:413-415"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "Shared heads live under the Ledger root. Member identity uses its parent ID and key."
 
 [[evidence]]
 id = "stage-private-state"
-at = "lines:373-401"
+at = "lines:417-446"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
@@ -113,7 +113,7 @@ note = "Binds private state to the evidence ID and its lock entry and stages it,
 
 [[evidence]]
 id = "read-private-state"
-at = "lines:404-423"
+at = "lines:448-468"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
@@ -121,35 +121,23 @@ from = [
 note = "The worktree reads state by evidence ID from its local index and opens confidential state with the project key."
 
 [[evidence]]
-id = "pin-store"
-at = "lines:423-429"
-from = [
-  "spec.ledger#heading:## Sharing Through Git and Peers",
-  "spec.ledger#heading:## Confidentiality",
-]
-note = "The shared store of sealed pins under `objects/confidential/v1/` and the context their sealing is bound to."
-
-[[evidence]]
 id = "publish-pins"
-at = "lines:423-473"
+at = "lines:470-525"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.reproduction#heading:## What a Record Offers",
 ]
-note = "Publishes pins in plaintext only when the subject and every cited version are published in plaintext, dropping self-reported fields; otherwise seals them with the project key."
+note = "Publishes pins in plaintext only when the subject and every cited version are published in plaintext and every selected pair has a public definition, dropping self-reported fields; otherwise seals them with the project key."
 
 [[evidence]]
 id = "json-error"
-at = "lines:475-480"
-from = [
-  "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.adoption#lines:105-134",
-]
+at = "lines:527-532"
+from = ["spec.ledger#heading:## Sharing Through Git and Peers", "code.evidence.adoption#lines:145-190"]
 note = "Serialization errors identify the adopted subject as their source."
 
 [[evidence]]
 id = "content-roots"
-at = "lines:50-70"
+at = "lines:64-83"
 from = ["spec.ledger#heading:## Records", "spec.reproduction#heading:## What a Record Offers"]
 note = "The shared objects a record names: its plaintext snapshot, its replay object, and its sealed pins."
 

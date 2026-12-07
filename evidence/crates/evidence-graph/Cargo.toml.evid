@@ -6,7 +6,7 @@ visibility = "public"
 [evidence]
 id = "manifest"
 from = ["agents#heading:## Architecture", "spec.extensions#heading:### Boundary of the Core"]
-note = "Standalone Extension crate implementing property-graph inspection and GQL queries over Evidence Core."
+note = "Standalone Extension crate that shows the evidence graph and the results of GQL queries evaluated by Core."
 
 [meta]
 title = "crates/evidence-graph/Cargo.toml"

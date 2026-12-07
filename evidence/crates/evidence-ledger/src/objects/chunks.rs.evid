@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "chunk-store-and-manifest-codec"
-at = "lines:1-390"
+at = "lines:1-388"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## Immutability",
@@ -17,7 +17,7 @@ note = "Implements `ChunkStore` over filesystem and replaceable `PartStorage`, `
 
 [[evidence]]
 id = "chunk-writer-and-reader"
-at = "lines:392-504"
+at = "lines:390-504"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:### Versioned object formats",

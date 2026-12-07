@@ -19,7 +19,7 @@ from = [
   "spec.interfaces#heading:### Claims and Citations",
   "spec.interfaces#heading:## Selectors",
 ]
-note = "How a page's evidence file is written: the `[wiki]` keys, claims selecting parts of the page and citing sources, primary parts for navigation, selectors, and that `[state]` is never written."
+note = "How a page's evidence file is written: `[meta]` and `[meta.wiki]`, entries selecting parts of the page and citing sources, selectors, navigation without entries, and that `[state]` is never written."
 
 [[evidence]]
 id = "links"

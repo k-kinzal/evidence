@@ -24,20 +24,20 @@ from = [
   "spec.verification#heading:## Evaluating Citation Correctness",
   "spec.verification#heading:## External Re-examination",
   "code.evidence-assess.main#lines:51-93",
-  "code.evidence-assess.lib#lines:57-88",
-  "code.evidence.assessment#lines:29-133",
+  "code.evidence-assess.lib#lines:55-86",
+  "code.evidence.assessment#lines:21-133",
 ]
 note = "Distinguishes primary policy-driven `verify` (with optional `--record` / `--output`) from stateless `coverage` and `decision`, and explains why external re-examination lives outside `evidence-assess`."
 
 [[evidence]]
 id = "asse-evaluation-reports"
-at = "lines:32-48"
+at = "lines:32-47"
 from = [
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## External Re-examination",
-  "code.evidence.assessment#lines:16-665",
+  "code.evidence.assessment#lines:15-668",
   "schema.asse",
-  "test.evidence-assess.records#lines:78-402",
+  "test.evidence-assess.records#lines:77-402",
 ]
 note = "Describes the minimal TOML `.asse` structure (`$schema`, `snapshot`, `definition`, `[coverage]`, `[decision]`) without HTTP logs, prose excerpts, storage classes, or endpoint URLs."
 
@@ -46,11 +46,11 @@ id = "decision-api-providers"
 at = "heading:## Decision API Providers"
 from = [
   "spec.verification#heading:## Evaluators and Credentials",
-  "code.evidence-assess.main#lines:20-49",
-  "code.evidence-assess.coverage-config#lines:140-220",
-  "code.evidence-assess.adapter#lines:49-185",
-  "test.evidence-assess.unit.adapter#lines:18-113",
-  "test.evidence-assess.cli#lines:145-294",
+  "code.evidence-assess.main#lines:20-48",
+  "code.evidence-assess.coverage-config#lines:137-222",
+  "code.evidence-assess.adapter#lines:33-184",
+  "test.evidence-assess.unit.adapter#lines:17-112",
+  "test.evidence-assess.cli#lines:144-293",
 ]
 note = "Provider, model, and endpoint overrides (`ASSESS_*` and `[extensions.assess.decision]`), default provider `jev`, and the provider table of default models, endpoints, and header-only credentials."
 

@@ -38,7 +38,7 @@ records:
 - `"$schema" = "https://evidence-cli.github.io/schemas/v1/asse.schema.json"`
 - `snapshot` and `definition` (`sha256:...` digests of the evaluated subject and normalized
   `.evid` declaration)
-- `[coverage]`: exact non-blank line counts (`matched`, `stale`, `broken`, `uncovered`,
+- `[coverage]`: exact non-blank line counts (`matched`, `suspect`, `stale`, `broken`, `uncovered`,
   `narrow_matched`), `uncovered_lines`, and `[[coverage.broad]]` findings
 - `[decision]` / `[[decision]]`: `kind`, `provider`, `model`, `timestamp`, optional
   `questions_per_request`, and `[[decision.evidence]]` entries binding each statement (`id`,

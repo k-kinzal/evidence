@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-6"
+at = "lines:1-4"
 from = [
   "agents#heading:#### Security",
   "spec.reproduction#heading:## Replay",
@@ -19,7 +19,7 @@ at = "heading:## When a Replay Object Is Created"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
-  "code.evidence.replay#lines:22-221",
+  "code.evidence.replay#lines:24-114",
 ]
 note = "Replay has a bounded prerequisite set, needs an encrypted input without a plain copy, and excludes list and self-dependent cases."
 
@@ -29,10 +29,10 @@ at = "heading:## Opening a Version"
 from = [
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.reproduction#heading:## Waiting for Content",
-  "code.evidence.replay#lines:377-443",
-  "code.evidence.replay#lines:533-552",
-  "code.evidence.distributed.mod#lines:38-86",
-  "test.evidence-cli.cli#lines:974-1108",
+  "code.evidence.replay#lines:373-437",
+  "code.evidence.replay#lines:527-546",
+  "code.evidence.distributed.mod#lines:83-131",
+  "test.evidence-cli.cli#lines:834-967",
 ]
 note = "A clone restores public content and leaves replay versions waiting with `needs the exact input versions` and exit 1, and once the exact inputs are present the next update restores them without running anything."
 
@@ -41,9 +41,9 @@ id = "the-wrong-bytes"
 at = "heading:## The Wrong Bytes"
 from = [
   "spec.reproduction#heading:## Waiting for Content",
-  "code.evidence.replay#lines:575-634",
-  "test.evidence.distributed.worktree#lines:68-116",
-  "test.evidence.unit.replay_integrity#lines:5-39",
+  "code.evidence.replay#lines:590-599",
+  "test.evidence.distributed.worktree#lines:71-145",
+  "test.evidence.unit.replay_integrity#lines:6-101",
 ]
 note = "Different input bytes derive a different key, a failed authentication is indistinguishable from missing inputs, and the version keeps waiting."
 
@@ -53,11 +53,11 @@ at = "heading:## Rebuilt Inputs"
 from = [
   "spec.reproduction#heading:## Reconstruction",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.replay#lines:490-522",
-  "test.evidence-cli.distributed#lines:1742-1899",
-  "test.evidence-cli.cli#lines:1260-1314",
+  "code.evidence.replay#lines:484-516",
+  "test.evidence-cli.distributed#lines:1792-1969",
+  "test.evidence-cli.cli#lines:1116-1173",
 ]
-note = "Inputs can come from a rerun or a `reconstruct` command, and a Git checkout with the selected records and replay store opens the version the same way, as Reconstruction and Sharing Through Git state."
+note = "An input reacquired through `reproduce` opens a dependent version when its digest matches the recorded snapshot, and Git and peers supply the same manifests, as Reconstruction and Sharing Through Git state."
 
 [meta]
 title = "Replay"

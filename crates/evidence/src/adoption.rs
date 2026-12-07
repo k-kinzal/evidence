@@ -34,6 +34,8 @@ pub(crate) struct AdoptedSubjects {
     heads: Vec<HeadMeta>,
     by_path: BTreeMap<String, String>,
     by_explicit: BTreeMap<String, String>,
+    /// Ids whose accepted definition is shared unsealed.
+    public_definitions: BTreeSet<String>,
     pub(crate) staged_public: BTreeMap<String, ObjectId>,
 }
 
@@ -154,6 +156,9 @@ impl AdoptedSubjects {
                 return Err(Error::Invalid(format!("incorrect head for {id}")));
             }
             if !record.deleted {
+                if record.envelope.is_none() {
+                    subjects.public_definitions.insert(id.clone());
+                }
                 let record = record.opened(layout)?.unwrap_or(record);
                 let definition_hash = record.definition_revision();
                 let explicit_id = if definition_hash.is_some() {
@@ -284,6 +289,7 @@ impl AdoptedSubjects {
                 id,
                 parsed.as_ref(),
                 &state.pins,
+                &self.public_definitions,
                 |target_id, snapshot| {
                     if self.staged_public.get(target_id) == Some(&snapshot) {
                         return true;
@@ -466,6 +472,7 @@ fn publish_pins(
     subject: &str,
     file: Option<&format::EvidenceFile>,
     pins: &BTreeMap<String, PinRecord>,
+    public_definitions: &BTreeSet<String>,
     mut published: impl FnMut(&str, ObjectId) -> bool,
 ) -> Result<Option<Pins>> {
     if pins.is_empty() {
@@ -480,6 +487,10 @@ fn publish_pins(
         written.contains(key)
             && pin.content.storage == Some(SnapshotStorage::Plain)
             && published(subject, pin.content.snapshot)
+            && pin
+                .selected
+                .iter()
+                .all(|t| public_definitions.contains(&t.id))
             && pin.evidence.iter().all(|reference| {
                 reference.storage == Some(SnapshotStorage::Plain)
                     && reference

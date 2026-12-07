@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-25"
+at = "lines:1-21"
 from = ["spec.ledger#heading:## Records", "spec.ledger#heading:## Participants and Synchronization"]
 note = "The Ledger's versioning and synchronization: records, the record store, merging, inspection, transport, and the worktree, with their public types."
 
 [[evidence]]
 id = "sync-options"
-at = "lines:26-33"
+at = "lines:67-74"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
@@ -20,25 +20,25 @@ note = "`--offline` works from local records; `--branch NAME` fetches another br
 
 [[evidence]]
 id = "initialize-bare"
-at = "lines:38"
+at = "lines:76-81"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "`evidence init --bare` creates a bare peer that holds only records and shared content."
 
 [[evidence]]
 id = "clone"
-at = "lines:38-86"
+at = "lines:83-131"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "`evidence clone REMOTE [DIR]` creates a worktree in an empty directory, records the remote as `origin`, and updates it."
 
 [[evidence]]
 id = "push"
-at = "lines:88-90"
+at = "lines:133-135"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "`evidence push [REMOTE]` sends records and shared objects."
 
 [[evidence]]
 id = "status-issues"
-at = "lines:92-94"
+at = "lines:152-154"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
@@ -47,7 +47,7 @@ note = "The Ledger's diagnostics shown by `evidence status`, such as pairs whose
 
 [[evidence]]
 id = "update-fetch"
-at = "lines:96-187"
+at = "lines:156-239"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Atomicity",
@@ -57,18 +57,18 @@ note = "An update holds the project lock and recovers the journal before changin
 
 [[evidence]]
 id = "update-adopt-and-record"
-at = "lines:188-219"
+at = "lines:240-253"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.updating#heading:## The Boundary with Reproduction",
   "spec.updating#heading:## Adopting Atomically",
   "spec.ledger#heading:## The Object Store",
 ]
-note = "Adopts, integrates, or holds back each evidence ID, runs the Core update without the held-back pairs, then records the adopted runs as versions and runs automatic collection."
+note = "Adopts, integrates, or holds back each evidence ID, then runs the Core update without the held-back pairs."
 
 [[evidence]]
 id = "pin"
-at = "lines:221-285"
+at = "lines:255-288"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.updating#heading:## Updating and Pinning",
@@ -78,57 +78,51 @@ note = "Pinning fetches first, is refused on a bare peer, while a local edit, mi
 
 [[evidence]]
 id = "branches"
-at = "lines:287-290"
+at = "lines:335-338"
 from = "spec.ledger#heading:### Branches"
 note = "Lists the current branch and the participant's branches."
 
 [[evidence]]
 id = "branch-create-delete"
-at = "lines:292-299"
+at = "lines:340-354"
 from = "spec.ledger#heading:### Branches"
 note = "`evidence branch NAME` records the current state and creates a branch from it; `evidence branch -d NAME` deletes it from the participant's list."
 
 [[evidence]]
 id = "switch"
-at = "lines:326-328"
+at = "lines:356-358"
 from = "spec.ledger#heading:### Branches"
 note = "`evidence switch NAME` makes the working files show the branch."
 
 [[evidence]]
 id = "merge-branch"
-at = "lines:303-308"
+at = "lines:360-362"
 from = ["spec.ledger#heading:### Branches", "spec.ledger#heading:### Merging and Conflicts"]
 note = "`evidence merge NAME` integrates another branch into the current one."
 
 [[evidence]]
 id = "resolve"
-at = "lines:310-340"
+at = "lines:364-393"
 from = "spec.ledger#heading:### Merging and Conflicts"
 note = "`evidence resolve ID --take ours|theirs|VERSION` records a `resolve` taking one recorded side of the conflict; without `--take` both sides are written between conflict markers."
 
 [[evidence]]
 id = "revert"
-at = "lines:342-352"
+at = "lines:395-402"
 from = "spec.ledger#heading:## Immutability"
 note = "`evidence revert ID[@VERSION]` takes back an earlier version by recording a new one."
 
 [[evidence]]
 id = "write-operation"
-at = "lines:354-362"
+at = "lines:404-414"
 from = "spec.ledger#heading:## Atomicity"
 note = "Every changing operation requires a worktree, holds the exclusive project lock, and recovers the journal first."
 
 [[evidence]]
 id = "inspect-exports"
-at = "lines:386"
+at = "lines:416-416"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## The Object Store"]
-note = "Exposes `log`, `diff`, and `gc`."
-
-[[evidence]]
-id = "transport-access"
-at = "lines:36-44"
-from = ["spec.extensions#heading:### Boundary of the Core", "spec.extensions#heading:## The Daemon"]
-note = "Supplies a project Ledger and merged settings for a transport caller."
+note = "Exposes `log`, `diff`, `gc`, and `verify`."
 
 [meta]
 title = "crates/evidence/src/distributed/mod.rs"

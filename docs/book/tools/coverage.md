@@ -45,7 +45,7 @@ Ask how much of the summary is backed:
 ```console
 $ evidence assess coverage summary
 reports/summary.md sha256:5e12a6d5b760  66.7% backed; without broad claims 66.7%
-  matched 4  stale 0  broken 0  uncovered 2  (non-blank lines)
+  matched 4  suspect 0  stale 0  broken 0  uncovered 2  (non-blank lines)
   uncovered lines 1-4
   matched   lines 5-8       total
   matched   lines 9-11      leader
@@ -55,7 +55,7 @@ reports/summary.md sha256:5e12a6d5b760  66.7% backed; without broad claims 66.7%
 
 The first line gives the document, its current version, and the result: 66.7% of its
 non-blank lines are backed. The second line breaks the count down by status: `matched`
-lines are covered by a current claim, `stale` and `broken` lines by claims in those
+lines are covered by a current claim, `suspect`, `stale`, and `broken` lines by claims in those
 states, and `uncovered` lines by nothing. Below that are the line ranges and claims. Only
 *matched* claims count as backing—a stale claim still covers its lines, but they don't
 count until the claim is pinned again.
@@ -65,7 +65,7 @@ count until the claim is pinned again.
 ```console
 $ evidence assess coverage summary --lines
 reports/summary.md sha256:5e12a6d5b760  66.7% backed; without broad claims 66.7%
-  matched 4  stale 0  broken 0  uncovered 2  (non-blank lines)
+  matched 4  suspect 0  stale 0  broken 0  uncovered 2  (non-blank lines)
 uncovered     1 | # Season summary
 uncovered     2 |
 uncovered     3 | This page summarizes the team scores for the spring season.
@@ -183,7 +183,7 @@ still leads:
 ```console
 $ evidence assess coverage summary --min 60
 reports/summary.md sha256:5e12a6d5b760  33.3% backed; without broad claims 33.3%
-  matched 2  stale 2  broken 0  uncovered 2  (non-blank lines)
+  matched 2  suspect 0  stale 2  broken 0  uncovered 2  (non-blank lines)
   uncovered lines 1-4
   stale     lines 5-8       total
   matched   lines 9-11      leader

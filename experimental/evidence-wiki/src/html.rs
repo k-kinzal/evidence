@@ -348,7 +348,7 @@ fn when(t: jiff::Timestamp) -> String {
 fn health_class(h: Health) -> &'static str {
     match h {
         Health::Ok => "ok",
-        Health::Due => "notice",
+        Health::Due | Health::Suspect => "notice",
         Health::Stale | Health::Modified => "warning",
         Health::Failed | Health::Missing | Health::Broken => "error",
     }
@@ -1571,6 +1571,9 @@ fn evidence_state(c: &ClaimStatus) -> String {
             "<span class=\"evidence-state\">Checked on <time datetime=\"{d}\">{d}</time></span>"
         ),
         (ClaimHealth::Matched, None) => String::new(),
+        (ClaimHealth::Suspect, _) => {
+            "<span class=\"evidence-state status-notice\">Related evidence was added since it was checked</span>".to_owned()
+        }
         (ClaimHealth::Stale, Some(d)) => format!(
             "<span class=\"evidence-state status-warning\">Changed since it was checked on {d}</span>"
         ),
@@ -1637,7 +1640,7 @@ fn plain_passage(md: &str, max: usize) -> String {
 /// `[n]` after the text a claim is about.
 fn reference_marker(n: usize, health: ClaimHealth) -> String {
     let class = match health {
-        ClaimHealth::Matched => "reference",
+        ClaimHealth::Matched | ClaimHealth::Suspect => "reference",
         ClaimHealth::Stale => "reference reference-warning",
         ClaimHealth::Broken => "reference reference-error",
     };
@@ -1649,6 +1652,7 @@ fn health_box(s: &PairStatus, show_diagnostics: bool) -> String {
     let title = match s.health {
         Health::Ok => return String::new(),
         Health::Due => "A production of this page is due to run again.",
+        Health::Suspect => "Related evidence was added after this page was last checked.",
         Health::Stale => "Some evidence of this page changed after it was last checked.",
         Health::Modified => "This page was edited by hand after its production wrote it.",
         Health::Failed => "The last run of this page's production failed.",

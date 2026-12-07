@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-16"
+at = "lines:1-15"
 from = [
   "spec.model#heading:## The Knowledge Graph",
   "spec.updating#heading:## Order and Parallelism",
@@ -14,31 +14,31 @@ note = "Discovery of pairs and the two graphs: relations between pairs, and the 
 
 [[evidence]]
 id = "pair"
-at = "lines:18-38"
+at = "lines:30-52"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.interfaces#heading:### One Subject per File",
 ]
-note = "A pair: evidence ID, evidence file, subject, the parsed definition, whether the subject lies outside the project, and its membership."
+note = "A pair: evidence ID, evidence file, subject, the parsed definition, whether the subject lies outside the project, and what its references resolve to."
 
 [[evidence]]
 id = "relation-and-edge"
-at = "lines:40-72"
+at = "lines:54-83"
 from = [
   "spec.model#heading:## The Knowledge Graph",
   "spec.freshness#heading:## The Present Version",
 ]
-note = "The three kinds of edge, input, citation, and membership, and an edge that is only through fixed revisions."
+note = "The two kinds of edge, input and citation, and an edge that is only through fixed revisions."
 
 [[evidence]]
 id = "run-node"
-at = "lines:74-79"
+at = "lines:85-90"
 from = "spec.updating#heading:## Order and Parallelism"
-note = "A node of the run graph: one production of one pair."
+note = "A node of the run graph: the command that produces one pair."
 
 [[evidence]]
 id = "evid-dir"
-at = "lines:103-107"
+at = "lines:92-138"
 from = [
   "spec.interfaces#heading:### Productions",
   "spec.interfaces#heading:### One Subject per File",
@@ -47,13 +47,13 @@ note = "The evidence file's directory, against which relative paths in a definit
 
 [[evidence]]
 id = "edges"
-at = "lines:109-143"
+at = "lines:103-108"
 from = "spec.model#heading:## The Knowledge Graph"
-note = "The edges of a pair: inputs, citations of written and generated claims, and its parent; citations of its own pair are not edges."
+note = "The edges of a pair: command inputs and citations written by hand; references to the pair itself are not edges."
 
 [[evidence]]
 id = "dependencies"
-at = "lines:145-165"
+at = "lines:110-130"
 from = [
   "spec.model#heading:## The Knowledge Graph",
   "spec.freshness#heading:## The Present Version",
@@ -62,19 +62,19 @@ note = "The pairs this pair depends on, and those whose present version matters 
 
 [[evidence]]
 id = "format"
-at = "lines:167-173"
+at = "lines:132-137"
 from = "spec.model#heading:## Pieces of Knowledge"
 note = "The subject's format: as stated, or inferred from its path."
 
 [[evidence]]
 id = "workspace-type"
-at = "lines:175-186"
+at = "lines:140-156"
 from = ["spec.model#heading:## Pieces of Knowledge", "spec.interfaces#heading:## Validation"]
 note = "All pairs of a project with the object store, the encryption setting, and the diagnostics found while loading."
 
 [[evidence]]
 id = "discovery"
-at = "lines:188-255"
+at = "lines:158-234"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.interfaces#heading:### What Belongs in Configuration",
@@ -83,99 +83,111 @@ note = "Finds evidence files below the root, skipping hidden paths, `.evidenceig
 
 [[evidence]]
 id = "store-accessors"
-at = "lines:268-275"
+at = "lines:245-252"
 from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Confidentiality"]
 note = "The object store and whether new content is encrypted."
 
 [[evidence]]
 id = "load-definitions"
-at = "lines:277-312"
+at = "lines:254-366"
 from = ["spec.interfaces#heading:## Validation", "spec.model#heading:## Pieces of Knowledge"]
 note = "Parses every evidence file, leaves out files inside directory subjects, collects diagnostics, and adds each readable definition as a pair."
 
 [[evidence]]
 id = "load-checks"
-at = "lines:409-417"
+at = "lines:358-365"
 from = ["spec.interfaces#heading:## Validation", "spec.updating#heading:## Order and Parallelism"]
 note = "Runs the project-level reference checks and reports a cycle among productions."
 
 [[evidence]]
 id = "check-references"
-at = "lines:422-457"
+at = "lines:459-497"
 from = ["spec.interfaces#heading:### Claims and Citations", "spec.interfaces#heading:## Validation"]
 note = "Reports citations of unknown evidence IDs. Fixed revisions may name stored content without a working pair."
 
 [[evidence]]
 id = "insert"
-at = "lines:459-528"
+at = "lines:499-589"
 from = ["spec.interfaces#heading:### One Subject per File", "spec.interfaces#heading:## Validation"]
 note = "Adds a pair unless its evidence ID or subject is already taken, warning when the subject is outside the project."
 
 [[evidence]]
 id = "accessors"
-at = "lines:530-547"
+at = "lines:591-616"
 from = "spec.model#heading:## Pieces of Knowledge"
 note = "Member files on disk, the pairs in discovery order, and lookup by evidence ID."
 
 [[evidence]]
 id = "graph-queries"
-at = "lines:546-594"
+at = "lines:618-672"
 from = ["spec.model#heading:## The Knowledge Graph", "spec.updating#heading:## Propagation"]
 note = "Queries direct relationships and follows current-version edges transitively using one reverse index per traversal."
 
 [[evidence]]
 id = "run-graph-edges"
-at = "lines:596-648"
+at = "lines:674-719"
 from = "spec.updating#heading:## Order and Parallelism"
-note = "The run graph: a production runs after the subject writer of each non-fixed input, of its member parent, and, for a claims-only production, of its own pair."
+note = "The run graph: a command runs after the commands that produce its inputs, unless they are fixed."
 
 [[evidence]]
 id = "run-levels"
-at = "lines:503-543"
+at = "lines:721-761"
 from = "spec.updating#heading:## Order and Parallelism"
 note = "Divides the run graph into stages by depth, each depending only on earlier stages, and fails on a cycle."
 
 [[evidence]]
 id = "select"
-at = "lines:545-585"
+at = "lines:763-803"
 from = "spec.interfaces#heading:### Targets"
 note = "Resolves targets: an evidence ID first, otherwise a path that names a subject or evidence file, or a directory selecting every pair beneath it; a target selecting nothing is an error."
 
 [[evidence]]
 id = "find-cycle"
-at = "lines:596-628"
-from = ["spec.updating#heading:## Order and Parallelism", "code.evidence.workspace#lines:503-543"]
+at = "lines:818-850"
+from = ["spec.updating#heading:## Order and Parallelism", "code.evidence.workspace#lines:721-761"]
 note = "Names one cycle of the run graph for the error message."
 
 [[evidence]]
 id = "subject-of"
-at = "lines:630-637"
+at = "lines:852-859"
 from = "spec.interfaces#heading:### One Subject per File"
 note = "The subject of an evidence file: its own path without `.evid`, or `subject` relative to the evidence file's directory."
 
 [[evidence]]
 id = "inside"
-at = "lines:639-646"
+at = "lines:861-868"
 from = "spec.interfaces#heading:### One Subject per File"
 note = "Whether a path lies inside the project root, also through a symlinked parent."
 
 [[evidence]]
 id = "normalize"
-at = "lines:648-663"
+at = "lines:870-885"
 from = "spec.interfaces#heading:### One Subject per File"
 note = "Resolves `.` and `..` without touching the file system, since a subject may not exist yet."
 
 [[evidence]]
 id = "absolutize"
-at = "lines:665-671"
+at = "lines:887-893"
 from = "spec.interfaces#heading:### Targets"
 note = "Makes a target path relative to the working directory absolute."
 
 [[evidence]]
 id = "direct-current-dependents"
-at = "lines:587-593"
+at = "lines:805-815"
 from = "spec.model#heading:## The Knowledge Graph"
-note = "Finds the pairs that follow a single present version when checking membership and removal."
+note = "Finds the pairs that follow a single present version when checking removal."
+
+[[evidence]]
+id = "untracked-ids"
+at = "lines:19-28"
+from = "spec.ledger#heading:## Identity"
+note = "A placeholder ID for a file without an ID, until the Ledger issues one."
+
+[[evidence]]
+id = "resolve-targets"
+at = "lines:368-457"
+from = ["spec.interfaces#heading:### Claims and Citations", "spec.model#heading:## The Knowledge Graph"]
+note = "Issues permanent IDs, resolves the target of every reference to a pair, and rebuilds the edges."
 
 [meta]
 title = "crates/evidence/src/workspace.rs"

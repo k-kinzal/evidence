@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-10"
+at = "lines:1-9"
 from = [
   "spec.interfaces#heading:## The Rust Client",
   "agents#heading:## Architecture",
@@ -21,15 +21,15 @@ at = "heading:## How Extensions Are Found"
 from = [
   "spec.interfaces#heading:## Extensions",
   "spec.interfaces#heading:### Commands",
-  "code.evidence-cli.main#lines:14-30",
-  "code.evidence-cli.main#lines:45-61",
-  "code.evidence-cli.extensions#lines:15-88",
+  "code.evidence-cli.main#lines:13-37",
+  "code.evidence-cli.main#lines:52-67",
+  "code.evidence-cli.extensions#lines:15-29",
   "code.evidence-cli.extensions#lines:90-158",
   "code.evidence-cli.extensions#lines:160-183",
   "code.evidence-cli.extensions#lines:185-201",
-  "code.evidence-cli.cli#lines:98-112",
-  "test.evidence-cli.cli#lines:107-181",
-  "test.evidence-cli.cli#lines:198-221",
+  "code.evidence-cli.cli#lines:96-111",
+  "test.evidence-cli.cli#lines:119-227",
+  "test.evidence-cli.cli#lines:244-280",
 ]
 note = "A name that is not built in runs `evidence-NAME` from PATH with the remaining arguments and its exit status, a missing program exits 2, built-ins take precedence, and `--list-cmds` lists executable `evidence-*` names without whitespace."
 
@@ -38,8 +38,8 @@ id = "a-first-extension"
 at = "heading:## A First Extension"
 from = [
   "spec.interfaces#heading:## Extensions",
-  "code.evidence-cli.main#lines:14-41",
-  "code.evidence-cli.extensions#lines:15-158",
+  "code.evidence-cli.main#lines:13-51",
+  "code.evidence-cli.extensions#lines:90-158",
 ]
 note = "An extension receives the original trailing arguments. The global directory and output settings apply to the subprocess as documented by the dispatcher."
 
@@ -49,9 +49,9 @@ at = "heading:## Reading the Project"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.output#lines:70-81",
-  "code.evidence.status#lines:236-271",
-  "manifest.evidence-assess#lines:11-23",
+  "code.evidence-cli.output#lines:70-80",
+  "code.evidence.status#lines:242-278",
+  "manifest.evidence-assess#lines:11-24",
   "manifest.evidence-wiki#lines:21-36",
 ]
 note = "An Extension opens the project from its working directory and can read it through `--json`, whose envelope holds `version` and one payload key, the status pairs carrying `id` and `health`; Rust Extensions use the Core library."
@@ -67,7 +67,7 @@ from = [
   "code.evidence-completions.evidence-bash#lines:29-36",
   "code.evidence-completions._evidence#lines:17-21",
   "code.evidence-completions.evidence-fish#lines:23-29",
-  "test.evidence-completions.cli#lines:5-23",
+  "test.evidence-completions.cli#lines:5-40",
 ]
 note = "The completion scripts ask `--list-cmds` and `--completion-helper` each time and call `_evidence_NAME` for an Extension, answering with COMPREPLY, compadd, or printed lines, as the Completions spec and the three scripts implement."
 
@@ -78,7 +78,7 @@ from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:### Output",
   "spec.extensions#heading:## What Makes Something an Extension",
-  "code.evidence-assess.main#lines:82-91",
+  "code.evidence-assess.main#lines:95-104",
   "code.evidence-wiki.main#lines:222-244",
 ]
 note = "The 0/1/2 exit convention and the versioned JSON envelope are those of the built-in commands and bundled Extensions, and changing the record only through the Core is what the Extension contract requires."

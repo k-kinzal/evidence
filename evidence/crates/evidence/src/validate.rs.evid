@@ -5,55 +5,55 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-10"
+at = "lines:1-11"
 from = "spec.interfaces#heading:## Validation"
 note = "Module documentation and imports of project-wide diagnostics."
 
 [[evidence]]
 id = "validate"
-at = "lines:12-55"
+at = "lines:13-22"
 from = ["spec.interfaces#heading:## Validation", "spec.interfaces#heading:### Strict Validation"]
 note = "Collects the configuration diagnostics, the diagnostics found while reading evidence files, and the project rules of each pair, optionally only for chosen pairs."
 
 [[evidence]]
 id = "validate-config"
-at = "lines:57-85"
+at = "lines:59-82"
 from = "spec.interfaces#heading:### Strict Validation"
 note = "Validates every configuration layer against the configuration schema and reports problems as diagnostics."
 
 [[evidence]]
 id = "validate-pair-programs"
-at = "lines:87-99"
-from = ["spec.interfaces#heading:## Validation", "code.evidence.validate#lines:165-188"]
-note = "Checks the programs of every production and of [verify], with the JSON Pointer of the offending table."
+at = "lines:87-91"
+from = "spec.interfaces#heading:## Validation"
+note = "Checks the programs of every command, pointing at its table."
 
 [[evidence]]
 id = "missing-subject"
-at = "lines:101-110"
+at = "lines:93-102"
 from = "spec.interfaces#heading:## Validation"
 note = "A hand-written subject that does not exist yet is a warning."
 
 [[evidence]]
 id = "subject-schema"
-at = "lines:111-115"
+at = "lines:103-105"
 from = ["spec.interfaces#heading:## Validation", "spec.updating#heading:## Conditions for Adoption"]
 note = "Checks the schema definition and any present subject through the same schema compiler used during update."
 
 [[evidence]]
 id = "snapshot-missing"
-at = "lines:115-131"
+at = "lines:106-124"
 from = ["spec.freshness#heading:## The Present Version", "spec.ledger#heading:## The Object Store"]
 note = "Warns when the adopted version of a pair is not in the object store. This diagnostic is not described in the specification."
 
 [[evidence]]
 id = "broken-claims-and-orphans"
-at = "lines:132-154"
+at = "lines:125-144"
 from = "spec.interfaces#heading:## Validation"
-note = "Claims that cannot be resolved are reported as claim-broken, and generated claims without an owning production as errors."
+note = "Entries that cannot be resolved are reported as `claim-broken`."
 
 [[evidence]]
 id = "input-not-ready"
-at = "lines:155-172"
+at = "lines:161-183"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## When a Run Fails",
@@ -61,10 +61,16 @@ from = [
 note = "Warns when an input is generated knowledge that has not been produced yet. This diagnostic is not described in the specification."
 
 [[evidence]]
-id = "check-programs"
-at = "lines:165-188"
+id = "query-empty"
+at = "lines:145-160"
+from = ["spec.interfaces#heading:## Validation", "code.evidence.graph"]
+note = "Warns about a query that selects nothing."
+
+[[evidence]]
+id = "check-command-programs"
+at = "lines:185-219"
 from = "spec.interfaces#heading:## Validation"
-note = "A program of a command or locator command that is not found on PATH is a warning, since it may exist only on the machine that runs updates."
+note = "A program of a command, its verification, its reproduction, or a locator that is not found is a warning, since it may exist only where updates run."
 
 [meta]
 title = "crates/evidence/src/validate.rs"

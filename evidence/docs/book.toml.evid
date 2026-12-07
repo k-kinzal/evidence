@@ -6,13 +6,13 @@ visibility = "public"
 [[evidence]]
 id = "book-title-and-authors"
 at = "lines:1-3"
-from = ["manifest.workspace#lines:14-18", "manifest.evidence-cli#lines:1-11"]
+from = ["manifest.workspace#lines:18-24", "manifest.evidence-cli#lines:1-11"]
 note = "The book is titled after the program and credits the workspace's author."
 
 [[evidence]]
 id = "repository-url"
 at = "lines:12"
-from = "manifest.workspace#lines:14-18"
+from = "manifest.workspace#lines:18-24"
 note = "The repository link is the workspace's declared repository."
 
 [meta]

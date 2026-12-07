@@ -5,43 +5,43 @@ visibility = "public"
 
 [[evidence]]
 id = "canonical-identity-and-tree-bijection"
-at = "lines:84-225"
+at = "lines:84-223"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## Records",
-  "code.evidence-ledger.objects.id#lines:1-101",
-  "code.evidence-ledger.objects.tree#lines:67-160",
-  "code.evidence-ledger.record#lines:70-147",
+  "code.evidence-ledger.objects.id#lines:1-99",
+  "code.evidence-ledger.objects.tree#lines:63-167",
+  "code.evidence-ledger.record#lines:70-146",
 ]
 note = "Verifies `ObjectId` lowercase hex bijection, `Tree` canonical bijection and order invariance, RFC 8785 JCS ±(2^53-1) safe integer bounds (including `Envelope`), non-canonical valid-hash rejection, and single-bit tamper detection."
 
 [[evidence]]
 id = "chunk-storage-equivalence"
-at = "lines:227-250"
+at = "lines:226-249"
 from = [
   "spec.ledger#heading:## The Object Store",
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
-  "code.evidence-ledger.objects.chunks#lines:34-97",
-  "code.evidence-ledger.storage#lines:211-360",
+  "code.evidence-ledger.objects.chunks#lines:32-95",
+  "code.evidence-ledger.storage#lines:208-369",
 ]
 note = "Verifies `MemoryPartStorage` and filesystem `ChunkStore` produce identical manifest/chunk IDs and streams across arbitrary payloads."
 
 [[evidence]]
 id = "confidentiality-lattice-and-crypto"
-at = "lines:252-479"
+at = "lines:251-478"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "formal.ledger.confidentiality#lines:22-148",
   "formal.ledger.confidentiality#lines:149-272",
-  "code.evidence-ledger.confidentiality#lines:25-136",
-  "code.evidence-ledger.confidentiality#lines:138-297",
-  "code.evidence-ledger.objects.cipher#lines:25-149",
+  "code.evidence-ledger.confidentiality#lines:23-131",
+  "code.evidence-ledger.confidentiality#lines:133-297",
+  "code.evidence-ledger.objects.cipher#lines:23-148",
 ]
 note = "Checks `propagate` and `propagate_with_policy` against Lean 4 confidentiality theorems (including total monotonicity), HKDF `ScopedKey` isolation, `Envelope` AAD/merge convergence, true Dual-Wrap DEK, and `ProjectKey` + `Possession` `ConfidentialGrant` JSON round-trips."
 
 [[evidence]]
 id = "dag-sec-port-equivalence-and-branches"
-at = "lines:481-765"
+at = "lines:480-763"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Branches",
@@ -51,14 +51,14 @@ from = [
   "formal.ledger.dag#lines:181-275",
   "formal.ledger.dag#lines:537-674",
   "formal.ledger.sync#lines:24-195",
-  "code.evidence.distributed.store#lines:487-735",
-  "code.evidence.distributed.store#lines:1023-1223",
+  "code.evidence.distributed.store#lines:483-727",
+  "code.evidence.distributed.store#lines:1022-1223",
 ]
 note = "Verifies random DAG head antichains (including filtered `visible`), Criss-Cross and 3-parent `common_ancestor` maximality/permutation invariance, SEC commutativity, `Ledger::in_memory()` vs `Ledger::at(dir)` (including post-`catalog.sqlite`-deletion) vs `Ledger::with_storage()` port equivalence, `BranchManifest` uniqueness, and `MemoryPartStorage` corruption detection."
 
 [[evidence]]
 id = "symlink-containment-frame-boundaries-reconciler-and-seed-safety"
-at = "lines:767-1231"
+at = "lines:766-1227"
 from = [
   "spec.ledger#heading:## The Object Store",
   "spec.ledger#heading:### Versioned object formats",
@@ -67,22 +67,22 @@ from = [
   "formal.ledger.dag#lines:484-536",
   "formal.ledger.sync#lines:197-364",
   "formal.ledger.sync#lines:366-694",
-  "code.evidence-ledger.objects.store#lines:1057-1215",
-  "code.evidence-ledger.transport.reconcile#lines:18-180",
-  "code.evidence.distributed.store#lines:737-883",
+  "code.evidence-ledger.objects.store#lines:1055-1218",
+  "code.evidence-ledger.transport.reconcile#lines:17-180",
+  "code.evidence.distributed.store#lines:729-881",
 ]
 note = "Verifies multi-hop symlink escape and >4096B target rejection in `Store` and `SharedObjects`, exact 4 MiB / 64 KiB frame boundaries, `RangeReconciler` honest completeness and adversarial count/depth bounds, and `BranchManifest` arrival-order invariance, poisoned-seed rejection, and `Peer::memory` full-fetch `ManifestClosed` parity."
 
 [[evidence]]
 id = "record-wire-extension-keyless-relay-and-open-payloads"
-at = "lines:1233-1454"
+at = "lines:1229-1453"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-ledger.record#lines:32-81",
-  "code.evidence-ledger.confidentiality#lines:138-297",
-  "code.evidence.distributed.store#lines:885-1021",
+  "code.evidence-ledger.record#lines:32-80",
+  "code.evidence-ledger.confidentiality#lines:133-297",
+  "code.evidence.distributed.store#lines:883-1019",
 ]
 note = "Exercises a custom `EnvelopeWireRecord` implementing `Record::wire`, `validate_wire`, `validate`, `path_alias`, and `History::open_payloads` through a keyless wire relay, verifying plaintext stripping, AAD header binding, wrong-key isolation, and wire-identity drift rejection."
 

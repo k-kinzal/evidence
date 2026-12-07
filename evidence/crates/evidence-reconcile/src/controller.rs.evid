@@ -15,20 +15,20 @@ note = "Keep local pass outcomes and review findings as an operational summary."
 
 [[evidence]]
 id = "core-update"
-at = "lines:94-181"
+at = "lines:94-169"
 from = [
   "spec.extensions#heading:### Decisions and Records",
   "spec.extensions#heading:### Local Control",
-  "code.evidence.project#lines:207-223",
-  "code.evidence.project#lines:437-453",
-  "code.evidence.project#lines:672-675",
-  "code.evidence.distributed.mod#lines:26-33",
+  "code.evidence.project#lines:227-235",
+  "code.evidence.project#lines:423-439",
+  "code.evidence.project#lines:669-672",
+  "code.evidence.distributed.mod#lines:67-74",
 ]
 note = "Run Core's ordinary update and report working schema diagnostics by evidence ID, with failed production reasons and claims to review."
 
 [[evidence]]
 id = "schedule-and-complete"
-at = "lines:183-282"
+at = "lines:171-293"
 from = [
   "spec.extensions#heading:## Reconciliation",
   "code.evidence-reconcile.registry#lines:70-114",

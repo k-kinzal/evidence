@@ -5,28 +5,28 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-15"
+at = "lines:1-16"
 from = ["spec.ledger#heading:## Identity", "spec.ledger#heading:### Branches"]
 note = "Imports, the 4 MiB record size limit, and the name and line `main` of the main branch."
 
 [[evidence]]
 id = "record-kind"
-at = "lines:17-35"
+at = "lines:18-36"
 from = "spec.ledger#heading:## Records"
 note = "The seven kinds of record: define, run, pin, merge, conflict, resolve, revert."
 
 [[evidence]]
 id = "acquisition-locator"
-at = "lines:37-42"
+at = "lines:38-62"
 from = [
   "spec.reproduction#heading:## Reconstruction",
   "spec.ledger#heading:### Structure Without Content",
 ]
-note = "The production name and locator values an acquisition record carries in place of its content."
+note = "The command name and locator values an acquisition record carries in place of its content, and whether they fit the definition."
 
 [[evidence]]
 id = "record-structure"
-at = "lines:44-138"
+at = "lines:84-138"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## History",
@@ -37,13 +37,13 @@ note = "The fields of a record: ID, branch name and line, parents, kind, self-re
 
 [[evidence]]
 id = "record-new"
-at = "lines:140-272"
+at = "lines:267-290"
 from = ["spec.ledger#heading:## Records", "spec.ledger#heading:### Branches"]
 note = "A first define record of an ID on branch main, with no parents and no content."
 
 [[evidence]]
 id = "validate-structure"
-at = "lines:315-329"
+at = "lines:388-441"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:### Branches",
@@ -53,45 +53,51 @@ note = "The Core validates the version, Evidence ID syntax, evidence file suffix
 
 [[evidence]]
 id = "validate-definition"
-at = "lines:335-398"
+at = "lines:396-424"
 from = [
   "spec.ledger#heading:## Records",
   "spec.reproduction#heading:## What a Record Offers",
   "spec.reproduction#heading:## Reconstruction",
 ]
-note = "Checks the definition text against the record: a member names its list as a dependency, the file ID matches, and an acquisition offers neither a snapshot, a replay object nor plaintext pins, only locator values whose keys and reconstruction command match the definition."
+note = "Checks the definition text against the record: its subject stays inside the project, and an acquisition offers no snapshot, replay object, or plaintext pins, only locator values that match its command."
 
 [[evidence]]
 id = "validate-content-offers"
-at = "lines:399-427"
+at = "lines:336-386"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.reproduction#heading:## What a Record Offers",
   "spec.reproduction#heading:## Replay",
 ]
-note = "Plaintext pins are accepted only with a plaintext snapshot and plaintext citations; a replay object must name between 1 and 256 sorted, unique replay inputs that are dependencies of the record."
+note = "Checks what can be read without a key: names, portable paths, at most one shared form of the content, a public run resting only on plaintext dependencies, conflict shape, and replay inputs that are dependencies; a sealed record offers nothing in plaintext."
 
 [[evidence]]
 id = "invalid-json"
-at = "lines:465"
-from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.record#lines:69-142"]
+at = "lines:465-467"
+from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.record#lines:70-142"]
 note = "Maps errors from the Core’s local JSON files to an I/O diagnostic."
 
 [[evidence]]
-id = "valid-names-and-ids"
-at = "lines:429-437"
-from = ["spec.ledger#heading:## Records", "spec.ledger#heading:### Branches"]
-note = "Evidence IDs use a bounded base ID and may add a member name after a # separator."
-
-[[evidence]]
 id = "attachment-links"
-at = "lines:131-259"
+at = "lines:249-265"
 from = [
   "spec.extensions#heading:### Derived Records",
   "spec.ledger#heading:## History",
   "agents#heading:#### Identity",
 ]
-note = "Stores opaque namespaced manifests for derived records."
+note = "The objects linked to a version by Extensions, by namespace, whose content the record does not interpret."
+
+[[evidence]]
+id = "validate-plain-pins"
+at = "lines:425-442"
+from = ["spec.model#heading:## Confidentiality", "spec.freshness#heading:## Remembering a Judgment"]
+note = "Plaintext pins need a plaintext subject and plaintext citations, and carry no self-reported fields."
+
+[[evidence]]
+id = "publication-and-opening"
+at = "lines:154-247"
+from = "spec.model#heading:## Confidentiality"
+note = "Seals a definition that is not public into an envelope bound to the public header, and opens it with the project key."
 
 [meta]
 title = "crates/evidence/src/distributed/record.rs"

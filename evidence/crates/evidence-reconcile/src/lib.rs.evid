@@ -14,16 +14,16 @@ id = "control-contract"
 at = "lines:55-186"
 from = [
   "spec.extensions#heading:## Reconciliation",
-  "code.evidence.extension#lines:9-19",
-  "code.evidence.project#lines:49-55",
-  "code.evidence.project#lines:672-675",
+  "code.evidence.extension#lines:4-20",
+  "code.evidence.project#lines:51-59",
+  "code.evidence.project#lines:669-672",
 ]
 note = "Expose typed registration, liveness, results, and scheduling operations through the Core extension interface."
 
 [[evidence]]
 id = "registered-root"
 at = "lines:188-203"
-from = ["spec.extensions#heading:## Reconciliation", "code.evidence.project#lines:57-69"]
+from = ["spec.extensions#heading:## Reconciliation", "code.evidence.project#lines:69-84"]
 note = "Resolve controls to the canonical registered worktree, including exact entries whose project marker is gone."
 
 [meta]

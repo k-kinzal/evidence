@@ -11,12 +11,11 @@ note = "Tests of the completions program."
 
 [[evidence]]
 id = "test-each-shell-gets-dynamic-script"
-at = "lines:5-23"
+at = "lines:5-40"
 from = [
   "spec.extensions#heading:## Completions",
   "code.evidence-completions.main#lines:17-20",
   "code.evidence-completions.evidence-bash#lines:29-36",
-  "code.evidence-completions.evidence-bash#lines:52",
   "code.evidence-completions._evidence#lines:1",
   "code.evidence-completions._evidence#lines:29-37",
   "code.evidence-completions.evidence-fish#lines:38-48",
@@ -25,7 +24,7 @@ note = "Each shell gets its own script that asks `--list-cmds` and `--completion
 
 [[evidence]]
 id = "test-rejects-unknown-shells"
-at = "lines:25-38"
+at = "lines:54-67"
 from = ["spec.extensions#heading:## Completions", "code.evidence-completions.main#lines:9-15"]
 note = "Any other shell exits 2, prints no script, and names the supported shells."
 

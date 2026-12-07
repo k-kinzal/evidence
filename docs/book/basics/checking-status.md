@@ -51,6 +51,7 @@ The health is one of these states, roughly in order of how much action they requ
 |---|---|---|
 | `ok` | Everything matches its records (not printed) | Nothing |
 | `due` | A command's `refresh.interval` has passed since its last run | `evidence update` |
+| `suspect` | Something was added to the space a claim names with a query | Read the addition; revise the claim if needed and run `evidence update --pin` |
 | `stale` | An input, a cited source, the claimed text, or a definition changed since the last run or pin, or a claim was never pinned | `evidence update` for productions; for claims, revise if needed and run `evidence update --pin` |
 | `modified` | A produced subject was edited after Evidence adopted it | `evidence update` restores the adopted version; fix the input or production instead if the edit was right |
 | `missing` | The subject does not exist | `evidence update` runs or restores it; for an editable subject, create the file |
@@ -76,8 +77,8 @@ stateDiagram-v2
     broken --> ok: fix the evidence file
 ```
 
-*Figure: How a pair's health moves between states. `due` is omitted; it works like `stale`,
-triggered by elapsed time instead of a change.*
+*Figure: How a pair's health moves between states. `due` and `suspect` are omitted;
+they work like `stale`, triggered by elapsed time and by new knowledge.*
 
 ## Diagnostics
 

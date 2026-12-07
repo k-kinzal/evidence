@@ -15,7 +15,7 @@ note = "Keeps local attachment and snapshot-retention indices for garbage collec
 
 [[evidence]]
 id = "public-links"
-at = "lines:132-254"
+at = "lines:199-254"
 from = [
   "spec.extensions#heading:### Derived Records",
   "agents#heading:#### Identity",

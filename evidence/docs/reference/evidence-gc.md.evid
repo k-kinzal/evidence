@@ -5,20 +5,20 @@ visibility = "public"
 
 [[evidence]]
 id = "title"
-at = "lines:1-2"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-97"]
+at = "lines:1"
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-103"]
 note = "The page title names the built-in `gc` command."
 
 [[evidence]]
 id = "name"
 at = "heading:## Name"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-97"]
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-103"]
 note = "`gc` verifies the stores and removes unreferenced snapshots, as the command table and its declaration say."
 
 [[evidence]]
 id = "synopsis"
 at = "heading:## Synopsis"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-97"]
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-103"]
 note = "`gc` takes no arguments, as its clap declaration shows."
 
 [[evidence]]
@@ -26,17 +26,17 @@ id = "description"
 at = "heading:## Description"
 from = [
   "spec.ledger#heading:## The Object Store",
-  "code.evidence.distributed.inspect#lines:500-530",
-  "code.evidence.store#lines:101-108",
-  "code.evidence.distributed.worktree#lines:1701-1745",
-  "test.evidence-cli.distributed#lines:1426-1482",
+  "code.evidence.distributed.inspect#lines:518-548",
+  "code.evidence.store#lines:97-112",
+  "code.evidence.distributed.worktree#lines:1719-1760",
+  "test.evidence-cli.distributed#lines:1474-1530",
 ]
 note = "The order of the check (lock, journal recovery, verification of local and shared stores, pruning only when clean and not bare, the list in `gc.json`) follows the Object Store section and the Core's `gc`, and the test shows a damaged shared part reported without anything removed."
 
 [[evidence]]
 id = "options"
 at = "heading:## Options"
-from = ["spec.interfaces#heading:### Global Options", "code.evidence-cli.cli#lines:96-97"]
+from = ["spec.interfaces#heading:### Global Options", "code.evidence-cli.cli#lines:96-103"]
 note = "`gc` declares no options of its own, only the global ones."
 
 [[evidence]]
@@ -46,8 +46,7 @@ from = [
   "spec.ledger#heading:## The Object Store",
   "code.evidence.format.config#lines:110-122",
   "code.evidence.format.config#lines:65-83",
-  "code.evidence.distributed.inspect#lines:578-595",
-  "code.evidence.distributed.mod#lines:188-219",
+  "code.evidence.distributed.inspect#lines:598-600",
 ]
 note = "`gc.auto` runs the check after an update once 1024 records are held and the last check is more than a day old, and `store.path` names the local store, as the spec and the configuration and auto-collection code define."
 
@@ -57,9 +56,9 @@ at = "heading:## Output"
 from = [
   "spec.ledger#heading:## The Object Store",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:159-174",
-  "code.evidence.distributed.inspect#lines:489-498",
-  "test.evidence-cli.distributed#lines:1426-1482",
+  "code.evidence-cli.commands#lines:139-159",
+  "code.evidence.distributed.inspect#lines:507-516",
+  "test.evidence-cli.distributed#lines:1474-1530",
 ]
 note = "The summary line, one `Corrupt object` line per address, and the `gc` JSON key with `checked`, `removed`, and `corrupt` come from the CLI's `gc` printing and the Core's report, and the test checks both forms."
 
@@ -68,8 +67,8 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:159-174",
-  "test.evidence-cli.distributed#lines:1426-1482",
+  "code.evidence-cli.commands#lines:139-159",
+  "test.evidence-cli.distributed#lines:1474-1530",
 ]
 note = "A corrupt object exits 1 and a command that cannot run (such as a held lock) exits 2, per the exit status table, the CLI's `gc`, and the corrupt-chunk test."
 
@@ -78,10 +77,10 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-cli.commands#lines:159-174",
-  "code.evidence.distributed.inspect#lines:500-530",
-  "code.evidence.distributed.worktree#lines:1701-1745",
-  "test.evidence-cli.distributed#lines:1426-1482",
+  "code.evidence-cli.commands#lines:139-159",
+  "code.evidence.distributed.inspect#lines:518-548",
+  "code.evidence.distributed.worktree#lines:1719-1760",
+  "test.evidence-cli.distributed#lines:1474-1530",
 ]
 note = "The transcripts show the summary line, a bare peer that is not pruned, a damaged shared chunk reported with its manifest and exit 1 followed by `corrupt-object` in `status`, and the JSON form, all behavior the corrupt-chunk test verifies."
 

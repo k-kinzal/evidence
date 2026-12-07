@@ -95,7 +95,7 @@ fn workspace_dependency_directions_match_agents_architecture() {
                 if name == "evidence-client" && kind != Some("dev") {
                     assert_ne!(
                         target, "frogql",
-                        "`evidence-client` must not depend on `frogql`; graph queries live in `evidence-graph`"
+                        "`evidence-client` must not depend on `frogql`; graph queries live in Core"
                     );
                 }
                 let is_internal = target == "evidence"

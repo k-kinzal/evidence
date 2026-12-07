@@ -5,21 +5,21 @@ visibility = "public"
 
 [[evidence]]
 id = "registry-and-errors"
-at = "lines:1-54"
-from = ["spec.interfaces#heading:## The Rust Client", "code.evidence.extension#lines:9-19"]
+at = "lines:112-132"
+from = ["spec.interfaces#heading:## The Rust Client", "code.evidence.extension#lines:4-20"]
 note = "A client owns a map of extension instances and reports name, registration, and invocation failures."
 
 [[evidence]]
 id = "registration"
-at = "lines:56-79"
+at = "lines:81-110"
 from = ["spec.interfaces#heading:## The Rust Client", "spec.interfaces#heading:## Extensions"]
 note = "Reject an empty name, a path separator, or a duplicate registration. A duplicate keeps the earlier instance."
 
 [[evidence]]
-id = "invocation"
-at = "lines:74-90"
-from = ["spec.interfaces#heading:## The Rust Client", "code.evidence.extension#lines:9-19"]
-note = "Look up the name and check the implementation type before calling it with the directory and typed request."
+id = "named-registry"
+at = "lines:68-109"
+from = "spec.interfaces#heading:## The Rust Client"
+note = "Registers implementations of one request and response type by name, keeps an existing registration on error, and calls them in the client's directory."
 
 [meta]
 title = "crates/evidence-client/src/extensions.rs"

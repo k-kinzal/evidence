@@ -5,14 +5,14 @@ visibility = "public"
 
 [[evidence]]
 id = "title"
-at = "lines:1-2"
-from = ["spec.interfaces#lines:40-46", "code.evidence.format.document#lines:1-16"]
+at = "lines:1"
+from = ["spec.interfaces#lines:40-48", "code.evidence.format.document#lines:1-10"]
 note = "The page title names the evidence file format the Interfaces chapter defines."
 
 [[evidence]]
 id = "name"
 at = "heading:## Name"
-from = ["spec.interfaces#lines:40-46", "code.evidence.format.document#lines:18-36"]
+from = ["spec.interfaces#lines:40-48", "code.evidence.format.document#lines:15-33"]
 note = "An evidence file is named after its subject with `.evid` appended, as the spec and the sidecar path code state."
 
 [[evidence]]
@@ -20,29 +20,24 @@ id = "synopsis"
 at = "heading:## Synopsis"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence.format.evid#lines:19-87",
-  "code.evidence.format.evid#lines:276-339",
-  "code.evidence.format.evid#lines:490-531",
-  "code.evidence.format.evid#lines:77",
-  "test.evidence.format#lines:11-40",
+  "code.evidence.format.evid#lines:21-65",
+  "test.evidence.format#lines:13-43",
 ]
-note = "The synopsis lists every key of a definition and of a member file, which are the fixed keys of the spec's table and the fields of the Core's definition, production, claim, member, and wiki types."
+note = "The synopsis lists every key of a definition, which are the fixed keys of the spec's table and the fields of the Core's definition types."
 
 [[evidence]]
 id = "description"
-at = "lines:88-110"
+at = "lines:55-76"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
-  "spec.interfaces#lines:40-46",
+  "spec.interfaces#lines:40-48",
   "spec.interfaces#heading:## Validation",
   "spec.ledger#heading:## Records",
-  "code.evidence.format.schema#lines:1-80",
-  "code.evidence.format.document#lines:83-138",
-  "code.evidence.format.evid#lines:19-87",
-  "code.evidence.distributed.worktree#lines:1338-1401",
-  "test.evidence.format#lines:247-260",
+  "code.evidence.format.schema#lines:6-32",
+  "code.evidence.format.document#lines:76-113",
+  "code.evidence.format.evid#lines:21-65",
+  "test.evidence.format#lines:429-432",
   "test.evidence.format",
-  "schema.evid#lines:1",
 ]
 note = "A pair is a subject and its evidence file; files are checked against the generated JSON Schema, then file rules, then project rules; the file holds only the definition while state lives under `.evidence/`, and an edited definition is recorded as a `define` record."
 
@@ -50,14 +45,14 @@ note = "A pair is a subject and its evidence file; files are checked against the
 id = "where-evidence-files-live"
 at = "heading:### Where Evidence Files Live"
 from = [
-  "spec.interfaces#lines:40-46",
+  "spec.interfaces#lines:40-48",
   "spec.interfaces#heading:### One Subject per File",
   "spec.interfaces#heading:### What Belongs in Configuration",
-  "code.evidence.format.document#lines:18-36",
-  "code.evidence.workspace#lines:188-255",
-  "code.evidence.workspace#lines:277-312",
+  "code.evidence.format.document#lines:15-33",
+  "code.evidence.workspace#lines:158-234",
+  "code.evidence.workspace#lines:254-366",
   "test.evidence.acceptance",
-  "test.evidence.project#lines:1452-1634",
+  "test.evidence.project#lines:1542-1754",
   "test.evidence.format",
 ]
 note = "Sidecar naming and discovery that skips hidden paths, `.evidence/`, directory subjects, `.evidenceignore` and `discovery.ignore` but not `.gitignore` follow the spec and the workspace walk, and the tests check ignored paths and directory subjects."
@@ -68,24 +63,22 @@ at = "heading:### Editable and Produced Subjects"
 from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.format.evid#lines:113-140",
-  "code.evidence.format.evid#lines:151-202",
-  "code.evidence.status#lines:521-540",
-  "test.evidence.acceptance#lines:128-154",
-  "test.evidence.project#lines:1310-1325",
+  "code.evidence.format.evid#lines:91-117",
+  "code.evidence.format.evid#lines:516-570",
+  "test.evidence.acceptance#lines:136-162",
+  "test.evidence.project#lines:1392-1407",
 ]
 note = "A subject is produced when a production writes it, its present version being the adopted one, and editable otherwise; a hand-edited produced subject is `modified` and replaced, which the content mode code and the acceptance tests show."
 
 [[evidence]]
 id = "version"
-at = "lines:151-160"
+at = "lines:114-122"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence.format.evid#lines:1-17",
-  "code.evidence.format.schema#lines:60-80",
-  "test.evidence.format#lines:143-160",
+  "code.evidence.format.evid#lines:1-13",
+  "code.evidence.format.schema#lines:12-32",
 ]
-note = "`version` is required and must be 2; the format version constant and the version tests show the `/version` schema error."
+note = "`\"$schema\"` is required and names the format version; the format tests show the error for another URL."
 
 [[evidence]]
 id = "id"
@@ -94,10 +87,9 @@ from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.interfaces#heading:### One Subject per File",
   "spec.ledger#heading:## History",
-  "code.evidence.format.document#lines:235-264",
-  "code.evidence.format.document#lines:613-621",
-  "code.evidence.workspace#lines:459-528",
-  "test.evidence.format#lines:162-223",
+  "code.evidence.format.document#lines:115-154",
+  "code.evidence.format.document#lines:547-558",
+  "code.evidence.workspace#lines:499-589",
 ]
 note = "The evidence ID's form, its role as the key of history, and the `duplicate-id` error come from the spec's keys and uniqueness rules, the ID pattern, and the workspace's insertion of pairs."
 
@@ -106,11 +98,11 @@ id = "subject"
 at = "heading:### subject"
 from = [
   "spec.interfaces#heading:### One Subject per File",
-  "code.evidence.format.document#lines:235-264",
-  "code.evidence.workspace#lines:459-528",
-  "code.evidence.workspace#lines:633-640",
-  "code.evidence.validate#lines:101-110",
-  "test.evidence.project#lines:2294-2396",
+  "code.evidence.format.document#lines:115-154",
+  "code.evidence.workspace#lines:499-589",
+  "code.evidence.workspace#lines:852-859",
+  "code.evidence.validate#lines:93-102",
+  "test.evidence.project#lines:2189-2296",
   "test.evidence.format",
 ]
 note = "`subject` defaults to the sidecar path, may not be empty or end in `.evid`, is unique across files, and outside the project draws a warning, per the One Subject per File rules and the document and workspace checks."
@@ -121,43 +113,29 @@ at = "heading:### format"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.model#heading:## Parts of Knowledge",
-  "code.evidence.format.evid#lines:679-739",
-  "code.evidence.workspace#lines:167-173",
-  "test.evidence.format#lines:42-70",
+  "code.evidence.format.evid#lines:1016-1076",
+  "code.evidence.workspace#lines:132-137",
+  "test.evidence.format#lines:45-73",
 ]
 note = "The seven formats and their case-insensitive inference from the extension match the Core's format type, and the format test checks the inference."
 
 [[evidence]]
 id = "tables"
 at = "heading:### Tables"
-from = [
-  "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence.format.evid#lines:19-87",
-  "test.evidence.format#lines:269-292",
-]
+from = ["spec.interfaces#heading:### Keys by Concept", "code.evidence.format.evid#lines:21-65"]
 note = "The remaining keys are the tables of the spec's table, and unknown keys are schema errors, which the unknown-field test checks."
 
 [[evidence]]
 id = "productions"
-at = "lines:253-278"
-from = [
-  "spec.model#heading:## Two Kinds of Knowledge",
-  "spec.interfaces#heading:### Productions",
-  "code.evidence.format.evid#lines:276-360",
-]
-note = "A production is a command writing the subject, claims, or both, recorded with its definition, inputs, and locator; the key table follows the Core's production type and its defaults."
+at = "lines:260-297"
+from = ["spec.model#heading:## Two Kinds of Knowledge", "spec.interfaces#heading:### Productions"]
+note = "An entry with `by` names the command that produces the whole subject and its inputs, as Productions defines and the file rules enforce."
 
 [[evidence]]
 id = "claims"
-at = "lines:664-682"
-from = [
-  "spec.model#heading:## Claims and Citations",
-  "spec.interfaces#heading:### Claims and Citations",
-  "code.evidence.format.evid#lines:490-521",
-  "code.evidence.format.document#lines:442-487",
-  "test.evidence.format#lines:294-308",
-]
-note = "A claim's keys, its ID pattern, and the rule that it needs at least one citation follow the Claims and Citations sections and the claim type and file rules."
+at = "lines:299-324"
+from = ["spec.model#heading:## Claims and Citations", "spec.interfaces#heading:### Claims and Citations"]
+note = "The keys of an entry written by hand and the rule that it needs at least one ground follow Claims and Citations and the file rules."
 
 [[evidence]]
 id = "pins-and-staleness"
@@ -165,21 +143,17 @@ at = "heading:### Pins and Staleness"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.pin#lines:35-94",
-  "code.evidence.status#lines:674-822",
-  "test.evidence.acceptance#lines:249-385",
-  "test.evidence.acceptance#lines:387-405",
+  "code.evidence.pin#lines:33-122",
+  "code.evidence.status#lines:637-834",
+  "test.evidence.acceptance#lines:260-395",
+  "test.evidence.acceptance#lines:397-415",
 ]
 note = "A pin records the subject, claimed part, and cited versions; a claim is stale when never pinned or when its definition, claimed part, or selected cited part changed, and broken when something cannot be resolved, per The State of a Claim and the claim evaluation."
 
 [[evidence]]
 id = "reference-keys"
 at = "heading:### Reference Keys"
-from = [
-  "spec.freshness#heading:## Remembering a Judgment",
-  "code.evidence.format.evid#lines:657-677",
-  "test.evidence.format#lines:72-141",
-]
+from = "spec.freshness#heading:## Remembering a Judgment"
 note = "A citation is displayed as ID with `:path`, `#selector`, and `@revision`, the key under which pins record it."
 
 [[evidence]]
@@ -187,11 +161,11 @@ id = "selector-lines"
 at = "heading:### lines"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:123-206",
-  "code.span-select.lines#lines:51-67",
-  "test.span-select.serde#lines:68-101",
-  "test.span-select.boundaries#lines:84-121",
-  "test.evidence.acceptance#lines:407-428",
+  "code.span-select.lib#lines:118-201",
+  "code.span-select.lines#lines:51-53",
+  "test.span-select.serde#lines:94-131",
+  "test.span-select.boundaries#lines:84-120",
+  "test.evidence.acceptance#lines:417-440",
 ]
 note = "Line ranges are written as an integer or `N`/`START-END`, 1-based, with zero and reversed ranges rejected and ranges past the end unresolvable, as the line range type and resolver define and the tests check."
 
@@ -200,11 +174,11 @@ id = "selector-heading"
 at = "heading:### heading"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.markdown#lines:1-49",
-  "code.span-select.markdown#lines:51-93",
-  "code.span-select.lib#lines:57-121",
-  "test.span-select.boundaries#lines:195-222",
-  "code.span-select.markdown#lines:117-135",
+  "code.span-select.markdown#lines:1-41",
+  "code.span-select.markdown#lines:51-64",
+  "code.span-select.lib#lines:53-116",
+  "test.span-select.boundaries#lines:194-221",
+  "code.span-select.markdown#lines:117-134",
 ]
 note = "A heading matches its trimmed text including inline code, optionally restricted by level, ignores code blocks, runs to the next heading of the same or higher level, and fails when missing or ambiguous."
 
@@ -214,8 +188,8 @@ at = "heading:### marker"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.marker#lines:1-11",
-  "code.span-select.marker#lines:36-53",
-  "test.span-select.boundaries#lines:174-193",
+  "code.span-select.marker#lines:36-52",
+  "test.span-select.boundaries#lines:173-192",
 ]
 note = "A marker selects the lines strictly between `span:NAME` and `/span:NAME` in any comment syntax, by whole name, each marker once and enclosing at least one line."
 
@@ -225,8 +199,8 @@ at = "heading:### The Context File"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "code.evidence.update",
-  "code.evidence.exec#lines:18-31",
-  "test.evidence.project#lines:2221-2292",
+  "code.evidence.exec#lines:21-50",
+  "test.evidence.project#lines:2112-2187",
 ]
 note = "The fields of the `{context}` JSON are those the update writes for each run."
 
@@ -235,9 +209,8 @@ id = "durations"
 at = "heading:## Durations"
 from = [
   "spec.interfaces#heading:### Durations",
-  "code.evidence.format.evid#lines:741-799",
-  "code.evidence.format.evid#lines:755-779",
-  "code.evidence.format.document#lines:204-224",
+  "code.evidence.format.evid#lines:1078-1134",
+  "code.evidence.format.evid#lines:1136-1179",
 ]
 note = "Durations use fixed units with a day of 24 hours and reject months, years, zero, and negatives, as the spec and the interval parser define."
 
@@ -248,16 +221,14 @@ from = [
   "spec.interfaces#heading:## Validation",
   "code.evidence.format.diagnostic#lines:1-45",
   "code.evidence.format.diagnostic#lines:96-110",
-  "code.evidence.format.document#lines:83-180",
-  "code.evidence.format.document#lines:228-520",
-  "code.evidence.validate#lines:12-55",
-  "code.evidence.validate#lines:101-115",
-  "code.evidence.validate#lines:123-188",
-  "code.evidence.workspace#lines:412-528",
+  "code.evidence.format.document#lines:76-113",
+  "code.evidence.validate#lines:13-22",
+  "code.evidence.validate#lines:84-183",
+  "code.evidence.workspace#lines:459-589",
   "test.evidence.format",
-  "test.evidence-cli.cli#lines:240-397",
+  "test.evidence-cli.cli#lines:298-346",
 ]
-note = "Diagnostics carry severity, code, file, line, and pointer, errors make a file unusable and warnings do not; the codes listed are those raised by the document, member, workspace, validate, and status code, and the snapshot test pins their wording."
+note = "Diagnostics carry severity, code, file, line, and pointer, errors make a file unusable and warnings do not; the codes listed are those raised by the document, workspace, validate, and status code."
 
 [[evidence]]
 id = "see-also"
@@ -271,6 +242,17 @@ from = [
   "doc.reference.evidence-assess#lines:1",
 ]
 note = "Navigational links to the configuration file guide, the glossary, and the update, status, and assess references."
+
+[[evidence]]
+id = "queries"
+at = "heading:### Queries (query)"
+from = [
+  "spec.interfaces#heading:### Claims and Citations",
+  "spec.freshness#heading:## The State of a Claim",
+  "code.evidence.graph",
+  "test.evidence.query",
+]
+note = "A query in `from` names a space of grounds in the evidence graph; what it may return and when it makes an entry suspect or broken follow the spec, and the query tests check it."
 
 [meta]
 title = "Evidence File Format"

@@ -7,14 +7,15 @@
 //! same bytes.
 
 use std::borrow::Cow;
-use std::cell::RefCell;
-use std::collections::HashMap;
+use std::cell::{OnceCell, RefCell};
+use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use evidence_ledger::objects::{ObjectId, ObjectKind, ObjectRef, Store};
 
-use crate::format::{ContentMode, RefVersion, Reference, Selector, SnapshotStorage};
+use crate::format::{ContentMode, PinnedTarget, RefVersion, Reference, Selector, SnapshotStorage};
+use crate::graph::DeclaredGraph;
 use crate::workspace::{Pair, Workspace};
 
 /// Paths never included in directory snapshots.
@@ -270,6 +271,8 @@ pub(crate) struct Resolver<'a> {
     pub(crate) storage_classes: RefCell<HashMap<String, Option<SnapshotStorage>>>,
     pub(crate) selections: span_select::SelectionCache,
     captures: Option<RefCell<Captures>>,
+    /// The graph queries select from, built when the first one is evaluated.
+    graph: OnceCell<Result<DeclaredGraph, String>>,
 }
 
 /// Successful captures of ordinary editable files during one inspection. Directory and
@@ -304,6 +307,7 @@ impl<'a> Resolver<'a> {
             storage_classes: RefCell::new(HashMap::new()),
             selections: span_select::SelectionCache::default(),
             captures: None,
+            graph: OnceCell::new(),
         }
     }
 
@@ -313,6 +317,15 @@ impl<'a> Resolver<'a> {
             captures: Some(RefCell::default()),
             ..Self::new(ws)
         }
+    }
+
+    /// The evidence and entries `query` selects now.
+    pub(crate) fn select(&self, query: &str) -> crate::Result<BTreeSet<PinnedTarget>> {
+        self.graph
+            .get_or_init(|| DeclaredGraph::load(self.ws).map_err(|e| e.to_string()))
+            .as_ref()
+            .map_err(|e| crate::Error::Invalid(e.clone()))?
+            .select(query)
     }
 
     fn capture_cache(&self, pair: &Pair) -> Option<&RefCell<Captures>> {

@@ -5,11 +5,11 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-5"
+at = "lines:1-4"
 from = [
   "spec.extensions#heading:## The Daemon",
   "spec.interfaces#heading:## Extensions",
-  "code.evidence-cli.extensions#lines:15-88",
+  "code.evidence-cli.extensions#lines:15-29",
   "doc.reference.extensions#lines:1",
 ]
 note = "Top-anchored: the title and the note that `evidence daemon` is the separately installed Extension `evidence-daemon`, which the CLI runs as `evidence-NAME`."
@@ -43,14 +43,14 @@ note = "The daemon serves Ledger records and shared objects. Network connections
 
 [[evidence]]
 id = "description-push-checks-and-limits"
-at = "lines:42-59"
+at = "lines:43-58"
 from = [
   "spec.extensions#heading:### Pushing Records",
   "spec.extensions#heading:### Resource Limits",
   "code.evidence-ledger.transport.mod",
   "code.evidence-daemon.main#lines:20-26",
   "test.evidence-daemon.cli#lines:215-240",
-  "test.evidence-daemon.cli#lines:242-273",
+  "test.evidence-daemon.cli#lines:242-272",
 ]
 note = "The order of checks on an offered record, the acknowledgment of a held record on a branch the client may not write, reading the records at the first request and configuration once at start, the 32-session, 30-second idle and 16 MiB limits, and the `warn` default of `EVIDENCE_LOG` follow the spec and the server code; the tests show a denied push and the policy read at start."
 
@@ -61,7 +61,7 @@ from = [
   "spec.extensions#heading:### What the Daemon Serves",
   "spec.interfaces#heading:## Extensions",
   "code.evidence-daemon.main#lines:1-18",
-  "code.evidence-cli.extensions#lines:15-88",
+  "code.evidence-cli.extensions#lines:15-29",
 ]
 note = "`-C`/`--directory` defaults to `.`, `--listen` defaults to `127.0.0.1:7467`, and `evidence -C DIR daemon` works because the CLI runs Extensions in the `-C` directory."
 
@@ -85,7 +85,7 @@ at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-ledger.transport.mod",
-  "code.evidence-cli.main#lines:45-61",
+  "code.evidence-cli.main#lines:52-67",
 ]
 note = "The daemon prints nothing on success; a session error is sent to the client, which reports it prefixed with `peer:`."
 
@@ -107,8 +107,8 @@ from = [
   "spec.extensions#heading:### Pushing Records",
   "spec.extensions#heading:### Resource Limits",
   "code.evidence-ledger.transport.mod",
-  "code.evidence-cli.commands#lines:50-77",
-  "code.evidence.distributed.mod#lines:38-86",
+  "code.evidence-cli.commands#lines:33-60",
+  "code.evidence.distributed.mod#lines:83-131",
   "test.evidence-daemon.cli#lines:132-185",
   "test.evidence-daemon.cli#lines:187-213",
   "test.evidence-daemon.cli#lines:215-240",

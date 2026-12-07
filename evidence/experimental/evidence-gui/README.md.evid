@@ -42,7 +42,7 @@ from = [
 [[evidence]]
 id = "development"
 at = "heading:## Development"
-from = ["manifest.evidence-gui", "test.evidence-gui.model", "code.evidence-gui.input#lines:1-3"]
+from = ["manifest.evidence-gui", "test.evidence-gui.model", "code.evidence-gui.input#lines:1-34"]
 
 [meta]
 title = "Evidence Workbench"

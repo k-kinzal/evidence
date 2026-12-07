@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-8"
+at = "lines:1-7"
 from = [
   "agents#heading:## Vision",
   "spec.model#heading:## Two Kinds of Knowledge",
@@ -22,25 +22,21 @@ from = [
   "spec.model#heading:## Parts of Knowledge",
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.pin#lines:35-94",
-  "code.evidence.status#lines:801-822",
+  "code.evidence.pin#lines:33-122",
+  "code.evidence.status#lines:814-834",
 ]
 note = "A claim ties a part of the subject to citations that may select part of another pair, a pin records the versions cited and of the claimed part, and a difference makes the claim stale, which Evidence reports rather than rewriting the prose."
 
 [[evidence]]
 id = "writing-a-claim"
-at = "lines:45-97"
+at = "lines:45-98"
 from = [
   "spec.interfaces#heading:### Claims and Citations",
   "spec.interfaces#heading:### Keys by Concept",
   "spec.model#heading:## Claims and Citations",
-  "code.evidence.format.evid#lines:490-521",
-  "code.evidence.format.evid#lines:534-542",
-  "code.evidence.format.evid#lines:544-568",
-  "code.evidence.format.evid#lines:113-140",
-  "test.evidence.format#lines:72-141",
+  "code.evidence.format.evid#lines:91-117",
 ]
-note = "A `[[claims]]` entry has `id`, `select` for the claimed part, `evidence` as bare IDs or tables with `ref` and `select`, and an optional uninterpreted `note`; a subject that no production writes is editable."
+note = "An `[[evidence]]` entry has `id`, `at` for the claimed part, `from` with its references, and an optional uninterpreted `note`; a subject that no command produces is editable."
 
 [[evidence]]
 id = "selecting-part-of-a-document"
@@ -48,15 +44,14 @@ at = "heading:### Selecting Part of a Document"
 from = [
   "spec.interfaces#heading:## Selectors",
   "spec.model#heading:## Parts of Knowledge",
-  "code.span-select.lib#lines:1-30",
-  "code.span-select.lib#lines:123-164",
-  "code.span-select.lib#lines:208-253",
-  "code.span-select.markdown#lines:62-93",
-  "code.span-select.marker#lines:36-53",
-  "test.span-select.serde#lines:11-67",
-  "test.span-select.boundaries#lines:195-222",
+  "code.span-select.lib#lines:1-51",
+  "code.span-select.lib#lines:118-159",
+  "code.span-select.lib#lines:208-239",
+  "code.span-select.markdown#lines:62-64",
+  "code.span-select.marker#lines:36-52",
+  "test.span-select.boundaries#lines:194-221",
 ]
-note = "The five selectors `whole`, `lines`, `heading`, `json_pointer`, and `marker`, usable both for the claimed part and in citations, and the advice to prefer the narrowest one."
+note = "The selectors, usable both for the claimed part and in citations, and the advice to prefer the narrowest one."
 
 [[evidence]]
 id = "pinning-claims"
@@ -65,15 +60,15 @@ from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.updating#heading:## Updating and Pinning",
   "spec.interfaces#heading:### Targets",
-  "code.evidence.status#lines:764-779",
-  "code.evidence.pin#lines:185-199",
-  "code.evidence.pin#lines:213-258",
-  "code.evidence.pin#lines:350-397",
-  "code.evidence-cli.commands#lines:197-243",
-  "code.evidence-cli.commands#lines:389-408",
-  "test.evidence.acceptance#lines:475-492",
-  "test.evidence.acceptance#lines:962-996",
-  "test.evidence.acceptance#lines:230-247",
+  "code.evidence.status#lines:757-789",
+  "code.evidence.pin#lines:202-216",
+  "code.evidence.pin#lines:231-279",
+  "code.evidence.pin#lines:385-438",
+  "code.evidence-cli.commands#lines:221-267",
+  "code.evidence-cli.commands#lines:373-392",
+  "test.evidence.acceptance#lines:494-511",
+  "test.evidence.acceptance#lines:688-734",
+  "test.evidence.acceptance#lines:241-258",
 ]
 note = "An unpinned claim is stale with the reason `not pinned yet`, shown per claim and by `#CLAIM`; `update --pin` takes IDs, paths, or `ID#CLAIM`, supports `--dry-run`, pins all named claims together or none, and runs no production."
 
@@ -84,13 +79,13 @@ from = [
   "spec.freshness#heading:## The Present Version",
   "spec.freshness#heading:## The State of a Claim",
   "spec.updating#heading:## Propagation",
-  "code.evidence.status#lines:801-822",
-  "code.evidence.status#lines:880-888",
-  "code.evidence.update#lines:588-612",
-  "code.evidence-cli.commands#lines:362-370",
-  "test.evidence.acceptance#lines:1049-1074",
-  "test.evidence.acceptance#lines:271-385",
-  "test.evidence.acceptance#lines:921-960",
+  "code.evidence.status#lines:814-834",
+  "code.evidence.status#lines:896-932",
+  "code.evidence.update#lines:439-458",
+  "code.evidence-cli.commands#lines:346-353",
+  "test.evidence.acceptance#lines:808-835",
+  "test.evidence.acceptance#lines:282-395",
+  "test.evidence.acceptance#lines:647-686",
 ]
 note = "Claims follow the adopted version of produced knowledge, so the summary becomes stale only after the update adopts new results and is then reported as affected, and a cited line that did not change is not reported."
 
@@ -100,12 +95,11 @@ at = "heading:## Revising and Pinning Again"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Remembering a Judgment",
-  "code.evidence.status#lines:764-779",
-  "code.evidence.status#lines:780-800",
-  "code.evidence.status#lines:801-822",
-  "code.evidence.fingerprint#lines:30-39",
-  "test.evidence.acceptance#lines:192-228",
-  "test.evidence.acceptance#lines:249-269",
+  "code.evidence.status#lines:757-789",
+  "code.evidence.status#lines:792-809",
+  "code.evidence.status#lines:814-834",
+  "test.evidence.acceptance#lines:201-239",
+  "test.evidence.acceptance#lines:260-280",
 ]
 note = "Editing the claimed text and changing the claim's definition are reasons of their own, and a claim is stale when a cited part, the claimed text, or its definition changed or it was never pinned, until pinned again."
 
@@ -116,13 +110,11 @@ from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.interfaces#heading:## Selectors",
   "spec.interfaces#heading:## Validation",
-  "code.evidence.status#lines:674-725",
-  "code.evidence.status#lines:727-762",
-  "code.evidence.validate#lines:132-154",
-  "code.evidence.pin#lines:350-397",
-  "code.evidence-cli.commands#lines:197-243",
-  "code.evidence-cli.commands#lines:409-411",
-  "test.evidence.acceptance#lines:1076-1095",
+  "code.evidence.status#lines:707-743",
+  "code.evidence.validate#lines:126-144",
+  "code.evidence.pin#lines:385-438",
+  "code.evidence-cli.commands#lines:221-267",
+  "test.evidence.acceptance#lines:1079-1098",
   "test.evidence.acceptance",
 ]
 note = "A claim whose selector or citation cannot be resolved is broken, reported with a `claim-broken` diagnostic, and a pin request containing it records nothing and exits 1."
@@ -134,12 +126,12 @@ from = [
   "spec.model#heading:## Versions and Identity",
   "spec.freshness#heading:## The State of a Claim",
   "spec.interfaces#heading:### Claims and Citations",
-  "code.evidence.format.evid#lines:570-578",
-  "code.evidence.status#lines:727-762",
-  "code.evidence.status#lines:838-878",
-  "test.evidence.acceptance#lines:271-385",
-  "test.evidence.acceptance#lines:387-405",
-  "test.evidence.acceptance#lines:430-473",
+  "code.evidence.format.evid#lines:1006-1014",
+  "code.evidence.status#lines:707-743",
+  "code.evidence.status#lines:836-894",
+  "test.evidence.acceptance#lines:282-395",
+  "test.evidence.acceptance#lines:397-415",
+  "test.evidence.acceptance#lines:442-492",
 ]
 note = "`revision` fixes a citation to a full `sha256:` identity, which never becomes stale from upstream changes and is broken when that version is not in the object store."
 

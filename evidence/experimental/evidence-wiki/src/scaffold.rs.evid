@@ -29,46 +29,46 @@ note = "Installs the embedded skills into a directory, keeping existing files un
 
 [[evidence]]
 id = "init"
-at = "lines:85-158"
+at = "lines:85-149"
 from = [
   "spec.extensions#heading:#### Setting Up a Wiki",
   "spec.extensions#heading:#### The Scheduler",
 ]
-note = "Creates the project if there is none, then writes the configuration, a home page whose whole text is declared primary, the version-control exclusion of agent records and logs, and the skills, keeping files that exist."
+note = "Creates the project if there is none, then writes the configuration, a home page, the version-control exclusion of agent records and logs, and the skills, keeping files that exist."
 
 [[evidence]]
 id = "new-page-types"
-at = "lines:160-194"
+at = "lines:151-185"
 from = "spec.extensions#heading:### Pages"
 note = "Options of `new` and what it reports."
 
 [[evidence]]
 id = "id-from-path"
-at = "lines:196-222"
+at = "lines:187-213"
 from = "spec.extensions#heading:### Pages"
 note = "Derives an evidence ID from the path below the pages directory and validates IDs."
 
 [[evidence]]
 id = "evid-text"
-at = "lines:224-278"
+at = "lines:215-270"
 from = "spec.extensions#heading:### Pages"
-note = "Writes the evidence file of a new page: id, title, description, tags, author, and the `[wiki]` table with kind, aliases, and categories."
+note = "Writes the evidence file of a new page: id, title, description, tags, author, and the `[meta.wiki]` table with kind, aliases, and categories."
 
 [[evidence]]
 id = "new-page"
-at = "lines:280-352"
+at = "lines:272-376"
 from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Categories"]
 note = "Creates the Markdown page (unless it exists) and its evidence file together in the project, refusing a path outside it, an existing evidence file, or a taken ID; a category page starts with a Pages section."
 
 [[evidence]]
 id = "tests"
-at = "lines:354-389"
+at = "lines:378-419"
 from = [
   "spec.extensions#heading:### Pages",
-  "code.evidence-wiki.scaffold#lines:196-222",
-  "code.evidence-wiki.scaffold#lines:224-278",
+  "code.evidence-wiki.scaffold#lines:187-213",
+  "code.evidence-wiki.scaffold#lines:215-270",
 ]
-note = "Unit tests: IDs are derived from paths, and the written evidence file parses with its `[wiki]` table."
+note = "Unit tests: IDs are derived from paths, and the written evidence file parses with its `[meta.wiki]` table."
 
 [meta]
 title = "experimental/evidence-wiki/src/scaffold.rs"

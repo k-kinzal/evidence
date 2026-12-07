@@ -8,9 +8,9 @@ id = "intro"
 at = "lines:1-7"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.distributed.worktree#lines:1685-1709",
-  "code.evidence.adoption#lines:1-20",
-  "test.evidence-cli.cli#lines:1169-1258",
+  "code.evidence.distributed.worktree#lines:1685-1699",
+  "code.evidence.adoption#lines:1-18",
+  "test.evidence-cli.cli#lines:1032-1114",
 ]
 note = "A checkout can restore shareable versions using the committed heads, immutable records, definitions and shared objects."
 
@@ -26,9 +26,8 @@ at = "lines:15-18"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.layout#lines:14-19",
-  "code.evidence.layout#lines:308-324",
-  "code.evidence.distributed.worktree#lines:1311-1341",
+  "code.evidence.layout#lines:13-18",
+  "code.evidence.layout#lines:412-427",
 ]
 note = "Peers exchange records under the Ledger's rules, acquired bytes never travel between them, and local private state is kept out of Git by the ignore rules Evidence writes, as the Ledger and the Git rules implement."
 

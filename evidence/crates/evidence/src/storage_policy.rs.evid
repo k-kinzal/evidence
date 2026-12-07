@@ -5,49 +5,49 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-7"
+at = "lines:1-11"
 from = ["spec.ledger#heading:## Confidentiality", "spec.model#heading:## Confidentiality"]
 note = "Whether new content is kept in plaintext or encrypted follows the versions it rests on."
 
 [[evidence]]
 id = "dependency-storage"
-at = "lines:9-24"
+at = "lines:13-63"
 from = ["spec.ledger#heading:## Confidentiality", "spec.model#heading:## Confidentiality"]
 note = "Collects the dependencies of a new version; the first one that is encrypted or whose storage cannot be determined blocks plaintext."
 
 [[evidence]]
 id = "decide-storage"
-at = "lines:26-56"
+at = "lines:28-62"
 from = ["spec.ledger#heading:## Confidentiality", "spec.model#heading:## Confidentiality"]
-note = "Plaintext when encryption is off for the project; with `[storage] encryption = false`, plaintext only when every dependency is known plaintext, else refused with the reason; otherwise plaintext only with at least one dependency and all known plaintext, else encrypted."
+note = "Plaintext when encryption is off for the project; with `visibility = \"public\"`, plaintext only when every dependency is known plaintext, else refused with the reason; otherwise plaintext only with at least one dependency and all known plaintext, else encrypted."
 
 [[evidence]]
 id = "subject-dependencies"
-at = "lines:58-117"
+at = "lines:65-81"
 from = "spec.ledger#heading:## Confidentiality"
-note = "The versions a new version rests on: the list it is a member of, the inputs its production read, the versions its claims cite (as pinned, for returned claims), and its own previous state when a claims-writing production must read it."
+note = "The versions a new version rests on: what its entries written by hand cite, apart from the present version of the pair itself."
 
 [[evidence]]
 id = "reference-storage"
-at = "lines:119-127"
-from = ["spec.ledger#heading:## Confidentiality", "code.evidence.storage_policy#lines:9-24"]
+at = "lines:83-92"
+from = ["spec.ledger#heading:## Confidentiality", "code.evidence.storage_policy#lines:13-63"]
 note = "The storage of a cited version: known directly, or decided for the current version of a hand-written subject."
 
 [[evidence]]
 id = "editable-storage"
-at = "lines:129-138"
+at = "lines:94-103"
 from = ["spec.ledger#heading:## Confidentiality", "spec.model#heading:## Confidentiality"]
 note = "The storage of a hand-written subject's current version follows from its dependencies once their classes are settled; a refused plaintext request is reported with its reason."
 
 [[evidence]]
 id = "citation-targets"
-at = "lines:140-166"
+at = "lines:105-139"
 from = ["spec.ledger#heading:## Confidentiality", "spec.freshness#heading:## The Present Version"]
 note = "A citation's storage is known for a fixed revision and for adopted generated content, unknown for an absent subject or pair, and otherwise rests on the cited hand-written subject."
 
 [[evidence]]
 id = "settle-components"
-at = "lines:168-219"
+at = "lines:141-219"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.model#heading:## The Knowledge Graph",
@@ -60,8 +60,8 @@ id = "settle-cycle"
 at = "lines:221-255"
 from = [
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence.storage_policy#lines:26-55",
-  "code.evidence.storage_policy#lines:58-113",
+  "code.evidence.storage_policy#lines:28-62",
+  "code.evidence.storage_policy#lines:65-81",
 ]
 note = "A citation component starts with plaintext assumptions, then iterates dependency classification to a fixed point. Encryption requests and unavailable dependencies constrain the result."
 

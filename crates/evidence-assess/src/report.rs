@@ -25,6 +25,8 @@ pub enum LineStatus {
     Uncovered,
     /// Inside a matched evidence declaration.
     Matched,
+    /// Inside a suspect evidence declaration.
+    Suspect,
     /// Inside a stale (or never pinned) evidence declaration.
     Stale,
     /// Inside a broken evidence declaration.
@@ -35,6 +37,7 @@ impl From<ClaimHealth> for LineStatus {
     fn from(h: ClaimHealth) -> Self {
         match h {
             ClaimHealth::Matched => Self::Matched,
+            ClaimHealth::Suspect => Self::Suspect,
             ClaimHealth::Stale => Self::Stale,
             ClaimHealth::Broken => Self::Broken,
         }
@@ -47,6 +50,7 @@ impl LineStatus {
         match self {
             Self::Uncovered => "uncovered",
             Self::Matched => "matched",
+            Self::Suspect => "suspect",
             Self::Stale => "stale",
             Self::Broken => "broken",
         }
@@ -71,6 +75,8 @@ pub struct CoverageSegment {
 pub struct CoverageCounts {
     /// Lines in matched entries.
     pub matched: usize,
+    /// Lines in suspect entries.
+    pub suspect: usize,
     /// Lines in stale entries.
     pub stale: usize,
     /// Lines in broken entries.
@@ -82,7 +88,7 @@ pub struct CoverageCounts {
 impl CoverageCounts {
     /// Non-blank lines.
     pub fn total(&self) -> usize {
-        self.matched + self.stale + self.broken + self.uncovered
+        self.matched + self.suspect + self.stale + self.broken + self.uncovered
     }
 }
 
@@ -201,6 +207,7 @@ pub fn coverage_with_config(
         }
         match status {
             LineStatus::Matched => counts.matched += 1,
+            LineStatus::Suspect => counts.suspect += 1,
             LineStatus::Stale => counts.stale += 1,
             LineStatus::Broken => counts.broken += 1,
             LineStatus::Uncovered => counts.uncovered += 1,
@@ -284,6 +291,8 @@ pub enum UsageStatus {
     Unused,
     /// Selected by a reference of a matched entry.
     Matched,
+    /// Selected by a reference of a suspect entry.
+    Suspect,
     /// Selected by a reference of a stale (or never pinned) entry.
     Stale,
     /// Selected by a reference of a broken entry.
@@ -296,6 +305,7 @@ impl UsageStatus {
         match self {
             Self::Unused => "unused",
             Self::Matched => "matched",
+            Self::Suspect => "suspect",
             Self::Stale => "stale",
             Self::Broken => "broken",
         }
@@ -307,6 +317,8 @@ impl UsageStatus {
 pub struct UsageCounts {
     /// Lines selected by matched entries.
     pub matched: usize,
+    /// Lines selected by suspect entries.
+    pub suspect: usize,
     /// Lines selected by stale entries.
     pub stale: usize,
     /// Lines selected by broken entries.
@@ -318,11 +330,12 @@ pub struct UsageCounts {
 impl UsageCounts {
     /// Total non-blank lines.
     pub fn total(&self) -> usize {
-        self.matched + self.stale + self.broken + self.unused
+        self.matched + self.suspect + self.stale + self.broken + self.unused
     }
 
     fn add(&mut self, other: &Self) {
         self.matched += other.matched;
+        self.suspect += other.suspect;
         self.stale += other.stale;
         self.broken += other.broken;
         self.unused += other.unused;
@@ -330,7 +343,10 @@ impl UsageCounts {
 
     /// Share of non-blank lines that some entry selects (0 without lines).
     pub fn ratio(&self) -> f64 {
-        share(self.matched + self.stale + self.broken, self.total())
+        share(
+            self.matched + self.suspect + self.stale + self.broken,
+            self.total(),
+        )
     }
 
     /// Share of non-blank lines that a matched entry selects (0 without lines).
@@ -558,6 +574,7 @@ fn usage_of(
         for u in here {
             let status = match u.health {
                 ClaimHealth::Matched => UsageStatus::Matched,
+                ClaimHealth::Suspect => UsageStatus::Suspect,
                 ClaimHealth::Stale => UsageStatus::Stale,
                 ClaimHealth::Broken => UsageStatus::Broken,
             };
@@ -618,6 +635,7 @@ fn usage_of(
             }
             match status {
                 UsageStatus::Matched => c.matched += 1,
+                UsageStatus::Suspect => c.suspect += 1,
                 UsageStatus::Stale => c.stale += 1,
                 UsageStatus::Broken => c.broken += 1,
                 UsageStatus::Unused => c.unused += 1,

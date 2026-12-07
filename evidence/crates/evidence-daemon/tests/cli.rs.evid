@@ -41,8 +41,8 @@ from = [
   "spec.extensions#heading:### Fetching Records",
   "spec.extensions#heading:### Pushing Records",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.project#lines:371-373",
-  "code.evidence.project#lines:366-369",
+  "code.evidence.project#lines:455-458",
+  "code.evidence.project#lines:423-426",
 ]
 note = "Two worktrees name the daemon as a tcp remote; each pinned version pushed by one is fetched and restored by the other with the same history, and the bare peer gets no working files."
 
@@ -52,7 +52,7 @@ at = "lines:187-213"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.extensions#heading:### Fetching Records",
-  "code.evidence.distributed.mod#lines:38-86",
+  "code.evidence.distributed.mod#lines:83-131",
   "code.evidence-ledger.transport.mod",
 ]
 note = "Cloning the daemon's tcp address creates a worktree that holds the latest version and the same history as the author."
@@ -65,7 +65,7 @@ note = "A push of a branch the sender's address may not write is refused, and th
 
 [[evidence]]
 id = "test-policy-read-at-start"
-at = "lines:242-273"
+at = "lines:242-272"
 from = [
   "spec.extensions#heading:### Pushing Records",
   "spec.ledger#heading:## Participants and Synchronization",

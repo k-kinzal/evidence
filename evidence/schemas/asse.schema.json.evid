@@ -8,7 +8,7 @@ id = "report"
 at = "json:/properties"
 from = [
   "spec.verification#heading:## Assessment Records",
-  "code.evidence.assessment#lines:21-48",
+  "code.evidence.assessment#lines:21-50",
   "code.evidence.assessment#lines:67-111",
   "code.evidence-schema.main",
 ]
@@ -21,7 +21,7 @@ from = [
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Claim Coverage",
   "spec.verification#heading:## Broad Ranges",
-  "code.evidence.assessment#lines:161-287",
+  "code.evidence.assessment#lines:158-292",
 ]
 note = "Deterministic structural coverage counts, uncovered line ranges, and `[[coverage.broad]]` findings."
 
@@ -32,8 +32,8 @@ from = [
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Evaluating Citation Correctness",
   "spec.verification#heading:## External Re-examination",
-  "code.evidence.assessment#lines:403-453",
-  "code.evidence.assessment#lines:548-615",
+  "code.evidence.assessment#lines:398-454",
+  "code.evidence.assessment#lines:551-606",
 ]
 note = "Semantic Decision evaluation metadata (`kind`, `provider`, `model`, `timestamp`, `questions_per_request`) and per-entry outcomes (`[[decision.evidence]]` with fixed `@sha256:...` citation snapshots and fragment digests)."
 
@@ -42,7 +42,7 @@ id = "title"
 at = "json:/title"
 from = [
   "spec.verification#heading:## Assessment Records",
-  "code.evidence.assessment#lines:21-48",
+  "code.evidence.assessment#lines:21-50",
 ]
 note = "The schema title `Assessment file`, generated from `AssessmentFile`."
 

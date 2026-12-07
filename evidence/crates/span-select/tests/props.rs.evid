@@ -5,11 +5,11 @@ visibility = "public"
 
 [[evidence]]
 id = "test-line-ranges"
-at = "lines:1-18"
+at = "lines:1-51"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:365-430",
-  "code.span-select.lines#lines:51-67",
+  "code.span-select.lib#lines:497-559",
+  "code.span-select.lines#lines:51-53",
 ]
 note = "Checks that any range inside a document selects exactly its lines."
 
@@ -18,31 +18,31 @@ id = "test-json-pointer"
 at = "lines:20-29"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:365-430",
-  "code.span-select.json#lines:270-291",
+  "code.span-select.lib#lines:497-559",
+  "code.span-select.json#lines:320-343",
 ]
 note = "Checks that every pointer into a generated document selects text that parses to the value a JSON library finds."
 
 [[evidence]]
 id = "test-reanchor"
 at = "lines:31-40"
-from = ["spec.freshness#heading:## The State of a Claim", "code.span-select.lib#lines:432-470"]
+from = ["spec.freshness#heading:## The State of a Claim", "code.span-select.lib#lines:561-599"]
 note = "Checks that unique pinned text is found again after lines are inserted before it."
 
 [[evidence]]
 id = "test-line-index"
-at = "lines:42-51"
+at = "lines:42-50"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lines#lines:1-28",
-  "code.span-select.lines#lines:30-49",
+  "code.span-select.lines#lines:1-49",
+  "code.span-select.lines#lines:30-48",
 ]
 note = "Checks that the line index agrees with the lines of the text."
 
 [[evidence]]
 id = "json-generators"
 at = "lines:53-86"
-from = ["spec.interfaces#heading:## Selectors", "code.span-select.json#lines:244-268"]
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.json#lines:289-318"]
 note = "Generates JSON values with escaped keys and every pointer into them, for the pointer property."
 
 [meta]

@@ -5,11 +5,11 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-4"
+at = "lines:1-3"
 from = [
   "agents#heading:#### Atomicity",
   "spec.ledger#heading:## Atomicity",
-  "code.evidence.journal#lines:1-20",
+  "code.evidence.journal#lines:1-17",
 ]
 note = "An adoption changes several files together, so it is a journal transaction, as Atomicity motivates."
 
@@ -19,10 +19,8 @@ at = "heading:## The Model: Stage, Commit, Apply"
 from = [
   "spec.ledger#heading:## Atomicity",
   "code.evidence.journal#lines:34-56",
-  "code.evidence.journal#lines:58-94",
-  "code.evidence.journal#lines:160-208",
-  "code.evidence.journal#lines:369-402",
-  "code.evidence.journal#lines:404-415",
+  "code.evidence.journal#lines:58-117",
+  "code.evidence.journal#lines:190-253",
 ]
 note = "Entries are staged in their own directory under `.evidence/journal/`, the manifest and then the commit marker are written, entries are moved into place, and changing commands recover while read-only ones only count."
 
@@ -32,24 +30,18 @@ at = "heading:## Interrupted After the Commit"
 from = [
   "spec.ledger#heading:## Atomicity",
   "spec.interfaces#heading:### Output",
-  "code.evidence.journal#lines:258-294",
-  "code.evidence.journal#lines:369-402",
-  "code.evidence.project#lines:320-324",
-  "code.evidence-cli.commands#lines:412-442",
-  "test.evidence-cli.cli#lines:925-972",
-  "code.evidence.journal#lines:618-661",
+  "code.evidence.journal#lines:313-349",
+  "code.evidence.project#lines:383-387",
+  "code.evidence-cli.commands#lines:396-403",
+  "test.evidence-cli.cli#lines:776-832",
+  "code.evidence.journal#lines:695-738",
 ]
 note = "A transaction stopped after its marker is reported by status as an interrupted adoption (`pending_adoptions` in JSON) and completed by the next update without running again, as the Atomicity table and the recovery test show."
 
 [[evidence]]
 id = "interrupted-before-the-commit"
 at = "heading:## Interrupted Before the Commit"
-from = [
-  "spec.ledger#heading:## Atomicity",
-  "code.evidence.journal#lines:369-402",
-  "code.evidence.journal#lines:404-415",
-  "test.evidence-cli.cli#lines:925-972",
-]
+from = ["spec.ledger#heading:## Atomicity", "test.evidence-cli.cli#lines:776-832"]
 note = "Without the marker nothing is applied, status shows only the ordinary stale pair, and the next update discards the transaction and runs again."
 
 [[evidence]]
@@ -58,8 +50,8 @@ at = "heading:## Guarantees and limits"
 from = [
   "spec.ledger#heading:## Atomicity",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.journal#lines:508-538",
-  "code.evidence.layout#lines:14-19",
+  "code.evidence.journal#lines:566-596",
+  "code.evidence.layout#lines:13-18",
   "test.evidence.unit.journal_recovery#lines:36-67",
 ]
 note = "After recovery the files of one adoption are all old or all new, and `.evidence/journal/` is Git-ignored local work in progress."

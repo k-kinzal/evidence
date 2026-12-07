@@ -92,7 +92,7 @@ note = "While on loopback, accepts only a Host of localhost, 127.0.0.1, or ::1; 
 
 [[evidence]]
 id = "route-guards"
-at = "lines:313-361"
+at = "lines:313-360"
 from = "spec.extensions#heading:### The Server's Security Model"
 note = "Refuses unexpected Hosts with 403; a POST must have Content-Type application/json from the same origin and a body within the limit; GET /mcp answers 405; other methods than GET and HEAD are refused."
 
@@ -109,7 +109,7 @@ note = "Serves the home page, listings, categories, tags, search page, maintenan
 
 [[evidence]]
 id = "route-assets-pages-history"
-at = "lines:422-450"
+at = "lines:420-450"
 from = [
   "spec.extensions#heading:### Static Site and Server",
   "spec.extensions#heading:### Pages",
@@ -119,7 +119,7 @@ note = "Serves embedded assets, each page and its history by evidence ID, and a 
 
 [[evidence]]
 id = "route-logs-and-files"
-at = "lines:452-475"
+at = "lines:451-472"
 from = [
   "spec.extensions#heading:### Rendering and Safety",
   "spec.extensions#heading:#### The Scheduler",
@@ -147,7 +147,7 @@ note = "Runs one read-only SQL statement over table pages posted to /api/query."
 
 [[evidence]]
 id = "post-agent-run"
-at = "lines:516-529"
+at = "lines:515-528"
 from = [
   "spec.extensions#heading:#### The Scheduler",
   "spec.extensions#heading:### The Server's Security Model",

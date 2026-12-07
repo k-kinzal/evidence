@@ -1,0 +1,667 @@
+{
+  "$defs": {
+    "BroadFinding": {
+      "additionalProperties": false,
+      "description": "A broad selection detected on the subject or on one of its cited references (`[[coverage.broad]]`).",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Selector",
+          "description": "Selector `at` of the evidence entry on this subject, when declared."
+        },
+        "from": {
+          "$ref": "#/$defs/Reference",
+          "description": "Fixed reference (`<target>[:<path>]@sha256:<snapshot>[#<at>]`) when a cited `from` selection\nis broad; omitted when the entry's own `at` range on the subject is broad."
+        },
+        "id": {
+          "description": "Explicit `id` of the evidence entry in `.evid`, when declared.",
+          "type": "string"
+        },
+        "lines": {
+          "description": "1-based inclusive line range (`\"N\"` or `\"START-END\"`) of the broad selection.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "selected": {
+          "description": "Counted non-blank lines inside the selection.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "description": "Total counted non-blank lines of the measured file.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "lines",
+        "selected",
+        "total"
+      ],
+      "type": "object"
+    },
+    "CitedFragment": {
+      "additionalProperties": false,
+      "description": "One cited reference pinned to its exact evaluated snapshot and extracted fragment digest.",
+      "properties": {
+        "fragment": {
+          "$ref": "#/$defs/SnapshotIdSchema",
+          "description": "Content digest (`sha256:...`) of the exact extracted citation text evaluated."
+        },
+        "ref": {
+          "$ref": "#/$defs/Reference",
+          "description": "Cited reference (`<target>[:<path>]@sha256:<snapshot>[#<at>]`) with fixed `@sha256:...` revision."
+        }
+      },
+      "required": [
+        "ref",
+        "fragment"
+      ],
+      "type": "object"
+    },
+    "CoverageAssessment": {
+      "additionalProperties": false,
+      "description": "Deterministic structural coverage and specificity evaluation (`[coverage]`).",
+      "properties": {
+        "broad": {
+          "description": "Broad selections detected in this subject's evidence entries or their cited `from` references.",
+          "items": {
+            "$ref": "#/$defs/BroadFinding"
+          },
+          "type": "array"
+        },
+        "broad_min_lines": {
+          "description": "Minimum counted non-blank lines before a file can have broad ranges.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "broad_share": {
+          "description": "Share (`0.0..=1.0`) of counted non-blank lines above which a selection is broad.",
+          "format": "double",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "broken": {
+          "description": "Counted non-blank lines covered by broken evidence entries.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "matched": {
+          "description": "Counted non-blank lines covered by matched evidence entries.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "narrow_matched": {
+          "description": "Counted non-blank lines covered by matched non-broad evidence entries.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stale": {
+          "description": "Counted non-blank lines covered by stale or unpinned evidence entries.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "suspect": {
+          "description": "Counted non-blank lines covered by suspect evidence entries.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "uncovered": {
+          "description": "Counted non-blank lines covered by no evidence entry.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "uncovered_lines": {
+          "description": "1-based inclusive line ranges (`\"N\"` or `\"START-END\"`) containing uncovered non-blank lines.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "matched",
+        "uncovered",
+        "narrow_matched"
+      ],
+      "type": "object"
+    },
+    "DecisionAssessment": {
+      "additionalProperties": false,
+      "description": "One semantic evaluation performed with a Decision API (`[decision]` / `[[decision]]`).",
+      "properties": {
+        "evidence": {
+          "description": "Evaluated manual evidence entries in `.evid` declaration order.",
+          "items": {
+            "$ref": "#/$defs/EvaluatedEvidence"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "kind": {
+          "description": "Evaluation kind defining the question template and rubric (e.g. `\"citation-correctness\"`).",
+          "minLength": 1,
+          "type": "string"
+        },
+        "model": {
+          "description": "Model or deployment identifier evaluated.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "provider": {
+          "$ref": "#/$defs/Provider",
+          "description": "Decision API provider / protocol used."
+        },
+        "questions_per_request": {
+          "description": "Maximum entries sharing identical citation excerpts grouped per request (omitted when `16`\nor when at most one entry was evaluated).",
+          "format": "uint16",
+          "maximum": 64,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "timestamp": {
+          "$ref": "#/$defs/TimestampSchema",
+          "description": "Self-reported UTC timestamp when the evaluation was performed."
+        }
+      },
+      "required": [
+        "kind",
+        "provider",
+        "model",
+        "timestamp",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "DecisionLabel": {
+      "description": "Classification label for `citation-correctness`.",
+      "oneOf": [
+        {
+          "const": "supported",
+          "description": "Citations establish every material part and contradict none.",
+          "type": "string"
+        },
+        {
+          "const": "partial",
+          "description": "Citations establish at least one material part, leave another open, and contradict none.",
+          "type": "string"
+        },
+        {
+          "const": "insufficient",
+          "description": "Citations establish none of the material parts and do not show the opposite.",
+          "type": "string"
+        },
+        {
+          "const": "contradicted",
+          "description": "An excerpt explicitly shows the opposite of a material part under the same conditions.",
+          "type": "string"
+        }
+      ]
+    },
+    "DecisionProbabilities": {
+      "additionalProperties": false,
+      "description": "Calibrated probability distribution over the four `citation-correctness` labels.",
+      "properties": {
+        "contradicted": {
+          "description": "Probability of `contradicted`.",
+          "format": "double",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "insufficient": {
+          "description": "Probability of `insufficient`.",
+          "format": "double",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "partial": {
+          "description": "Probability of `partial`.",
+          "format": "double",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "supported": {
+          "description": "Probability of `supported`.",
+          "format": "double",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "supported",
+        "partial",
+        "insufficient",
+        "contradicted"
+      ],
+      "type": "object"
+    },
+    "DecisionSet": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DecisionAssessment"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/DecisionAssessment"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "Single `[decision]` evaluation or array of `[[decision]]` evaluations."
+    },
+    "DecisionStatus": {
+      "description": "Execution status of one evaluated evidence entry.",
+      "oneOf": [
+        {
+          "const": "assessed",
+          "description": "The evaluator supplied a valid classification and probability distribution.",
+          "type": "string"
+        },
+        {
+          "const": "refused",
+          "description": "The evaluator explicitly declined to answer.",
+          "type": "string"
+        }
+      ]
+    },
+    "EvaluatedEvidence": {
+      "additionalProperties": false,
+      "description": "One evaluated manual evidence entry (`[[decision.evidence]]`).",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Selector",
+          "description": "Selector `at` on the subject; omitted when covering the whole subject."
+        },
+        "confidence": {
+          "description": "Optional evaluator-reported confidence in `0.0..=1.0` when `status = \"assessed\"`.",
+          "format": "double",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "definition": {
+          "$ref": "#/$defs/SnapshotIdSchema",
+          "description": "Canonical fingerprint (`sha256:...`) of the `.evid` evidence entry declaration."
+        },
+        "fragment": {
+          "$ref": "#/$defs/SnapshotIdSchema",
+          "description": "Content digest (`sha256:...`) of the exact extracted statement text evaluated."
+        },
+        "from": {
+          "description": "Exact cited grounds (`<target>[:<path>]@sha256:<snapshot>[#<at>]`) and their fragment digests.",
+          "items": {
+            "$ref": "#/$defs/CitedFragment"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "description": "Explicit `id` of the evidence entry in `.evid`, when declared.",
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/DecisionLabel",
+          "description": "Chosen classification label when `status = \"assessed\"`."
+        },
+        "probabilities": {
+          "$ref": "#/$defs/DecisionProbabilities",
+          "description": "Class probability distribution when `status = \"assessed\"`."
+        },
+        "status": {
+          "$ref": "#/$defs/DecisionStatus",
+          "description": "Execution status (`\"assessed\"` or `\"refused\"`)."
+        }
+      },
+      "required": [
+        "definition",
+        "fragment",
+        "status",
+        "from"
+      ],
+      "type": "object"
+    },
+    "LineRange": {
+      "anyOf": [
+        {
+          "pattern": "^\\s*[1-9][0-9]*\\s*(-\\s*[1-9][0-9]*\\s*)?$",
+          "type": "string"
+        },
+        {
+          "minimum": 1,
+          "type": "integer"
+        }
+      ],
+      "description": "1-based inclusive line range: `N` or `START-END`."
+    },
+    "Provider": {
+      "description": "Provider of an external Decision API.",
+      "oneOf": [
+        {
+          "const": "jev",
+          "description": "Typesafe JEV `SystemOne` API.",
+          "type": "string"
+        },
+        {
+          "const": "openai",
+          "description": "`OpenAI` Decisions API.",
+          "type": "string"
+        },
+        {
+          "const": "gemini",
+          "description": "Google Gemini Decisions API.",
+          "type": "string"
+        },
+        {
+          "const": "foundry",
+          "description": "Azure AI Foundry `SystemOne` API.",
+          "type": "string"
+        },
+        {
+          "const": "azure-openai",
+          "description": "Azure `OpenAI` Decisions API.",
+          "type": "string"
+        },
+        {
+          "const": "cloudflare",
+          "description": "Cloudflare Workers AI `SystemOne` API.",
+          "type": "string"
+        },
+        {
+          "const": "ollama",
+          "description": "Local Ollama `SystemOne` API.",
+          "type": "string"
+        },
+        {
+          "const": "vllm",
+          "description": "Local vLLM `SystemOne` API.",
+          "type": "string"
+        },
+        {
+          "const": "llama-cpp",
+          "description": "Local llama.cpp `SystemOne` API.",
+          "type": "string"
+        },
+        {
+          "const": "system-one",
+          "description": "Generic `SystemOne` Decision API.",
+          "type": "string"
+        }
+      ]
+    },
+    "Reference": {
+      "anyOf": [
+        {
+          "description": "Shorthand reference (`target[:path][@sha256:<64hex>][#<selector>]`).",
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/ReferenceObject"
+        }
+      ],
+      "description": "Reference to another piece of knowledge: shorthand string (`target[:path][@sha256:...][#selector]`) or full object."
+    },
+    "ReferenceObject": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Selector",
+          "description": "Part of the referenced subject; only changes of this part count."
+        },
+        "path": {
+          "description": "For directory subjects: path of the file inside the directory.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "ref": {
+          "description": "Target path or explicit alias ID.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "revision": {
+          "$ref": "#/$defs/SnapshotIdSchema",
+          "description": "Fixed version (`sha256:...`). Without it, follows the current version."
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "type": "object"
+    },
+    "Selector": {
+      "anyOf": [
+        {
+          "description": "Shorthand selector (`lines:10-20`, `heading:## Title`, `json:/a/0`, `marker:name`, …).",
+          "pattern": "^(lines:\\s*[1-9][0-9]*\\s*(-\\s*[1-9][0-9]*\\s*)?|(heading|xpath|css|csv|tsv|text|marker):.+|(json|jsonl|yaml|toml):.*)$",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/SelectorObject"
+        }
+      ],
+      "description": "Names a part of a document: shorthand `<kind>:<value>` string or single-key object."
+    },
+    "SelectorObject": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A 1-based inclusive line range.",
+          "properties": {
+            "lines": {
+              "$ref": "#/$defs/LineRange"
+            }
+          },
+          "required": [
+            "lines"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A Markdown section by heading text. Leading `#`s, if given, also constrain the level.",
+          "properties": {
+            "heading": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "heading"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 JSON Pointer.",
+          "properties": {
+            "json": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "json"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into JSON Lines, treated as an array of nonblank records.",
+          "properties": {
+            "jsonl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "jsonl"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into a JSON-compatible YAML document.",
+          "properties": {
+            "yaml": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "yaml"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into a TOML document.",
+          "properties": {
+            "toml": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "toml"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An `XPath` 1.0 expression selecting one XML node with a source range.",
+          "properties": {
+            "xpath": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "xpath"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A CSS selector matching one source-backed HTML element.",
+          "properties": {
+            "css": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "css"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A CSV fragment: `row=2`, `row=2-4`, or `cell=2,3`.",
+          "properties": {
+            "csv": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "csv"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A TSV fragment with the same coordinates as CSV and tab-separated fields.",
+          "properties": {
+            "tsv": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tsv"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A percent-encoded text directive matching one excerpt of the source.",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Lines between a `span:NAME` marker line and a `/span:NAME` marker line.",
+          "properties": {
+            "marker": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "marker"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "SnapshotIdSchema": {
+      "description": "Content id: `sha256:` followed by 64 lowercase hex characters.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "TimestampSchema": {
+      "description": "RFC 3339 timestamp in UTC.",
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "$id": "https://evidence-cli.github.io/schemas/v1/asse.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Evaluation report recording what subject and grounds were evaluated and the minimal specification required for external re-examination.",
+  "properties": {
+    "$schema": {
+      "const": "https://evidence-cli.github.io/schemas/v1/asse.schema.json",
+      "description": "Schema URL declaring the `.asse` format version.",
+      "type": "string"
+    },
+    "coverage": {
+      "$ref": "#/$defs/CoverageAssessment",
+      "description": "Deterministic structural coverage and specificity evaluation of the subject."
+    },
+    "decision": {
+      "$ref": "#/$defs/DecisionSet",
+      "description": "Semantic evaluations performed by Decision evaluators (`[decision]` or `[[decision]]`)."
+    },
+    "definition": {
+      "$ref": "#/$defs/SnapshotIdSchema",
+      "description": "Canonical fingerprint (`sha256:...`) of the evaluated `.evid` declaration (excluding `[meta]`)."
+    },
+    "snapshot": {
+      "$ref": "#/$defs/SnapshotIdSchema",
+      "description": "Content identity (`sha256:...`) of the evaluated subject version."
+    },
+    "subject": {
+      "description": "Subject path relative to this `.asse` file's directory (or absolute) when not using the\nstandard `<subject>.asse` sidecar layout.",
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "$schema",
+    "snapshot",
+    "definition"
+  ],
+  "title": "Assessment file",
+  "type": "object"
+}

@@ -7,9 +7,9 @@ visibility = "public"
 id = "intro"
 at = "lines:1-11"
 from = [
-  "spec.extensions#lines:49-58",
+  "spec.extensions#lines:88-97",
   "spec.extensions#heading:### Evidence on a Page",
-  "code.evidence-wiki.html#lines:1-28",
+  "code.evidence-wiki.html#lines:1-27",
   "code.evidence-wiki.assets.wiki-css#lines:1-5",
 ]
 note = "The design's premise: information architecture first, no brand or decoration, readers never shown files, paths, evidence files, IDs or commands, and evidence as part of what a page says; the Wiki section of the specification states the same purpose and delegates the visual design to this document, and the HTML module and stylesheet header follow it."
@@ -21,15 +21,15 @@ from = [
   "spec.extensions#heading:### Evidence on a Page",
   "spec.extensions#heading:### Categories",
   "spec.extensions#heading:### Search and Grep",
-  "code.evidence-wiki.html#lines:103-109",
-  "code.evidence-wiki.html#lines:603-660",
-  "code.evidence-wiki.html#lines:828-894",
-  "code.evidence-wiki.html#lines:896-987",
-  "code.evidence-wiki.html#lines:989-1032",
-  "code.evidence-wiki.html#lines:1104-1156",
-  "code.evidence-wiki.html#lines:1158-1177",
-  "code.evidence-wiki.html#lines:1272-1281",
-  "code.evidence-wiki.html#lines:1623-1646",
+  "code.evidence-wiki.html#lines:102-108",
+  "code.evidence-wiki.html#lines:602-659",
+  "code.evidence-wiki.html#lines:827-893",
+  "code.evidence-wiki.html#lines:895-966",
+  "code.evidence-wiki.html#lines:968-1011",
+  "code.evidence-wiki.html#lines:1083-1135",
+  "code.evidence-wiki.html#lines:1137-1156",
+  "code.evidence-wiki.html#lines:1251-1260",
+  "code.evidence-wiki.html#lines:1650-1674",
   "code.evidence-wiki.assets.wiki-js#lines:569-598",
 ]
 note = "Where each reader task is answered: the page, the marker and Evidence, the checked date or changed source with a notice above the text, Evidence for, links, See also, categories and tags, search and the lists of pages, and History; the wiki sections of the specification define these elements and the HTML and preview script implement them."
@@ -40,19 +40,19 @@ at = "heading:## A page"
 from = [
   "spec.extensions#heading:### Pages",
   "spec.extensions#heading:### Evidence on a Page",
-  "test.evidence-wiki.wiki#lines:353-441",
-  "test.evidence-wiki.wiki#lines:1181-1284",
-  "test.evidence-wiki.wiki#lines:1419-1485",
-  "code.evidence-wiki.html#lines:78-101",
-  "code.evidence-wiki.html#lines:316-337",
-  "code.evidence-wiki.html#lines:574-601",
-  "code.evidence-wiki.html#lines:806-826",
-  "code.evidence-wiki.html#lines:828-894",
-  "code.evidence-wiki.html#lines:896-987",
-  "code.evidence-wiki.html#lines:989-1032",
-  "code.evidence-wiki.html#lines:1034-1102",
-  "code.evidence-wiki.html#lines:1556-1585",
-  "code.evidence-wiki.html#lines:1587-1606",
+  "test.evidence-wiki.wiki#lines:363-451",
+  "test.evidence-wiki.wiki#lines:1195-1298",
+  "test.evidence-wiki.wiki#lines:1439-1500",
+  "code.evidence-wiki.html#lines:77-100",
+  "code.evidence-wiki.html#lines:315-336",
+  "code.evidence-wiki.html#lines:573-600",
+  "code.evidence-wiki.html#lines:805-825",
+  "code.evidence-wiki.html#lines:827-893",
+  "code.evidence-wiki.html#lines:895-966",
+  "code.evidence-wiki.html#lines:968-1011",
+  "code.evidence-wiki.html#lines:1013-1081",
+  "code.evidence-wiki.html#lines:1535-1564",
+  "code.evidence-wiki.html#lines:1566-1588",
   "code.evidence-wiki.assets.wiki-js#lines:569-598",
 ]
 note = "The Read view at `p/<id>.html` (title, other names, text with markers, Evidence, Evidence for, categories and tags, last change, contents beside the text), the History view at `history/<id>.html`, and how evidence is shown per statement, with tables described by rows and columns; the Pages and Evidence on a Page sections define this, the page, footer, history and quote code implement it, and the rendering, quote and history tests check it."
@@ -63,8 +63,8 @@ at = "lines:40-47"
 from = [
   "spec.extensions#heading:### Evidence on a Page",
   "spec.extensions#heading:### Categories",
-  "code.evidence-wiki.html#lines:305-314",
-  "code.evidence-wiki.html#lines:829-894",
+  "code.evidence-wiki.html#lines:303-313",
+  "code.evidence-wiki.html#lines:827-893",
 ]
 note = "The Wiki design specifies titles in columns and page footer sections. The listing and footer implementations show those placements."
 
@@ -82,11 +82,11 @@ id = "rules-frame"
 at = "lines:52-57"
 from = [
   "spec.extensions#heading:### Evidence on a Page",
-  "code.evidence-wiki.html#lines:370-488",
+  "code.evidence-wiki.html#lines:369-485",
   "code.evidence-wiki.assets.wiki-css#lines:55-77",
   "code.evidence-wiki.assets.wiki-css#lines:227-264",
-  "code.evidence-wiki.assets.wiki-css#lines:281-324",
-  "code.evidence-wiki.assets.wiki-css#lines:586-621",
+  "code.evidence-wiki.assets.wiki-css#lines:281-323",
+  "code.evidence-wiki.assets.wiki-css#lines:586-620",
 ]
 note = "One centered frame shared by the header and every page, with the search starting at the contents and the links ending at the frame, running text at the measure, tables reaching into the right column, and the right column then the contents giving way on narrow screens; the layout HTML and the stylesheet's frame tokens, header, page grid and narrow-screen rules implement it."
 
@@ -95,8 +95,8 @@ id = "rules-one-title"
 at = "lines:58"
 from = [
   "spec.extensions#heading:### Pages",
-  "test.evidence-wiki.wiki#lines:353-441",
-  "code.evidence-wiki.html#lines:1706-1744",
+  "test.evidence-wiki.wiki#lines:363-451",
+  "code.evidence-wiki.html#lines:1735-1773",
 ]
 note = "A page has one title and a differing first heading becomes its lead; the specification takes the title from the evidence file or the first heading, and the leading-heading code implements the lead."
 
@@ -105,11 +105,11 @@ id = "rules-frame-fixed"
 at = "lines:59-60"
 from = [
   "spec.extensions#heading:### Evidence on a Page",
-  "code.evidence-wiki.assets.wiki-css#lines:112-130",
-  "code.evidence-wiki.assets.wiki-css#lines:281-324",
+  "code.evidence-wiki.assets.wiki-css#lines:112-129",
+  "code.evidence-wiki.assets.wiki-css#lines:281-323",
   "code.evidence-wiki.assets.wiki-css#lines:392-407",
 ]
-note = "The frame does not move: the scrollbar space is kept, the contents scroll on their own only when longer than the screen, and only wide tables scroll sideways; the stylesheet's base, contents and table rules implement this, although preformatted code blocks also scroll sideways."
+note = "The frame does not move: the scrollbar space is kept, the contents scroll on their own only when longer than the screen, and wide tables and preformatted code scroll sideways; the stylesheet's base, contents and table rules implement this."
 
 [[evidence]]
 id = "rules-colors"
@@ -118,7 +118,7 @@ from = [
   "spec.extensions#heading:### Rendering and Safety",
   "code.evidence-wiki.assets.wiki-css#lines:36-40",
   "code.evidence-wiki.assets.wiki-css#lines:79-110",
-  "code.evidence-wiki.assets.wiki-js#lines:364-405",
+  "code.evidence-wiki.assets.wiki-js#lines:364-404",
   "code.evidence-wiki.assets.wiki-js#lines:463-473",
 ]
 note = "Data and diagrams use the page's colors in both themes; the specification draws diagrams in the browser, and the chart and dark-theme tokens and the diagram palette, redrawn when the scheme changes, implement it."

@@ -353,7 +353,7 @@ from = "wide"
     let coverage = &result["coverage"];
     assert_eq!(
         coverage["counts"],
-        serde_json::json!({"matched": 3, "stale": 1, "broken": 1, "uncovered": 3})
+        serde_json::json!({"matched": 3, "suspect": 0, "stale": 1, "broken": 1, "uncovered": 3})
     );
     assert_eq!(coverage["ratio"], 0.375);
     assert_eq!(coverage["narrow_ratio"], 0.125);
@@ -371,7 +371,7 @@ from = "wide"
     let usage = &result["usage"];
     assert_eq!(
         usage["counts"],
-        serde_json::json!({"matched": 1, "stale": 1, "broken": 1, "unused": 1})
+        serde_json::json!({"matched": 1, "suspect": 0, "stale": 1, "broken": 1, "unused": 1})
     );
     assert_eq!(usage["ratio"], 0.75);
     assert_eq!(usage["matched_ratio"], 0.25);

@@ -5,8 +5,8 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-10"
-from = ["code.evidence-client.lib#lines:8-16", "spec.interfaces#heading:### Output"]
+at = "lines:1-8"
+from = "spec.interfaces#heading:### Output"
 note = "Terminal output and the JSON envelope use the Core status type and output version exposed by the client."
 
 [[evidence]]
@@ -17,7 +17,7 @@ note = "The ANSI styles used for status words."
 
 [[evidence]]
 id = "color-decision"
-at = "lines:35-59"
+at = "lines:35-81"
 from = "spec.interfaces#heading:### Global Options"
 note = "Colors are used with `always`, never with `never`, and with `auto` only on a terminal without `NO_COLOR`."
 
@@ -29,7 +29,7 @@ note = "The fixed-width status word of a pair's state, colored by severity."
 
 [[evidence]]
 id = "json-envelope"
-at = "lines:70-81"
+at = "lines:70-80"
 from = "spec.interfaces#heading:### Output"
 note = "Writes one JSON document `{\"version\": 1, \"<key>\": payload}` to standard output."
 

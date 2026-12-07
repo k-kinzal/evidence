@@ -13,7 +13,7 @@ history—versions, pins, and health aren't in it. It has four kinds of nodes:
 
 | Label | One for each | Node ID | Properties |
 |---|---|---|---|
-| `Evidence` | Pair | The evidence ID | Core fields of the evidence file (excluding opaque `[meta]`), plus `evid` (its path), `resolved_subject` (the subject's path), and `content` (`editable` or `produced`) |
+| `Evidence` | Pair | The evidence ID | The fields of the evidence file, including `[meta]`, plus `evid` (its path), `resolved_subject` (the subject's path), `dirs` (every directory containing the subject, such as `["docs", "docs/adr"]`), and `content` (`editable` or `produced`) |
 | `Production` | Automated command (`[commands.<name>]`) | `ID#production:NAME` | The command's fields, such as `name` and `run` |
 | `Claim` | Manual evidence entry | `ID#claim:KEY` | The entry's fields, such as `id`, `at`, `from`, and `note` |
 | `Unresolved` | Target that is referenced but doesn't exist | The missing target | `id` |
@@ -26,6 +26,7 @@ Edges point from the dependent knowledge to the knowledge it depends on:
 | `INPUT` | `Production` | The input's `Evidence` | The reference's fields (`ref`, and optional `path`, `revision`, `at`) |
 | `HAS_CLAIM` | `Evidence` | `Claim` | |
 | `CITES` | `Claim` | The cited `Evidence` | The reference's fields (`ref`, and optional `path`, `revision`, `at`) |
+| `SELECTS` | `Claim` | Each `Evidence` or `Claim` a query in its `from` selects | `query` |
 
 ```mermaid
 flowchart LR
@@ -118,10 +119,11 @@ error: Parse error: expected path pattern, got Name("e")
 ### What Depends on This?
 
 This is the most useful question to ask before making a change. A pattern with a repeated
-edge, `-[]->{1,6}`, follows one to six edges of any label:
+edge, `-[...]->{1,6}`, follows one to six edges with any of the listed labels. Leaving out
+`SELECTS` keeps to what really depends on it:
 
 ```console
-$ evidence graph "MATCH (d:Evidence)-[]->{1,6}(:Evidence {id: 'scores'}) RETURN DISTINCT d.id AS id ORDER BY id"
+$ evidence graph "MATCH (d:Evidence)-[:HAS_CLAIM|CITES|HAS_PRODUCTION|INPUT]->{1,6}(:Evidence {id: 'scores'}) RETURN DISTINCT d.id AS id ORDER BY id"
 id
 "card"
 "summary"
@@ -133,7 +135,7 @@ Everything in the project depends on the scores, which is what you'd expect. Ask
 same question about `total` is more revealing:
 
 ```console
-$ evidence graph "MATCH (d:Evidence)-[]->{1,6}(:Evidence {id: 'total'}) RETURN DISTINCT d.id AS id ORDER BY id"
+$ evidence graph "MATCH (d:Evidence)-[:HAS_CLAIM|CITES|HAS_PRODUCTION|INPUT]->{1,6}(:Evidence {id: 'total'}) RETURN DISTINCT d.id AS id ORDER BY id"
 id
 "card"
 "summary"
@@ -147,7 +149,7 @@ when multiple paths lead to the same node.
 Reverse the pattern to ask what something rests on:
 
 ```console
-$ evidence graph "MATCH (:Evidence {id: 'card'})-[]->{1,6}(s:Evidence) RETURN DISTINCT s.id AS id ORDER BY id"
+$ evidence graph "MATCH (:Evidence {id: 'card'})-[:HAS_CLAIM|CITES|HAS_PRODUCTION|INPUT]->{1,6}(s:Evidence) RETURN DISTINCT s.id AS id ORDER BY id"
 id
 "scores"
 "top"
@@ -158,7 +160,7 @@ And `NOT EXISTS` finds the leaves at the end of the chain—knowledge that nothi
 depends on:
 
 ```console
-$ evidence graph "MATCH (e:Evidence) WHERE NOT EXISTS { MATCH (d:Evidence)-[]->{1,6}(e) } RETURN e.id AS id ORDER BY id"
+$ evidence graph "MATCH (e:Evidence) WHERE NOT EXISTS { MATCH (d:Evidence)-[:HAS_CLAIM|CITES|HAS_PRODUCTION|INPUT]->{1,6}(e) } RETURN e.id AS id ORDER BY id"
 id
 "card"
 "summary"
@@ -199,8 +201,7 @@ claim	missing
 
 ### Looking at Definitions
 
-You can query any Core field of an evidence file (opaque `[meta]` is excluded from graph
-nodes):
+You can query any field of an evidence file, including `[meta]`:
 
 ```console
 $ evidence graph "MATCH (e:Evidence) WHERE e.visibility = 'public' RETURN e.id AS id, e.evid AS file"

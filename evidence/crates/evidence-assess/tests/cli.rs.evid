@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "test-fixtures-and-helpers"
-at = "lines:1-143"
+at = "lines:1-142"
 from = [
   "spec.verification#heading:## Evaluating Citation Correctness",
   "spec.verification#heading:## Evaluators and Credentials",
@@ -15,18 +15,18 @@ note = "Sets up test projects, isolated CLI runners, and local HTTP mock Decisio
 
 [[evidence]]
 id = "test-invalid-provider-and-credentials"
-at = "lines:145-327"
+at = "lines:144-326"
 from = [
   "spec.verification#heading:## Evaluators and Credentials",
   "spec.verification#heading:## Exit Statuses",
-  "code.evidence-assess.adapter#lines:147-256",
-  "code.evidence-assess.lib#lines:271-296",
+  "code.evidence-assess.adapter#lines:147-255",
+  "code.evidence-assess.lib#lines:271-299",
 ]
 note = "Verifies that incomplete endpoints/models, missing or malformed credentials, unknown `#entry` selectors, and `#entry` targets passed to `verify` exit with status 2 and write no `.asse` files."
 
 [[evidence]]
 id = "test-transport-and-distribution-errors"
-at = "lines:329-378"
+at = "lines:328-377"
 from = [
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Exit Statuses",
@@ -36,25 +36,25 @@ note = "Verifies that connection failures and malformed probability distribution
 
 [[evidence]]
 id = "test-verify-sidecars-output-and-stateless-decision"
-at = "lines:380-497"
+at = "lines:379-496"
 from = [
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## Evaluating Citation Correctness",
   "spec.verification#heading:## External Re-examination",
-  "code.evidence-assess.lib#lines:218-568",
-  "code.evidence.assessment#lines:29-159",
+  "code.evidence-assess.lib#lines:218-566",
+  "code.evidence.assessment#lines:21-156",
 ]
 note = "Verifies that `decision` stays stateless, `verify` never batches across pairs, `verify --record` writes self-contained `<subject>.asse` sidecars without HTTP logs or prose excerpts, and `verify --output` writes standalone `.asse` files."
 
 [[evidence]]
 id = "test-protocol-shapes-refusals-and-confidentiality"
-at = "lines:499-634"
+at = "lines:498-634"
 from = [
   "spec.verification#heading:## Evaluators and Credentials",
   "spec.verification#heading:## Exit Statuses",
   "agents#heading:#### Security",
-  "code.evidence-assess.adapter#lines:257-398",
-  "code.evidence-assess.lib#lines:717-732",
+  "code.evidence-assess.adapter#lines:257-397",
+  "code.evidence-assess.lib#lines:688-703",
 ]
 note = "Verifies OpenAI, Gemini, and Cloudflare Workers AI wire formats, recorded refusals exiting with status 1, and refusal to send confidential excerpts to non-loopback endpoints without `--allow-confidential`."
 

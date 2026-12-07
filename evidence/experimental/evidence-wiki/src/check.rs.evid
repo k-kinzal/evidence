@@ -35,7 +35,7 @@ note = "Counts the visible pages by kind and reports the evidence files the Core
 
 [[evidence]]
 id = "check-wanted-and-ambiguous"
-at = "lines:211-247"
+at = "lines:211-250"
 from = [
   "spec.extensions#heading:#### The Maintenance Report",
   "spec.extensions#heading:### Names and Links",
@@ -69,19 +69,19 @@ note = "Pages outside the pages directory that nothing links to, reads, or cites
 
 [[evidence]]
 id = "check-orphans-uncategorized-uncited"
-at = "lines:349-375"
+at = "lines:349-379"
 from = "spec.extensions#heading:#### The Maintenance Report"
-note = "Markdown pages other than the home page that nothing links to and in no category; articles in no category; articles in the pages directory with neither claims nor primary parts; then the actions and their total."
+note = "Markdown pages other than the home page that nothing links to and in no category; articles in no category; articles in the pages directory with neither claims nor a command producing them; then the actions and their total."
 
 [[evidence]]
 id = "sorted-wanted"
-at = "lines:377-382"
+at = "lines:381-386"
 from = "spec.extensions#heading:#### The Maintenance Report"
 note = "Orders wanted names by how many pages name them, then by name, keeping at most the limit."
 
 [[evidence]]
 id = "actions"
-at = "lines:384-475"
+at = "lines:388-479"
 from = [
   "spec.extensions#heading:#### The Maintenance Report",
   "spec.extensions#heading:#### Skills",
@@ -90,41 +90,38 @@ note = "One action per kind of finding present, most important first, each namin
 
 [[evidence]]
 id = "unpaired"
-at = "lines:477-511"
+at = "lines:481-515"
 from = ["spec.extensions#heading:#### The Maintenance Report", "spec.extensions#heading:### Pages"]
 note = "Markdown files in the pages directory without an evidence file."
 
 [[evidence]]
 id = "term-patterns"
-at = "lines:513-526"
+at = "lines:517-530"
 from = "spec.extensions#heading:#### The Maintenance Report"
 note = "Patterns that make a word look like a term: acronym, capitalized phrase, run of katakana or kanji."
 
 [[evidence]]
 id = "term-candidates"
-at = "lines:528-593"
+at = "lines:532-597"
 from = "spec.extensions#heading:#### The Maintenance Report"
 note = "Words emphasized as strong or matching the term patterns that occur on at least term_pages visible Markdown pages and resolve to no page, ranked by signal and number of pages."
 
 [[evidence]]
 id = "unlinked-mentions"
-at = "lines:595-650"
+at = "lines:599-654"
 from = "spec.extensions#heading:#### The Maintenance Report"
 note = "Titles and aliases of at least mention_chars characters that occur in another visible Markdown page without a link to their page, with the first line."
 
 [[evidence]]
 id = "word-bounded"
-at = "lines:652-661"
+at = "lines:656-665"
 from = "spec.extensions#heading:#### The Maintenance Report"
 note = "A Latin name counts as a mention only where it does not continue into a longer word; other scripts have no word boundaries."
 
 [[evidence]]
 id = "tests"
-at = "lines:663-673"
-from = [
-  "spec.extensions#heading:#### The Maintenance Report",
-  "code.evidence-wiki.check#lines:652-661",
-]
+at = "lines:667-677"
+from = ["spec.extensions#heading:#### The Maintenance Report", "code.evidence-wiki.check#lines:656-665"]
 note = "Unit test: word boundaries for Latin and non-Latin text."
 
 [meta]

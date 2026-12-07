@@ -9,7 +9,7 @@ use std::path::Path;
 use evidence_ledger::objects::ObjectId;
 use serde_json::{Value, json};
 
-use crate::format::{Command, EvidenceEntry, EvidenceFile, Reference};
+use crate::format::{Command, EvidenceEntry, EvidenceFile, FromRefs, Ground, Reference};
 use crate::subject_schema;
 use crate::workspace::Pair;
 
@@ -34,25 +34,34 @@ fn reference(r: &Reference) -> Value {
     })
 }
 
+fn grounds(from: &FromRefs) -> Value {
+    match from {
+        FromRefs::Empty => json!([]),
+        FromRefs::One(r) => json!([reference(r)]),
+        FromRefs::List(list) => list
+            .iter()
+            .map(|ground| match ground {
+                Ground::Reference(r) => reference(r),
+                Ground::Query(q) => json!(q),
+            })
+            .collect(),
+        FromRefs::Named(named) => named
+            .iter()
+            .map(|(alias, r)| (alias.clone(), reference(r)))
+            .collect(),
+    }
+}
+
 /// Fingerprint of an evidence file's normalized declaration (excluding `[meta]` and state).
 pub(crate) fn evidence_file(file: &EvidenceFile) -> ObjectId {
     let entries: Vec<Value> = file
         .evidence
         .iter()
         .map(|entry| {
-            let from = match &entry.from {
-                crate::format::FromRefs::Named(named) => Value::Object(
-                    named
-                        .iter()
-                        .map(|(alias, r)| (alias.clone(), reference(r)))
-                        .collect(),
-                ),
-                other => Value::Array(other.refs().into_iter().map(reference).collect()),
-            };
             json!({
                 "id": entry.id,
                 "at": entry.at.as_ref().map(ToString::to_string),
-                "from": from,
+                "from": grounds(&entry.from),
                 "by": entry.by,
                 "note": entry.note,
             })
@@ -76,7 +85,7 @@ pub(crate) fn evidence_entry(entry: &EvidenceEntry) -> ObjectId {
     let value = json!({
         "id": entry.id,
         "at": entry.at.as_ref().map(ToString::to_string),
-        "from": entry.from.refs().into_iter().map(reference).collect::<Vec<_>>(),
+        "from": grounds(&entry.from),
         "note": entry.note,
     });
     digest(EVIDENCE_TAG, &value)

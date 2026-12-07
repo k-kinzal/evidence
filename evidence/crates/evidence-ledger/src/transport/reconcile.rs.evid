@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "range-reconciler-state-machine"
-at = "lines:18-180"
+at = "lines:17-180"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",

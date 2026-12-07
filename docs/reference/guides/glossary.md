@@ -160,6 +160,7 @@ moves, so later changes to the referenced subject do not make the claim stale. S
 ## Health
 
 The state `evidence status` reports for a [pair](#pair): `due` (an interval elapsed),
+`suspect` (a query of a claim selects something new),
 `stale` (something changed since it was recorded), `modified` (a produced subject was
 changed outside Evidence), `failed` (the last attempt of a production failed), `missing`
 (the subject does not exist), or `broken` (something cannot be resolved). Pairs with
@@ -256,9 +257,8 @@ other peer's records. A peer is addressed through a [remote](#remote). See
 
 The record of the versions against which a [claim](#claim) was confirmed: the subject
 version, a hash of the claimed range, and the version and selected part of each reference.
-`evidence update --pin` pins the claims of editable subjects; claims returned by a
-production are pinned automatically. A claim that was never pinned, or whose pinned parts
-changed, is [stale](#stale). See [Citing Knowledge](../../book/basics/citing-knowledge.md).
+`evidence update --pin` records it; an update never pins a claim. A claim that was never
+pinned, or whose pinned parts changed, is [stale](#stale). See [Citing Knowledge](../../book/basics/citing-knowledge.md).
 
 ## Placeholder
 

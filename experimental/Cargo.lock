@@ -1919,6 +1919,7 @@ name = "evidence"
 version = "0.1.0"
 dependencies = [
  "evidence-ledger",
+ "frogql",
  "ignore",
  "jiff",
  "jsonschema",
@@ -1971,7 +1972,6 @@ dependencies = [
  "anyhow",
  "clap",
  "evidence",
- "frogql",
  "serde",
  "serde_json",
 ]

@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-7"
+at = "lines:1-6"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.transport.mod",
@@ -19,15 +19,13 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.extensions#heading:### Fetching Records",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.store#lines:758-794",
-  "code.evidence-ledger.transport.mod",
-  "code.evidence-ledger.record#lines:69-142",
-  "code.evidence.distributed.store#lines:53-133",
-  "code.evidence.distributed.store#lines:585-608",
-  "code.evidence-ledger.shared#lines:166-521",
-  "code.evidence.distributed.worktree#lines:1618-1678",
+  "code.evidence.distributed.store#lines:190-209",
+  "code.evidence-ledger.record#lines:70-142",
+  "code.evidence.distributed.store#lines:1182-1207",
+  "code.evidence-ledger.shared#lines:368-674",
+  "code.evidence.distributed.worktree#lines:1892-1952",
   "test.evidence.distributed.record#lines:15-69",
-  "test.evidence-cli.distributed#lines:149-196",
+  "test.evidence-cli.distributed#lines:190-242",
 ]
 note = "A fetch asks for a branch's records, optionally limited to targets and their dependencies, a push offers records parents first with the objects the peer lacks, and every record and object is checked against its identity and its parents, as the fetch scope, the offers and the store's validation implement."
 
@@ -37,9 +35,9 @@ at = "lines:38-72"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.mod#lines:38-86",
-  "code.evidence.error#lines:1-14",
-  "test.evidence-cli.distributed#lines:105-147",
+  "code.evidence.distributed.mod#lines:83-131",
+  "code.evidence.error#lines:1-22",
+  "test.evidence-cli.distributed#lines:146-188",
 ]
 note = "A path remote is resolved against the project root, `clone` records the canonical absolute path as `origin`, and a path without `.evidence/` is refused with the no-project error, as opening a peer and cloning implement and the clone test verifies."
 
@@ -48,9 +46,9 @@ id = "local-paths-pros-and-cons"
 at = "lines:74-82"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:1875-1892",
-  "code.evidence.distributed.store#lines:111-115",
-  "code.evidence-ledger.fs#lines:10-30",
+  "code.evidence.distributed.worktree#lines:1875-1890",
+  "code.evidence.distributed.store#lines:194-200",
+  "code.evidence-ledger.fs#lines:9-30",
 ]
 note = "Directory peers read and write through the filesystem. Ledger reads check record digests and canonical encodings."
 
@@ -60,9 +58,8 @@ at = "lines:84-100"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.mod#lines:188-219",
-  "code.evidence.distributed.worktree#lines:776-814",
-  "test.evidence.distributed.worktree#lines:170-214",
+  "code.evidence.distributed.worktree#lines:736-776",
+  "test.evidence.distributed.worktree#lines:199-243",
 ]
 note = "Pushing to a working copy stores the records in its store, and its next update adopts them like fetched ones, as the local offer and the update's adoption implement."
 
@@ -74,7 +71,7 @@ from = [
   "spec.extensions#heading:### Fetching Records",
   "spec.extensions#heading:### Transport Authentication",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.mod#lines:38-86",
+  "code.evidence.distributed.mod#lines:76-131",
   "test.evidence-daemon.cli#lines:187-213",
   "test.evidence-ledger.transport",
 ]

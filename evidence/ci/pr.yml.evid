@@ -14,7 +14,7 @@ note = "PR static quality gate running formatting, clippy, deny, machete, schema
 
 [[evidence]]
 id = "lean-formal-verification-and-tests"
-at = "lines:67-132"
+at = "lines:68-132"
 from = [
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
   "formal.ledger.audit_axioms",

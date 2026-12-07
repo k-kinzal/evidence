@@ -5,10 +5,10 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-7"
+at = "lines:1-6"
 from = [
   "spec.ledger#heading:## Records",
-  "code.evidence.distributed.record#lines:17-35",
+  "code.evidence.distributed.record#lines:18-36",
   "code.evidence.distributed.worktree#lines:46-81",
 ]
 note = "A record is one immutable version of one evidence ID written for pins, runs, merges, conflicts, and resolutions, and the worktree keeps which record it applied."
@@ -19,7 +19,7 @@ at = "heading:## The Model: A Version Is a Small Signed-by-Hash Document"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Identity",
-  "code.evidence.distributed.record#lines:89-139",
+  "code.evidence.distributed.record#lines:84-134",
 ]
 note = "A record names its parents, definition, dependencies and restoration data. Its hash also identifies its canonical bytes."
 
@@ -30,13 +30,12 @@ from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence.distributed.record#lines:1-15",
-  "code.evidence.distributed.record#lines:44-138",
-  "code.evidence-ledger.record#lines:69-142",
-  "code.evidence-ledger.objects.store#lines:726-730",
-  "code.evidence.distributed.worktree#lines:1412-1456",
-  "code.evidence.adoption#lines:22-70",
-  "code.evidence.distributed.merge#lines:19-64",
+  "code.evidence.distributed.record#lines:1-16",
+  "code.evidence.distributed.record#lines:84-134",
+  "code.evidence-ledger.record#lines:70-142",
+  "code.evidence-ledger.objects.store#lines:835-841",
+  "code.evidence.adoption#lines:31-83",
+  "code.evidence.distributed.merge#lines:20-65",
   "test.evidence.distributed.record#lines:15-69",
 ]
 note = "Describes the canonical records, their size limit and path, and their fields. A merge or conflict can carry its common ancestor as base."
@@ -47,12 +46,10 @@ at = "heading:## Kinds of Records"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## History",
-  "code.evidence.distributed.record#lines:17-35",
-  "code.evidence.distributed.worktree#lines:1338-1401",
-  "code.evidence.distributed.worktree#lines:1412-1456",
+  "code.evidence.distributed.record#lines:18-36",
   "code.evidence.distributed.inspect#lines:42-70",
-  "code.evidence-cli.commands#lines:455-483",
-  "test.evidence-cli.distributed#lines:1484-1548",
+  "code.evidence-cli.commands#lines:439-467",
+  "test.evidence-cli.distributed#lines:1532-1598",
 ]
 note = "The seven kinds are those of the Records table, the kind is chosen from what happened when a version is captured, and `evidence log` prints each version with its kind, time, changed parts, and parents."
 
@@ -62,12 +59,12 @@ at = "heading:## Histories with Several Parents"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.merge#lines:19-64",
-  "code.evidence.distributed.merge#lines:123-155",
-  "code.evidence.distributed.store#lines:135-581",
-  "code.evidence.distributed.store#lines:585-608",
-  "test.evidence-cli.distributed#lines:894-951",
-  "test.evidence-cli.distributed#lines:1550-1647",
+  "code.evidence.distributed.merge#lines:20-65",
+  "code.evidence.distributed.merge#lines:113-145",
+  "code.evidence.distributed.store#lines:815-836",
+  "code.evidence.distributed.store#lines:1182-1207",
+  "test.evidence-cli.distributed#lines:945-1002",
+  "test.evidence-cli.distributed#lines:1600-1697",
 ]
 note = "Merge and conflict records have all concurrent heads as parents and carry no time or author, a resolve record follows the conflict, and a parent must be a present record of the same ID."
 
@@ -77,12 +74,12 @@ at = "heading:## What Each Working Copy Keeps for Itself"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.distributed.worktree#lines:1-22",
+  "code.evidence.distributed.worktree#lines:1-12",
   "code.evidence.distributed.worktree#lines:46-81",
-  "code.evidence.distributed.worktree#lines:501-516",
-  "code.evidence.distributed.store#lines:102-104",
-  "code.evidence.layout#lines:14-19",
-  "test.evidence-cli.distributed#lines:337-398",
+  "code.evidence.distributed.worktree#lines:487-502",
+  "code.evidence.distributed.store#lines:838-854",
+  "code.evidence.layout#lines:13-18",
+  "test.evidence-cli.distributed#lines:384-445",
 ]
 note = "The applied versions and branch live in `distributed/local/view.json` and receipts per remote with `_authored` for own records, local and never transferred, which `branch.NAME.remote` consults."
 
@@ -91,8 +88,8 @@ id = "tampering"
 at = "heading:## Tampering"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.record#lines:69-142",
-  "code.evidence.distributed.store#lines:53-133",
+  "code.evidence-ledger.record#lines:70-142",
+  "code.evidence.distributed.store#lines:190-209",
   "test.evidence.distributed.record#lines:15-69",
 ]
 note = "Every load of a record, local or received, checks its digest and canonical form and rejects a mismatch."

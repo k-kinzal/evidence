@@ -16,7 +16,7 @@ note = "The daemon accepts a project directory and a listen address. The default
 id = "serve"
 at = "lines:20-26"
 from = [
-  "code.evidence-daemon.lib#lines:14-39",
+  "code.evidence-daemon.lib#lines:13-39",
   "spec.extensions#heading:### What the Daemon Serves",
   "spec.extensions#heading:### Resource Limits",
   "spec.extensions#heading:## What Makes Something an Extension",

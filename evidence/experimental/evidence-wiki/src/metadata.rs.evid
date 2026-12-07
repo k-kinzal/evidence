@@ -5,14 +5,14 @@ visibility = "public"
 
 [evidence]
 id = "wiki-policy"
-at = "lines:9-66"
+at = "lines:44-104"
 from = [
   "spec.extensions#heading:### Boundary of the Core",
   "spec.extensions#heading:## Experimental Applications",
   "spec.extensions#heading:### Pages",
-  "code.evidence.format.schema#lines:10-18",
+  "code.evidence.format.schema#lines:12-20",
 ]
-note = "Wiki reads its page settings from its extension namespace in the portable definition."
+note = "Wiki reads its page settings from `[meta.wiki]` in the portable definition."
 
 [meta]
 title = "experimental/evidence-wiki/src/metadata.rs"

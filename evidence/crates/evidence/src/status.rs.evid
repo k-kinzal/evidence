@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-20"
+at = "lines:1-23"
 from = [
   "spec.freshness#heading:## The State of a Pair",
   "spec.freshness#heading:## The State of a Claim",
@@ -14,28 +14,28 @@ note = "Module documentation and imports: status compares present versions with 
 
 [[evidence]]
 id = "health"
-at = "lines:22-62"
+at = "lines:25-69"
 from = [
   "spec.freshness#heading:## The State of a Pair",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
 ]
-note = "The pair states ok, due, stale, modified, failed, missing and broken, ordered by severity as the state of a pair requires, with their names."
+note = "The pair states ok, due, suspect, stale, modified, failed, missing and broken, ordered by severity as the state of a pair requires, with their names."
 
 [[evidence]]
 id = "reason-and-notice"
-at = "lines:64-96"
+at = "lines:71-103"
 from = "spec.freshness#heading:## The State of a Pair"
 note = "A reason carries the state it implies with a stable code; a notice is a finding that explains a situation without changing any state."
 
 [[evidence]]
 id = "claim-health"
-at = "lines:98-128"
+at = "lines:105-139"
 from = "spec.freshness#heading:## The State of a Claim"
-note = "The three claim states matched, stale and broken, ordered so the worst wins; matched explicitly does not mean the claim is true."
+note = "The claim states matched, suspect, stale and broken, ordered so the worst wins; matched explicitly does not mean the claim is true."
 
 [[evidence]]
 id = "claim-reason-and-reference-status"
-at = "lines:130-165"
+at = "lines:141-176"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.model#heading:## Claims and Citations",
@@ -44,7 +44,7 @@ note = "A cause of a claim's state with its stable code, and each citation as re
 
 [[evidence]]
 id = "claim-status"
-at = "lines:167-217"
+at = "lines:178-225"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Remembering a Judgment",
@@ -53,19 +53,19 @@ note = "The reported status of one claim: its state as the worst cause, claimed 
 
 [[evidence]]
 id = "production-status"
-at = "lines:219-234"
+at = "lines:227-240"
 from = "spec.freshness#heading:## The Currency of Generated Knowledge"
 note = "The reported status of one production: what it writes, its reasons to run, and when it last succeeded and failed."
 
 [[evidence]]
 id = "pair-status"
-at = "lines:236-271"
+at = "lines:242-278"
 from = "spec.freshness#heading:## The State of a Pair"
 note = "The reported status of a pair: its state as the most severe of its reasons, notices, subject and evidence file, present snapshot, productions and claims."
 
 [[evidence]]
 id = "anchor-limit"
-at = "lines:274-275"
+at = "lines:280-281"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Remembering a Judgment",
@@ -74,13 +74,13 @@ note = "The largest claimed text a pin keeps so that moved text can be found aga
 
 [[evidence]]
 id = "statuses"
-at = "lines:277-289"
-from = ["spec.freshness#heading:## The State of a Pair", "code.evidence.snapshot#lines:262-324"]
+at = "lines:283-286"
+from = ["spec.freshness#heading:## The State of a Pair", "code.evidence.snapshot#lines:263-335"]
 note = "Computes the status of every pair using one inspection of definitions, records and present content."
 
 [[evidence]]
 id = "status-inputs-and-subject"
-at = "lines:291-331"
+at = "lines:297-404"
 from = [
   "spec.freshness#heading:## The State of a Pair",
   "spec.freshness#heading:## The Present Version",
@@ -89,36 +89,25 @@ note = "Initializes a pair's status, reporting unknown inputs and missing editab
 
 [[evidence]]
 id = "status-productions"
-at = "lines:333-354"
+at = "lines:321-349"
 from = [
   "spec.freshness#heading:## The State of a Pair",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
-  "code.evidence.status#lines:429-552",
-  "code.evidence.status#lines:611-650",
 ]
-note = "Folds every production's reasons into the pair's state, as a pair is as current as the methods that generate it, and reports generated claims left behind by a method."
+note = "Reports unknown inputs, and folds the reasons of the command that produces the subject into the state of the pair."
 
 [[evidence]]
 id = "status-claims"
-at = "lines:356-387"
+at = "lines:366-401"
 from = [
   "spec.freshness#heading:## The State of a Pair",
   "spec.freshness#heading:## The State of a Claim",
 ]
-note = "Folds the state of every claim into the pair: a broken claim makes it broken, a stale claim stale, and claim notices become pair notices without changing the state."
-
-[[evidence]]
-id = "status-primary"
-at = "lines:388-400"
-from = [
-  "spec.freshness#heading:## The State of a Pair",
-  "spec.verification#heading:## Claim Coverage",
-]
-note = "A primary part that cannot be found is reported as a notice that it covers nothing, without changing the state."
+note = "Folds the state of every claim into the pair: a broken claim makes it broken, a stale claim stale, a suspect claim suspect, and claim notices become pair notices without changing the state."
 
 [[evidence]]
 id = "production-reasons-failure-and-never-run"
-at = "lines:428-493"
+at = "lines:419-494"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Choosing What Runs",
@@ -128,7 +117,7 @@ note = "The status code reports the latest failed attempt and distinguishes an a
 
 [[evidence]]
 id = "production-reasons-definition-and-due"
-at = "lines:481-498"
+at = "lines:496-511"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Choosing What Runs",
@@ -138,17 +127,17 @@ note = "The method differs from the one the last run used, or the production's i
 
 [[evidence]]
 id = "production-reasons-inputs-and-protection"
-at = "lines:499-520"
+at = "lines:512-531"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence.status#lines:554-609",
+  "code.evidence.status#lines:554-608",
 ]
-note = "Input changes, and generated knowledge kept in plaintext becoming stale when its dependencies no longer allow plaintext."
+note = "Input changes, and plaintext content becoming stale when its dependencies no longer allow plaintext."
 
 [[evidence]]
 id = "production-reasons-missing-and-modified"
-at = "lines:521-540"
+at = "lines:532-552"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.freshness#heading:## The Present Version",
@@ -158,7 +147,7 @@ note = "A subject whose content is gone is missing; content where it is kept tha
 
 [[evidence]]
 id = "input-reasons"
-at = "lines:554-609"
+at = "lines:554-608"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.freshness#heading:## Sameness of Content",
@@ -167,47 +156,18 @@ from = [
 note = "An input changed when it resolves to other content than the run read, measured by the identity of the selected part when it cites a part; fixed inputs change only with the definition, and an input not generated yet is not a reason."
 
 [[evidence]]
-id = "generated-orphans"
-at = "lines:611-650"
-from = "spec.freshness#heading:## The State of a Pair"
-note = "Generated claims left behind by a production that was removed, no longer writes claims, or changed its namespace make the pair broken; they are never turned into hand-written claims."
-
-[[evidence]]
-id = "subject-text"
-at = "lines:652-660"
-from = "spec.freshness#heading:## The Present Version"
-note = "The present version of a pair's subject and its text."
-
-[[evidence]]
-id = "evaluate-claims"
-at = "lines:662-672"
-from = [
-  "spec.freshness#heading:## The State of a Claim",
-  "spec.freshness#heading:## The Present Version",
-]
-note = "Evaluates every hand-written and generated claim of a pair against one reading of the present version of its subject."
-
-[[evidence]]
-id = "evaluate-claim-subject-side"
-at = "lines:674-725"
-from = [
-  "spec.freshness#heading:## The State of a Claim",
-  "spec.freshness#heading:## Sameness of Content",
-]
-note = "A claim whose subject or claimed part cannot be found is broken; otherwise the claimed lines and the identity of the claimed part are taken from the present version."
-
-[[evidence]]
 id = "evaluate-claim-references"
-at = "lines:727-762"
+at = "lines:637-834"
 from = [
   "spec.freshness#heading:## The State of a Claim",
-  "spec.freshness#heading:## The Present Version",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "code.evidence.graph",
 ]
-note = "Each citation is resolved to its present version or fixed revision; one that cannot be found makes the claim broken, and fixed or pending citations add notices."
+note = "Compares an entry with its pin. A part, reference, or query that cannot be resolved makes it broken; a changed definition, claimed part, or cited part makes it stale; something its queries select beyond what was pinned makes it suspect. Fixed and pending references add notices."
 
 [[evidence]]
 id = "evaluate-claim-pin-and-definition"
-at = "lines:764-779"
+at = "lines:757-789"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Remembering a Judgment",
@@ -217,7 +177,7 @@ note = "A claim never pinned is stale (broken when the shared pins are encrypted
 
 [[evidence]]
 id = "evaluate-claim-claimed-part-and-suggestion"
-at = "lines:780-800"
+at = "lines:792-809"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Sameness of Content",
@@ -226,7 +186,7 @@ note = "A changed claimed part makes the claim stale; when the pinned text is fo
 
 [[evidence]]
 id = "evaluate-claim-cited-parts"
-at = "lines:801-822"
+at = "lines:814-834"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Sameness of Content",
@@ -235,7 +195,7 @@ note = "A cited part whose identity, or a whole citation whose version, differs 
 
 [[evidence]]
 id = "current-difference"
-at = "lines:838-878"
+at = "lines:836-894"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.freshness#heading:## The State of a Pair",
@@ -244,12 +204,24 @@ note = "For a citation fixed to a revision, a notice of whether the cited part i
 
 [[evidence]]
 id = "pending-reference"
-at = "lines:880-888"
+at = "lines:896-932"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.freshness#heading:## The State of a Pair",
 ]
 note = "A notice that a cited piece of generated knowledge is waiting to be generated again, while the claim still matches its adopted version."
+
+[[evidence]]
+id = "command-reasons"
+at = "lines:406-417"
+from = "spec.freshness#heading:## The State of a Pair"
+note = "The reasons to run a command, shared by status and the update planner."
+
+[[evidence]]
+id = "evaluate-entries"
+at = "lines:610-635"
+from = "spec.freshness#heading:## The State of a Claim"
+note = "Evaluates the entries of a pair written by hand against one reading of its present version."
 
 [meta]
 title = "crates/evidence/src/status.rs"

@@ -17,7 +17,7 @@ note = "Navigational: restates the Git rules Evidence writes, what to commit, an
 [[evidence]]
 id = "next-chapter"
 at = "lines:11-13"
-from = ["spec.ledger#lines:1-10", "doc.book.internals.index#lines:1"]
+from = ["spec.ledger#lines:1-8", "doc.book.internals.index#lines:1"]
 note = "Navigational: points to the chapter on Evidence internals."
 
 [meta]

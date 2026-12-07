@@ -5,12 +5,12 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-9"
+at = "lines:1-8"
 from = [
   "spec.extensions#heading:### Pages",
   "spec.extensions#heading:### Evidence on a Page",
   "spec.extensions#heading:### Static Site and Server",
-  "code.evidence-wiki.lib#lines:1-15",
+  "code.evidence-wiki.lib#lines:1-35",
 ]
 note = "The `evidence-wiki` Extension presents every pair as a page that is served or built and shows each statement's evidence and currency, as the wiki's pages and evidence sections and crate documentation state."
 
@@ -20,15 +20,15 @@ at = "heading:## A Wiki over a Project"
 from = [
   "spec.extensions#heading:### Pages",
   "spec.extensions#heading:### Evidence on a Page",
-  "code.evidence-wiki.wiki#lines:1-18",
-  "code.evidence-wiki.wiki#lines:228-265",
-  "code.evidence-wiki.wiki#lines:652-739",
-  "code.evidence-wiki.html#lines:603-660",
-  "code.evidence-wiki.html#lines:989-1032",
-  "code.evidence-wiki.html#lines:1587-1606",
-  "test.evidence-wiki.wiki#lines:1181-1284",
+  "code.evidence-wiki.wiki#lines:1-20",
+  "code.evidence-wiki.wiki#lines:249-286",
+  "code.evidence-wiki.wiki#lines:744-792",
+  "code.evidence-wiki.html#lines:602-659",
+  "code.evidence-wiki.html#lines:968-1011",
+  "code.evidence-wiki.html#lines:1566-1588",
+  "test.evidence-wiki.wiki#lines:1195-1298",
 ]
-note = "Pages come from pairs and their evidence files with the `[wiki]` table, claims become numbered markers with quoted passages and their checked or changed state, and the wiki re-reads files rather than keeping state of its own."
+note = "Pages come from pairs and their evidence files with the `[meta.wiki]` table, claims become numbered markers with quoted passages and their checked or changed state, and the wiki re-reads files rather than keeping state of its own."
 
 [[evidence]]
 id = "setting-up-a-wiki"
@@ -36,7 +36,7 @@ at = "heading:## Setting Up a Wiki"
 from = [
   "spec.extensions#heading:#### Setting Up a Wiki",
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence-wiki.scaffold#lines:95-158",
+  "code.evidence-wiki.scaffold#lines:94-149",
 ]
 note = "Wiki init creates its config, home pair, local ignore rule and optional skills. The example then declares the front page plaintext and pins it."
 
@@ -49,17 +49,17 @@ from = [
   "spec.extensions#heading:### Search and Grep",
   "code.evidence-wiki.main#lines:125-167",
   "code.evidence-wiki.main#lines:375-424",
-  "code.evidence-wiki.scaffold#lines:196-222",
-  "code.evidence-wiki.scaffold#lines:224-278",
-  "code.evidence-wiki.scaffold#lines:280-352",
-  "code.evidence-wiki.wiki#lines:302-352",
-  "code.evidence-wiki.mcp#lines:499-563",
+  "code.evidence-wiki.scaffold#lines:187-213",
+  "code.evidence-wiki.scaffold#lines:215-270",
+  "code.evidence-wiki.scaffold#lines:272-376",
+  "code.evidence-wiki.wiki#lines:323-373",
+  "code.evidence-wiki.mcp#lines:499-612",
   "code.evidence-wiki.search#lines:137-216",
   "test.evidence-wiki.cli#lines:35-160",
-  "test.evidence-wiki.wiki#lines:93-135",
-  "test.evidence-wiki.wiki#lines:137-167",
+  "test.evidence-wiki.wiki#lines:100-142",
+  "test.evidence-wiki.wiki#lines:144-174",
 ]
-note = "`new` writes a page and its evidence file with an ID from the path and a `[wiki]` table, wiki links resolve by ID, title, alias, and path ignoring case, `show` prints the read_page view, and `search` ranks every visible page, titles falling back to the file name."
+note = "`new` writes a page and its evidence file with an ID from the path and a `[meta.wiki]` table, wiki links resolve by ID, title, alias, and path ignoring case, `show` prints the read_page view, and `search` ranks every visible page, titles falling back to the file name."
 
 [[evidence]]
 id = "checking-what-the-wiki-lacks"
@@ -68,9 +68,9 @@ from = [
   "spec.extensions#heading:#### The Maintenance Report",
   "code.evidence-wiki.check#lines:15-48",
   "code.evidence-wiki.check#lines:249-282",
-  "code.evidence-wiki.check#lines:384-475",
+  "code.evidence-wiki.check#lines:388-479",
   "code.evidence-wiki.main#lines:291-315",
-  "test.evidence-wiki.wiki#lines:169-351",
+  "test.evidence-wiki.wiki#lines:176-361",
 ]
 note = "`check` prints a summary and one action per kind of finding with its skill and meaning, `stale` covers pages worse than due, and `--strict` exits 1 on any finding, as The Maintenance Report specifies."
 
@@ -95,13 +95,13 @@ from = [
   "spec.extensions#heading:### The Server's Security Model",
   "code.evidence-wiki.export#lines:31-71",
   "code.evidence-wiki.export#lines:72-86",
-  "code.evidence-wiki.html#lines:35-49",
-  "code.evidence-wiki.html#lines:78-101",
+  "code.evidence-wiki.html#lines:45-48",
+  "code.evidence-wiki.html#lines:77-100",
   "code.evidence-wiki.server#lines:101-179",
   "code.evidence-wiki.main#lines:246-290",
-  "test.evidence-wiki.wiki#lines:842-876",
+  "test.evidence-wiki.wiki#lines:856-890",
   "test.evidence-wiki.cli#lines:199-304",
-  "test.evidence-wiki.unit.server#lines:158-270",
+  "test.evidence-wiki.unit.server#lines:161-246",
 ]
 note = "`build --out` writes pages under `p/`, listings, search, maintenance, history, and assets with relative links and a Content Security Policy, and `serve` listens on 127.0.0.1:4000 by default with a JSON API and MCP at `/mcp`, `--addr`, and `--no-agents`."
 

@@ -7,6 +7,7 @@ visibility = "public"
 id = "cli-spec-tests"
 from = [
   "code.evidence-graph.lib",
+  "code.evidence.graph",
   "code.evidence-graph.main",
   "spec.interfaces#heading:## Extensions",
 ]

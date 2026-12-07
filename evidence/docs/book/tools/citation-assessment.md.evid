@@ -5,12 +5,12 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-9"
+at = "lines:1-8"
 from = [
   "spec.verification#heading:## What Currency Leaves Open",
   "spec.verification#heading:## Evaluating Citation Correctness",
   "spec.verification#heading:## Assessment Records",
-  "code.evidence-assess.main#lines:14-19",
+  "code.evidence-assess.main#lines:14-48",
 ]
 note = "Pins, coverage, and the graph leave open whether citations support claims; `evidence assess` combines structural coverage with Decision evaluation and issues minimal `.asse` reports for external re-examination."
 
@@ -22,22 +22,22 @@ from = [
   "spec.verification#heading:## Coverage as a Check",
   "spec.verification#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.main#lines:51-93",
-  "code.evidence-assess.adapter#lines:14-40",
-  "code.evidence-assess.lib#lines:218-568",
+  "code.evidence-assess.adapter#lines:14-31",
+  "code.evidence-assess.lib#lines:218-566",
 ]
 note = "Distinguishes stateless spot checks (`coverage` and `decision`) from policy-driven `verify` (with `--record` / `--output`) and summarizes the four-class Decision probability distribution."
 
 [[evidence]]
 id = "running-spot-checks-and-issuing-asse-reports"
-at = "lines:48-83"
+at = "lines:48-82"
 from = [
   "spec.verification#heading:## Evaluating Citation Correctness",
   "spec.verification#heading:## Evaluators and Credentials",
   "spec.verification#heading:## Coverage as a Check",
-  "code.evidence-assess.main#lines:20-93",
-  "code.evidence-assess.coverage-config#lines:12-270",
-  "code.evidence-assess.adapter#lines:49-256",
-  "test.evidence-assess.records#lines:476-572",
+  "code.evidence-assess.main#lines:20-92",
+  "code.evidence-assess.coverage-config#lines:9-270",
+  "code.evidence-assess.adapter#lines:33-253",
+  "test.evidence-assess.records#lines:476-573",
 ]
 note = "Shows single-entry `decision`, directory `verify --record`, `[extensions.assess]` configuration in `config.toml`, per-subject `[meta.assess]` opt-out, and `--allow-confidential`."
 
@@ -47,9 +47,9 @@ at = "heading:## What .asse Records (and Leaves Out)"
 from = [
   "spec.verification#heading:## Assessment Records",
   "spec.verification#heading:## External Re-examination",
-  "code.evidence.assessment#lines:16-665",
+  "code.evidence.assessment#lines:15-668",
   "schema.asse",
-  "test.evidence-assess.records#lines:78-402",
+  "test.evidence-assess.records#lines:77-402",
 ]
 note = "Explains that `.asse` is a minimal TOML evaluation report (`$schema`, `snapshot`, `definition`, `[coverage]`, `[decision]` with fixed `@sha256:...` snapshots and fragment digests) omitting HTTP logs, prose excerpts, storage classes, and endpoint URLs."
 
@@ -59,8 +59,8 @@ at = "heading:## Exit Status"
 from = [
   "spec.verification#heading:## Exit Statuses",
   "code.evidence-assess.main#lines:95-104",
-  "code.evidence-assess.lib#lines:1007-1048",
-  "test.evidence-assess.cli#lines:145-378",
+  "code.evidence-assess.lib#lines:979-1020",
+  "test.evidence-assess.cli#lines:144-377",
 ]
 note = "`0` when all checks pass, `1` on refusals or policy gate failures (after writing `.asse` when requested), and `2` on invalid input, configuration, confidentiality, or transport errors without writing `.asse`."
 

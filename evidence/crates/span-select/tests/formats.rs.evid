@@ -5,37 +5,37 @@ visibility = "public"
 
 [[evidence]]
 id = "yaml"
-at = "lines:7-90"
+at = "lines:5-81"
 from = ["spec.interfaces#heading:### Structured Data Pointers", "code.span-select.yaml"]
 note = "Covers YAML Unicode offsets, JSON value comparison, and unsupported YAML syntax."
 
 [[evidence]]
 id = "toml"
-at = "lines:92-124"
+at = "lines:83-111"
 from = ["spec.interfaces#heading:### Structured Data Pointers", "code.span-select.structured"]
 note = "Checks nested TOML values, table spans, and rejection of split table declarations."
 
 [[evidence]]
 id = "json-lines"
-at = "lines:126-147"
+at = "lines:113-134"
 from = ["spec.interfaces#heading:### Structured Data Pointers", "code.span-select.structured"]
 note = "Checks JSON Lines record numbering and source spans with blank lines and CRLF."
 
 [[evidence]]
 id = "xpath"
-at = "lines:150-195"
+at = "lines:136-182"
 from = ["spec.interfaces#heading:### XML and HTML", "code.span-select.markup"]
 note = "Checks XML source ranges, namespaces, and XPath results that cannot be selected."
 
 [[evidence]]
 id = "css"
-at = "lines:198-222"
+at = "lines:184-209"
 from = ["spec.interfaces#heading:### XML and HTML", "code.span-select.markup"]
 note = "Checks unique explicit HTML element ranges and ambiguous or implicit endings."
 
 [[evidence]]
 id = "tables"
-at = "lines:207-239"
+at = "lines:211-239"
 from = ["spec.interfaces#heading:### Delimited Records", "code.span-select.delimited"]
 note = "Checks CSV and TSV ranges, field values, and multiline quoted records."
 

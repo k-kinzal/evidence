@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "propagation-lattice"
-at = "lines:25-136"
+at = "lines:23-131"
 from = [
   "agents#heading:#### Security",
   "spec.ledger#heading:## Confidentiality",
@@ -16,12 +16,12 @@ note = "Implements `DependencyVisibility`, `PropagationConflict`, `propagate_wit
 
 [[evidence]]
 id = "scoped-keys-and-envelope"
-at = "lines:138-297"
+at = "lines:133-297"
 from = [
   "agents#heading:#### Security",
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence-ledger.objects.cipher#lines:25-149",
-  "code.evidence-ledger.record#lines:149-215",
+  "code.evidence-ledger.objects.cipher#lines:23-148",
+  "code.evidence-ledger.record#lines:148-215",
 ]
 note = "Implements HKDF-SHA256 domain-separated `ScopedKey` hierarchy and RFC 8785 AAD-bound `Envelope` (including deterministic `seal_merge`)."
 
@@ -31,8 +31,8 @@ at = "lines:299-559"
 from = [
   "agents#heading:#### Security",
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence-ledger.entropy#lines:8-40",
-  "code.evidence-ledger.shared#lines:215-265",
+  "code.evidence-ledger.entropy#lines:7-40",
+  "code.evidence-ledger.shared#lines:214-264",
 ]
 note = "Implements production Argon2id possession KDF, framed dependency content hashing, and `EVGRNT01` `ConfidentialGrant` publish/open."
 

@@ -36,7 +36,7 @@ from = [
   "spec.model#heading:## Versions and Identity",
   "spec.ledger#heading:## Identity",
   "code.evidence-ledger.objects.id#lines:1-43",
-  "code.evidence.distributed.record#lines:44-138",
+  "code.evidence.distributed.record#lines:84-138",
   "doc.book.getting-started.installing#lines:1",
   "doc.book.getting-started.what-is-evidence#lines:1",
 ]

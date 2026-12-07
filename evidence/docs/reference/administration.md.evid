@@ -10,7 +10,7 @@ from = [
   "doc.reference.evidence-gc#heading:## Name",
   "spec.interfaces#heading:### Commands",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-cli.cli#lines:96-97",
+  "code.evidence-cli.cli#lines:96-103",
 ]
 note = "Navigational: the administration group holds only `gc`, summarized from its reference page and the command table."
 

@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "title"
-at = "lines:1-2"
+at = "lines:1"
 from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:58-74"]
 note = "The page title names the built-in `switch` command."
 
@@ -27,15 +27,15 @@ at = "heading:## Description"
 from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Atomicity",
-  "code.evidence.distributed.mod#lines:326-328",
-  "code.evidence.distributed.mod#lines:354-362",
-  "code.evidence.distributed.worktree#lines:555-566",
-  "code.evidence.distributed.worktree#lines:1888-1912",
-  "code.evidence.distributed.worktree#lines:1914-1980",
-  "code.evidence.distributed.worktree#lines:1039-1156",
-  "test.evidence-cli.distributed#lines:400-481",
-  "test.evidence-cli.distributed#lines:1153-1203",
-  "test.evidence-cli.distributed#lines:1205-1252",
+  "code.evidence.distributed.mod#lines:356-358",
+  "code.evidence.distributed.mod#lines:404-414",
+  "code.evidence.distributed.worktree#lines:544-555",
+  "code.evidence.distributed.worktree#lines:2183-2205",
+  "code.evidence.distributed.worktree#lines:2207-2322",
+  "code.evidence.distributed.worktree#lines:1060-1162",
+  "test.evidence-cli.distributed#lines:447-528",
+  "test.evidence-cli.distributed#lines:1196-1246",
+  "test.evidence-cli.distributed#lines:1248-1295",
 ]
 note = "The order of `switch` (lock and recovery, connecting to peers, refusing unrecorded edits, unresolved versions, or missing objects before writing, applying the branch, removing evidence files of pairs absent from it, restoring) follows the Branches section and the switch code, and the tests show the refusals, the hidden definitions, and the restored content."
 
@@ -45,7 +45,7 @@ at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Global Options",
   "code.evidence-cli.cli#lines:58-74",
-  "code.evidence.distributed.worktree#lines:1722-1791",
+  "code.evidence.distributed.worktree#lines:2023-2078",
   "doc.reference.setup#heading:## Global Options",
 ]
 note = "`BRANCH` names `main`, a local branch, or one known from fetched records, as branch resolution accepts; the global options are described in the setup reference."
@@ -56,15 +56,15 @@ at = "heading:## Configuration"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:501-516",
-  "code.evidence.distributed.worktree#lines:555-566",
+  "code.evidence.distributed.worktree#lines:487-502",
+  "code.evidence.distributed.worktree#lines:544-555",
 ]
 note = "Configured remotes are opened for missing objects and `branch.NAME.remote` restricts which versions advance the target branch."
 
 [[evidence]]
 id = "output"
 at = "heading:## Output"
-from = ["spec.interfaces#heading:### Output", "code.evidence-cli.commands#lines:78-135"]
+from = ["spec.interfaces#heading:### Output", "code.evidence-cli.commands#lines:61-114"]
 note = "The CLI prints `Switched to BRANCH.` and nothing with `--json`."
 
 [[evidence]]
@@ -72,11 +72,11 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.main#lines:45-61",
-  "code.evidence.distributed.worktree#lines:1914-1980",
-  "code.evidence.distributed.mod#lines:354-362",
-  "test.evidence-cli.distributed#lines:1205-1252",
-  "test.evidence-cli.distributed#lines:400-481",
+  "code.evidence-cli.main#lines:52-67",
+  "code.evidence.distributed.worktree#lines:2207-2322",
+  "code.evidence.distributed.mod#lines:404-414",
+  "test.evidence-cli.distributed#lines:1248-1295",
+  "test.evidence-cli.distributed#lines:447-528",
 ]
 note = "Switching to the current branch returns at once, and every refusal is an error that exits 2, as the switch code and CLI error mapping show and the refused-switch tests verify."
 
@@ -85,14 +85,14 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence-cli.commands#lines:78-135",
-  "code.evidence.distributed.worktree#lines:1914-1980",
-  "code.evidence.distributed.worktree#lines:1039-1156",
-  "code.evidence.distributed.mod#lines:354-362",
-  "test.evidence-cli.distributed#lines:953-1044",
-  "test.evidence-cli.distributed#lines:400-481",
-  "test.evidence-cli.distributed#lines:1153-1203",
-  "test.evidence-cli.distributed#lines:1205-1252",
+  "code.evidence-cli.commands#lines:61-114",
+  "code.evidence.distributed.worktree#lines:2207-2322",
+  "code.evidence.distributed.worktree#lines:1060-1162",
+  "code.evidence.distributed.mod#lines:404-414",
+  "test.evidence-cli.distributed#lines:1004-1095",
+  "test.evidence-cli.distributed#lines:447-528",
+  "test.evidence-cli.distributed#lines:1196-1246",
+  "test.evidence-cli.distributed#lines:1248-1295",
 ]
 note = "The transcripts show branch content restored on switching, unrecorded edits blocking a switch, a fetched branch reviewed by switching, a pair hidden on `main` whose remaining subject blocks switching back, and a bare peer refused, as the switch and apply code behave and the branch tests verify."
 

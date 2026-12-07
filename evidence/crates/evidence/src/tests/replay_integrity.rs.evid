@@ -5,37 +5,37 @@ visibility = "public"
 
 [[evidence]]
 id = "test-module-header"
-at = "lines:1-3"
+at = "lines:1-4"
 from = ["spec.reproduction#heading:## Replay", "code.evidence.replay#lines:1-20"]
 note = "Imports the replay module under test."
 
 [[evidence]]
 id = "test-absent-or-truncated-replay"
-at = "lines:5-39"
+at = "lines:6-101"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## Waiting for Content",
-  "code.evidence.replay#lines:554-634",
+  "code.evidence.replay#lines:590-599",
 ]
 note = "An absent replay object does not open and the version keeps waiting; a truncated one is rejected."
 
 [[evidence]]
 id = "test-key-from-exact-inputs"
-at = "lines:41-66"
+at = "lines:38-66"
 from = [
   "spec.reproduction#heading:## Replay",
-  "code.evidence.replay#lines:273-369",
-  "code.evidence.replay#lines:490-522",
+  "code.evidence.replay#lines:300-323",
+  "code.evidence.replay#lines:484-516",
 ]
 note = "Derives the replay key bound to the ID and inputs from the exact input bytes, and encrypts test frames, with a length-prefixed state header, under it."
 
 [[evidence]]
 id = "test-authenticated-invalid-frames"
-at = "lines:67-81"
+at = "lines:82-100"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## What Is Guaranteed",
-  "code.evidence.replay#lines:635-681",
+  "code.evidence.replay#lines:708-752",
 ]
 note = "A replay object that authenticates but carries an invalid type, an oversized or malformed state, or a state whose inputs are not the replay inputs is rejected, and nothing is written to the working files."
 

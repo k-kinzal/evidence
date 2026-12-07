@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "journal-manifest-and-crash-points"
-at = "lines:1-46"
+at = "lines:1-44"
 from = "spec.ledger#heading:## Atomicity"
 note = "Declares journal manifest schema (`indexes`, `entries`, `deletions`, `final_entries`) and test-only crash injection points."
 
 [[evidence]]
 id = "transaction-staging-and-commit"
-at = "lines:48-307"
+at = "lines:46-307"
 from = [
   "spec.ledger#heading:## Atomicity",
   "formal.ledger.journal#lines:30-245",
@@ -30,13 +30,13 @@ note = "Implements idempotent `apply`, `Journal::recover`, `pending`, and shared
 
 [[evidence]]
 id = "filesystem-placement-and-fsync"
-at = "lines:563-666"
+at = "lines:563-668"
 from = "spec.ledger#heading:## Atomicity"
 note = "Implements atomic directory replacement with `.previous` backup/restore (`place`), `remove_path`, cross-filesystem `move_path`, `copy_tree`, and component-normalized `normalize_target`."
 
 [[evidence]]
 id = "journal-unit-tests"
-at = "lines:668-743"
+at = "lines:669-743"
 from = [
   "spec.ledger#heading:## Atomicity",
   "formal.ledger.journal#lines:247-325",

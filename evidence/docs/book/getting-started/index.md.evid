@@ -7,7 +7,6 @@ visibility = "public"
 id = "chapter-overview"
 at = "heading:# Getting Started"
 from = [
-  "doc.book.getting-started.about-version-control#lines:1",
   "doc.book.getting-started.what-is-evidence#lines:1",
   "doc.book.getting-started.installing#lines:1",
   "doc.book.getting-started.first-time-setup#lines:1",

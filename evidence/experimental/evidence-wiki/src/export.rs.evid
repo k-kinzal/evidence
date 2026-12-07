@@ -33,7 +33,7 @@ note = "Writes the home page, listings, categories, tags, search page, maintenan
 
 [[evidence]]
 id = "build-assets-and-files"
-at = "lines:87-122"
+at = "lines:87-121"
 from = [
   "spec.extensions#heading:### Static Site and Server",
   "spec.extensions#heading:### Rendering and Safety",

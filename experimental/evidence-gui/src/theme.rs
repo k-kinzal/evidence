@@ -143,6 +143,7 @@ pub(crate) fn health(health: Health) -> (&'static str, u32) {
     match health {
         Health::Ok => ("Current", MINT),
         Health::Due => ("Due", BLUE),
+        Health::Suspect => ("Suspect", BLUE),
         Health::Stale => ("Needs review", AMBER),
         Health::Modified => ("Modified", AMBER),
         Health::Failed => ("Failed", RED),
@@ -154,6 +155,7 @@ pub(crate) fn health(health: Health) -> (&'static str, u32) {
 pub(crate) fn claim_color(health: ClaimHealth) -> u32 {
     match health.as_str() {
         "matched" => MINT,
+        "suspect" => BLUE,
         "stale" | "unpinned" => AMBER,
         _ => RED,
     }

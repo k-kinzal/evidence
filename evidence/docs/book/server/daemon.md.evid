@@ -5,12 +5,12 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-13"
+at = "lines:1-12"
 from = [
   "spec.extensions#heading:## The Daemon",
   "spec.extensions#heading:## What Makes Something an Extension",
-  "code.evidence-cli.main#lines:14-30",
-  "code.evidence-cli.extensions#lines:15-88",
+  "code.evidence-cli.main#lines:13-37",
+  "code.evidence-cli.extensions#lines:15-29",
   "manifest.evidence-daemon#lines:1-9",
 ]
 note = "The daemon is the separate Extension `evidence-daemon`, installable from its crate and invocable as `evidence daemon` because every other command name is passed to an Extension on PATH, as the extension spec, the CLI's dispatch and the daemon's manifest show."
@@ -22,7 +22,7 @@ from = [
   "spec.extensions#heading:### What the Daemon Serves",
   "spec.extensions#heading:### Pushing Records",
   "code.evidence-ledger.transport.mod",
-  "code.evidence-ledger.record#lines:69-142",
+  "code.evidence-ledger.record#lines:70-142",
 ]
 note = "The daemon serves one project's records and objects, decides only which pushed records it stores, cannot alter a record without breaking its identity, and is read-only unless configured, as the daemon spec and the server's offer handling show."
 
@@ -34,9 +34,9 @@ from = [
   "spec.extensions#heading:### Pushing Records",
   "code.evidence-daemon.main#lines:1-18",
   "code.evidence-daemon.main#lines:20-26",
-  "code.evidence-cli.extensions#lines:15-88",
+  "code.evidence-cli.extensions#lines:15-29",
   "code.evidence-ledger.transport.mod",
-  "test.evidence-daemon.cli#lines:242-273",
+  "test.evidence-daemon.cli#lines:242-272",
 ]
 note = "The daemon serves the project of its directory (the CLI's `-C` becomes its working directory) on `127.0.0.1:7467` unless `--listen` is given, runs until interrupted, and reads its configuration once at start, as its options, the extension launcher and `serve` implement and the policy test verifies."
 
@@ -45,8 +45,8 @@ id = "cloning-and-fetching"
 at = "heading:## Cloning and Fetching"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.mod#lines:38-86",
-  "code.evidence.distributed.mod#lines:26-33",
+  "code.evidence.distributed.mod#lines:83-131",
+  "code.evidence.distributed.mod#lines:67-74",
   "code.evidence-ledger.transport.mod",
   "test.evidence-daemon.cli#lines:187-213",
 ]
@@ -69,7 +69,7 @@ from = [
   "spec.extensions#heading:### Pushing Records",
   "code.evidence-daemon.lib",
   "code.evidence-ledger.transport.mod",
-  "code.evidence-cli.commands#lines:548-569",
+  "code.evidence-cli.commands#lines:536-557",
   "test.evidence-ledger.transport",
   "test.evidence-daemon.cli#lines:215-240",
   "test.evidence-daemon.cli#lines:132-185",
@@ -94,8 +94,8 @@ from = [
   "spec.extensions#heading:### Pushing Records",
   "spec.extensions#heading:### Transport Authentication",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.store#lines:585-608",
-  "code.evidence-ledger.fs#lines:33-56",
+  "code.evidence.distributed.store#lines:905-928",
+  "code.evidence-ledger.fs#lines:32-55",
   "test.evidence-ledger.transport",
 ]
 note = "The daemon authenticates network peers, enforces branch write policy, checks record identities and parent edges, and requests missing objects."

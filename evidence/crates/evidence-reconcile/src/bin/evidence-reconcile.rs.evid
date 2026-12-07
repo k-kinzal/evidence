@@ -9,7 +9,7 @@ at = "lines:1-91"
 from = [
   "spec.interfaces#heading:## Extensions",
   "spec.extensions#heading:## Reconciliation",
-  "code.evidence-reconcile.lib#lines:55-119",
+  "code.evidence-reconcile.lib#lines:55-120",
 ]
 note = "Translate CLI arguments into the extension's typed requests and write the selected response format."
 

@@ -5,34 +5,34 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-11"
+at = "lines:1-10"
 from = [
   "spec.verification#heading:## What Currency Leaves Open",
   "spec.verification#heading:## Coverage as a Check",
-  "code.evidence-assess.coverage#lines:56-88",
+  "code.evidence-assess.coverage#lines:47-72",
 ]
-note = "Coverage reports what is backed, what is used and what satisfies requirements. The command reads the project for its reports."
+note = "Coverage reports what is backed, what is used, and which ranges are broad. The command reads the project for its reports."
 
 [[evidence]]
 id = "claim-coverage"
 at = "heading:## Claim Coverage"
 from = [
   "spec.verification#heading:## Claim Coverage",
-  "code.evidence-assess.coverage#lines:90-180",
-  "code.evidence-assess.coverage#lines:216-326",
+  "code.evidence-assess.coverage#lines:74-151",
+  "code.evidence-assess.coverage#lines:179-277",
 ]
-note = "Single-pair claim coverage reports matched, primary and other line counts. Multi-pair coverage totals all counted lines. The line listing is available in the detailed view."
+note = "Single-pair claim coverage reports the matched share and the lines in each state. Multi-pair coverage totals all counted lines. The line listing is available in the detailed view."
 
 [[evidence]]
 id = "usage-coverage"
 at = "heading:## Usage Coverage"
 from = [
   "spec.verification#heading:## Usage Coverage",
-  "code.evidence-assess.coverage#lines:22-54",
-  "code.evidence-assess.coverage#lines:309-469",
+  "code.evidence-assess.coverage#lines:22-45",
+  "code.evidence-assess.coverage#lines:279-441",
   "code.evidence.coverage",
-  "test.evidence-assess.coverage#lines:141-168",
-  "test.evidence-assess.coverage#lines:278-303",
+  "test.evidence-assess.coverage#lines:151-177",
+  "test.evidence-assess.coverage#lines:237-261",
 ]
 note = "`--used` counts the lines citations select with the state of their claims, `--from` restricts the claims and `--files` adds per-file rows, as the Usage Coverage spec and the usage report implement."
 
@@ -42,14 +42,11 @@ at = "heading:## Broad Claims"
 from = [
   "spec.verification#heading:## Broad Ranges",
   "spec.interfaces#heading:### What Belongs in Configuration",
-  "code.evidence.format.config#lines:32",
-  "code.evidence.coverage#lines:429-476",
-  "code.evidence-assess.coverage#lines:186-208",
-  "code.evidence-assess.coverage#lines:471-536",
-  "test.evidence-assess.coverage#lines:170-205",
-  "test.evidence.project#lines:1144-1178",
+  "code.evidence.coverage#lines:169-281",
+  "code.evidence-assess.coverage#lines:157-172",
+  "code.evidence-assess.coverage#lines:443-523",
 ]
-note = "A range over `broad_share` of a file with at least `broad_min_lines` counted lines is broad, `--broad` fails on unacknowledged ones, and `broad = \"…\"` acknowledges without restoring the narrow share, as Broad Ranges and the broad report implement."
+note = "A range over `broad_share` of a file with at least `broad_min_lines` counted lines is broad, `--broad` fails when one exists, and broad ranges never count toward the narrow share, as Broad Ranges and the broad report implement."
 
 [[evidence]]
 id = "coverage-changes-with-the-sources"
@@ -59,12 +56,10 @@ from = [
   "spec.verification#heading:## Coverage as a Check",
   "spec.verification#heading:## Exit Statuses",
   "spec.ledger#heading:## Immutability",
-  "code.evidence-assess.coverage#lines:90-180",
-  "code.evidence-assess.main#lines:82-91",
-  "code.evidence.coverage#lines:625-661",
-  "code.evidence-cli.commands#lines:136-158",
-  "test.evidence-assess.coverage#lines:81-100",
-  "test.evidence-assess.coverage#lines:330-390",
+  "code.evidence-assess.coverage#lines:74-151",
+  "code.evidence-assess.main#lines:95-104",
+  "code.evidence-cli.commands#lines:115-141",
+  "test.evidence-assess.coverage#lines:90-109",
 ]
 note = "Stale lines are covered but not backed, so shares fall when a source changes, and `--min` exits 1 below the threshold; `revert` takes back the previous version, as the spec and the exit-status code define."
 

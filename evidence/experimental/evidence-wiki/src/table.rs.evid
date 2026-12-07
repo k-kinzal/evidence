@@ -17,7 +17,7 @@ note = "The table formats and how a subject's file name selects one."
 
 [[evidence]]
 id = "table-views"
-at = "lines:50-98"
+at = "lines:50-165"
 from = [
   "spec.extensions#heading:### Pages",
   "spec.extensions#heading:### Names and Links",
@@ -27,7 +27,7 @@ note = "Rows and columns with nested values, given as JSON for grids, as records
 
 [[evidence]]
 id = "table-from-values"
-at = "lines:100-165"
+at = "lines:100-164"
 from = "spec.extensions#heading:### Pages"
 note = "Turns JSON values into rows and columns: arrays of objects as records, an object by its largest array of objects or else its entries, a scalar as one value."
 
@@ -69,7 +69,7 @@ from = [
   "spec.extensions#heading:### Pages",
   "spec.extensions#heading:### The Server's Security Model",
   "code.evidence-wiki.table#lines:194-262",
-  "code.evidence-wiki.table#lines:100-165",
+  "code.evidence-wiki.table#lines:100-164",
   "code.evidence-wiki.table#lines:271-356",
   "code.evidence-wiki.table#lines:264-269",
 ]

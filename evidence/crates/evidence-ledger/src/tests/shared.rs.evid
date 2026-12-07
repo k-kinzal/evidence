@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "test-module-header-and-fixtures"
 at = "lines:1-31"
-from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.shared#lines:605-675"]
+from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.shared#lines:579-603"]
 note = "Imports, a helper building a tree listing, and a helper framing a shared tree with its entry manifests."
 
 [[evidence]]
@@ -15,8 +15,8 @@ at = "lines:33-107"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.shared#lines:475-507",
-  "code.evidence-ledger.shared#lines:562-600",
+  "code.evidence-ledger.shared#lines:474-505",
+  "code.evidence-ledger.shared#lines:561-602",
   "code.evidence-ledger.shared#lines:737-825",
 ]
 note = "A directory with two identical files is exported and restored with both entries; a tree whose entry identities disagree with the manifests is rejected on import, nothing is stored under it, and verification reports it corrupt."
@@ -27,7 +27,7 @@ at = "lines:109-172"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## Records",
-  "code.evidence-ledger.shared#lines:677-735",
+  "code.evidence-ledger.shared#lines:561-603",
 ]
 note = "Shared tree frames with a wrong marker, oversized metadata, trailing bytes, a noncanonical tree, or a missing manifest are rejected, as are entries named `.git`, `.evidence`, colliding by case, or containing a colon or backslash."
 
@@ -36,7 +36,7 @@ id = "test-verify-roots-gc-and-symlink-containment"
 at = "lines:174-233"
 from = [
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.shared#lines:285-368",
+  "code.evidence-ledger.shared#lines:283-366",
   "code.evidence-ledger.shared#lines:827-1052",
 ]
 note = "Verifies `verify_roots` distinguishes missing from corrupt parts, `gc` removes unreachable parts while preserving live roots, and shared snapshots reject escaping and absolute symlinks."

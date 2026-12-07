@@ -300,8 +300,8 @@ but has not run yet triggers an `input-not-ready` warning.
 
 An entry without `by` is a manual citation (also called a *claim*): it states that the
 range selected by `at` (or the whole subject when `at` is omitted) rests on the grounds in
-`from`. `from` is required and accepts a single reference or a list of references (named
-maps are reserved for automated commands).
+`from`. `from` is required and accepts a single reference or a list of references and
+[queries](#queries-query) (named maps are reserved for automated commands).
 
 Each manual citation has a stable key within its file: its explicit `id` if given, or its
 normalized `at` selector string (or `"whole"` when `at` is omitted). Two manual citations
@@ -322,6 +322,38 @@ id = "background"
 at = "heading:Background"
 from = ["src.json"]
 ```
+
+### Queries (`query`)
+
+A list in `from` can contain `{ query = "..." }`: a GQL query that names a space of knowledge
+instead of one target. Evidence reports when something is added to the space.
+
+```toml
+[[evidence]]
+id = "auth"
+at = "heading:## Authentication"
+from = [
+  "requirements",
+  { query = "MATCH (c:Claim)-[:CITES]->(:Evidence {id: 'requirements'}) RETURN c" },
+]
+```
+
+The query runs on the graph of [`evidence graph`](../evidence-graph.md), without `SELECTS`
+edges, so you can try it there first. It must `RETURN` nodes: `Evidence` nodes to be told about
+new files, `Claim` nodes to be told about new manual entries. `LIMIT` is not allowed, and the
+entry's own file is never part of the space.
+
+`evidence update --pin` records what the query selects. When it later selects anything else, the
+citation becomes *suspect*:
+
+```text
+suspect  design  design.md
+  evidence `auth`: `adr/sso.md#scope` is newly selected since the pin
+```
+
+Edits to what was selected, and removals, change nothing; cite a target directly when its
+content matters. A query that selects nothing draws a `query-empty` warning, since a misspelt
+property also matches nothing.
 
 ### Pins and Staleness
 
@@ -345,7 +377,8 @@ stale    doc  doc.md
 ```
 
 A citation is *broken* rather than stale when something cannot be resolved: an unknown
-target, a selector that matches nothing, or a revision that is not in the object store.
+target, a selector that matches nothing, an invalid query, or a revision that is not in the
+object store.
 Broken citations are also reported as `claim-broken` errors.
 
 ## Commands
@@ -495,8 +528,8 @@ schedules are excluded from the command fingerprint.
 ## `[meta]`
 
 Generic metadata opaque to Evidence Core. Changing values under `[meta]` is recorded as a
-new `define` record, but never affects the dependency graph, command fingerprints, or
-staleness.
+new `define` record, but never affects dependencies, command fingerprints, or the staleness of
+the subject. [Queries](#queries-query) of other files can compare its values.
 
 Common keys used by tooling and `evidence add`:
 
@@ -820,7 +853,7 @@ is still used.
 | `command-unused` | warning | `[commands.<name>]` is not referenced by any `evidence.by`. |
 | `subject-writers` | error | More than one evidence entry sets `by`. |
 | `duplicate` | error | Two manual entries share a key, or two inputs share a name. |
-| `reference` | error | Named `from = { ... }` map used on a manual citation. |
+| `reference` | error | Named `from = { ... }` map used on a manual citation, or a query used as a command input. |
 | `self-input` | error | An automated command takes the current version of its own subject as an input. |
 | `cycle` | error | Automated commands form a dependency loop. |
 | `run` | error | `run`, or a locator command, has no program. |
@@ -835,6 +868,7 @@ is still used.
 | `program-not-found` | warning | A program of `run`, `verify`, `reproduce`, or a locator is not on `PATH`. |
 | `input-not-ready` | warning | A produced input has not been produced yet. |
 | `snapshot-missing` | warning | The adopted version is not in the object store. |
+| `query-empty` | warning | A query in `from` selects nothing. |
 | `claim-broken` | error | A manual citation cannot be resolved. |
 
 See [evidence status](../evidence-status.md) and
