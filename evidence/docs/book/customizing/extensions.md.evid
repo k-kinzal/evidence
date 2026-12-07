@@ -60,7 +60,7 @@ note = "An Extension opens the project from its working directory and can read i
 id = "shell-completion"
 at = "heading:## Shell Completion"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence-cli.extensions#lines:90-158",
   "code.evidence-completions.main#lines:1-7",
   "code.evidence-completions.evidence-bash#lines:15-20",

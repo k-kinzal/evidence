@@ -6,7 +6,7 @@ visibility = "public"
 [evidence]
 id = "workflow"
 from = [
-  "spec.extensions#heading:### Decisions and Records",
+  "spec.extensions.reconcile#heading:## Decisions and Records",
   "spec.updating#heading:## Adopting Atomically",
   "spec.ledger#heading:## Confidentiality",
   "test.evidence-reconcile.service",

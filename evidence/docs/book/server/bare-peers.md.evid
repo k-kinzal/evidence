@@ -47,7 +47,10 @@ note = "Reading commands work in a bare peer, pinning is refused with `a bare pe
 [[evidence]]
 id = "shared-filesystem"
 at = "heading:## Putting a Bare Peer on a Shared Filesystem"
-from = ["spec.extensions#heading:## The Daemon", "code.evidence-ledger.transport.mod"]
+from = [
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
+  "code.evidence-ledger.transport.mod",
+]
 note = "A bare peer is a directory reached by path, so access follows file system permissions, and it can also be served by the daemon, as the path transport and the daemon spec show."
 
 [[evidence]]
@@ -67,7 +70,7 @@ note = "A bare peer with remotes fetches records and their objects on `update` (
 [[evidence]]
 id = "reachable-over-network"
 at = "heading:## Making It Reachable over the Network"
-from = ["spec.extensions#heading:## The Daemon", "doc.book.server.daemon#lines:1"]
+from = ["spec.extensions.daemon#lines:1-7", "doc.book.server.daemon#lines:1"]
 note = "Navigational: points to the daemon, which serves a peer over TCP so it can be reached without a shared file system."
 
 [meta]

@@ -8,7 +8,7 @@ id = "arguments-and-dispatch"
 at = "lines:1-91"
 from = [
   "spec.interfaces#heading:## Extensions",
-  "spec.extensions#heading:## Reconciliation",
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
   "code.evidence-reconcile.lib#lines:55-120",
 ]
 note = "Translate CLI arguments into the extension's typed requests and write the selected response format."
@@ -16,7 +16,7 @@ note = "Translate CLI arguments into the extension's typed requests and write th
 [[evidence]]
 id = "presentation"
 at = "lines:93-141"
-from = "spec.extensions#heading:### Decisions and Records"
+from = "spec.extensions.reconcile#heading:## Decisions and Records"
 note = "Display scheduling state, pass results, and citations needing review."
 
 [meta]

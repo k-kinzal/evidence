@@ -20,8 +20,8 @@ at = "lines:10-13"
 from = [
   "doc.book.tools.coverage#heading:## Broad Claims",
   "doc.book.tools.coverage#heading:## Coverage Changes with the Sources",
-  "spec.verification#heading:## Coverage as a Check",
-  "spec.verification#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Broad Ranges",
 ]
 note = "Restates Coverage: claim and usage coverage count lines, `--min` fails a check, and `--broad` flags ranges that inflate shares."
 
@@ -31,8 +31,8 @@ at = "lines:16-19"
 from = [
   "doc.book.tools.citation-assessment#heading:## Stateless Checks vs. Evaluation Reports",
   "doc.book.tools.citation-assessment#heading:## What .asse Records (and Leaves Out)",
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
 ]
 note = "Restates Citation Assessment: `decision` checks support statelessly while `verify --record` combines coverage and Decision evaluation into a minimal `<subject>.asse` report for external re-examination."
 
@@ -43,8 +43,8 @@ from = [
   "doc.book.tools.wikis#heading:## Publishing the Wiki",
   "doc.book.tools.wikis#heading:## Checking What the Wiki Lacks",
   "doc.book.tools.wikis#heading:## Maintenance by Agents",
-  "spec.extensions#heading:### Evidence on a Page",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
 ]
 note = "Restates Wikis: the wiki is served or built, shows each statement's evidence and currency, and `check` with the skills drives agent maintenance."
 
@@ -52,7 +52,7 @@ note = "Restates Wikis: the wiki is served or built, shows each statement's evid
 id = "closing-and-next"
 at = "lines:27-30"
 from = [
-  "spec.verification#heading:## What Verification Guarantees",
+  "spec.extensions.assess#heading:## What Verification Guarantees",
   "agents#heading:### Verification of Evidence Correctness",
   "doc.book.customizing.index#lines:1",
 ]

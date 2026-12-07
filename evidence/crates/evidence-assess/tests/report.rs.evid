@@ -6,8 +6,8 @@ visibility = "public"
 [evidence]
 id = "workflow"
 from = [
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.coverage",
 ]
 note = "Exercises the linked evidence contract with projects and versioned inputs."

@@ -119,7 +119,7 @@ note = "`init` creates only `.evidence/`; the first writing command adds the Git
 id = "introspection"
 at = "heading:## Introspection"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence-cli.extensions#lines:90-158",
   "code.evidence-cli.extensions#lines:160-183",
   "code.evidence-cli.main#lines:13-37",

@@ -83,7 +83,7 @@ note = "The state of one pair or of every pair at the project's clock, and a vie
 [[evidence]]
 id = "locate"
 at = "lines:284-315"
-from = ["spec.verification#heading:## Coverage as a Check", "spec.interfaces#heading:### Targets"]
+from = "spec.interfaces#heading:### Targets"
 note = "Resolves coverage targets, where a path may also name a file or directory inside a directory subject."
 
 [[evidence]]
@@ -189,7 +189,7 @@ note = "Removes local objects nothing references. Unspecified: a library-only co
 [[evidence]]
 id = "fingerprint"
 at = "lines:630-667"
-from = "spec.extensions#heading:### Static Site and Server"
+from = "spec.extensions#heading:### Boundary of the Core"
 note = "A cheap change detector over evidence files, subjects, and history, used by a server to notice changed files and reload."
 
 [[evidence]]

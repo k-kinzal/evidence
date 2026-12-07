@@ -48,9 +48,9 @@ from = [
   "spec.interfaces#heading:## Extensions",
   "spec.overview#heading:## Components",
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.extensions#heading:## The Daemon",
-  "spec.extensions#heading:## Reconciliation",
-  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions.daemon#lines:1-7",
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
+  "spec.extensions.wiki#heading:## Static Site and Server",
   "code.evidence-cli.extensions#lines:15-88",
   "code.evidence-cli.extensions#lines:90-158",
   "code.evidence-cli.extensions#lines:160-183",
@@ -67,7 +67,7 @@ note = "Document the extension packages, their executables, and how to discover 
 id = "shell-completion"
 at = "heading:## Shell Completion"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence-completions.main#lines:9-15",
   "code.evidence-completions._evidence#lines:1",
   "code.evidence-completions._evidence#lines:29-37",

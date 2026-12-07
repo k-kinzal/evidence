@@ -1,0 +1,43 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "spec.extensions.daemon"
+subject = "../../../spec/extensions/daemon.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-7"
+from = [
+  "agents#heading:#### Decentralization",
+  "agents#heading:## Architecture",
+  "spec.ledger#heading:## Participants and Synchronization",
+]
+note = "Top-anchored: the title and the introduction."
+
+[[evidence]]
+id = "what-the-daemon-serves"
+at = "heading:## What the Daemon Serves"
+from = ["agents#heading:#### Decentralization", "agents#heading:#### History"]
+
+[[evidence]]
+id = "fetching-records"
+at = "heading:## Fetching Records"
+from = ["agents#heading:#### Identity", "agents#heading:#### Decentralization"]
+
+[[evidence]]
+id = "pushing-records"
+at = "heading:## Pushing Records"
+from = ["agents#heading:#### Decentralization", "agents#heading:#### Immutability"]
+
+[[evidence]]
+id = "resource-limits"
+at = "heading:## Resource Limits"
+from = "agents#heading:#### Security"
+
+[[evidence]]
+id = "transport-authentication"
+at = "heading:## Transport Authentication"
+from = "agents#heading:#### Security"
+
+[meta]
+title = "The Daemon"
+tags = ["spec"]

@@ -8,8 +8,8 @@ id = "assess-and-meta-policy"
 at = "lines:1-67"
 from = [
   "spec.extensions#heading:### Boundary of the Core",
-  "spec.verification#heading:## Coverage as a Check",
-  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.interfaces#heading:### What Belongs in Configuration",
 ]
 note = "Defines `[extensions.assess]` project/local policy and per-subject `[meta.assess]` (`false` or sub-table overrides) for coverage and Decision evaluation."
@@ -18,9 +18,9 @@ note = "Defines `[extensions.assess]` project/local policy and per-subject `[met
 id = "coverage-and-decision-settings"
 at = "lines:69-270"
 from = [
-  "spec.verification#heading:## Broad Ranges",
-  "spec.verification#heading:## Coverage as a Check",
-  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
 ]
 note = "Validates coverage thresholds (`broad_share`, `broad_min_lines`, `min`, `narrow_min`, `disallow_broad`) and Decision defaults (`provider`, `model`, `endpoint`, `questions_per_request`, `allow_partial`) and merges per-pair overrides."
 

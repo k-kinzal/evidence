@@ -6,14 +6,17 @@ visibility = "public"
 [[evidence]]
 id = "test-header"
 at = "lines:1-7"
-from = ["spec.verification#heading:## Coverage as a Check", "code.evidence-assess.coverage#lines:5-20"]
+from = [
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "code.evidence-assess.coverage#lines:5-20",
+]
 note = "Imports the coverage module under test."
 
 [[evidence]]
 id = "test-line-status-labels"
 at = "lines:3-25"
 from = [
-  "spec.verification#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Claim Coverage",
   "spec.interfaces#heading:### Global Options",
   "code.evidence-assess.coverage#lines:593-618",
   "code.evidence-assess.coverage",
@@ -23,13 +26,13 @@ note = "Each line status of claim coverage has the same fixed-width word with an
 [[evidence]]
 id = "test-usage-status-labels"
 at = "lines:26-38"
-from = ["spec.verification#heading:## Usage Coverage", "code.evidence-assess.coverage"]
+from = ["spec.extensions.assess#heading:## Usage Coverage", "code.evidence-assess.coverage"]
 note = "Each line status of usage coverage has the same fixed-width word with and without color."
 
 [[evidence]]
 id = "test-claim-state-labels"
 at = "lines:39-50"
-from = ["spec.verification#heading:## Claim Coverage", "code.evidence-assess.coverage"]
+from = ["spec.extensions.assess#heading:## Claim Coverage", "code.evidence-assess.coverage"]
 note = "Each claim state has the same fixed-width word with and without color."
 
 [meta]

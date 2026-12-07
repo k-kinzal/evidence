@@ -110,7 +110,7 @@ note = "`resolve --take` records a side at once, `resolve` writes each whole ver
 id = "projects-that-review"
 at = "heading:## Contributing to a Project That Reviews Changes"
 from = [
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "spec.ledger#heading:### Branches",
   "code.evidence.distributed.worktree#lines:1892-1952",
   "code.evidence.distributed.store#lines:1161-1179",

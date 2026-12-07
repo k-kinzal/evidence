@@ -6,14 +6,17 @@ visibility = "public"
 [[evidence]]
 id = "state-and-service"
 at = "lines:1-53"
-from = ["spec.extensions#heading:## Reconciliation", "spec.extensions#heading:### Local Control"]
+from = [
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
+  "spec.extensions.reconcile#heading:## Local Control",
+]
 note = "Resolve local state and expose the foreground controller and typed control interface."
 
 [[evidence]]
 id = "control-contract"
 at = "lines:55-186"
 from = [
-  "spec.extensions#heading:## Reconciliation",
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
   "code.evidence.extension#lines:4-20",
   "code.evidence.project#lines:51-59",
   "code.evidence.project#lines:669-672",
@@ -23,7 +26,10 @@ note = "Expose typed registration, liveness, results, and scheduling operations 
 [[evidence]]
 id = "registered-root"
 at = "lines:188-203"
-from = ["spec.extensions#heading:## Reconciliation", "code.evidence.project#lines:69-84"]
+from = [
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
+  "code.evidence.project#lines:69-84",
+]
 note = "Resolve controls to the canonical registered worktree, including exact entries whose project marker is gone."
 
 [meta]

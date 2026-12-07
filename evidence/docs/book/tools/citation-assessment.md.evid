@@ -8,8 +8,8 @@ id = "intro"
 at = "lines:1-8"
 from = [
   "spec.verification#heading:## What Currency Leaves Open",
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Assessment Records",
   "code.evidence-assess.main#lines:14-48",
 ]
 note = "Pins, coverage, and the graph leave open whether citations support claims; `evidence assess` combines structural coverage with Decision evaluation and issues minimal `.asse` reports for external re-examination."
@@ -18,9 +18,9 @@ note = "Pins, coverage, and the graph leave open whether citations support claim
 id = "stateless-checks-vs-evaluation-reports"
 at = "heading:## Stateless Checks vs. Evaluation Reports"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Coverage as a Check",
-  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.main#lines:51-93",
   "code.evidence-assess.adapter#lines:14-31",
   "code.evidence-assess.lib#lines:218-566",
@@ -31,9 +31,9 @@ note = "Distinguishes stateless spot checks (`coverage` and `decision`) from pol
 id = "running-spot-checks-and-issuing-asse-reports"
 at = "lines:48-82"
 from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Evaluators and Credentials",
-  "spec.verification#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.main#lines:20-92",
   "code.evidence-assess.coverage-config#lines:9-270",
   "code.evidence-assess.adapter#lines:33-253",
@@ -45,8 +45,8 @@ note = "Shows single-entry `decision`, directory `verify --record`, `[extensions
 id = "what-asse-records-and-leaves-out"
 at = "heading:## What .asse Records (and Leaves Out)"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## External Re-examination",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## External Re-examination",
   "code.evidence.assessment#lines:15-668",
   "schema.asse",
   "test.evidence-assess.records#lines:77-402",
@@ -57,7 +57,7 @@ note = "Explains that `.asse` is a minimal TOML evaluation report (`$schema`, `s
 id = "exit-status"
 at = "heading:## Exit Status"
 from = [
-  "spec.verification#heading:## Exit Statuses",
+  "spec.extensions.assess#heading:## Exit Statuses",
   "code.evidence-assess.main#lines:95-104",
   "code.evidence-assess.lib#lines:979-1020",
   "test.evidence-assess.cli#lines:144-377",

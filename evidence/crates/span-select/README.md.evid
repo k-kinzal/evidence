@@ -10,7 +10,7 @@ from = [
   "spec.model#heading:## Parts of Knowledge",
   "spec.interfaces#heading:## Selectors",
   "spec.freshness#heading:## The State of a Claim",
-  "spec.verification#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Claim Coverage",
   "code.span-select.lib#lines:1-51",
   "manifest.span-select#lines:1-11",
 ]
@@ -42,8 +42,8 @@ id = "what-else-it-does"
 at = "heading:## What else it does"
 from = [
   "spec.freshness#heading:## The State of a Claim",
-  "spec.verification#heading:## Counted Lines",
-  "spec.verification#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Claim Coverage",
   "code.span-select.lib#lines:561-599",
   "code.span-select.coverage#lines:1-26",
   "code.span-select.coverage#lines:40-116",

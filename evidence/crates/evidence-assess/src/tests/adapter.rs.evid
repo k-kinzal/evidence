@@ -7,7 +7,7 @@ visibility = "public"
 id = "test-header-and-provider-defaults"
 at = "lines:1-58"
 from = [
-  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
   "code.evidence-assess.adapter#lines:79-143",
 ]
 note = "Verifies every provider's default endpoint and model against the specification table."
@@ -16,7 +16,7 @@ note = "Verifies every provider's default endpoint and model against the specifi
 id = "test-credentials-and-https-roots"
 at = "lines:60-148"
 from = [
-  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
   "code.evidence-assess.adapter#lines:147-255",
 ]
 note = "Verifies protocol-specific authentication headers and HTTPS system trust root configuration."
@@ -25,7 +25,7 @@ note = "Verifies protocol-specific authentication headers and HTTPS system trust
 id = "test-request-shapes-and-answers"
 at = "lines:150-295"
 from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.adapter#lines:257-442",
 ]
 note = "Verifies quoted excerpt separation across native request shapes, per-question answer parsing, refusals, confidence bounds, and rejection of malformed answers."
@@ -34,7 +34,7 @@ note = "Verifies quoted excerpt separation across native request shapes, per-que
 id = "test-distribution-rounding-and-completeness"
 at = "lines:297-339"
 from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.adapter#lines:400-438",
 ]
 note = "Verifies that two-decimal rounded four-class distributions are accepted while missing, duplicate, or out-of-range probabilities are rejected."

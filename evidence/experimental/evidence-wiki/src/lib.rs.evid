@@ -7,9 +7,9 @@ visibility = "public"
 id = "crate-doc"
 at = "lines:1-35"
 from = [
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:### Maintenance by Agents",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## Maintenance by Agents",
 ]
 note = "The Wiki renders included pairs as pages and adds publication, maintenance tools and scheduled agents."
 
@@ -18,7 +18,7 @@ id = "modules"
 at = "lines:17-31"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.extensions#heading:## The Wiki",
+  "spec.extensions.wiki#lines:1-10",
 ]
 note = "The modules of the wiki library and its public types; the wiki is a library and program outside the Core."
 

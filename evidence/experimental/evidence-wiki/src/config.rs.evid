@@ -7,23 +7,26 @@ visibility = "public"
 id = "module-header"
 at = "lines:1-8"
 from = [
-  "spec.extensions#heading:#### Setting Up a Wiki",
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:### The Scheduler",
 ]
 note = "The module owns the configuration of the wiki, stored in .evidence/wiki.toml."
 
 [[evidence]]
 id = "wiki-config"
 at = "lines:31-72"
-from = ["spec.extensions#heading:#### Setting Up a Wiki", "spec.extensions#heading:### Pages"]
+from = [
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:## Pages",
+]
 note = "The configuration keys lang, home, pages, exclude, server, check, and agents with their defaults; unknown keys are rejected."
 
 [[evidence]]
 id = "server-config"
 at = "lines:74-89"
 from = [
-  "spec.extensions#heading:#### Setting Up a Wiki",
-  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
 ]
 note = "`[server] addr`, defaulting to the loopback address the server listens on."
 
@@ -31,23 +34,23 @@ note = "`[server] addr`, defaulting to the loopback address the server listens o
 id = "check-config"
 at = "lines:91-114"
 from = [
-  "spec.extensions#heading:#### Setting Up a Wiki",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
 ]
 note = "`[check]` thresholds of the maintenance report: term_pages, mention_chars, and limit."
 
 [[evidence]]
 id = "agent-config"
 at = "lines:116-139"
-from = "spec.extensions#heading:#### The Scheduler"
+from = "spec.extensions.wiki#heading:### The Scheduler"
 note = "An `[[agents]]` entry: name, run, interval, timeout, at_start, env, and enabled."
 
 [[evidence]]
 id = "defaults"
 at = "lines:141-161"
 from = [
-  "spec.extensions#heading:#### Setting Up a Wiki",
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:### The Scheduler",
 ]
 note = "Default values: lang en, pages wiki, addr 127.0.0.1:4000, term_pages 3, mention_chars 3, limit 50, enabled true."
 
@@ -55,9 +58,9 @@ note = "Default values: lang en, pages wiki, addr 127.0.0.1:4000, term_pages 3, 
 id = "load-and-parse"
 at = "lines:163-217"
 from = [
-  "spec.extensions#heading:#### Setting Up a Wiki",
-  "spec.extensions#heading:#### The Scheduler",
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:### The Scheduler",
+  "spec.extensions.wiki#heading:## Pages",
 ]
 note = "Reads the configuration or its defaults, rejecting agents with an empty run, an invalid or duplicated name; and gives the pages directory as a prefix."
 
@@ -65,8 +68,8 @@ note = "Reads the configuration or its defaults, rejecting agents with an empty 
 id = "template"
 at = "lines:219-258"
 from = [
-  "spec.extensions#heading:#### Setting Up a Wiki",
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:### The Scheduler",
 ]
 note = "The configuration file written by init, with the documented keys and commented agent examples."
 
@@ -74,8 +77,8 @@ note = "The configuration file written by init, with the documented keys and com
 id = "tests"
 at = "lines:260-314"
 from = [
-  "spec.extensions#heading:#### Setting Up a Wiki",
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:### The Scheduler",
   "code.evidence-wiki.config#lines:163-217",
   "code.evidence-wiki.config#lines:219-258",
 ]

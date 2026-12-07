@@ -10,7 +10,7 @@ from = [
   "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:### Global Options",
   "spec.interfaces#heading:## Extensions",
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence-cli.cli#lines:8-28",
   "code.evidence-cli.cli#lines:96-111",
   "code.evidence-cli.extensions#lines:90-158",

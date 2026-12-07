@@ -6,7 +6,10 @@ visibility = "public"
 [evidence]
 id = "foreground-service"
 at = "lines:1-26"
-from = ["spec.extensions#heading:## Reconciliation", "code.evidence-reconcile.lib#lines:18-53"]
+from = [
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
+  "code.evidence-reconcile.lib#lines:18-53",
+]
 note = "Run the reconciliation controller in the foreground using the local registry and polling interval."
 
 [meta]

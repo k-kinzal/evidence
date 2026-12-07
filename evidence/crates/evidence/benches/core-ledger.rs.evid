@@ -16,7 +16,6 @@ from = [
   "code.evidence.project",
   "spec.model#heading:## The Knowledge Graph",
   "spec.updating#heading:## Propagation",
-  "spec.verification#heading:## Usage Coverage",
 ]
 note = "Exercise graph reads, citations, updates, pins, and restoration using the public Core interface."
 

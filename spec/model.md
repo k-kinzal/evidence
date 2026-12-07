@@ -233,8 +233,8 @@ from = [
 ```
 
 A subject that depends on nothing else—such as a primary source document or `AGENTS.md`—simply
-declares no `evidence` entries. Coverage and evaluation policies are defined outside the `.evid`
-declaration and computed from the Evidence Graph, as described in [Verification](verification.md).
+declares no `evidence` entries. How knowledge is examined beyond its currency is not part of this
+declaration. [Verification](verification.md) defines what an examination can rest on.
 
 ## The Knowledge Graph
 

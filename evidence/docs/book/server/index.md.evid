@@ -30,7 +30,7 @@ from = [
   "agents#heading:#### Decentralization",
   "agents#heading:#### Identity",
   "spec.ledger#heading:## Participants and Synchronization",
-  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
   "code.evidence-ledger.record#lines:70-142",
   "code.evidence.distributed.store#lines:1182-1207",
 ]
@@ -44,7 +44,7 @@ from = [
   "doc.book.server.bare-peers#lines:1",
   "doc.book.server.daemon#lines:1",
   "doc.book.basics.working-with-peers#lines:1",
-  "spec.extensions#heading:## The Daemon",
+  "spec.extensions.daemon#lines:1-7",
 ]
 note = "Navigational: introduces the chapter's three sections and its running example."
 

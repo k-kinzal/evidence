@@ -14,13 +14,12 @@ grows, you start asking questions that status doesn't answer:
 - *How do other people read all this?* Evidence files and status output are for the people
   maintaining the knowledge, not for its readers.
 
-This chapter covers the tools for answering these questions. `evidence graph` is built in:
-it prints a project's graph and answers queries about it in GQL, a standard graph query
-language, as described in [Querying the Graph](querying-the-graph.md). The other tools are
-*extensions*—separate programs that you run as `evidence assess` and `evidence wiki`, just
-like built-in commands. [Coverage](coverage.md) measures how much of a document its claims
-cover, how much of a source its citations use, and which requirements are met.
-[Citation Assessment](citation-assessment.md) asks an external model whether each claim's
+This chapter covers the tools for answering these questions. All of them are *extensions*:
+separate programs that you run like built-in commands. `evidence graph` prints a project's
+graph and answers queries about it in GQL, a standard graph query language, as described in
+[Querying the Graph](querying-the-graph.md). [Coverage](coverage.md) measures how much of a
+document its claims cover, how much of a source its citations use, and which ranges are too
+broad. [Citation Assessment](citation-assessment.md) asks an external model whether each claim's
 citations support it, and keeps a record of how it asked. [Wikis](wikis.md) turns a
 project into a browsable, searchable website where every statement shows its evidence.
 

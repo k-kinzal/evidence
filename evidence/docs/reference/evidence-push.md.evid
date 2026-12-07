@@ -32,8 +32,8 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:## Immutability",
-  "spec.extensions#heading:### Pushing Records",
-  "spec.extensions#heading:### Resource Limits",
+  "spec.extensions.daemon#heading:## Pushing Records",
+  "spec.extensions.daemon#heading:## Resource Limits",
   "code.evidence.distributed.worktree#lines:1892-1952",
   "code.evidence.distributed.worktree#lines:1604-1646",
   "code.evidence.project#lines:455-463",
@@ -94,7 +94,7 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-cli.commands#lines:33-60",
   "code.evidence.distributed.worktree#lines:1892-1952",
   "code.evidence-ledger.transport.mod",

@@ -7,9 +7,9 @@ visibility = "public"
 id = "intro"
 at = "lines:1-8"
 from = [
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Evidence on a Page",
-  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
+  "spec.extensions.wiki#heading:## Static Site and Server",
   "code.evidence-wiki.lib#lines:1-35",
 ]
 note = "The `evidence-wiki` Extension presents every pair as a page that is served or built and shows each statement's evidence and currency, as the wiki's pages and evidence sections and crate documentation state."
@@ -18,8 +18,8 @@ note = "The `evidence-wiki` Extension presents every pair as a page that is serv
 id = "a-wiki-over-a-project"
 at = "heading:## A Wiki over a Project"
 from = [
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "code.evidence-wiki.wiki#lines:1-20",
   "code.evidence-wiki.wiki#lines:249-286",
   "code.evidence-wiki.wiki#lines:744-792",
@@ -34,7 +34,7 @@ note = "Pages come from pairs and their evidence files with the `[meta.wiki]` ta
 id = "setting-up-a-wiki"
 at = "heading:## Setting Up a Wiki"
 from = [
-  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.ledger#heading:## Confidentiality",
   "code.evidence-wiki.scaffold#lines:94-149",
 ]
@@ -44,9 +44,9 @@ note = "Wiki init creates its config, home pair, local ignore rule and optional 
 id = "pages-and-sources"
 at = "heading:## Pages and Sources"
 from = [
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Names and Links",
-  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Names and Links",
+  "spec.extensions.wiki#heading:## Search and Grep",
   "code.evidence-wiki.main#lines:125-167",
   "code.evidence-wiki.main#lines:375-424",
   "code.evidence-wiki.scaffold#lines:187-213",
@@ -65,7 +65,7 @@ note = "`new` writes a page and its evidence file with an ID from the path and a
 id = "checking-what-the-wiki-lacks"
 at = "heading:## Checking What the Wiki Lacks"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
   "code.evidence-wiki.check#lines:15-48",
   "code.evidence-wiki.check#lines:249-282",
   "code.evidence-wiki.check#lines:388-479",
@@ -78,8 +78,8 @@ note = "`check` prints a summary and one action per kind of finding with its ski
 id = "maintenance-by-agents"
 at = "heading:## Maintenance by Agents"
 from = [
-  "spec.extensions#heading:#### Skills",
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:### Skills",
+  "spec.extensions.wiki#heading:### The Scheduler",
   "code.evidence-wiki.scaffold#lines:11-45",
   "code.evidence-wiki.agents#lines:1-19",
   "code.evidence-wiki.skills.evidence-wiki#lines:1-14",
@@ -90,9 +90,9 @@ note = "The installed skills each handle one kind of finding, `/evidence-wiki` d
 id = "publishing-the-wiki"
 at = "heading:## Publishing the Wiki"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:### Rendering and Safety",
-  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
   "code.evidence-wiki.export#lines:31-71",
   "code.evidence-wiki.export#lines:72-86",
   "code.evidence-wiki.html#lines:45-48",

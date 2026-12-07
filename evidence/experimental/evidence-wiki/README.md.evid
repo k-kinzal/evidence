@@ -7,10 +7,10 @@ visibility = "public"
 id = "intro"
 at = "lines:1-20"
 from = [
-  "spec.extensions#lines:88-97",
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions.wiki#lines:1-10",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "code.evidence-wiki.lib#lines:1-35",
   "code.evidence-wiki.wiki#lines:1-20",
   "code.evidence-wiki.wiki#lines:27-47",
@@ -18,13 +18,13 @@ from = [
   "code.evidence-wiki.main#lines:52-86",
   "code.evidence-wiki.scaffold#lines:85-149",
 ]
-note = "Introduces the wiki as an agent-maintained presentation of the project in which every pair is a page shown by its format, described by its evidence file and `[meta.wiki]`, with nothing stored outside the project, and shows init, serve, build and an agent run; the Wiki section of the Extensions chapter defines this, and the crate docs, page model and commands implement it."
+note = "Introduces the wiki as an agent-maintained presentation of the project in which every pair is a page shown by its format, described by its evidence file and `[meta.wiki]`, with nothing stored outside the project, and shows init, serve, build and an agent run; the specification of the wiki defines this, and the crate docs, page model and commands implement it."
 
 [[evidence]]
 id = "page-definition"
 at = "lines:22-43"
 from = [
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:## Pages",
   "spec.interfaces#heading:### Keys by Concept",
   "code.evidence-wiki.scaffold#lines:215-270",
   "test.evidence-wiki.wiki#lines:1599-1655",
@@ -35,7 +35,7 @@ note = "A page's evidence file with the `[meta.wiki]` keys kind, aliases, catego
 id = "links"
 at = "lines:45-48"
 from = [
-  "spec.extensions#heading:### Names and Links",
+  "spec.extensions.wiki#heading:## Names and Links",
   "code.evidence-wiki.wiki#lines:160-164",
   "code.evidence-wiki.wiki#lines:323-373",
   "code.evidence-wiki.wiki#lines:615-655",
@@ -48,8 +48,8 @@ note = "Link forms, name resolution ignoring case, `_` versus space and repeated
 id = "categories-and-tags"
 at = "lines:49-52"
 from = [
-  "spec.extensions#heading:### Categories",
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:## Categories",
+  "spec.extensions.wiki#heading:## Pages",
   "code.evidence-wiki.wiki#lines:581-611",
   "code.evidence-wiki.html#lines:1158-1211",
   "code.evidence-wiki.html#lines:1213-1249",
@@ -62,7 +62,7 @@ note = "Categories declared by members and listed on the category page below its
 id = "search"
 at = "lines:53-54"
 from = [
-  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions.wiki#heading:## Search and Grep",
   "code.evidence-wiki.search#lines:82-109",
   "code.evidence-wiki.search#lines:111-135",
   "code.evidence-wiki.search#lines:218-246",
@@ -77,7 +77,7 @@ id = "layout"
 at = "lines:55-61"
 from = [
   "design.evidence-wiki#heading:## A page",
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "code.evidence-wiki.html#lines:303-313",
   "code.evidence-wiki.html#lines:827-893",
 ]
@@ -87,7 +87,7 @@ note = "The page and history views, lists, evidence footer, and light and dark r
 id = "evidence"
 at = "lines:62-66"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "code.evidence-wiki.markdown#lines:377-402",
   "code.evidence-wiki.html#lines:602-659",
   "code.evidence-wiki.html#lines:968-1011",
@@ -105,9 +105,9 @@ note = "A `[n]` marker after the covered text with a preview on pointing, and th
 id = "data"
 at = "lines:67-70"
 from = [
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Names and Links",
-  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Names and Links",
+  "spec.extensions.wiki#heading:## Static Site and Server",
   "code.evidence-wiki.table#lines:8-48",
   "code.evidence-wiki.table#lines:271-356",
   "code.evidence-wiki.html#lines:154-238",
@@ -123,7 +123,7 @@ note = "Table pages as grids with sorting, filters, paging and CSV download, SQL
 id = "diagrams"
 at = "lines:71-75"
 from = [
-  "spec.extensions#heading:### Rendering and Safety",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
   "code.evidence-wiki.markdown#lines:628-665",
   "code.evidence-wiki.markdown#lines:662-713",
   "code.evidence-wiki.assets#lines:50-69",
@@ -139,7 +139,7 @@ note = "Mermaid, Graphviz and Vega-Lite blocks (a chart can take a table page as
 id = "safety"
 at = "lines:76-79"
 from = [
-  "spec.extensions#heading:### Rendering and Safety",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
   "code.evidence-wiki.html#lines:45-48",
   "code.evidence-wiki.server#lines:181-201",
   "code.evidence-wiki.markdown#lines:266-280",
@@ -155,7 +155,7 @@ note = "The Content Security Policy that allows only the wiki's own origin (also
 id = "server-and-static-site"
 at = "heading:## Server and static site"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions.wiki#heading:## Static Site and Server",
   "doc.reference.evidence-wiki#heading:## HTTP routes",
   "code.evidence-wiki.export#lines:31-122",
   "code.evidence-wiki.server#lines:318-475",
@@ -166,7 +166,7 @@ note = "The static site and server share their rendering. The server adds SQL, l
 id = "agents"
 at = "heading:## Agents"
 from = [
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:### The Scheduler",
   "code.evidence-wiki.config#lines:116-139",
   "code.evidence-wiki.agents#lines:21-24",
   "code.evidence-wiki.agents#lines:64-91",
@@ -187,8 +187,8 @@ note = "Agents declared in `.evidence/wiki.toml`, run one at a time on a schedul
 id = "skills"
 at = "heading:## Skills"
 from = [
-  "spec.extensions#heading:#### Skills",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:### Skills",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
   "code.evidence-wiki.scaffold#lines:11-45",
   "code.evidence-wiki.scaffold#lines:76-83",
   "code.evidence-wiki.check#lines:80-177",
@@ -212,7 +212,7 @@ note = "Maps the maintenance findings to skills. A stale finding is a visible pa
 id = "mcp"
 at = "heading:## MCP: agentic search"
 from = [
-  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions.wiki#heading:### Tools for Agents",
   "code.evidence-wiki.mcp#lines:36-147",
   "code.evidence-wiki.mcp#lines:93-145",
   "code.evidence-wiki.mcp#lines:149-212",
@@ -229,10 +229,10 @@ note = "The same tools over stdio and `POST /mcp`, how to register them with an 
 id = "commands"
 at = "heading:## Commands"
 from = [
-  "spec.extensions#heading:#### Setting Up a Wiki",
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Search and Grep",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Search and Grep",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
   "code.evidence-wiki.main#lines:21-50",
   "code.evidence-wiki.main#lines:52-86",
   "code.evidence-wiki.main#lines:87-124",
@@ -246,7 +246,7 @@ note = "The subcommands and their main options and `-C` for the project; the wik
 id = "configuration"
 at = "heading:## Configuration (.evidence/wiki.toml)"
 from = [
-  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "code.evidence-wiki.config#lines:31-72",
   "code.evidence-wiki.config#lines:74-89",
   "code.evidence-wiki.config#lines:91-114",

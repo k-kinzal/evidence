@@ -5,48 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-12"
+at = "lines:1-10"
 from = "agents#heading:## Architecture"
 note = "Top-anchored: the title and the introduction."
 
 [[evidence]]
 id = "what-makes-something-an-extension"
 at = "heading:## What Makes Something an Extension"
-from = "agents#heading:## Architecture"
-
-[[evidence]]
-id = "the-wiki"
-at = "heading:## The Wiki"
-from = [
-  "agents#heading:## Vision",
-  "agents#heading:### Knowledge Relationships Through Evidence",
-  "agents#heading:### Verification of Evidence Correctness",
-  "agents#heading:#### Security",
-]
-
-[[evidence]]
-id = "the-daemon"
-at = "heading:## The Daemon"
-from = ["agents#heading:#### Decentralization", "agents#heading:#### Security"]
-
-[[evidence]]
-id = "reconciliation"
-at = "heading:## Reconciliation"
-from = [
-  "agents#heading:## Architecture",
-  "agents#heading:### Knowledge Relationships Through Evidence",
-  "agents#heading:#### Security",
-  "spec.updating#heading:## What an Update Is",
-  "spec.updating#heading:## Choosing What Runs",
-  "spec.updating#heading:## Adopting Atomically",
-  "spec.freshness#heading:## The State of a Claim",
-  "spec.ledger#heading:## History",
-]
-note = "Schedule Core updates across independently registered working trees while preserving the meaning and confidentiality of their evidence records."
-
-[[evidence]]
-id = "completions"
-at = "heading:## Completions"
 from = "agents#heading:## Architecture"
 
 [[evidence]]
@@ -58,17 +23,6 @@ from = [
   "agents#heading:### Verification of Evidence Correctness",
 ]
 note = "Core inspections expose evidence facts. The portable document retains the annotations interpreted by their owners."
-
-[[evidence]]
-id = "experimental-applications"
-at = "heading:## Experimental Applications"
-from = [
-  "agents#heading:## Architecture",
-  "agents#heading:### Knowledge Relationships Through Evidence",
-  "spec.model#heading:## Claims and Citations",
-  "spec.updating#heading:## Adopting Atomically",
-]
-note = "Applications interpret their own domain information and use Core's evidence relations for provenance and freshness."
 
 [[evidence]]
 id = "derived-records"

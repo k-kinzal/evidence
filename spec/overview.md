@@ -77,13 +77,7 @@ The system has five components, with library dependencies that point toward Core
 flowchart TB
     cli["CLI<br/><i>evidence-cli</i>"]
     client["Client<br/><i>evidence-client</i>"]
-    subgraph ext["Extensions"]
-        assess["assess<br/><i>evidence-assess</i>"]
-        wiki["wiki<br/><i>evidence-wiki</i>"]
-        daemon["daemon<br/><i>evidence-daemon</i>"]
-        reconcile["reconcile<br/><i>evidence-reconcile</i>"]
-        completions["completions<br/><i>evidence-completions</i>"]
-    end
+    ext["Extensions<br/><i>evidence-NAME</i>"]
     core["Core<br/><i>evidence</i>"]
     ledger["Ledger<br/><i>evidence-ledger</i>"]
     cli --> client
@@ -123,10 +117,10 @@ from the types the Core reads, so an editor and the parser can validate the same
 | [The Currency of Knowledge](freshness.md) | when knowledge is current, how judgments are remembered |
 | [Updating](updating.md) | how generated knowledge is produced and adopted, in what order, and atomically |
 | [Reproduction](reproduction.md) | how knowledge is produced again from its evidence, and what cannot be |
-| [Verification](verification.md) | coverage of knowledge by evidence, and records of evaluations |
+| [Verification](verification.md) | what remains to be examined when knowledge is current, and what Core provides for it |
 | [The Ledger](ledger.md) | records, identity, history, branches, synchronization, confidentiality |
 | [Interfaces](interfaces.md) | the evidence file and configuration formats, the command line, Extensions |
-| [Extensions](extensions.md) | the wiki, the peer daemon, reconciliation, and completions |
+| [Extensions](extensions.md) | what an Extension is and what it may rely on; each one is specified under [`extensions/`](extensions/) |
 
 The chapters are written to be read in this order. Each relies only on the chapters before it,
 except that the Ledger, which the Core rests on, is described after the Core so that its

@@ -7,9 +7,9 @@ visibility = "public"
 id = "front-matter-and-purpose"
 at = "lines:1-14"
 from = [
-  "spec.extensions#heading:#### Skills",
-  "spec.extensions#heading:#### The Maintenance Report",
-  "spec.extensions#heading:### Categories",
+  "spec.extensions.wiki#heading:### Skills",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Categories",
 ]
 note = "Declares the skill for `wanted_categories`, `outdated_categories`, and `uncategorized`; members declare their categories, the wiki lists them, and the skill writes the category's own text."
 
@@ -17,36 +17,36 @@ note = "Declares the skill for `wanted_categories`, `outdated_categories`, and `
 id = "what-to-do"
 at = "heading:## 1. What to do"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
-  "spec.extensions#heading:### Categories",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Categories",
 ]
 note = "The report entries this skill handles, including the members an outdated category page does not link to."
 
 [[evidence]]
 id = "create-missing-category-pages"
 at = "heading:## 2. Create missing category pages"
-from = ["spec.extensions#heading:### Categories", "spec.extensions#heading:### Pages"]
+from = ["spec.extensions.wiki#heading:## Categories", "spec.extensions.wiki#heading:## Pages"]
 note = "Creates a page of kind category for a wanted category, keeps other spellings as aliases, and nests categories by naming a broader category."
 
 [[evidence]]
 id = "write-or-update-the-page"
 at = "heading:## 3. Write or update the page"
-from = ["spec.extensions#heading:### Categories", "spec.model#heading:## Claims and Citations"]
+from = ["spec.extensions.wiki#heading:## Categories", "spec.model#heading:## Claims and Citations"]
 note = "Writes the category's text so that it links every member, which clears the outdated finding; curated navigation needs no citation."
 
 [[evidence]]
 id = "assign-categories"
 at = "heading:## 4. Assign categories to uncategorized articles"
 from = [
-  "spec.extensions#heading:### Categories",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Categories",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
 ]
 note = "Adds fitting existing categories to the `[wiki] categories` of uncategorized articles."
 
 [[evidence]]
 id = "check"
 at = "heading:## 5. Check"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "Reads the report again to see the categories leave the findings."
 
 [meta]

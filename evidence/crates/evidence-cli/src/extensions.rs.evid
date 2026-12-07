@@ -22,7 +22,7 @@ note = "Register and call the process adapter, which invokes evidence-NAME with 
 [[evidence]]
 id = "introspect"
 at = "lines:90-158"
-from = ["spec.interfaces#heading:## Extensions", "spec.extensions#heading:## Completions"]
+from = "spec.interfaces#heading:## Extensions"
 note = "`--list-cmds`, `--list-cmds=builtins`, and `COMMAND… --completion-helper` list commands, built-in commands only, or a command's options; `--list-cmds` at the top also lists Extensions on PATH."
 
 [[evidence]]

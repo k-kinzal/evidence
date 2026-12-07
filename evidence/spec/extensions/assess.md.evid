@@ -1,0 +1,87 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "spec.extensions.assess"
+subject = "../../../spec/extensions/assess.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-23"
+from = [
+  "agents#heading:### Verification of Evidence Correctness",
+  "spec.verification#heading:## What Currency Leaves Open",
+]
+note = "Top-anchored: the title and the introduction."
+
+[[evidence]]
+id = "a-running-example"
+at = "heading:## A Running Example"
+from = "spec.freshness#heading:## A Running Example"
+
+[[evidence]]
+id = "counted-lines"
+at = "heading:## Counted Lines"
+from = "agents#heading:### Verification of Evidence Correctness"
+
+[[evidence]]
+id = "claim-coverage"
+at = "heading:## Claim Coverage"
+from = "agents#heading:### Verification of Evidence Correctness"
+
+[[evidence]]
+id = "usage-coverage"
+at = "heading:## Usage Coverage"
+from = "agents#heading:### Verification of Evidence Correctness"
+
+[[evidence]]
+id = "broad-ranges"
+at = "heading:## Broad Ranges"
+from = "agents#heading:### Verification of Evidence Correctness"
+
+[[evidence]]
+id = "coverage-as-a-check"
+at = "heading:## Coverage as a Check"
+from = "agents#heading:### Verification of Evidence Correctness"
+
+[[evidence]]
+id = "assessment-records"
+at = "heading:## Assessment Records"
+from = [
+  "agents#heading:### Verification of Evidence Correctness",
+  "agents#heading:#### Immutability",
+  "spec.verification#heading:## What Core Provides",
+]
+
+[[evidence]]
+id = "evaluating-citation-correctness"
+at = "heading:## Evaluating Citation Correctness"
+from = "agents#heading:### Verification of Evidence Correctness"
+
+[[evidence]]
+id = "external-re-examination"
+at = "heading:## External Re-examination"
+from = [
+  "agents#heading:### Verification of Evidence Correctness",
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+]
+
+[[evidence]]
+id = "evaluators-and-credentials"
+at = "heading:## Evaluators and Credentials"
+from = ["agents#heading:### Verification of Evidence Correctness", "agents#heading:#### Security"]
+
+[[evidence]]
+id = "exit-statuses"
+at = "heading:## Exit Statuses"
+from = "spec.interfaces#heading:## The Command Line"
+
+[[evidence]]
+id = "what-verification-guarantees"
+at = "heading:## What Verification Guarantees"
+from = [
+  "agents#heading:### Verification of Evidence Correctness",
+  "spec.verification#heading:## What an Examination Never Changes",
+]
+
+[meta]
+title = "Assessment"
+tags = ["spec"]

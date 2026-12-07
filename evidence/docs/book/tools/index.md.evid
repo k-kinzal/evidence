@@ -19,22 +19,21 @@ note = "Motivates the chapter with the questions currency leaves open (impact, c
 
 [[evidence]]
 id = "chapter-overview"
-at = "lines:17-25"
+at = "lines:17-24"
 from = [
-  "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:## Extensions",
   "spec.extensions#heading:## What Makes Something an Extension",
   "doc.book.tools.querying-the-graph#lines:1-7",
   "doc.book.tools.citation-assessment#heading:## Stateless Checks vs. Evaluation Reports",
   "doc.book.tools.wikis#heading:## A Wiki over a Project",
 ]
-note = "Navigational overview: `graph` is built in while assess and wiki are Extensions run as `evidence NAME`, as the spec's command table and Extensions chapter define; each sentence summarizes one page of the chapter."
+note = "Navigational overview: graph, assess, and wiki are Extensions run as `evidence NAME`, as the Extensions chapter defines; each sentence summarizes one page of the chapter."
 
 [[evidence]]
 id = "caveat-and-running-example"
-at = "lines:27-32"
+at = "lines:26-31"
 from = [
-  "spec.verification#heading:## What Verification Guarantees",
+  "spec.extensions.assess#heading:## What Verification Guarantees",
   "agents#heading:### Verification of Evidence Correctness",
   "doc.book.branching.summary#lines:1",
 ]

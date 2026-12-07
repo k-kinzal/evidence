@@ -6,53 +6,53 @@ visibility = "public"
 [[evidence]]
 id = "module-header"
 at = "lines:14-20"
-from = "spec.verification#heading:## Coverage as a Check"
+from = "spec.extensions.assess#heading:## Coverage as a Check"
 note = "Module doc, imports of the assessment report types, the exit status of a failed check, and the context shared by the reports."
 
 [[evidence]]
 id = "coverage-options"
 at = "lines:22-45"
 from = [
-  "spec.verification#heading:## Coverage as a Check",
-  "spec.verification#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Usage Coverage",
 ]
 note = "Targets and the options --used, --from, --files, --broad, --min, and --lines."
 
 [[evidence]]
 id = "choose-report"
 at = "lines:47-72"
-from = "spec.verification#heading:## Coverage as a Check"
+from = "spec.extensions.assess#heading:## Coverage as a Check"
 note = "Chooses the report: broad ranges, usage coverage, coverage in detail for a target that selects one pair, and otherwise one row per pair with a total."
 
 [[evidence]]
 id = "claim-coverage-detail"
 at = "lines:74-151"
 from = [
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Counted Lines",
-  "spec.verification#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Coverage as a Check",
 ]
 note = "Coverage of one pair: the matched share with and without broad entries, counts, a note when coverage is of an adopted version the working file differs from, broad ranges, segments or every line, and the state of each entry; fails below --min."
 
 [[evidence]]
 id = "percent-format"
 at = "lines:153-155"
-from = "spec.verification#heading:## Coverage as a Check"
+from = "spec.extensions.assess#heading:## Coverage as a Check"
 note = "Formats a share as a percentage for the report rows."
 
 [[evidence]]
 id = "print-broad"
 at = "lines:157-172"
-from = "spec.verification#heading:## Broad Ranges"
+from = "spec.extensions.assess#heading:## Broad Ranges"
 note = "Prints one broad range: the entry, the selected file and lines, and the share of counted lines."
 
 [[evidence]]
 id = "several-pairs"
 at = "lines:179-277"
 from = [
-  "spec.verification#heading:## Coverage as a Check",
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
 ]
 note = "Claim coverage of several pairs as one row each and a total over all counted lines, with narrow shares; pairs whose coverage cannot be computed are skipped and counted. Inconsistent: every error is reported as a pair without a text subject."
 
@@ -60,9 +60,9 @@ note = "Claim coverage of several pairs as one row each and a total over all cou
 id = "usage-report"
 at = "lines:279-441"
 from = [
-  "spec.verification#heading:## Usage Coverage",
-  "spec.verification#heading:## Broad Ranges",
-  "spec.verification#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Coverage as a Check",
 ]
 note = "Usage coverage of the targets, optionally restricted to the claims of --from pairs: rows per pair and per file, the total, broad citations, skipped non-text files with the claims citing them, unresolved citations, citations of other revisions, every line of a single file, and failure below --min of the used share over all targets."
 
@@ -70,15 +70,15 @@ note = "Usage coverage of the targets, optionally restricted to the claims of --
 id = "broad-report"
 at = "lines:443-523"
 from = [
-  "spec.verification#heading:## Broad Ranges",
-  "spec.verification#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Coverage as a Check",
 ]
 note = "Lists the broad ranges of the targets and broad citations of them with the configured share and minimum. It fails when one exists or a pair cannot be counted, leaving out subjects that are not text."
 
 [[evidence]]
 id = "short-id"
 at = "lines:525-528"
-from = "spec.verification#heading:## Claim Coverage"
+from = "spec.extensions.assess#heading:## Claim Coverage"
 note = "Shortens a version ID for the report headers."
 
 [[evidence]]

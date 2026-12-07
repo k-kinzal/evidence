@@ -7,8 +7,8 @@ visibility = "public"
 id = "module-header"
 at = "lines:1-20"
 from = [
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Names and Links",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Names and Links",
   "code.evidence-wiki.wiki#lines:363-373",
   "code.evidence-wiki.wiki#lines:323-343",
 ]
@@ -17,40 +17,46 @@ note = "The module describes included pages, the wiki metadata, and name lookup.
 [[evidence]]
 id = "size-limits"
 at = "lines:22-25"
-from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Search and Grep"]
+from = ["spec.extensions.wiki#heading:## Pages", "spec.extensions.wiki#heading:## Search and Grep"]
 note = "Subjects above 8 MiB are not read and are shown as a download; the text of non-Markdown pages kept for search is bounded."
 
 [[evidence]]
 id = "view"
 at = "lines:27-47"
-from = "spec.extensions#heading:### Pages"
+from = "spec.extensions.wiki#heading:## Pages"
 note = "How a page shows its subject: Markdown, a table grid, text, an image, a directory, a download, or a notice that it is missing."
 
 [[evidence]]
 id = "page"
 at = "lines:49-102"
-from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:#### The Maintenance Report"]
+from = [
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+]
 note = "A page: its ID, title, kind, aliases, categories, tags, description, author, view, hidden flag, number of claims, headings, summary, and text; and whether it lies in the pages directory."
 
 [[evidence]]
 id = "link-and-category-ref"
 at = "lines:104-128"
-from = ["spec.extensions#heading:### Names and Links", "spec.extensions#heading:### Categories"]
+from = [
+  "spec.extensions.wiki#heading:## Names and Links",
+  "spec.extensions.wiki#heading:## Categories",
+]
 note = "A resolved link (wiki or relative Markdown link, possibly an attachment) and a category that is a page or a wanted name."
 
 [[evidence]]
 id = "rank"
 at = "lines:130-138"
-from = "spec.extensions#heading:### Names and Links"
+from = "spec.extensions.wiki#heading:## Names and Links"
 note = "The order in which kinds of matches are preferred: ID, title, alias, path, file name without extension."
 
 [[evidence]]
 id = "wiki-struct"
 at = "lines:140-158"
 from = [
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Names and Links",
-  "spec.extensions#heading:### Categories",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Names and Links",
+  "spec.extensions.wiki#heading:## Categories",
   "spec.extensions#heading:## What Makes Something an Extension",
 ]
 note = "The wiki state: the Core's project, the configuration, the pages, name indexes, links in both directions, categories and members, wanted categories, and a fingerprint of the files."
@@ -58,20 +64,20 @@ note = "The wiki state: the Core's project, the configuration, the pages, name i
 [[evidence]]
 id = "normalize"
 at = "lines:160-164"
-from = "spec.extensions#heading:### Names and Links"
+from = "spec.extensions.wiki#heading:## Names and Links"
 note = "Normalization of names: case ignored, `_` as space, whitespace collapsed, trimmed."
 
 [[evidence]]
 id = "path-helpers"
 at = "lines:166-202"
-from = ["spec.extensions#heading:### Names and Links", "spec.extensions#heading:### Pages"]
+from = ["spec.extensions.wiki#heading:## Names and Links", "spec.extensions.wiki#heading:## Pages"]
 note = "Joining relative link paths against the page's directory without leaving the root, directory, file name and stem of a path, and recognising images."
 
 [[evidence]]
 id = "open-and-new"
 at = "lines:204-246"
 from = [
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:## Pages",
   "spec.extensions#heading:## What Makes Something an Extension",
 ]
 note = "Opens the project through the Core and builds the wiki from its pairs and the configuration."
@@ -79,90 +85,99 @@ note = "Opens the project through the Core and builds the wiki from its pairs an
 [[evidence]]
 id = "change-detection"
 at = "lines:249-286"
-from = ["spec.extensions#heading:### Static Site and Server", "spec.extensions#heading:#### Tools for Agents"]
+from = [
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:### Tools for Agents",
+]
 note = "Fingerprints the project and the wiki configuration and reads everything again when they changed, so the wiki has no state that could fall out of step with the files."
 
 [[evidence]]
 id = "accessors"
 at = "lines:288-321"
-from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Names and Links"]
+from = ["spec.extensions.wiki#heading:## Pages", "spec.extensions.wiki#heading:## Names and Links"]
 note = "Access to the project, configuration, pages sorted by ID, visible (not hidden) pages, and lookup by ID and subject path."
 
 [[evidence]]
 id = "resolve"
 at = "lines:323-373"
-from = "spec.extensions#heading:### Names and Links"
+from = "spec.extensions.wiki#heading:## Names and Links"
 note = "Resolves a name: exact ID, then exact subject path, then normalized matches ordered by kind of match, visible before hidden, shorter path, then ID; a name is ambiguous when several pages match at the best kind."
 
 [[evidence]]
 id = "relations"
 at = "lines:375-423"
 from = [
-  "spec.extensions#heading:### Categories",
-  "spec.extensions#heading:### Names and Links",
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:## Categories",
+  "spec.extensions.wiki#heading:## Names and Links",
+  "spec.extensions.wiki#heading:## Pages",
 ]
 note = "Links, backlinks, categories of a page, members of a category, category pages (declared or named as one), wanted categories, and tags of visible pages."
 
 [[evidence]]
 id = "home-and-table"
 at = "lines:425-443"
-from = ["spec.extensions#heading:#### Setting Up a Wiki", "spec.extensions#heading:### Pages"]
+from = [
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:## Pages",
+]
 note = "The front page resolved by name from the configuration, and the parsed table of a table page."
 
 [[evidence]]
 id = "servable-file"
 at = "lines:445-468"
-from = ["spec.extensions#heading:### Rendering and Safety", "spec.model#heading:## Confidentiality"]
+from = [
+  "spec.extensions.wiki#heading:## Rendering and Safety",
+  "spec.model#heading:## Confidentiality",
+]
 note = "Checks each path component for hidden names and evidence or assessment sidecars, irrespective of extension case. The resolved file must be inside the project and outside protected subject paths."
 
 [[evidence]]
 id = "build-pages-and-names"
 at = "lines:496-613"
-from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Names and Links"]
+from = ["spec.extensions.wiki#heading:## Pages", "spec.extensions.wiki#heading:## Names and Links"]
 note = "Makes a page of every pair whose subject path is not under an excluded prefix and indexes each by ID, title, aliases, path with and without extension, and file name without extension."
 
 [[evidence]]
 id = "build-links"
 at = "lines:562-579"
-from = "spec.extensions#heading:### Names and Links"
+from = "spec.extensions.wiki#heading:## Names and Links"
 note = "Resolves the links of every page and derives the backlinks."
 
 [[evidence]]
 id = "build-categories"
 at = "lines:581-611"
-from = "spec.extensions#heading:### Categories"
+from = "spec.extensions.wiki#heading:## Categories"
 note = "Resolves the categories each page declares; members are listed by the category, and names without a page become wanted categories with their pages."
 
 [[evidence]]
 id = "resolve-links"
 at = "lines:615-655"
-from = "spec.extensions#heading:### Names and Links"
+from = "spec.extensions.wiki#heading:## Names and Links"
 note = "Resolves the links of a Markdown page: wiki links by name, relative Markdown links against the page's directory to a page or else to an attachment file."
 
 [[evidence]]
 id = "load-page-view"
 at = "lines:692-743"
-from = "spec.extensions#heading:### Pages"
+from = "spec.extensions.wiki#heading:## Pages"
 note = "Chooses how a subject is shown from its existence, format, and size, and reads text subjects for rendering and search."
 
 [[evidence]]
 id = "load-page-metadata"
 at = "lines:744-792"
-from = "spec.extensions#heading:### Pages"
+from = "spec.extensions.wiki#heading:## Pages"
 note = "The title is the evidence file's, else the first level-one heading, else the file name; description, tags, author, kind, aliases, categories, and hidden come from the evidence file."
 
 [[evidence]]
 id = "truncate-chars"
 at = "lines:795-801"
-from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Search and Grep"]
+from = ["spec.extensions.wiki#heading:## Pages", "spec.extensions.wiki#heading:## Search and Grep"]
 note = "Shortens text on character boundaries for summaries and grep lines."
 
 [[evidence]]
 id = "tests"
 at = "lines:803-871"
 from = [
-  "spec.extensions#heading:### Names and Links",
+  "spec.extensions.wiki#heading:## Names and Links",
   "code.evidence-wiki.wiki#lines:160-164",
   "code.evidence-wiki.wiki#lines:166-202",
 ]

@@ -8,7 +8,7 @@ id = "intro"
 at = "lines:1-10"
 from = [
   "spec.verification#heading:## What Currency Leaves Open",
-  "spec.verification#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.coverage#lines:47-72",
 ]
 note = "Coverage reports what is backed, what is used, and which ranges are broad. The command reads the project for its reports."
@@ -17,7 +17,7 @@ note = "Coverage reports what is backed, what is used, and which ranges are broa
 id = "claim-coverage"
 at = "heading:## Claim Coverage"
 from = [
-  "spec.verification#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Claim Coverage",
   "code.evidence-assess.coverage#lines:74-151",
   "code.evidence-assess.coverage#lines:179-277",
 ]
@@ -27,7 +27,7 @@ note = "Single-pair claim coverage reports the matched share and the lines in ea
 id = "usage-coverage"
 at = "heading:## Usage Coverage"
 from = [
-  "spec.verification#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Usage Coverage",
   "code.evidence-assess.coverage#lines:22-45",
   "code.evidence-assess.coverage#lines:279-441",
   "code.evidence.coverage",
@@ -40,7 +40,7 @@ note = "`--used` counts the lines citations select with the state of their claim
 id = "broad-claims"
 at = "heading:## Broad Claims"
 from = [
-  "spec.verification#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Broad Ranges",
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.coverage#lines:169-281",
   "code.evidence-assess.coverage#lines:157-172",
@@ -52,9 +52,9 @@ note = "A range over `broad_share` of a file with at least `broad_min_lines` cou
 id = "coverage-changes-with-the-sources"
 at = "heading:## Coverage Changes with the Sources"
 from = [
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Coverage as a Check",
-  "spec.verification#heading:## Exit Statuses",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Exit Statuses",
   "spec.ledger#heading:## Immutability",
   "code.evidence-assess.coverage#lines:74-151",
   "code.evidence-assess.main#lines:95-104",

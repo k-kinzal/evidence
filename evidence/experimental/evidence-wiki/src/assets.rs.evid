@@ -6,50 +6,50 @@ visibility = "public"
 [[evidence]]
 id = "module-header"
 at = "lines:1-5"
-from = "spec.extensions#heading:### Rendering and Safety"
+from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "The files pages load are compiled into the binary and served by the wiki itself, never from another origin."
 
 [[evidence]]
 id = "asset-type"
 at = "lines:7-35"
-from = "spec.extensions#heading:### Rendering and Safety"
+from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "An embedded file with its content type and whether its versioned path lets it be cached for good, and the macro that compiles a file into the binary."
 
 [[evidence]]
 id = "vendor-paths"
 at = "lines:37-48"
-from = "spec.extensions#heading:### Rendering and Safety"
+from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "The paths of the drawing and mathematics libraries, which name their versions; the Vega interpreter avoids the need for unsafe-eval in the Content Security Policy."
 
 [[evidence]]
 id = "own-assets"
 at = "lines:50-61"
-from = "spec.extensions#heading:### Rendering and Safety"
+from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "The wiki's own stylesheet and script, served from the wiki."
 
 [[evidence]]
 id = "diagram-libraries"
 at = "lines:50-69"
-from = "spec.extensions#heading:### Rendering and Safety"
+from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "Mermaid, Graphviz, and Vega-Lite libraries bundled under versioned paths."
 
 [[evidence]]
 id = "math-library"
 at = "lines:50-165"
-from = "spec.extensions#heading:### Rendering and Safety"
+from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "KaTeX and its fonts bundled under versioned paths."
 
 [[evidence]]
 id = "lookup-and-needs"
 at = "lines:168-198"
-from = "spec.extensions#heading:### Rendering and Safety"
+from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "Looks up an asset by path, and chooses the scripts and stylesheets a page loads from what it uses, so libraries are served only on pages that use them."
 
 [[evidence]]
 id = "test-every-referenced-file-is-bundled"
 at = "lines:200-225"
 from = [
-  "spec.extensions#heading:### Rendering and Safety",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
   "code.evidence-wiki.assets#lines:168-198",
   "code.evidence-wiki.assets#lines:50-61",
   "code.evidence-wiki.assets#lines:50-69",

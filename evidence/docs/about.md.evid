@@ -67,9 +67,9 @@ at = "heading:## Correctness You Can Check"
 from = [
   "agents#heading:### Verification of Evidence Correctness",
   "spec.overview#heading:## What Evidence Does Not Do",
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Usage Coverage",
-  "spec.verification#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Assessment Records",
   "code.evidence.coverage#lines:515-526",
   "code.evidence.coverage",
 ]
@@ -96,7 +96,7 @@ from = [
   "agents#heading:## Architecture",
   "spec.overview#heading:## Components",
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "code.evidence-cli.extensions#lines:15-29",
   "code.evidence-assess.main#lines:51-93",
 ]

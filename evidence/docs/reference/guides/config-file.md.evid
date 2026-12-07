@@ -176,7 +176,7 @@ note = "`discovery.ignore` adds gitignore-style patterns to `.evidenceignore` fi
 id = "coverage-broad-share"
 at = "heading:### extensions.assess.coverage.broad_share"
 from = [
-  "spec.verification#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.format.config#lines:18-42",
   "code.evidence-assess.coverage#lines:422-486",
 ]
@@ -186,7 +186,7 @@ note = "`extensions.assess.coverage.broad_share` (0 to 1, default 0.5) makes a r
 id = "coverage-broad-min-lines"
 at = "heading:### extensions.assess.coverage.broad_min_lines"
 from = [
-  "spec.verification#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.format.config#lines:18-42",
   "code.evidence-assess.coverage#lines:422-486",
 ]
@@ -221,7 +221,7 @@ note = "`branch.NAME.remote` lets only local records and those received from tha
 id = "daemon-receive"
 at = "heading:### extensions.daemon.receive"
 from = [
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-daemon.lib",
   "code.evidence-ledger.transport.mod",
   "test.evidence-ledger.transport",
@@ -232,7 +232,7 @@ note = "Without `extensions.daemon.receive = true` the daemon is read-only and r
 id = "daemon-write"
 at = "lines:290-313"
 from = [
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-daemon.lib",
   "code.evidence-ledger.transport.mod",
   "test.evidence-ledger.transport",
@@ -244,7 +244,7 @@ note = "`extensions.daemon.write.BRANCH` lists addresses and networks per branch
 id = "daemon-push-bytes"
 at = "heading:### extensions.daemon.push_bytes"
 from = [
-  "spec.extensions#heading:### Resource Limits",
+  "spec.extensions.daemon#heading:## Resource Limits",
   "code.evidence-daemon.lib",
   "code.evidence-ledger.transport.mod",
   "test.evidence-ledger.transport",
@@ -255,7 +255,7 @@ note = "`extensions.daemon.push_bytes` limits one push, 256 MiB by default, as R
 id = "daemon-peer-bytes"
 at = "heading:### extensions.daemon.peer_bytes"
 from = [
-  "spec.extensions#heading:### Resource Limits",
+  "spec.extensions.daemon#heading:## Resource Limits",
   "code.evidence-daemon.lib",
   "code.evidence-ledger.transport.mod",
   "test.evidence-ledger.transport",
@@ -286,8 +286,11 @@ note = "The example project, local, global, and bare-peer files use only the sec
 [[evidence]]
 id = "files"
 at = "heading:## Files"
-from = ["spec.extensions#heading:#### Setting Up a Wiki", "code.evidence-wiki.config#lines:31-72"]
-note = "Extensions keep their own configuration; `evidence wiki init` creates `.evidence/wiki.toml`, which is outside this schema, as the Extensions chapter and the wiki's configuration code say."
+from = [
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "code.evidence-wiki.config#lines:31-72",
+]
+note = "Extensions keep their own configuration; `evidence wiki init` creates `.evidence/wiki.toml`, which is outside this schema, as the wiki's specification and configuration code say."
 
 [[evidence]]
 id = "see-also"

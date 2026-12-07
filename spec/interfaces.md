@@ -301,7 +301,7 @@ A reference to an unknown target is an error (`unknown-ref`), unless it is fixed
 the pair is removed.
 
 A **query** is a table `{ query = "..." }` in the list form of `from`. It is written in GQL and
-asked of the same graph that `evidence graph` shows, without its `SELECTS` edges. Every value it
+asked of the knowledge graph without its `SELECTS` edges. Every value it
 returns must be an `Evidence` node (a pair) or a `Claim` node (a manual entry), so `RETURN`
 decides whether a new file or a new entry counts as an addition. `LIMIT` is rejected, because it
 would choose a part of the space for reasons unrelated to its meaning. A query that cannot be
@@ -633,8 +633,8 @@ independent of the version of the evidence file format.
 `status` exits with 0 once it has completed its inspection, however many problems it reported.
 Reporting problems is its purpose, so a stale claim is a successful answer and not a failure of
 the command. A non-zero status is reserved for an inspection that could not take place. A check
-that should fail when knowledge has fallen behind reads the JSON output, or uses the coverage
-checks of [Verification](verification.md), which are designed to fail.
+that should fail when knowledge has fallen behind reads the JSON output, or uses an
+[Extension](extensions.md) that is designed to fail.
 
 ## Extensions
 

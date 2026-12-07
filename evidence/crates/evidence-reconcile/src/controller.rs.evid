@@ -7,7 +7,7 @@ visibility = "public"
 id = "local-outcomes"
 at = "lines:15-92"
 from = [
-  "spec.extensions#heading:### Decisions and Records",
+  "spec.extensions.reconcile#heading:## Decisions and Records",
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## The State of a Pair",
 ]
@@ -17,8 +17,8 @@ note = "Keep local pass outcomes and review findings as an operational summary."
 id = "core-update"
 at = "lines:94-169"
 from = [
-  "spec.extensions#heading:### Decisions and Records",
-  "spec.extensions#heading:### Local Control",
+  "spec.extensions.reconcile#heading:## Decisions and Records",
+  "spec.extensions.reconcile#heading:## Local Control",
   "code.evidence.project#lines:227-235",
   "code.evidence.project#lines:423-439",
   "code.evidence.project#lines:669-672",
@@ -30,7 +30,7 @@ note = "Run Core's ordinary update and report working schema diagnostics by evid
 id = "schedule-and-complete"
 at = "lines:171-293"
 from = [
-  "spec.extensions#heading:## Reconciliation",
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
   "code.evidence-reconcile.registry#lines:70-114",
   "code.evidence-reconcile.registry#lines:136-175",
 ]

@@ -64,7 +64,7 @@ from = [
   "doc.book.server.protocols#lines:1",
   "doc.book.server.bare-peers#lines:1",
   "doc.book.server.daemon#lines:1",
-  "spec.extensions#heading:## The Daemon",
+  "spec.extensions.daemon#lines:1-7",
 ]
 note = "Navigational: the Evidence on a Server chapter."
 
@@ -92,7 +92,7 @@ from = [
   "doc.book.tools.coverage#lines:1",
   "doc.book.tools.citation-assessment#lines:1",
   "doc.book.tools.wikis#lines:1",
-  "spec.verification#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Coverage as a Check",
 ]
 note = "Navigational: the Evidence Tools chapter."
 

@@ -6,7 +6,10 @@ visibility = "public"
 [[evidence]]
 id = "serve"
 at = "lines:1-39"
-from = ["spec.extensions#heading:## The Daemon", "code.evidence.extension#lines:4-20"]
+from = [
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
+  "code.evidence.extension#lines:4-20",
+]
 note = "Resolve the caller directory and use Core to serve the project Ledger in the foreground on the requested address."
 
 [[evidence]]
@@ -14,8 +17,8 @@ id = "listener-policy"
 at = "lines:13-55"
 from = [
   "spec.extensions#heading:### Boundary of the Core",
-  "spec.extensions#heading:### Pushing Records",
-  "spec.extensions#heading:### Resource Limits",
+  "spec.extensions.daemon#heading:## Pushing Records",
+  "spec.extensions.daemon#heading:## Resource Limits",
 ]
 note = "Reads the daemon configuration and chooses the Ledger transport policy."
 

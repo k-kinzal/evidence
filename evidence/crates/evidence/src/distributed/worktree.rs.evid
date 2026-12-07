@@ -89,10 +89,7 @@ note = "Opens a peer for every configured `remote.NAME.url`, refusing invalid re
 [[evidence]]
 id = "fetch-from-remotes"
 at = "lines:557-596"
-from = [
-  "spec.ledger#heading:## Participants and Synchronization",
-  "spec.extensions#heading:### Fetching Records",
-]
+from = "spec.ledger#heading:## Participants and Synchronization"
 note = "Fetches a branch's records from every remote, telling each what it already received from it, stores only the records it lacks, parents first, and marks which remote they came from."
 
 [[evidence]]
@@ -157,10 +154,7 @@ note = "Concurrent encrypted results of the same definition and replay inputs ar
 [[evidence]]
 id = "fetch-objects"
 at = "lines:980-982"
-from = [
-  "spec.ledger#heading:## Participants and Synchronization",
-  "spec.extensions#heading:### Fetching Records",
-]
+from = "spec.ledger#heading:## Participants and Synchronization"
 note = "Copies the objects a record names into the exchanged store, from the worktree's shared stores or from the first peer that has each part."
 
 [[evidence]]

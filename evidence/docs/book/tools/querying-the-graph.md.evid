@@ -8,7 +8,7 @@ id = "intro"
 at = "lines:1-7"
 from = [
   "spec.model#heading:## The Knowledge Graph",
-  "spec.interfaces#heading:### Commands",
+  "spec.extensions.graph",
   "code.evidence-graph.lib",
   "code.evidence.graph",
   "code.evidence.workspace#lines:54-83",
@@ -30,7 +30,7 @@ note = "The node labels, IDs, properties, and edge labels in the tables are exac
 id = "showing-the-graph"
 at = "heading:## Showing the Graph"
 from = [
-  "spec.interfaces#heading:### Commands",
+  "spec.extensions.graph",
   "code.evidence-graph.lib",
   "code.evidence.graph",
   "test.evidence-graph.cli",
@@ -43,7 +43,7 @@ note = "Without a query the whole graph is printed as DOT with `Label: id` node 
 id = "asking-questions"
 at = "lines:89-117"
 from = [
-  "spec.interfaces#heading:### Commands",
+  "spec.extensions.graph",
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-graph.lib",
   "code.evidence.graph",
@@ -95,7 +95,7 @@ note = "Evidence and Production nodes carry the serialized fields of the evidenc
 [[evidence]]
 id = "printing-part-of-the-graph"
 at = "heading:## Printing Part of the Graph"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-graph.lib", "code.evidence.graph", "code.evidence-graph.main"]
+from = ["spec.extensions.graph", "code.evidence-graph.lib", "code.evidence.graph", "code.evidence-graph.main"]
 note = "A query that returns paths or nothing selects the matched nodes and edges with their endpoints, and `run` prints that selection as DOT."
 
 [[evidence]]

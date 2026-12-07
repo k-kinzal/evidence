@@ -17,7 +17,7 @@ id = "dependencies"
 at = "lines:11-24"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
 ]
 note = "The Core as a library, and an HTTP client with rustls and the system's trust roots for reaching evaluators."
 

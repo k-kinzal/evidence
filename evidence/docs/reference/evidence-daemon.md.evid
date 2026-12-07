@@ -7,7 +7,7 @@ visibility = "public"
 id = "intro"
 at = "lines:1-4"
 from = [
-  "spec.extensions#heading:## The Daemon",
+  "spec.extensions.daemon#lines:1-7",
   "spec.interfaces#heading:## Extensions",
   "code.evidence-cli.extensions#lines:15-29",
   "doc.reference.extensions#lines:1",
@@ -17,14 +17,14 @@ note = "Top-anchored: the title and the note that `evidence daemon` is the separ
 [[evidence]]
 id = "name"
 at = "heading:## Name"
-from = ["spec.extensions#heading:## The Daemon", "code.evidence-daemon.main#lines:1-18"]
+from = ["spec.extensions.daemon#lines:1-7", "code.evidence-daemon.main#lines:1-18"]
 note = "The daemon is a TCP peer for the Ledger's records and their content, as the spec and the program's header say."
 
 [[evidence]]
 id = "synopsis"
 at = "heading:## Synopsis"
 from = [
-  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
   "code.evidence-daemon.main#lines:1-18",
 ]
 note = "`-C`/`--directory` and `--listen` are the daemon's only options."
@@ -33,9 +33,9 @@ note = "`-C`/`--directory` and `--listen` are the daemon's only options."
 id = "description-serving"
 at = "lines:16-39"
 from = [
-  "spec.extensions#heading:### What the Daemon Serves",
-  "spec.extensions#heading:### Fetching Records",
-  "spec.extensions#heading:### Transport Authentication",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
+  "spec.extensions.daemon#heading:## Fetching Records",
+  "spec.extensions.daemon#heading:## Transport Authentication",
   "code.evidence-ledger.transport.mod",
   "test.evidence-daemon.cli#lines:132-185",
 ]
@@ -45,8 +45,8 @@ note = "The daemon serves Ledger records and shared objects. Network connections
 id = "description-push-checks-and-limits"
 at = "lines:43-58"
 from = [
-  "spec.extensions#heading:### Pushing Records",
-  "spec.extensions#heading:### Resource Limits",
+  "spec.extensions.daemon#heading:## Pushing Records",
+  "spec.extensions.daemon#heading:## Resource Limits",
   "code.evidence-ledger.transport.mod",
   "code.evidence-daemon.main#lines:20-26",
   "test.evidence-daemon.cli#lines:215-240",
@@ -58,7 +58,7 @@ note = "The order of checks on an offered record, the acknowledgment of a held r
 id = "options"
 at = "heading:## Options"
 from = [
-  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
   "spec.interfaces#heading:## Extensions",
   "code.evidence-daemon.main#lines:1-18",
   "code.evidence-cli.extensions#lines:15-29",
@@ -69,8 +69,8 @@ note = "`-C`/`--directory` defaults to `.`, `--listen` defaults to `127.0.0.1:74
 id = "configuration"
 at = "heading:## Configuration"
 from = [
-  "spec.extensions#heading:### Pushing Records",
-  "spec.extensions#heading:### Resource Limits",
+  "spec.extensions.daemon#heading:## Pushing Records",
+  "spec.extensions.daemon#heading:## Resource Limits",
   "spec.interfaces#heading:## Configuration",
   "code.evidence-daemon.lib",
   "code.evidence-ledger.transport.mod",
@@ -93,7 +93,7 @@ note = "The daemon prints nothing on success; a session error is sent to the cli
 id = "exit-status"
 at = "heading:## Exit Status"
 from = [
-  "spec.extensions#heading:### Resource Limits",
+  "spec.extensions.daemon#heading:## Resource Limits",
   "code.evidence-daemon.main#lines:20-26",
   "code.evidence-ledger.transport.mod",
   "test.evidence-daemon.cli#lines:58-82",
@@ -104,8 +104,8 @@ note = "A missing directory, a directory outside a project, invalid configuratio
 id = "examples"
 at = "heading:## Examples"
 from = [
-  "spec.extensions#heading:### Pushing Records",
-  "spec.extensions#heading:### Resource Limits",
+  "spec.extensions.daemon#heading:## Pushing Records",
+  "spec.extensions.daemon#heading:## Resource Limits",
   "code.evidence-ledger.transport.mod",
   "code.evidence-cli.commands#lines:33-60",
   "code.evidence.distributed.mod#lines:83-131",
@@ -120,7 +120,7 @@ note = "Serving a bare peer or worktree, cloning from it as `origin`, and pushes
 id = "see-also"
 at = "heading:## See Also"
 from = [
-  "spec.extensions#heading:## The Daemon",
+  "spec.extensions.daemon#lines:1-7",
   "doc.book.server.daemon#lines:1",
   "doc.book.server.protocols#lines:1",
   "doc.book.server.bare-peers#lines:1",

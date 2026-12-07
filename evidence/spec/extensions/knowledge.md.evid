@@ -1,0 +1,19 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "spec.extensions.knowledge"
+subject = "../../../spec/extensions/knowledge.md"
+visibility = "public"
+
+[[evidence]]
+id = "knowledge"
+from = [
+  "agents#heading:## Architecture",
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "spec.extensions#heading:### Boundary of the Core",
+  "spec.model#heading:## Claims and Citations",
+  "spec.updating#heading:## Adopting Atomically",
+]
+note = "The Extension interprets its domain information and uses the evidence relations of Core for provenance and freshness."
+
+[meta]
+title = "Knowledge"
+tags = ["spec"]

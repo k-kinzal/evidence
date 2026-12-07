@@ -1,0 +1,12 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "spec.extensions.completions"
+subject = "../../../spec/extensions/completions.md"
+visibility = "public"
+
+[[evidence]]
+id = "completions"
+from = ["agents#heading:## Architecture", "spec.interfaces#heading:## Extensions"]
+
+[meta]
+title = "Completions"
+tags = ["spec"]

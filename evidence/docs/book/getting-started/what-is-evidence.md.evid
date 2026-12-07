@@ -129,8 +129,8 @@ at = "heading:## Correctness Is Checked, Not Claimed"
 from = [
   "agents#heading:### Verification of Evidence Correctness",
   "spec.overview#heading:## What Evidence Does Not Do",
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.main#lines:51-93",
 ]
 note = "Evidence does not certify truth; the assess Extension measures coverage and records citation assessments as reproducible records."

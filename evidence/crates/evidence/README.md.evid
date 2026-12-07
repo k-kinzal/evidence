@@ -40,7 +40,6 @@ at = "lines:37-68"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.updating#heading:## Updating and Pinning",
-  "spec.verification#heading:## Claim Coverage",
   "code.evidence.lib#lines:80-83",
   "code.evidence.project#lines:86-95",
   "code.evidence.project#lines:118-135",

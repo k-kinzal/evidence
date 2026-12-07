@@ -7,7 +7,7 @@ visibility = "public"
 id = "workflow"
 from = [
   "spec.updating#heading:## Order and Parallelism",
-  "spec.verification#heading:## A Running Example",
+  "spec.extensions.assess#heading:## A Running Example",
 ]
 note = "Exercises the linked evidence contract with projects and versioned inputs."
 

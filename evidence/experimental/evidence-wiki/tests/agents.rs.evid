@@ -6,20 +6,20 @@ visibility = "public"
 [[evidence]]
 id = "test-module-header"
 at = "lines:1-8"
-from = ["spec.extensions#heading:#### The Scheduler", "code.evidence-wiki.agents#lines:1-19"]
+from = ["spec.extensions.wiki#heading:### The Scheduler", "code.evidence-wiki.agents#lines:1-19"]
 note = "Module attributes and imports of the scheduler tests: the scheduler, run records, logs, and agent definitions."
 
 [[evidence]]
 id = "agent-fixture"
 at = "lines:10-20"
-from = ["spec.extensions#heading:#### The Scheduler", "code.evidence-wiki.config#lines:116-139"]
+from = ["spec.extensions.wiki#heading:### The Scheduler", "code.evidence-wiki.config#lines:116-139"]
 note = "The fixture configures an explicit shell command with an interval and timeout. The scheduler starts the supplied executable directly."
 
 [[evidence]]
 id = "test-timeout-kills-logs-and-prunes-oldest"
 at = "lines:22-70"
 from = [
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:### The Scheduler",
   "code.evidence-wiki.agents#lines:72-78",
   "code.evidence-wiki.agents#lines:93-175",
   "code.evidence-wiki.agents#lines:181-195",
@@ -31,7 +31,7 @@ note = "Verifies that a run is killed after its timeout, the record and log say 
 id = "test-scheduler-serializes-runs-and-drops-removed-agents"
 at = "lines:72-135"
 from = [
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:### The Scheduler",
   "code.evidence-wiki.agents#lines:227-371",
   "code.evidence-wiki.agents#lines:380-386",
 ]
@@ -41,7 +41,7 @@ note = "Verifies that agents run one at a time, a start-up run precedes queued m
 id = "test-startup-respects-recent-runs"
 at = "lines:137-198"
 from = [
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:### The Scheduler",
   "code.evidence-wiki.agents#lines:72-91",
   "code.evidence-wiki.agents#lines:227-371",
 ]

@@ -8,7 +8,7 @@ id = "index"
 at = "lines:19-130"
 from = [
   "spec.extensions#heading:### Derived Records",
-  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## What Core Provides",
   "spec.ledger#heading:## The Object Store",
 ]
 note = "Keeps local attachment and snapshot-retention indices for garbage collection."
@@ -28,7 +28,7 @@ id = "store"
 at = "lines:256-495"
 from = [
   "spec.extensions#heading:### Derived Records",
-  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## What Core Provides",
   "agents#heading:#### Security",
   "spec.model#heading:## Confidentiality",
 ]

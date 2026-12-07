@@ -46,7 +46,7 @@ id = "options"
 at = "heading:## Options"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "spec.extensions#heading:## The Daemon",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
   "code.evidence-cli.cli#lines:51-57",
   "code.evidence-ledger.transport.mod",
   "code.evidence.distributed.mod#lines:76-131",

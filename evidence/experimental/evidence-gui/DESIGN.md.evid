@@ -35,11 +35,11 @@ from = [
 id = "review"
 at = "heading:## Reviewing claims and coverage"
 from = [
-  "spec.extensions#heading:## Experimental Applications",
+  "spec.extensions.workbench",
   "spec.freshness#heading:## The State of a Claim",
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Usage Coverage",
-  "spec.verification#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Assessment Records",
 ]
 
 [[evidence]]

@@ -19,7 +19,7 @@ note = "Navigational: restates the workflows, the contributor's and maintainer's
 [[evidence]]
 id = "next-chapter"
 at = "lines:14-16"
-from = ["spec.verification#lines:1-10", "doc.book.tools.index#lines:1"]
+from = ["spec.verification#lines:1-8", "doc.book.tools.index#lines:1"]
 note = "Navigational: points to the chapter on Evidence Tools."
 
 [meta]

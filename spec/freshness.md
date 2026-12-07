@@ -256,8 +256,7 @@ entry's own pair is never part of its space.
 
 A **matched** claim is one whose judgment applies to the present. It does not mean that the
 claim is true, and no state of a claim depends on whether its citations support it. Examining
-that is the subject of assessment, which records evaluations without changing the state of any
-claim.
+that is the subject of [Verification](verification.md), and it never changes the state of any claim.
 
 | Change in the example | Claim `total` | Claim `alice` |
 |---|---|---|

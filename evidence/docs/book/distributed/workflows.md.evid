@@ -8,7 +8,7 @@ id = "building-blocks"
 at = "lines:1-18"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence.distributed.worktree#lines:544-555",
   "code.evidence.distributed.worktree#lines:487-502",
   "code.evidence.distributed.worktree#lines:1892-1952",
@@ -31,7 +31,7 @@ note = "A push is never refused for being concurrent: the peer keeps both versio
 id = "integration-manager"
 at = "heading:## Integration-Manager Workflow"
 from = [
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-ledger.transport.mod",
   "code.evidence.distributed.mod#lines:67-74",
   "test.evidence-daemon.cli#lines:215-272",

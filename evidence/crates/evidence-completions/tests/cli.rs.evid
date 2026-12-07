@@ -6,14 +6,14 @@ visibility = "public"
 [[evidence]]
 id = "test-module-header"
 at = "lines:1-3"
-from = ["spec.extensions#heading:## Completions", "code.evidence-completions.main#lines:1-7"]
+from = ["spec.extensions.completions", "code.evidence-completions.main#lines:1-7"]
 note = "Tests of the completions program."
 
 [[evidence]]
 id = "test-each-shell-gets-dynamic-script"
 at = "lines:5-40"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence-completions.main#lines:17-20",
   "code.evidence-completions.evidence-bash#lines:29-36",
   "code.evidence-completions._evidence#lines:1",
@@ -25,7 +25,7 @@ note = "Each shell gets its own script that asks `--list-cmds` and `--completion
 [[evidence]]
 id = "test-rejects-unknown-shells"
 at = "lines:54-67"
-from = ["spec.extensions#heading:## Completions", "code.evidence-completions.main#lines:9-15"]
+from = ["spec.extensions.completions", "code.evidence-completions.main#lines:9-15"]
 note = "Any other shell exits 2, prints no script, and names the supported shells."
 
 [meta]

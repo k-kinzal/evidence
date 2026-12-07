@@ -8,7 +8,7 @@ id = "package"
 at = "lines:1-9"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.extensions#heading:## The Daemon",
+  "spec.extensions.daemon#lines:1-7",
 ]
 note = "The package evidence-daemon, whose binary is the Extension program that serves a peer over TCP."
 
@@ -17,7 +17,7 @@ id = "dependencies"
 at = "lines:11-16"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
 ]
 note = "The Core as a library, whose Ledger the daemon serves, with argument parsing and logging."
 

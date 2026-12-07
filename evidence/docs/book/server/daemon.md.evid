@@ -7,7 +7,7 @@ visibility = "public"
 id = "intro"
 at = "lines:1-12"
 from = [
-  "spec.extensions#heading:## The Daemon",
+  "spec.extensions.daemon#lines:1-7",
   "spec.extensions#heading:## What Makes Something an Extension",
   "code.evidence-cli.main#lines:13-37",
   "code.evidence-cli.extensions#lines:15-29",
@@ -19,8 +19,8 @@ note = "The daemon is the separate Extension `evidence-daemon`, installable from
 id = "gatekeeper"
 at = "heading:## The Model: A Gatekeeper, Not an Authority"
 from = [
-  "spec.extensions#heading:### What the Daemon Serves",
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-ledger.transport.mod",
   "code.evidence-ledger.record#lines:70-142",
 ]
@@ -30,8 +30,8 @@ note = "The daemon serves one project's records and objects, decides only which 
 id = "starting"
 at = "heading:## Starting the Daemon"
 from = [
-  "spec.extensions#heading:### What the Daemon Serves",
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-daemon.main#lines:1-18",
   "code.evidence-daemon.main#lines:20-26",
   "code.evidence-cli.extensions#lines:15-29",
@@ -56,7 +56,7 @@ note = "Cloning a `tcp://` address records it as `origin`, so updates fetch from
 id = "read-only-by-default"
 at = "heading:## Read-Only by Default"
 from = [
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-ledger.transport.mod",
   "test.evidence-ledger.transport",
 ]
@@ -66,7 +66,7 @@ note = "Without `receive`, an offered record is refused with `this daemon is rea
 id = "allowing-pushes"
 at = "heading:## Allowing Pushes"
 from = [
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-daemon.lib",
   "code.evidence-ledger.transport.mod",
   "code.evidence-cli.commands#lines:536-557",
@@ -80,7 +80,7 @@ note = "`[extensions.daemon] receive` enables pushes, `[extensions.daemon.write]
 id = "limiting-what-clients-send"
 at = "heading:## Limiting What Clients Send"
 from = [
-  "spec.extensions#heading:### Resource Limits",
+  "spec.extensions.daemon#heading:## Resource Limits",
   "code.evidence-ledger.transport.mod",
   "doc.reference.guides.config-file#heading:### extensions.daemon.push_bytes",
   "doc.reference.guides.config-file#heading:### extensions.daemon.peer_bytes",
@@ -91,8 +91,8 @@ note = "The daemon limits uploaded record and object data and persists per-addre
 id = "what-the-daemon-checks"
 at = "heading:## What the Daemon Checks"
 from = [
-  "spec.extensions#heading:### Pushing Records",
-  "spec.extensions#heading:### Transport Authentication",
+  "spec.extensions.daemon#heading:## Pushing Records",
+  "spec.extensions.daemon#heading:## Transport Authentication",
   "code.evidence-ledger.transport.mod",
   "code.evidence.distributed.store#lines:905-928",
   "code.evidence-ledger.fs#lines:32-55",
@@ -104,7 +104,7 @@ note = "The daemon authenticates network peers, enforces branch write policy, ch
 id = "stopping"
 at = "heading:## Stopping the Daemon"
 from = [
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-ledger.transport.mod",
   "test.evidence-ledger.transport",
 ]

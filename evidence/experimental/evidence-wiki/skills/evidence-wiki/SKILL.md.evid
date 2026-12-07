@@ -6,15 +6,15 @@ visibility = "public"
 [[evidence]]
 id = "front-matter-and-purpose"
 at = "lines:1-14"
-from = ["spec.extensions#heading:#### Skills", "spec.extensions#heading:#### The Scheduler"]
+from = ["spec.extensions.wiki#heading:### Skills", "spec.extensions.wiki#heading:### The Scheduler"]
 note = "Declares the dispatcher skill `/evidence-wiki`, usable from scheduled runs (`claude -p /evidence-wiki`), which reads the report, picks a few tasks, hands each to its skill, verifies the result, and follows the shared conventions."
 
 [[evidence]]
 id = "read-the-state"
 at = "heading:## 1. Read the state"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
-  "spec.extensions#heading:#### Skills",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+  "spec.extensions.wiki#heading:### Skills",
 ]
 note = "Reads the maintenance report as JSON and maps each finding to the skill that handles it, in the report's order of importance."
 
@@ -22,23 +22,23 @@ note = "Reads the maintenance report as JSON and maps each finding to the skill 
 id = "plan-a-small-batch"
 at = "heading:## 2. Plan a small batch"
 from = [
-  "spec.extensions#heading:#### Skills",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:### Skills",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
 ]
 note = "Chooses a batch of three tasks by default, wrong information before missing information before organization, and leaves to a person what no source can back."
 
 [[evidence]]
 id = "do-each-task"
 at = "heading:## 3. Do each task with its skill"
-from = "spec.extensions#heading:#### Skills"
+from = "spec.extensions.wiki#heading:### Skills"
 note = "Hands each task to the skill for its finding."
 
 [[evidence]]
 id = "verify-and-report"
 at = "heading:## 4. Verify and report"
 from = [
-  "spec.extensions#heading:#### Skills",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:### Skills",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
 ]
 note = "Verifies the work by reading the report again and checking that the addressed findings are gone, using the report as a measure."
 
@@ -46,11 +46,11 @@ note = "Verifies the work by reading the report again and checking that the addr
 id = "rules"
 at = "heading:## Rules"
 from = [
-  "spec.extensions#heading:#### Skills",
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:### Skills",
+  "spec.extensions.wiki#heading:## Pages",
   "spec.interfaces#heading:### Keys by Concept",
   "spec.interfaces#heading:### Claims and Citations",
-  "spec.extensions#heading:#### Setting Up a Wiki",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
 ]
 note = "Shared rules: evidence files stay declarative, a page is never deleted but hidden with its name kept as an alias of its replacement, and pages keep the wiki's language. The advice not to run an untargeted `evidence update` in scheduled runs is not described by the spec."
 

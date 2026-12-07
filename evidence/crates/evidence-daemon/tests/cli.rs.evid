@@ -7,7 +7,7 @@ visibility = "public"
 id = "test-header-and-run-helper"
 at = "lines:1-56"
 from = [
-  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
   "code.evidence-daemon.main#lines:1-18",
 ]
 note = "Imports and a helper that runs the daemon on a directory and address, isolated from the user's configuration."
@@ -16,7 +16,7 @@ note = "Imports and a helper that runs the daemon on a directory and address, is
 id = "test-startup-failures-exit-1"
 at = "lines:58-82"
 from = [
-  "spec.extensions#heading:### Resource Limits",
+  "spec.extensions.daemon#heading:## Resource Limits",
   "code.evidence-daemon.main#lines:20-26",
   "code.evidence-ledger.transport.mod",
 ]
@@ -26,7 +26,7 @@ note = "A missing directory and an address already in use each end the daemon wi
 id = "test-daemon-fixture"
 at = "lines:84-130"
 from = [
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-daemon.main#lines:20-26",
   "code.evidence-ledger.transport.mod",
 ]
@@ -37,9 +37,9 @@ id = "test-push-and-fetch-through-daemon"
 at = "lines:132-185"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "spec.extensions#heading:### What the Daemon Serves",
-  "spec.extensions#heading:### Fetching Records",
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
+  "spec.extensions.daemon#heading:## Fetching Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-ledger.transport.mod",
   "code.evidence.project#lines:455-458",
   "code.evidence.project#lines:423-426",
@@ -51,7 +51,7 @@ id = "test-clone-from-daemon"
 at = "lines:187-213"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "spec.extensions#heading:### Fetching Records",
+  "spec.extensions.daemon#heading:## Fetching Records",
   "code.evidence.distributed.mod#lines:83-131",
   "code.evidence-ledger.transport.mod",
 ]
@@ -60,14 +60,14 @@ note = "Cloning the daemon's tcp address creates a worktree that holds the lates
 [[evidence]]
 id = "test-push-to-unlisted-branch-denied"
 at = "lines:215-240"
-from = ["spec.extensions#heading:### Pushing Records", "code.evidence-ledger.transport.mod"]
+from = ["spec.extensions.daemon#heading:## Pushing Records", "code.evidence-ledger.transport.mod"]
 note = "A push of a branch the sender's address may not write is refused, and the daemon's records and branches stay as they were."
 
 [[evidence]]
 id = "test-policy-read-at-start"
 at = "lines:242-272"
 from = [
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.transport.mod",
 ]

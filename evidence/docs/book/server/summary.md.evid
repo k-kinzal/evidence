@@ -12,7 +12,9 @@ from = [
   "doc.book.server.bare-peers#heading:## Mirroring Another Peer",
   "doc.book.server.daemon#heading:## Allowing Pushes",
   "doc.book.server.daemon#heading:## Limiting What Clients Send",
-  "spec.extensions#heading:## The Daemon",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
+  "spec.extensions.daemon#heading:## Pushing Records",
+  "spec.extensions.daemon#heading:## Resource Limits",
 ]
 note = "Navigational: restates the two protocols, bare peers and mirroring, and the daemon's read-only default, push rules and limits."
 
@@ -21,7 +23,7 @@ id = "boundaries"
 at = "lines:9-13"
 from = [
   "doc.book.server.daemon#heading:## The Model: A Gatekeeper, Not an Authority",
-  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
   "spec.ledger#heading:## Participants and Synchronization",
   "doc.book.distributed.index#lines:1",
 ]

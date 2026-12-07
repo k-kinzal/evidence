@@ -7,23 +7,23 @@ visibility = "public"
 id = "front-matter-and-purpose"
 at = "lines:1-9"
 from = [
-  "spec.extensions#heading:#### Skills",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:### Skills",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
 ]
 note = "Declares the skill for `unlinked_mentions`, `ambiguous`, and `orphans`, and for wanted pages that are misspelled links."
 
 [[evidence]]
 id = "findings"
 at = "heading:## 1. Findings"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "The report entries this skill handles and what each means."
 
 [[evidence]]
 id = "unlinked-mentions"
 at = "heading:## 2. Unlinked mentions"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
-  "spec.extensions#heading:### Names and Links",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Names and Links",
   "spec.freshness#heading:## The State of a Claim",
 ]
 note = "Links the first mention of another page's title or alias, and rechecks claim selectors because the link changes the claimed text."
@@ -31,28 +31,28 @@ note = "Links the first mention of another page's title or alias, and rechecks c
 [[evidence]]
 id = "ambiguous-names"
 at = "heading:## 3. Ambiguous names"
-from = "spec.extensions#heading:### Names and Links"
+from = "spec.extensions.wiki#heading:## Names and Links"
 note = "Resolves an ambiguity by linking by ID or by giving pages more specific names, which is what clears the finding."
 
 [[evidence]]
 id = "broken-links"
 at = "heading:## 4. Broken links"
-from = ["spec.extensions#heading:### Names and Links", "spec.extensions#heading:### Pages"]
+from = ["spec.extensions.wiki#heading:## Names and Links", "spec.extensions.wiki#heading:## Pages"]
 note = "A wanted name that is a variant of an existing page is fixed in the link or added as an alias of that page."
 
 [[evidence]]
 id = "orphans"
 at = "heading:## 5. Orphans"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
-  "spec.extensions#heading:### Categories",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Categories",
 ]
 note = "Connects an orphan by linking it from related pages or adding it to a category."
 
 [[evidence]]
 id = "check"
 at = "heading:## 6. Check"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "Reads the report again after the edits."
 
 [meta]

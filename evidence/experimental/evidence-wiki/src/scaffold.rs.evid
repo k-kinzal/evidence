@@ -6,65 +6,68 @@ visibility = "public"
 [[evidence]]
 id = "module-header"
 at = "lines:1-9"
-from = "spec.extensions#heading:#### Setting Up a Wiki"
+from = "spec.extensions.wiki#heading:## Setting Up a Wiki"
 note = "Header and imports of init, new, and skill installation."
 
 [[evidence]]
 id = "embedded-skills"
 at = "lines:11-45"
-from = "spec.extensions#heading:#### Skills"
+from = "spec.extensions.wiki#heading:### Skills"
 note = "The skills compiled into the binary, the dispatcher with its shared conventions and one skill per kind of finding."
 
 [[evidence]]
 id = "write-new"
 at = "lines:47-74"
-from = ["spec.extensions#heading:#### Setting Up a Wiki", "spec.extensions#heading:#### Skills"]
+from = [
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:### Skills",
+]
 note = "Writes a file unless it exists (or replacing is asked for), recording what was written and what was kept."
 
 [[evidence]]
 id = "install-skills"
 at = "lines:76-83"
-from = "spec.extensions#heading:#### Skills"
+from = "spec.extensions.wiki#heading:### Skills"
 note = "Installs the embedded skills into a directory, keeping existing files unless asked to replace them."
 
 [[evidence]]
 id = "init"
 at = "lines:85-149"
 from = [
-  "spec.extensions#heading:#### Setting Up a Wiki",
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:### The Scheduler",
 ]
 note = "Creates the project if there is none, then writes the configuration, a home page, the version-control exclusion of agent records and logs, and the skills, keeping files that exist."
 
 [[evidence]]
 id = "new-page-types"
 at = "lines:151-185"
-from = "spec.extensions#heading:### Pages"
+from = "spec.extensions.wiki#heading:## Pages"
 note = "Options of `new` and what it reports."
 
 [[evidence]]
 id = "id-from-path"
 at = "lines:187-213"
-from = "spec.extensions#heading:### Pages"
+from = "spec.extensions.wiki#heading:## Pages"
 note = "Derives an evidence ID from the path below the pages directory and validates IDs."
 
 [[evidence]]
 id = "evid-text"
 at = "lines:215-270"
-from = "spec.extensions#heading:### Pages"
+from = "spec.extensions.wiki#heading:## Pages"
 note = "Writes the evidence file of a new page: id, title, description, tags, author, and the `[meta.wiki]` table with kind, aliases, and categories."
 
 [[evidence]]
 id = "new-page"
 at = "lines:272-376"
-from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Categories"]
+from = ["spec.extensions.wiki#heading:## Pages", "spec.extensions.wiki#heading:## Categories"]
 note = "Creates the Markdown page (unless it exists) and its evidence file together in the project, refusing a path outside it, an existing evidence file, or a taken ID; a category page starts with a Pages section."
 
 [[evidence]]
 id = "tests"
 at = "lines:378-419"
 from = [
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:## Pages",
   "code.evidence-wiki.scaffold#lines:187-213",
   "code.evidence-wiki.scaffold#lines:215-270",
 ]

@@ -33,8 +33,8 @@ from = [
 id = "entities.reconcile"
 at = "json:/entities/reconcile"
 from = [
-  "spec.extensions#heading:## Reconciliation",
-  "spec.extensions#heading:### Decisions and Records",
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
+  "spec.extensions.reconcile#heading:## Decisions and Records",
 ]
 
 [[evidence]]
@@ -76,7 +76,7 @@ id = "entities.reconciliation-controller"
 at = "json:/entities/reconciliation-controller"
 from = [
   "knowledge.evidence-decisions#heading:## Add multi-project reconciliation",
-  "spec.extensions#heading:## Reconciliation",
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
 ]
 
 [[evidence]]
@@ -85,7 +85,7 @@ at = "json:/entities/inline-subject-schema"
 from = [
   "knowledge.evidence-decisions#heading:## Validate inline subject schemas",
   "spec.updating#heading:## Conditions for Adoption",
-  "spec.extensions#heading:### Decisions and Records",
+  "spec.extensions.reconcile#heading:## Decisions and Records",
 ]
 
 [[evidence]]
@@ -101,7 +101,7 @@ from = "spec.overview#heading:## Components"
 [[evidence]]
 id = "statements.reconcile-uses-core"
 at = "json:/statements/reconcile-uses-core"
-from = "spec.extensions#heading:### Decisions and Records"
+from = "spec.extensions.reconcile#heading:## Decisions and Records"
 
 [[evidence]]
 id = "statements.core-provides-freshness"
@@ -134,7 +134,7 @@ at = "json:/statements/schema-boundary"
 from = [
   "knowledge.evidence-decisions#heading:## Validate inline subject schemas",
   "spec.updating#heading:## Conditions for Adoption",
-  "spec.extensions#heading:### Decisions and Records",
+  "spec.extensions.reconcile#heading:## Decisions and Records",
 ]
 
 [[evidence]]
@@ -142,7 +142,7 @@ id = "statements.reconcile-introduced"
 at = "json:/statements/reconcile-introduced"
 from = [
   "knowledge.evidence-decisions#heading:## Add multi-project reconciliation",
-  "spec.extensions#heading:## Reconciliation",
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
 ]
 
 [[evidence]]

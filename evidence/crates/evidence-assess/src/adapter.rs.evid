@@ -7,8 +7,8 @@ visibility = "public"
 id = "module-header-and-labels"
 at = "lines:1-12"
 from = [
-  "spec.verification#heading:## Evaluators and Credentials",
-  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
 ]
 note = "Imports for the HTTPS client and the four Decision labels (`supported`, `partial`, `insufficient`, `contradicted`) with their exact criteria."
 
@@ -17,22 +17,22 @@ id = "provider-and-protocol"
 at = "lines:33-76"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
 ]
 note = "Exposes the ten Decision providers with JSON Schema metadata and maps them to the three wire protocols."
 
 [[evidence]]
 id = "provider-defaults"
 at = "lines:79-143"
-from = "spec.verification#heading:## Evaluators and Credentials"
+from = "spec.extensions.assess#heading:## Evaluators and Credentials"
 note = "Each provider's canonical name, default endpoint and model, wire protocol, and credential environment variable and header."
 
 [[evidence]]
 id = "connection-and-connect"
 at = "lines:147-255"
 from = [
-  "spec.verification#heading:## Evaluators and Credentials",
-  "spec.verification#heading:## Exit Statuses",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Exit Statuses",
 ]
 note = "Validates HTTP/HTTPS endpoints without userinfo or query, enforces models, reads credentials into sensitive headers, disables redirects, and configures HTTPS system trust roots."
 
@@ -40,8 +40,8 @@ note = "Validates HTTP/HTTPS endpoints without userinfo or query, enforces model
 id = "build-and-send"
 at = "lines:257-343"
 from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
 ]
 note = "Encodes quoted statement and citation arrays separately from question instructions in each native protocol shape and sends requests with header-only credentials."
 
@@ -49,8 +49,8 @@ note = "Encodes quoted statement and citation arrays separately from question in
 id = "parse-and-validate-outcomes"
 at = "lines:341-442"
 from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Exit Statuses",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Exit Statuses",
 ]
 note = "Extracts per-question classifications or refusals, validates four-class probability distributions (each in `0..=1`, chosen label maximal, sum near `1`), and rejects malformed answers."
 

@@ -7,7 +7,7 @@ visibility = "public"
 id = "status-tokens"
 at = "lines:27-35"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of a Claim",
 ]
 note = "The colors of the states a page and its claims can be in (ok, notice, warning, error), each used together with a label, never as the only signal."
@@ -16,23 +16,23 @@ note = "The colors of the states a page and its claims can be in (ok, notice, wa
 id = "link-styles"
 at = "lines:131-146"
 from = [
-  "spec.extensions#heading:### Names and Links",
-  "spec.extensions#heading:### Rendering and Safety",
+  "spec.extensions.wiki#heading:## Names and Links",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
 ]
 note = "Links; a link to a missing name is shown as missing; external links are marked; a link whose scheme was rendered inert is shown as plain muted text."
 
 [[evidence]]
 id = "search-suggestions"
 at = "lines:266-279"
-from = "spec.extensions#heading:### Search and Grep"
+from = "spec.extensions.wiki#heading:## Search and Grep"
 note = "The list of pages suggested under the search box while a query is typed."
 
 [[evidence]]
 id = "page-header"
 at = "lines:325-347"
 from = [
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of a Pair",
 ]
 note = "The head of a page: its title, the Read and History views, its other names (aliases), its description, and the status labels of a page's state."
@@ -40,20 +40,20 @@ note = "The head of a page: its title, the Read and History views, its other nam
 [[evidence]]
 id = "math-display"
 at = "lines:390"
-from = "spec.extensions#heading:### Rendering and Safety"
+from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "Display mathematics, typeset in the browser, as its own scrollable block."
 
 [[evidence]]
 id = "sortable-tables"
 at = "lines:408-415"
-from = "spec.extensions#heading:### Pages"
+from = "spec.extensions.wiki#heading:## Pages"
 note = "Numeric columns right-aligned, sortable table headers with their sort indicators, and rows hidden by a filter, for data that can be sorted and filtered."
 
 [[evidence]]
 id = "message-boxes"
 at = "lines:417-431"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of a Pair",
 ]
 note = "Notice, warning, and error boxes, such as the notice above a page's text that names its state when the pair is not ok."
@@ -62,9 +62,9 @@ note = "Notice, warning, and error boxes, such as the notice above a page's text
 id = "figures-and-diagrams"
 at = "lines:433-456"
 from = [
-  "spec.extensions#heading:### Rendering and Safety",
-  "spec.extensions#heading:### Names and Links",
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
+  "spec.extensions.wiki#heading:## Names and Links",
+  "spec.extensions.wiki#heading:## Pages",
 ]
 note = "Images, embedded pages, and the mermaid, Graphviz, and Vega-Lite figures drawn in the browser, including a diagram's source and error when it cannot be drawn and chart tooltips."
 
@@ -72,7 +72,7 @@ note = "Images, embedded pages, and the mermaid, Graphviz, and Vega-Lite figures
 id = "evidence-markers-and-list"
 at = "lines:458-483"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of a Claim",
 ]
 note = "Claim markers in the text, marked as a warning or an error by state, and the Evidence list: the claimed section, the state, the quoted passage or table description, its source, and the note; and the Evidence for list of incoming citations."
@@ -80,55 +80,61 @@ note = "Claim markers in the text, marked as a warning or an error by state, and
 [[evidence]]
 id = "evidence-preview"
 at = "lines:484-491"
-from = "spec.extensions#heading:### Evidence on a Page"
+from = "spec.extensions.wiki#heading:## Evidence on a Page"
 note = "The box that shows a marker's evidence beside it while the marker is pointed at or focused."
 
 [[evidence]]
 id = "page-footer"
 at = "lines:493-504"
-from = ["spec.extensions#heading:### Categories", "spec.extensions#heading:### Evidence on a Page"]
+from = [
+  "spec.extensions.wiki#heading:## Categories",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
+]
 note = "The end of a page: the categories it belongs to, its tags, and when it last changed with a link to its history."
 
 [[evidence]]
 id = "page-listings"
 at = "lines:506-515"
-from = "spec.extensions#heading:### Static Site and Server"
+from = "spec.extensions.wiki#heading:## Static Site and Server"
 note = "Listings of pages: columns of titles, recently changed pages, and overview counts."
 
 [[evidence]]
 id = "trees"
 at = "lines:521-529"
-from = ["spec.extensions#heading:### Categories", "spec.extensions#heading:### Pages"]
+from = ["spec.extensions.wiki#heading:## Categories", "spec.extensions.wiki#heading:## Pages"]
 note = "The category tree and a directory page's list of files."
 
 [[evidence]]
 id = "maintenance-findings"
 at = "lines:531-534"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "The list of findings on the maintenance report page."
 
 [[evidence]]
 id = "search-page"
 at = "lines:536-544"
-from = "spec.extensions#heading:### Search and Grep"
+from = "spec.extensions.wiki#heading:## Search and Grep"
 note = "The search page: the form, ranked results with their snippets and categories, and highlighted terms."
 
 [[evidence]]
 id = "data-grid"
 at = "lines:546-573"
-from = ["spec.extensions#heading:### Pages", "spec.extensions#heading:### Static Site and Server"]
+from = [
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+]
 note = "The grid of a table page: toolbar, row count, scrolling rows with sticky headers, column filters, pager, and the server's SQL panel."
 
 [[evidence]]
 id = "line-numbers"
 at = "lines:576-581"
-from = "spec.extensions#heading:### Pages"
+from = "spec.extensions.wiki#heading:## Pages"
 note = "Line numbers beside the text of a page whose subject is other text, with the targeted line highlighted."
 
 [[evidence]]
 id = "agents-log"
 at = "lines:583-584"
-from = "spec.extensions#heading:#### The Scheduler"
+from = "spec.extensions.wiki#heading:### The Scheduler"
 note = "The log of an agent's run on the agents page."
 
 [[evidence]]
@@ -143,14 +149,14 @@ at = "lines:7-26"
 from = [
   "design.evidence-wiki#lines:1-11",
   "design.evidence-wiki#lines:61",
-  "spec.extensions#heading:### Names and Links",
+  "spec.extensions.wiki#heading:## Names and Links",
 ]
 note = "The light palette of surfaces, ink, rules, accent and missing links: plain neutral colors with one accent, because the site has no brand and no decoration and uses the page's colors throughout."
 
 [[evidence]]
 id = "chart-tokens"
 at = "lines:36-40"
-from = ["design.evidence-wiki#lines:61", "spec.extensions#heading:### Rendering and Safety"]
+from = ["design.evidence-wiki#lines:61", "spec.extensions.wiki#heading:## Rendering and Safety"]
 note = "The categorical series colors and the grid and axis colors that charts and diagrams are drawn with, so data uses the page's colors."
 
 [[evidence]]
@@ -168,7 +174,7 @@ note = "The spacing scale, the 40rem measure, the contents width, and the one fr
 [[evidence]]
 id = "dark-theme"
 at = "lines:79-110"
-from = ["design.evidence-wiki#lines:61", "spec.extensions#heading:### Evidence on a Page"]
+from = ["design.evidence-wiki#lines:61", "spec.extensions.wiki#heading:## Evidence on a Page"]
 note = "The dark palette, chosen by the system's color scheme, redefining every color token including the status and chart colors so that data and diagrams keep the page's colors in both themes."
 
 [[evidence]]
@@ -189,8 +195,8 @@ at = "lines:189-225"
 from = [
   "design.evidence-wiki#lines:1-11",
   "design.evidence-wiki#heading:## Who reads, and for what",
-  "spec.extensions#heading:### Search and Grep",
-  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions.wiki#heading:## Search and Grep",
+  "spec.extensions.wiki#heading:## Static Site and Server",
 ]
 note = "Buttons, inputs, toolbars and the search input: plain controls for search, grid filters, the SQL box and the agents page, without decoration."
 
@@ -236,7 +242,7 @@ id = "collapsible-summaries"
 at = "lines:574"
 from = [
   "design.evidence-wiki#heading:## Who reads, and for what",
-  "spec.extensions#heading:### Categories",
+  "spec.extensions.wiki#heading:## Categories",
 ]
 note = "Gives expandable summaries in the category and directory trees a pointer cursor."
 

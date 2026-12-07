@@ -16,7 +16,7 @@ id = "bench-mutants-and-self-trace"
 at = "lines:87-141"
 from = [
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
-  "spec.verification#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Usage Coverage",
 ]
 note = "Nightly Core/Ledger benchmarks, `cargo-mutants` mutation testing, fresh `.evid` status gate, broad-range check, and spec/formal usage coverage report."
 

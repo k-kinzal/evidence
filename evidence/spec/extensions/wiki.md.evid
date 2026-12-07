@@ -1,0 +1,80 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "spec.extensions.wiki"
+subject = "../../../spec/extensions/wiki.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-10"
+from = [
+  "agents#heading:## Vision",
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "spec.extensions#heading:### Boundary of the Core",
+]
+note = "Top-anchored: the title and the introduction."
+
+[[evidence]]
+id = "pages"
+at = "heading:## Pages"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:#### Identity",
+  "spec.extensions#heading:### Boundary of the Core",
+]
+
+[[evidence]]
+id = "names-and-links"
+at = "heading:## Names and Links"
+from = "agents#heading:### Knowledge Relationships Through Evidence"
+
+[[evidence]]
+id = "categories"
+at = "heading:## Categories"
+from = "agents#heading:### Knowledge Relationships Through Evidence"
+
+[[evidence]]
+id = "evidence-on-a-page"
+at = "heading:## Evidence on a Page"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Verification of Evidence Correctness",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.freshness#heading:## The State of a Pair",
+]
+
+[[evidence]]
+id = "rendering-and-safety"
+at = "heading:## Rendering and Safety"
+from = "agents#heading:#### Security"
+
+[[evidence]]
+id = "search-and-grep"
+at = "heading:## Search and Grep"
+from = "agents#heading:## Vision"
+
+[[evidence]]
+id = "static-site-and-server"
+at = "heading:## Static Site and Server"
+from = "agents#heading:#### Security"
+
+[[evidence]]
+id = "the-servers-security-model"
+at = "heading:## The Server's Security Model"
+from = "agents#heading:#### Security"
+
+[[evidence]]
+id = "maintenance-by-agents"
+at = "heading:## Maintenance by Agents"
+from = [
+  "agents#heading:### Verification of Evidence Correctness",
+  "spec.freshness#heading:## Remembering a Judgment",
+]
+
+[[evidence]]
+id = "setting-up-a-wiki"
+at = "heading:## Setting Up a Wiki"
+from = ["agents#heading:## Architecture", "spec.extensions#heading:### Boundary of the Core"]
+
+[meta]
+title = "The Wiki"
+tags = ["spec"]

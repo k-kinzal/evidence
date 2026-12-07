@@ -6,19 +6,19 @@ visibility = "public"
 [[evidence]]
 id = "title"
 at = "lines:1"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-111"]
-note = "The page title names the built-in `graph` command."
+from = ["spec.extensions.graph", "code.evidence-cli.cli#lines:96-111"]
+note = "The page title names the `graph` Extension."
 
 [[evidence]]
 id = "name"
 at = "heading:## Name"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-111"]
+from = ["spec.extensions.graph", "code.evidence-cli.cli#lines:96-111"]
 note = "`graph` shows the knowledge graph or the result of a GQL query over it, as the command table and its declaration say."
 
 [[evidence]]
 id = "synopsis"
 at = "heading:## Synopsis"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-111"]
+from = ["spec.extensions.graph", "code.evidence-cli.cli#lines:96-111"]
 note = "`graph` takes one optional query argument."
 
 [[evidence]]
@@ -26,7 +26,7 @@ id = "description"
 at = "lines:13-19"
 from = [
   "spec.model#heading:## The Knowledge Graph",
-  "spec.interfaces#heading:### Commands",
+  "spec.extensions.graph",
   "code.evidence-graph.lib",
   "code.evidence.graph",
   "test.evidence-cli.cli#lines:282-296",
@@ -60,7 +60,7 @@ note = "Graph edges expose the reference fields of inputs and citations, and `SE
 id = "queries"
 at = "heading:### Queries"
 from = [
-  "spec.interfaces#heading:### Commands",
+  "spec.extensions.graph",
   "spec.interfaces#heading:### Output",
   "code.evidence-graph.lib",
   "code.evidence.graph",
@@ -71,7 +71,7 @@ note = "The query is compiled read-only by froGQL and its warnings go to standar
 id = "options"
 at = "heading:## Options"
 from = [
-  "spec.interfaces#heading:### Commands",
+  "spec.extensions.graph",
   "code.evidence-cli.cli#lines:96-111",
   "code.evidence-graph.lib",
   "code.evidence.graph",

@@ -8,7 +8,7 @@ id = "package"
 at = "lines:1-22"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.extensions#heading:## Reconciliation",
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
 ]
 note = "Package the controller and its CLI as a Core extension."
 

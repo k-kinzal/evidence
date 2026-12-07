@@ -6,15 +6,15 @@ visibility = "public"
 [[evidence]]
 id = "test-module-header"
 at = "lines:1-15"
-from = ["spec.extensions#heading:### Pages", "code.evidence-wiki.lib#lines:17-31"]
+from = ["spec.extensions.wiki#heading:## Pages", "code.evidence-wiki.lib#lines:17-31"]
 note = "Module documentation and imports of the end-to-end tests, which reach the wiki through its library modules."
 
 [[evidence]]
 id = "project-fixture"
 at = "lines:17-98"
 from = [
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Categories",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Categories",
   "code.evidence-wiki.wiki#lines:205-214",
   "code.evidence-wiki.wiki#lines:692-793",
 ]
@@ -24,9 +24,9 @@ note = "Builds a project with a home page, a term with an alias, a category page
 id = "test-pages-names-links-and-categories"
 at = "lines:100-142"
 from = [
-  "spec.extensions#heading:### Names and Links",
-  "spec.extensions#heading:### Categories",
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:## Names and Links",
+  "spec.extensions.wiki#heading:## Categories",
+  "spec.extensions.wiki#heading:## Pages",
   "code.evidence-wiki.wiki#lines:160-164",
   "code.evidence-wiki.wiki#lines:323-373",
   "code.evidence-wiki.wiki#lines:380-428",
@@ -39,7 +39,7 @@ note = "Verifies name resolution by ID, alias, normalized title and subject path
 id = "test-search-and-grep"
 at = "lines:144-174"
 from = [
-  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions.wiki#heading:## Search and Grep",
   "code.evidence-wiki.search#lines:25-58",
   "code.evidence-wiki.search#lines:82-216",
   "code.evidence-wiki.search#lines:264-316",
@@ -50,7 +50,7 @@ note = "Verifies that search ranks an alias match, narrows to a category, requir
 id = "test-check-reports-what-is-missing"
 at = "lines:176-361"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
   "code.evidence-wiki.check#lines:179-379",
   "code.evidence-wiki.check#lines:388-515",
   "code.evidence-wiki.check#lines:532-654",
@@ -61,10 +61,10 @@ note = "Verifies the maintenance report's wanted pages and categories, unpaired 
 id = "test-renders-pages"
 at = "lines:363-451"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
-  "spec.extensions#heading:### Rendering and Safety",
-  "spec.extensions#heading:### Categories",
-  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
+  "spec.extensions.wiki#heading:## Categories",
+  "spec.extensions.wiki#heading:## Static Site and Server",
   "code.evidence-wiki.html#lines:45-48",
   "code.evidence-wiki.html#lines:154-249",
   "code.evidence-wiki.html#lines:370-487",
@@ -77,7 +77,7 @@ note = "Verifies rendered pages: wiki and missing links, embedded tables, locall
 id = "test-category-tree-and-empty-category"
 at = "lines:453-554"
 from = [
-  "spec.extensions#heading:### Categories",
+  "spec.extensions.wiki#heading:## Categories",
   "code.evidence-wiki.html#lines:602-803",
   "code.evidence-wiki.html#lines:1158-1211",
   "code.evidence-wiki.html#lines:1676-1705",
@@ -88,9 +88,9 @@ note = "Verifies that a category page lists its subcategories, that an empty cat
 id = "test-links-images-and-charts"
 at = "lines:556-797"
 from = [
-  "spec.extensions#heading:### Names and Links",
-  "spec.extensions#heading:### Rendering and Safety",
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:## Names and Links",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
+  "spec.extensions.wiki#heading:## Pages",
   "code.evidence-wiki.markdown#lines:282-298",
   "code.evidence-wiki.markdown#lines:414-713",
   "code.evidence-wiki.html#lines:154-238",
@@ -102,7 +102,7 @@ note = "Verifies section and same-page links, relative paths to subjects and att
 id = "test-claim-markers-placement"
 at = "lines:799-854"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "code.evidence-wiki.markdown#lines:377-402",
   "code.evidence-wiki.markdown#lines:414-650",
   "code.evidence-wiki.html#lines:1640-1648",
@@ -113,8 +113,8 @@ note = "Verifies that a claim's marker follows the last paragraph or list item i
 id = "test-builds-a-static-site"
 at = "lines:856-890"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:### Rendering and Safety",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
   "code.evidence-wiki.export#lines:31-71",
   "code.evidence-wiki.export#lines:72-86",
   "code.evidence-wiki.export#lines:87-121",
@@ -127,14 +127,14 @@ note = "Verifies that a build writes every page, history, the search index, the 
 [[evidence]]
 id = "mcp-call-helper"
 at = "lines:892-895"
-from = ["spec.extensions#heading:#### Tools for Agents", "code.evidence-wiki.mcp#lines:149-196"]
+from = ["spec.extensions.wiki#heading:### Tools for Agents", "code.evidence-wiki.mcp#lines:149-196"]
 note = "Calls an MCP tool through a JSON-RPC `tools/call` message and returns its result."
 
 [[evidence]]
 id = "test-mcp-tools"
 at = "lines:897-979"
 from = [
-  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions.wiki#heading:### Tools for Agents",
   "code.evidence-wiki.mcp#lines:149-196",
   "code.evidence-wiki.mcp#lines:406-410",
   "code.evidence-wiki.mcp#lines:424-449",
@@ -145,7 +145,7 @@ note = "The integration test checks MCP initialization, notifications, represent
 id = "test-mcp-productions-and-character-offsets"
 at = "lines:981-1048"
 from = [
-  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions.wiki#heading:### Tools for Agents",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "code.evidence-wiki.mcp#lines:499-612",
   "code.evidence-wiki.mcp#lines:706-789",
@@ -156,8 +156,8 @@ note = "Verifies that the evidence tool reports how a generated page is produced
 id = "test-mcp-lists-browses-and-batches"
 at = "lines:1050-1148"
 from = [
-  "spec.extensions#heading:#### Tools for Agents",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:### Tools for Agents",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
   "code.evidence-wiki.mcp#lines:198-207",
   "code.evidence-wiki.mcp#lines:256-270",
   "code.evidence-wiki.mcp#lines:304-404",
@@ -169,8 +169,8 @@ note = "Verifies list_pages paging and kind filters, browse of directories, link
 id = "test-mcp-tables-grep-and-sections"
 at = "lines:1150-1193"
 from = [
-  "spec.extensions#heading:#### Tools for Agents",
-  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions.wiki#heading:### Tools for Agents",
+  "spec.extensions.wiki#heading:## Search and Grep",
   "code.evidence-wiki.mcp#lines:272-287",
   "code.evidence-wiki.mcp#lines:424-449",
   "code.evidence-wiki.mcp#lines:499-630",
@@ -183,7 +183,7 @@ note = "Verifies that read_page describes a table, query_table runs read-only SQ
 id = "test-claim-quotes-and-pin-history"
 at = "lines:1195-1298"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence-wiki.html#lines:895-1135",
   "code.evidence-wiki.html#lines:1566-1588",
@@ -195,7 +195,7 @@ note = "Verifies that a claim's evidence quotes the cited passage as escaped pla
 id = "test-due-production-and-hand-edited-subject"
 at = "lines:1300-1355"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of a Pair",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "code.evidence-wiki.html#lines:602-803",
@@ -207,7 +207,7 @@ note = "Verifies that the notice above a page names the pair's state, distinguis
 id = "test-quotes-only-selected-passages"
 at = "lines:1357-1437"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.interfaces#heading:## Selectors",
   "code.evidence-wiki.html#lines:1013-1081",
   "code.evidence-wiki.html#lines:1590-1638",
@@ -217,14 +217,17 @@ note = "Verifies that a quote contains only the passage the citation selects, by
 [[evidence]]
 id = "test-history-of-production-attempts"
 at = "lines:1439-1500"
-from = ["spec.extensions#heading:### Evidence on a Page", "code.evidence-wiki.html#lines:895-966"]
+from = [
+  "spec.extensions.wiki#heading:## Evidence on a Page",
+  "code.evidence-wiki.html#lines:895-966",
+]
 note = "Verifies that a page's history lists, newest first, changed, unchanged and failed runs of its production with their dates and the inputs they read."
 
 [[evidence]]
 id = "test-subject-formats-and-downloads"
 at = "lines:1502-1597"
 from = [
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:## Pages",
   "code.evidence-wiki.wiki#lines:692-793",
   "code.evidence-wiki.html#lines:357-367",
   "code.evidence-wiki.html#lines:509-803",
@@ -237,9 +240,9 @@ note = "Verifies how a page shows its subject by format: text with escaping, a d
 id = "test-new-pages-and-init"
 at = "lines:1599-1655"
 from = [
-  "spec.extensions#heading:#### Setting Up a Wiki",
-  "spec.extensions#heading:#### Skills",
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:### Skills",
+  "spec.extensions.wiki#heading:## Pages",
   "code.evidence-wiki.scaffold#lines:11-45",
   "code.evidence-wiki.scaffold#lines:94-149",
   "code.evidence-wiki.scaffold#lines:187-204",

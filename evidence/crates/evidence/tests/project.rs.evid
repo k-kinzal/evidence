@@ -130,7 +130,7 @@ from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.updating#heading:## Propagation",
   "spec.freshness#heading:## Sameness of Content",
-  "spec.verification#heading:## Claim Coverage",
+  "spec.freshness#heading:## The State of a Claim",
   "code.evidence.update#lines:439-458",
   "code.evidence.workspace#lines:721-761",
   "code.evidence.coverage#lines:163-167",

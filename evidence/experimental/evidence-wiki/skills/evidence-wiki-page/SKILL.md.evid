@@ -7,45 +7,45 @@ visibility = "public"
 id = "front-matter-and-purpose"
 at = "lines:1-9"
 from = [
-  "spec.extensions#heading:#### Skills",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:### Skills",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
 ]
 note = "Declares the skill for `wanted_pages` and `unpaired`, and for writing a requested page backed by the project's sources."
 
 [[evidence]]
 id = "pick-the-pages"
 at = "heading:## 1. Pick the pages"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "Takes wanted pages (most-linked first) and unpaired Markdown files from the report, three by default."
 
 [[evidence]]
 id = "unpaired-files"
 at = "heading:## 2. Unpaired files: add the evidence file"
-from = ["spec.extensions#heading:### Pages", "spec.model#heading:## Claims and Citations"]
+from = ["spec.extensions.wiki#heading:## Pages", "spec.model#heading:## Claims and Citations"]
 note = "Writes the missing evidence file beside an existing Markdown file with `evidence-wiki new`, cites what the text states, and says so when no source is found."
 
 [[evidence]]
 id = "wanted-pages-research"
 at = "heading:## 3. Wanted pages: research first"
 from = [
-  "spec.extensions#heading:#### Skills",
-  "spec.extensions#heading:### Search and Grep",
-  "spec.extensions#heading:### Names and Links",
+  "spec.extensions.wiki#heading:### Skills",
+  "spec.extensions.wiki#heading:## Search and Grep",
+  "spec.extensions.wiki#heading:## Names and Links",
 ]
 note = "Researches a wanted name in the project's sources and does not invent a page nothing supports: it becomes an alias, a fixed link, or a report for a person."
 
 [[evidence]]
 id = "write"
 at = "heading:## 4. Write"
-from = ["spec.extensions#heading:### Pages", "spec.model#heading:## Claims and Citations"]
+from = ["spec.extensions.wiki#heading:## Pages", "spec.model#heading:## Claims and Citations"]
 note = "Creates the page with the name the links use, writes it, and covers each factual section with a citation; navigation sections need none."
 
 [[evidence]]
 id = "check"
 at = "heading:## 5. Check"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
-  "spec.extensions#heading:#### Tools for Agents",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+  "spec.extensions.wiki#heading:### Tools for Agents",
 ]
 note = "Reads the page's outline and the report again to see the name leave the findings."
 

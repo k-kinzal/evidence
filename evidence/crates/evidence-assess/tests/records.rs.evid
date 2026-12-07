@@ -7,7 +7,7 @@ visibility = "public"
 id = "schema-and-invariants"
 at = "lines:1-227"
 from = [
-  "spec.verification#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Assessment Records",
   "code.evidence.assessment#lines:21-713",
   "schema.asse",
 ]
@@ -17,8 +17,8 @@ note = "Validates `.asse` v1 TOML serialization, single `[decision]` vs. multipl
 id = "external-re-examination-and-retention"
 at = "lines:229-402"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## External Re-examination",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## External Re-examination",
   "code.evidence.attachments#lines:282-333",
   "code.evidence.store#lines:97-112",
 ]
@@ -28,8 +28,8 @@ note = "Verifies that `<subject>.asse` recorded by `verify --record` retains eva
 id = "storage-independence-and-policy"
 at = "lines:404-573"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Coverage as a Check",
   "agents#heading:#### Identity",
   "agents#heading:#### Security",
   "code.evidence-assess.coverage-config#lines:9-270",

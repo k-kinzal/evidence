@@ -7,7 +7,7 @@ visibility = "public"
 id = "test-module-header"
 at = "lines:1-11"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
+  "spec.extensions.wiki#heading:## Static Site and Server",
   "code.evidence-wiki.server#lines:531-533",
 ]
 note = "Lint allowance and imports of the server's unit tests, which use the server module's private items."
@@ -16,8 +16,8 @@ note = "Lint allowance and imports of the server's unit tests, which use the ser
 id = "test-site-fixture"
 at = "lines:7-147"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
   "code.evidence-wiki.server#lines:38-99",
   "code.evidence-wiki.scaffold#lines:94-149",
 ]
@@ -27,7 +27,7 @@ note = "Sets up a wiki with a home page, a table page, and one agent, and the sh
 id = "http-client-helpers"
 at = "lines:73-158"
 from = [
-  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
   "code.evidence-wiki.server#lines:313-316",
 ]
 note = "Sends one raw HTTP request to the server, with the Host header unless given and with JSON and the same Origin for POST, and checks the status of the reply."
@@ -36,8 +36,8 @@ note = "Sends one raw HTTP request to the server, with the Host header unless gi
 id = "test-serves-pages-assets-and-metadata"
 at = "lines:161-276"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:### Rendering and Safety",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
   "code.evidence-wiki.html#lines:45-48",
   "code.evidence-wiki.server#lines:181-255",
   "code.evidence-wiki.server#lines:318-475",
@@ -50,9 +50,9 @@ note = "Verifies that pages are sent with the Content Security Policy including 
 id = "test-request-contract-mcp-and-queries"
 at = "lines:278-390"
 from = [
-  "spec.extensions#heading:### The Server's Security Model",
-  "spec.extensions#heading:#### Tools for Agents",
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
+  "spec.extensions.wiki#heading:### Tools for Agents",
+  "spec.extensions.wiki#heading:### The Scheduler",
   "code.evidence-wiki.server#lines:272-311",
   "code.evidence-wiki.server#lines:318-529",
   "code.evidence-wiki.mcp#lines:198-212",
@@ -65,8 +65,8 @@ note = "Verifies the refusal of a foreign Host, of methods other than GET and HE
 id = "test-reload-updates-version-and-agents"
 at = "lines:392-448"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:### The Scheduler",
   "code.evidence-wiki.server#lines:48-99",
   "code.evidence-wiki.server#lines:318-529",
   "code.evidence-wiki.wiki#lines:260-286",
@@ -78,8 +78,8 @@ note = "Verifies that an agent is queued on request through the API, and that th
 id = "test-parses-hosts-queries-and-mime-types"
 at = "lines:450-480"
 from = [
-  "spec.extensions#heading:### The Server's Security Model",
-  "spec.extensions#heading:### Rendering and Safety",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
   "code.evidence-wiki.server#lines:231-287",
 ]
 note = "Verifies the host taken from a Host header or origin for the loopback check, query parameters, and that served files get their types with HTML sent as plain text."

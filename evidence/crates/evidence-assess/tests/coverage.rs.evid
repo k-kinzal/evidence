@@ -6,14 +6,17 @@ visibility = "public"
 [[evidence]]
 id = "test-header"
 at = "lines:1-11"
-from = ["spec.verification#heading:## Coverage as a Check", "code.evidence-assess.coverage#lines:5-20"]
+from = [
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "code.evidence-assess.coverage#lines:5-20",
+]
 note = "Module doc and imports for running the coverage reports of the Extension."
 
 [[evidence]]
 id = "test-project-fixture"
 at = "lines:13-88"
 from = [
-  "spec.verification#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.coverage#lines:47-72",
   "code.evidence.project#lines:441-444",
 ]
@@ -23,8 +26,8 @@ note = "A project isolated from the user's configuration and without colors, wit
 id = "test-claim-coverage-and-minimum"
 at = "lines:90-109"
 from = [
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.coverage#lines:74-151",
   "code.evidence.coverage#lines:163-167",
 ]
@@ -34,8 +37,8 @@ note = "A matched section's lines are matched and the title uncovered; --min fai
 id = "test-usage-fixture"
 at = "lines:111-149"
 from = [
-  "spec.verification#heading:## Usage Coverage",
-  "spec.verification#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Counted Lines",
   "code.evidence.coverage",
 ]
 note = "A 40-line source, a directory subject, and a page whose entries cite a range, a file inside the directory, and the whole source."
@@ -44,8 +47,8 @@ note = "A 40-line source, a directory subject, and a page whose entries cite a r
 id = "test-usage-follows-ranges-and-scope"
 at = "lines:151-177"
 from = [
-  "spec.verification#heading:## Usage Coverage",
-  "spec.verification#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence-assess.coverage#lines:279-441",
   "code.evidence.project#lines:284-315",
   "code.evidence.coverage",
@@ -56,8 +59,8 @@ note = "A whole-subject citation selects every line and is broad, so the narrow 
 id = "test-usage-lines-files-and-aggregate-minimum"
 at = "lines:237-261"
 from = [
-  "spec.verification#heading:## Usage Coverage",
-  "spec.verification#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.coverage#lines:279-441",
 ]
 note = "--lines prints every line of a single file, --files adds one row per file, --min applies to the used share over all targets, and --lines over several files only warns."
@@ -66,7 +69,7 @@ note = "--lines prints every line of a single file, --files adds one row per fil
 id = "test-totals-and-skipped-directory-subjects"
 at = "lines:263-285"
 from = [
-  "spec.verification#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.interfaces#heading:### Output",
   "code.evidence-assess.coverage#lines:179-277",
 ]
@@ -75,19 +78,19 @@ note = "The total of several pairs is computed over all counted lines together, 
 [[evidence]]
 id = "test-broad-ranges"
 at = "lines:179-199"
-from = "spec.verification#heading:## Broad Ranges"
+from = "spec.extensions.assess#heading:## Broad Ranges"
 note = "A broad citation fails --broad and is listed with the default share and minimum, and the configured share changes what is broad."
 
 [[evidence]]
 id = "test-adopted-text"
 at = "lines:201-235"
-from = "spec.verification#heading:## Claim Coverage"
+from = "spec.extensions.assess#heading:## Claim Coverage"
 note = "Coverage of produced knowledge is of the adopted version, noted when the working file differs."
 
 [[evidence]]
 id = "test-totals"
 at = "lines:287-390"
-from = "spec.verification#heading:## Claim Coverage"
+from = "spec.extensions.assess#heading:## Claim Coverage"
 note = "Totals count the lines of every subject by state, so larger subjects weigh more."
 
 [meta]

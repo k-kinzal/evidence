@@ -7,20 +7,20 @@ visibility = "public"
 id = "intro"
 at = "lines:1-11"
 from = [
-  "spec.extensions#lines:88-97",
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#lines:1-10",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "code.evidence-wiki.html#lines:1-27",
   "code.evidence-wiki.assets.wiki-css#lines:1-5",
 ]
-note = "The design's premise: information architecture first, no brand or decoration, readers never shown files, paths, evidence files, IDs or commands, and evidence as part of what a page says; the Wiki section of the specification states the same purpose and delegates the visual design to this document, and the HTML module and stylesheet header follow it."
+note = "The design's premise: information architecture first, no brand or decoration, readers never shown files, paths, evidence files, IDs or commands, and evidence as part of what a page says; the specification of the wiki states the same purpose and delegates the visual design to this document, and the HTML module and stylesheet header follow it."
 
 [[evidence]]
 id = "who-reads"
 at = "heading:## Who reads, and for what"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
-  "spec.extensions#heading:### Categories",
-  "spec.extensions#heading:### Search and Grep",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
+  "spec.extensions.wiki#heading:## Categories",
+  "spec.extensions.wiki#heading:## Search and Grep",
   "code.evidence-wiki.html#lines:102-108",
   "code.evidence-wiki.html#lines:602-659",
   "code.evidence-wiki.html#lines:827-893",
@@ -38,8 +38,8 @@ note = "Where each reader task is answered: the page, the marker and Evidence, t
 id = "a-page"
 at = "heading:## A page"
 from = [
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "test.evidence-wiki.wiki#lines:363-451",
   "test.evidence-wiki.wiki#lines:1195-1298",
   "test.evidence-wiki.wiki#lines:1439-1500",
@@ -61,8 +61,8 @@ note = "The Read view at `p/<id>.html` (title, other names, text with markers, E
 id = "rules-content"
 at = "lines:40-47"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
-  "spec.extensions#heading:### Categories",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
+  "spec.extensions.wiki#heading:## Categories",
   "code.evidence-wiki.html#lines:303-313",
   "code.evidence-wiki.html#lines:827-893",
 ]
@@ -81,7 +81,7 @@ note = "The stylesheet defines the type, measure and line-height values and the 
 id = "rules-frame"
 at = "lines:52-57"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "code.evidence-wiki.html#lines:369-485",
   "code.evidence-wiki.assets.wiki-css#lines:55-77",
   "code.evidence-wiki.assets.wiki-css#lines:227-264",
@@ -94,7 +94,7 @@ note = "One centered frame shared by the header and every page, with the search 
 id = "rules-one-title"
 at = "lines:58"
 from = [
-  "spec.extensions#heading:### Pages",
+  "spec.extensions.wiki#heading:## Pages",
   "test.evidence-wiki.wiki#lines:363-451",
   "code.evidence-wiki.html#lines:1735-1773",
 ]
@@ -104,7 +104,7 @@ note = "A page has one title and a differing first heading becomes its lead; the
 id = "rules-frame-fixed"
 at = "lines:59-60"
 from = [
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
   "code.evidence-wiki.assets.wiki-css#lines:112-129",
   "code.evidence-wiki.assets.wiki-css#lines:281-323",
   "code.evidence-wiki.assets.wiki-css#lines:392-407",
@@ -115,7 +115,7 @@ note = "The frame does not move: the scrollbar space is kept, the contents scrol
 id = "rules-colors"
 at = "lines:61"
 from = [
-  "spec.extensions#heading:### Rendering and Safety",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
   "code.evidence-wiki.assets.wiki-css#lines:36-40",
   "code.evidence-wiki.assets.wiki-css#lines:79-110",
   "code.evidence-wiki.assets.wiki-js#lines:364-404",

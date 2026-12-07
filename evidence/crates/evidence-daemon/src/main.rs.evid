@@ -7,7 +7,7 @@ visibility = "public"
 id = "options"
 at = "lines:9-18"
 from = [
-  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
   "doc.reference.evidence-daemon#heading:## Options",
 ]
 note = "The daemon accepts a project directory and a listen address. The default binds port 7467 on the IPv4 loopback address."
@@ -17,8 +17,8 @@ id = "serve"
 at = "lines:20-26"
 from = [
   "code.evidence-daemon.lib#lines:13-39",
-  "spec.extensions#heading:### What the Daemon Serves",
-  "spec.extensions#heading:### Resource Limits",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
+  "spec.extensions.daemon#heading:## Resource Limits",
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.interfaces#heading:### Global Options",
 ]

@@ -6,14 +6,17 @@ visibility = "public"
 [[evidence]]
 id = "intro"
 at = "lines:1-5"
-from = ["spec.extensions#heading:## Reconciliation", "manifest.evidence-reconcile#lines:1-10"]
+from = [
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
+  "manifest.evidence-reconcile#lines:1-10",
+]
 
 [[evidence]]
 id = "operation"
 at = "heading:## Start and Operate the Controller"
 from = [
-  "spec.extensions#heading:## Reconciliation",
-  "spec.extensions#heading:### Local Control",
+  "spec.extensions.reconcile#heading:## Registered Working Trees",
+  "spec.extensions.reconcile#heading:## Local Control",
   "code.evidence-reconcile.cli#lines:11-89",
   "code.evidence-reconcile.daemon#lines:11-26",
   "code.evidence-reconcile.lib#lines:18-33",
@@ -23,7 +26,7 @@ from = [
 id = "production-and-citation"
 at = "heading:## Define What Should Stay Current"
 from = [
-  "spec.extensions#heading:### Decisions and Records",
+  "spec.extensions.reconcile#heading:## Decisions and Records",
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## What a Run Sees",
   "spec.freshness#heading:## The State of a Claim",
@@ -34,7 +37,7 @@ from = [
 id = "schema-findings"
 at = "heading:## Resolve Schema Findings"
 from = [
-  "spec.extensions#heading:### Decisions and Records",
+  "spec.extensions.reconcile#heading:## Decisions and Records",
   "spec.updating#heading:## Conditions for Adoption",
 ]
 

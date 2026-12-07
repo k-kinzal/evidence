@@ -32,7 +32,7 @@ id = "prune-locked"
 at = "lines:97-112"
 from = [
   "spec.ledger#heading:## The Object Store",
-  "spec.verification#heading:## Assessment Records",
+  "spec.verification#heading:## What Core Provides",
 ]
 note = "Removes local objects not reached from the roots, the versions retained by sidecar evaluations or opaque derived records and, unless dropped, by the local history, and the local-only content `gc` passes in; called by `gc` once verification found nothing corrupt."
 

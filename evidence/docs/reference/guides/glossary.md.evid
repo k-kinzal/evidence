@@ -54,8 +54,8 @@ id = "assessment-record"
 at = "heading:## Assessment record"
 from = [
   "agents#heading:### Verification of Evidence Correctness",
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## External Re-examination",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## External Re-examination",
   "code.evidence.assessment#lines:15-156",
   "code.evidence-assess.lib#lines:218-505",
   "schema.asse",
@@ -91,7 +91,7 @@ note = "A branch is a named line of records starting at `main`, a worktree is on
 id = "broad-range"
 at = "heading:## Broad range"
 from = [
-  "spec.verification#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.format.config#lines:18-42",
   "code.evidence.coverage#lines:126-144",
   "code.evidence.coverage#lines:169-281",
@@ -129,22 +129,22 @@ note = "Concurrent versions that cannot be combined become a `conflict` record w
 id = "coverage"
 at = "heading:## Coverage"
 from = [
-  "spec.verification#heading:## Counted Lines",
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Usage Coverage",
   "code.evidence.coverage#lines:146-161",
   "code.evidence.coverage#lines:266-280",
   "code.evidence-assess.coverage#lines:47-72",
   "doc.book.tools.coverage#lines:1",
 ]
-note = "Coverage counts non-blank lines backed by matched claims, with usage coverage and broad ranges alongside, and measures citation rather than support, as Verification defines and the coverage reports implement."
+note = "Coverage counts non-blank lines backed by matched claims, with usage coverage and broad ranges alongside, and measures citation rather than support, as the assess specification defines and the coverage reports implement."
 
 [[evidence]]
 id = "daemon"
 at = "heading:## Daemon"
 from = [
-  "spec.extensions#heading:### What the Daemon Serves",
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-daemon.main#lines:1-18",
   "code.evidence-ledger.transport.mod",
   "doc.reference.guides.config-file#lines:1",
@@ -500,7 +500,7 @@ at = "heading:## Replay"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.ledger#heading:## Confidentiality",
-  "spec.verification#heading:## External Re-examination",
+  "spec.extensions.assess#heading:## External Re-examination",
   "code.evidence.replay#lines:283-371",
   "code.evidence.replay#lines:373-437",
   "doc.book.internals.replay#lines:1",

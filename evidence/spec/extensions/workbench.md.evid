@@ -1,0 +1,13 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "spec.extensions.workbench"
+subject = "../../../spec/extensions/workbench.md"
+visibility = "public"
+
+[[evidence]]
+id = "workbench"
+from = ["agents#heading:## Architecture", "spec.extensions#heading:### Boundary of the Core"]
+note = "The application presents the facts Core supplies and interprets no evidence itself."
+
+[meta]
+title = "The Workbench"
+tags = ["spec"]

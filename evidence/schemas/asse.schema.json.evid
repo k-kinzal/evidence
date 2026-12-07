@@ -7,7 +7,7 @@ visibility = "public"
 id = "report"
 at = "json:/properties"
 from = [
-  "spec.verification#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Assessment Records",
   "code.evidence.assessment#lines:21-50",
   "code.evidence.assessment#lines:67-111",
   "code.evidence-schema.main",
@@ -18,9 +18,9 @@ note = "Top-level keys of an `.asse` evaluation report (`$schema`, `subject`, `s
 id = "coverage"
 at = "json:/$defs/CoverageAssessment"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.assessment#lines:158-292",
 ]
 note = "Deterministic structural coverage counts, uncovered line ranges, and `[[coverage.broad]]` findings."
@@ -29,9 +29,9 @@ note = "Deterministic structural coverage counts, uncovered line ranges, and `[[
 id = "decision"
 at = "json:/$defs/DecisionAssessment"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## External Re-examination",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## External Re-examination",
   "code.evidence.assessment#lines:398-454",
   "code.evidence.assessment#lines:551-606",
 ]
@@ -41,7 +41,7 @@ note = "Semantic Decision evaluation metadata (`kind`, `provider`, `model`, `tim
 id = "title"
 at = "json:/title"
 from = [
-  "spec.verification#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Assessment Records",
   "code.evidence.assessment#lines:21-50",
 ]
 note = "The schema title `Assessment file`, generated from `AssessmentFile`."

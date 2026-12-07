@@ -7,8 +7,8 @@ visibility = "public"
 id = "assessment-file"
 at = "lines:1-156"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## External Re-examination",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## External Re-examination",
   "spec.ledger#heading:## Identity",
 ]
 note = "Defines `AssessmentFile` (`$schema`, optional `subject`, `snapshot`, `definition`, `coverage`, `decision`), `<subject>.asse` sidecar path resolution, canonical TOML rendering, and strict invariant validation."
@@ -17,9 +17,9 @@ note = "Defines `AssessmentFile` (`$schema`, optional `subject`, `snapshot`, `de
 id = "coverage-assessment"
 at = "lines:158-292"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
 ]
 note = "Defines `[coverage]` non-blank line counts (`matched`, `suspect`, `stale`, `broken`, `uncovered`, `narrow_matched`), `uncovered_lines`, and `[[coverage.broad]]` findings with invariant validation."
 
@@ -27,9 +27,9 @@ note = "Defines `[coverage]` non-blank line counts (`matched`, `suspect`, `stale
 id = "decision-assessment"
 at = "lines:294-659"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## External Re-examination",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## External Re-examination",
 ]
 note = "Defines `[decision]` / `[[decision]]` (`DecisionSet`, `DecisionAssessment`, `DecisionStatus`, `DecisionLabel`, `DecisionProbabilities`, `CitedFragment`, `EvaluatedEvidence`) requiring fixed `@sha256:...` citation revisions and fragment digests without prose or HTTP logs."
 
@@ -37,7 +37,7 @@ note = "Defines `[decision]` / `[[decision]]` (`DecisionSet`, `DecisionAssessmen
 id = "asse-schema"
 at = "lines:661-713"
 from = [
-  "spec.verification#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Assessment Records",
   "spec.interfaces#heading:## Validation",
 ]
 note = "Generates the Draft 2020-12 JSON Schema (`schemas/asse.schema.json`) for `.asse` TOML files with null-stripped optional fields."

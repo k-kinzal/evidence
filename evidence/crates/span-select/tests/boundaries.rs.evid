@@ -7,8 +7,8 @@ visibility = "public"
 id = "test-coverage"
 at = "lines:1-82"
 from = [
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Counted Lines",
   "code.span-select.coverage#lines:40-116",
   "code.span-select.coverage#lines:71-83",
   "code.span-select.coverage#lines:85-98",

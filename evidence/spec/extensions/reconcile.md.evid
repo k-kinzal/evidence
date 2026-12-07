@@ -1,0 +1,44 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "spec.extensions.reconcile"
+subject = "../../../spec/extensions/reconcile.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-5"
+from = [
+  "agents#heading:## Architecture",
+  "agents#heading:### Knowledge Relationships Through Evidence",
+]
+note = "Top-anchored: the title and the introduction."
+
+[[evidence]]
+id = "registered-working-trees"
+at = "heading:## Registered Working Trees"
+from = [
+  "agents#heading:## Architecture",
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "spec.updating#heading:## What an Update Is",
+]
+
+[[evidence]]
+id = "decisions-and-records"
+at = "heading:## Decisions and Records"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "spec.updating#heading:## What an Update Is",
+  "spec.updating#heading:## Choosing What Runs",
+  "spec.updating#heading:## Adopting Atomically",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.ledger#heading:## History",
+]
+note = "Schedule Core updates across independently registered working trees while preserving the meaning and confidentiality of their evidence records."
+
+[[evidence]]
+id = "local-control"
+at = "heading:## Local Control"
+from = ["agents#heading:#### Security", "agents#heading:#### Atomicity"]
+
+[meta]
+title = "Reconciliation"
+tags = ["spec"]

@@ -8,7 +8,7 @@ id = "static-docs-and-self-trace-gate"
 at = "lines:17-65"
 from = [
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
-  "spec.verification#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Usage Coverage",
 ]
 note = "PR static quality gate running formatting, clippy, deny, machete, schemas, rustdoc, fuzz compile check, fresh `.evid` status gate, and narrow-coverage check."
 

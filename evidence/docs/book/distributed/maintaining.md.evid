@@ -14,7 +14,7 @@ id = "storing-is-not-adopting"
 at = "heading:## The Model: Storing Is Not Adopting"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "spec.extensions#heading:### What the Daemon Serves",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
   "code.evidence.distributed.worktree#lines:612-674",
   "code.evidence.distributed.worktree#lines:675-722",
   "code.evidence.distributed.worktree#lines:736-776",
@@ -26,7 +26,7 @@ note = "A received record is stored, then adopted only if it is on the current b
 id = "setting-up-the-shared-peer"
 at = "heading:## Setting Up the Shared Peer"
 from = [
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-ledger.transport.mod",
   "test.evidence-ledger.transport",
 ]

@@ -7,8 +7,8 @@ visibility = "public"
 id = "test-fixtures-and-helpers"
 at = "lines:1-142"
 from = [
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
   "code.evidence-assess.main#lines:14-93",
 ]
 note = "Sets up test projects, isolated CLI runners, and local HTTP mock Decision servers."
@@ -17,8 +17,8 @@ note = "Sets up test projects, isolated CLI runners, and local HTTP mock Decisio
 id = "test-invalid-provider-and-credentials"
 at = "lines:144-326"
 from = [
-  "spec.verification#heading:## Evaluators and Credentials",
-  "spec.verification#heading:## Exit Statuses",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Exit Statuses",
   "code.evidence-assess.adapter#lines:147-255",
   "code.evidence-assess.lib#lines:271-299",
 ]
@@ -28,8 +28,8 @@ note = "Verifies that incomplete endpoints/models, missing or malformed credenti
 id = "test-transport-and-distribution-errors"
 at = "lines:328-377"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Exit Statuses",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Exit Statuses",
   "code.evidence-assess.adapter#lines:341-442",
 ]
 note = "Verifies that connection failures and malformed probability distributions exit with status 2 and never write partial or failed `.asse` files."
@@ -38,9 +38,9 @@ note = "Verifies that connection failures and malformed probability distribution
 id = "test-verify-sidecars-output-and-stateless-decision"
 at = "lines:379-496"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## External Re-examination",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## External Re-examination",
   "code.evidence-assess.lib#lines:218-566",
   "code.evidence.assessment#lines:21-156",
 ]
@@ -50,8 +50,8 @@ note = "Verifies that `decision` stays stateless, `verify` never batches across 
 id = "test-protocol-shapes-refusals-and-confidentiality"
 at = "lines:498-634"
 from = [
-  "spec.verification#heading:## Evaluators and Credentials",
-  "spec.verification#heading:## Exit Statuses",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Exit Statuses",
   "agents#heading:#### Security",
   "code.evidence-assess.adapter#lines:257-397",
   "code.evidence-assess.lib#lines:688-703",

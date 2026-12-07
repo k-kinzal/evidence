@@ -8,7 +8,7 @@ id = "schema-generator"
 from = [
   "spec.overview#heading:## Components",
   "spec.interfaces#heading:## Validation",
-  "spec.verification#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Assessment Records",
   "code.evidence.format.schema",
   "code.evidence.assessment#lines:67-111",
 ]

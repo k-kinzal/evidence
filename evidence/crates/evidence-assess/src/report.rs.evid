@@ -6,53 +6,65 @@ visibility = "public"
 [[evidence]]
 id = "module-header"
 at = "lines:1-13"
-from = ["spec.verification#heading:## Claim Coverage", "spec.verification#heading:## Counted Lines"]
+from = [
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Counted Lines",
+]
 note = "Module documentation and imports: coverage of subjects by their entries, and of sources by the entries citing them."
 
 [[evidence]]
 id = "line-status"
 at = "lines:20-58"
-from = "spec.verification#heading:## Claim Coverage"
+from = "spec.extensions.assess#heading:## Claim Coverage"
 note = "The line statuses uncovered, matched, suspect, stale, and broken, ordered so that the most severe wins where parts overlap, and the status the state of an entry gives its lines."
 
 [[evidence]]
 id = "segments-and-counts"
 at = "lines:60-93"
-from = ["spec.verification#heading:## Claim Coverage", "spec.verification#heading:## Counted Lines"]
+from = [
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Counted Lines",
+]
 note = "Runs of lines with one status, and counts per status over non-blank lines, with excluded lines outside the total."
 
 [[evidence]]
 id = "coverage-report"
 at = "lines:95-124"
 from = [
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Counted Lines",
-  "spec.verification#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Broad Ranges",
 ]
 note = "The coverage report of a subject: the version measured and whether the working file of produced knowledge differs from it, the matched share with and without broad entries, broad ranges, counts, lines, segments, and entry states."
 
 [[evidence]]
 id = "broad-range"
 at = "lines:126-144"
-from = "spec.verification#heading:## Broad Ranges"
+from = "spec.extensions.assess#heading:## Broad Ranges"
 note = "A broad claimed or cited range with its counted lines, the file's counted lines, and the share."
 
 [[evidence]]
 id = "counted-and-share"
 at = "lines:146-161"
-from = ["spec.verification#heading:## Counted Lines", "spec.verification#heading:## Claim Coverage"]
+from = [
+  "spec.extensions.assess#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Claim Coverage",
+]
 note = "Counted lines of a range are those that are not blank; a share of no counted lines is zero."
 
 [[evidence]]
 id = "claim-coverage-lines"
 at = "lines:163-281"
-from = ["spec.verification#heading:## Claim Coverage", "spec.verification#heading:## Counted Lines"]
+from = [
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Counted Lines",
+]
 note = "Gives every line of the present version the status of the entries covering it; a claimed part that cannot be found covers nothing, and blank lines are not counted."
 
 [[evidence]]
 id = "claim-coverage-report"
 at = "lines:266-280"
-from = "spec.verification#heading:## Claim Coverage"
+from = "spec.extensions.assess#heading:## Claim Coverage"
 note = "The matched share counts matched lines alone."
 
 [meta]

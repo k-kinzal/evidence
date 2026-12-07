@@ -1,0 +1,27 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "spec.extensions.graph"
+subject = "../../../spec/extensions/graph.md"
+visibility = "public"
+
+[[evidence]]
+id = "intro"
+at = "lines:1-6"
+from = [
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.extensions#heading:### Boundary of the Core",
+]
+note = "Top-anchored: the title and the introduction."
+
+[[evidence]]
+id = "output"
+at = "heading:## Output"
+from = ["spec.interfaces#heading:### Output", "spec.interfaces#heading:## Extensions"]
+
+[[evidence]]
+id = "exit-statuses"
+at = "heading:## Exit Statuses"
+from = "spec.interfaces#heading:### Exit Status"
+
+[meta]
+title = "The Graph"
+tags = ["spec"]

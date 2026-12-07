@@ -455,7 +455,7 @@ trust roots; the server computes each client's leaf certificate SHA-256 fingerpr
 - **Principal rules**: `sha256:<64 hex>` (client cert fingerprint), `loopback`, or IPv4/IPv6 CIDR.
 - **Read allowlist** (`with_read_allow`): optional list of principals allowed to connect.
 - **Per-branch write ACL**: exact branch name rules take precedence over wildcard `"*"` rules;
-  read-only daemons (`receive = false`) reject all writes.
+  a read-only peer (`receive = false`) rejects all writes.
 - **Quotas**: per-session `push_bytes` (default 256 MiB) and persisted per-principal
   `peer_bytes` (default 4 GiB), plus a concurrent session cap (32 sessions).
 

@@ -17,16 +17,16 @@ note = "Top-anchored: `evidence assess` is the separately installed Extension `e
 [[evidence]]
 id = "name"
 at = "heading:## Name"
-from = ["spec.verification#lines:1-10", "code.evidence-assess.main#lines:14-48"]
+from = ["spec.extensions.assess#lines:1-13", "code.evidence-assess.main#lines:14-48"]
 note = "The one-line description matches the CLI binary's `about` text."
 
 [[evidence]]
 id = "synopsis"
 at = "heading:## Synopsis"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Coverage as a Check",
-  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.main#lines:14-93",
   "code.evidence-assess.coverage#lines:22-45",
 ]
@@ -37,8 +37,8 @@ id = "description-overview-and-verify"
 at = "lines:27-64"
 from = [
   "agents#heading:### Verification of Evidence Correctness",
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## External Re-examination",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## External Re-examination",
   "code.evidence-assess.lib#lines:218-505",
   "code.evidence.assessment#lines:15-156",
   "schema.asse",
@@ -49,11 +49,11 @@ note = "Describes the three-part model (`verify`, `coverage`, `decision`), `<sub
 id = "description-coverage-and-decision"
 at = "lines:66-87"
 from = [
-  "spec.verification#heading:## Counted Lines",
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Usage Coverage",
-  "spec.verification#heading:## Broad Ranges",
-  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.coverage#lines:47-70",
   "code.evidence-assess.lib#lines:509-565",
 ]
@@ -63,7 +63,7 @@ note = "Stateless `coverage` (claim, `--used`, `--broad`) and stateless `decisio
 id = "description-providers"
 at = "heading:### Decision API Providers"
 from = [
-  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
   "code.evidence-assess.adapter#lines:33-253",
   "test.evidence-assess.unit.adapter#lines:17-148",
   "test.evidence-assess.cli#lines:144-293",
@@ -74,9 +74,9 @@ note = "The provider table of default models, endpoints, and header-only credent
 id = "options"
 at = "lines:108-152"
 from = [
-  "spec.verification#heading:## Coverage as a Check",
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
   "code.evidence-assess.main#lines:20-92",
   "code.evidence-assess.lib#lines:162-216",
 ]
@@ -86,8 +86,8 @@ note = "Global options (`-C`, `--provider`, `--endpoint`, `--model`, `--api-key-
 id = "configuration"
 at = "heading:## Configuration"
 from = [
-  "spec.verification#heading:## Broad Ranges",
-  "spec.verification#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.interfaces#heading:### Layers and Precedence",
   "code.evidence-assess.coverage-config#lines:9-270",
   "test.evidence-assess.records#lines:476-573",
@@ -98,7 +98,7 @@ note = "`[extensions.assess.coverage]`, `[extensions.assess.decision]`, and per-
 id = "exit-status"
 at = "heading:## Exit Status"
 from = [
-  "spec.verification#heading:## Exit Statuses",
+  "spec.extensions.assess#heading:## Exit Statuses",
   "code.evidence-assess.main#lines:95-104",
   "test.evidence-assess.cli#lines:144-377",
 ]
@@ -108,7 +108,7 @@ note = "`0` when all checks pass, `1` when thresholds/broadness/verdicts/refusal
 id = "see-also"
 at = "heading:## See Also"
 from = [
-  "spec.verification#lines:1-10",
+  "spec.extensions.assess#lines:1-13",
   "doc.book.tools.coverage#lines:1",
   "doc.book.tools.citation-assessment#lines:1",
   "doc.reference.evidence-status#lines:1",

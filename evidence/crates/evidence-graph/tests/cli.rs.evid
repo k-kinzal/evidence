@@ -10,6 +10,7 @@ from = [
   "code.evidence.graph",
   "code.evidence-graph.main",
   "spec.interfaces#heading:## Extensions",
+  "spec.extensions.graph",
 ]
 note = "Verifies full graph dump, GQL queries, JSON output and error envelopes, `EVIDENCE_JSON` forwarding, and read-only execution."
 

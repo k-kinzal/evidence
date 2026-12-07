@@ -6,14 +6,14 @@ visibility = "public"
 [[evidence]]
 id = "fixture"
 at = "lines:1-87"
-from = "spec.extensions#heading:## Reconciliation"
+from = "spec.extensions.reconcile#heading:## Registered Working Trees"
 note = "Run the real control and service binaries in an isolated registry and working trees."
 
 [[evidence]]
 id = "knowledge-provenance"
 at = "lines:89-217"
 from = [
-  "spec.extensions#heading:### Decisions and Records",
+  "spec.extensions.reconcile#heading:## Decisions and Records",
   "spec.updating#heading:## Order and Parallelism",
   "spec.freshness#heading:## The State of a Claim",
 ]
@@ -22,20 +22,20 @@ note = "Check periodic acquisition, dependency-order regeneration and its record
 [[evidence]]
 id = "registry-and-scheduling"
 at = "lines:219-284"
-from = "spec.extensions#heading:## Reconciliation"
+from = "spec.extensions.reconcile#heading:## Registered Working Trees"
 note = "Check project registration, exclusion of bare peers and unregistered trees, singleton and restart behavior, early updates, and removal."
 
 [[evidence]]
 id = "peer-sync"
 at = "lines:286-340"
-from = "spec.extensions#heading:### Local Control"
+from = "spec.extensions.reconcile#heading:## Local Control"
 note = "Verify that an explicitly enabled peer sync adopts published evidence, with local-only mode as the default."
 
 [[evidence]]
 id = "subject-schema-findings"
 at = "lines:342-400"
 from = [
-  "spec.extensions#heading:### Decisions and Records",
+  "spec.extensions.reconcile#heading:## Decisions and Records",
   "spec.updating#heading:## Conditions for Adoption",
 ]
 

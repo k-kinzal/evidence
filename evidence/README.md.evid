@@ -57,7 +57,9 @@ from = "manifest.workspace#toml:/workspace/package/license"
 id = "experimental-applications"
 at = "heading:## Experimental applications"
 from = [
-  "spec.extensions#heading:## Experimental Applications",
+  "spec.extensions.wiki#lines:1-10",
+  "spec.extensions.knowledge",
+  "spec.extensions.workbench",
   "manifest.workspace#toml:/workspace/members",
   "manifest.workspace#toml:/workspace/exclude",
   "readme.evidence-gui#heading:# Evidence Workbench",

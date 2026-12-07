@@ -8,8 +8,8 @@ id = "intro"
 at = "lines:1-13"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.main#lines:14-93",
   "manifest.evidence-assess#lines:1-9",
 ]
@@ -19,10 +19,10 @@ note = "Introduces `evidence-assess` and example invocations for `verify`, `cove
 id = "subcommands"
 at = "heading:## Subcommands"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## Coverage as a Check",
-  "spec.verification#heading:## Evaluating Citation Correctness",
-  "spec.verification#heading:## External Re-examination",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## External Re-examination",
   "code.evidence-assess.main#lines:51-93",
   "code.evidence-assess.lib#lines:55-86",
   "code.evidence.assessment#lines:21-133",
@@ -33,8 +33,8 @@ note = "Distinguishes primary policy-driven `verify` (with optional `--record` /
 id = "asse-evaluation-reports"
 at = "lines:32-47"
 from = [
-  "spec.verification#heading:## Assessment Records",
-  "spec.verification#heading:## External Re-examination",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## External Re-examination",
   "code.evidence.assessment#lines:15-668",
   "schema.asse",
   "test.evidence-assess.records#lines:77-402",
@@ -45,7 +45,7 @@ note = "Describes the minimal TOML `.asse` structure (`$schema`, `snapshot`, `de
 id = "decision-api-providers"
 at = "heading:## Decision API Providers"
 from = [
-  "spec.verification#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Evaluators and Credentials",
   "code.evidence-assess.main#lines:20-48",
   "code.evidence-assess.coverage-config#lines:137-222",
   "code.evidence-assess.adapter#lines:33-184",

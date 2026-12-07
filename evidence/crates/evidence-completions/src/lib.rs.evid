@@ -7,7 +7,7 @@ visibility = "public"
 id = "shell-and-script"
 at = "lines:1-36"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence.extension#lines:4-20",
   "code.evidence-completions.evidence-bash#lines:15-20",
   "code.evidence-completions._evidence#lines:17-21",

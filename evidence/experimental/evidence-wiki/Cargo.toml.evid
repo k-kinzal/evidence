@@ -8,7 +8,7 @@ id = "package-name-and-description"
 at = "lines:1-3"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.extensions#heading:## The Wiki",
+  "spec.extensions.wiki#lines:1-10",
 ]
 note = "Names the package `evidence-wiki` after the Extension it builds and describes what the wiki adds: pages, links, categories, search, tables, diagrams, a server with MCP and scheduled agents, and a static site."
 
@@ -26,11 +26,11 @@ id = "dependencies"
 at = "lines:21-36"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Rendering and Safety",
-  "spec.extensions#heading:### Search and Grep",
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
+  "spec.extensions.wiki#heading:## Search and Grep",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
 ]
 note = "The wiki depends on the Core (`evidence`) as a library and on no other part of evidence; the rest serve its own features: pulldown-cmark for Markdown rendering, csv/serde_json/toml for table pages, regex and aho-corasick for grep and mentions, rusqlite for read-only SQL over tables, and tiny_http for the server."
 

@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "package"
 at = "lines:1-9"
-from = ["spec.overview#heading:## Components", "spec.extensions#heading:## Completions"]
+from = ["spec.overview#heading:## Components", "spec.extensions.completions"]
 note = "The `evidence-completions` crate is the completions Extension."
 
 [[evidence]]
@@ -14,7 +14,7 @@ id = "dependencies"
 at = "lines:11-13"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
 ]
 note = "clap parses the shell argument and Core supplies the Extension interface."
 

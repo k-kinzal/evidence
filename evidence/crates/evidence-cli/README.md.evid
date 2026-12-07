@@ -77,7 +77,7 @@ id = "graph-queries"
 at = "heading:## Graph queries"
 from = [
   "spec.model#heading:## The Knowledge Graph",
-  "spec.interfaces#heading:### Commands",
+  "spec.extensions.graph",
   "code.evidence-graph.lib",
   "code.evidence.graph",
   "test.evidence-graph.cli",
@@ -89,7 +89,7 @@ note = "The property graph that `evidence graph` shows and queries: node labels 
 id = "shell-completion"
 at = "heading:## Shell completion"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence-completions.main#lines:9-15",
   "code.evidence-completions.main#lines:17-20",
   "code.evidence-completions.evidence-bash#lines:15-20",

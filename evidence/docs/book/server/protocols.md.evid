@@ -17,7 +17,7 @@ id = "what-travels"
 at = "heading:## The Model: What Travels, and Who Checks It"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "spec.extensions#heading:### Fetching Records",
+  "spec.extensions.daemon#heading:## Fetching Records",
   "code.evidence-ledger.transport.mod",
   "code.evidence.distributed.store#lines:190-209",
   "code.evidence-ledger.record#lines:70-142",
@@ -67,9 +67,9 @@ note = "Pushing to a working copy stores the records in its store, and its next 
 id = "tcp"
 at = "heading:## TCP"
 from = [
-  "spec.extensions#heading:### What the Daemon Serves",
-  "spec.extensions#heading:### Fetching Records",
-  "spec.extensions#heading:### Transport Authentication",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
+  "spec.extensions.daemon#heading:## Fetching Records",
+  "spec.extensions.daemon#heading:## Transport Authentication",
   "code.evidence-ledger.transport.mod",
   "code.evidence.distributed.mod#lines:76-131",
   "test.evidence-daemon.cli#lines:187-213",
@@ -90,7 +90,8 @@ note = "Any other URL containing `://` is refused with `unsupported peer URL`, a
 id = "choosing"
 at = "heading:## Choosing"
 from = [
-  "spec.extensions#heading:## The Daemon",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-ledger.transport.mod",
   "doc.book.distributed.maintaining#heading:## Setting Up the Shared Peer",
 ]

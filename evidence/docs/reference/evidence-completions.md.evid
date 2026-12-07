@@ -7,7 +7,7 @@ visibility = "public"
 id = "intro"
 at = "lines:1-4"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "spec.interfaces#heading:## Extensions",
   "code.evidence-cli.extensions#lines:15-29",
   "doc.reference.extensions#lines:1",
@@ -17,20 +17,20 @@ note = "Top-anchored: the title and the note that `evidence completions` is the 
 [[evidence]]
 id = "name"
 at = "heading:## Name"
-from = ["spec.extensions#heading:## Completions", "code.evidence-completions.main#lines:9-15"]
+from = ["spec.extensions.completions", "code.evidence-completions.main#lines:9-15"]
 note = "The one-line description is the program's clap `about` text."
 
 [[evidence]]
 id = "synopsis"
 at = "heading:## Synopsis"
-from = ["spec.extensions#heading:## Completions", "code.evidence-completions.main#lines:9-15"]
+from = ["spec.extensions.completions", "code.evidence-completions.main#lines:9-15"]
 note = "The one required argument is the shell, `bash`, `zsh`, or `fish`, as the spec and the argument declaration define."
 
 [[evidence]]
 id = "description"
 at = "lines:16-34"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence-completions.evidence-bash#lines:1-14",
   "code.evidence-completions.evidence-bash#lines:22-28",
   "code.evidence-completions.evidence-bash#lines:29-36",
@@ -50,7 +50,7 @@ note = "The script holds no command list and asks `--list-cmds`, `config --list-
 id = "extension-hooks"
 at = "heading:### Extension Hooks"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence-completions.evidence-bash#lines:15-20",
   "code.evidence-completions._evidence#lines:17-21",
   "code.evidence-completions.evidence-fish#lines:23-29",
@@ -60,14 +60,14 @@ note = "A command not listed by `--list-cmds=builtins` is handed to `_evidence_N
 [[evidence]]
 id = "options"
 at = "heading:## Options"
-from = ["spec.extensions#heading:## Completions", "code.evidence-completions.main#lines:9-15"]
+from = ["spec.extensions.completions", "code.evidence-completions.main#lines:9-15"]
 note = "The shell is a required value enum, and clap's `version` adds `-h`/`-V`."
 
 [[evidence]]
 id = "configuration"
 at = "heading:## Configuration"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence-completions.main#lines:17-20",
   "code.evidence-cli.extensions#lines:90-158",
   "code.evidence-cli.extensions#lines:160-183",
@@ -78,7 +78,7 @@ note = "The program only prints a bundled script and the scripts only ask the bi
 id = "output"
 at = "heading:## Output"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence-completions.main#lines:17-20",
   "code.evidence-completions._evidence#lines:1",
   "code.evidence-completions.evidence-fish#lines:48",
@@ -90,7 +90,7 @@ note = "The script is printed verbatim from the bundled file; the registrations 
 id = "exit-status"
 at = "heading:## Exit Status"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence-completions.main#lines:9-15",
   "test.evidence-completions.cli#lines:54-67",
 ]
@@ -100,7 +100,7 @@ note = "Any other shell is a usage error with status 2, per the spec, the argume
 id = "examples"
 at = "heading:## Examples"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence-completions.evidence-bash#lines:15-20",
   "code.evidence-completions.evidence-bash#lines:29-36",
   "code.evidence-completions.evidence-bash#lines:38-45",
@@ -114,7 +114,7 @@ note = "Loading each shell's script and an `_evidence_wiki` hook; the candidates
 id = "see-also"
 at = "heading:## See Also"
 from = [
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "doc.reference.setup#lines:1",
   "doc.reference.extensions#lines:1",
   "doc.book.customizing.extensions#lines:1",

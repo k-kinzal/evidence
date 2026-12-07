@@ -35,7 +35,7 @@ from = [
   "spec.interfaces#heading:### Placeholders",
   "spec.interfaces#heading:### Claims and Citations",
   "spec.interfaces#heading:### Durations",
-  "spec.verification#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Claim Coverage",
   "code.evidence.format.evid#lines:1078-1134",
   "code.evidence.format.template#lines:1-23",
 ]
@@ -185,8 +185,8 @@ note = "`update` fetches records from the configured peers before updating; `--d
 id = "serve-a-peer"
 at = "heading:## Serve a Peer"
 from = [
-  "spec.extensions#heading:## The Daemon",
-  "spec.extensions#heading:### Pushing Records",
+  "spec.extensions.daemon#heading:## What the Daemon Serves",
+  "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-daemon.main#lines:1-18",
   "code.evidence-ledger.transport.mod",
   "code.evidence-daemon.lib",
@@ -198,10 +198,10 @@ note = "The daemon Extension serves the project of its directory on `--listen`, 
 id = "measure-and-assess"
 at = "heading:## Measure and Assess"
 from = [
-  "spec.verification#heading:## Claim Coverage",
-  "spec.verification#heading:## Usage Coverage",
-  "spec.verification#heading:## Broad Ranges",
-  "spec.verification#heading:## Evaluating Citation Correctness",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.main#lines:14-49",
   "code.evidence-assess.main#lines:51-93",
   "test.evidence-assess.coverage#lines:90-109",
@@ -213,9 +213,9 @@ note = "`assess coverage` with `--lines`, `--used --from`, and `--broad`, `asses
 id = "publish-a-wiki"
 at = "heading:## Publish a Wiki"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:#### Setting Up a Wiki",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## Setting Up a Wiki",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
   "code.evidence-wiki.main#lines:52-86",
   "code.evidence-wiki.main#lines:246-290",
   "test.evidence-wiki.cli#lines:35-160",
@@ -243,7 +243,7 @@ id = "maintenance"
 at = "heading:## Maintenance"
 from = [
   "spec.ledger#heading:## The Object Store",
-  "spec.extensions#heading:## Completions",
+  "spec.extensions.completions",
   "code.evidence.distributed.inspect#lines:518-548",
   "code.evidence-cli.commands#lines:139-159",
   "code.evidence-cli.extensions#lines:90-158",
@@ -261,7 +261,7 @@ from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "spec.verification#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Assessment Records",
   "code.evidence.workspace#lines:158-234",
   "code.evidence.layout#lines:115-131",
   "code.evidence.layout#lines:277-285",

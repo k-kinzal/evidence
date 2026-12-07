@@ -7,8 +7,8 @@ visibility = "public"
 id = "front-matter-and-purpose"
 at = "lines:1-9"
 from = [
-  "spec.extensions#heading:#### Skills",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:### Skills",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
 ]
 note = "Declares the skill for `stale` and `uncited` pages."
 
@@ -16,7 +16,7 @@ note = "Declares the skill for `stale` and `uncited` pages."
 id = "pages-to-refresh"
 at = "heading:## 1. Pages to refresh"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
   "spec.freshness#heading:## The State of a Pair",
 ]
 note = "Takes stale and uncited pages from the report, broken before stale before uncited, three by default."
@@ -27,7 +27,7 @@ at = "heading:## 2. Stale or broken: understand why"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
-  "spec.extensions#heading:### Maintenance by Agents",
+  "spec.extensions.wiki#heading:## Maintenance by Agents",
 ]
 note = "Acts on the reasons the Core gives for a state: a changed source, a claim never pinned, a part that moved (with the suggested new place), a missing reference, or a failed production that belongs to the source. The agent edits but does not pin on its own."
 
@@ -35,7 +35,7 @@ note = "Acts on the reasons the Core gives for a state: a changed source, a clai
 id = "uncited-articles"
 at = "heading:## 3. Uncited articles: add claims"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
   "spec.model#heading:## Claims and Citations",
 ]
 note = "Adds citations of the sources of factual sections; navigation needs none."
@@ -43,7 +43,7 @@ note = "Adds citations of the sources of factual sections; navigation needs none
 [[evidence]]
 id = "check"
 at = "heading:## 4. Check"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "Reads the status and the report again and reports what is still stale or unpinned."
 
 [meta]

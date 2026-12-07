@@ -7,23 +7,23 @@ visibility = "public"
 id = "module-header"
 at = "lines:1-24"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
 ]
 note = "The server: the wiki over HTTP, re-read when files change, with a JSON API, MCP, and the scheduler; meant for one machine, refusing foreign Host headers and requiring JSON POSTs from the same origin for anything that runs."
 
 [[evidence]]
 id = "max-body"
 at = "lines:26-27"
-from = "spec.extensions#heading:### The Server's Security Model"
+from = "spec.extensions.wiki#heading:## The Server's Security Model"
 note = "Request bodies are limited to 8 MiB."
 
 [[evidence]]
 id = "serve-state"
 at = "lines:29-46"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:### The Scheduler",
 ]
 note = "Options of serve and the state shared by the request threads: the wiki, change checks, the cached report, the scheduler, and whether it listens on loopback."
 
@@ -31,9 +31,9 @@ note = "Options of serve and the state shared by the request threads: the wiki, 
 id = "refresh-and-report"
 at = "lines:48-99"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:#### The Scheduler",
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:### The Scheduler",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
 ]
 note = "Re-reads changed files, checking at most once a second and in full at least once a minute, hands a changed agent list to the scheduler, and caches the maintenance report per fingerprint."
 
@@ -41,9 +41,9 @@ note = "Re-reads changed files, checking at most once a second and in full at le
 id = "serve"
 at = "lines:101-179"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:### The Server's Security Model",
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
+  "spec.extensions.wiki#heading:### The Scheduler",
   "spec.model#heading:## Confidentiality",
 ]
 note = "Listens on the configured address (127.0.0.1:4000 by default), starts the scheduler with EVIDENCE_WIKI_URL and EVIDENCE_WIKI_MCP, and answers requests on worker threads.  Deviates: when listening on another interface, the content of confidential knowledge is served to anyone who can reach it."
@@ -52,58 +52,58 @@ note = "Listens on the configured address (127.0.0.1:4000 by default), starts th
 id = "html-headers"
 at = "lines:181-201"
 from = [
-  "spec.extensions#heading:### Rendering and Safety",
-  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
 ]
 note = "Every reply is sent without sniffing; HTML pages carry the Content Security Policy including frame-ancestors, which only the server can send, and no referrer."
 
 [[evidence]]
 id = "asset-reply"
 at = "lines:203-217"
-from = "spec.extensions#heading:### Rendering and Safety"
+from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "Serves an embedded asset; versioned library paths are cached for good."
 
 [[evidence]]
 id = "json-replies"
 at = "lines:219-229"
-from = "spec.extensions#heading:### Static Site and Server"
+from = "spec.extensions.wiki#heading:## Static Site and Server"
 note = "JSON and error replies of the API."
 
 [[evidence]]
 id = "mime"
 at = "lines:231-255"
-from = "spec.extensions#heading:### Rendering and Safety"
+from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "Content types of served files; HTML, XML, and Markdown are sent as plain text so no file can run script on the wiki's origin."
 
 [[evidence]]
 id = "request-parsing"
 at = "lines:257-277"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
 ]
 note = "Decodes query parameters and reads request headers."
 
 [[evidence]]
 id = "host-and-origin-checks"
 at = "lines:279-311"
-from = "spec.extensions#heading:### The Server's Security Model"
+from = "spec.extensions.wiki#heading:## The Server's Security Model"
 note = "While on loopback, accepts only a Host of localhost, 127.0.0.1, or ::1; an Origin, when present, must name the server's own host and port."
 
 [[evidence]]
 id = "route-guards"
 at = "lines:313-360"
-from = "spec.extensions#heading:### The Server's Security Model"
+from = "spec.extensions.wiki#heading:## The Server's Security Model"
 note = "Refuses unexpected Hosts with 403; a POST must have Content-Type application/json from the same origin and a body within the limit; GET /mcp answers 405; other methods than GET and HEAD are refused."
 
 [[evidence]]
 id = "route-pages-and-api"
 at = "lines:363-419"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:### Search and Grep",
-  "spec.extensions#heading:#### The Maintenance Report",
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## Search and Grep",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+  "spec.extensions.wiki#heading:### The Scheduler",
 ]
 note = "Serves the home page, listings, categories, tags, search page, maintenance report, agents page, browser search index, and the JSON API for version, search, check, pages, and agents."
 
@@ -111,9 +111,9 @@ note = "Serves the home page, listings, categories, tags, search page, maintenan
 id = "route-assets-pages-history"
 at = "lines:420-450"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:### Pages",
-  "spec.extensions#heading:### Rendering and Safety",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## Pages",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
 ]
 note = "Serves embedded assets, each page and its history by evidence ID, and a page with its text through the API."
 
@@ -121,8 +121,8 @@ note = "Serves embedded assets, each page and its history by evidence ID, and a 
 id = "route-logs-and-files"
 at = "lines:451-472"
 from = [
-  "spec.extensions#heading:### Rendering and Safety",
-  "spec.extensions#heading:#### The Scheduler",
+  "spec.extensions.wiki#heading:## Rendering and Safety",
+  "spec.extensions.wiki#heading:### The Scheduler",
   "spec.model#heading:## Confidentiality",
 ]
 note = "With agent execution enabled, the server returns an agent log. The file route serves files linked by published pages and applies the sandbox policy to downloads."
@@ -131,8 +131,8 @@ note = "With agent execution enabled, the server returns an agent log. The file 
 id = "post-mcp"
 at = "lines:477-489"
 from = [
-  "spec.extensions#heading:#### Tools for Agents",
-  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions.wiki#heading:### Tools for Agents",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
 ]
 note = "Answers MCP JSON-RPC messages posted to /mcp, a batch in order, after re-reading changed files."
 
@@ -140,8 +140,8 @@ note = "Answers MCP JSON-RPC messages posted to /mcp, a batch in order, after re
 id = "post-query"
 at = "lines:490-514"
 from = [
-  "spec.extensions#heading:### Static Site and Server",
-  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions.wiki#heading:## Static Site and Server",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
 ]
 note = "Runs one read-only SQL statement over table pages posted to /api/query."
 
@@ -149,15 +149,15 @@ note = "Runs one read-only SQL statement over table pages posted to /api/query."
 id = "post-agent-run"
 at = "lines:515-528"
 from = [
-  "spec.extensions#heading:#### The Scheduler",
-  "spec.extensions#heading:### The Server's Security Model",
+  "spec.extensions.wiki#heading:### The Scheduler",
+  "spec.extensions.wiki#heading:## The Server's Security Model",
 ]
 note = "Starts a configured agent on request, the only request with an effect."
 
 [[evidence]]
 id = "unit-tests"
 at = "lines:531-533"
-from = "spec.extensions#heading:### The Server's Security Model"
+from = "spec.extensions.wiki#heading:## The Server's Security Model"
 note = "The server's unit tests live in tests/server.rs."
 
 [meta]

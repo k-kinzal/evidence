@@ -6,39 +6,39 @@ visibility = "public"
 [[evidence]]
 id = "module-header"
 at = "lines:1-13"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "The maintenance report: every finding names the skill that fixes it, and the report is the same for the same files so an agent can compare it before and after its work."
 
 [[evidence]]
 id = "report"
 at = "lines:15-48"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "The report: a summary, the actions, and one list per kind of finding."
 
 [[evidence]]
 id = "summary-and-action"
 at = "lines:50-78"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "Counts of pages by kind, and an action naming a finding, the skill that handles it, how many, and what it means."
 
 [[evidence]]
 id = "finding-types"
 at = "lines:80-177"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "The entries of each finding: evidence-file problems, wanted and ambiguous names, stale pages with state and reasons, outdated categories, term candidates, and unlinked mentions, with page references."
 
 [[evidence]]
 id = "check-summary-and-problems"
 at = "lines:179-209"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "Counts the visible pages by kind and reports the evidence files the Core cannot read."
 
 [[evidence]]
 id = "check-wanted-and-ambiguous"
 at = "lines:211-250"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
-  "spec.extensions#heading:### Names and Links",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Names and Links",
 ]
 note = "Links whose name matches no page (and are not attachments) become wanted pages with the pages linking to them; wiki links not by ID whose name matches several pages equally well are reported as ambiguous."
 
@@ -46,9 +46,9 @@ note = "Links whose name matches no page (and are not attachments) become wanted
 id = "check-stale"
 at = "lines:249-282"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
   "spec.freshness#heading:## The State of a Pair",
-  "spec.extensions#heading:### Evidence on a Page",
+  "spec.extensions.wiki#heading:## Evidence on a Page",
 ]
 note = "Visible pages whose state, as the Core reports it, is worse than due, with their first reasons, most severe first."
 
@@ -56,72 +56,78 @@ note = "Visible pages whose state, as the Core reports it, is worse than due, wi
 id = "check-unpaired-and-categories"
 at = "lines:284-322"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
-  "spec.extensions#heading:### Categories",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Categories",
 ]
 note = "Unpaired Markdown files, wanted categories with their members, and category pages whose text does not link to every visible member."
 
 [[evidence]]
 id = "check-unused-terms-mentions"
 at = "lines:324-347"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "Pages outside the pages directory that nothing links to, reads, or cites, and the term-candidate and unlinked-mention findings with their thresholds."
 
 [[evidence]]
 id = "check-orphans-uncategorized-uncited"
 at = "lines:349-379"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "Markdown pages other than the home page that nothing links to and in no category; articles in no category; articles in the pages directory with neither claims nor a command producing them; then the actions and their total."
 
 [[evidence]]
 id = "sorted-wanted"
 at = "lines:381-386"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "Orders wanted names by how many pages name them, then by name, keeping at most the limit."
 
 [[evidence]]
 id = "actions"
 at = "lines:388-479"
 from = [
-  "spec.extensions#heading:#### The Maintenance Report",
-  "spec.extensions#heading:#### Skills",
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+  "spec.extensions.wiki#heading:### Skills",
 ]
 note = "One action per kind of finding present, most important first, each naming the skill that handles it."
 
 [[evidence]]
 id = "unpaired"
 at = "lines:481-515"
-from = ["spec.extensions#heading:#### The Maintenance Report", "spec.extensions#heading:### Pages"]
+from = [
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Pages",
+]
 note = "Markdown files in the pages directory without an evidence file."
 
 [[evidence]]
 id = "term-patterns"
 at = "lines:517-530"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "Patterns that make a word look like a term: acronym, capitalized phrase, run of katakana or kanji."
 
 [[evidence]]
 id = "term-candidates"
 at = "lines:532-597"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "Words emphasized as strong or matching the term patterns that occur on at least term_pages visible Markdown pages and resolve to no page, ranked by signal and number of pages."
 
 [[evidence]]
 id = "unlinked-mentions"
 at = "lines:599-654"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "Titles and aliases of at least mention_chars characters that occur in another visible Markdown page without a link to their page, with the first line."
 
 [[evidence]]
 id = "word-bounded"
 at = "lines:656-665"
-from = "spec.extensions#heading:#### The Maintenance Report"
+from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "A Latin name counts as a mention only where it does not continue into a longer word; other scripts have no word boundaries."
 
 [[evidence]]
 id = "tests"
 at = "lines:667-677"
-from = ["spec.extensions#heading:#### The Maintenance Report", "code.evidence-wiki.check#lines:656-665"]
+from = [
+  "spec.extensions.wiki#heading:### The Maintenance Report",
+  "code.evidence-wiki.check#lines:656-665",
+]
 note = "Unit test: word boundaries for Latin and non-Latin text."
 
 [meta]
