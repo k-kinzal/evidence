@@ -164,6 +164,15 @@ fn graph_projects_typed_values_and_keeps_columns_with_no_matches() {
         })
     );
 
+    p.cmd(&[empty])
+        .assert()
+        .success()
+        .stdout("digraph evidence {\n}\n");
+    p.cmd(&["MATCH (n:Evidence) WHERE false RETURN n.id AS id"])
+        .assert()
+        .success()
+        .stdout("id\n");
+
     let node = "MATCH (n:Evidence {id: 'note'})";
     let raw = p.json(&[node]);
     let nodes = raw["graph"]["nodes"].as_array().unwrap();

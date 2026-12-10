@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 use clap::Parser;
 use evidence::Extension as _;
-use evidence_graph::{Graph, GraphRequest, JSON_VERSION, render_text};
+use evidence_graph::{Graph, GraphRequest, JSON_VERSION, render_query_text};
 use serde_json::json;
 
 #[derive(Debug, Parser)]
@@ -26,8 +26,13 @@ struct Args {
     query: Option<String>,
 }
 
-fn run(args: Args) -> anyhow::Result<()> {
-    let report = Graph.call(&args.directory, GraphRequest { query: args.query })?;
+fn run(args: &Args) -> anyhow::Result<()> {
+    let report = Graph.call(
+        &args.directory,
+        GraphRequest {
+            query: args.query.clone(),
+        },
+    )?;
     let mut stderr = std::io::stderr().lock();
     for warning in &report.warnings {
         writeln!(stderr, "warning: {warning}")?;
@@ -41,7 +46,7 @@ fn run(args: Args) -> anyhow::Result<()> {
         serde_json::to_writer_pretty(&mut stdout, &envelope)?;
         writeln!(stdout)?;
     } else {
-        render_text(&report, &mut stdout)?;
+        render_query_text(&report, args.query.as_deref(), &mut stdout)?;
     }
     Ok(())
 }
@@ -49,7 +54,7 @@ fn run(args: Args) -> anyhow::Result<()> {
 fn main() -> ExitCode {
     let args = Args::parse();
     let json = args.json;
-    match run(args) {
+    match run(&args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             if json {

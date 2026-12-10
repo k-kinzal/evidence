@@ -37,13 +37,44 @@ impl Extension for Graph {
 
 /// Formats `report` as Graphviz DOT or a tab-separated projection table.
 pub fn render_text(report: &GraphReport, out: &mut impl Write) -> Result<()> {
+    render_query_text(report, None, out)
+}
+
+/// Formats a query result, using its projection to distinguish empty graphs from scalar tables.
+pub fn render_query_text(
+    report: &GraphReport,
+    query: Option<&str>,
+    out: &mut impl Write,
+) -> Result<()> {
+    use frogql::syntax::{expr::Expr, query::ReturnItem};
+    let graph_projection = if report.result.as_ref().is_some_and(|t| t.rows.is_empty())
+        && let Some(query) = query
+    {
+        frogql::compile_query_with_diagnostics(query)
+            .map_err(|e| anyhow::anyhow!("{e}"))?
+            .query
+            .returns
+            .is_some_and(|items| {
+                items.iter().any(|item| {
+                    matches!(
+                        item,
+                        ReturnItem::Expr {
+                            expr: Expr::Var(_),
+                            ..
+                        }
+                    )
+                })
+            })
+    } else {
+        false
+    };
     let GraphReport {
         nodes,
         edges,
         result: table,
         ..
     } = report;
-    if table.is_none() || !nodes.is_empty() {
+    if table.is_none() || !nodes.is_empty() || graph_projection {
         writeln!(out, "digraph evidence {{")?;
         for node in nodes {
             writeln!(

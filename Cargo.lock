@@ -783,6 +783,7 @@ dependencies = [
  "assert_cmd",
  "clap",
  "evidence",
+ "frogql",
  "predicates",
  "serde",
  "serde_json",
