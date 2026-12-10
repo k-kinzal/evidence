@@ -266,7 +266,12 @@ impl Project {
                 Ok(pairs) => out.extend(pairs.into_iter().map(|p| (p, None))),
                 Err(Error::NotFound(_)) => {
                     let path = self.cwd.join(target);
-                    let path = std::fs::canonicalize(&path).unwrap_or(path);
+                    let path = std::fs::canonicalize(&path).map_err(|e| match e.kind() {
+                        std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory => {
+                            Error::NotFound(target.clone())
+                        }
+                        _ => Error::io(&path, e),
+                    })?;
                     let inside = self.ws.pairs().iter().find_map(|p| {
                         let rel = path.strip_prefix(&p.subject_path).ok()?;
                         (p.subject_path.is_dir() && !rel.as_os_str().is_empty())
