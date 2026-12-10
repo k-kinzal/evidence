@@ -81,7 +81,7 @@ at = "heading:## Removing Knowledge"
 from = [
   "spec.ledger#heading:## Immutability",
   "code.evidence.distributed.inspect#lines:183-249",
-  "code.evidence.workspace#lines:459-497",
+  "code.evidence.workspace#lines:512-550",
   "code.evidence.status#lines:419-494",
   "test.evidence-cli.distributed#lines:244-306",
 ]

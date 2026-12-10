@@ -627,7 +627,9 @@ impl Project {
         for (_, path) in self.layout.config().files() {
             stamp(path);
         }
-        let mut dirs = std::collections::BTreeSet::new();
+        for directory in &self.ws.discovery_dirs {
+            stamp(directory);
+        }
         for pair in self.ws.pairs() {
             stamp(&pair.evid_path);
             stamp(&pair.subject_path);
@@ -649,12 +651,6 @@ impl Project {
             {
                 stamp(&path);
             }
-            if let Some(dir) = pair.evid_path.parent() {
-                dirs.insert(dir.to_path_buf());
-            }
-        }
-        for dir in &dirs {
-            stamp(dir);
         }
         hasher.finish()
     }

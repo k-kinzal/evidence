@@ -167,6 +167,7 @@ pub(crate) struct Workspace {
     by_subject_path: HashMap<PathBuf, usize>,
     by_evid_path: HashMap<PathBuf, usize>,
     definitions: HashMap<PathBuf, ObjectId>,
+    pub(crate) discovery_dirs: Vec<PathBuf>,
     /// Problems found while loading (parse errors, duplicate ids, unknown references, cycles).
     pub(crate) diagnostics: Vec<Diagnostic>,
 }
@@ -185,6 +186,7 @@ impl Workspace {
             by_subject_path: HashMap::new(),
             by_evid_path: HashMap::new(),
             definitions: HashMap::new(),
+            discovery_dirs: Vec::new(),
             diagnostics: Vec::new(),
         })
     }
@@ -236,9 +238,13 @@ impl Workspace {
         });
 
         let mut paths = Vec::new();
+        let mut directories = Vec::new();
         for entry in builder.build() {
             let entry = entry.map_err(|e| Error::Invalid(format!("walking project: {e}")))?;
             let path = entry.path();
+            if entry.file_type().is_some_and(|t| t.is_dir()) {
+                directories.push(path.to_path_buf());
+            }
             if entry.file_type().is_some_and(|t| t.is_file())
                 && path
                     .file_name()
@@ -248,7 +254,9 @@ impl Workspace {
                 paths.push(path.to_path_buf());
             }
         }
-        Self::from_paths(layout, &paths)
+        let mut workspace = Self::from_paths(layout, &paths)?;
+        workspace.discovery_dirs = directories;
+        Ok(workspace)
     }
 
     /// Source bytes used to parse this definition.

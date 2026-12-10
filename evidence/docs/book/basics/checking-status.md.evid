@@ -50,8 +50,8 @@ from = [
   "code.evidence.format.diagnostic#lines:27-45",
   "code.evidence.validate#lines:93-102",
   "code.evidence.validate#lines:126-144",
-  "code.evidence.workspace#lines:459-497",
-  "code.evidence.workspace#lines:499-589",
+  "code.evidence.workspace#lines:512-550",
+  "code.evidence.workspace#lines:552-647",
   "code.evidence.format.template#lines:42-68",
   "test.evidence-cli.cli#lines:298-346",
 ]
