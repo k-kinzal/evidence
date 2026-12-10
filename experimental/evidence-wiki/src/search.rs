@@ -222,7 +222,14 @@ fn snippet(text: &str, terms: &[String]) -> Option<(String, usize)> {
         for t in terms {
             if let Some(pos) = lower.find(t.as_str()) {
                 // Positions in `lower` may differ from `line` for some scripts; work in chars.
-                let before = lower[..pos].chars().count();
+                let mut folded_offset = 0;
+                let before = line
+                    .chars()
+                    .take_while(|c| {
+                        folded_offset += c.to_lowercase().map(char::len_utf8).sum::<usize>();
+                        folded_offset <= pos
+                    })
+                    .count();
                 let chars: Vec<char> = line.chars().collect();
                 let start = before.saturating_sub(60);
                 let end = (before + t.chars().count() + 100).min(chars.len());
