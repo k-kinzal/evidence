@@ -476,12 +476,18 @@ fn claim_changes(record: &Record, old: &str, new: &str) -> Vec<String> {
             let key = entry.key();
             match &entry.at {
                 Some(selector) => {
-                    let a = selector.resolve(old).ok();
-                    let b = selector.resolve(new).ok();
+                    let a = selector
+                        .resolve_with_content(old)
+                        .ok()
+                        .map(|(_, text)| text);
+                    let b = selector
+                        .resolve_with_content(new)
+                        .ok()
+                        .map(|(_, text)| text);
                     if a.is_some() && b.is_none() {
                         return Some(format!("{key} selection no longer resolves"));
                     }
-                    if a != b || a.is_some_and(|p| old.get(p.bytes.clone()) != new.get(p.bytes)) {
+                    if a != b {
                         return Some(format!("{key} selection changed"));
                     }
                     None
