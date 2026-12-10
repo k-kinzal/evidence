@@ -130,6 +130,12 @@ pub(crate) fn diff(layout: &Layout, left: &str, right: Option<&str>) -> Result<D
 fn spec(text: &str) -> (&str, Option<&str>, Option<&str>) {
     let (text, version) = text
         .rsplit_once('@')
+        .filter(|(left, version)| {
+            !left.contains(':') || {
+                let digest = version.strip_prefix("sha256:").unwrap_or(version);
+                !digest.is_empty() && digest.bytes().all(|b| b.is_ascii_hexdigit())
+            }
+        })
         .map_or((text, None), |(id, version)| (id, Some(version)));
     let (id, path) = text
         .split_once(':')
