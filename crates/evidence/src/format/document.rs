@@ -497,6 +497,8 @@ fn check_template(
     };
     for p in found {
         match p {
+            Placeholder::SingleInputSnapshot
+                if input_names.len() > 1 && input_names.iter().any(|n| n == "snapshot") => {}
             Placeholder::Simple("input") | Placeholder::SingleInputSnapshot
                 if input_names.len() != 1 =>
             {

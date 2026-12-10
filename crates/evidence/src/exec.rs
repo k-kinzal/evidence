@@ -79,6 +79,10 @@ impl RunContext {
                 "input" => path(&self.single_input()?.path),
                 other => return Err(format!("unknown placeholder `{{{other}}}`")),
             }),
+            Placeholder::SingleInputSnapshot if self.inputs.len() > 1 => self
+                .input("snapshot")
+                .map(|i| path(&i.path))
+                .ok_or_else(|| "no input named snapshot".to_owned()),
             Placeholder::SingleInputSnapshot => self.single_input().map(|i| i.snapshot.clone()),
             Placeholder::Input(n) => self
                 .input(n)
