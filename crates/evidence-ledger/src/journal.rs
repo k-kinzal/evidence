@@ -35,6 +35,9 @@ fn crash_point(point: &str) {
 struct Manifest {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     indexes: BTreeMap<PathBuf, Vec<crate::index::Change>>,
+    /// Original directory entry spelling of a case-only rename, indexed by staged name.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    original_names: BTreeMap<String, PathBuf>,
     /// `(staged name, target)` in the order they are applied.
     entries: Vec<(String, PathBuf)>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -49,6 +52,7 @@ pub struct Transaction {
     objects: Option<PathBuf>,
     indexes: BTreeMap<PathBuf, Vec<crate::index::Change>>,
     next_value: usize,
+    original_names: BTreeMap<String, PathBuf>,
     dir: PathBuf,
     entries: Vec<(String, PathBuf)>,
     deletions: Vec<PathBuf>,
@@ -68,6 +72,7 @@ impl Transaction {
             objects: None,
             indexes: BTreeMap::new(),
             next_value: 0,
+            original_names: BTreeMap::new(),
             dir,
             entries: Vec::new(),
             deletions: Vec::new(),
@@ -78,6 +83,7 @@ impl Transaction {
     fn clear_prior_target(&mut self, target: &Path) {
         self.entries.retain(|(name, p)| {
             if p == target {
+                self.original_names.remove(name);
                 let _ = remove_path(&self.dir.join(name));
                 false
             } else {
@@ -169,10 +175,15 @@ impl Transaction {
         }
         let name = format!("entry-{}", self.next_value);
         self.next_value += 1;
+        let alias = same_directory_entry(source, target)?;
         copy_tree(source, &self.dir.join(&name))?;
         self.clear_prior_target(target);
+        if alias {
+            self.original_names.insert(name.clone(), source.to_owned());
+        } else {
+            self.stage_delete(source);
+        }
         self.entries.push((name, target.to_path_buf()));
-        self.stage_delete(source);
         Ok(())
     }
 
@@ -200,6 +211,7 @@ impl Transaction {
             self.entries = parts;
         }
         let manifest = Manifest {
+            original_names: std::mem::take(&mut self.original_names),
             indexes: std::mem::take(&mut self.indexes),
             entries: std::mem::take(&mut self.entries),
             deletions: std::mem::take(&mut self.deletions),
@@ -336,6 +348,12 @@ fn apply(dir: &Path, manifest: &Manifest, faults: bool) -> Result<()> {
         if metadata(&staged)?.is_none() {
             sync_parent(target)?;
             continue;
+        }
+        if let Some(original) = manifest.original_names.get(name)
+            && metadata(original)?.is_some()
+        {
+            remove_path(original)?;
+            sync_parent(original)?;
         }
         place(&staged, target, &dir.join(format!("{name}.previous")))?;
         sync_parent(target)?;
@@ -669,6 +687,51 @@ fn copy_tree(from: &Path, to: &Path) -> Result<()> {
     }
 }
 
+// Distinguish two spellings of one directory entry from two distinct hard links.
+fn same_directory_entry(source: &Path, target: &Path) -> Result<bool> {
+    if source.file_name() == target.file_name() || metadata(target)?.is_none() {
+        return Ok(false);
+    }
+    let parent = |p: &Path| {
+        let dir = p
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
+        fs::canonicalize(dir).map_err(|e| Error::io(dir, e))
+    };
+    let dir = parent(source)?;
+    if dir != parent(target)? {
+        return Ok(false);
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let Some(a) = metadata(source)? else {
+            return Ok(false);
+        };
+        let Some(b) = metadata(target)? else {
+            return Ok(false);
+        };
+        if (a.dev(), a.ino()) != (b.dev(), b.ino()) {
+            return Ok(false);
+        }
+    }
+    #[cfg(not(unix))]
+    if fs::canonicalize(source).map_err(|e| Error::io(source, e))?
+        != fs::canonicalize(target).map_err(|e| Error::io(target, e))?
+    {
+        return Ok(false);
+    }
+    let mut source_found = false;
+    let mut target_found = false;
+    for entry in fs::read_dir(&dir).map_err(|e| Error::io(&dir, e))? {
+        let name = entry.map_err(|e| Error::io(&dir, e))?.file_name();
+        source_found |= source.file_name() == Some(&name);
+        target_found |= target.file_name() == Some(&name);
+    }
+    Ok(!(source_found && target_found))
+}
+
 fn normalize_target(path: &Path) -> PathBuf {
     let mut out = PathBuf::new();
     for component in path.components() {
@@ -735,6 +798,7 @@ mod tests {
         t.stage_bytes(&a, b"new a").unwrap();
         t.stage_bytes(&b, b"new b").unwrap();
         let manifest = Manifest {
+            original_names: BTreeMap::new(),
             indexes: BTreeMap::new(),
             entries: t.entries.clone(),
             deletions: t.deletions.clone(),

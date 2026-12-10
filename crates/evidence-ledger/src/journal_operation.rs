@@ -31,7 +31,7 @@ pub(super) fn provisional(dir: &Path, manifest: &Manifest) -> Result<bool> {
         .entries
         .iter()
         .chain(&manifest.final_entries)
-        .map(|(_, p)| p)
+        .map(|(name, p)| manifest.original_names.get(name).unwrap_or(p))
         .chain(&manifest.deletions)
         .collect();
     for (n, path) in targets.into_iter().enumerate() {
@@ -43,6 +43,13 @@ pub(super) fn provisional(dir: &Path, manifest: &Manifest) -> Result<bool> {
         }
         if metadata(path)?.is_some() {
             let name = format!("file-{n}");
+            if let Some((_, target)) = manifest
+                .entries
+                .iter()
+                .find(|(entry, _)| manifest.original_names.get(entry) == Some(path))
+            {
+                restore.original_names.insert(name.clone(), target.clone());
+            }
             restore.entries.push((name, path.clone()));
         } else {
             restore.deletions.push(path.clone());

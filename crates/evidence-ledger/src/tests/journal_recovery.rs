@@ -15,6 +15,7 @@ fn replayed_deletions_tolerate_a_target_that_is_already_absent() {
     let journal_note = dir.path().join("journal/README.txt");
     std::fs::write(&journal_note, b"operator note").unwrap();
     let manifest = Manifest {
+        original_names: BTreeMap::new(),
         indexes: BTreeMap::new(),
         entries: transaction.entries.clone(),
         deletions: transaction.deletions.clone(),

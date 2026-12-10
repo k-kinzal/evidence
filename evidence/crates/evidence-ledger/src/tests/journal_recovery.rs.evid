@@ -11,34 +11,34 @@ note = "Imports the journal module under test."
 
 [[evidence]]
 id = "test-committed-deletions-roll-forward"
-at = "lines:5-34"
+at = "lines:5-51"
 from = [
   "spec.ledger#heading:## Atomicity",
-  "code.evidence.journal#lines:257-262",
-  "code.evidence.journal#lines:308-347",
-  "code.evidence.journal#lines:424-473",
+  "code.evidence.journal#lines:288-293",
+  "code.evidence.journal#lines:339-384",
+  "code.evidence.journal#lines:461-510",
 ]
 note = "A committed transaction whose deletions name a file already absent is completed by recovery, leaves unrelated journal files alone, and is no longer pending."
 
 [[evidence]]
 id = "test-directory-replacement-restored-on-failure"
-at = "lines:36-67"
-from = ["spec.ledger#heading:## Atomicity", "code.evidence.journal#lines:566-596"]
+at = "lines:53-84"
+from = ["spec.ledger#heading:## Atomicity", "code.evidence.journal#lines:603-633"]
 note = "A directory being replaced is moved aside and put back when the replacement cannot be moved in, and is replaced whole when it can."
 
 [[evidence]]
 id = "test-lock-released-with-duplicated-descriptor"
-at = "lines:69-81"
+at = "lines:86-98"
 from = [
   "spec.ledger#heading:## Atomicity",
-  "code.evidence.journal#lines:363-391",
-  "code.evidence.journal#lines:498-513",
+  "code.evidence.journal#lines:400-428",
+  "code.evidence.journal#lines:535-550",
 ]
 note = "A second writer is refused until the guard is dropped, even if a duplicate of the lock file descriptor stays open."
 
 [[evidence]]
 id = "test-dependent-adoptions-and-failed-rollback-marker"
-at = "lines:83-131"
+at = "lines:112-160"
 from = [
   "spec.ledger#heading:## Atomicity",
   "code.evidence-ledger.journal-operation#lines:1-262",
