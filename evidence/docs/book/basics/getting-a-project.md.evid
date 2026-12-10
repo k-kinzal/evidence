@@ -24,7 +24,7 @@ from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## The Object Store",
   "agents#heading:#### History",
-  "code.evidence.layout#lines:365-372",
+  "code.evidence.layout#lines:385-392",
   "code.evidence.project#lines:42-57",
 ]
 note = "A project is the nearest directory upward holding `.evidence/`, which keeps one record per version and the objects with their content, each identifier with its own history and no tree-wide commit."
@@ -35,12 +35,12 @@ at = "heading:## Initializing a Project in a Directory"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:### Global Options",
-  "code.evidence-cli.commands#lines:168-177",
-  "code.evidence.layout#lines:399-410",
-  "code.evidence.layout#lines:365-372",
+  "code.evidence-cli.commands#lines:175-184",
+  "code.evidence.layout#lines:419-430",
+  "code.evidence.layout#lines:385-392",
   "code.evidence.project#lines:86-95",
-  "test.evidence.project#lines:165-185",
-  "test.evidence-cli.cli#lines:282-296",
+  "test.evidence.project#lines:166-186",
+  "test.evidence-cli.cli#lines:285-299",
 ]
 note = "`evidence init` creates an empty `.evidence/`, refuses a directory that already is a project, and a nested directory becomes its own project because discovery stops at the nearest `.evidence/`."
 
@@ -53,9 +53,9 @@ from = [
   "spec.interfaces#heading:### One Subject per File",
   "spec.interfaces#heading:### Keys by Concept",
   "code.evidence.format.evid#lines:1-13",
-  "code.evidence.format.evid#lines:21-65",
-  "code.evidence.workspace#lines:855-859",
-  "test.evidence.project#lines:2071-2187",
+  "code.evidence.format.evid#lines:21-61",
+  "code.evidence.workspace#lines:913-917",
+  "test.evidence.project#lines:2075-2191",
 ]
 note = "A pair is a subject and a sidecar TOML evidence file; only `\"$schema\"` is required, `id` is an optional alias (lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit), `[meta]` is descriptive, and `subject` places the subject elsewhere relative to the evidence file."
 
@@ -65,11 +65,11 @@ at = "heading:### How Evidence Finds Evidence Files"
 from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.workspace#lines:158-234",
-  "code.evidence.workspace#lines:254-366",
+  "code.evidence.workspace#lines:175-259",
+  "code.evidence.workspace#lines:279-419",
   "code.evidence.format.config#lines:85-92",
   "test.evidence.acceptance",
-  "test.evidence.project#lines:1496-1512",
+  "test.evidence.project#lines:1501-1517",
 ]
 note = "Pairs are discovered by walking the project for `.evid` files, skipping hidden paths, `.evidence/`, the content of directory subjects, `.evidenceignore` patterns, and `discovery.ignore`, never `.gitignore`; the CLI has no `add` command."
 
@@ -82,13 +82,13 @@ from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.interfaces#heading:### Keys by Concept",
   "agents#heading:#### Security",
-  "code.evidence.storage_policy#lines:28-62",
-  "code.evidence.storage_policy#lines:94-139",
-  "code.evidence.distributed.mod#lines:152-154",
-  "code.evidence-cli.commands#lines:396-403",
-  "code.evidence-cli.commands#lines:298-316",
-  "test.evidence.project#lines:592-704",
-  "test.evidence-cli.distributed#lines:1140-1194",
+  "code.evidence.storage_policy#lines:29-63",
+  "code.evidence.storage_policy#lines:95-140",
+  "code.evidence.distributed.mod#lines:172-174",
+  "code.evidence-cli.commands#lines:403-410",
+  "code.evidence-cli.commands#lines:305-323",
+  "test.evidence.project#lines:594-707",
+  "test.evidence-cli.distributed#lines:1141-1195",
 ]
 note = "An editable subject is encrypted by default and so reported local-only, since only its record and not its content can be shared; `visibility = \"public\"` permits plaintext, which knowledge computed only from plaintext inherits."
 
@@ -100,12 +100,12 @@ from = [
   "spec.updating#heading:## Updating and Pinning",
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence-cli.commands#lines:221-267",
-  "code.evidence-cli.commands#lines:439-467",
-  "code.evidence.distributed.mod#lines:255-288",
-  "code.evidence.layout#lines:412-427",
+  "code.evidence-cli.commands#lines:228-274",
+  "code.evidence-cli.commands#lines:446-474",
+  "code.evidence.distributed.mod#lines:275-308",
+  "code.evidence.layout#lines:432-447",
   "code.evidence-ledger.local#lines:47-94",
-  "test.evidence.acceptance#lines:688-734",
+  "test.evidence.acceptance#lines:689-735",
 ]
 note = "Pinning records an editable subject's current content as a version, which `evidence log` lists with its kind, time and changed fields, and the first changing operation writes `.evidence/` with its Git rules, objects, and the private project key."
 
@@ -117,15 +117,15 @@ from = [
   "spec.ledger#heading:## Identity",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.interfaces#heading:### Writing Configuration",
-  "code.evidence.distributed.mod#lines:76-81",
-  "code.evidence.distributed.mod#lines:83-131",
-  "code.evidence.distributed.mod#lines:133-135",
-  "code.evidence-cli.commands#lines:33-60",
-  "code.evidence-cli.commands#lines:536-557",
-  "code.evidence-cli.commands#lines:284-354",
-  "test.evidence-cli.distributed#lines:146-188",
-  "test.evidence-cli.distributed#lines:384-445",
-  "test.evidence-cli.cli#lines:1116-1120",
+  "code.evidence.distributed.mod#lines:88-93",
+  "code.evidence.distributed.mod#lines:95-151",
+  "code.evidence.distributed.mod#lines:153-155",
+  "code.evidence-cli.commands#lines:40-67",
+  "code.evidence-cli.commands#lines:558-579",
+  "code.evidence-cli.commands#lines:291-361",
+  "test.evidence-cli.distributed#lines:147-189",
+  "test.evidence-cli.distributed#lines:385-446",
+  "test.evidence-cli.cli#lines:1122-1126",
 ]
 note = "A bare peer from `init --bare` receives records and shared objects by `push`, and `clone` creates a worktree, configures the peer as `origin`, and restores every plaintext subject without running anything, verified against its identity."
 
