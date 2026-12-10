@@ -105,6 +105,12 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
             pair.evid_rel
         )));
     }
+    if evid.starts_with(&subject) || ws.pairs().iter().any(|p| evid.starts_with(&p.subject_path)) {
+        return Err(Error::Invalid(format!(
+            "{} is inside a subject",
+            evid.display()
+        )));
+    }
     let ledger_id = match &opts.id {
         Some(explicit) => {
             if !valid_id(explicit) {
