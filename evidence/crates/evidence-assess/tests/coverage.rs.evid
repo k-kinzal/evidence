@@ -17,8 +17,8 @@ id = "test-project-fixture"
 at = "lines:13-88"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
-  "code.evidence-assess.coverage#lines:47-72",
-  "code.evidence.project#lines:441-444",
+  "code.evidence-assess.coverage#lines:47-78",
+  "code.evidence.project#lines:421-424",
 ]
 note = "A project isolated from the user's configuration and without colors, with helpers for JSON and text output, writing files, pinning through the Core, and a report with one claimed section."
 
@@ -28,7 +28,7 @@ at = "lines:90-109"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Coverage as a Check",
-  "code.evidence-assess.coverage#lines:74-151",
+  "code.evidence-assess.coverage#lines:80-162",
   "code.evidence.coverage#lines:163-167",
 ]
 note = "A matched section's lines are matched and the title uncovered; --min fails with 1 below the backed share and succeeds above it; --lines prints every line with its status."
@@ -49,8 +49,8 @@ at = "lines:151-177"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
-  "code.evidence-assess.coverage#lines:279-441",
-  "code.evidence.project#lines:284-315",
+  "code.evidence-assess.coverage#lines:301-464",
+  "code.evidence.project#lines:256-294",
   "code.evidence.coverage",
 ]
 note = "A whole-subject citation selects every line and is broad, so the narrow share counts only the cited range; a file inside a directory subject is a target; --from restricts the citing entries."
@@ -61,7 +61,7 @@ at = "lines:237-261"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Coverage as a Check",
-  "code.evidence-assess.coverage#lines:279-441",
+  "code.evidence-assess.coverage#lines:301-464",
 ]
 note = "--lines prints every line of a single file, --files adds one row per file, --min applies to the used share over all targets, and --lines over several files only warns."
 
@@ -71,7 +71,7 @@ at = "lines:263-285"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.interfaces#heading:### Output",
-  "code.evidence-assess.coverage#lines:179-277",
+  "code.evidence-assess.coverage#lines:190-299",
 ]
 note = "The total of several pairs is computed over all counted lines together, a directory subject is skipped and reported, and --min applies to the total backed share."
 
