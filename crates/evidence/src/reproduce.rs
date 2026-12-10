@@ -219,10 +219,13 @@ fn reproduce_pair(
     let output = out_dir.join(file_name);
     let cache = tmp.path().join("cache");
     std::fs::create_dir(&cache).map_err(|e| Error::io(&cache, e))?;
+    let root = tmp.path().join("project");
+    copy_worktree(layout.root(), &root)?;
+    let dir = root.join(Path::new(&pair.evid_rel).parent().unwrap_or(Path::new("")));
     let ctx = RunContext {
         id: pair.id.clone(),
-        root: layout.root().to_path_buf(),
-        dir: pair.evid_dir().to_path_buf(),
+        root,
+        dir,
         subject: tmp.path().join("subject"),
         output: output.clone(),
         cache,
@@ -241,6 +244,15 @@ fn reproduce_pair(
     }
 
     let timeout = layout.config().config.execution.timeout.map(|t| t.0);
+    let mut spec = spec;
+    let cwd;
+    if let Some(template) = spec.cwd {
+        cwd = match reproduction_cwd(&ctx, template, layout.root(), tmp.path()) {
+            Ok(path) => path,
+            Err(reason) => return Ok(non_reproducible(prod_name, reason)),
+        };
+        spec.cwd = Some(&cwd);
+    }
     if let Err(err) = exec::run_spec(&ctx, spec, Some(&output), timeout) {
         return Ok(non_reproducible(
             prod_name,
@@ -274,6 +286,32 @@ fn reproduce_pair(
     })
 }
 
+/// Make relative project resources available without giving the command the live worktree.
+fn copy_worktree(root: &Path, destination: &Path) -> Result<()> {
+    use std::fs;
+    let mut pending = vec![(root.to_owned(), destination.to_owned())];
+    while let Some((source, copy)) = pending.pop() {
+        fs::create_dir(&copy).map_err(|e| Error::io(&copy, e))?;
+        for entry in fs::read_dir(&source).map_err(|e| Error::io(&source, e))? {
+            let entry = entry.map_err(|e| Error::io(&source, e))?;
+            let path = entry.path();
+            if crate::layout::reserved_path_name(&entry.file_name())
+                || destination.starts_with(&path)
+            {
+                continue;
+            }
+            let target = copy.join(entry.file_name());
+            let kind = entry.file_type().map_err(|e| Error::io(&path, e))?;
+            if kind.is_dir() {
+                pending.push((path, target));
+            } else if kind.is_file() {
+                fs::copy(&path, target).map_err(|e| Error::io(&path, e))?;
+            }
+        }
+    }
+    Ok(())
+}
+
 fn contains_symlink(path: &Path) -> bool {
     let Ok(meta) = std::fs::symlink_metadata(path) else {
         return true;
@@ -292,4 +330,29 @@ fn contains_symlink(path: &Path) -> bool {
         }
     }
     false
+}
+
+/// Resolve the working directory inside the private workspace, including absolute project paths.
+fn reproduction_cwd(
+    ctx: &RunContext,
+    template: &str,
+    project: &Path,
+    scratch: &Path,
+) -> std::result::Result<String, String> {
+    let canonical = |path: &Path| {
+        path.canonicalize()
+            .map_err(|e| format!("{}: {e}", path.display()))
+    };
+    let requested = canonical(&ctx.dir.join(ctx.expand(template)?))?;
+    let scratch = canonical(scratch)?;
+    let path = if requested.starts_with(&scratch) {
+        requested
+    } else {
+        let relative = requested
+            .strip_prefix(project)
+            .map_err(|_| "working directory is outside the reproduction workspace".to_owned())?;
+        canonical(&ctx.root.join(relative))?
+    };
+    // The command expands cwd along with its other templates. Quote literal braces in this path.
+    Ok(path.to_string_lossy().replace('{', "{{").replace('}', "}}"))
 }

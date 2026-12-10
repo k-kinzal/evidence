@@ -252,3 +252,35 @@ fn open_for_status_and_recovery_handle_committed_and_uncommitted_journals() {
     assert!(committed.exists(), "open_for_status must remain read-only");
     fs::remove_dir_all(&committed).unwrap();
 }
+
+#[test]
+fn reproduction_maps_an_absolute_project_working_directory_into_the_private_copy() {
+    let repo = Repo::new();
+    repo.write("resources/working/draft", "initial");
+    let cwd = repo.root.join("resources/working");
+    repo.write(
+        "result.evid",
+        &format!(
+            r#""$schema" = "{EVID_SCHEMA_URL}"
+id = "result"
+[evidence]
+by = "generate"
+[commands.generate]
+cwd = {cwd}
+run = ["sh", "-c", "printf generated > draft && printf content"]
+stdout = true
+"#,
+            cwd = serde_json::to_string(&cwd).unwrap(),
+        ),
+    );
+    let updated = repo.open().update(&UpdateOptions::default()).unwrap();
+    assert!(!updated.has_failures(), "{updated:?}");
+    repo.write("resources/working/draft", "hand edited");
+
+    let report = repo.open().reproduce(&["result".into()]).unwrap();
+    assert!(report.all_reproduced(), "{report:?}");
+    assert_eq!(
+        fs::read_to_string(cwd.join("draft")).unwrap(),
+        "hand edited"
+    );
+}
