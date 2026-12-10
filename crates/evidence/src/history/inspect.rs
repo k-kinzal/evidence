@@ -77,7 +77,7 @@ pub(crate) fn diff(layout: &Layout, left: &str, right: Option<&str>) -> Result<D
     let a = &wt.records[&ancestor];
     if let Some(right) = right {
         let (other, version, other_path) = spec(right);
-        if other != id || other_path.is_some() && other_path != path {
+        if other != id || other_path != path {
             return Err(Error::Usage(
                 "compare two versions of the same evidence ID and path".into(),
             ));
