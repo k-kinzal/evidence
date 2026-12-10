@@ -20,7 +20,7 @@ from = [
   "spec.extensions.assess#heading:## Evaluators and Credentials",
   "spec.extensions.assess#heading:## Exit Statuses",
   "code.evidence-assess.adapter#lines:147-255",
-  "code.evidence-assess.lib#lines:271-299",
+  "code.evidence-assess.lib#lines:312-340",
 ]
 note = "Verifies that incomplete endpoints/models, missing or malformed credentials, unknown `#entry` selectors, and `#entry` targets passed to `verify` exit with status 2 and write no `.asse` files."
 
@@ -41,7 +41,7 @@ from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence-assess.lib#lines:218-566",
+  "code.evidence-assess.lib#lines:239-647",
   "code.evidence.assessment#lines:21-156",
 ]
 note = "Verifies that `decision` stays stateless, `verify` never batches across pairs, `verify --record` writes self-contained `<subject>.asse` sidecars without HTTP logs or prose excerpts, and `verify --output` writes standalone `.asse` files."
@@ -54,7 +54,7 @@ from = [
   "spec.extensions.assess#heading:## Exit Statuses",
   "agents#heading:#### Security",
   "code.evidence-assess.adapter#lines:257-397",
-  "code.evidence-assess.lib#lines:688-703",
+  "code.evidence-assess.lib#lines:769-784",
 ]
 note = "Verifies OpenAI, Gemini, and Cloudflare Workers AI wire formats, recorded refusals exiting with status 1, and refusal to send confidential excerpts to non-loopback endpoints without `--allow-confidential`."
 
