@@ -1,9 +1,12 @@
 __evidence_complete() {
     local current="${COMP_WORDS[COMP_CWORD]}" cmd="" sub="" word i
+    local directory=.
     for ((i = 1; i < COMP_CWORD; i++)); do
         word=${COMP_WORDS[i]}
         case $word in
-            -C|--directory|--color) ((i++)); continue ;;
+            -C|--directory) ((i++)); directory=${COMP_WORDS[i]}; continue ;;
+            --directory=*) directory=${word#*=}; continue ;;
+            --color) ((i++)); continue ;;
             -*) continue ;;
         esac
         if [[ -z $cmd ]]; then
@@ -46,7 +49,10 @@ __evidence_complete_lines() {
 
 __evidence_complete_paths() {
     compopt -o filenames 2>/dev/null || :
-    __evidence_complete_lines compgen "$1" -- "${COMP_WORDS[COMP_CWORD]}"
+    local candidate
+    while IFS= read -r candidate; do
+        COMPREPLY+=("$candidate")
+    done < <(cd -- "$directory" && compgen "$1" -- "${COMP_WORDS[COMP_CWORD]}")
 }
 
 complete -F __evidence_complete evidence
