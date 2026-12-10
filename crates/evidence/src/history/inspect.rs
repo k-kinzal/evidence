@@ -357,6 +357,9 @@ fn compare(
         return Err(Error::Usage("invalid path inside subject".into()));
     }
     let mut result = parts(a, Some(b));
+    if path.is_some() {
+        result.changes.retain(|field| field != "subject");
+    }
     let objects = wt.store.object_store();
     let read = |record: Option<&Record>| {
         let Some(record) = record.filter(|record| !record.deleted) else {
