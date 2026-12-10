@@ -225,7 +225,11 @@ impl Workspace {
         // repository may contain `.evid` files of its own).
         builder.filter_entry(|entry| {
             let path = entry.path();
-            if path.file_name().is_some_and(|n| n == DIR) {
+            if path.file_name().is_some_and(|n| n == DIR)
+                || entry.depth() > 0
+                    && entry.file_type().is_some_and(|t| t.is_dir())
+                    && path.join(DIR).is_dir()
+            {
                 return false;
             }
             true
