@@ -27,7 +27,7 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "code.evidence.layout#lines:13-18",
-  "code.evidence.layout#lines:412-427",
+  "code.evidence.layout#lines:432-447",
 ]
 note = "Peers exchange records under the Ledger's rules, acquired bytes never travel between them, and local private state is kept out of Git by the ignore rules Evidence writes, as the Ledger and the Git rules implement."
 

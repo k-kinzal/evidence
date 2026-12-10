@@ -31,10 +31,10 @@ from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
   "code.evidence.layout#lines:13-15",
-  "code.evidence.layout#lines:382-397",
-  "code.evidence.layout#lines:399-416",
-  "code.evidence.layout#lines:568-591",
-  "code.evidence.layout#lines:412-427",
+  "code.evidence.layout#lines:402-417",
+  "code.evidence.layout#lines:419-436",
+  "code.evidence.layout#lines:588-611",
+  "code.evidence.layout#lines:432-447",
   "test.evidence-cli.cli",
 ]
 note = "`init` creates an empty `.evidence/`; the first changing operation appends the local-state ignore rules and the `binary -filter -ident` attributes and creates the owner-only `private/` with its own `*` ignore, as `writable`, the Git rules and the project key implement and the protection tests verify."

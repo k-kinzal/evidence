@@ -30,8 +30,8 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-cli.commands#lines:168-177",
   "code.evidence.project#lines:86-95",
-  "code.evidence.layout#lines:399-410",
-  "code.evidence.layout#lines:365-372",
+  "code.evidence.layout#lines:419-430",
+  "code.evidence.layout#lines:385-392",
   "code.evidence.distributed.mod#lines:76-81",
   "code.evidence.distributed.worktree#lines:1836-1845",
   "code.evidence.distributed.mod#lines:255-288",
@@ -58,7 +58,7 @@ at = "heading:## Configuration"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "code.evidence-cli.commands#lines:168-177",
-  "code.evidence.layout#lines:67-199",
+  "code.evidence.layout#lines:68-214",
 ]
 note = "`init` only creates the directory and reads no configuration, so a new project starts from the defaults, the global layer, and the environment."
 
@@ -77,7 +77,7 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence.layout#lines:399-410",
+  "code.evidence.layout#lines:419-430",
   "code.evidence.error#lines:1-22",
   "code.evidence-cli.main#lines:52-67",
 ]

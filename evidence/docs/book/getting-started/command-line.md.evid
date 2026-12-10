@@ -13,7 +13,7 @@ from = [
   "spec.interfaces#heading:## Extensions",
   "code.evidence-cli.cli#lines:8-28",
   "code.evidence-cli.commands#lines:23-32",
-  "code.evidence.layout#lines:365-372",
+  "code.evidence.layout#lines:385-392",
   "code.evidence-cli.extensions#lines:15-29",
   "code.evidence-cli.output#lines:70-80",
   "test.evidence-cli.cli#lines:637-717",

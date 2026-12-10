@@ -17,13 +17,13 @@ note = "The `.evidence` directory name and the Git ignore and attribute rules fo
 
 [[evidence]]
 id = "layers-and-loaded-config"
-at = "lines:26-54"
+at = "lines:26-55"
 from = "spec.interfaces#heading:### Layers and Precedence"
 note = "The configuration layers in order of precedence and the merged configuration with its files."
 
 [[evidence]]
 id = "load-config"
-at = "lines:67-199"
+at = "lines:68-214"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Strict Validation",
@@ -32,7 +32,7 @@ note = "Merges built-in defaults, the global, project, and local files, and envi
 
 [[evidence]]
 id = "layer-paths-and-defaults"
-at = "lines:124-139"
+at = "lines:127-143"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Strict Validation",
@@ -41,43 +41,43 @@ note = "The files of the layers, and a configuration of built-in defaults for in
 
 [[evidence]]
 id = "set-and-paths"
-at = "lines:141-163"
+at = "lines:145-167"
 from = ["spec.interfaces#heading:### Writing Configuration", "spec.interfaces#heading:### Commands"]
 note = "Writes one key to the file of a layer, and reports the files of the layers."
 
 [[evidence]]
 id = "entries-and-origin"
-at = "lines:165-198"
+at = "lines:169-213"
 from = ["spec.interfaces#heading:### Layers and Precedence", "spec.interfaces#heading:### Commands"]
 note = "Lists every effective value with the layer it came from, and looks up one dotted key."
 
 [[evidence]]
 id = "global-config-path"
-at = "lines:289-300"
+at = "lines:296-307"
 from = "spec.interfaces#heading:### Layers and Precedence"
 note = "The global layer: `$EVIDENCE_CONFIG_DIR`, `$XDG_CONFIG_HOME/evidence`, or `~/.config/evidence`."
 
 [[evidence]]
 id = "set-config-value"
-at = "lines:302-354"
+at = "lines:309-374"
 from = "spec.interfaces#heading:### Writing Configuration"
 note = "Sets a value, read as TOML when it parses and as a string otherwise, keeping the file's formatting, and validates the result before writing it."
 
 [[evidence]]
 id = "layout-type"
-at = "lines:356-363"
+at = "lines:376-383"
 from = "spec.overview#heading:## Components"
 note = "A project: its root, configuration, and project key."
 
 [[evidence]]
 id = "discover"
-at = "lines:365-372"
+at = "lines:385-392"
 from = "spec.interfaces#heading:### Global Options"
 note = "The project is the nearest directory upward that contains `.evidence/`."
 
 [[evidence]]
 id = "open"
-at = "lines:375-397"
+at = "lines:395-417"
 from = [
   "spec.interfaces#heading:### Global Options",
   "spec.interfaces#heading:### Strict Validation",
@@ -87,13 +87,13 @@ note = "Opens a project with its configuration, or with built-in defaults, and l
 
 [[evidence]]
 id = "create"
-at = "lines:399-410"
+at = "lines:419-430"
 from = "spec.interfaces#heading:### Commands"
 note = "Creates `.evidence/`, refusing a directory that already is a project."
 
 [[evidence]]
 id = "writable"
-at = "lines:412-427"
+at = "lines:432-447"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
@@ -102,19 +102,19 @@ note = "Before a changing operation: appends the Git rules to `.evidence/.gitign
 
 [[evidence]]
 id = "root-accessors"
-at = "lines:429-442"
+at = "lines:449-462"
 from = "spec.overview#heading:## Components"
 note = "The root, the `.evidence` directory, and the configuration."
 
 [[evidence]]
 id = "object-store"
-at = "lines:444-475"
+at = "lines:464-495"
 from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Confidentiality"]
 note = "The object store in `.evidence/objects` or `store.path`, with encryption and its private index of encrypted objects."
 
 [[evidence]]
 id = "local-directories"
-at = "lines:485-506"
+at = "lines:505-526"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.interfaces#heading:### Placeholders",
@@ -123,36 +123,36 @@ note = "The local history, the per-pair `{cache}` directory, scratch space, and 
 
 [[evidence]]
 id = "project-lock"
-at = "lines:558-565"
+at = "lines:578-585"
 from = ["spec.ledger#heading:## Atomicity", "code.evidence.journal#lines:363-391"]
 note = "Takes the exclusive write lock through the Ledger journal and releases it when the guard is dropped."
 
 [[evidence]]
 id = "project-key"
-at = "lines:568-591"
+at = "lines:588-611"
 from = ["spec.ledger#heading:## Confidentiality", "code.evidence-ledger.local#lines:10-94"]
 note = "Reuses the project key and refuses to replace a missing key when encrypted snapshots exist."
 
 [[evidence]]
 id = "install-git-rules"
-at = "lines:593-604"
+at = "lines:613-624"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "Appends Git rules to existing files, recognizing existing rules with CRLF endings."
 
 [[evidence]]
 id = "test-encrypted-store-rejects-file-in-path"
-at = "lines:650-675"
+at = "lines:670-695"
 from = [
   "spec.ledger#heading:## The Object Store",
   "spec.interfaces#heading:### What Belongs in Configuration",
-  "code.evidence.layout#lines:412-427",
-  "code.evidence.layout#lines:444-475",
+  "code.evidence.layout#lines:432-447",
+  "code.evidence.layout#lines:464-495",
 ]
 note = "Tests that a writable layout with encryption opens the store at `store.path`, and that opening it fails with an I/O error naming the store path, leaving the file in place, when a file occupies a parent of that path."
 
 [[evidence]]
 id = "plain-store"
-at = "lines:392-395"
+at = "lines:412-415"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "Shared snapshots and recovery objects are kept under `objects/public/v1/` and `objects/confidential/v1/`."
 

@@ -196,9 +196,20 @@ impl LoadedConfig {
 
     /// Looks up a dotted key in the merged configuration.
     pub fn get(&self, key: &str) -> Option<serde_json::Value> {
-        key.split('.')
-            .try_fold(&self.explicit, |v, k| v.get(k))
+        toml_edit::Key::parse(key)
+            .ok()?
+            .iter()
+            .try_fold(&self.explicit, |v, k| v.get(k.get()))
             .cloned()
+    }
+}
+
+fn config_key(prefix: &str, segment: &str) -> String {
+    let key = toml_edit::Key::new(segment);
+    if prefix.is_empty() {
+        key.to_string()
+    } else {
+        format!("{prefix}.{key}")
     }
 }
 
@@ -212,11 +223,7 @@ fn merge_json(
     match (target, incoming) {
         (serde_json::Value::Object(dst), serde_json::Value::Object(src)) => {
             for (k, v) in src {
-                let next_key = if prefix.is_empty() {
-                    k.clone()
-                } else {
-                    format!("{prefix}.{k}")
-                };
+                let next_key = config_key(prefix, k);
                 if let Some(existing) = dst.get_mut(k) {
                     merge_json(existing, v, &next_key, source, origins);
                 } else {
@@ -243,7 +250,7 @@ fn record_origins(
     match value {
         serde_json::Value::Object(map) if !map.is_empty() => {
             for (k, v) in map {
-                let key = format!("{prefix}.{k}");
+                let key = config_key(prefix, k);
                 record_origins(&key, v, source, origins);
             }
         }
@@ -277,11 +284,7 @@ fn flatten(prefix: &str, value: &serde_json::Value, out: &mut Vec<(String, serde
     match value {
         serde_json::Value::Object(map) if !map.is_empty() => {
             for (k, v) in map {
-                let key = if prefix.is_empty() {
-                    k.clone()
-                } else {
-                    format!("{prefix}.{k}")
-                };
+                let key = config_key(prefix, k);
                 flatten(&key, v, out);
             }
         }
@@ -327,7 +330,8 @@ fn set_config_value(path: &Path, key: &str, value: &str) -> Result<()> {
         .parse()
         .map_err(|e: toml_edit::TomlError| Error::Config(format!("{}: {e}", path.display())))?;
     let mut parsed = parse_toml_value(value);
-    let parts: Vec<&str> = key.split('.').collect();
+    let keys = toml_edit::Key::parse(key).map_err(|e| Error::Invalid(e.to_string()))?;
+    let parts: Vec<&str> = keys.iter().map(toml_edit::Key::get).collect();
     let Some((last, parents)) = parts.split_last() else {
         return Err(Error::Invalid("empty key".into()));
     };
