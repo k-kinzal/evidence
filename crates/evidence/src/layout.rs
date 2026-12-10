@@ -14,7 +14,7 @@ use crate::error::{Error, Result};
 pub(crate) const DIR: &str = ".evidence";
 pub(crate) const RESERVED_PATH_NAMES: &[&str] = &[DIR, ".git"];
 
-const LOCAL_IGNORE: &[u8] = b"/tmp/\n/cache/\n/private/\n/journal/\n/objects/tmp/\n/objects/blob/\n/objects/tree/\n/objects/sealed/\n/lock\n/config.local.toml\n/distributed/local/\n";
+const LOCAL_IGNORE: &[u8] = b"/tmp/\n/cache/\n/private/\n/journal/\n/objects/tmp/\n/objects/blob/\n/objects/tree/\n/objects/sealed/\n/lock\n/.config-write.lock\n/config.local.toml\n/distributed/local/\n";
 const CHUNK_ATTRIBUTES: &[u8] = b"objects/public/v1/** binary -filter -ident\nobjects/confidential/v1/** binary -filter -ident -delta\ndistributed/records/** binary -filter -ident -delta\ndistributed/heads/** binary -filter -ident\ndistributed/branches/** binary -filter -ident -delta\n";
 
 pub(crate) fn reserved_path_name(name: &OsStr) -> bool {
@@ -306,6 +306,18 @@ pub(crate) fn global_config_path() -> PathBuf {
 /// Sets `key` to `value` (parsed as TOML when possible, else a string) in a config file,
 /// preserving its formatting.
 fn set_config_value(path: &Path, key: &str, value: &str) -> Result<()> {
+    let parent = path
+        .parent()
+        .ok_or_else(|| Error::Invalid("missing config directory".into()))?;
+    fs::create_dir_all(parent).map_err(|e| Error::io(parent, e))?;
+    let lock_path = parent.join(".config-write.lock");
+    let lock = fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(&lock_path)
+        .map_err(|e| Error::io(&lock_path, e))?;
+    lock.lock().map_err(|e| Error::io(&lock_path, e))?;
     let text = match fs::read_to_string(path) {
         Ok(t) => t,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
@@ -338,9 +350,6 @@ fn set_config_value(path: &Path, key: &str, value: &str) -> Result<()> {
         toml::from_str(&candidate).map_err(|e| Error::Config(e.to_string()))?;
     let json = serde_json::to_value(value).map_err(|e| Error::Config(e.to_string()))?;
     serde_json::from_value::<Config>(json).map_err(|e| Error::Config(e.to_string()))?;
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent).map_err(|e| Error::io(parent, e))?;
-    }
     crate::format::document::atomic_write(path, candidate.as_bytes())?;
     Ok(())
 }
