@@ -280,6 +280,9 @@ pub fn grep(
         .size_limit(1 << 20)
         .build()?;
     let mut out = Vec::new();
+    if limit == 0 {
+        return Ok(out);
+    }
     for i in wiki.visible() {
         if !filter.accepts(wiki, i) {
             continue;
