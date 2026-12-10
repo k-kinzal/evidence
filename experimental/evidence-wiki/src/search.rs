@@ -27,7 +27,10 @@ impl Filter {
     pub fn accepts(&self, wiki: &Wiki, i: usize) -> bool {
         let p = wiki.page(i);
         if let Some(tag) = &self.tag
-            && !p.tags.iter().any(|t| t.eq_ignore_ascii_case(tag))
+            && !p
+                .tags
+                .iter()
+                .any(|t| t.to_lowercase() == tag.to_lowercase())
         {
             return false;
         }
