@@ -310,8 +310,7 @@ pub fn new_page(cwd: &Path, opts: &NewPage) -> Result<Created> {
             root.display()
         );
     }
-    std::fs::create_dir_all(&resolved_parent)?;
-    let abs = std::fs::canonicalize(&resolved_parent)?.join(file_name);
+    let abs = resolved_parent.join(file_name);
     let rel_path = rel(&root, &abs);
     if !abs.starts_with(&root) {
         bail!(
@@ -337,6 +336,7 @@ pub fn new_page(cwd: &Path, opts: &NewPage) -> Result<Created> {
     if opts.title.trim().is_empty() {
         bail!("a page needs a title");
     }
+    std::fs::create_dir_all(&resolved_parent)?;
     let existed = abs.exists();
     if !existed {
         let body = match opts.kind {
