@@ -101,9 +101,16 @@ pub fn run(
     let dir = log_dir(root, &agent.name);
     std::fs::create_dir_all(&dir).with_context(|| format!("creating {}", dir.display()))?;
     let started = Timestamp::now();
-    let log_path = dir.join(format!("{}.log", started.strftime("%Y%m%dT%H%M%SZ")));
-    let mut log = std::fs::File::create(&log_path)
-        .with_context(|| format!("creating {}", log_path.display()))?;
+    let stamp = started.strftime("%Y%m%dT%H%M%S%fZ");
+    let mut sequence = 0_u64;
+    let (log_path, mut log) = loop {
+        let path = dir.join(format!("{stamp}-{sequence:04}.log"));
+        match std::fs::File::create_new(&path) {
+            Ok(file) => break (path, file),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => sequence += 1,
+            Err(e) => return Err(e).with_context(|| format!("creating {}", path.display())),
+        }
+    };
     writeln!(
         log,
         "# agent {} ({reason})\n# run: {:?}\n# started: {started}\n",
