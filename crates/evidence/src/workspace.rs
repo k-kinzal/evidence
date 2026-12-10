@@ -281,7 +281,15 @@ impl Workspace {
                 if let Some(revision) = revision {
                     ws.definitions.insert(path.clone(), revision);
                 }
-                let subject = parsed.file.as_ref().and_then(|f| subject_of(path, f));
+                let mut parsed = parsed;
+                let mut subject = parsed.file.as_ref().and_then(|f| subject_of(path, f));
+                if subject.as_ref().is_some_and(|s| path.starts_with(s)) {
+                    parsed.diagnostics.push(Diagnostic::error(
+                        "subject",
+                        "a subject cannot contain its own definition",
+                    ));
+                    subject = None;
+                }
                 (path, parsed, subject, revision)
             })
             .collect();
