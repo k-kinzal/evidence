@@ -324,7 +324,7 @@ impl Assess {
         } = params;
         for target in targets {
             ensure!(
-                !target.contains('#'),
+                !target.contains('#') || project.select(std::slice::from_ref(target)).is_ok(),
                 "verify operates on whole subjects; use `evidence assess decision {target}` for a single entry"
             );
         }
