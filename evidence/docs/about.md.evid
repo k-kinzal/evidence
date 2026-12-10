@@ -18,8 +18,8 @@ from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.model#heading:## Claims and Citations",
   "spec.model#heading:## The Knowledge Graph",
-  "code.evidence.format.evid#lines:91-117",
-  "code.evidence.workspace#lines:103-108",
+  "code.evidence.format.evid#lines:87-113",
+  "code.evidence.workspace#lines:114-119",
 ]
 note = "A subject paired with an evidence file; generated knowledge declares a production, written knowledge declares claims citing parts of sources, and together they form one graph."
 
@@ -41,7 +41,7 @@ from = [
   "agents#heading:## Architecture",
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.mod#lines:156-239",
+  "code.evidence.distributed.mod#lines:176-259",
 ]
 note = "Each participant holds its own records and works without a server, peers exchange records directly or through a shared peer, and the receiver decides what to accept; the Ledger has no consensus."
 
@@ -57,7 +57,7 @@ from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence-ledger.record#lines:70-142",
   "code.evidence.distributed.store#lines:1182-1207",
-  "code.evidence.distributed.merge#lines:113-145",
+  "code.evidence.distributed.merge#lines:114-148",
 ]
 note = "Records are content-addressed and checked against their IDs, never change, point to their parent, and branch and merge with conflicts kept as records."
 
@@ -83,9 +83,9 @@ from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:### Structure Without Content",
   "spec.reproduction#heading:## Reproduction and Confidentiality",
-  "code.evidence.storage_policy#lines:13-63",
-  "code.evidence.storage_policy#lines:28-62",
-  "code.evidence.storage_policy#lines:94-139",
+  "code.evidence.storage_policy#lines:14-64",
+  "code.evidence.storage_policy#lines:29-63",
+  "code.evidence.storage_policy#lines:95-140",
 ]
 note = "Confidentiality propagates to derived knowledge and to unknown dependencies, shared records never expose encrypted content, and a recipient can obtain content by acquiring inputs and running the same method."
 
@@ -97,7 +97,7 @@ from = [
   "spec.overview#heading:## Components",
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.extensions.wiki#heading:## Evidence on a Page",
-  "code.evidence-cli.extensions#lines:15-29",
+  "code.evidence-cli.extensions#lines:15-28",
   "code.evidence-assess.main#lines:51-93",
 ]
 note = "Features the Core does not need are standalone Extensions on the Core, such as assess for coverage and citation evaluation and wiki for publishing pages with their claims."
