@@ -54,6 +54,12 @@ pub(crate) fn run(project: &Project, args: &CoverageArgs, json: bool) -> Result<
         min,
         lines,
     } = args;
+    if let Some(percent) = min {
+        anyhow::ensure!(
+            (0.0..=100.0).contains(percent),
+            "--min must be between 0 and 100"
+        );
+    }
     let ctx = &Coverage {
         project,
         out: Out::new(json),
