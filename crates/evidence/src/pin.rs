@@ -303,6 +303,24 @@ pub(crate) fn pin(
             }
         };
         let (mut version, body) = subject;
+        if pair.file.origin() == KnowledgeOrigin::Written && pair.file.schema.is_some() {
+            let reasons = match crate::subject_schema::prepare(pair, layout.root()) {
+                Ok(Some(schema)) => match resolver.text(&version, None) {
+                    Ok(text) => schema.check_text(&text),
+                    Err(error) => vec![error.to_string()],
+                },
+                Ok(None) => Vec::new(),
+                Err(problem) => vec![problem.message],
+            };
+            if !reasons.is_empty() {
+                out.failed.push(PinFailure {
+                    claim: None,
+                    reasons,
+                });
+                report.pairs.push(out);
+                continue;
+            }
+        }
         let mut references = BTreeMap::new();
         let mut referenced_editables = Vec::new();
         for reference in entries.iter().flat_map(|entry| entry.from.refs()) {
