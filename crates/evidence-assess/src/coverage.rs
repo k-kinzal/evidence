@@ -67,7 +67,7 @@ pub(crate) fn run(project: &Project, args: &CoverageArgs, json: bool) -> Result<
     {
         run_coverage(ctx, target, *min, *lines)
     } else {
-        run_coverages(ctx, targets, *min)
+        run_coverages(ctx, targets, *min, *lines)
     }
 }
 
@@ -177,7 +177,12 @@ fn slice_empty(slice: &&[serde_json::Value]) -> bool {
 }
 
 /// Subject coverage of several pairs: one row each and the total.
-fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Result<i32> {
+fn run_coverages(
+    ctx: &Coverage<'_>,
+    targets: &[String],
+    min: Option<f64>,
+    lines: bool,
+) -> Result<i32> {
     let project = ctx.project;
     let mut reports = Vec::new();
     let mut skipped = Vec::new();
@@ -255,6 +260,12 @@ fn run_coverages(ctx: &Coverage<'_>, targets: &[String], min: Option<f64>) -> Re
             r.broad.len(),
             r.id
         );
+        if lines {
+            let text = project.snapshot_text(&r.snapshot)?;
+            for (i, (line, status)) in text.lines().zip(&r.lines).enumerate() {
+                say!("{} {:>5} | {line}", o.line_status(*status), i + 1);
+            }
+        }
     }
     say!(
         "{}   {}  {:>6}  {:>5}  {}",
