@@ -105,6 +105,39 @@ fn reproduce_pair(
         status: Reproducibility::NonReproducible { reason },
     };
 
+    let ledger = layout.ledger();
+    let mut version = ledger.accepted_head(&crate::history::current_line(layout)?, &pair.id)?;
+    let mut adopted = None;
+    while let Some(hash) = version {
+        let record = ledger
+            .record(hash)?
+            .ok_or_else(|| Error::Invalid(format!("missing record {hash}")))?;
+        let record = record.opened(layout)?.unwrap_or(record);
+        version = record.parents.first().copied();
+        let generated = record.kind == crate::history::RecordKind::Run;
+        if adopted.is_none() || generated {
+            adopted = Some(record);
+        }
+        if generated {
+            break;
+        }
+    }
+    let mut recorded_pair = pair.clone();
+    if let Some(record) = &adopted {
+        let path = layout.root().join(&record.path);
+        let Some(file) = crate::format::parse(&record.definition, &path).file else {
+            return Ok(non_reproducible(
+                None,
+                "recorded definition is unavailable".into(),
+            ));
+        };
+        recorded_pair.subject_path =
+            crate::workspace::subject_of(&path, &file).unwrap_or_else(|| pair.subject_path.clone());
+        recorded_pair.evid_path = path;
+        recorded_pair.evid_rel.clone_from(&record.path);
+        recorded_pair.file = file;
+    }
+    let pair = &recorded_pair;
     if pair.file.origin() == KnowledgeOrigin::Written {
         return Ok(non_reproducible(
             None,
@@ -223,6 +256,13 @@ fn reproduce_pair(
     std::fs::create_dir(&cache).map_err(|e| Error::io(&cache, e))?;
     let root = tmp.path().join("project");
     copy_worktree(layout.root(), &root)?;
+    if let Some(record) = &adopted {
+        let path = root.join(&record.path);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| Error::io(parent, e))?;
+        }
+        std::fs::write(&path, &record.definition).map_err(|e| Error::io(&path, e))?;
+    }
     let dir = root.join(Path::new(&pair.evid_rel).parent().unwrap_or(Path::new("")));
     let ctx = RunContext {
         id: pair.id.clone(),
