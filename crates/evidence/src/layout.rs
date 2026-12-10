@@ -317,19 +317,19 @@ fn set_config_value(path: &Path, key: &str, value: &str) -> Result<()> {
     let Some((last, parents)) = parts.split_last() else {
         return Err(Error::Invalid("empty key".into()));
     };
-    let mut table = doc.as_table_mut();
+    let mut table: &mut dyn toml_edit::TableLike = doc.as_table_mut();
     for part in parents {
         let entry = table
             .entry(part)
             .or_insert_with(|| toml_edit::Item::Table(toml_edit::Table::new()));
-        table = entry.as_table_mut().ok_or_else(|| {
+        table = entry.as_table_like_mut().ok_or_else(|| {
             Error::Invalid(format!("`{part}` is not a table in {}", path.display()))
         })?;
     }
     if let Some(previous) = table.get(last).and_then(toml_edit::Item::as_value) {
         parsed.decor_mut().clone_from(previous.decor());
     }
-    table[*last] = toml_edit::value(parsed);
+    *table.entry(last).or_insert(toml_edit::Item::None) = toml_edit::value(parsed);
     // Validate the result before writing.
     let candidate = doc.to_string();
     let value: toml::Value =
