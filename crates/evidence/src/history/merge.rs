@@ -241,7 +241,13 @@ fn definition(
         .map_err(|e| Error::Invalid(e.to_string()))?
         .parse()
         .map_err(|e: toml_edit::TomlError| Error::Invalid(e.to_string()))?;
-    overlay(output.as_table_mut(), canonical.as_table());
+    let documents = texts[1..]
+        .iter()
+        .map(|text| text.parse::<DocumentMut>())
+        .collect::<std::result::Result<Vec<_>, _>>()
+        .map_err(|e| Error::Invalid(e.to_string()))?;
+    let donors: Vec<_> = documents.iter().map(DocumentMut::as_table).collect();
+    overlay(output.as_table_mut(), canonical.as_table(), &donors);
     Ok(output.to_string())
 }
 
@@ -362,15 +368,33 @@ fn named(path: &str, value: Option<&Value>) -> Option<Table> {
     }
 }
 
-fn overlay(current: &mut EditTable, canonical: &EditTable) {
+fn overlay(current: &mut EditTable, canonical: &EditTable, donors: &[&EditTable]) {
     current.retain(|key, _| canonical.contains_key(key));
     for (key, replacement) in canonical {
+        let sources: Vec<_> = donors
+            .iter()
+            .filter_map(|table| table.get_key_value(key))
+            .collect();
+        let parse = |item: &Item| document::definition_in(&format!("x = {item}"));
+        let matching = sources
+            .iter()
+            .find(|(_, item)| parse(item).is_some() && parse(item) == parse(replacement));
         let Some(previous) = current.get_mut(key) else {
-            current.insert(key, replacement.clone());
+            if let Some((name, value)) = matching {
+                current.insert_formatted(name, (*value).clone());
+            } else {
+                current.insert(key, replacement.clone());
+            }
             continue;
         };
         match (previous, replacement) {
-            (Item::Table(old), Item::Table(new)) => overlay(old, new),
+            (Item::Table(old), Item::Table(new)) => {
+                let tables: Vec<_> = sources
+                    .iter()
+                    .filter_map(|(_, item)| item.as_table())
+                    .collect();
+                overlay(old, new, &tables);
+            }
             (Item::ArrayOfTables(old), Item::ArrayOfTables(new)) if key == "evidence" => {
                 let identity = |table: &EditTable| {
                     table
@@ -392,18 +416,22 @@ fn overlay(current: &mut EditTable, canonical: &EditTable) {
                         .find(|t| identity(t) == identity(table))
                         .cloned()
                         .unwrap_or_else(|| table.clone());
-                    overlay(&mut merged, table);
+                    let tables: Vec<_> = sources
+                        .iter()
+                        .filter_map(|(_, item)| {
+                            item.as_array_of_tables()?
+                                .iter()
+                                .find(|t| identity(t) == identity(table))
+                        })
+                        .collect();
+                    overlay(&mut merged, table, &tables);
                     items.push(merged);
                 }
                 *old = items;
             }
             (previous, replacement) => {
-                let parse = |item: &Item| document::definition_in(&format!("x = {item}"));
                 if parse(previous) != parse(replacement) || parse(previous).is_none() {
-                    let mut new = replacement.clone();
-                    if let (Some(old), Some(new)) = (previous.as_value(), new.as_value_mut()) {
-                        *new.decor_mut() = old.decor().clone();
-                    }
+                    let new = matching.map_or(replacement, |(_, item)| *item).clone();
                     *previous = new;
                 }
             }
