@@ -38,8 +38,8 @@ from = [
   "spec.overview#heading:## Three Purposes",
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.update#lines:460-465",
-  "code.evidence.update#lines:467-524",
-  "code.evidence.status#lines:795-817",
+  "code.evidence.update#lines:467-542",
+  "code.evidence.status#lines:869-891",
 ]
 note = "Evidence produces and maintains knowledge from its grounds: generated knowledge is rebuilt when its inputs change, written knowledge is reported down to the claim whose source changed, and the ledger under it keeps history without a central server; the vision, the purposes, and the update and status code show this."
 
