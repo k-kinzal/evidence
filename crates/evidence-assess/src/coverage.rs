@@ -318,7 +318,8 @@ fn run_usage(
     } else {
         narrow as f64 / total.total() as f64
     };
-    let below = min.is_some_and(|m| total.matched_ratio() * 100.0 < m);
+    let below = (!targets.is_empty() && !skipped.is_empty())
+        || min.is_some_and(|m| total.matched_ratio() * 100.0 < m);
     let broad: usize = reports.iter().map(|r| r.broad.len()).sum();
     if ctx.out.json {
         #[derive(serde::Serialize)]
