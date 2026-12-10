@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-24"
+at = "lines:1-22"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.updating#heading:## Updating and Pinning",
@@ -14,7 +14,7 @@ note = "Module documentation and imports: an explicit pin records the versions a
 
 [[evidence]]
 id = "pin-source"
-at = "lines:26-31"
+at = "lines:24-29"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.updating#heading:## Updating and Pinning",
@@ -23,7 +23,7 @@ note = "Who recorded a pin and when, as reported by themselves."
 
 [[evidence]]
 id = "build"
-at = "lines:33-122"
+at = "lines:31-120"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## Sameness of Content",
@@ -32,37 +32,37 @@ note = "Builds a pin from caller-supplied versions: the identity of the claim's 
 
 [[evidence]]
 id = "pin-options"
-at = "lines:124-133"
+at = "lines:122-131"
 from = ["spec.updating#heading:## Updating and Pinning", "spec.interfaces#heading:### Commands"]
 note = "Options of explicit pinning: targets with an optional claim, who pins (defaulting to user.name), and a dry run. The dry run of a pin is not described in the specification."
 
 [[evidence]]
 id = "pin-report"
-at = "lines:135-200"
+at = "lines:133-198"
 from = "spec.freshness#heading:## Remembering a Judgment"
 note = "The report of a pin request: per pair the claims pinned and those that could not be, and whether anything was recorded."
 
 [[evidence]]
 id = "split-target"
-at = "lines:202-216"
+at = "lines:200-214"
 from = "spec.interfaces#heading:### Targets"
 note = "A target is tried first as a pair; otherwise ID#CLAIM selects one claim."
 
 [[evidence]]
 id = "planned"
-at = "lines:218-229"
-from = ["spec.freshness#heading:## Remembering a Judgment", "code.evidence.pin#lines:506-616"]
+at = "lines:216-227"
+from = ["spec.freshness#heading:## Remembering a Judgment", "code.evidence.pin#lines:522-648"]
 note = "What a pin request plans per pair before committing: the evidence file text and captured subject it was computed from, the subject version, whether it is published in plaintext, and the pins."
 
 [[evidence]]
 id = "pin-selection"
-at = "lines:231-279"
+at = "lines:229-277"
 from = ["spec.updating#heading:## Updating and Pinning", "spec.interfaces#heading:### Targets"]
 note = "Explicit pinning requires targets and groups the selected claims by pair; naming a pair selects all its claims."
 
 [[evidence]]
 id = "pin-subject-and-references"
-at = "lines:280-308"
+at = "lines:278-324"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The Present Version",
@@ -71,41 +71,41 @@ note = "Reads the evidence file and the subject version once per pair and resolv
 
 [[evidence]]
 id = "pin-storage-decision"
-at = "lines:332-361"
+at = "lines:348-377"
 from = "spec.ledger#heading:## Confidentiality"
 note = "Decides the protection of the captured subject from the versions it rests on, including the versions its claims cite, and refuses when the request cannot be honored."
 
 [[evidence]]
 id = "pin-version-of"
-at = "lines:362-384"
+at = "lines:378-400"
 from = ["spec.freshness#heading:## The Present Version", "spec.ledger#heading:## The Object Store"]
 note = "Citations of the claim's own subject use the same version as the claimed part; every other cited version is kept in the object store unless this is a dry run."
 
 [[evidence]]
 id = "pin-build-and-commit"
-at = "lines:385-438"
+at = "lines:401-454"
 from = ["spec.freshness#heading:## Remembering a Judgment", "spec.ledger#heading:## Atomicity"]
 note = "Builds the pin of every selected claim; if any claim cannot be pinned or this is a dry run, nothing is recorded, otherwise all are committed together."
 
 [[evidence]]
 id = "subject-for-pin"
-at = "lines:440-504"
+at = "lines:456-520"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.adoption#lines:192-246",
+  "code.evidence.adoption#lines:270-324",
 ]
 note = "Editable subjects use a working snapshot, generated subjects use the adopted snapshot, and sealed pins require a usable key."
 
 [[evidence]]
 id = "commit-conflict-check"
-at = "lines:506-553"
+at = "lines:522-569"
 from = ["spec.freshness#heading:## Remembering a Judgment", "spec.ledger#heading:## Atomicity"]
 note = "If the evidence file or the captured subject changed since the pins were computed, nothing is recorded."
 
 [[evidence]]
 id = "commit-publish-and-stage"
-at = "lines:537-610"
+at = "lines:553-642"
 from = [
   "spec.reproduction#heading:## What a Record Offers",
   "spec.ledger#heading:## Confidentiality",
@@ -115,29 +115,29 @@ note = "Refuses when a definition, subject, or cited file changed since it was r
 
 [[evidence]]
 id = "commit-history"
-at = "lines:611-615"
+at = "lines:643-647"
 from = ["spec.ledger#heading:## Atomicity", "spec.freshness#heading:## Remembering a Judgment"]
 note = "Commits the staged pins of every pair as one transaction."
 
 [[evidence]]
 id = "plan-then"
-at = "lines:618-677"
+at = "lines:650-709"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
-  "code.evidence.pin#lines:33-122",
-  "code.evidence.pin#lines:440-504",
-  "code.evidence.pin#lines:506-616",
+  "code.evidence.pin#lines:31-120",
+  "code.evidence.pin#lines:456-520",
+  "code.evidence.pin#lines:522-648",
 ]
 note = "Test support: plans the pins of a pair, runs a callback, then commits, so tests can change files between planning and commitment."
 
 [[evidence]]
 id = "test-changes-while-pinning-are-conflicts"
-at = "lines:679-735"
+at = "lines:711-767"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.ledger#heading:## Atomicity",
-  "code.evidence.pin#lines:506-553",
-  "code.evidence.pin#lines:618-677",
+  "code.evidence.pin#lines:522-569",
+  "code.evidence.pin#lines:650-709",
 ]
 note = "Verifies that a definition or subject changed between planning and commitment records nothing, and that without interference the pin is recorded outside the evidence file."
 
