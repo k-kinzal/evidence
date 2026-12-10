@@ -155,7 +155,7 @@ inside it. See [Writing Extensions](../../book/customizing/extensions.md).
 A [reference](#reference) with `revision = "sha256:…"`, naming a specific
 [snapshot](#snapshot) of the referenced subject instead of its current version. It never
 moves, so later changes to the referenced subject do not make the claim stale. See
-[`revision`](evid-format.md#revision).
+[`revision`](evid-format.md#fixed-revisions).
 
 ## Health
 
