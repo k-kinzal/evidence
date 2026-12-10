@@ -505,7 +505,11 @@ fn merge_lock(
     } else {
         shared.1.map(SharedContent::Confidential)
     };
-    Ok(AcceptedSubject { content, pins })
+    Ok(AcceptedSubject {
+        content,
+        pins,
+        ..Default::default()
+    })
 }
 
 fn merge_plain(

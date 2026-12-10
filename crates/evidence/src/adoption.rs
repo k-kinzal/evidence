@@ -88,13 +88,19 @@ impl SharedContent {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+mod wire;
+
+#[derive(Clone, Debug, Default)]
 pub(crate) struct AcceptedSubject {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) content: Option<SharedContent>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) pins: Option<Pins>,
+    pub(super) flat_encoding: bool,
+}
+
+impl PartialEq for AcceptedSubject {
+    fn eq(&self, other: &Self) -> bool {
+        self.content == other.content && self.pins == other.pins
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -419,7 +425,11 @@ impl AdoptedSubjects {
         } else {
             pins
         };
-        let entry = AcceptedSubject { content, pins };
+        let entry = AcceptedSubject {
+            content,
+            pins,
+            ..Default::default()
+        };
         let next = (entry != AcceptedSubject::default()).then_some(entry);
         if previous != next.as_ref() {
             if let Some(entry) = next {
