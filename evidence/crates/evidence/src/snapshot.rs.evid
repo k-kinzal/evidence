@@ -14,9 +14,9 @@ note = "Module documentation and imports: every reader of content chooses the pr
 
 [[evidence]]
 id = "snapshot-filter-and-disk-snapshot"
-at = "lines:21-34"
+at = "lines:105-111"
 from = ["spec.ledger#heading:## Identity", "spec.model#heading:## Versions and Identity"]
-note = "The identity of a subject as it is on disk, leaving out a .git directory at the top of a directory subject."
+note = "Computes the working subject identity using the snapshot filter, which excludes Git metadata at every depth."
 
 [[evidence]]
 id = "version"

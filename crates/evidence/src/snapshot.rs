@@ -22,8 +22,7 @@ use crate::workspace::{Pair, Workspace};
 /// Paths never included in directory snapshots.
 pub(crate) fn snapshot_filter(rel: &Path) -> bool {
     rel.components()
-        .next()
-        .is_none_or(|c| c.as_os_str() != ".git")
+        .all(|component| !component.as_os_str().eq_ignore_ascii_case(".git"))
 }
 
 /// Hash of the subject as it is on disk, or `None` if it does not exist.
