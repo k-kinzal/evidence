@@ -332,6 +332,9 @@ pub fn new_page(cwd: &Path, opts: &NewPage) -> Result<Created> {
         );
     }
     let evid = PathBuf::from(format!("{}.evid", abs.display()));
+    if project.pairs().iter().any(|pair| pair.subject_path == abs) {
+        bail!("{rel_path} already has an evidence definition");
+    }
     if evid.exists() {
         bail!("{} already exists", rel(&root, &evid));
     }
