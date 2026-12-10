@@ -101,7 +101,7 @@ fn reconcile(root: &Path, sync: bool) -> ReconcileCycle {
 }
 
 fn update(root: &Path, sync: bool) -> evidence::Result<ReconcileCycle> {
-    let mut project = Project::open(root)?;
+    let mut project = Project::open_for_recovery(root)?;
     if project.root() != root || project.is_bare() {
         return Err(Error::Invalid(format!(
             "{} no longer identifies the registered working tree",
