@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-14"
+at = "lines:1-21"
 from = [
   "spec.interfaces#heading:## The Rust Client",
   "spec.interfaces#heading:## The Command Line",
@@ -15,19 +15,19 @@ note = "The CLI uses the client and the public Core types it re-exports."
 
 [[evidence]]
 id = "context"
-at = "lines:16-21"
+at = "lines:23-28"
 from = ["spec.interfaces#heading:### Exit Status", "spec.interfaces#heading:### Global Options"]
 note = "The CLI context holds the client and output configuration."
 
 [[evidence]]
 id = "run-working-directory"
-at = "lines:23-32"
+at = "lines:30-39"
 from = "spec.interfaces#heading:### Global Options"
 note = "`-C DIR` becomes the working directory from which the project is found; a directory that cannot be used is an error."
 
 [[evidence]]
 id = "run-init-clone-push"
-at = "lines:33-60"
+at = "lines:40-67"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Structure Without Content",
@@ -38,7 +38,7 @@ note = "Dispatches `init`, runs `clone` and shows its update, and runs `push`, r
 
 [[evidence]]
 id = "run-branch-switch-merge-resolve"
-at = "lines:61-114"
+at = "lines:68-121"
 from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:### Merging and Conflicts",
@@ -48,19 +48,19 @@ note = "Lists, creates, or deletes branches, switches branch, merges another bra
 
 [[evidence]]
 id = "run-revert-log-diff"
-at = "lines:115-141"
+at = "lines:122-148"
 from = ["spec.ledger#heading:## Immutability", "spec.ledger#heading:## History"]
 note = "Splits `ID@VERSION` for `revert`, which records a new version, and dispatches `log` and `diff`."
 
 [[evidence]]
 id = "run-gc"
-at = "lines:139-159"
+at = "lines:146-166"
 from = ["spec.ledger#heading:## The Object Store", "spec.interfaces#heading:### Exit Status"]
 note = "Runs `gc` and prints what was checked and removed and each corrupt object, exiting 1 when one was found."
 
 [[evidence]]
 id = "run-remaining-commands"
-at = "lines:160-164"
+at = "lines:167-171"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:## Extensions",
@@ -70,9 +70,9 @@ note = "The remaining arms dispatch the built-in update, reproduce, status, and 
 
 [[evidence]]
 id = "init"
-at = "lines:168-177"
+at = "lines:175-184"
 from = [
-  "code.evidence-client.lib#lines:67-75",
+  "code.evidence-client.lib#lines:138-146",
   "spec.interfaces#heading:### Commands",
   "spec.ledger#heading:## Participants and Synchronization",
 ]
@@ -80,7 +80,7 @@ note = "Creates `.evidence/` in PATH, or a bare peer with `--bare`."
 
 [[evidence]]
 id = "update-pin"
-at = "lines:221-267"
+at = "lines:228-274"
 from = [
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## Remembering a Judgment",
@@ -90,7 +90,7 @@ note = "`update --pin` pins the targets instead of running anything, reports eac
 
 [[evidence]]
 id = "update-run"
-at = "lines:268-281"
+at = "lines:275-288"
 from = [
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -100,19 +100,19 @@ note = "Passes targets, `--force`, `--isolated`, `--dry-run`, `--jobs`, `--offli
 
 [[evidence]]
 id = "show-update-header"
-at = "lines:284-297"
+at = "lines:291-304"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:### Output",
   "spec.updating#heading:### Definition Diagnostics",
-  "code.evidence.update#lines:133-183",
+  "code.evidence.update#lines:131-181",
   "spec.ledger#heading:## Participants and Synchronization",
 ]
 note = "Uses Core's attention result as the exit status, includes diagnostics in JSON, and prints definition and schema diagnostics in human-readable output."
 
 [[evidence]]
 id = "show-update-notes-and-restored"
-at = "lines:298-316"
+at = "lines:305-323"
 from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:### Definition Diagnostics",
@@ -123,7 +123,7 @@ note = "Prints skipped and restored pairs. The up-to-date message requires an em
 
 [[evidence]]
 id = "show-update-runs"
-at = "lines:317-345"
+at = "lines:324-352"
 from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## When a Run Fails",
@@ -133,21 +133,21 @@ note = "One line per run with its fixed-width status word, the subject and claim
 
 [[evidence]]
 id = "show-update-affected"
-at = "lines:346-353"
+at = "lines:353-360"
 from = "spec.updating#heading:## Propagation"
 note = "Reports the pairs downstream of what changed that did not run as affected."
 
 [[evidence]]
 id = "short-id"
-at = "lines:356-359"
-from = ["spec.interfaces#heading:### Output", "code.evidence-cli.commands#lines:284-354"]
+at = "lines:363-366"
+from = ["spec.interfaces#heading:### Output", "code.evidence-cli.commands#lines:291-361"]
 note = "Shortens snapshot IDs for human-readable update lines."
 
 [[evidence]]
 id = "show-status-collect"
-at = "lines:361-372"
+at = "lines:368-379"
 from = [
-  "code.evidence-client.lib#lines:86-118",
+  "code.evidence-client.lib#lines:157-189",
   "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:### Strict Validation",
   "spec.freshness#heading:## The State of a Pair",
@@ -158,7 +158,7 @@ note = "Use the typed client status report and render it as JSON or terminal out
 
 [[evidence]]
 id = "show-status-pairs"
-at = "lines:373-392"
+at = "lines:380-399"
 from = [
   "spec.freshness#heading:## The State of a Pair",
   "spec.freshness#heading:## The State of a Claim",
@@ -168,13 +168,13 @@ note = "Prints each pair with its state word and reasons, and the reasons of eve
 
 [[evidence]]
 id = "show-status-diagnostics"
-at = "lines:393-395"
+at = "lines:400-402"
 from = ["spec.interfaces#heading:## Validation", "spec.interfaces#heading:### Output"]
 note = "Prints each diagnostic with its severity, code, file, line, JSON Pointer, and message."
 
 [[evidence]]
 id = "show-status-notices"
-at = "lines:396-403"
+at = "lines:403-410"
 from = [
   "spec.ledger#heading:## Atomicity",
   "spec.ledger#heading:### Structure Without Content",
@@ -184,7 +184,7 @@ note = "Prints Ledger notices such as local-only content and conflicts, and the 
 
 [[evidence]]
 id = "show-issues"
-at = "lines:428-437"
+at = "lines:435-444"
 from = [
   "spec.interfaces#heading:### Output",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -193,19 +193,19 @@ note = "Prints the Ledger's notices for a command, or emits them as the command'
 
 [[evidence]]
 id = "show-log"
-at = "lines:439-467"
+at = "lines:446-474"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## Records"]
 note = "`log` lists the versions of an ID from the newest with their kind, self-reported time and author, changes, and parents."
 
 [[evidence]]
 id = "show-diff"
-at = "lines:469-496"
+at = "lines:476-518"
 from = "spec.ledger#heading:## History"
 note = "`diff` compares two versions, or a version and the working files, for the definition, the subject, and claims; `--definition`, `--subject`, and `--stat` narrow the output (options the spec does not describe)."
 
 [[evidence]]
 id = "config-load"
-at = "lines:498-580"
+at = "lines:520-602"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Global Options",
@@ -214,13 +214,13 @@ note = "`config` works outside a project with the global layer and otherwise use
 
 [[evidence]]
 id = "config-list"
-at = "lines:499-521"
+at = "lines:521-543"
 from = "spec.interfaces#heading:### Layers and Precedence"
 note = "`config list` prints every effective value, with `--show-origin` the layer it comes from."
 
 [[evidence]]
 id = "config-get"
-at = "lines:523-535"
+at = "lines:545-557"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Exit Status",
@@ -229,13 +229,13 @@ note = "`config get` prints one value and exits 1 when the key is not set."
 
 [[evidence]]
 id = "config-set"
-at = "lines:536-557"
+at = "lines:558-579"
 from = "spec.interfaces#heading:### Writing Configuration"
 note = "`config set` writes to the project layer, or the local or global one; outside a project only `--global` is allowed."
 
 [[evidence]]
 id = "config-path"
-at = "lines:558-577"
+at = "lines:580-599"
 from = "spec.interfaces#heading:### Layers and Precedence"
 note = "`config path` lists the files of the layers and whether each exists."
 
