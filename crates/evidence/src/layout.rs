@@ -86,6 +86,8 @@ impl LoadedConfig {
                 .map_err(|e| Error::Config(format!("{}: {e}", path.display())))?;
             let json_val = serde_json::to_value(toml_val)
                 .map_err(|e| Error::Config(format!("{}: {e}", path.display())))?;
+            serde_json::from_value::<Config>(json_val.clone())
+                .map_err(|e| Error::Config(format!("{}: {e}", path.display())))?;
             let label = format!("{} ({})", layer.label(), path.display());
             merge_json(&mut merged, &json_val, "", &label, &mut origins);
         }
