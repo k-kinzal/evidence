@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-20"
+at = "lines:1-29"
 from = "spec.reproduction#heading:## Replay"
 note = "Replay objects: imports, the salt length, and the 4 MiB limit of the portable state."
 
 [[evidence]]
 id = "publish-eligibility"
-at = "lines:24-185"
+at = "lines:33-184"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## What a Record Offers",
@@ -21,43 +21,43 @@ note = "A replay object is offered only for encrypted content of a pair that is 
 
 [[evidence]]
 id = "publish-encrypt"
-at = "lines:206-248"
+at = "lines:186-206"
 from = ["spec.reproduction#heading:## Replay", "spec.ledger#heading:## Confidentiality"]
 note = "Encrypts the content with its portable state, without run identifiers, failed attempts, who recorded a pin, and locator values, and stores it among the shared confidential objects."
 
 [[evidence]]
 id = "same-basis"
-at = "lines:250-267"
-from = ["spec.reproduction#heading:## Replay", "code.evidence.replay#lines:24-114"]
+at = "lines:208-225"
+from = ["spec.reproduction#heading:## Replay", "code.evidence.replay#lines:33-113"]
 note = "Whether a new state rests on the same content, judgments, runs and inputs as the one an existing replay object was made for."
 
 [[evidence]]
 id = "replay-dependencies"
-at = "lines:269-298"
+at = "lines:227-256"
 from = "spec.reproduction#heading:## Replay"
 note = "The replay inputs and their versions: the inputs runs read and the versions pins cite; a version reading itself or two versions of the same knowledge has none."
 
 [[evidence]]
 id = "key-context"
-at = "lines:187-204"
-from = "spec.reproduction#heading:## Replay"
-note = "Binds each key to the evidence ID, the object, and the list of replay inputs, so an object cannot be presented as the content of another ID."
+at = "lines:95-103"
+from = ["spec.reproduction#heading:## Replay", "code.evidence-ledger.confidentiality#lines:593-620"]
+note = "Core binds the content to the evidence ID when requesting a sealed snapshot from Ledger."
 
 [[evidence]]
 id = "replay-io-error"
-at = "lines:300-302"
-from = ["spec.reproduction#heading:## Replay", "code.evidence.replay#lines:206-248"]
+at = "lines:258-260"
+from = ["spec.reproduction#heading:## Replay", "code.evidence.replay#lines:186-206"]
 note = "Maps a stream error while writing or reading a replay object."
 
 [[evidence]]
 id = "key-derivation"
-at = "lines:304-323"
-from = "spec.reproduction#heading:## Replay"
-note = "Hashes the salt, the context and the exact bytes of every input, then derives the key with Argon2id, deliberately slow so that guessing inputs is expensive."
+at = "lines:561-577"
+from = ["spec.reproduction#heading:## Replay", "code.evidence-ledger.confidentiality#lines:743-766"]
+note = "Core supplies the exact dependency streams to Ledger to open the possession-based grant."
 
 [[evidence]]
 id = "replay-store"
-at = "lines:402-406"
+at = "lines:339-343"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.reproduction#heading:## Replay",
@@ -66,7 +66,7 @@ note = "Replay objects are kept in the shared store `objects/confidential/v1/`."
 
 [[evidence]]
 id = "restore-available"
-at = "lines:373-437"
+at = "lines:310-374"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
@@ -76,7 +76,7 @@ note = "Restores accepted versions whose replay objects open with the inputs pre
 
 [[evidence]]
 id = "safe-subject"
-at = "lines:439-460"
+at = "lines:376-397"
 from = [
   "spec.ledger#heading:## Records",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
@@ -85,25 +85,25 @@ note = "A path to restore or read lies inside the project, outside `.git` and `.
 
 [[evidence]]
 id = "snapshot-stream"
-at = "lines:462-482"
-from = ["spec.reproduction#heading:## Replay", "code.evidence.replay_archive#lines:13-41"]
+at = "lines:399-413"
+from = ["spec.reproduction#heading:## Replay", "code.evidence.replay_archive#lines:10-50"]
 note = "Streams a file snapshot as is and a directory snapshot as a canonical archive, as replay input or body."
 
 [[evidence]]
 id = "input-files"
-at = "lines:484-516"
+at = "lines:415-451"
 from = ["spec.reproduction#heading:## Replay", "spec.reproduction#heading:## Waiting for Content"]
 note = "Reads the content of every replay input from the working files; a missing input means the object cannot be opened."
 
 [[evidence]]
 id = "staging-dir"
-at = "lines:518-525"
-from = ["spec.ledger#heading:## Atomicity", "code.evidence.replay#lines:527-546"]
+at = "lines:453-460"
+from = ["spec.ledger#heading:## Atomicity", "code.evidence.replay#lines:462-481"]
 note = "A scratch directory inside the project for staging restored content."
 
 [[evidence]]
 id = "restore-one"
-at = "lines:527-546"
+at = "lines:462-481"
 from = [
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.ledger#heading:## Atomicity",
@@ -112,19 +112,19 @@ note = "Opens one replay object, stages its content, and commits the restoration
 
 [[evidence]]
 id = "open-snapshot"
-at = "lines:548-555"
+at = "lines:483-490"
 from = "spec.reproduction#heading:## Replay"
 note = "Opens a replay object only to learn the snapshot it contains, without restoring it."
 
 [[evidence]]
 id = "decode-authenticate"
-at = "lines:590-599"
+at = "lines:525-534"
 from = ["spec.reproduction#heading:## Replay", "spec.reproduction#heading:## Waiting for Content"]
 note = "Derives the key from the inputs held and decrypts; a failed authentication is indistinguishable from inputs not held, and the version keeps waiting; the same inputs are not tried twice."
 
 [[evidence]]
 id = "decode-verify-snapshot"
-at = "lines:708-752"
+at = "lines:614-647"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## What It Is to Reproduce a Version",
@@ -133,7 +133,7 @@ note = "Decodes the portable state and content, requires the state's inputs to b
 
 [[evidence]]
 id = "decode-verify-inputs"
-at = "lines:762-782"
+at = "lines:657-677"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## What It Is to Reproduce a Version",
@@ -142,13 +142,13 @@ note = "Each input used must have the snapshot ID recorded for it."
 
 [[evidence]]
 id = "replaceable"
-at = "lines:825-839"
-from = ["spec.reproduction#heading:## How a Recipient Obtains Content", "code.evidence.replay#lines:841-883"]
+at = "lines:688-702"
+from = ["spec.reproduction#heading:## How a Recipient Obtains Content", "code.evidence.replay#lines:704-748"]
 note = "Whether working content consists only of files and directories that a snapshot would contain."
 
 [[evidence]]
 id = "commit-restored"
-at = "lines:841-883"
+at = "lines:704-748"
 from = [
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.ledger#heading:## Atomicity",
@@ -157,7 +157,7 @@ note = "Never replaces local content that is not a version the worktree applied 
 
 [[evidence]]
 id = "unit-tests-module"
-at = "lines:885-887"
+at = "lines:750-752"
 from = "spec.reproduction#heading:## Replay"
 note = "Includes the unit tests kept in `tests/replay_integrity.rs`."
 
