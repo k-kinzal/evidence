@@ -106,7 +106,16 @@ pub fn init(dir: &Path, opts: &InitOptions) -> Result<Written> {
         false,
         &mut out,
     )?;
-    let pages = root.join(opts.pages.trim_matches('/'));
+    let config = WikiConfig::load(&root)?;
+    let prefix = Path::new(config.pages.trim_matches('/'));
+    anyhow::ensure!(
+        prefix.components().all(|c| matches!(
+            c,
+            std::path::Component::Normal(_) | std::path::Component::CurDir
+        )),
+        "invalid wiki pages directory"
+    );
+    let pages = root.join(prefix);
     if let Some(home) = project.pair("home") {
         out.kept
             .extend([home.subject_rel.clone(), home.evid_rel.clone()]);
