@@ -259,7 +259,7 @@ impl Extension for Assess {
                 VerifyParams {
                     targets: &targets,
                     record,
-                    output: output.as_deref(),
+                    output: output.map(|path| directory.join(path)).as_deref(),
                     no_coverage,
                     no_decision,
                     min_coverage,
