@@ -99,6 +99,12 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
         .then(|| subject_entry(layout, &evid, &subject));
 
     let ws = Workspace::load(layout)?;
+    if let Some(pair) = ws.pairs().iter().find(|p| p.subject_path == subject) {
+        return Err(Error::Invalid(format!(
+            "subject already declared in {}",
+            pair.evid_rel
+        )));
+    }
     let ledger_id = match &opts.id {
         Some(explicit) => {
             if !valid_id(explicit) {
