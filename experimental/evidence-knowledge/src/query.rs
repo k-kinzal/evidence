@@ -20,6 +20,35 @@ pub(crate) fn read(project: &Project, id: &str, local: bool, request: Read) -> R
         "graph `{id}` has no publishable current subject"
     );
     let status = project.status(pair);
+    let response = |data: Value| {
+        json!({
+            "version": 1, "graph": id, "snapshot": status.snapshot, "access": if local { "local" } else { "public" },
+            "currency": status.currency, "reasons": status.reasons,
+            "commands": status.commands, "result": data
+        })
+    };
+    if let Read::History { limit } = request {
+        let records = match project.version_log(id, None, false) {
+            Ok(records) => records,
+            Err(evidence::Error::NotFound(missing)) if missing == id => Vec::new(),
+            Err(error) => return Err(error.into()),
+        };
+        let truncated = records.len() > limit;
+        let entries: Vec<_> = records
+            .into_iter()
+            .take(limit)
+            .map(|entry| {
+                json!({
+                    "version": entry.version, "parents": entry.record.parents,
+                        "at": entry.record.at, "author": entry.record.author,
+                        "kind": entry.record.kind, "changes": entry.changes
+                })
+            })
+            .collect();
+        return Ok(response(
+            json!({"versions": entries, "truncated": truncated}),
+        ));
+    }
     let text = project
         .inspect()
         .subject(id, RefVersion::Current)?
@@ -40,26 +69,7 @@ pub(crate) fn read(project: &Project, id: &str, local: bool, request: Read) -> R
             "entities": graph.entities.len(), "statements": graph.statements.len(),
             "claims": status.claims
         }),
-        Read::History { limit } => {
-            let records = match project.version_log(id, None, false) {
-                Ok(records) => records,
-                Err(evidence::Error::NotFound(missing)) if missing == id => Vec::new(),
-                Err(error) => return Err(error.into()),
-            };
-            let truncated = records.len() > limit;
-            let entries: Vec<_> = records
-                .into_iter()
-                .take(limit)
-                .map(|entry| {
-                    json!({
-                        "version": entry.version, "parents": entry.record.parents,
-                            "at": entry.record.at, "author": entry.record.author,
-                            "kind": entry.record.kind, "changes": entry.changes
-                    })
-                })
-                .collect();
-            json!({"versions": entries, "truncated": truncated})
-        }
+        Read::History { .. } => unreachable!("history was handled above"),
         Read::Search {
             topic,
             as_of,
@@ -80,11 +90,7 @@ pub(crate) fn read(project: &Project, id: &str, local: bool, request: Read) -> R
             limit,
         } => neighborhood(&graph, &provenance, &topic, as_of, depth, limit)?,
     };
-    Ok(json!({
-        "version": 1, "graph": id, "snapshot": snapshot, "access": if local { "local" } else { "public" },
-        "currency": status.currency, "reasons": status.reasons,
-        "commands": status.commands, "result": data
-    }))
+    Ok(response(data))
 }
 
 struct ProducedContext<'a> {
