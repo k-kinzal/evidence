@@ -1,13 +1,15 @@
 use crate::{LineIndex, SelectError, Span};
 
 /// Whether `line` contains `token` delimited so that `span:a` does not match `span:ab`.
-fn has_token(line: &str, token: &str, closing: bool) -> bool {
-    line.match_indices(token).any(|(i, _)| {
-        let before_ok = closing || !line[..i].ends_with('/');
-        let after = line[i + token.len()..].chars().next();
-        let after_ok = after.is_none_or(|c| !(c.is_alphanumeric() || c == '-' || c == '_'));
-        before_ok && after_ok
-    })
+fn token_count(line: &str, token: &str, closing: bool) -> usize {
+    line.match_indices(token)
+        .filter(|&(i, _)| {
+            let before_ok = closing || !line[..i].ends_with('/');
+            let after = line[i + token.len()..].chars().next();
+            let after_ok = after.is_none_or(|c| !(c.is_alphanumeric() || c == '-' || c == '_'));
+            before_ok && after_ok
+        })
+        .count()
 }
 
 pub(crate) fn resolve(text: &str, name: &str) -> Result<Span, SelectError> {
@@ -18,13 +20,16 @@ pub(crate) fn resolve(text: &str, name: &str) -> Result<Span, SelectError> {
     let mut end = None;
     for (i, line) in text.lines().enumerate() {
         let n = i + 1;
-        if has_token(line, &close, true) {
-            if end.is_some() {
+        let closes = token_count(line, &close, true);
+        if closes > 0 {
+            if closes > 1 || end.is_some() {
                 return Err(SelectError::Marker(name.to_owned(), "duplicate end marker"));
             }
             end = Some(n);
-        } else if has_token(line, &open, false) {
-            if begin.is_some() {
+        }
+        let opens = token_count(line, &open, false);
+        if opens > 0 {
+            if opens > 1 || begin.is_some() {
                 return Err(SelectError::Marker(
                     name.to_owned(),
                     "duplicate begin marker",
