@@ -131,7 +131,10 @@ pub fn clone_peer(
             dir.display()
         )));
     }
-    let root = crate::Project::initialize(&dir)?;
+    let parent = dir.parent().unwrap_or(cwd);
+    std::fs::create_dir_all(parent).map_err(|e| Error::io(parent, e))?;
+    let staging = tempfile::tempdir_in(parent).map_err(|e| Error::io(parent, e))?;
+    let root = crate::Project::initialize(staging.path())?;
     let layout = Layout::open(&root)?;
     let quoted = toml_edit::Value::from(remote).to_string();
     layout
@@ -139,7 +142,12 @@ pub fn clone_peer(
         .set(Layer::Local, "remote.origin.url", &quoted)?;
     let mut project = crate::Project::open(&root)?;
     let report = project.update(&UpdateOptions::default())?;
-    Ok((root, report))
+    drop(project);
+    std::fs::rename(staging.path(), &dir).map_err(|e| Error::io(&dir, e))?;
+    Ok((
+        std::fs::canonicalize(&dir).map_err(|e| Error::io(&dir, e))?,
+        report,
+    ))
 }
 
 pub(crate) fn push(layout: &Layout, remote: Option<&str>) -> Result<SyncReport> {
