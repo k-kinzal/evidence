@@ -48,7 +48,7 @@ from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence-cli.commands#lines:61-114",
   "code.evidence.distributed.worktree#lines:2578-2660",
-  "code.span-select.markdown#lines:62-64",
+  "code.span-select.markdown#lines:67-69",
   "code.evidence.distributed.mod#lines:255-288",
   "test.evidence-cli.distributed#lines:1600-1697",
 ]

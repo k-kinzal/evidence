@@ -5,53 +5,53 @@ visibility = "public"
 
 [[evidence]]
 id = "headings"
-at = "lines:1-41"
+at = "lines:1-46"
 from = "spec.interfaces#heading:## Selectors"
 note = "Collects the headings of a CommonMark document with their text including inline code, so headings inside code blocks are not headings."
 
 [[evidence]]
 id = "parse-query"
-at = "lines:51-60"
+at = "lines:56-65"
 from = "spec.interfaces#heading:## Selectors"
 note = "Leading `#`s followed by a space restrict the match to that level; without them any level matches; surrounding whitespace is ignored."
 
 [[evidence]]
 id = "resolve"
-at = "lines:62-64"
+at = "lines:67-69"
 from = ["spec.interfaces#heading:## Selectors", "spec.model#heading:## Parts of Knowledge"]
 note = "Selects the heading line up to the next heading of the same or a higher level, and fails when no heading or more than one matches."
 
 [[evidence]]
 id = "test-subsections"
-at = "lines:95-135"
-from = ["spec.interfaces#heading:## Selectors", "code.span-select.markdown#lines:62-64"]
+at = "lines:100-140"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.markdown#lines:67-69"]
 note = "Checks that a section includes its subsections and ends at the next heading of its level."
 
 [[evidence]]
 id = "test-last-section"
-at = "lines:111-115"
+at = "lines:116-120"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.markdown#lines:1-41",
-  "code.span-select.markdown#lines:62-64",
+  "code.span-select.markdown#lines:1-46",
+  "code.span-select.markdown#lines:67-69",
 ]
 note = "Checks that the last section runs to the end and that a heading inside a code block is not one."
 
 [[evidence]]
 id = "test-level"
-at = "lines:117-125"
-from = ["spec.interfaces#heading:## Selectors", "code.span-select.markdown#lines:51-60"]
+at = "lines:122-130"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.markdown#lines:56-65"]
 note = "Checks that a level prefix restricts the match and that a missing heading fails."
 
 [[evidence]]
 id = "test-ambiguous"
-at = "lines:127-134"
-from = ["spec.interfaces#heading:## Selectors", "code.span-select.markdown#lines:62-64"]
+at = "lines:132-139"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.markdown#lines:67-69"]
 note = "Checks that a heading occurring twice is rejected as ambiguous."
 
 [[evidence]]
 id = "heading-outline"
-at = "lines:43-49"
+at = "lines:48-54"
 from = "spec.interfaces#heading:## Selectors"
 
 [meta]

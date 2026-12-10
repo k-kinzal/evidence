@@ -26,6 +26,11 @@ pub(crate) fn headings(text: &str) -> Vec<Heading> {
                     h.text.push_str(&t);
                 }
             }
+            Event::SoftBreak | Event::HardBreak => {
+                if let Some(h) = current.as_mut() {
+                    h.text.push(' ');
+                }
+            }
             Event::End(TagEnd::Heading(_)) => {
                 if let Some(h) = current.take() {
                     out.push(Heading {
