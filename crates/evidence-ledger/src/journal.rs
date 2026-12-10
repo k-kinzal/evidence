@@ -97,11 +97,11 @@ impl Transaction {
 
     /// Stages `bytes` as the new content of the file `target`.
     pub fn stage_bytes(&mut self, target: &Path, bytes: &[u8]) -> Result<()> {
-        self.clear_prior_target(target);
         let name = format!("entry-{}", self.next_value);
         self.next_value += 1;
         let path = self.dir.join(&name);
         std::fs::write(&path, bytes).map_err(|e| Error::io(&path, e))?;
+        self.clear_prior_target(target);
         self.entries.push((name, target.to_path_buf()));
         Ok(())
     }
@@ -109,10 +109,10 @@ impl Transaction {
     /// Stages the file or directory at `from` (moved into the journal) as the new content
     /// of `target`.
     pub fn stage_path(&mut self, target: &Path, from: &Path) -> Result<()> {
-        self.clear_prior_target(target);
         let name = format!("entry-{}", self.next_value);
         self.next_value += 1;
         move_path(from, &self.dir.join(&name))?;
+        self.clear_prior_target(target);
         self.entries.push((name, target.to_path_buf()));
         Ok(())
     }
@@ -167,10 +167,10 @@ impl Transaction {
         if target == source {
             return Ok(());
         }
-        self.clear_prior_target(target);
         let name = format!("entry-{}", self.next_value);
         self.next_value += 1;
         copy_tree(source, &self.dir.join(&name))?;
+        self.clear_prior_target(target);
         self.entries.push((name, target.to_path_buf()));
         self.stage_delete(source);
         Ok(())
@@ -178,11 +178,11 @@ impl Transaction {
 
     /// Stages a file to publish after the other writes and deletions have been applied.
     pub(crate) fn stage_final_bytes(&mut self, target: &Path, bytes: &[u8]) -> Result<()> {
-        self.clear_prior_target(target);
         let name = format!("final-{}", self.next_value);
         self.next_value += 1;
         let path = self.dir.join(&name);
         std::fs::write(&path, bytes).map_err(|error| Error::io(&path, error))?;
+        self.clear_prior_target(target);
         self.final_entries.push((name, target.to_path_buf()));
         Ok(())
     }

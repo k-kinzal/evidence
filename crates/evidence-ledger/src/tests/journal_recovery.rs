@@ -81,6 +81,18 @@ fn dropping_the_writer_lock_releases_it_even_with_a_duplicated_descriptor() {
 }
 
 #[test]
+fn an_unavailable_replacement_preserves_the_already_staged_value() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = Journal::at(dir.path());
+    let target = dir.path().join("result");
+    let mut tx = journal.begin("publish").unwrap();
+    tx.stage_bytes(&target, b"original staged value").unwrap();
+    assert!(tx.stage_path(&target, &dir.path().join("absent")).is_err());
+    tx.commit().unwrap();
+    assert_eq!(std::fs::read(target).unwrap(), b"original staged value");
+}
+
+#[test]
 fn dependent_adoptions_rollback_together_and_preserve_database_rows() {
     let dir = tempfile::tempdir().unwrap();
     let journal = crate::journal::Journal::at(dir.path());
