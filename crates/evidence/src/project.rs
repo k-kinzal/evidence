@@ -125,8 +125,9 @@ impl Project {
 
     /// Re-reads configuration and evidence files.
     pub fn reload(&mut self) -> Result<()> {
-        self.layout = Layout::open(self.layout.root())?;
-        self.ws = Workspace::load(&self.layout)?;
+        let refreshed = Self::load(Layout::open(self.layout.root())?, self.cwd.clone(), false)?;
+        self.layout = refreshed.layout;
+        self.ws = refreshed.ws;
         Ok(())
     }
 
