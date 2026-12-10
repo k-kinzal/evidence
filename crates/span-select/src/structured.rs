@@ -39,31 +39,48 @@ pub(crate) fn toml(text: &str, pointer: &str) -> Result<(Range<usize>, String), 
 }
 
 fn item_span(item: &Item, text: &str) -> Option<Range<usize>> {
-    if let Some(table) = item.as_table() {
-        return table_span(table);
-    }
-    if let Some(array) = item.as_array_of_tables() {
-        let mut tables = array.iter();
-        let first = table_span(tables.next()?)?;
-        let mut next = first.end;
-        for table in tables {
-            let span = table_span(table)?;
-            if !text.get(next..span.start)?.lines().all(|line| {
-                let line = line.trim();
-                line.is_empty() || line.starts_with('#')
-            }) {
-                return None;
+    let mut blocks = Vec::new();
+    match item {
+        Item::Table(table) => table_blocks(table, &mut blocks)?,
+        Item::ArrayOfTables(array) => {
+            for table in array {
+                table_blocks(table, &mut blocks)?;
             }
-            next = span.end;
         }
-        return Some(first.start..next);
+        _ => return item.span(),
     }
-    item.span()
+    blocks.sort_by_key(|block| block.start);
+    let (first, rest) = blocks.split_first()?;
+    let mut span = first.clone();
+    for block in rest {
+        if !text.get(span.end..block.start)?.lines().all(|line| {
+            let line = line.trim();
+            line.is_empty() || line.starts_with('#')
+        }) {
+            return None;
+        }
+        span.end = block.end;
+    }
+    Some(span)
 }
 
-fn table_span(table: &Table) -> Option<Range<usize>> {
-    let header = table.span()?;
-    Some(header.start..block_end(table, header.end)?)
+fn table_blocks(table: &Table, blocks: &mut Vec<Range<usize>>) -> Option<()> {
+    if !table.is_implicit() {
+        let header = table.span()?;
+        blocks.push(header.start..block_end(table, header.end)?);
+    }
+    for (_, item) in table {
+        match item {
+            Item::Table(child) if !child.is_dotted() => table_blocks(child, blocks)?,
+            Item::ArrayOfTables(array) => {
+                for child in array {
+                    table_blocks(child, blocks)?;
+                }
+            }
+            _ => {}
+        }
+    }
+    Some(())
 }
 
 // A table's native span only covers its header. Dotted assignments can introduce
@@ -72,7 +89,7 @@ fn block_end(table: &Table, start: usize) -> Option<usize> {
     table.iter().try_fold(start, |end, (_, child)| match child {
         Item::Value(v) => Some(end.max(v.span()?.end)),
         Item::Table(t) if t.is_dotted() => block_end(t, end),
-        _ => None,
+        _ => Some(end),
     })
 }
 
