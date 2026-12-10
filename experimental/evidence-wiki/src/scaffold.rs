@@ -283,7 +283,7 @@ fn evid_text(e: &EvidText<'_>) -> String {
 
 /// Creates a page: the Markdown file (unless it exists) and its evidence file.
 pub fn new_page(cwd: &Path, opts: &NewPage) -> Result<Created> {
-    let project = Project::open(cwd)?;
+    let mut project = Project::open(cwd)?;
     let root = project.root().to_path_buf();
     let config = WikiConfig::load(&root)?;
     let abs = if opts.path.is_absolute() {
@@ -355,33 +355,45 @@ pub fn new_page(cwd: &Path, opts: &NewPage) -> Result<Created> {
         bail!("a page needs a title");
     }
     std::fs::create_dir_all(&resolved_parent)?;
-    let existed = abs.exists();
-    if !existed {
-        let body = match opts.kind {
-            Some(PageKind::Category) => format!(
-                "# {}\n\n{}\n\n## Pages\n\n",
-                opts.title,
-                opts.description
-                    .as_deref()
-                    .unwrap_or("Pages in this category.")
-            ),
-            _ => format!("# {}\n\n", opts.title),
-        };
-        std::fs::write(&abs, body)?;
-    }
-    std::fs::write(
-        &evid,
-        evid_text(&EvidText {
-            id: &id,
-            title: &opts.title,
-            description: opts.description.as_deref(),
-            tags: &opts.tags,
-            author: opts.author.as_deref(),
-            kind: opts.kind,
-            aliases: &opts.aliases,
-            categories: &opts.categories,
-        }),
-    )?;
+    let body = || match opts.kind {
+        Some(PageKind::Category) => format!(
+            "# {}\n\n{}\n\n## Pages\n\n",
+            opts.title,
+            opts.description
+                .as_deref()
+                .unwrap_or("Pages in this category.")
+        ),
+        _ => format!("# {}\n\n", opts.title),
+    };
+    let definition = evid_text(&EvidText {
+        id: &id,
+        title: &opts.title,
+        description: opts.description.as_deref(),
+        tags: &opts.tags,
+        author: opts.author.as_deref(),
+        kind: opts.kind,
+        aliases: &opts.aliases,
+        categories: &opts.categories,
+    });
+    let existed = project.record(|tx| {
+        if tx.pair(&id).is_some()
+            || evid
+                .try_exists()
+                .map_err(|e| evidence::Error::Invalid(e.to_string()))?
+        {
+            return Err(evidence::Error::Conflict(format!(
+                "the page definition for {id} already exists"
+            )));
+        }
+        let existed = abs
+            .try_exists()
+            .map_err(|e| evidence::Error::Invalid(e.to_string()))?;
+        tx.stage_file(&evid, definition.into_bytes())?;
+        if !existed {
+            tx.stage_file(&abs, body().into_bytes())?;
+        }
+        Ok(existed)
+    })?;
     Ok(Created {
         id,
         page: rel_path,

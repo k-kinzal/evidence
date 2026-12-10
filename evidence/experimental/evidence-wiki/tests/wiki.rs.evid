@@ -244,9 +244,9 @@ from = [
   "spec.extensions.wiki#heading:### Skills",
   "spec.extensions.wiki#heading:## Pages",
   "code.evidence-wiki.scaffold#lines:11-45",
-  "code.evidence-wiki.scaffold#lines:94-149",
-  "code.evidence-wiki.scaffold#lines:187-204",
-  "code.evidence-wiki.scaffold#lines:272-376",
+  "code.evidence-wiki.scaffold#lines:94-168",
+  "code.evidence-wiki.scaffold#lines:206-223",
+  "code.evidence-wiki.scaffold#lines:284-403",
 ]
 note = "Verifies that init writes a home page and installs the skills, that new writes a page and its evidence file with an ID from its path and a `[meta.wiki]` table the Core accepts, and that an existing evidence file is not overwritten."
 
