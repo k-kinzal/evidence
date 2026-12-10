@@ -16,7 +16,7 @@ from = [
   "code.evidence-wiki.wiki#lines:27-47",
   "code.evidence-wiki.wiki#lines:49-102",
   "code.evidence-wiki.main#lines:52-86",
-  "code.evidence-wiki.scaffold#lines:85-149",
+  "code.evidence-wiki.scaffold#lines:85-168",
 ]
 note = "Introduces the wiki as an agent-maintained presentation of the project in which every pair is a page shown by its format, described by its evidence file and `[meta.wiki]`, with nothing stored outside the project, and shows init, serve, build and an agent run; the specification of the wiki defines this, and the crate docs, page model and commands implement it."
 
@@ -26,7 +26,7 @@ at = "lines:22-43"
 from = [
   "spec.extensions.wiki#heading:## Pages",
   "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence-wiki.scaffold#lines:215-270",
+  "code.evidence-wiki.scaffold#lines:227-282",
   "test.evidence-wiki.wiki#lines:1599-1655",
 ]
 note = "A page's evidence file with the `[meta.wiki]` keys kind, aliases, categories and hidden; the Pages section defines these keys, the wiki's page metadata type validates them, and `new` writes them, as the page-creation test checks."
@@ -63,9 +63,9 @@ id = "search"
 at = "lines:53-54"
 from = [
   "spec.extensions.wiki#heading:## Search and Grep",
-  "code.evidence-wiki.search#lines:82-109",
-  "code.evidence-wiki.search#lines:111-135",
-  "code.evidence-wiki.search#lines:218-246",
+  "code.evidence-wiki.search#lines:85-112",
+  "code.evidence-wiki.search#lines:114-138",
+  "code.evidence-wiki.search#lines:221-256",
   "code.evidence-wiki.assets.wiki-js#lines:134-182",
   "code.evidence-wiki.html#lines:1251-1260",
   "test.evidence-wiki.wiki#lines:144-174",
@@ -109,7 +109,7 @@ from = [
   "spec.extensions.wiki#heading:## Names and Links",
   "spec.extensions.wiki#heading:## Static Site and Server",
   "code.evidence-wiki.table#lines:8-48",
-  "code.evidence-wiki.table#lines:271-356",
+  "code.evidence-wiki.table#lines:280-376",
   "code.evidence-wiki.html#lines:154-238",
   "code.evidence-wiki.assets.wiki-js#lines:230-262",
   "code.evidence-wiki.assets.wiki-js#lines:265-313",
@@ -157,7 +157,7 @@ at = "heading:## Server and static site"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "doc.reference.evidence-wiki#heading:## HTTP routes",
-  "code.evidence-wiki.export#lines:31-122",
+  "code.evidence-wiki.export#lines:31-180",
   "code.evidence-wiki.server#lines:318-475",
 ]
 note = "The static site and server share their rendering. The server adds SQL, live reload, API and agents and enforces Host, origin and content type checks."
@@ -167,13 +167,13 @@ id = "agents"
 at = "heading:## Agents"
 from = [
   "spec.extensions.wiki#heading:### The Scheduler",
-  "code.evidence-wiki.config#lines:116-139",
+  "code.evidence-wiki.config#lines:119-142",
   "code.evidence-wiki.agents#lines:21-24",
   "code.evidence-wiki.agents#lines:64-91",
-  "code.evidence-wiki.agents#lines:93-175",
-  "code.evidence-wiki.agents#lines:177-195",
-  "code.evidence-wiki.agents#lines:313-370",
-  "code.evidence-wiki.agents#lines:373-390",
+  "code.evidence-wiki.agents#lines:93-182",
+  "code.evidence-wiki.agents#lines:184-202",
+  "code.evidence-wiki.agents#lines:320-377",
+  "code.evidence-wiki.agents#lines:380-397",
   "code.evidence-wiki.main#lines:425-477",
   "code.evidence-wiki.html#lines:1467-1476",
   "test.evidence-wiki.agents#lines:22-70",
@@ -244,14 +244,14 @@ note = "The subcommands and their main options and `-C` for the project; the wik
 
 [[evidence]]
 id = "configuration"
-at = "heading:## Configuration (.evidence/wiki.toml)"
+at = "heading:## Configuration (.evidence-wiki/wiki.toml)"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
-  "code.evidence-wiki.config#lines:31-72",
-  "code.evidence-wiki.config#lines:74-89",
-  "code.evidence-wiki.config#lines:91-114",
-  "code.evidence-wiki.config#lines:141-161",
-  "code.evidence-wiki.config#lines:260-314",
+  "code.evidence-wiki.config#lines:34-75",
+  "code.evidence-wiki.config#lines:77-92",
+  "code.evidence-wiki.config#lines:94-117",
+  "code.evidence-wiki.config#lines:144-164",
+  "code.evidence-wiki.config#lines:263-317",
 ]
 note = "The keys of `.evidence/wiki.toml` with their defaults; the Setting Up a Wiki section defines the configuration and the WikiConfig types implement it, as the configuration tests check. The table omits the `lang` key (default `en`) that both define."
 
