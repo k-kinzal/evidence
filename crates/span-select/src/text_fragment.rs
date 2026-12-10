@@ -33,7 +33,11 @@ pub(crate) fn resolve(text: &str, directive: &str) -> Result<Range<usize>, Selec
     let invalid = || SelectError::InvalidSelection("text fragment", directive.into());
     let query = directive.strip_prefix('#').unwrap_or(directive);
     let query = query.strip_prefix(":~:").unwrap_or(query);
-    let query = query.strip_prefix("text=").ok_or_else(invalid)?;
+    let query = match query.strip_prefix("text=") {
+        Some(query) => query,
+        None if query == directive => directive,
+        None => return Err(invalid()),
+    };
     let (start, end) = match query.split_once(',') {
         Some((start, end))
             if !end.contains(',') && !start.ends_with('-') && !end.starts_with('-') =>
