@@ -525,14 +525,43 @@ impl Assess {
         let mut output_paths: BTreeMap<String, PathBuf> = BTreeMap::new();
         if let Some(out) = output {
             let single_file = evaluated.len() == 1 && !out.is_dir();
-            for (pair, _, toml_text, _, _) in &evaluated {
+            for (pair, report, _, _, _) in &evaluated {
                 let dest = if single_file {
                     out.to_path_buf()
                 } else {
                     let rel_asse = Path::new(&pair.evid_rel).with_extension("asse");
                     out.join(rel_asse)
                 };
-                write_atomic(&dest, toml_text.as_bytes())?;
+                let mut exported = report.clone();
+                let absolute = std::path::absolute(&dest)?;
+                let parent = absolute.parent().context("missing assessment directory")?;
+                std::fs::create_dir_all(parent)?;
+                let parent = parent.canonicalize()?;
+                let subject = &pair.subject_path;
+                exported.subject = if parent
+                    .join(absolute.file_stem().context("missing report name")?)
+                    == *subject
+                    && absolute.extension().is_some_and(|ext| ext == "asse")
+                {
+                    None
+                } else {
+                    let relative = parent
+                        .ancestors()
+                        .find_map(|base| {
+                            let tail = subject.strip_prefix(base).ok()?;
+                            let mut path: PathBuf = parent
+                                .strip_prefix(base)
+                                .ok()?
+                                .components()
+                                .map(|_| "..")
+                                .collect();
+                            path.push(tail);
+                            Some(path)
+                        })
+                        .unwrap_or_else(|| subject.clone());
+                    Some(relative.to_string_lossy().into_owned())
+                };
+                write_atomic(&dest, exported.to_toml()?.as_bytes())?;
                 output_paths.insert(pair.id.clone(), dest);
             }
         }
