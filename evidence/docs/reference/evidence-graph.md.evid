@@ -29,7 +29,7 @@ from = [
   "spec.extensions.graph",
   "code.evidence-graph.lib",
   "code.evidence.graph",
-  "test.evidence-cli.cli#lines:282-296",
+  "test.evidence-cli.cli#lines:285-299",
 ]
 note = "The graph is built in memory from the loaded definitions only and writes nothing, as the graph module and the read-only test show."
 
@@ -52,7 +52,7 @@ from = [
   "spec.model#heading:## The Knowledge Graph",
   "code.evidence-graph.lib",
   "code.evidence.graph",
-  "test.evidence-cli.cli#lines:772-774",
+  "test.evidence-cli.cli#lines:775-777",
 ]
 note = "Graph edges expose the reference fields of inputs and citations, and `SELECTS` edges the query that selects their target. The tests check them."
 
@@ -84,7 +84,7 @@ at = "heading:## Configuration"
 from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.format.config#lines:85-92",
-  "code.evidence.workspace#lines:158-234",
+  "code.evidence.workspace#lines:175-259",
 ]
 note = "`discovery.ignore` adds patterns of paths skipped when evidence files are found, so ignored pairs never reach the graph."
 
@@ -137,7 +137,7 @@ note = "A returned path selects its nodes and edges, printed as a DOT subgraph."
 
 [[evidence]]
 id = "examples-json-and-read-only"
-at = "lines:165-200"
+at = "lines:168-204"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-graph.lib",
