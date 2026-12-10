@@ -11,7 +11,7 @@ from = [
   "agents#heading:## Architecture",
   "spec.overview#heading:## Components",
   "spec.extensions#heading:## What Makes Something an Extension",
-  "code.evidence.lib#lines:1-78",
+  "code.evidence.lib#lines:1-87",
   "code.evidence.project#lines:1-27",
   "code.evidence.project#lines:29-40",
   "manifest.evidence#lines:1-10",
@@ -40,13 +40,13 @@ at = "lines:37-68"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.updating#heading:## Updating and Pinning",
-  "code.evidence.lib#lines:80-83",
+  "code.evidence.lib#lines:89-92",
   "code.evidence.project#lines:86-95",
-  "code.evidence.project#lines:118-135",
-  "code.evidence.project#lines:198-223",
-  "code.evidence.project#lines:227-262",
-  "code.evidence.project#lines:423-439",
-  "code.evidence.project#lines:441-453",
+  "code.evidence.project#lines:118-136",
+  "code.evidence.project#lines:170-195",
+  "code.evidence.project#lines:199-234",
+  "code.evidence.project#lines:403-419",
+  "code.evidence.project#lines:421-433",
 ]
 note = "A compiled doctest that initializes a project, writes a hand-written subject, updates, pins an explicit target, lists statuses, and reads the subject; the README is included as a doctest, and the Project methods it calls are those of the project module."
 
@@ -58,29 +58,29 @@ from = [
   "spec.interfaces#heading:### Output",
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence.project#lines:118-135",
-  "code.evidence.project#lines:183-196",
-  "code.evidence.project#lines:317-320",
-  "code.evidence.project#lines:329-352",
-  "code.evidence.project#lines:367-381",
-  "code.evidence.project#lines:380-437",
-  "code.evidence.project#lines:438-451",
-  "code.evidence.project#lines:452-511",
-  "code.evidence.project#lines:555-561",
-  "code.evidence.project#lines:566-597",
+  "code.evidence.project#lines:118-136",
+  "code.evidence.project#lines:155-168",
+  "code.evidence.project#lines:296-299",
+  "code.evidence.project#lines:309-332",
+  "code.evidence.project#lines:347-361",
+  "code.evidence.project#lines:360-417",
+  "code.evidence.project#lines:418-431",
+  "code.evidence.project#lines:432-491",
+  "code.evidence.project#lines:535-541",
+  "code.evidence.project#lines:546-577",
   "code.evidence.update",
 ]
 note = "Lists the Core project methods for inspection, updates, history, and store management. Worktree updates hold the project lock."
 
 [[evidence]]
 id = "format-module"
-at = "lines:85-89"
+at = "lines:85-88"
 from = [
   "spec.interfaces#heading:## Validation",
-  "code.evidence.format.mod#lines:1-34",
-  "code.evidence.format.mod#lines:15-34",
-  "code.evidence.format.schema#lines:12-20",
-  "code.evidence.format.schema#lines:12-32",
+  "code.evidence.format.mod#lines:1-28",
+  "code.evidence.format.mod#lines:14-28",
+  "code.evidence.format.schema#lines:32-40",
+  "code.evidence.format.schema#lines:32-52",
   "test.evidence.format#lines:151-245",
   "test.evidence.format",
 ]
@@ -92,18 +92,18 @@ at = "heading:## Inside"
 from = [
   "agents#heading:## Architecture",
   "code.evidence.lib#lines:28-58",
-  "code.evidence.lib#lines:62-77",
+  "code.evidence.lib#lines:62-86",
   "code.evidence.project#lines:1-27",
   "code.evidence.layout#lines:1-11",
   "code.evidence.workspace#lines:1-15",
-  "code.evidence.update#lines:1-29",
-  "code.evidence.status#lines:1-23",
+  "code.evidence.update#lines:1-27",
+  "code.evidence.status#lines:1-21",
   "code.evidence.coverage#lines:1-13",
-  "code.evidence.pin#lines:1-24",
+  "code.evidence.pin#lines:1-22",
   "code.evidence.distributed.store",
   "code.evidence.store#lines:1-9",
   "code.evidence.validate#lines:1-11",
-  "code.evidence.format.mod#lines:1-34",
+  "code.evidence.format.mod#lines:1-28",
 ]
 note = "The crate exports the format and distributed modules and groups its internal modules by responsibility."
 
@@ -112,19 +112,19 @@ id = "tests"
 at = "heading:## Tests"
 from = [
   "spec.readme#lines:30-37",
-  "test.evidence.acceptance#lines:1-11",
-  "test.evidence.project#lines:1-53",
-  "test.evidence.project#lines:1022-1162",
-  "test.evidence.project#lines:1198-1235",
-  "test.evidence.project#lines:1237-1283",
-  "test.evidence.project#lines:1285-1339",
-  "test.evidence.project#lines:1392-1425",
-  "test.evidence.project#lines:2116-2186",
+  "test.evidence.acceptance#lines:1-12",
+  "test.evidence.project#lines:1-54",
+  "test.evidence.project#lines:1027-1167",
+  "test.evidence.project#lines:1203-1240",
+  "test.evidence.project#lines:1242-1288",
+  "test.evidence.project#lines:1290-1344",
+  "test.evidence.project#lines:1397-1430",
+  "test.evidence.project#lines:2120-2190",
   "test.evidence.format#lines:1-11",
   "test.evidence.format",
   "code.evidence.graph_props#lines:66-104",
   "test.evidence.unit.journal_recovery#lines:1-7",
-  "test.evidence.unit.journal_recovery#lines:69-81",
+  "test.evidence.unit.journal_recovery#lines:86-98",
   "manifest.workspace#lines:22",
 ]
 note = "Describes the test suites (acceptance workflows, end-to-end Project tests, format diagnostics and schemas, unit and property tests of planning and journal recovery) and that they run real programs on Unix; the test files' headers and the cited tests show this, though the list omits tests/add.rs."
