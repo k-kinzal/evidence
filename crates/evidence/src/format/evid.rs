@@ -937,7 +937,13 @@ impl Reference {
 
     /// Canonical textual key: `<target>[:<path>][@<revision>][#<selector>]`.
     pub fn key(&self) -> String {
-        self.to_string()
+        if self.can_serialize_shorthand() {
+            return self.to_string();
+        }
+        format!(
+            ":{}",
+            serde_json::json!([self.target, self.path, self.revision, self.at])
+        )
     }
 
     fn can_serialize_shorthand(&self) -> bool {

@@ -713,11 +713,26 @@ fn evaluate_entry(
     }
 
     // The reference side.
+    let pinned_reference = |index: usize, reference: &Reference| {
+        let records = &pin?.evidence;
+        let key = reference.key();
+        let target = pair.resolve_target(&reference.target);
+        // Older pins used the display form even for references containing delimiters.
+        // The declaration order and resolved target recover their original association.
+        let matches = |p: &crate::state::PinnedReference| {
+            (p.key == key || p.key == reference.to_string())
+                && (p.target_id.is_none() || p.target_id.as_deref() == target)
+        };
+        records
+            .get(index)
+            .filter(|p| matches(p))
+            .or_else(|| records.iter().find(|p| matches(p)))
+    };
     let mut resolved = Vec::new();
-    for reference in &refs {
+    for (index, reference) in refs.iter().enumerate() {
         let r = resolver.resolve(pair, reference);
         let ref_key = reference.key();
-        let pinned = pin.and_then(|p| p.evidence.iter().find(|r| r.key == ref_key));
+        let pinned = pinned_reference(index, reference);
         let resolved_id = pair
             .resolve_target(&reference.target)
             .unwrap_or(&reference.target)
@@ -818,10 +833,10 @@ fn evaluate_entry(
                     ));
                 }
             }
-            for (reference, found) in refs.iter().zip(&resolved) {
+            for (index, (reference, found)) in refs.iter().zip(&resolved).enumerate() {
                 let Ok(found) = found else { continue };
                 let ref_key = reference.key();
-                let Some(pinned) = pin.evidence.iter().find(|p| p.key == ref_key) else {
+                let Some(pinned) = pinned_reference(index, reference) else {
                     continue;
                 };
                 let changed = match found.fragment {
