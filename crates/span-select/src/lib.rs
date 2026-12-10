@@ -564,7 +564,10 @@ pub fn find_unique(text: &str, needle: &str) -> Result<Span, SelectError> {
     if needle.is_empty() {
         return Err(SelectError::ContentNotFound);
     }
-    let exact: Vec<usize> = text.match_indices(needle).map(|(i, _)| i).collect();
+    let exact: Vec<usize> = text
+        .char_indices()
+        .filter_map(|(i, _)| text[i..].starts_with(needle).then_some(i))
+        .collect();
     match exact.as_slice() {
         [one] => return Ok(Span::from_bytes(text, *one..*one + needle.len())),
         [] => {}
