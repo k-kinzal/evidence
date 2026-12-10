@@ -12,21 +12,21 @@ note = "The project key and the private state it seals."
 [[evidence]]
 id = "state-imports"
 at = "lines:15-16"
-from = ["spec.ledger#heading:## Confidentiality", "code.evidence.protection#lines:18-58"]
+from = ["spec.ledger#heading:## Confidentiality", "code.evidence.protection#lines:19-50"]
 note = "Imports for reading the private state of pairs from the selected Ledger record and local index."
 
 [[evidence]]
 id = "state-in"
-at = "lines:18-22"
+at = "lines:19-23"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
 ]
-note = "The private state of the pair a definition text names, from the selected Ledger record and local index."
+note = "The private state of the given evidence ID, from the selected Ledger record and local index."
 
 [[evidence]]
 id = "writable-state"
-at = "lines:24-39"
+at = "lines:25-37"
 from = [
   "spec.reproduction#heading:## Waiting for Content",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
@@ -35,7 +35,7 @@ note = "Refuses to replace an accepted version that is not yet restored: a plain
 
 [[evidence]]
 id = "shared-snapshots"
-at = "lines:41-46"
+at = "lines:26-36"
 from = [
   "spec.reproduction#heading:## What a Record Offers",
   "spec.ledger#heading:## Sharing Through Git and Peers",
@@ -44,7 +44,7 @@ note = "The shared forms an accepted version can have: a replay object or a plai
 
 [[evidence]]
 id = "open-state"
-at = "lines:48-58"
+at = "lines:40-50"
 from = "spec.ledger#heading:## Confidentiality"
 note = "Opens private state sealed with the project key, distinguishing malformed ciphertext, failed authentication, and invalid content."
 
@@ -56,9 +56,9 @@ note = "Includes the unit tests kept in `tests/protection.rs`."
 
 [[evidence]]
 id = "read-definition"
-at = "lines:60-93"
+at = "lines:52-84"
 from = "spec.model#heading:## Confidentiality"
-note = "Parses a public definition, then attaches the private state this participant can open, reporting a diagnostic when it cannot."
+note = "Parses the definition and identifies the exact source bytes that were read."
 
 [meta]
 title = "crates/evidence/src/protection.rs"
