@@ -1,44 +1,44 @@
 "$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.replay_archive"
-subject = "../../../../crates/evidence/src/replay_archive.rs"
+subject = "../../../../../crates/evidence-ledger/src/objects/tree_stream.rs"
 visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-8"
+at = "lines:1-5"
 from = ["spec.reproduction#heading:## Replay", "spec.ledger#heading:## Identity"]
-note = "A deterministic stream of a directory snapshot inside a replay object, with limits on tree size and depth."
+note = "A deterministic stream of a directory snapshot in the object store, with limits on tree size and depth."
 
 [[evidence]]
 id = "write-archive"
-at = "lines:13-41"
+at = "lines:10-50"
 from = ["spec.ledger#heading:## Identity", "spec.reproduction#heading:## Replay"]
 note = "Writes each canonical tree, checked against its identity, followed by its entries depth first, so equal directories always yield the same bytes for key derivation and encryption."
 
 [[evidence]]
 id = "read-archive"
-at = "lines:43-49"
-from = ["spec.reproduction#heading:## Replay", "code.evidence.replay_archive#lines:51-84"]
+at = "lines:52-63"
+from = ["spec.reproduction#heading:## Replay", "code.evidence.replay_archive#lines:65-99"]
 note = "Reads a whole archive and refuses trailing bytes."
 
 [[evidence]]
 id = "read-tree"
-at = "lines:51-84"
+at = "lines:65-99"
 from = ["spec.ledger#heading:## Identity", "spec.reproduction#heading:## Replay"]
 note = "Accepts only canonical trees whose identity is the one their parent names, and files whose content has the identity their tree names, storing them as they are verified."
 
 [[evidence]]
 id = "framing"
-at = "lines:86-96"
-from = ["spec.reproduction#heading:## Replay", "code.evidence.replay_archive#lines:13-41"]
+at = "lines:101-111"
+from = ["spec.reproduction#heading:## Replay", "code.evidence.replay_archive#lines:10-50"]
 note = "Length-prefixed frames of the archive."
 
 [[evidence]]
 id = "archive-errors"
-at = "lines:98-104"
-from = ["spec.reproduction#heading:## Replay", "code.evidence.replay_archive#lines:51-84"]
+at = "lines:113-119"
+from = ["spec.reproduction#heading:## Replay", "code.evidence.replay_archive#lines:65-99"]
 note = "Errors for an invalid or unreadable archive."
 
 [meta]
-title = "crates/evidence/src/replay_archive.rs"
+title = "crates/evidence-ledger/src/objects/tree_stream.rs"
 tags = ["code"]
