@@ -109,7 +109,7 @@ encrypted. A change to a definition is recorded as a `define` record. See
 ## Dependency
 
 A [pair](#pair) that another pair relies on: the [inputs](#input) of its productions, the
-[references](#reference) of its claims, and, for a [member](#member), the parent list.
+[references](#reference) of its claims.
 Dependencies determine the execution order of `evidence update`, which pairs become
 [stale](#stale) when something changes, and the [storage policy](#storage-policy) of new
 snapshots. `evidence graph` displays them as edges.
