@@ -116,7 +116,10 @@ pub(crate) fn diff(layout: &Layout, left: &str, right: Option<&str>) -> Result<D
     let mut local = a.clone();
     let def = layout.root().join(&a.path);
     local.definition = if def.is_file() {
-        std::fs::read_to_string(&def).map_err(|error| Error::io(&def, error))?
+        let text = std::fs::read_to_string(&def).map_err(|error| Error::io(&def, error))?;
+        toml::from_str::<toml::Table>(&text)
+            .map_err(|error| Error::Invalid(format!("{}: {error}", def.display())))?;
+        text
     } else {
         local.deleted = true;
         String::new()
