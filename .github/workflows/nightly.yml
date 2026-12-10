@@ -128,11 +128,11 @@ jobs:
           pairs = st.get("pairs", [])
           bad = [
               p for p in pairs
-              if p.get("health") in ("broken", "missing", "failed", "stale", "modified")
+              if p["currency"] in ("broken", "missing", "failed", "stale", "modified")
           ]
           print(f"diagnostics={len(diags)} unhealthy_pairs={len(bad)} total_pairs={len(pairs)}")
           for d in diags: print("DIAG:", d)
-          for p in bad: print("BAD:", p.get("health"), p.get("id"), p.get("subject"))
+          for p in bad: print("BAD:", p["currency"], p.get("id"), p.get("subject"))
           sys.exit(1 if (diags or bad) else 0)
           '
           ./target/debug/evidence-assess coverage --broad spec.ledger formal.ledger.confidentiality formal.ledger.dag formal.ledger.sync formal.ledger.journal
