@@ -217,13 +217,15 @@ fn reproduce_pair(
         |n| n.to_string_lossy().into_owned(),
     );
     let output = out_dir.join(file_name);
+    let cache = tmp.path().join("cache");
+    std::fs::create_dir(&cache).map_err(|e| Error::io(&cache, e))?;
     let ctx = RunContext {
         id: pair.id.clone(),
         root: layout.root().to_path_buf(),
         dir: pair.evid_dir().to_path_buf(),
         subject: tmp.path().join("subject"),
         output: output.clone(),
-        cache: layout.cache_dir(&pair.id),
+        cache,
         context_file: tmp.path().join("context.json"),
         inputs: run_inputs,
         locators,
