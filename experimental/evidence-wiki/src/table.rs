@@ -316,6 +316,15 @@ pub fn query(tables: &[(String, &Table)], sql: &str, max_rows: usize) -> Result<
                     .map(|v| match v {
                         Value::Null => Sql::Null,
                         Value::Bool(b) => Sql::Integer(i64::from(*b)),
+                        Value::Number(n)
+                            if n.as_i64().is_none()
+                                && n.to_string()
+                                    .trim_start_matches('-')
+                                    .bytes()
+                                    .all(|b| b.is_ascii_digit()) =>
+                        {
+                            Sql::Text(n.to_string())
+                        }
                         Value::Number(n) => n
                             .as_i64()
                             .map(Sql::Integer)
