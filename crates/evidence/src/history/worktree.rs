@@ -2021,11 +2021,14 @@ impl Worktree<'_> {
         if name == MAIN {
             return Ok(Branch::default());
         }
-        let mut manifests = self
-            .records
-            .branches()
-            .iter()
-            .filter(|(_, m)| m.name == name);
+        let mut manifests = self.records.branches().iter().filter(|(line, m)| {
+            m.name == name
+                && self
+                    .view
+                    .branches
+                    .get(name)
+                    .is_none_or(|local| local.line == line.to_string())
+        });
         if let Some((line, manifest)) = manifests.next() {
             if manifests.next().is_some() {
                 return Err(Error::Conflict(format!(
