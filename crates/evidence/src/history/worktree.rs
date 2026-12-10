@@ -2190,7 +2190,6 @@ impl Worktree<'_> {
         if let Some(previous) = previous
             && self.records[&previous.record].definition == definition
             && (pair.file.origin() != KnowledgeOrigin::Written
-                || !pair.subject_path.exists()
                 || previous.disk.is_none()
                     && self.records[&previous.record].adoption == AcceptedSubject::default()
                 || previous.disk
