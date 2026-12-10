@@ -1,8 +1,10 @@
 __evidence_complete() {
     local current="${COMP_WORDS[COMP_CWORD]}" cmd="" sub="" word i
-    local directory=.
+    local directory=. end_options=false
     for ((i = 1; i < COMP_CWORD; i++)); do
         word=${COMP_WORDS[i]}
+        if [[ $word == -- ]]; then end_options=true; continue; fi
+        if $end_options; then continue; fi
         case $word in
             -C|--directory) ((i++)); directory=${COMP_WORDS[i]}; continue ;;
             --directory=*) directory=${word#*=}; continue ;;
@@ -25,6 +27,10 @@ __evidence_complete() {
     local -a command_path=()
     [[ -z $cmd ]] || command_path+=("$cmd")
     [[ -z $sub ]] || command_path+=("$sub")
+    if $end_options; then
+        __evidence_complete_paths -f
+        return
+    fi
     case ${COMP_WORDS[COMP_CWORD-1]} in
         -C|--directory) __evidence_complete_paths -d; return ;;
         --color) __evidence_complete_lines printf '%s\n' auto always never; return ;;
