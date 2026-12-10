@@ -1,17 +1,17 @@
 "$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.format.state"
-subject = "../../../../../crates/evidence/src/format/state.rs"
+subject = "../../../../crates/evidence/src/state.rs"
 visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-11"
+at = "lines:1-12"
 from = "spec.model#heading:## Pieces of Knowledge"
 note = "What is recorded about a pair apart from its definition: adopted content, runs, failed attempts, and pins."
 
 [[evidence]]
 id = "state"
-at = "lines:33-63"
+at = "lines:36-72"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.freshness#heading:## The Present Version",
@@ -23,7 +23,7 @@ note = "The state of a pair: the adopted content, the last run and failure of it
 
 [[evidence]]
 id = "pending-snapshot"
-at = "lines:65-76"
+at = "lines:71-95"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.reproduction#heading:## Replay",
@@ -32,37 +32,37 @@ note = "An adopted revision whose content has yet to be restored in this worktre
 
 [[evidence]]
 id = "plain-snapshot"
-at = "lines:78-91"
+at = "lines:97-110"
 from = ["spec.ledger#heading:## Sharing Through Git and Peers", "spec.ledger#heading:## Identity"]
 note = "A shared plaintext snapshot: its manifest, the identity of the definition it was accepted with, and whether it is a tree."
 
 [[evidence]]
 id = "replay-state"
-at = "lines:93-125"
+at = "lines:112-144"
 from = ["spec.reproduction#heading:## Replay", "spec.ledger#heading:## Confidentiality"]
 note = "A replay object, its recovery grant, and the evidence IDs whose exact content opens it."
 
 [[evidence]]
 id = "state-is-empty"
-at = "lines:127-132"
+at = "lines:146-151"
 from = "spec.model#heading:## Pieces of Knowledge"
 note = "Whether nothing has been recorded for a pair."
 
 [[evidence]]
 id = "snapshot-storage"
-at = "lines:134-151"
+at = "lines:153-170"
 from = "spec.ledger#heading:## Confidentiality"
 note = "Whether a recorded version is plaintext or encrypted."
 
 [[evidence]]
 id = "content-record"
-at = "lines:153-174"
+at = "lines:172-193"
 from = "spec.freshness#heading:## The Present Version"
 note = "The adopted version of generated knowledge and the run that produced it."
 
 [[evidence]]
 id = "run-record"
-at = "lines:176-202"
+at = "lines:195-221"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.interfaces#heading:### Productions",
@@ -71,13 +71,13 @@ note = "The last successful run: the identity of the method, the subject it wrot
 
 [[evidence]]
 id = "input-version"
-at = "lines:204-226"
+at = "lines:223-245"
 from = "spec.freshness#heading:## The Currency of Generated Knowledge"
 note = "The version of an input a run read, the identity of its selected part, and whether it was fixed."
 
 [[evidence]]
 id = "failed-attempt"
-at = "lines:228-240"
+at = "lines:247-263"
 from = [
   "spec.updating#heading:## When a Run Fails",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
@@ -86,7 +86,7 @@ note = "The last failed attempt of a production, kept apart from its last succes
 
 [[evidence]]
 id = "pin-record"
-at = "lines:242-269"
+at = "lines:265-292"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The State of a Claim",
@@ -95,28 +95,22 @@ note = "A pin: the identity of the claim's definition, the subject version and c
 
 [[evidence]]
 id = "pinned-content"
-at = "lines:284-300"
+at = "lines:307-323"
 from = "spec.freshness#heading:## Remembering a Judgment"
 note = "The subject side of a pin: its version and the identity of the claimed part."
 
 [[evidence]]
 id = "pinned-reference"
-at = "lines:302-324"
+at = "lines:325-347"
 from = "spec.freshness#heading:## Remembering a Judgment"
 note = "One citation of a pin: its key, the version it resolved to, and the identity of the cited part."
 
 [[evidence]]
 id = "run-status"
-at = "lines:326-353"
+at = "lines:349-376"
 from = ["spec.updating#heading:## The Life of a Run", "spec.updating#heading:## When a Run Fails"]
 note = "The outcome of a run: changed, unchanged, or failed with the adopted version kept."
 
-[[evidence]]
-id = "id-and-time-schemas"
-at = "lines:355-372"
-from = ["spec.ledger#heading:## Identity", "spec.interfaces#heading:## Validation"]
-note = "Schemas for snapshot identities, `sha256:` and 64 lowercase hexadecimal digits, and for timestamps."
-
 [meta]
-title = "crates/evidence/src/format/state.rs"
+title = "crates/evidence/src/state.rs"
 tags = ["code"]
