@@ -47,7 +47,6 @@ fn check_reports_stale_schemas_and_write_repairs_only_published_outputs() {
         "schemas/asse.schema.json",
         "schemas/config.schema.json",
         "schemas/retired.schema.json",
-        "schemas/retired-directory",
     ] {
         assert!(error.contains(filename), "{error}");
     }
@@ -59,7 +58,7 @@ fn check_reports_stale_schemas_and_write_repairs_only_published_outputs() {
     sync_schemas(&dir, false).unwrap();
     assert!(config.is_file());
     assert!(!orphan.exists());
-    assert!(!orphan_dir.exists());
+    assert_eq!(fs::read(orphan_dir.join("schema.json")).unwrap(), b"{}");
     assert_eq!(fs::read(&notes).unwrap(), b"Schema notes");
     sync_schemas(&dir, true).unwrap();
 }

@@ -68,8 +68,9 @@ fn sync_schemas(dir: &Path, check: bool) -> Result<()> {
         for entry in std::fs::read_dir(dir)? {
             let entry = entry?;
             let file = entry.file_name().to_string_lossy().into_owned();
-            if entry.file_type()?.is_dir()
-                || (file.ends_with(".schema.json") && !published.contains(&file.as_str()))
+            if entry.file_type()?.is_file()
+                && file.ends_with(".schema.json")
+                && !published.contains(&file.as_str())
             {
                 orphans.push(file);
             }
@@ -81,12 +82,7 @@ fn sync_schemas(dir: &Path, check: bool) -> Result<()> {
             stale.push(name);
         } else {
             let path = dir.join(&name);
-            if path.is_dir() {
-                std::fs::remove_dir_all(&path)
-            } else {
-                std::fs::remove_file(&path)
-            }
-            .with_context(|| format!("removing schemas/{name}"))?;
+            std::fs::remove_file(&path).with_context(|| format!("removing schemas/{name}"))?;
             writeln!(std::io::stdout().lock(), "removed schemas/{name}")?;
         }
     }
