@@ -391,10 +391,22 @@ fn stop(child: &mut Child) {
 /// Finds `program` the way the process runner will: a path relative to `dir`, or a name
 /// on `PATH`.
 pub(crate) fn find_program(program: &str, dir: &Path) -> Option<PathBuf> {
+    let executable = |path: &Path| {
+        let Ok(meta) = std::fs::metadata(path) else {
+            return false;
+        };
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            meta.is_file() && meta.permissions().mode() & 0o111 != 0
+        }
+        #[cfg(not(unix))]
+        meta.is_file()
+    };
     let candidate = Path::new(program);
     if candidate.components().count() > 1 || candidate.is_absolute() {
         let path = dir.join(candidate);
-        return path.is_file().then_some(path);
+        return executable(&path).then_some(path);
     }
     let exts: Vec<String> = if cfg!(windows) {
         std::env::var("PATHEXT")
@@ -409,7 +421,7 @@ pub(crate) fn find_program(program: &str, dir: &Path) -> Option<PathBuf> {
     std::env::split_paths(&std::env::var_os("PATH")?).find_map(|d| {
         exts.iter()
             .map(|ext| d.join(format!("{program}{ext}")))
-            .find(|p| p.is_file())
+            .find(|p| executable(p))
     })
 }
 
