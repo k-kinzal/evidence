@@ -251,6 +251,51 @@ fn reproduce_pair(
         || "subject".to_owned(),
         |n| n.to_string_lossy().into_owned(),
     );
+    let subject_dir = tmp.path().join("subject");
+    std::fs::create_dir(&subject_dir).map_err(|e| Error::io(&subject_dir, e))?;
+    let subject = subject_dir.join(&file_name);
+    let mut prior = state.previous_subject.as_ref().map(|c| c.snapshot);
+    if let Some(previous) = &state.previous_subject
+        && (cmd.uses_previous_subject()
+            || resolver
+                .stored(
+                    previous.snapshot,
+                    Some(previous.storage),
+                    previous.directory,
+                )
+                .is_ok())
+    {
+        let version = match resolver.stored(
+            previous.snapshot,
+            Some(previous.storage),
+            previous.directory,
+        ) {
+            Ok(version) => version,
+            Err(error) => {
+                return Ok(non_reproducible(
+                    prod_name,
+                    format!("previous subject is unavailable: {error}"),
+                ));
+            }
+        };
+        version
+            .read_store(store)
+            .materialize_ref(version.object(), &subject)?;
+    } else if let Some(parent) = adopted.as_ref().and_then(|r| r.parents.first()) {
+        let previous = ledger.record(*parent)?;
+        if let Some(plain) = previous.as_ref().and_then(|r| r.adoption.public_snapshot()) {
+            let scratch = evidence_ledger::objects::Store::at(tmp.path().join("objects"));
+            let kind = crate::plain::snapshot_kind(plain);
+            let digest = layout
+                .shared_objects()
+                .restore_snapshot(&scratch, plain.object, kind)?;
+            scratch.materialize_ref(
+                evidence_ledger::objects::ObjectRef { kind, digest },
+                &subject,
+            )?;
+            prior = Some(digest);
+        }
+    }
     let output = out_dir.join(file_name);
     let cache = tmp.path().join("cache");
     std::fs::create_dir(&cache).map_err(|e| Error::io(&cache, e))?;
@@ -268,7 +313,7 @@ fn reproduce_pair(
         id: pair.id.clone(),
         root,
         dir,
-        subject: tmp.path().join("subject"),
+        subject,
         output: output.clone(),
         cache,
         context_file: tmp.path().join("context.json"),
@@ -279,6 +324,7 @@ fn reproduce_pair(
         "id": pair.id,
         "command": cmd_name,
         "reproduce": true,
+        "subject_snapshot": prior,
         "inputs": ctx.inputs,
     });
     if let Ok(bytes) = serde_json::to_vec_pretty(&context_body) {

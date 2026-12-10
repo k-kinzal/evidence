@@ -42,6 +42,15 @@ fn referenced_snapshots(ws: &Workspace) -> HashSet<Root> {
                 .as_ref()
                 .map(|c| (c.snapshot, Some(kind(c.directory)), Some(c.storage.into()))),
         );
+        if let Some(c) = &state.previous_subject
+            && pair
+                .file
+                .subject_producer()
+                .and_then(|(_, _, cmd)| cmd)
+                .is_some_and(crate::format::Command::uses_previous_subject)
+        {
+            out.insert((c.snapshot, Some(kind(c.directory)), Some(c.storage.into())));
+        }
         for run in state.runs.values() {
             out.extend(run.subject.map(|id| {
                 (

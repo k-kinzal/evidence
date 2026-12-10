@@ -1145,6 +1145,7 @@ fn adopt_staged(
             _ => SubjectObservation::Executed,
         });
     }
+    state.previous_subject.clone_from(&previous_state.content);
     state.runs.insert(
         cmd_name.to_owned(),
         RunRecord {

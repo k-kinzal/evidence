@@ -50,6 +50,9 @@ pub struct State {
     /// Generated subjects: the version adopted by the last successful run that wrote it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content: Option<ContentRecord>,
+    /// Subject available to the command immediately before its last adoption.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous_subject: Option<ContentRecord>,
     /// The last successful run of each command, by command name.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub runs: BTreeMap<String, RunRecord>,
