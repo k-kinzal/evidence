@@ -105,6 +105,9 @@ impl Scanner<'_> {
         let Some(digits) = self.text.get(self.pos..self.pos + 4) else {
             return self.err("truncated unicode escape");
         };
+        if !digits.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            return self.err("invalid hex");
+        }
         let value = u32::from_str_radix(digits, 16).or_else(|_| self.err("invalid hex"))?;
         self.pos += 4;
         Ok(value)
