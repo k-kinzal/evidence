@@ -19,9 +19,9 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:33-60",
-  "code.evidence-cli.commands#lines:168-177",
-  "code.evidence-cli.commands#lines:498-580",
+  "code.evidence-cli.commands#lines:40-67",
+  "code.evidence-cli.commands#lines:175-184",
+  "code.evidence-cli.commands#lines:520-602",
 ]
 note = "Creates worktrees and bare peers, configures `remote.peer.url` in the local layer, and clones, all with an isolated global configuration."
 
@@ -33,20 +33,20 @@ note = "Writes a hand-written pair that requests plaintext storage so its conten
 
 [[evidence]]
 id = "test-clone-infers-name-and-preserves-occupied-destination"
-at = "lines:146-188"
-from = ["code.evidence.distributed.mod#lines:83-131", "spec.interfaces#heading:### Exit Status"]
+at = "lines:147-189"
+from = ["code.evidence.distributed.mod#lines:95-151", "spec.interfaces#heading:### Exit Status"]
 note = "The test checks clone destination naming, the exit status for an occupied destination or missing source, and preservation of the original contents."
 
 [[evidence]]
 id = "test-fetch-is-partial-and-dry-run-restores-nothing"
-at = "lines:190-242"
+at = "lines:191-243"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
-  "code.evidence-cli.commands#lines:268-281",
-  "code.evidence.distributed.mod#lines:156-199",
-  "code.evidence.distributed.worktree#lines:1847-1873",
-  "code.evidence.distributed.worktree#lines:557-596",
+  "code.evidence-cli.commands#lines:275-288",
+  "code.evidence.distributed.mod#lines:176-219",
+  "code.evidence.distributed.worktree#lines:1843-1869",
+  "code.evidence.distributed.worktree#lines:554-593",
   "code.evidence.distributed.store#lines:1161-1179",
   "code.evidence-ledger.transport.mod",
 ]
@@ -54,336 +54,336 @@ note = "An update for a target fetches that ID and its dependencies only; a dry 
 
 [[evidence]]
 id = "test-deletion-replicates-and-revert-revives"
-at = "lines:244-306"
+at = "lines:245-307"
 from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## History",
-  "code.evidence-cli.commands#lines:115-141",
-  "code.evidence-cli.commands#lines:469-496",
-  "code.evidence.distributed.worktree#lines:1060-1337",
-  "code.evidence.distributed.worktree#lines:2428-2450",
-  "code.evidence.distributed.inspect#lines:72-124",
+  "code.evidence-cli.commands#lines:122-148",
+  "code.evidence-cli.commands#lines:476-518",
+  "code.evidence.distributed.worktree#lines:1056-1345",
+  "code.evidence.distributed.worktree#lines:2445-2467",
+  "code.evidence.distributed.inspect#lines:73-128",
 ]
 note = "Removing an evidence file is a `define` record marked deleted with the last version as parent; a receiver removes the definition and keeps the subject; reverting to the earlier version restores both as a `revert` record."
 
 [[evidence]]
 id = "test-concurrent-deletion-and-edit-conflict"
-at = "lines:308-382"
+at = "lines:309-383"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:61-114",
-  "code.evidence-cli.commands#lines:361-404",
-  "code.evidence.distributed.mod#lines:364-393",
-  "code.evidence.distributed.merge#lines:20-146",
-  "code.evidence.distributed.worktree#lines:1701-1745",
+  "code.evidence-cli.commands#lines:68-121",
+  "code.evidence-cli.commands#lines:368-411",
+  "code.evidence.distributed.mod#lines:384-413",
+  "code.evidence.distributed.merge#lines:21-149",
+  "code.evidence.distributed.worktree#lines:1697-1741",
 ]
 note = "A deletion concurrent with an edit is a conflict on `deleted` with both as parents and the ancestor as base; `status` reports it; only a parent version can be taken, and the resolution is a `resolve` record."
 
 [[evidence]]
 id = "test-upstream-policy-and-push-destination"
-at = "lines:384-445"
+at = "lines:385-446"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-cli.commands#lines:33-60",
-  "code.evidence.distributed.worktree#lines:487-502",
-  "code.evidence.distributed.worktree#lines:1892-1952",
+  "code.evidence-cli.commands#lines:40-67",
+  "code.evidence.distributed.worktree#lines:484-499",
+  "code.evidence.distributed.worktree#lines:1891-1951",
 ]
 note = "`branch.main.remote` adopts only the selected peer's versions; `push` needs a configured remote and sends records and objects only to the one named."
 
 [[evidence]]
 id = "test-fetching-another-branch-preserves-main"
-at = "lines:447-528"
+at = "lines:448-529"
 from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-cli.commands#lines:61-114",
-  "code.evidence-cli.commands#lines:439-467",
-  "code.evidence.distributed.mod#lines:156-199",
-  "code.evidence.distributed.worktree#lines:2023-2078",
-  "code.evidence.distributed.worktree#lines:2207-2322",
+  "code.evidence-cli.commands#lines:68-121",
+  "code.evidence-cli.commands#lines:446-474",
+  "code.evidence.distributed.mod#lines:176-219",
+  "code.evidence.distributed.worktree#lines:2022-2087",
+  "code.evidence.distributed.worktree#lines:2229-2342",
 ]
 note = "`update --branch` fetches a branch without applying it; `switch` shows it; a second branch of the same name with another line makes `switch` refuse."
 
 [[evidence]]
 id = "test-incoming-snapshot-preserves-untracked-subject"
-at = "lines:530-570"
+at = "lines:531-571"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
-  "code.evidence-cli.commands#lines:284-354",
-  "code.evidence.distributed.worktree#lines:612-804",
-  "code.evidence.distributed.worktree#lines:1060-1337",
+  "code.evidence-cli.commands#lines:291-361",
+  "code.evidence.distributed.worktree#lines:609-801",
+  "code.evidence.distributed.worktree#lines:1056-1345",
 ]
 note = "An incoming version is not adopted over an unrecorded local file, the update exits 1, and it is adopted once the file is moved away."
 
 [[evidence]]
 id = "test-moved-definition-waits-for-occupied-destination"
-at = "lines:572-710"
+at = "lines:573-711"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
-  "code.evidence.distributed.worktree#lines:1060-1337",
+  "code.evidence.distributed.worktree#lines:1056-1345",
 ]
 note = "A version that moves the evidence file waits while its new paths hold local files, and is adopted at the new path once they are moved away."
 
 [[evidence]]
 id = "test-incoming-versions-never-write-through-symlinks"
-at = "lines:712-759"
+at = "lines:713-760"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:1060-1337",
+  "code.evidence.distributed.worktree#lines:1056-1345",
 ]
 note = "An incoming version is refused while its parent directory is a symbolic link out of the project, and adopted into a real directory."
 
 [[evidence]]
 id = "test-missing-peer-objects-block-dependents"
-at = "lines:761-833"
+at = "lines:762-834"
 from = [
   "spec.reproduction#heading:## Waiting for Content",
   "spec.updating#heading:## The Boundary with Reproduction",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-cli.commands#lines:33-60",
-  "code.evidence-cli.commands#lines:284-354",
-  "code.evidence.distributed.worktree#lines:612-804",
-  "code.evidence.distributed.worktree#lines:980-982",
-  "code.evidence.distributed.worktree#lines:1892-1952",
+  "code.evidence-cli.commands#lines:40-67",
+  "code.evidence-cli.commands#lines:291-361",
+  "code.evidence.distributed.worktree#lines:609-801",
+  "code.evidence.distributed.worktree#lines:976-978",
+  "code.evidence.distributed.worktree#lines:1891-1951",
 ]
 note = "A version whose object is missing from the peer is not adopted and its dependents wait, the update exits 1, and both are restored once the object is back."
 
 [[evidence]]
 id = "test-dry-run-reports-divergence-and-update-merges-heads"
-at = "lines:835-943"
+at = "lines:836-944"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
-  "code.evidence.distributed.worktree#lines:612-804",
-  "code.evidence.distributed.merge#lines:20-146",
-  "code.evidence.distributed.merge#lines:503-578",
+  "code.evidence.distributed.worktree#lines:609-801",
+  "code.evidence.distributed.merge#lines:21-149",
+  "code.evidence.distributed.merge#lines:549-624",
 ]
 note = "A dry run reports concurrent heads without merging; the online update joins them with a `merge` record whose content has both line edits and both heads as parents."
 
 [[evidence]]
 id = "test-resolving-fetched-concurrent-versions"
-at = "lines:945-1002"
+at = "lines:946-1003"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:61-114",
-  "code.evidence.distributed.mod#lines:364-393",
-  "code.evidence.distributed.merge#lines:20-146",
+  "code.evidence-cli.commands#lines:68-121",
+  "code.evidence.distributed.mod#lines:384-413",
+  "code.evidence.distributed.merge#lines:21-149",
 ]
 note = "`resolve --take ours` records a conflict with both versions as parents and a `resolve` record on it, keeping the local snapshot, which peers then receive."
 
 [[evidence]]
 id = "test-branch-switch-and-revert-restore-content"
-at = "lines:1004-1095"
+at = "lines:1005-1096"
 from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Immutability",
-  "code.evidence-cli.commands#lines:61-114",
-  "code.evidence-cli.commands#lines:115-141",
-  "code.evidence-cli.commands#lines:439-467",
-  "code.evidence.distributed.worktree#lines:2207-2322",
-  "code.evidence.distributed.worktree#lines:2324-2426",
-  "code.evidence.distributed.worktree#lines:2428-2450",
+  "code.evidence-cli.commands#lines:68-121",
+  "code.evidence-cli.commands#lines:122-148",
+  "code.evidence-cli.commands#lines:446-474",
+  "code.evidence.distributed.worktree#lines:2229-2342",
+  "code.evidence.distributed.worktree#lines:2344-2443",
+  "code.evidence.distributed.worktree#lines:2445-2467",
 ]
 note = "Switching shows each branch's content, merging takes the branch's edit, and `revert` after the merge records a `revert` that restores the base."
 
 [[evidence]]
 id = "test-branch-list-create-and-delete"
-at = "lines:1097-1138"
+at = "lines:1098-1139"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence-cli.commands#lines:61-114",
-  "code.evidence.distributed.worktree#lines:2011-2021",
-  "code.evidence.distributed.worktree#lines:2080-2119",
-  "code.evidence.distributed.worktree#lines:2121-2128",
+  "code.evidence-cli.commands#lines:68-121",
+  "code.evidence.distributed.worktree#lines:2010-2020",
+  "code.evidence.distributed.worktree#lines:2089-2128",
+  "code.evidence.distributed.worktree#lines:2130-2137",
 ]
 note = "`branch` lists branches with the current one marked, refuses an existing name, and deletes only a branch that is not current."
 
 [[evidence]]
 id = "test-switching-restores-private-snapshots-without-export"
-at = "lines:1140-1194"
+at = "lines:1141-1195"
 from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence-cli.commands#lines:33-60",
-  "code.evidence.distributed.worktree#lines:2207-2322",
-  "code.evidence.distributed.worktree#lines:1604-1646",
-  "code.evidence.distributed.worktree#lines:1892-1952",
+  "code.evidence-cli.commands#lines:40-67",
+  "code.evidence.distributed.worktree#lines:2229-2342",
+  "code.evidence.distributed.worktree#lines:1600-1642",
+  "code.evidence.distributed.worktree#lines:1891-1951",
 ]
 note = "A confidential hand-written subject is local-only; switching branches restores its private versions; `push` sends records but no object and lists it as local."
 
 [[evidence]]
 id = "test-switching-hides-definitions-of-other-branch"
-at = "lines:1196-1246"
-from = ["spec.ledger#heading:### Branches", "code.evidence.distributed.worktree#lines:2207-2322"]
+at = "lines:1197-1244"
+from = ["spec.ledger#heading:### Branches", "code.evidence.distributed.worktree#lines:2229-2342"]
 note = "Evidence files of pairs absent from the target branch are removed while their subjects stay, and they return on switching back."
 
 [[evidence]]
 id = "test-merging-disjoint-edits"
-at = "lines:1248-1295"
+at = "lines:1246-1293"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.ledger#heading:### Branches",
-  "code.evidence-cli.commands#lines:61-114",
-  "code.evidence.distributed.worktree#lines:2183-2205",
-  "code.evidence.distributed.worktree#lines:2324-2426",
-  "code.evidence.distributed.merge#lines:503-578",
+  "code.evidence-cli.commands#lines:68-121",
+  "code.evidence.distributed.worktree#lines:2192-2227",
+  "code.evidence.distributed.worktree#lines:2344-2443",
+  "code.evidence.distributed.merge#lines:549-624",
 ]
 note = "`switch` is refused while a local edit is unrecorded; merging disjoint line edits records a `merge` with both parents and plaintext content; merging again changes nothing; merging the current branch is refused."
 
 [[evidence]]
 id = "test-working-tree-diff-of-directory"
-at = "lines:1297-1357"
+at = "lines:1295-1355"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## Identity",
-  "code.evidence-cli.commands#lines:469-496",
-  "code.evidence.distributed.inspect#lines:72-124",
-  "code.evidence.distributed.inspect#lines:350-443",
+  "code.evidence-cli.commands#lines:476-518",
+  "code.evidence.distributed.inspect#lines:73-128",
+  "code.evidence.distributed.inspect#lines:385-483",
 ]
 note = "`diff` of a directory subject lists added, removed, and changed files, ignores a top-level `.git`, shows a nested file's text with `ID:PATH`, and rejects a path leaving the subject. The `ID:PATH` form is not described in the spec."
 
 [[evidence]]
 id = "test-large-text-diff-reports-line-counts"
-at = "lines:1359-1384"
+at = "lines:1357-1382"
 from = [
   "spec.ledger#heading:## History",
-  "code.evidence-cli.commands#lines:469-496",
-  "code.evidence.distributed.inspect#lines:350-443",
-  "code.evidence.distributed.inspect#lines:471-505",
+  "code.evidence-cli.commands#lines:476-518",
+  "code.evidence.distributed.inspect#lines:385-483",
+  "code.evidence.distributed.inspect#lines:517-551",
 ]
 note = "A large text difference is summarized by line counts."
 
 [[evidence]]
 id = "test-diff-reports-claim-ranges"
-at = "lines:1386-1447"
+at = "lines:1384-1445"
 from = [
   "spec.ledger#heading:## History",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence-cli.commands#lines:469-496",
-  "code.evidence.distributed.inspect#lines:72-124",
-  "code.evidence.distributed.inspect#lines:183-249",
-  "code.evidence.distributed.inspect#lines:445-469",
+  "code.evidence-cli.commands#lines:476-518",
+  "code.evidence.distributed.inspect#lines:73-128",
+  "code.evidence.distributed.inspect#lines:200-268",
+  "code.evidence.distributed.inspect#lines:485-515",
 ]
 note = "`diff` reports changed definition values, the subject text, and claims whose selection changed or no longer resolves."
 
 [[evidence]]
 id = "test-binary-diff-reports-sizes"
-at = "lines:1449-1472"
+at = "lines:1447-1470"
 from = [
   "spec.ledger#heading:## History",
-  "code.evidence-cli.commands#lines:469-496",
-  "code.evidence.distributed.inspect#lines:350-443",
+  "code.evidence-cli.commands#lines:476-518",
+  "code.evidence.distributed.inspect#lines:385-483",
 ]
 note = "A binary difference reports sizes without bytes."
 
 [[evidence]]
 id = "test-gc-reports-corrupt-shared-chunks"
-at = "lines:1474-1530"
+at = "lines:1472-1528"
 from = [
   "spec.ledger#heading:## The Object Store",
   "spec.ledger#heading:## Identity",
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:139-159",
-  "code.evidence-cli.commands#lines:361-404",
-  "code.evidence.distributed.inspect#lines:518-548",
-  "code.evidence.distributed.worktree#lines:1701-1745",
+  "code.evidence-cli.commands#lines:146-166",
+  "code.evidence-cli.commands#lines:368-411",
+  "code.evidence.distributed.inspect#lines:564-594",
+  "code.evidence.distributed.worktree#lines:1697-1741",
 ]
 note = "`gc` reports a damaged shared part and the snapshot it belongs to, exits 1, removes nothing, and `status` lists them until repaired."
 
 [[evidence]]
 id = "test-diff-and-revert-select-recorded-revision"
-at = "lines:1532-1598"
+at = "lines:1530-1596"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## Immutability",
-  "code.evidence-cli.commands#lines:115-141",
-  "code.evidence-cli.commands#lines:439-467",
-  "code.evidence-cli.commands#lines:469-496",
-  "code.evidence.distributed.inspect#lines:42-70",
-  "code.evidence.distributed.inspect#lines:72-124",
-  "code.evidence.distributed.inspect#lines:183-249",
-  "code.evidence.distributed.worktree#lines:2428-2450",
+  "code.evidence-cli.commands#lines:122-148",
+  "code.evidence-cli.commands#lines:446-474",
+  "code.evidence-cli.commands#lines:476-518",
+  "code.evidence.distributed.inspect#lines:43-71",
+  "code.evidence.distributed.inspect#lines:73-128",
+  "code.evidence.distributed.inspect#lines:200-268",
+  "code.evidence.distributed.worktree#lines:2445-2467",
 ]
 note = "`diff ID@VERSION` with another version, `--stat`, `--definition`, `--subject`, `log --all`, and `revert ID@VERSION` act on the named version; versions of different IDs cannot be compared."
 
 [[evidence]]
 id = "test-overlapping-branch-edits-require-resolution"
-at = "lines:1600-1697"
+at = "lines:1598-1695"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.ledger#heading:### Branches",
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:61-114",
-  "code.evidence.distributed.worktree#lines:2324-2426",
-  "code.evidence.distributed.worktree#lines:2080-2119",
-  "code.evidence.distributed.worktree#lines:2578-2660",
-  "code.evidence.distributed.mod#lines:255-288",
-  "code.evidence.distributed.mod#lines:364-393",
+  "code.evidence-cli.commands#lines:68-121",
+  "code.evidence.distributed.worktree#lines:2344-2443",
+  "code.evidence.distributed.worktree#lines:2089-2128",
+  "code.evidence.distributed.worktree#lines:2591-2673",
+  "code.evidence.distributed.mod#lines:275-308",
+  "code.evidence.distributed.mod#lines:384-413",
 ]
 note = "Overlapping edits make a conflict on `subject` (exit 1) that keeps the working file; no branch can be created meanwhile; `resolve` writes markers and a pin is refused while they remain; `--take theirs` records the resolution."
 
 [[evidence]]
 id = "test-binary-conflicts-need-explicit-choice"
-at = "lines:1699-1738"
+at = "lines:1697-1736"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:2578-2660",
-  "code.evidence.distributed.mod#lines:364-393",
+  "code.evidence.distributed.worktree#lines:2591-2673",
+  "code.evidence.distributed.mod#lines:384-413",
 ]
 note = "A binary conflict cannot be resolved with markers and keeps the bytes until a side is taken."
 
 [[evidence]]
 id = "test-definition-conflicts-write-both-alternatives"
-at = "lines:1740-1790"
+at = "lines:1738-1788"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.merge#lines:216-295",
-  "code.evidence.distributed.worktree#lines:2578-2660",
-  "code.evidence.distributed.mod#lines:255-288",
+  "code.evidence.distributed.merge#lines:219-304",
+  "code.evidence.distributed.worktree#lines:2591-2673",
+  "code.evidence.distributed.mod#lines:275-308",
 ]
 note = "A conflicting definition value is written as commented alternatives, and pinning the edited definition records the `resolve`."
 
 [[evidence]]
 id = "test-reconstruct-source-and-replay-encrypted-directory"
-at = "lines:1792-1969"
+at = "lines:1790-1974"
 from = [
   "spec.reproduction#heading:## Reconstruction",
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.reproduction#heading:## What a Record Offers",
-  "code.evidence-cli.commands#lines:469-496",
-  "code.evidence.replay#lines:373-437",
-  "code.evidence.replay#lines:841-883",
-  "code.evidence.exec#lines:208-234",
-  "code.evidence.distributed.inspect#lines:350-443",
-  "code.evidence.project#lines:611-614",
+  "code.evidence-cli.commands#lines:476-518",
+  "code.evidence.replay#lines:310-374",
+  "code.evidence.replay#lines:704-748",
+  "code.evidence.exec#lines:246-272",
+  "code.evidence.distributed.inspect#lines:385-483",
+  "code.evidence.project#lines:591-594",
 ]
 note = "A clone reconstructs the acquisition from the recorded locator and replays the encrypted directory without running it; an unreadable version is reported as such; a missing replay manifest is corrupt; local content in the subject directory is never replaced."
 
 [[evidence]]
 id = "test-merging-replay-results-uses-decodable-version"
-at = "lines:1971-2119"
+at = "lines:1976-2124"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.reproduction#heading:## Replay",
-  "code.evidence.distributed.worktree#lines:828-925",
-  "code.evidence.distributed.merge#lines:20-146",
+  "code.evidence.distributed.worktree#lines:825-921",
+  "code.evidence.distributed.merge#lines:21-149",
 ]
 note = "Concurrent encrypted results of the same definition are not a conflict: the merge keeps the one that opens with the inputs held."
 
 [[evidence]]
 id = "test-equivalent-replay-inputs-choose-deterministically"
-at = "lines:2121-2197"
+at = "lines:2126-2202"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.reproduction#heading:## Waiting for Content",
-  "code.evidence.distributed.worktree#lines:648-830",
-  "code.evidence.distributed.worktree#lines:828-950",
+  "code.evidence.distributed.worktree#lines:645-827",
+  "code.evidence.distributed.worktree#lines:825-946",
 ]
 note = "Different replay outputs for equivalent captured inputs cause a subject conflict with both versions recorded as parents."
 
