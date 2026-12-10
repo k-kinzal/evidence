@@ -318,6 +318,13 @@ impl Workspace {
             }
             let rel = layout.relative(path);
             if let Some(id) = lock.id_for_path(&rel)
+                && parsed
+                    .file
+                    .as_ref()
+                    .and_then(|f| f.id.as_deref())
+                    .is_none_or(|explicit| {
+                        explicit == id || lock.id_for_explicit(explicit) == Some(id)
+                    })
                 && claimed_ids.insert(id.to_owned())
             {
                 assigned[idx] = Some(id.to_owned());
