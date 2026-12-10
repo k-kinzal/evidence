@@ -152,12 +152,21 @@ fn parts(old: Option<&Record>, new: Option<&Record>) -> Difference {
             .map(toml::Value::Table)
     };
     fields("", toml(old).as_ref(), toml(new).as_ref(), &mut result);
-    if old.map(|r| (r.adoption.public_snapshot(), r.adoption.confidential()))
-        != new.map(|r| (r.adoption.public_snapshot(), r.adoption.confidential()))
-        && old
-            .into_iter()
-            .chain(new)
-            .any(|r| r.adoption.has_snapshot())
+    let identity = |s: PublicSnapshot| (s.object, s.directory);
+    if old.map(|r| {
+        (
+            r.adoption.public_snapshot().map(identity),
+            r.adoption.confidential(),
+        )
+    }) != new.map(|r| {
+        (
+            r.adoption.public_snapshot().map(identity),
+            r.adoption.confidential(),
+        )
+    }) && old
+        .into_iter()
+        .chain(new)
+        .any(|r| r.adoption.has_snapshot())
     {
         result.changes.push("subject".into());
     }

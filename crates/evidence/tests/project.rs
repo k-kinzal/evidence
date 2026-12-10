@@ -1597,7 +1597,6 @@ description = "Obsolete notes"
         "-meta.description",
         "+meta.tags",
         "~meta.title",
-        "subject",
         "pin:fact",
     ];
     assert_eq!(result.changes, changes);
@@ -1624,7 +1623,7 @@ description = "Obsolete notes"
         history[0].record.kind,
         evidence::RecordKind::Pin
     );
-    assert_eq!(history[0].changes, ["subject", "pin:fact"]);
+    assert_eq!(history[0].changes, ["pin:fact"]);
     assert_eq!(
         history[1].record.kind,
         evidence::RecordKind::Define
