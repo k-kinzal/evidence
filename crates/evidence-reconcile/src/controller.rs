@@ -132,7 +132,6 @@ fn update(root: &Path, sync: bool) -> evidence::Result<ReconcileCycle> {
                 reasons: pair
                     .reasons
                     .into_iter()
-                    .filter(|reason| reason.code == "run-failed")
                     .map(|reason| reason.message)
                     .collect(),
             };
