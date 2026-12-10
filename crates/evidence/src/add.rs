@@ -205,8 +205,15 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
         .iter()
         .flat_map(|f| f.evidence.iter())
         .flat_map(|entry| entry.from.refs())
-        .filter_map(|r| ws.resolve_target(evid_dir, &r.target).map(|p| p.id.clone()))
-        .collect();
+        .map(|r| match ws.resolve_target(evid_dir, &r.target) {
+            Some(pair) => Ok(pair.id.clone()),
+            None if valid_id(&r.target) => Ok(r.target.clone()),
+            None => Err(Error::Invalid(format!(
+                "cannot resolve dependency path {}",
+                r.target
+            ))),
+        })
+        .collect::<Result<_>>()?;
     let mut tx = layout.journal().begin("add")?;
     tx.stage_bytes(&evid, text.as_bytes())?;
     let mut work = crate::history::Worktree::open(layout)?;

@@ -11,14 +11,14 @@ note = "Places a new evidence file beside its subject or where requested, requir
 
 [[evidence]]
 id = "add-validate-and-write"
-at = "lines:184-211"
+at = "lines:196-230"
 from = "spec.interfaces#heading:## Validation"
 note = "Validates the new file and writes it only if it has no errors."
 
 [[evidence]]
 id = "subject-entry"
-at = "lines:214-231"
-from = ["spec.interfaces#heading:### One Subject per File", "code.evidence.add#lines:66-212"]
+at = "lines:233-250"
+from = ["spec.interfaces#heading:### One Subject per File", "code.evidence.add#lines:66-231"]
 note = "The helper writes a path relative to the evidence file within the project and an absolute path for an external subject."
 
 [meta]
