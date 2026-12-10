@@ -300,7 +300,7 @@ pub(crate) fn check(file: &EvidenceFile, evidence_array: bool) -> Vec<Diagnostic
 
     let input_names = producer_inputs.unwrap_or_default();
     for (name, command) in &file.commands {
-        let ptr = format!("/commands/{name}");
+        let ptr = format!("/commands/{}", pointer_token(name));
         if !valid_id(name) {
             out.push(err(
                 "id",
@@ -323,6 +323,10 @@ pub(crate) fn check(file: &EvidenceFile, evidence_array: bool) -> Vec<Diagnostic
     }
 
     out
+}
+
+fn pointer_token(key: &str) -> String {
+    key.replace('~', "~0").replace('/', "~1")
 }
 
 fn check_command(
@@ -367,7 +371,7 @@ fn check_command(
             );
         }
         for (k, v) in &repro.locate {
-            let lptr = format!("{rptr}/locate/{k}");
+            let lptr = format!("{rptr}/locate/{}", pointer_token(k));
             match v {
                 LocatorValue::Text(t) => {
                     check_template(name, t, input_names, None, &lptr, true, false, out);
@@ -441,7 +445,7 @@ fn check_exec_spec(
             v,
             input_names,
             locate_keys,
-            &format!("{ptr}/env/{k}"),
+            &format!("{ptr}/env/{}", pointer_token(k)),
             false,
             allow_locate,
             out,
