@@ -1067,6 +1067,7 @@ fn adopt_staged(
     else {
         return Err("invalid staged output".into());
     };
+    let executable = crate::snapshot::executable(output);
     let stored = resolver.keep(&staged.output).map_err(|e| e.to_string())?;
     if stored.snapshot() != *snapshot {
         return Err("the staged output changed during the run".into());
@@ -1216,7 +1217,7 @@ fn adopt_staged(
         .map_err(|e| e.to_string())?
         .map(crate::adoption::SharedContent::Confidential)
     };
-    lock.stage_state(layout, &mut tx, &pair.id, &text, &state, shared)
+    lock.stage_state(layout, &mut tx, &pair.id, &text, &state, shared, executable)
         .map_err(|e| format!("{}: {e}", pair.evid_rel))?;
     let status = if changed {
         RunStatus::Changed
@@ -1279,7 +1280,7 @@ fn record_failure(
     );
     let shared = lock.shared(&pair.id);
     let mut tx = layout.journal().begin("failed-run")?;
-    lock.stage_state(layout, &mut tx, &pair.id, &text, &state, shared)?;
+    lock.stage_state(layout, &mut tx, &pair.id, &text, &state, shared, None)?;
     Ok(tx.commit()?)
 }
 

@@ -66,6 +66,42 @@ pub(crate) fn visit_excluded(
     Ok(())
 }
 
+/// Portable execute permission of a standalone file. Directory members carry it in the tree.
+pub(crate) fn executable(path: &Path) -> Option<bool> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let meta = std::fs::symlink_metadata(path).ok()?;
+        meta.is_file()
+            .then(|| meta.permissions().mode() & 0o111 != 0)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+        None
+    }
+}
+
+pub(crate) fn restore_executable(path: &Path, executable: Option<bool>) -> crate::Result<()> {
+    #[cfg(unix)]
+    if let Some(executable) = executable {
+        use std::os::unix::fs::PermissionsExt;
+        let mut permissions = std::fs::metadata(path)
+            .map_err(|e| crate::Error::io(path, e))?
+            .permissions();
+        let mode = permissions.mode();
+        permissions.set_mode(if executable {
+            mode | 0o111
+        } else {
+            mode & !0o111
+        });
+        std::fs::set_permissions(path, permissions).map_err(|e| crate::Error::io(path, e))?;
+    }
+    #[cfg(not(unix))]
+    let _ = (path, executable);
+    Ok(())
+}
+
 /// Hash of the subject as it is on disk, or `None` if it does not exist.
 pub(crate) fn disk_snapshot(path: &Path) -> Option<ObjectId> {
     if !path.exists() {

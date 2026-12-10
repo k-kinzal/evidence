@@ -533,9 +533,15 @@ fn merge_lock(
     } else {
         shared.1.map(SharedContent::Confidential)
     };
+    let modes: Vec<_> = sides.iter().map(|r| r.adoption.executable).collect();
+    let executable = choose(ancestor.executable.as_ref(), &modes).unwrap_or_else(|()| {
+        conflicts.push("executable".into());
+        ancestor.executable
+    });
     Ok(AcceptedSubject {
         content,
         pins,
+        executable,
         ..Default::default()
     })
 }

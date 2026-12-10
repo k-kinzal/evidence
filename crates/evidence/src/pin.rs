@@ -620,7 +620,15 @@ fn commit(
                 .or_else(|| p.pins.is_empty().then_some(prev_conf.cloned()).flatten())
                 .map(crate::adoption::SharedContent::Confidential)
         };
-        lock.stage_state(layout, &mut tx, &p.pair.id, &p.text, &state, content)?;
+        lock.stage_state(
+            layout,
+            &mut tx,
+            &p.pair.id,
+            &p.text,
+            &state,
+            content,
+            crate::snapshot::executable(&p.pair.subject_path),
+        )?;
         transitions.push(work.stage_subject(
             p.pair,
             &p.text,

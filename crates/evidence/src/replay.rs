@@ -734,6 +734,7 @@ pub(crate) fn commit_restored(
     let result = (|| {
         if !pair.subject_path.exists() || replace {
             crate::snapshot::check_replaceable(&pair.subject_path)?;
+            crate::snapshot::restore_executable(staged, lock.entry(&pair.id).executable)?;
             transaction.stage_path(&pair.subject_path, staged)?;
         }
         work.stage_materialized(&pair.id, snapshot, &mut transaction)?;

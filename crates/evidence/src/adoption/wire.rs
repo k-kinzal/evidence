@@ -9,6 +9,8 @@ use serde::{Deserialize, Serialize};
 #[serde(default, deny_unknown_fields)]
 struct Wire {
     #[serde(skip_serializing_if = "Option::is_none")]
+    executable: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     content: Option<SharedContent>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pins: Option<Pins>,
@@ -48,6 +50,7 @@ impl<'de> Deserialize<'de> for AcceptedSubject {
         };
         Ok(Self {
             content,
+            executable: wire.executable,
             pins: wire.pins,
             flat_encoding,
         })
@@ -57,6 +60,7 @@ impl<'de> Deserialize<'de> for AcceptedSubject {
 impl Serialize for AcceptedSubject {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut wire = Wire {
+            executable: self.executable,
             pins: self.pins.clone(),
             ..Wire::default()
         };

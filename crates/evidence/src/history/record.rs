@@ -297,6 +297,7 @@ impl evidence_ledger::Record for Record {
         if self.envelope.is_some() && !self.definition.is_empty() {
             let mut wire = self.clone();
             wire.definition.clear();
+            wire.adoption.executable = None;
             if !matches!(wire.adoption.content, Some(SharedContent::Confidential(_))) {
                 wire.adoption.content = None;
             }

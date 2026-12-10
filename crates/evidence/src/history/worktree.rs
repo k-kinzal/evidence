@@ -1160,8 +1160,10 @@ impl<'a> Worktree<'a> {
 
         let lock_id = entry.id.clone();
         let prev = locks.entry(&lock_id);
-        let subject_changed = old.is_none_or(|old| old.adoption.content != entry.adoption.content)
-            || existing.is_some_and(|p| p.subject_path != next_subject);
+        let subject_changed = old.is_none_or(|old| {
+            old.adoption.content != entry.adoption.content
+                || old.adoption.executable != entry.adoption.executable
+        }) || existing.is_some_and(|p| p.subject_path != next_subject);
         let has_subject = entry.adoption.has_snapshot();
         let disk = crate::snapshot::observed_disk(self.layout, &next_subject, None)?;
         let checkout_snapshot = if matches_checkout {
@@ -1216,11 +1218,20 @@ impl<'a> Worktree<'a> {
         let output = if let Some((snapshot, class)) = local_snapshot
             && !entry.deleted
             && (disk != Some(snapshot.digest)
-                || (snapshot.kind == ObjectKind::Tree) != next_subject.is_dir())
+                || (snapshot.kind == ObjectKind::Tree) != next_subject.is_dir()
+                || entry
+                    .adoption
+                    .executable
+                    .zip(crate::snapshot::executable(&next_subject))
+                    .is_some_and(|(wanted, disk)| wanted != disk))
         {
             let tmp = crate::replay::staging_dir(self.layout)?;
             let store = self.layout.store()?.scoped(class.into());
             store.materialize_ref(snapshot, &tmp.path().join("subject"))?;
+            crate::snapshot::restore_executable(
+                &tmp.path().join("subject"),
+                entry.adoption.executable,
+            )?;
             Some(tmp)
         } else {
             None
@@ -1428,14 +1439,7 @@ impl<'a> Worktree<'a> {
                 .is_some_and(|a| !a.matches(producer))
                 || has_reproduce && adoption.has_snapshot()
             {
-                subjects.stage_state(
-                    self.layout,
-                    tx,
-                    &key,
-                    &text,
-                    &pair.state(),
-                    None,
-                )?;
+                subjects.stage_state(self.layout, tx, &key, &text, &pair.state(), None, None)?;
                 adoption = subjects.entry(&key);
             }
             if adoption.public_snapshot().is_some()
@@ -1464,6 +1468,7 @@ impl<'a> Worktree<'a> {
                         &key,
                         &text,
                         &pair.state(),
+                        None,
                         None,
                     )?;
                     adoption = subjects.entry(&key);
@@ -2202,6 +2207,11 @@ impl Worktree<'_> {
             fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
         if let Some(previous) = previous
             && self.records[&previous.record].definition == definition
+            && self.records[&previous.record]
+                .adoption
+                .executable
+                .zip(crate::snapshot::executable(&pair.subject_path))
+                .is_none_or(|(recorded, disk)| recorded == disk)
             && (pair.file.origin() != KnowledgeOrigin::Written
                 || previous.disk.is_none()
                     && self.records[&previous.record].adoption == AcceptedSubject::default()

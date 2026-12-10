@@ -94,12 +94,15 @@ mod wire;
 pub(crate) struct AcceptedSubject {
     pub(crate) content: Option<SharedContent>,
     pub(crate) pins: Option<Pins>,
+    pub(crate) executable: Option<bool>,
     pub(super) flat_encoding: bool,
 }
 
 impl PartialEq for AcceptedSubject {
     fn eq(&self, other: &Self) -> bool {
-        self.content == other.content && self.pins == other.pins
+        self.content == other.content
+            && self.pins == other.pins
+            && self.executable == other.executable
     }
 }
 
@@ -332,6 +335,7 @@ impl AdoptedSubjects {
     }
 
     /// Stages the private state and updates the in-memory adoption entry in a single transaction.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn stage_state(
         &mut self,
         layout: &Layout,
@@ -340,6 +344,7 @@ impl AdoptedSubjects {
         text: &str,
         state: &State,
         shared: Option<SharedContent>,
+        executable: Option<bool>,
     ) -> Result<()> {
         let prior = self.state(layout, id).map_err(Error::Invalid)?;
         let previous = self.entries.get(id);
@@ -425,9 +430,11 @@ impl AdoptedSubjects {
         } else {
             pins
         };
+        let executable = executable.or_else(|| previous.and_then(|entry| entry.executable));
         let entry = AcceptedSubject {
             content,
             pins,
+            executable,
             ..Default::default()
         };
         let next = (entry != AcceptedSubject::default()).then_some(entry);
