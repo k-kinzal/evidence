@@ -31,8 +31,8 @@ evidence wiki [-C <project>] tool (--list | <name> [<json>])
 
 `evidence wiki` presents an Evidence project as a wiki. It reads the project's evidence
 files, subjects, pins, and snapshots, and stores nothing of its own except its
-configuration (`.evidence/wiki.toml`) and the state and logs of scheduled agents
-(`.evidence/wiki/agents.json` and `.evidence/wiki/logs/`). Every pair in the project
+configuration (`.evidence-wiki/wiki.toml`) and the state and logs of scheduled agents
+(`.evidence-wiki/agents.json` and `.evidence-wiki/logs/`). Every pair in the project
 becomes a page:
 
 - A Markdown subject is rendered as an article.
@@ -64,7 +64,7 @@ sources that no page links to or cites.
 
 `init`
 : Initialize a wiki in the project containing the `-C` directory, creating the Evidence
-  project first if none exists. Writes `.evidence/wiki.toml`, creates a home page
+  project first if none exists. Writes `.evidence-wiki/wiki.toml`, creates a home page
   (`PAGES/home.md` and `PAGES/home.md.evid`)
   unless an evidence ID `home` already exists, adds `wiki/agents.json` and `wiki/logs/`
   to `.evidence/.gitignore`, and installs the bundled skills into `.claude/skills/`.
@@ -148,8 +148,8 @@ start—or, if it has never run, one interval after the server starts. With
 due. An agent without an `interval` runs only on demand: from `agents.html`, via
 `POST /api/agents/NAME/run`, or via `evidence wiki agents run NAME`. A run is terminated
 after its `timeout` (default one hour). Standard output and standard error are written to
-`.evidence/wiki/logs/NAME/TIME.log`, retaining the 20 most recent logs, and the last run
-timestamp is saved in `.evidence/wiki/agents.json` so restarting the server does not
+`.evidence-wiki/logs/NAME/TIME.log`, retaining the 20 most recent logs, and the last run
+timestamp is saved in `.evidence-wiki/agents.json` so restarting the server does not
 immediately re-run every agent.
 
 Each run receives the agent's `env`, `EVIDENCE_WIKI_AGENT` (its name), and—when started
@@ -328,7 +328,7 @@ recently modified visible pages with a modification time.
 
 ## Configuration
 
-`evidence wiki` reads `.evidence/wiki.toml`; if the file does not exist, defaults apply.
+`evidence wiki` reads `.evidence-wiki/wiki.toml`; if the file does not exist, defaults apply.
 Unknown keys cause an error.
 
 `lang`
@@ -422,13 +422,13 @@ Initialize a wiki without installing skills, then run `init` again:
 
 ```console
 $ evidence wiki init --no-skills
-wrote .evidence/wiki.toml
+wrote .evidence-wiki/wiki.toml
 wrote wiki/home.md
 wrote wiki/home.md.evid
 wrote .evidence/.gitignore
 next: `evidence-wiki serve`, or `claude -p /evidence-wiki` to let an agent fill the wiki
 $ evidence wiki init --no-skills
-kept  .evidence/wiki.toml
+kept  .evidence-wiki/wiki.toml
 kept  wiki/home.md
 next: `evidence-wiki serve`, or `claude -p /evidence-wiki` to let an agent fill the wiki
 ```
@@ -549,7 +549,7 @@ $ evidence wiki tool evidence '{"page":"terms.sbom"}'
 }
 ```
 
-Schedule an agent by adding the following to `.evidence/wiki.toml`:
+Schedule an agent by adding the following to `.evidence-wiki/wiki.toml`:
 
 ```toml
 [[agents]]
@@ -569,7 +569,7 @@ evidence-wiki: 1 scheduled agent(s); see http://127.0.0.1:52931/agents.html
 ```
 
 ```console
-$ cat .evidence/wiki/logs/hello/20261128T070651Z.log
+$ cat .evidence-wiki/logs/hello/20261128T070651Z.log
 # agent hello (start)
 # run: ["sh", "-c", "echo agent=$EVIDENCE_WIKI_AGENT url=$EVIDENCE_WIKI_URL mcp=$EVIDENCE_WIKI_MCP greeting=$GREETING"]
 # started: 2026-11-28T07:06:51.57601Z
@@ -590,9 +590,9 @@ Run agents manually, for example from `cron`:
 
 ```console
 $ evidence wiki agents run hello
-ok (exit 0); log: .evidence/wiki/logs/hello/20261128T070701Z.log
+ok (exit 0); log: .evidence-wiki/logs/hello/20261128T070701Z.log
 $ evidence wiki agents run broken
-failed (exit 4); log: .evidence/wiki/logs/broken/20261128T070702Z.log
+failed (exit 4); log: .evidence-wiki/logs/broken/20261128T070702Z.log
 $ evidence wiki agents
 hello            every 24h      last 2026-11-28 07:07 UTC (ok)  sh -c echo agent=$EVIDENCE_WIKI_AGENT url=$EVIDENCE_WIKI_URL mcp=$EVIDENCE_WIKI_MCP greeting=$GREETING
 broken           every -        last 2026-11-28 07:07 UTC (failed)  sh -c exit 4
