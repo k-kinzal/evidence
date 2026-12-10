@@ -22,8 +22,8 @@ for health and [evidence log](evidence-log.md) for history.
 
 | Label | Node ID | Properties |
 |-------|---------|------------|
-| `Evidence` | the evidence ID | the definition fields (`$schema`, `id`, `subject`, `format`, `schema`, `visibility`, `evidence`, `commands`, `meta`), plus `evid` (the path of the evidence file), `resolved_subject` (the subject path), `dirs` (every directory containing the subject, outermost first), and `content` (`editable` or `produced`) |
-| `Production` | `ID#production:NAME` | the fields of `[commands.NAME]` (`name`, `run`, `stdout`, `verify`, `reproduce`, `refresh`, ...) |
+| `Evidence` | the evidence ID | the definition fields (`$schema`, `id`, `subject`, `format`, `schema`, `visibility`, `evidence`, `commands`, `meta`), plus `evid` (the path of the evidence file), `resolved_subject` (the subject path), `dirs` (every directory containing the subject, outermost first), and `origin` (`written` or `generated`) |
+| `Command` | `ID#command:NAME` | the fields of `[commands.NAME]` (`name`, `run`, `stdout`, `verify`, `reproduce`, `refresh`, ...) |
 | `Claim` | `ID#claim:KEY` | the fields of the manual evidence entry (`id`, `at`, `from`, `note`) |
 | `Unresolved` | the referenced target | `id`; created for a reference whose target does not exist |
 
@@ -34,9 +34,9 @@ does not declare it, `subject` holds the derived subject path.
 
 | Label | From | To | Properties |
 |-------|------|----|------------|
-| `HAS_PRODUCTION` | `Evidence` | its `Production` | none |
+| `HAS_COMMAND` | `Evidence` | its `Command` | none |
 | `HAS_CLAIM` | `Evidence` | its `Claim` | none |
-| `INPUT` | `Production` | `Evidence` or `Unresolved` node it reads | Reference fields: `ref`, and optional `path`, `revision`, `at` |
+| `INPUT` | `Command` | `Evidence` or `Unresolved` node it reads | Reference fields: `ref`, and optional `path`, `revision`, `at` |
 | `CITES` | `Claim` | `Evidence` or `Unresolved` node it cites | Reference fields: `ref`, and optional `path`, `revision`, `at` |
 | `SELECTS` | `Claim` | `Evidence` or `Claim` node that a [query](guides/evid-format.md#queries-query) in its `from` selects now | `query` |
 
@@ -105,10 +105,10 @@ digraph evidence {
   "decisions" [label="Evidence: decisions"];
   "notes" [label="Evidence: notes"];
   "summary" [label="Evidence: summary"];
-  "decisions#production:extract" [label="Production: decisions#production:extract"];
+  "decisions#command:extract" [label="Command: decisions#command:extract"];
   "summary#claim:language" [label="Claim: summary#claim:language"];
-  "decisions" -> "decisions#production:extract" [label="HAS_PRODUCTION"];
-  "decisions#production:extract" -> "notes" [label="INPUT"];
+  "decisions" -> "decisions#command:extract" [label="HAS_COMMAND"];
+  "decisions#command:extract" -> "notes" [label="INPUT"];
   "summary" -> "summary#claim:language" [label="HAS_CLAIM"];
   "summary#claim:language" -> "decisions" [label="CITES"];
 }
@@ -134,7 +134,7 @@ List which production reads which evidence ID in a project that also produces `u
 `decisions`. Without aliases, the columns would be named `col0` and `col1`.
 
 ```console
-$ evidence graph "MATCH (p:Production)-[:INPUT]->(e:Evidence) RETURN p.name AS production, e.id AS input"
+$ evidence graph "MATCH (p:Command)-[:INPUT]->(e:Evidence) RETURN p.name AS production, e.id AS input"
 production	input
 "extract"	"notes"
 "shout"	"decisions"
@@ -143,7 +143,7 @@ production	input
 Filter on a node property to list the editable pairs and their subject paths.
 
 ```console
-$ evidence graph "MATCH (e:Evidence {content: 'editable'}) RETURN e.id, e.resolved_subject"
+$ evidence graph "MATCH (e:Evidence {origin: 'written'}) RETURN e.id, e.resolved_subject"
 col0	col1
 "notes"	"notes.md"
 "summary"	"summary.md"
@@ -177,7 +177,7 @@ $ evidence --json graph "MATCH (e:Evidence) WHERE e.id='notes'"
         ],
         "props": {
           "$schema": "https://evidence-cli.github.io/schemas/v1/evid.schema.json",
-          "content": "editable",
+          "origin": "written",
           "dirs": [],
           "evid": "notes.md.evid",
           "id": "notes",
