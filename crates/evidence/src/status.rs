@@ -564,6 +564,11 @@ fn input_reasons(
             continue;
         }
         let Some(target) = resolver.ws.resolve_ref(pair, input) else {
+            out.push(Reason::new(
+                Currency::Stale,
+                "input-missing",
+                format!("input `{name}` is unavailable"),
+            ));
             continue;
         };
         // Not produced yet: the upstream command is pending, not this one.
@@ -573,7 +578,12 @@ fn input_reasons(
                 out.push(Reason::new(Currency::Stale, "storage-changed", e.to_string()));
                 continue;
             }
-            Err(_) => continue,
+            Err(e) => {
+                if used.is_some() {
+                    out.push(Reason::new(Currency::Stale, "input-missing", e.to_string()));
+                }
+                continue;
+            }
         };
         let changed = match used {
             None => true,
