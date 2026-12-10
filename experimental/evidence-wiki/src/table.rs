@@ -363,7 +363,7 @@ pub fn query(tables: &[(String, &Table)], sql: &str, max_rows: usize) -> Result<
                 Sql::Integer(i) => Value::from(i),
                 Sql::Real(f) => Value::from(f),
                 Sql::Text(s) => Value::String(s),
-                Sql::Blob(b) => Value::String(format!("<{} bytes>", b.len())),
+                Sql::Blob(b) => Value::from(b),
             });
         }
         rows.push(out);

@@ -42,13 +42,13 @@ note = "Cells as text, and typed cells of delimited text: numbers become numbers
 
 [[evidence]]
 id = "parse"
-at = "lines:194-262"
+at = "lines:194-271"
 from = "spec.extensions.wiki#heading:## Pages"
 note = "Parses each table format, naming empty or extra columns and making duplicated column names unique."
 
 [[evidence]]
 id = "sql-name"
-at = "lines:264-269"
+at = "lines:273-278"
 from = [
   "spec.extensions.wiki#heading:### Tools for Agents",
   "spec.extensions.wiki#heading:## Static Site and Server",
@@ -57,7 +57,7 @@ note = "The SQL table name of a page ID."
 
 [[evidence]]
 id = "query"
-at = "lines:271-356"
+at = "lines:280-376"
 from = [
   "spec.extensions.wiki#heading:## The Server's Security Model",
   "spec.extensions.wiki#heading:## Static Site and Server",
@@ -67,14 +67,14 @@ note = "Runs one SQL statement on a copy of the rows in an in-memory database th
 
 [[evidence]]
 id = "tests"
-at = "lines:358-417"
+at = "lines:378-437"
 from = [
   "spec.extensions.wiki#heading:## Pages",
   "spec.extensions.wiki#heading:## The Server's Security Model",
-  "code.evidence-wiki.table#lines:194-262",
+  "code.evidence-wiki.table#lines:194-271",
   "code.evidence-wiki.table#lines:100-164",
-  "code.evidence-wiki.table#lines:271-356",
-  "code.evidence-wiki.table#lines:264-269",
+  "code.evidence-wiki.table#lines:280-376",
+  "code.evidence-wiki.table#lines:273-278",
 ]
 note = "Unit tests: delimited text is typed and its columns named; JSON shapes, JSON Lines, and TOML become tables; queries are read-only and truncated."
 
