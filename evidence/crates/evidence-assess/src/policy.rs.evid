@@ -1,6 +1,6 @@
 "$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence-assess.coverage-config"
-subject = "../../../../crates/evidence-assess/src/coverage_config.rs"
+subject = "../../../../crates/evidence-assess/src/policy.rs"
 visibility = "public"
 
 [[evidence]]
@@ -25,5 +25,5 @@ from = [
 note = "Validates coverage thresholds (`broad_share`, `broad_min_lines`, `min`, `narrow_min`, `disallow_broad`) and Decision defaults (`provider`, `model`, `endpoint`, `questions_per_request`, `allow_partial`) and merges per-pair overrides."
 
 [meta]
-title = "crates/evidence-assess/src/coverage_config.rs"
+title = "crates/evidence-assess/src/policy.rs"
 tags = ["code"]
