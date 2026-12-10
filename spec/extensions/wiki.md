@@ -48,6 +48,8 @@ id = "terms.offside-rule"
 title = "Offside rule"
 description = "When a player may not receive the ball."
 author = "ai:claude"
+
+[meta.wiki]
 kind = "term"
 aliases = ["Offside"]
 categories = ["Rules"]
