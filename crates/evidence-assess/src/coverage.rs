@@ -81,7 +81,7 @@ fn run_coverage(ctx: &Coverage<'_>, target: &str, min: Option<f64>, lines: bool)
     let project = ctx.project;
     let pair = project.find(target)?;
     let report = evidence_assess::report::coverage(project, pair)?;
-    let below = min.is_some_and(|m| report.ratio * 100.0 < m);
+    let below = below_minimum(report.counts.matched, report.counts.total(), min);
     if ctx.out.json {
         ctx.out.emit("coverage", &report)?;
         return Ok(if below { EXIT_PROBLEMS } else { 0 });
@@ -156,6 +156,11 @@ fn run_coverage(ctx: &Coverage<'_>, target: &str, min: Option<f64>, lines: bool)
     Ok(if below { EXIT_PROBLEMS } else { 0 })
 }
 
+#[allow(clippy::cast_precision_loss)]
+fn below_minimum(matched: usize, total: usize, min: Option<f64>) -> bool {
+    min.is_some_and(|m| (matched as f64 * 100.0) / (total.max(1) as f64) < m)
+}
+
 fn pct(x: f64) -> String {
     format!("{:5.1}%", x * 100.0)
 }
@@ -224,7 +229,7 @@ fn run_coverages(
     let ratio = |n: f64| if all == 0.0 { 0.0 } else { n / all };
     #[allow(clippy::cast_precision_loss)]
     let matched = ratio(total.matched as f64);
-    let below = min.is_some_and(|m| matched * 100.0 < m) || !errors.is_empty();
+    let below = below_minimum(total.matched, total.total(), min) || !errors.is_empty();
     let broad: usize = reports.iter().map(|r| r.broad.len()).sum();
     if ctx.out.json {
         #[derive(serde::Serialize)]
@@ -336,7 +341,7 @@ fn run_usage(
         narrow as f64 / total.total() as f64
     };
     let below = (!targets.is_empty() && !skipped.is_empty())
-        || min.is_some_and(|m| total.matched_ratio() * 100.0 < m);
+        || below_minimum(total.matched, total.total(), min);
     let broad: usize = reports.iter().map(|r| r.broad.len()).sum();
     if ctx.out.json {
         #[derive(serde::Serialize)]

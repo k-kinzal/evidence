@@ -20,13 +20,13 @@ note = "Targets and the options --used, --from, --files, --broad, --min, and --l
 
 [[evidence]]
 id = "choose-report"
-at = "lines:47-72"
+at = "lines:47-78"
 from = "spec.extensions.assess#heading:## Coverage as a Check"
 note = "Chooses the report: broad ranges, usage coverage, coverage in detail for a target that selects one pair, and otherwise one row per pair with a total."
 
 [[evidence]]
 id = "claim-coverage-detail"
-at = "lines:74-151"
+at = "lines:80-162"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
@@ -36,19 +36,19 @@ note = "Coverage of one pair: the matched share with and without broad entries, 
 
 [[evidence]]
 id = "percent-format"
-at = "lines:153-155"
+at = "lines:164-166"
 from = "spec.extensions.assess#heading:## Coverage as a Check"
 note = "Formats a share as a percentage for the report rows."
 
 [[evidence]]
 id = "print-broad"
-at = "lines:157-172"
+at = "lines:168-183"
 from = "spec.extensions.assess#heading:## Broad Ranges"
 note = "Prints one broad range: the entry, the selected file and lines, and the share of counted lines."
 
 [[evidence]]
 id = "several-pairs"
-at = "lines:179-277"
+at = "lines:190-299"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Claim Coverage",
@@ -58,7 +58,7 @@ note = "Claim coverage of several pairs as one row each and a total over all cou
 
 [[evidence]]
 id = "usage-report"
-at = "lines:279-441"
+at = "lines:301-464"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
@@ -68,7 +68,7 @@ note = "Usage coverage of the targets, optionally restricted to the claims of --
 
 [[evidence]]
 id = "broad-report"
-at = "lines:443-523"
+at = "lines:466-545"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
@@ -77,13 +77,13 @@ note = "Lists the broad ranges of the targets and broad citations of them with t
 
 [[evidence]]
 id = "short-id"
-at = "lines:525-528"
+at = "lines:547-550"
 from = "spec.extensions.assess#heading:## Claim Coverage"
 note = "Shortens a version ID for the report headers."
 
 [[evidence]]
 id = "color-styles"
-at = "lines:530-614"
+at = "lines:552-636"
 from = "spec.interfaces#heading:### Global Options"
 note = "Styles and the output context: colors only on a terminal and never when NO_COLOR is set. The Extension has no --color option."
 
