@@ -23,13 +23,13 @@ from = [
   "spec.interfaces#heading:### Commands",
   "code.evidence-cli.main#lines:13-37",
   "code.evidence-cli.main#lines:52-67",
-  "code.evidence-cli.extensions#lines:15-29",
-  "code.evidence-cli.extensions#lines:90-158",
-  "code.evidence-cli.extensions#lines:160-183",
-  "code.evidence-cli.extensions#lines:185-201",
+  "code.evidence-cli.extensions#lines:15-28",
+  "code.evidence-cli.extensions#lines:89-157",
+  "code.evidence-cli.extensions#lines:159-182",
+  "code.evidence-cli.extensions#lines:184-200",
   "code.evidence-cli.cli#lines:96-111",
-  "test.evidence-cli.cli#lines:119-227",
-  "test.evidence-cli.cli#lines:244-280",
+  "test.evidence-cli.cli#lines:122-230",
+  "test.evidence-cli.cli#lines:247-283",
 ]
 note = "A name that is not built in runs `evidence-NAME` from PATH with the remaining arguments and its exit status, a missing program exits 2, built-ins take precedence, and `--list-cmds` lists executable `evidence-*` names without whitespace."
 
@@ -39,7 +39,7 @@ at = "heading:## A First Extension"
 from = [
   "spec.interfaces#heading:## Extensions",
   "code.evidence-cli.main#lines:13-51",
-  "code.evidence-cli.extensions#lines:90-158",
+  "code.evidence-cli.extensions#lines:89-157",
 ]
 note = "An extension receives the original trailing arguments. The global directory and output settings apply to the subprocess as documented by the dispatcher."
 
@@ -50,8 +50,8 @@ from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.output#lines:70-80",
-  "code.evidence.status#lines:242-278",
-  "manifest.evidence-assess#lines:11-24",
+  "code.evidence.status#lines:240-276",
+  "manifest.evidence-assess#lines:11-23",
   "manifest.evidence-wiki#lines:21-36",
 ]
 note = "An Extension opens the project from its working directory and can read it through `--json`, whose envelope holds `version` and one payload key, the status pairs carrying `id` and `health`; Rust Extensions use the Core library."
@@ -61,10 +61,10 @@ id = "shell-completion"
 at = "heading:## Shell Completion"
 from = [
   "spec.extensions.completions",
-  "code.evidence-cli.extensions#lines:90-158",
+  "code.evidence-cli.extensions#lines:89-157",
   "code.evidence-completions.main#lines:1-7",
-  "code.evidence-completions.evidence-bash#lines:15-20",
-  "code.evidence-completions.evidence-bash#lines:29-36",
+  "code.evidence-completions.evidence-bash#lines:20-25",
+  "code.evidence-completions.evidence-bash#lines:38-45",
   "code.evidence-completions._evidence#lines:17-21",
   "code.evidence-completions.evidence-fish#lines:23-29",
   "test.evidence-completions.cli#lines:5-40",
