@@ -2015,6 +2015,10 @@ impl Worktree<'_> {
     }
 
     fn branch_spec(&self, name: &str) -> Result<Branch> {
+        self.branch_for_history(name, None)
+    }
+
+    fn branch_for_history(&self, name: &str, only: Option<&str>) -> Result<Branch> {
         if self.view.hidden_branches.contains(name) {
             return Err(Error::NotFound(name.into()));
         }
@@ -2036,6 +2040,9 @@ impl Worktree<'_> {
                 )));
             }
             for (id, hash) in &manifest.seed {
+                if only.is_some_and(|selected| selected != id) {
+                    continue;
+                }
                 if self.records.get(hash).is_none_or(|r| &r.id != id) {
                     return Err(Error::Invalid(format!(
                         "missing branch seed for `{id}`; fetch branch `{name}`"
@@ -2533,7 +2540,7 @@ impl Worktree<'_> {
 
     pub(super) fn log(&self, id: &str, branch: Option<&str>, all: bool) -> Result<Vec<ObjectId>> {
         let branch = if let Some(branch) = branch {
-            self.branch_spec(branch)?
+            self.branch_for_history(branch, Some(id))?
         } else {
             self.view.current.clone()
         };
