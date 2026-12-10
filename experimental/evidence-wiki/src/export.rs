@@ -54,6 +54,14 @@ pub fn build(wiki: &Wiki, out: &Path) -> Result<Built> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => BTreeSet::new(),
         Err(error) => return Err(error).context("reading the previous wiki export inventory"),
     };
+    std::fs::create_dir_all(out)?;
+    let stage = tempfile::tempdir_in(out)?;
+    let mut replacements = BTreeSet::new();
+    let mut publish = |name: &str, bytes: &[u8]| -> Result<()> {
+        write(&stage.path().join(name), bytes)?;
+        replacements.insert(name.to_owned());
+        Ok(())
+    };
     let mut published = BTreeSet::new();
     let mut built = Built {
         out: out.to_path_buf(),
@@ -61,7 +69,7 @@ pub fn build(wiki: &Wiki, out: &Path) -> Result<Built> {
     };
     let mut files: BTreeSet<String> = BTreeSet::new();
     let mut emit = |name: &str, o: Output, built: &mut Built| -> Result<()> {
-        write(&out.join(name), o.html.as_bytes())?;
+        publish(name, o.html.as_bytes())?;
         if name.starts_with("p/") || name.starts_with("history/") {
             published.insert(name.to_owned());
         }
@@ -85,22 +93,22 @@ pub fn build(wiki: &Wiki, out: &Path) -> Result<Built> {
         emit(&format!("history/{id}.html"), site.history(i), &mut built)?;
     }
     for a in assets::ASSETS {
-        write(&out.join("assets").join(a.path), a.bytes)?;
+        publish(&format!("assets/{}", a.path), a.bytes)?;
     }
-    write(&out.join("search-index.js"), site.search_index().as_bytes())?;
+    publish("search-index.js", site.search_index().as_bytes())?;
     for rel in &files {
         let Some(src) = wiki.file_bytes(rel) else {
             continue;
         };
-        let dst = out.join("files").join(rel);
-        if let Some(dir) = dst.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
-        std::fs::write(&dst, &src).with_context(|| format!("copying {rel}"))?;
+        publish(&format!("files/{rel}"), &src)?;
         published.insert(format!("files/{rel}"));
         built.files += 1;
     }
-    let out_root = out.canonicalize()?;
+    publish(
+        ".evidence-wiki-output.json",
+        &serde_json::to_vec(&published)?,
+    )?;
+    let mut changes = replacements.clone();
     for stale in previous.difference(&published) {
         let relative = Path::new(stale);
         if !["files/", "p/", "history/"]
@@ -112,11 +120,61 @@ pub fn build(wiki: &Wiki, out: &Path) -> Result<Built> {
         {
             anyhow::bail!("invalid path in the previous wiki export inventory: {stale}");
         }
-        let path = out_root.join(relative);
-        if path.canonicalize().is_ok_and(|canonical| canonical == path) && path.is_file() {
-            std::fs::remove_file(&path).with_context(|| format!("withdrawing {stale}"))?;
-        }
+        changes.insert(stale.clone());
     }
-    write(&inventory, &serde_json::to_vec(&published)?)?;
+    let backup = tempfile::tempdir_in(out)?;
+    let root = out.canonicalize()?;
+    let mut installed = Vec::new();
+    let mut saved = Vec::new();
+    let mut apply = || -> Result<()> {
+        for name in &changes {
+            let path = root.join(name);
+            let mut parent = root.clone();
+            for part in Path::new(name)
+                .parent()
+                .context("missing output parent")?
+                .components()
+            {
+                anyhow::ensure!(
+                    matches!(part, Component::Normal(_)),
+                    "invalid output path {name}"
+                );
+                parent.push(part);
+                match std::fs::symlink_metadata(&parent) {
+                    Ok(meta) => {
+                        anyhow::ensure!(meta.is_dir(), "{} is not a directory", parent.display());
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                        std::fs::create_dir(&parent)?;
+                    }
+                    Err(e) => return Err(e.into()),
+                }
+            }
+            match std::fs::symlink_metadata(&path) {
+                Ok(meta) => {
+                    anyhow::ensure!(meta.is_file(), "{} is not a file", path.display());
+                    let old = backup.path().join(saved.len().to_string());
+                    std::fs::rename(&path, &old)?;
+                    saved.push((path.clone(), old));
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(e.into()),
+            }
+            if replacements.contains(name) {
+                std::fs::rename(stage.path().join(name), &path)?;
+                installed.push(path);
+            }
+        }
+        Ok(())
+    };
+    if let Err(error) = apply() {
+        for path in installed.into_iter().rev() {
+            std::fs::remove_file(path)?;
+        }
+        for (path, old) in saved.into_iter().rev() {
+            std::fs::rename(old, path)?;
+        }
+        return Err(error);
+    }
     Ok(built)
 }
