@@ -95,7 +95,10 @@ pub struct InitOptions {
 pub fn init(dir: &Path, opts: &InitOptions) -> Result<Written> {
     let project = match Project::open(dir) {
         Ok(p) => p,
-        Err(_) => Project::init(dir).context("creating an Evidence project")?,
+        Err(evidence::Error::NoProject(_)) => {
+            Project::init(dir).context("creating an Evidence project")?
+        }
+        Err(error) => return Err(error.into()),
     };
     let root = project.root().to_path_buf();
     let mut out = Written::default();
