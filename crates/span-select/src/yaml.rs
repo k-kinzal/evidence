@@ -111,7 +111,24 @@ fn node<'a>(
                     let source = text
                         .get(start..end)
                         .ok_or_else(|| invalid("invalid scalar span"))?;
-                    start + source.trim_end().len()
+                    let quote = source.as_bytes()[0];
+                    let mut chars = source.char_indices().skip(1).peekable();
+                    let end = loop {
+                        let (i, c) = chars
+                            .next()
+                            .ok_or_else(|| invalid("unterminated quoted scalar"))?;
+                        if c == '\\' && style == ScalarStyle::DoubleQuoted {
+                            chars.next();
+                        } else if c == char::from(quote) {
+                            if style == ScalarStyle::SingleQuoted
+                                && chars.next_if(|(_, next)| *next == c).is_some()
+                            {
+                                continue;
+                            }
+                            break i + 1;
+                        }
+                    };
+                    start + end
                 } else {
                     end
                 }
