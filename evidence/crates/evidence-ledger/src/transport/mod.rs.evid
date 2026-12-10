@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "peer-transport-and-client"
-at = "lines:34-522"
+at = "lines:34-515"
 from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -18,7 +18,7 @@ note = "Implements `PeerTransport`, `Peer` (memory, local, TCP, mTLS via `tls_wi
 
 [[evidence]]
 id = "peer-server-and-session-handler"
-at = "lines:524-964"
+at = "lines:517-946"
 from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -31,7 +31,7 @@ note = "Implements `PeerIdentity`, `PeerServer`, `serve`/`serve_with_tls`, out-o
 
 [[evidence]]
 id = "policy-acl-and-quotas"
-at = "lines:966-1073"
+at = "lines:948-1055"
 from = [
   "spec.ledger#heading:## Peer transport",
   "agents#heading:#### Security",
@@ -40,7 +40,7 @@ note = "Implements `Policy` principal rules (`sha256:`, `loopback`, IP/CIDR), re
 
 [[evidence]]
 id = "framing-and-wire-codec"
-at = "lines:1075-1149"
+at = "lines:1057-1131"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "Implements TCP socket configuration, big-endian u32 length-prefixed framing with incremental allocation (`MAX_CONTROL` = 4 MiB, `MAX_PAYLOAD` = 16 MiB), and JSON wire helpers."
 
