@@ -507,7 +507,16 @@ impl SharedObjects {
     /// Lists the relative paths and logical content IDs of files in a shared directory.
     /// Only directory data is needed, so a partial replica can list files it cannot open.
     pub fn files(&self, root: ObjectId) -> Result<BTreeMap<String, ObjectId>> {
-        let mut files = BTreeMap::new();
+        Ok(self
+            .entries(root)?
+            .into_iter()
+            .filter_map(|(path, (kind, id))| (kind != EntryKind::Tree).then_some((path, id)))
+            .collect())
+    }
+
+    /// Enumerates every path in a shared tree, including empty directories.
+    pub fn entries(&self, root: ObjectId) -> Result<BTreeMap<String, (EntryKind, ObjectId)>> {
+        let mut entries = BTreeMap::new();
         let mut pending = vec![(String::new(), root, 0)];
         while let Some((parent, address, depth)) = pending.pop() {
             let (tree, children) = self.directory(address, depth)?;
@@ -515,12 +524,11 @@ impl SharedObjects {
                 let path = format!("{parent}{}", entry.name);
                 if entry.kind == EntryKind::Tree {
                     pending.push((format!("{path}/"), address, depth + 1));
-                } else {
-                    files.insert(path, entry.id);
                 }
+                entries.insert(path, (entry.kind, entry.id));
             }
         }
-        Ok(files)
+        Ok(entries)
     }
 
     /// Resolves a file in a shared directory to its shared address.

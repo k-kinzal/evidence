@@ -295,7 +295,7 @@ enum Body {
     Locked,
     Text(String),
     Binary(ObjectId, u64),
-    Directory(BTreeMap<String, ObjectId>),
+    Directory(BTreeMap<String, Option<ObjectId>>),
 }
 
 fn plain_body(objects: &SharedObjects, plain: PublicSnapshot, path: Option<&str>) -> Result<Body> {
@@ -303,7 +303,21 @@ fn plain_body(objects: &SharedObjects, plain: PublicSnapshot, path: Option<&str>
         return Ok(Body::Locked);
     }
     let object = match (plain.directory, path) {
-        (true, None) => return Ok(Body::Directory(objects.files(plain.object)?)),
+        (true, None) => {
+            return Ok(Body::Directory(
+                objects
+                    .entries(plain.object)?
+                    .into_iter()
+                    .map(|(path, (kind, id))| {
+                        if kind == evidence_ledger::objects::EntryKind::Tree {
+                            (format!("{path}/"), None)
+                        } else {
+                            (path, Some(id))
+                        }
+                    })
+                    .collect(),
+            ));
+        }
         (true, Some(path)) => {
             let Some(object) = objects.resolve_file(plain.object, path)? else {
                 return Ok(Body::Absent);
@@ -354,11 +368,13 @@ fn working_body(path: &Path) -> Result<Body> {
                 .file_type()
                 .map_err(|error| Error::io(entry.path(), error))?;
             if ty.is_dir() && crate::snapshot::snapshot_filter(Path::new(&name)) {
-                queue.push((entry.path(), format!("{prefix}{name}/")));
+                let path = format!("{prefix}{name}/");
+                files.insert(path.clone(), None);
+                queue.push((entry.path(), path));
             } else if ty.is_file() && crate::snapshot::snapshot_filter(Path::new(&name)) {
                 files.insert(
                     format!("{prefix}{name}"),
-                    evidence_ledger::objects::hash_path(&entry.path())?,
+                    Some(evidence_ledger::objects::hash_path(&entry.path())?),
                 );
             }
         }
