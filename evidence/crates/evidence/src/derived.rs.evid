@@ -1,21 +1,21 @@
 "$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.attachments"
-subject = "../../../../crates/evidence/src/attachments.rs"
+subject = "../../../../crates/evidence/src/derived.rs"
 visibility = "public"
 
 [[evidence]]
 id = "index"
-at = "lines:19-130"
+at = "lines:20-131"
 from = [
   "spec.extensions#heading:### Derived Records",
   "spec.verification#heading:## What Core Provides",
   "spec.ledger#heading:## The Object Store",
 ]
-note = "Keeps local attachment and snapshot-retention indices for garbage collection."
+note = "Keeps derived record and snapshot-retention indices for garbage collection."
 
 [[evidence]]
 id = "public-links"
-at = "lines:199-254"
+at = "lines:200-255"
 from = [
   "spec.extensions#heading:### Derived Records",
   "agents#heading:#### Identity",
@@ -25,7 +25,7 @@ note = "Publishes verified public bytes and checks the content address on reads.
 
 [[evidence]]
 id = "store"
-at = "lines:256-495"
+at = "lines:257-488"
 from = [
   "spec.extensions#heading:### Derived Records",
   "spec.verification#heading:## What Core Provides",
@@ -36,10 +36,10 @@ note = "Freezes subject and span snapshots, retains sidecar snapshots without mu
 
 [[evidence]]
 id = "adoption"
-at = "lines:497-563"
+at = "lines:490-556"
 from = ["spec.extensions#heading:### Derived Records", "spec.ledger#heading:## Atomicity"]
 note = "Adopts snapshot retentions, derived attachments, and companion files atomically under one writer lock and journal."
 
 [meta]
-title = "crates/evidence/src/attachments.rs"
+title = "crates/evidence/src/derived.rs"
 tags = ["code"]
