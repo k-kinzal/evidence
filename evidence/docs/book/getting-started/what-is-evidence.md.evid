@@ -20,10 +20,10 @@ at = "heading:## Knowledge, Not Just Files"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.interfaces#heading:### One Subject per File",
-  "code.evidence.workspace#lines:30-52",
-  "code.evidence.workspace#lines:158-234",
-  "code.evidence.workspace#lines:852-859",
-  "code.evidence.format.evid#lines:21-65",
+  "code.evidence.workspace#lines:31-55",
+  "code.evidence.workspace#lines:175-259",
+  "code.evidence.workspace#lines:910-917",
+  "code.evidence.format.evid#lines:21-61",
 ]
 note = "A subject paired with an evidence file named after it with `.evid`, identified by an evidence ID, with recorded state kept in `.evidence/` rather than in the subject; the model, the interface, and pair discovery define this."
 
@@ -34,7 +34,7 @@ from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.model#heading:## Parts of Knowledge",
   "spec.model#heading:## Claims and Citations",
-  "code.evidence.format.evid#lines:91-117",
+  "code.evidence.format.evid#lines:87-113",
 ]
 note = "Generated knowledge is declared by a production with a command and inputs, written knowledge by claims that select parts and cite parts of sources, and one subject can have both."
 
@@ -44,8 +44,8 @@ at = "heading:## Knowledge Forms a Graph"
 from = [
   "spec.model#heading:## The Knowledge Graph",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.workspace#lines:54-83",
-  "code.evidence.workspace#lines:103-108",
+  "code.evidence.workspace#lines:57-86",
+  "code.evidence.workspace#lines:114-119",
   "code.evidence-graph.lib",
   "code.evidence.graph",
 ]
@@ -59,11 +59,11 @@ from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.update#lines:460-512",
-  "code.evidence.workspace#lines:721-761",
-  "code.evidence.status#lines:757-832",
-  "code.evidence.pin#lines:385-438",
-  "test.evidence-cli.cli#lines:460-508",
+  "code.evidence.update#lines:460-530",
+  "code.evidence.workspace#lines:779-819",
+  "code.evidence.status#lines:831-906",
+  "code.evidence.pin#lines:401-454",
+  "test.evidence-cli.cli#lines:463-511",
 ]
 note = "`update` reruns affected productions in dependency order and skips unchanged ones, while written knowledge becomes stale per claim until it is pinned with `update --pin`."
 
@@ -74,8 +74,8 @@ from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
-  "code.evidence.distributed.mod#lines:67-74",
-  "code.evidence.distributed.mod#lines:156-239",
+  "code.evidence.distributed.mod#lines:79-86",
+  "code.evidence.distributed.mod#lines:176-259",
 ]
 note = "Records are held locally, `update` fetches from configured peers first, and `--offline` works from local records only."
 
@@ -101,10 +101,10 @@ from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.record#lines:18-36",
+  "code.evidence.distributed.record#lines:19-37",
   "code.evidence-ledger.fs#lines:32-55",
-  "test.evidence-cli.distributed#lines:244-306",
-  "test.evidence-cli.distributed#lines:945-1002",
+  "test.evidence-cli.distributed#lines:245-307",
+  "test.evidence-cli.distributed#lines:946-1003",
 ]
 note = "Every change, including a removal or revert, is a new record pointing to its parent; fetching never deletes, and divergence becomes a conflict whose resolution is another record."
 
@@ -115,11 +115,11 @@ from = [
   "spec.freshness#heading:## The State of a Pair",
   "spec.freshness#heading:## The State of a Claim",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.status#lines:25-69",
-  "code.evidence.status#lines:419-494",
-  "code.evidence.status#lines:496-511",
-  "code.evidence-cli.commands#lines:361-404",
-  "test.evidence-cli.cli#lines:460-508",
+  "code.evidence.status#lines:23-67",
+  "code.evidence.status#lines:442-543",
+  "code.evidence.status#lines:545-560",
+  "code.evidence-cli.commands#lines:368-411",
+  "test.evidence-cli.cli#lines:463-511",
 ]
 note = "The pair states and their meanings, `status` listing every pair not `ok`, and the edit-status-update-pin loop."
 
