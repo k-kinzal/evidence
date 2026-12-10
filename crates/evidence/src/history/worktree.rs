@@ -2173,6 +2173,15 @@ impl Worktree<'_> {
 
     fn check_clean(&self, ws: &Workspace, id: &str) -> Result<()> {
         let Some(pair) = ws.get(id) else {
+            if let Some(applied) = self.view.applied.get(id) {
+                let record = &self.records[&applied.record];
+                if !record.deleted {
+                    return Err(Error::Conflict(format!(
+                        "record or preserve local edits in {}",
+                        record.path
+                    )));
+                }
+            }
             return Ok(());
         };
         let previous = self.view.applied.get(id);
