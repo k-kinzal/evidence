@@ -34,6 +34,22 @@ fn replayed_deletions_tolerate_a_target_that_is_already_absent() {
 }
 
 #[test]
+fn a_blocked_destination_leaves_all_targets_and_the_journal_unchanged() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = Journal::at(dir.path());
+    let original = dir.path().join("original");
+    let blocker = dir.path().join("blocker");
+    std::fs::write(&original, b"before").unwrap();
+    std::fs::write(&blocker, b"file").unwrap();
+    let mut tx = journal.begin("publish").unwrap();
+    tx.stage_bytes(&original, b"after").unwrap();
+    tx.stage_bytes(&blocker.join("child"), b"other").unwrap();
+    assert!(tx.commit().is_err());
+    assert_eq!(journal.pending(), 0);
+    assert_eq!(std::fs::read(original).unwrap(), b"before");
+}
+
+#[test]
 fn restores_the_previous_directory_if_the_staged_replacement_cannot_move() {
     let dir = tempfile::tempdir().unwrap();
     let target = dir.path().join("subject");

@@ -219,6 +219,25 @@ impl Transaction {
                     .map(|(_, p)| normalize_target(p)),
             )
             .collect();
+        // A missing parent can be created during replay. An occupied ancestor
+        // cannot, so reject it before publishing the commit decision.
+        for target in targets.iter().chain(manifest.indexes.keys()) {
+            for parent in target
+                .ancestors()
+                .skip(1)
+                .filter(|p| !p.as_os_str().is_empty())
+            {
+                if let Some(meta) = metadata(parent)? {
+                    if !meta.is_dir() && !parent.is_dir() {
+                        return Err(Error::Invalid(format!(
+                            "not a directory: {}",
+                            parent.display()
+                        )));
+                    }
+                    break;
+                }
+            }
+        }
         targets.sort_unstable();
         for pair in targets.windows(2) {
             if pair[0] == pair[1] || pair[1].starts_with(&pair[0]) {
