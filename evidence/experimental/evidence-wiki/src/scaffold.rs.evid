@@ -32,7 +32,7 @@ note = "Installs the embedded skills into a directory, keeping existing files un
 
 [[evidence]]
 id = "init"
-at = "lines:85-149"
+at = "lines:85-150"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:### The Scheduler",
@@ -41,35 +41,35 @@ note = "Creates the project if there is none, then writes the configuration, a h
 
 [[evidence]]
 id = "new-page-types"
-at = "lines:151-185"
+at = "lines:152-186"
 from = "spec.extensions.wiki#heading:## Pages"
 note = "Options of `new` and what it reports."
 
 [[evidence]]
 id = "id-from-path"
-at = "lines:187-213"
+at = "lines:188-214"
 from = "spec.extensions.wiki#heading:## Pages"
 note = "Derives an evidence ID from the path below the pages directory and validates IDs."
 
 [[evidence]]
 id = "evid-text"
-at = "lines:215-270"
+at = "lines:216-271"
 from = "spec.extensions.wiki#heading:## Pages"
 note = "Writes the evidence file of a new page: id, title, description, tags, author, and the `[meta.wiki]` table with kind, aliases, and categories."
 
 [[evidence]]
 id = "new-page"
-at = "lines:272-376"
+at = "lines:273-377"
 from = ["spec.extensions.wiki#heading:## Pages", "spec.extensions.wiki#heading:## Categories"]
 note = "Creates the Markdown page (unless it exists) and its evidence file together in the project, refusing a path outside it, an existing evidence file, or a taken ID; a category page starts with a Pages section."
 
 [[evidence]]
 id = "tests"
-at = "lines:378-419"
+at = "lines:379-420"
 from = [
   "spec.extensions.wiki#heading:## Pages",
-  "code.evidence-wiki.scaffold#lines:187-213",
-  "code.evidence-wiki.scaffold#lines:215-270",
+  "code.evidence-wiki.scaffold#lines:188-214",
+  "code.evidence-wiki.scaffold#lines:216-271",
 ]
 note = "Unit tests: IDs are derived from paths, and the written evidence file parses with its `[meta.wiki]` table."
 

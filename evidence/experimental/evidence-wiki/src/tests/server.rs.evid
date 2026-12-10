@@ -19,7 +19,7 @@ from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## The Server's Security Model",
   "code.evidence-wiki.server#lines:38-99",
-  "code.evidence-wiki.scaffold#lines:94-149",
+  "code.evidence-wiki.scaffold#lines:94-150",
 ]
 note = "Sets up a wiki with a home page, a table page, and one agent, and the shared server state over a loopback listener on a free port."
 

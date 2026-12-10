@@ -36,7 +36,7 @@ at = "heading:## Setting Up a Wiki"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence-wiki.scaffold#lines:94-149",
+  "code.evidence-wiki.scaffold#lines:94-150",
 ]
 note = "Wiki init creates its config, home pair, local ignore rule and optional skills. The example then declares the front page plaintext and pins it."
 
@@ -49,9 +49,9 @@ from = [
   "spec.extensions.wiki#heading:## Search and Grep",
   "code.evidence-wiki.main#lines:125-167",
   "code.evidence-wiki.main#lines:375-424",
-  "code.evidence-wiki.scaffold#lines:187-213",
-  "code.evidence-wiki.scaffold#lines:215-270",
-  "code.evidence-wiki.scaffold#lines:272-376",
+  "code.evidence-wiki.scaffold#lines:188-214",
+  "code.evidence-wiki.scaffold#lines:216-271",
+  "code.evidence-wiki.scaffold#lines:273-377",
   "code.evidence-wiki.wiki#lines:323-373",
   "code.evidence-wiki.mcp#lines:499-612",
   "code.evidence-wiki.search#lines:137-216",

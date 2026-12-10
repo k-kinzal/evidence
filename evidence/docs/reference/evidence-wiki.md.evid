@@ -71,7 +71,7 @@ from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## The Server's Security Model",
-  "code.evidence-wiki.scaffold#lines:85-149",
+  "code.evidence-wiki.scaffold#lines:85-150",
   "code.evidence-wiki.main#lines:246-290",
   "code.evidence-wiki.server#lines:101-179",
   "code.evidence-wiki.server#lines:279-311",
@@ -122,9 +122,9 @@ id = "commands-new"
 at = "lines:115-122"
 from = [
   "spec.extensions.wiki#heading:## Pages",
-  "code.evidence-wiki.scaffold#lines:187-213",
-  "code.evidence-wiki.scaffold#lines:215-270",
-  "code.evidence-wiki.scaffold#lines:272-376",
+  "code.evidence-wiki.scaffold#lines:188-214",
+  "code.evidence-wiki.scaffold#lines:216-271",
+  "code.evidence-wiki.scaffold#lines:273-377",
   "test.evidence-wiki.cli#lines:35-160",
   "test.evidence-wiki.cli#lines:162-197",
   "test.evidence-wiki.wiki#lines:1599-1655",
@@ -187,7 +187,7 @@ at = "heading:### init"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "code.evidence-wiki.main#lines:52-86",
-  "code.evidence-wiki.scaffold#lines:85-149",
+  "code.evidence-wiki.scaffold#lines:85-150",
   "code.evidence-wiki.config#lines:219-258",
   "test.evidence-wiki.cli#lines:35-160",
 ]
@@ -266,9 +266,9 @@ at = "heading:### new"
 from = [
   "spec.extensions.wiki#heading:## Pages",
   "code.evidence-wiki.main#lines:125-167",
-  "code.evidence-wiki.scaffold#lines:151-185",
-  "code.evidence-wiki.scaffold#lines:215-270",
-  "code.evidence-wiki.scaffold#lines:272-376",
+  "code.evidence-wiki.scaffold#lines:152-186",
+  "code.evidence-wiki.scaffold#lines:216-271",
+  "code.evidence-wiki.scaffold#lines:273-377",
   "test.evidence-wiki.cli#lines:35-160",
 ]
 note = "The path, the required title, the ID derived from the path, the optional kind, repeatable aliases, categories, and tags, the description used as a category's text, and the author, as declared and as the new page and its evidence file are written."
@@ -336,7 +336,7 @@ from = [
   "code.evidence-wiki.main#lines:425-477",
   "code.evidence-wiki.main#lines:478-506",
   "code.evidence-wiki.main#lines:507-530",
-  "code.evidence-wiki.scaffold#lines:151-185",
+  "code.evidence-wiki.scaffold#lines:152-186",
   "code.evidence-wiki.check#lines:15-48",
   "code.evidence-wiki.check#lines:50-78",
   "code.evidence-wiki.search#lines:60-80",
@@ -366,7 +366,7 @@ at = "lines:419-436"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "code.evidence-wiki.scaffold#lines:47-74",
-  "code.evidence-wiki.scaffold#lines:85-149",
+  "code.evidence-wiki.scaffold#lines:85-150",
   "code.evidence-wiki.main#lines:246-290",
   "test.evidence-wiki.cli#lines:35-160",
   "test.evidence-wiki.wiki#lines:1599-1655",
@@ -378,9 +378,9 @@ id = "example-new"
 at = "lines:438-466"
 from = [
   "spec.extensions.wiki#heading:## Pages",
-  "code.evidence-wiki.scaffold#lines:187-213",
-  "code.evidence-wiki.scaffold#lines:215-270",
-  "code.evidence-wiki.scaffold#lines:272-376",
+  "code.evidence-wiki.scaffold#lines:188-214",
+  "code.evidence-wiki.scaffold#lines:216-271",
+  "code.evidence-wiki.scaffold#lines:273-377",
   "code.evidence-wiki.main#lines:375-424",
   "test.evidence-wiki.cli#lines:35-160",
 ]

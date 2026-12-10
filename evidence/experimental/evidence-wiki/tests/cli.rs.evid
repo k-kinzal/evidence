@@ -34,8 +34,8 @@ from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "code.evidence-wiki.main#lines:249-266",
   "code.evidence-wiki.main#lines:276-424",
-  "code.evidence-wiki.scaffold#lines:94-149",
-  "code.evidence-wiki.scaffold#lines:272-376",
+  "code.evidence-wiki.scaffold#lines:94-150",
+  "code.evidence-wiki.scaffold#lines:273-377",
   "code.evidence-wiki.export#lines:31-71",
   "code.evidence-wiki.export#lines:72-86",
   "code.evidence-wiki.export#lines:87-121",
@@ -50,7 +50,7 @@ from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "code.evidence-wiki.main#lines:267-275",
   "code.evidence-wiki.main#lines:388-424",
-  "code.evidence-wiki.scaffold#lines:272-376",
+  "code.evidence-wiki.scaffold#lines:273-377",
   "code.evidence-wiki.server#lines:105-179",
 ]
 note = "Verifies that new keeps an existing Markdown file and writes only its evidence file, and that serve exits with 2 when its address is taken."

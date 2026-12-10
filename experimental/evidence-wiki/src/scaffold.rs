@@ -107,19 +107,22 @@ pub fn init(dir: &Path, opts: &InitOptions) -> Result<Written> {
         &mut out,
     )?;
     let pages = root.join(opts.pages.trim_matches('/'));
-    let home_md = pages.join("home.md");
-    write_new(
-        &root,
-        &home_md,
-        "# Home\n\nThis wiki is kept by people and agents. Every page has an evidence file \
+    if let Some(home) = project.pair("home") {
+        out.kept
+            .extend([home.subject_rel.clone(), home.evid_rel.clone()]);
+    } else {
+        let home_md = pages.join("home.md");
+        write_new(
+            &root,
+            &home_md,
+            "# Home\n\nThis wiki is kept by people and agents. Every page has an evidence file \
              (`*.evid`) saying where its statements come from.\n\n\
              - Browse all pages, categories, tags, or the directory from the header.\n\
              - Link pages with `[[Page name]]`; categories and aliases go in `[meta.wiki]` of the evidence file.\n\
              - `/evidence-wiki` (a skill) checks what the wiki lacks and fixes it.\n",
-        false,
-        &mut out,
-    )?;
-    if project.pair("home").is_none() {
+            false,
+            &mut out,
+        )?;
         write_new(
             &root,
             &pages.join("home.md.evid"),
