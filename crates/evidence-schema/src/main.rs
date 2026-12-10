@@ -43,23 +43,22 @@ fn all_schemas() -> Vec<(&'static str, serde_json::Value)> {
 }
 
 fn sync_schemas(dir: &Path, check: bool) -> Result<()> {
-    let mut stale: Vec<String> = Vec::new();
+    use std::fs;
+    let mut changes = std::collections::BTreeMap::new();
     for (name, schema) in all_schemas() {
         let path = dir.join(name);
         let text = format!("{}\n", serde_json::to_string_pretty(&schema)?);
-        let current = std::fs::read_to_string(&path).unwrap_or_default();
-        if current == text {
-            continue;
-        }
-        if check {
-            stale.push(name.to_owned());
-        } else {
-            if let Some(parent) = path.parent() {
-                std::fs::create_dir_all(parent)?;
+        match fs::symlink_metadata(&path) {
+            Ok(meta) if meta.is_file() => {
+                if fs::read(&path)? == text.as_bytes() {
+                    continue;
+                }
             }
-            std::fs::write(&path, text).with_context(|| format!("writing {}", path.display()))?;
-            writeln!(std::io::stdout().lock(), "wrote schemas/{name}")?;
+            Ok(_) => bail!("{} is not a regular file", path.display()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e.into()),
         }
+        changes.insert(name.to_owned(), Some(text));
     }
     // Schemas no longer generated are not published.
     let published: Vec<&str> = all_schemas().iter().map(|(name, _)| *name).collect();
@@ -76,25 +75,55 @@ fn sync_schemas(dir: &Path, check: bool) -> Result<()> {
             }
         }
     }
-    orphans.sort();
-    for name in orphans {
-        if check {
-            stale.push(name);
-        } else {
-            let path = dir.join(&name);
-            std::fs::remove_file(&path).with_context(|| format!("removing schemas/{name}"))?;
-            writeln!(std::io::stdout().lock(), "removed schemas/{name}")?;
-        }
+    changes.extend(orphans.into_iter().map(|name| (name, None)));
+    if changes.is_empty() {
+        return Ok(());
     }
-    if !stale.is_empty() {
+    if check {
         bail!(
             "out of date: {}; run `cargo run -p evidence-schema`",
-            stale
-                .iter()
+            changes
+                .keys()
                 .map(|s| format!("schemas/{s}"))
                 .collect::<Vec<_>>()
                 .join(", ")
         );
     }
-    Ok(())
+
+    fs::create_dir_all(dir)?;
+    let stage = dir.join(".schema-update");
+    fs::create_dir(&stage).context("reserving the schema update directory")?;
+    let backup = stage.join("previous");
+    let mut installed = Vec::new();
+    let mut saved = Vec::new();
+    let result = (|| -> Result<()> {
+        fs::create_dir(&backup)?;
+        for (name, text) in &changes {
+            if let Some(text) = text {
+                fs::write(stage.join(name), text)?;
+            }
+        }
+        for (name, text) in &changes {
+            let path = dir.join(name);
+            if path.try_exists()? {
+                fs::rename(&path, backup.join(name))?;
+                saved.push(name);
+            }
+            if text.is_some() {
+                fs::rename(stage.join(name), &path)?;
+                installed.push(path);
+            }
+        }
+        Ok(())
+    })();
+    if result.is_err() {
+        for path in installed.into_iter().rev() {
+            fs::remove_file(path)?;
+        }
+        for name in saved.into_iter().rev() {
+            fs::rename(backup.join(name), dir.join(name))?;
+        }
+    }
+    fs::remove_dir_all(stage)?;
+    result
 }

@@ -5,6 +5,17 @@ use std::fs;
 use super::sync_schemas;
 
 #[test]
+fn an_occupied_schema_path_preserves_the_published_set() {
+    let dir = tempfile::tempdir().unwrap();
+    let previous = dir.path().join("evid.schema.json");
+    fs::write(&previous, b"previous schema").unwrap();
+    fs::create_dir(dir.path().join("asse.schema.json")).unwrap();
+    assert!(sync_schemas(dir.path(), false).is_err());
+    assert_eq!(fs::read(previous).unwrap(), b"previous schema");
+    assert!(!dir.path().join("config.schema.json").exists());
+}
+
+#[test]
 fn writes_current_schemas_and_checks_the_saved_files() {
     let workspace = tempfile::tempdir().unwrap();
     let dir = workspace.path().join("schemas");
