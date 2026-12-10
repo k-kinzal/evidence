@@ -198,7 +198,7 @@ pub(crate) fn check_pair(pair: &Pair, project_root: &Path) -> Vec<Diagnostic> {
 
 /// Checks parse well-formedness for generated JSON, JSON Lines, and TOML outputs.
 pub(crate) fn well_formed(path: &Path, format: Format) -> Result<(), String> {
-    if !path.is_dir() && matches!(format, Format::Json | Format::Jsonl | Format::Toml) {
+    if matches!(format, Format::Json | Format::Jsonl | Format::Toml) {
         load(&read(path)?, format)?;
     }
     Ok(())
