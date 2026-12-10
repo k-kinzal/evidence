@@ -232,9 +232,9 @@ impl CoverageAssessment {
                 "coverage.broad_share must be in 0.0..=1.0".into(),
             ));
         }
-        if self.narrow_matched > self.matched {
+        if self.narrow_matched > self.total() {
             return Err(evidence::Error::Invalid(
-                "coverage.narrow_matched cannot exceed coverage.matched".into(),
+                "coverage.narrow_matched cannot exceed the total line count".into(),
             ));
         }
         for finding in &self.broad {

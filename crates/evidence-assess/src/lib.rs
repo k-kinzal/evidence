@@ -492,12 +492,23 @@ impl Assess {
                                 let target = current
                                     .resolve_target(reference.target())
                                     .unwrap_or_else(|| reference.target());
-                                let (span, _) = tx.select_span(
-                                    target,
-                                    RefVersion::Revision(rev),
-                                    reference.path(),
-                                    reference.selector(),
-                                )?;
+                                let select = |version| {
+                                    tx.select_span(
+                                        target,
+                                        version,
+                                        reference.path(),
+                                        reference.selector(),
+                                    )
+                                };
+                                let (span, _) =
+                                    select(RefVersion::Revision(rev)).or_else(|error| {
+                                        let current = select(RefVersion::Current)?;
+                                        if current.0.snapshot == rev {
+                                            Ok(current)
+                                        } else {
+                                            Err(error)
+                                        }
+                                    })?;
                                 retained.push(span.version());
                             }
                         }
