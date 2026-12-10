@@ -312,7 +312,7 @@ fn set_config_value(path: &Path, key: &str, value: &str) -> Result<()> {
     let mut doc: toml_edit::DocumentMut = text
         .parse()
         .map_err(|e: toml_edit::TomlError| Error::Config(format!("{}: {e}", path.display())))?;
-    let parsed = parse_toml_value(value);
+    let mut parsed = parse_toml_value(value);
     let parts: Vec<&str> = key.split('.').collect();
     let Some((last, parents)) = parts.split_last() else {
         return Err(Error::Invalid("empty key".into()));
@@ -325,6 +325,9 @@ fn set_config_value(path: &Path, key: &str, value: &str) -> Result<()> {
         table = entry.as_table_mut().ok_or_else(|| {
             Error::Invalid(format!("`{part}` is not a table in {}", path.display()))
         })?;
+    }
+    if let Some(previous) = table.get(last).and_then(toml_edit::Item::as_value) {
+        parsed.decor_mut().clone_from(previous.decor());
     }
     table[*last] = toml_edit::value(parsed);
     // Validate the result before writing.
