@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail, ensure};
 use clap::{Args, ValueEnum};
-use evidence::format::{KnowledgeOrigin, ObjectId, Reference};
+use evidence::format::{ObjectId, Reference};
 use evidence::state::SnapshotStorage;
 use jiff::civil::Date;
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
@@ -55,7 +55,7 @@ pub struct Generator {
 #[derive(Debug, Deserialize)]
 struct Context {
     version: u32,
-    content: KnowledgeOrigin,
+    content: String,
     output: PathBuf,
     inputs: Vec<Input>,
 }
@@ -137,7 +137,7 @@ pub fn generate(options: &Generator) -> Result<()> {
         "unsupported Evidence run context version"
     );
     ensure!(
-        context.content == KnowledgeOrigin::Generated,
+        matches!(context.content.as_str(), "produced" | "generated"),
         "generation requires a subject-producing command"
     );
 

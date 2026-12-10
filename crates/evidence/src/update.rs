@@ -1259,7 +1259,7 @@ fn write_context(
         id: &'a str,
         run: &'a str,
         command: &'a str,
-        content: KnowledgeOrigin,
+        content: &'static str,
         #[serde(skip_serializing_if = "Option::is_none")]
         title: Option<&'a str>,
         subject: &'a Path,
@@ -1280,7 +1280,10 @@ fn write_context(
         id: &pair.id,
         run,
         command: cmd_name,
-        content: pair.file.origin(),
+        content: match pair.file.origin() {
+            KnowledgeOrigin::Written => "editable",
+            KnowledgeOrigin::Generated => "produced",
+        },
         title,
         subject: &ctx.subject,
         subject_snapshot: current.map(|c| c.to_string()),
