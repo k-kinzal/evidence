@@ -1,47 +1,47 @@
 "$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence.distributed.merge"
-subject = "../../../../../../crates/evidence/src/distributed/tests/merge.rs"
+subject = "../../../../../../crates/evidence/src/history/tests/merge.rs"
 visibility = "public"
 
 [[evidence]]
 id = "test-module-header"
 at = "lines:1-15"
-from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:1-18"]
+from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:1-19"]
 note = "Imports the merge module under test."
 
 [[evidence]]
 id = "test-comparable-acquisition-versions"
-at = "lines:85-144"
+at = "lines:85-146"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.reproduction#heading:## Reconstruction",
-  "code.evidence.distributed.merge#lines:20-146",
-  "code.evidence.distributed.merge#lines:438-441",
+  "code.evidence.distributed.merge#lines:21-149",
+  "code.evidence.distributed.merge#lines:467-474",
 ]
 note = "Concurrent acquisitions conflict even when their locator values have a numeric or date order. The ancestor's acquisition is kept."
 
 [[evidence]]
 id = "test-independent-definition-changes"
-at = "lines:146-226"
+at = "lines:148-228"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.merge#lines:20-146",
-  "code.evidence.distributed.merge#lines:216-409",
+  "code.evidence.distributed.merge#lines:21-149",
+  "code.evidence.distributed.merge#lines:219-440",
 ]
 note = "Different changes to the title, tags and claims of one definition merge without conflict into a definition containing both, with sorted deduplicated parents, the base, the union of dependencies, and the original comment kept."
 
 [[evidence]]
 id = "test-invalid-combined-definition-conflicts"
-at = "lines:272-316"
-from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:66-145"]
+at = "lines:277-321"
+from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:67-148"]
 note = "Two definitions that each add a command producing the subject yield a conflict on `definition` that keeps a valid definition of one side and both parents."
 
 [[evidence]]
 id = "test-line-merge"
-at = "lines:318-343"
-from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:555-619"]
+at = "lines:323-348"
+from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:601-665"]
 note = "Edits of different lines combine in the original order regardless of side order, edits of the same line differently do not combine, and the line comparison is bounded."
 
 [meta]
-title = "crates/evidence/src/distributed/tests/merge.rs"
+title = "crates/evidence/src/history/tests/merge.rs"
 tags = ["test"]

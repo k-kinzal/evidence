@@ -1,6 +1,6 @@
 "$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.distributed.mod"
-subject = "../../../../../crates/evidence/src/distributed/mod.rs"
+subject = "../../../../../crates/evidence/src/history/mod.rs"
 visibility = "public"
 
 [[evidence]]
@@ -11,7 +11,7 @@ note = "The Ledger's versioning and synchronization: records, the record store, 
 
 [[evidence]]
 id = "sync-options"
-at = "lines:67-74"
+at = "lines:79-86"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
@@ -20,25 +20,25 @@ note = "`--offline` works from local records; `--branch NAME` fetches another br
 
 [[evidence]]
 id = "initialize-bare"
-at = "lines:76-81"
+at = "lines:88-93"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "`evidence init --bare` creates a bare peer that holds only records and shared content."
 
 [[evidence]]
 id = "clone"
-at = "lines:83-131"
+at = "lines:95-151"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "`evidence clone REMOTE [DIR]` creates a worktree in an empty directory, records the remote as `origin`, and updates it."
 
 [[evidence]]
 id = "push"
-at = "lines:133-135"
+at = "lines:153-155"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "`evidence push [REMOTE]` sends records and shared objects."
 
 [[evidence]]
 id = "status-issues"
-at = "lines:152-154"
+at = "lines:172-174"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
@@ -47,7 +47,7 @@ note = "The Ledger's diagnostics shown by `evidence status`, such as pairs whose
 
 [[evidence]]
 id = "update-fetch"
-at = "lines:156-239"
+at = "lines:176-259"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Atomicity",
@@ -57,7 +57,7 @@ note = "An update holds the project lock and recovers the journal before changin
 
 [[evidence]]
 id = "update-adopt-and-record"
-at = "lines:240-253"
+at = "lines:260-273"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.updating#heading:## The Boundary with Reproduction",
@@ -68,7 +68,7 @@ note = "Adopts, integrates, or holds back each evidence ID, then runs the Core u
 
 [[evidence]]
 id = "pin"
-at = "lines:255-288"
+at = "lines:275-308"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.updating#heading:## Updating and Pinning",
@@ -78,52 +78,52 @@ note = "Pinning fetches first, is refused on a bare peer, while a local edit, mi
 
 [[evidence]]
 id = "branches"
-at = "lines:335-338"
+at = "lines:355-358"
 from = "spec.ledger#heading:### Branches"
 note = "Lists the current branch and the participant's branches."
 
 [[evidence]]
 id = "branch-create-delete"
-at = "lines:340-354"
+at = "lines:360-374"
 from = "spec.ledger#heading:### Branches"
 note = "`evidence branch NAME` records the current state and creates a branch from it; `evidence branch -d NAME` deletes it from the participant's list."
 
 [[evidence]]
 id = "switch"
-at = "lines:356-358"
+at = "lines:376-378"
 from = "spec.ledger#heading:### Branches"
 note = "`evidence switch NAME` makes the working files show the branch."
 
 [[evidence]]
 id = "merge-branch"
-at = "lines:360-362"
+at = "lines:380-382"
 from = ["spec.ledger#heading:### Branches", "spec.ledger#heading:### Merging and Conflicts"]
 note = "`evidence merge NAME` integrates another branch into the current one."
 
 [[evidence]]
 id = "resolve"
-at = "lines:364-393"
+at = "lines:384-413"
 from = "spec.ledger#heading:### Merging and Conflicts"
 note = "`evidence resolve ID --take ours|theirs|VERSION` records a `resolve` taking one recorded side of the conflict; without `--take` both sides are written between conflict markers."
 
 [[evidence]]
 id = "revert"
-at = "lines:395-402"
+at = "lines:415-422"
 from = "spec.ledger#heading:## Immutability"
 note = "`evidence revert ID[@VERSION]` takes back an earlier version by recording a new one."
 
 [[evidence]]
 id = "write-operation"
-at = "lines:404-414"
+at = "lines:424-434"
 from = "spec.ledger#heading:## Atomicity"
 note = "Every changing operation requires a worktree, holds the exclusive project lock, and recovers the journal first."
 
 [[evidence]]
 id = "inspect-exports"
-at = "lines:416-416"
+at = "lines:436"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## The Object Store"]
 note = "Exposes `log`, `diff`, `gc`, and `verify`."
 
 [meta]
-title = "crates/evidence/src/distributed/mod.rs"
+title = "crates/evidence/src/history/mod.rs"
 tags = ["code"]

@@ -1,28 +1,28 @@
 "$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "test.evidence.distributed.record"
-subject = "../../../../../../crates/evidence/src/distributed/tests/record.rs"
+subject = "../../../../../../crates/evidence/src/history/tests/record.rs"
 visibility = "public"
 
 [[evidence]]
 id = "test-module-header-and-fixture"
-at = "lines:1-13"
-from = ["spec.ledger#heading:## Records", "code.evidence.distributed.record#lines:267-290"]
+at = "lines:1-14"
+from = ["spec.ledger#heading:## Records", "code.evidence.distributed.record#lines:268-291"]
 note = "Imports and a fixture record for `notes` on main."
 
 [[evidence]]
 id = "test-canonical-bytes-only"
-at = "lines:15-69"
+at = "lines:16-70"
 from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.record#lines:70-142"]
 note = "A record decodes only under its own digest and only from its canonical bytes; a reformatted encoding of the same record is rejected as noncanonical."
 
 [[evidence]]
 id = "test-paths-ids-and-branches-validated"
-at = "lines:71-147"
+at = "lines:72-148"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:### Branches",
   "code.evidence-ledger.record#lines:70-75",
-  "code.evidence.distributed.record#lines:388-441",
+  "code.evidence.distributed.record#lines:387-439",
   "code.evidence-ledger.record#lines:174-177",
   "code.evidence-ledger.record#lines:183-189",
 ]
@@ -30,16 +30,16 @@ note = "Records with non-portable paths, a wrong version or ID, a subject outsid
 
 [[evidence]]
 id = "test-parents-conflicts-and-replay-inputs"
-at = "lines:149-258"
+at = "lines:150-259"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.reproduction#heading:## Replay",
   "code.evidence-ledger.record#lines:70-75",
-  "code.evidence.distributed.record#lines:388-441",
+  "code.evidence.distributed.record#lines:387-439",
   "code.evidence-ledger.record#lines:174-177",
 ]
 note = "A conflict needs sorted unique parents, at least two of them, and conflicting parts; a replay object needs 1 to 256 sorted unique inputs that are dependencies; malformed dependencies are refused."
 
 [meta]
-title = "crates/evidence/src/distributed/tests/record.rs"
+title = "crates/evidence/src/history/tests/record.rs"
 tags = ["test"]

@@ -1,71 +1,71 @@
 "$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.distributed.inspect"
-subject = "../../../../../crates/evidence/src/distributed/inspect.rs"
+subject = "../../../../../crates/evidence/src/history/inspect.rs"
 visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-16"
+at = "lines:1-17"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## The Object Store"]
 note = "Imports of `evidence log`, `evidence diff`, and `evidence gc`."
 
 [[evidence]]
 id = "log-and-difference-types"
-at = "lines:18-40"
+at = "lines:19-41"
 from = "spec.ledger#heading:## History"
 note = "A log entry is a version with its record and the parts it changed; a difference lists changed parts, definition values, the subject difference, and affected claims."
 
 [[evidence]]
 id = "log"
-at = "lines:42-70"
+at = "lines:43-71"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:### Merging and Conflicts"]
 note = "`evidence log ID` lists the versions of an ID from the newest, each with the parts changed since its base or first parent, or the disagreeing parts of a conflict."
 
 [[evidence]]
 id = "diff"
-at = "lines:72-124"
+at = "lines:73-128"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## Immutability"]
 note = "`evidence diff` compares two versions of one ID, a version and the newest version, or a version and the working files; for a conflict it shows each side against the base."
 
 [[evidence]]
 id = "version-spec"
-at = "lines:126-134"
+at = "lines:130-144"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## Immutability"]
 note = "Parses `ID[:PATH][@VERSION]`, a version given by a prefix of its identity."
 
 [[evidence]]
 id = "changed-parts"
-at = "lines:136-181"
+at = "lines:146-198"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## Confidentiality"]
 note = "The parts of a record that changed: definition values, subject content, plaintext pins by claim, sealed pins, and acquisition locator values."
 
 [[evidence]]
 id = "changed-definition-values"
-at = "lines:183-249"
-from = ["spec.ledger#heading:## History", "code.evidence.distributed.inspect#lines:136-181"]
+at = "lines:200-268"
+from = ["spec.ledger#heading:## History", "code.evidence.distributed.inspect#lines:146-198"]
 note = "Lists added, removed and changed definition values by dotted key, identifying entries and commands by name, with before and after values."
 
 [[evidence]]
 id = "plain-text"
-at = "lines:251-260"
+at = "lines:270-279"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## Sharing Through Git and Peers"]
 note = "Reads a shared plaintext snapshot as text when it is a file of at most 512 KiB without NUL bytes."
 
 [[evidence]]
 id = "snapshot-body"
-at = "lines:273-303"
+at = "lines:292-336"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## Identity"]
 note = "Reads the subject a version names for comparison: a text, a binary digest and size, or a directory listing walked by tree identity, or locked when its content is not held."
 
 [[evidence]]
 id = "working-body"
-at = "lines:305-348"
+at = "lines:338-383"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## Identity"]
 note = "Reads the working subject in the same form, excluding what is not part of a snapshot."
 
 [[evidence]]
 id = "compare-versions"
-at = "lines:350-443"
+at = "lines:385-483"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## Confidentiality",
@@ -75,34 +75,34 @@ note = "Compares the subjects of two versions; confidential content is read only
 
 [[evidence]]
 id = "claim-changes"
-at = "lines:445-469"
+at = "lines:485-515"
 from = ["spec.ledger#heading:## History", "spec.freshness#heading:## The State of a Claim"]
 note = "Names the claims whose selected part changed or no longer resolves between two texts. The spec does not describe this part of `evidence diff`."
 
 [[evidence]]
 id = "unified-diff"
-at = "lines:471-505"
-from = ["spec.ledger#heading:## History", "code.evidence.distributed.inspect#lines:350-443"]
+at = "lines:517-551"
+from = ["spec.ledger#heading:## History", "code.evidence.distributed.inspect#lines:385-483"]
 note = "Formats the line edits between two texts as a unified diff."
 
 [[evidence]]
 id = "gc-report"
-at = "lines:507-516"
+at = "lines:553-562"
 from = "spec.ledger#heading:## The Object Store"
 note = "The result of `evidence gc`: what was checked, what is corrupt, and how many snapshots were removed."
 
 [[evidence]]
 id = "gc"
-at = "lines:518-548"
+at = "lines:564-594"
 from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Atomicity"]
 note = "`evidence gc` holds the project lock, recovers the journal, verifies records, local objects and shared parts, and removes unreachable local objects only when nothing is corrupt; records and shared objects are never removed."
 
 [[evidence]]
 id = "auto-gc"
-at = "lines:598-600"
+at = "lines:647-649"
 from = "spec.ledger#heading:## The Object Store"
 note = "With `gc.auto`, collection runs after an update at most once a day and only once the participant holds at least 1024 records."
 
 [meta]
-title = "crates/evidence/src/distributed/inspect.rs"
+title = "crates/evidence/src/history/inspect.rs"
 tags = ["code"]

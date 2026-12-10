@@ -1,23 +1,23 @@
 "$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
 id = "code.evidence.distributed.record"
-subject = "../../../../../crates/evidence/src/distributed/record.rs"
+subject = "../../../../../crates/evidence/src/history/record.rs"
 visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-16"
+at = "lines:1-17"
 from = ["spec.ledger#heading:## Identity", "spec.ledger#heading:### Branches"]
 note = "Imports, the 4 MiB record size limit, and the name and line `main` of the main branch."
 
 [[evidence]]
 id = "record-kind"
-at = "lines:18-36"
+at = "lines:19-37"
 from = "spec.ledger#heading:## Records"
 note = "The seven kinds of record: define, run, pin, merge, conflict, resolve, revert."
 
 [[evidence]]
 id = "acquisition-locator"
-at = "lines:38-62"
+at = "lines:39-63"
 from = [
   "spec.reproduction#heading:## Reconstruction",
   "spec.ledger#heading:### Structure Without Content",
@@ -26,7 +26,7 @@ note = "The command name and locator values an acquisition record carries in pla
 
 [[evidence]]
 id = "record-structure"
-at = "lines:84-138"
+at = "lines:85-139"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## History",
@@ -37,13 +37,13 @@ note = "The fields of a record: ID, branch name and line, parents, kind, self-re
 
 [[evidence]]
 id = "record-new"
-at = "lines:267-290"
+at = "lines:268-291"
 from = ["spec.ledger#heading:## Records", "spec.ledger#heading:### Branches"]
 note = "A first define record of an ID on branch main, with no parents and no content."
 
 [[evidence]]
 id = "validate-structure"
-at = "lines:388-441"
+at = "lines:387-439"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:### Branches",
@@ -53,7 +53,7 @@ note = "The Core validates the version, Evidence ID syntax, evidence file suffix
 
 [[evidence]]
 id = "validate-definition"
-at = "lines:396-424"
+at = "lines:395-422"
 from = [
   "spec.ledger#heading:## Records",
   "spec.reproduction#heading:## What a Record Offers",
@@ -63,7 +63,7 @@ note = "Checks the definition text against the record: its subject stays inside 
 
 [[evidence]]
 id = "validate-content-offers"
-at = "lines:336-386"
+at = "lines:338-385"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.reproduction#heading:## What a Record Offers",
@@ -73,13 +73,13 @@ note = "Checks what can be read without a key: names, portable paths, at most on
 
 [[evidence]]
 id = "invalid-json"
-at = "lines:465-467"
+at = "lines:463-465"
 from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.record#lines:70-142"]
 note = "Maps errors from the Core’s local JSON files to an I/O diagnostic."
 
 [[evidence]]
 id = "attachment-links"
-at = "lines:249-265"
+at = "lines:250-266"
 from = [
   "spec.extensions#heading:### Derived Records",
   "spec.ledger#heading:## History",
@@ -89,16 +89,16 @@ note = "The objects linked to a version by Extensions, by namespace, whose conte
 
 [[evidence]]
 id = "validate-plain-pins"
-at = "lines:425-442"
+at = "lines:423-440"
 from = ["spec.model#heading:## Confidentiality", "spec.freshness#heading:## Remembering a Judgment"]
 note = "Plaintext pins need a plaintext subject and plaintext citations, and carry no self-reported fields."
 
 [[evidence]]
 id = "publication-and-opening"
-at = "lines:154-247"
+at = "lines:155-248"
 from = "spec.model#heading:## Confidentiality"
 note = "Seals a definition that is not public into an envelope bound to the public header, and opens it with the project key."
 
 [meta]
-title = "crates/evidence/src/distributed/record.rs"
+title = "crates/evidence/src/history/record.rs"
 tags = ["code"]
