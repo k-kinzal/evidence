@@ -49,6 +49,7 @@ impl Layer {
 pub struct LoadedConfig {
     /// Merged configuration.
     pub config: Config,
+    explicit: serde_json::Value,
     origins: BTreeMap<String, String>,
     files: Vec<(Layer, PathBuf)>,
 }
@@ -73,8 +74,7 @@ impl LoadedConfig {
     /// Loads configuration for a project root (or only global + env when `root` is `None`).
     pub(crate) fn load(root: Option<&Path>) -> Result<Self> {
         let files = Self::paths(root);
-        let mut merged =
-            serde_json::to_value(Config::default()).map_err(|e| Error::Config(e.to_string()))?;
+        let mut merged = serde_json::json!({});
         let mut origins = BTreeMap::new();
 
         for (layer, path) in &files {
@@ -113,9 +113,10 @@ impl LoadedConfig {
         }
 
         let config: Config =
-            serde_json::from_value(merged).map_err(|e| Error::Config(e.to_string()))?;
+            serde_json::from_value(merged.clone()).map_err(|e| Error::Config(e.to_string()))?;
         Ok(Self {
             config,
+            explicit: merged,
             origins,
             files,
         })
@@ -133,6 +134,7 @@ impl LoadedConfig {
     fn defaults(root: &Path) -> Self {
         Self {
             config: Config::default(),
+            explicit: serde_json::json!({}),
             origins: BTreeMap::new(),
             files: Self::paths(Some(root)),
         }
@@ -164,9 +166,8 @@ impl LoadedConfig {
 
     /// Every set value as `(dotted.key, value, origin)`.
     pub fn entries(&self) -> Vec<(String, serde_json::Value, String)> {
-        let value = serde_json::to_value(&self.config).unwrap_or_default();
         let mut out = Vec::new();
-        flatten("", &value, &mut out);
+        flatten("", &self.explicit, &mut out);
         out.into_iter()
             .map(|(k, v)| {
                 let origin = self.origin(&k);
@@ -193,8 +194,9 @@ impl LoadedConfig {
 
     /// Looks up a dotted key in the merged configuration.
     pub fn get(&self, key: &str) -> Option<serde_json::Value> {
-        let value = serde_json::to_value(&self.config).ok()?;
-        key.split('.').try_fold(&value, |v, k| v.get(k)).cloned()
+        key.split('.')
+            .try_fold(&self.explicit, |v, k| v.get(k))
+            .cloned()
     }
 }
 
