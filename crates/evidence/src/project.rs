@@ -283,6 +283,8 @@ impl Project {
         if targets.is_empty() {
             out.extend(self.ws.pairs().iter().map(|p| (p, None)));
         }
+        let mut seen = std::collections::BTreeSet::new();
+        out.retain(|(pair, within)| seen.insert((&pair.id, within.clone())));
         Ok(out)
     }
 
