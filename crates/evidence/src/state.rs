@@ -53,6 +53,9 @@ pub struct State {
     /// Subject available to the command immediately before its last adoption.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous_subject: Option<ContentRecord>,
+    /// Locator values available as previous context when the last run began.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous_locator: Option<BTreeMap<String, String>>,
     /// The last successful run of each command, by command name.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub runs: BTreeMap<String, RunRecord>,

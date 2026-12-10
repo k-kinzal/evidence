@@ -320,16 +320,17 @@ fn reproduce_pair(
         inputs: run_inputs,
         locators,
     };
-    let context_body = serde_json::json!({
-        "id": pair.id,
-        "command": cmd_name,
-        "reproduce": true,
-        "subject_snapshot": prior,
-        "inputs": ctx.inputs,
-    });
-    if let Ok(bytes) = serde_json::to_vec_pretty(&context_body) {
-        let _ = std::fs::write(&ctx.context_file, bytes);
-    }
+    crate::update::write_context(
+        &ctx,
+        pair,
+        cmd_name,
+        run_record
+            .and_then(|r| r.run.as_deref())
+            .unwrap_or_default(),
+        prior,
+        state.previous_locator.as_ref(),
+    )
+    .map_err(Error::Invalid)?;
 
     let timeout = layout.config().config.execution.timeout.map(|t| t.0);
     let mut spec = spec;

@@ -828,7 +828,7 @@ fn stage(
         cmd_name,
         run,
         current.as_ref().map(Version::snapshot),
-        &state,
+        state.runs.get(cmd_name).map(|r| &r.locator),
     )?;
     let timeout = layout.config().config.execution.timeout.map(|t| t.0);
     let exec_spec = if reconstruction.is_some()
@@ -1146,6 +1146,7 @@ fn adopt_staged(
         });
     }
     state.previous_subject.clone_from(&previous_state.content);
+    state.previous_locator = previous_state.runs.get(cmd_name).map(|r| r.locator.clone());
     state.runs.insert(
         cmd_name.to_owned(),
         RunRecord {
@@ -1283,13 +1284,13 @@ fn record_failure(
 }
 
 /// Writes the `{context}` file with what a command needs to know about the run.
-fn write_context(
+pub(crate) fn write_context(
     ctx: &RunContext,
     pair: &Pair,
     cmd_name: &str,
     run: &str,
     current: Option<ObjectId>,
-    state: &crate::state::State,
+    previous_locator: Option<&BTreeMap<String, String>>,
 ) -> Result<(), String> {
     #[derive(Serialize)]
     struct Previous<'a> {
@@ -1332,12 +1333,12 @@ fn write_context(
         title,
         subject: &ctx.subject,
         subject_snapshot: current.map(|c| c.to_string()),
-        evidence_file: &pair.evid_path,
+        evidence_file: &ctx.root.join(&pair.evid_rel),
         output: &ctx.output,
         inputs: &ctx.inputs,
         previous: Previous {
-            snapshot: state.content.as_ref().map(|c| c.snapshot.to_string()),
-            locator: state.runs.get(cmd_name).map(|r| &r.locator),
+            snapshot: current.map(|c| c.to_string()),
+            locator: previous_locator,
         },
     };
     let text = serde_json::to_string_pretty(&file).map_err(|e| e.to_string())?;
