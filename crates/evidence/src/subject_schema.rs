@@ -210,10 +210,14 @@ fn read(path: &Path) -> Result<String, String> {
 }
 
 fn load(text: &str, format: Format) -> Result<Vec<(String, Value)>, String> {
+    let parse_json = |text: &str| -> Result<Value, String> {
+        span_select::Selector::Json(String::new())
+            .resolve(text)
+            .map_err(|e| format!("invalid JSON: {e}"))?;
+        serde_json::from_str(text).map_err(|error| format!("invalid JSON: {error}"))
+    };
     let value = match format {
-        Format::Json => {
-            serde_json::from_str(text).map_err(|error| format!("invalid JSON: {error}"))?
-        }
+        Format::Json => parse_json(text)?,
         Format::Jsonl => {
             return text
                 .lines()
@@ -221,7 +225,7 @@ fn load(text: &str, format: Format) -> Result<Vec<(String, Value)>, String> {
                 .filter(|(_, line)| !line.trim().is_empty())
                 .map(|(index, line)| {
                     let number = index + 1;
-                    serde_json::from_str(line)
+                    parse_json(line)
                         .map(|value| (format!("line {number}: "), value))
                         .map_err(|error| format!("line {number}: invalid JSON: {error}"))
                 })
