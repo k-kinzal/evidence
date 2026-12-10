@@ -614,7 +614,8 @@ impl Project {
         use std::hash::{DefaultHasher, Hash, Hasher};
         let mut hasher = DefaultHasher::new();
         let mut stamp = |path: &Path| {
-            if let Ok(meta) = std::fs::metadata(path) {
+            if let Ok(meta) = std::fs::symlink_metadata(path) {
+                path.hash(&mut hasher);
                 meta.len().hash(&mut hasher);
                 meta.modified().ok().hash(&mut hasher);
             }
@@ -630,6 +631,18 @@ impl Project {
         for pair in self.ws.pairs() {
             stamp(&pair.evid_path);
             stamp(&pair.subject_path);
+            if !pair.outside_project && pair.subject_path.is_dir() {
+                let mut walk = ignore::WalkBuilder::new(&pair.subject_path);
+                walk.standard_filters(false)
+                    .sort_by_file_path(std::cmp::Ord::cmp)
+                    .filter_entry(|entry| {
+                        entry.depth() == 0
+                            || crate::snapshot::snapshot_filter(Path::new(entry.file_name()))
+                    });
+                for entry in walk.build().flatten().filter(|e| e.depth() > 0) {
+                    stamp(entry.path());
+                }
+            }
             if let Some(path) = line
                 .as_ref()
                 .and_then(|line| ledger.head_path(line, &pair.id).ok())
