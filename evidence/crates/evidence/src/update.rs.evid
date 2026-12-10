@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-docs-and-imports"
-at = "lines:1-29"
+at = "lines:1-27"
 from = [
   "spec.updating#heading:## What an Update Is",
   "spec.updating#heading:## Adopting Atomically",
@@ -15,7 +15,7 @@ note = "Plans and runs productions and adopts their results: inputs are read fro
 
 [[evidence]]
 id = "update-options"
-at = "lines:31-46"
+at = "lines:29-44"
 from = [
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "spec.updating#heading:## Choosing What Runs",
@@ -24,13 +24,13 @@ note = "The options of an update: targets, `--force`, `--isolated`, `--dry-run`,
 
 [[evidence]]
 id = "run-reason"
-at = "lines:48-65"
+at = "lines:46-63"
 from = "spec.updating#heading:## Choosing What Runs"
 note = "A reason to run a production, as a stable code with an explanation."
 
 [[evidence]]
 id = "run-report"
-at = "lines:67-120"
+at = "lines:65-118"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## Collecting the Result",
@@ -40,7 +40,7 @@ note = "What a run reports: whether the adopted version changed, the inputs it r
 
 [[evidence]]
 id = "update-report"
-at = "lines:122-183"
+at = "lines:120-181"
 from = [
   "spec.updating#heading:## Propagation",
   "spec.updating#heading:## When a Run Fails",
@@ -52,13 +52,13 @@ note = "The report contains run and adoption failures, schema issues, and defini
 
 [[evidence]]
 id = "run-codes"
-at = "lines:185-193"
+at = "lines:183-191"
 from = "spec.updating#heading:## Choosing What Runs"
 note = "These reason codes schedule a production during an ordinary update."
 
 [[evidence]]
 id = "update-select-targets"
-at = "lines:195-251"
+at = "lines:193-249"
 from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:### Definition Diagnostics",
@@ -67,19 +67,19 @@ note = "Selects the named targets, or the whole project without targets. A path 
 
 [[evidence]]
 id = "update-jobs"
-at = "lines:254-268"
+at = "lines:252-266"
 from = "spec.updating#heading:## Order and Parallelism"
 note = "The number of concurrent runs: `--jobs`, else `execution.jobs`, else the number of processors."
 
 [[evidence]]
 id = "update-restore"
-at = "lines:260-281"
+at = "lines:258-279"
 from = "spec.updating#heading:## The Boundary with Reproduction"
 note = "Restores plaintext and replayable accepted versions before planning; a dry run restores nothing, and blocked or isolated updates restore only eligible pairs."
 
 [[evidence]]
 id = "update-plan-stage"
-at = "lines:283-319"
+at = "lines:281-317"
 from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.updating#heading:## The Boundary with Reproduction",
@@ -88,19 +88,19 @@ note = "Plans each stage by depth, skipping pairs held back by the Ledger, pairs
 
 [[evidence]]
 id = "update-dry-run-stage"
-at = "lines:332-349"
+at = "lines:337-354"
 from = "spec.updating#heading:## Forced, Offline, and Dry-Run Updates"
 note = "In a dry run, reports what would run and why and treats each planned run as changed, giving an upper bound."
 
 [[evidence]]
 id = "update-run-and-adopt-stage"
-at = "lines:350-363"
+at = "lines:355-368"
 from = ["spec.updating#heading:## Order and Parallelism", "spec.updating#heading:## Propagation"]
 note = "Runs a stage, adopts each result in order before the next stage is planned, and restores what became openable."
 
 [[evidence]]
 id = "update-affected-and-waiting"
-at = "lines:366-419"
+at = "lines:371-423"
 from = [
   "spec.updating#heading:## Propagation",
   "spec.updating#heading:## The Boundary with Reproduction",
@@ -109,19 +109,19 @@ note = "Reports as affected the pairs downstream of subjects adopted anew that d
 
 [[evidence]]
 id = "locked"
-at = "lines:431-437"
+at = "lines:435-437"
 from = "spec.updating#heading:## The Boundary with Reproduction"
 note = "A pair is waiting when an accepted shared version has not been opened locally."
 
 [[evidence]]
 id = "affected"
 at = "lines:439-458"
-from = ["spec.updating#heading:## Propagation", "code.evidence.workspace#lines:642-651"]
+from = ["spec.updating#heading:## Propagation", "code.evidence.workspace#lines:700-709"]
 note = "Follows dependents of changed subjects along inputs and citations that are not fixed, and leaves out what ran."
 
 [[evidence]]
 id = "plan-and-decide"
-at = "lines:460-512"
+at = "lines:460-530"
 from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## Propagation",
@@ -132,67 +132,67 @@ note = "Decides the reasons to run: forced or requested runs, the status reasons
 
 [[evidence]]
 id = "staged-and-failure"
-at = "lines:514-562"
+at = "lines:532-582"
 from = "spec.updating#heading:## The Life of a Run"
 note = "A run that passed its checks and waits to be adopted, with the definition it was planned from, and a failed run with the inputs it read."
 
 [[evidence]]
 id = "run-level"
-at = "lines:564-604"
+at = "lines:584-625"
 from = "spec.updating#heading:## Order and Parallelism"
 note = "Runs the productions of a stage concurrently, at most `jobs` at a time, and returns the results in a fixed order; a panicking run fails."
 
 [[evidence]]
 id = "run-id"
-at = "lines:606-616"
-from = ["spec.updating#heading:## Updating and Pinning", "code.evidence.update#lines:618-642"]
+at = "lines:627-637"
+from = ["spec.updating#heading:## Updating and Pinning", "code.evidence.update#lines:639-664"]
 note = "Derives the identifier of a run, by which pins and records name the run."
 
 [[evidence]]
 id = "execute"
-at = "lines:618-642"
+at = "lines:639-664"
 from = ["spec.updating#heading:## The Life of a Run", "spec.updating#heading:## When a Run Fails"]
 note = "Runs one production in its scratch directory and turns any failure into a failed attempt with its reason, removing what it staged."
 
 [[evidence]]
 id = "file-name"
-at = "lines:644-648"
-from = ["spec.updating#heading:## What a Run Sees", "code.evidence.update#lines:650-733"]
+at = "lines:666-670"
+from = ["spec.updating#heading:## What a Run Sees", "code.evidence.update#lines:672-757"]
 note = "The file name under which a subject is copied for a command."
 
 [[evidence]]
 id = "stage-inputs"
-at = "lines:650-733"
+at = "lines:672-757"
 from = ["spec.updating#heading:## What a Run Sees", "spec.interfaces#heading:### Placeholders"]
 note = "Resolves each input to its present version or fixed revision, keeps it in the object store, records the snapshot and selected part, and gives the command a copy of the whole subject. Inconsistent: the code comments call the copies read-only, but they are writable."
 
 [[evidence]]
 id = "stage-protection"
-at = "lines:737-755"
+at = "lines:761-779"
 from = "spec.ledger#heading:## Confidentiality"
 note = "Decides whether the result may be plaintext from the inputs read, the versions cited, and the previous subject when the command reads it."
 
 [[evidence]]
 id = "stage-subject-copy"
-at = "lines:757-771"
+at = "lines:781-795"
 from = ["spec.updating#heading:## What a Run Sees", "spec.freshness#heading:## The Present Version"]
 note = "Gives the command a copy of the present version of its own subject, if there is one."
 
 [[evidence]]
 id = "stage-context-and-command"
-at = "lines:773-816"
+at = "lines:797-841"
 from = ["spec.updating#heading:## What a Run Sees", "spec.reproduction#heading:## Reconstruction"]
 note = "Prepares the cache, output, and context, and runs the command with the configured timeout; an acquisition received but never run here runs `reproduce.run` with the recorded locator values instead."
 
 [[evidence]]
 id = "stage-check-output"
-at = "lines:818-852"
+at = "lines:843-877"
 from = "spec.updating#heading:## Conditions for Adoption"
 note = "Checks the result before adoption: the subject was written without symbolic links, is well-formed, matches its schema, and is accepted by `verify`, which may not change it."
 
 [[evidence]]
 id = "stage-locator"
-at = "lines:854-883"
+at = "lines:879-908"
 from = [
   "spec.updating#heading:## Collecting the Result",
   "spec.reproduction#heading:## Reconstruction",
@@ -201,7 +201,7 @@ note = "Evaluates the locator after the command; a reacquired result must match 
 
 [[evidence]]
 id = "definition-diagnostics"
-at = "lines:398-428"
+at = "lines:402-432"
 from = "spec.updating#heading:### Definition Diagnostics"
 note = "Includes workspace diagnostics for the whole project or the files covered by the selected targets and runs."
 
