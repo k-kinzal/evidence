@@ -237,6 +237,15 @@ impl CoverageAssessment {
                 "coverage.narrow_matched cannot exceed the total line count".into(),
             ));
         }
+        for range in self
+            .uncovered_lines
+            .iter()
+            .chain(self.broad.iter().map(|b| &b.lines))
+        {
+            range
+                .parse::<evidence::format::LineRange>()
+                .map_err(|e| evidence::Error::Invalid(e.to_string()))?;
+        }
         for finding in &self.broad {
             if finding.selected == 0 || finding.selected > finding.total {
                 return Err(evidence::Error::Invalid(
