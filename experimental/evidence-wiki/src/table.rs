@@ -251,12 +251,20 @@ pub fn parse(kind: TableKind, text: &str) -> Result<Table> {
 }
 
 fn dedupe(columns: &mut [String]) {
+    let reserved: std::collections::HashSet<_> = columns.iter().cloned().collect();
     let mut seen = std::collections::HashMap::<String, usize>::new();
-    for c in columns.iter_mut() {
-        let n = seen.entry(c.clone()).or_insert(0);
-        *n += 1;
-        if *n > 1 {
-            *c = format!("{c} ({n})");
+    for column in columns {
+        let count = seen.entry(column.clone()).or_default();
+        *count += 1;
+        if *count > 1 {
+            loop {
+                let candidate = format!("{column} ({count})");
+                if !reserved.contains(&candidate) {
+                    *column = candidate;
+                    break;
+                }
+                *count += 1;
+            }
         }
     }
 }
