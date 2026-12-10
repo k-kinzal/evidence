@@ -18,7 +18,7 @@ at = "lines:3-25"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.interfaces#heading:### Global Options",
-  "code.evidence-assess.coverage#lines:593-618",
+  "code.evidence-assess.coverage#lines:615-640",
   "code.evidence-assess.coverage",
 ]
 note = "Each line status of claim coverage has the same fixed-width word with and without color."
