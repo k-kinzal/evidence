@@ -17,8 +17,8 @@ from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "code.evidence.add#lines:14-38",
   "code.evidence.add#lines:66-99",
-  "code.evidence.add#lines:66-212",
-  "code.evidence.project#lines:525-530",
+  "code.evidence.add#lines:66-231",
+  "code.evidence.project#lines:505-510",
 ]
 note = "Adding a definition for an existing hand-written subject writes the sidecar `<subject>.evid` with an ID derived from the file name, a quoted title and tags, no production, and a commented claim scaffold, and leaves the subject's bytes untouched; template names parse to their templates."
 
@@ -29,7 +29,7 @@ from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.interfaces#heading:### Productions",
   "spec.updating#heading:## Collecting the Result",
-  "code.evidence.add#lines:66-212",
+  "code.evidence.add#lines:66-231",
 ]
 note = "The authored template with a command adds a `generate` production that writes the subject, and the next update produces it; with inputs but no command it adds a placeholder program writing to `{output}` and creates no subject."
 
@@ -40,8 +40,8 @@ from = [
   "spec.interfaces#heading:### One Subject per File",
   "spec.interfaces#heading:### Productions",
   "spec.updating#heading:## What a Run Sees",
-  "code.evidence.add#lines:66-212",
-  "code.evidence.add#lines:214-231",
+  "code.evidence.add#lines:66-231",
+  "code.evidence.add#lines:233-250",
 ]
 note = "A derived definition placed at a separate evidence-file path records `subject` relative to that file, gets a `transform` production with its inputs, `stdout`, and interval, and an update writes the subject from the input."
 
@@ -53,7 +53,7 @@ from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.interfaces#heading:## Validation",
   "code.evidence.add#lines:66-99",
-  "code.evidence.add#lines:66-212",
+  "code.evidence.add#lines:66-231",
 ]
 note = "Adding is refused, writing nothing and leaving the existing evidence file intact, when the sidecar exists, the ID is already used or malformed, the evidence-file name is not `<name>.evid`, the file would lie outside the project, or the new definition would not validate."
 
@@ -63,11 +63,11 @@ at = "lines:244-266"
 from = [
   "spec.interfaces#heading:### One Subject per File",
   "spec.ledger#heading:## Immutability",
-  "code.evidence.add#lines:214-231",
+  "code.evidence.add#lines:233-250",
   "code.evidence.remove#lines:30-51",
   "code.evidence.remove#lines:30-86",
-  "code.evidence.remove#lines:88-127",
-  "code.evidence.project#lines:532-545",
+  "code.evidence.remove#lines:88-128",
+  "code.evidence.project#lines:512-525",
 ]
 note = "A definition for a subject outside the project stores the absolute subject path and is marked as outside; removing the pair deletes only the evidence file and keeps the outside subject in place."
 
