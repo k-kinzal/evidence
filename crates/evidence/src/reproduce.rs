@@ -151,6 +151,7 @@ fn reproduce_pair(
 
     let tmp = tempfile::tempdir().map_err(|e| Error::io("reproduce scratch", e))?;
     let store = ws.store();
+    let mut read_only = exec::ReadOnlyInputs::default();
     let mut run_inputs = Vec::new();
     for (alias, input) in entry.from.entries() {
         let name = FromRefs::input_name(alias, input);
@@ -194,6 +195,7 @@ fn reproduce_pair(
                 format!("cannot materialize input `{name}`: {e}"),
             ));
         }
+        read_only.protect(&dir).map_err(|e| Error::io(&dir, e))?;
         let path = match input.path() {
             Some(inner) => materialized.join(inner),
             None => materialized,

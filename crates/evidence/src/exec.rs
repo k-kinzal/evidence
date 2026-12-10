@@ -32,6 +32,41 @@ pub(crate) struct RunInput {
     pub fixed: bool,
 }
 
+/// Protects materialized inputs for the lifetime of a command, then allows scratch cleanup.
+#[derive(Default)]
+pub(crate) struct ReadOnlyInputs(Vec<(PathBuf, std::fs::Permissions)>);
+
+impl ReadOnlyInputs {
+    pub(crate) fn protect(&mut self, path: &Path) -> std::io::Result<()> {
+        let meta = std::fs::symlink_metadata(path)?;
+        if meta.is_symlink() {
+            return Err(std::io::Error::other("symbolic link in command input"));
+        }
+        if meta.is_dir() {
+            for entry in std::fs::read_dir(path)? {
+                self.protect(&entry?.path())?;
+            }
+        }
+        let mut permissions = meta.permissions();
+        if !permissions.readonly() {
+            permissions.set_readonly(true);
+            std::fs::set_permissions(path, permissions)?;
+            self.0.push((path.to_owned(), meta.permissions()));
+        }
+        Ok(())
+    }
+}
+
+impl Drop for ReadOnlyInputs {
+    fn drop(&mut self) {
+        for (path, permissions) in self.0.drain(..).rev() {
+            if std::fs::symlink_metadata(&path).is_ok_and(|m| !m.is_symlink()) {
+                let _ = std::fs::set_permissions(path, permissions);
+            }
+        }
+    }
+}
+
 /// Everything placeholders can refer to.
 #[derive(Debug, Clone)]
 pub(crate) struct RunContext {

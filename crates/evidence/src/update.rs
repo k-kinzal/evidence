@@ -675,6 +675,7 @@ fn stage(
         subject_schema::prepare(pair, layout.root()).map_err(|problem| problem.message)?;
 
     // Store each resolved input version, then materialize that version for the command.
+    let mut read_only = exec::ReadOnlyInputs::default();
     let mut run_inputs = Vec::new();
     let mut versions = BTreeMap::new();
     for (alias, input) in entry.from.entries() {
@@ -699,6 +700,7 @@ fn stage(
             .store(store)
             .materialize_ref(stored.object(), &path)
             .map_err(|e| format!("input `{name}`: {e}"))?;
+        read_only.protect(&dir).map_err(|e| io(&dir, e))?;
         let path = match input.path() {
             Some(inner) => path.join(inner),
             None => path,

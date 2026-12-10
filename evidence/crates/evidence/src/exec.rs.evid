@@ -5,43 +5,43 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-19"
+at = "lines:1-18"
 from = ["spec.updating#heading:## What a Run Sees", "spec.interfaces#heading:### Placeholders"]
 note = "Module for running the commands of evidence files: placeholder expansion, a process runner without a shell and with a time limit, and locator evaluation."
 
 [[evidence]]
 id = "run-input-and-context"
-at = "lines:21-50"
+at = "lines:20-84"
 from = ["spec.updating#heading:## What a Run Sees", "spec.interfaces#heading:### Placeholders"]
 note = "The values a run gives the command: the copies of its inputs with their snapshot IDs, storage classes and declarations, the subject copy, output and claims paths, cache, context file, and recorded locator values for reconstruction."
 
 [[evidence]]
 id = "input-lookup"
-at = "lines:52-67"
+at = "lines:86-101"
 from = ["spec.interfaces#heading:### Productions", "spec.interfaces#heading:### Placeholders"]
 note = "Finds an input by the name it is known by in placeholders (its `as` name), falling back to its evidence ID."
 
 [[evidence]]
 id = "placeholder-values"
-at = "lines:69-110"
+at = "lines:103-148"
 from = ["spec.interfaces#heading:### Placeholders", "spec.reproduction#heading:## Reconstruction"]
 note = "Supplies the value of each placeholder in a run; an unset environment variable fails the run, `{env.NAME}` is rejected in locator values, and `{locate.KEY}` takes the recorded value in reconstruction."
 
 [[evidence]]
 id = "run-environment"
-at = "lines:116-132"
+at = "lines:154-170"
 from = "spec.updating#heading:## What a Run Sees"
 note = "The `EVIDENCE_*` variables that extend the inherited environment for programs that prefer variables to arguments."
 
 [[evidence]]
 id = "build-command"
-at = "lines:135-181"
+at = "lines:173-219"
 from = ["spec.updating#heading:## What a Run Sees", "spec.interfaces#heading:### Productions"]
 note = "Builds the process for a command: program and expanded arguments, the evidence file's directory or `cwd` relative to it, extra `env`, and the production's timeout else the configured one. A relative program with a directory part is resolved against the working directory, which the spec does not describe."
 
 [[evidence]]
 id = "evaluate-locator"
-at = "lines:208-234"
+at = "lines:246-272"
 from = [
   "spec.updating#heading:## Collecting the Result",
   "spec.updating#heading:## Conditions for Adoption",
@@ -51,7 +51,7 @@ note = "Evaluates locator values after a successful run: fixed values with place
 
 [[evidence]]
 id = "process-and-result"
-at = "lines:236-281"
+at = "lines:274-319"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
@@ -60,70 +60,70 @@ note = "A process to run without a shell and the result of a finished one; succe
 
 [[evidence]]
 id = "process-run"
-at = "lines:285-347"
+at = "lines:323-385"
 from = ["spec.updating#heading:## What a Run Sees", "spec.updating#heading:## The Life of a Run"]
 note = "Starts and captures the command. A command with a deadline gets its own process group on Unix."
 
 [[evidence]]
 id = "wait-with-timeout"
-at = "lines:349-390"
+at = "lines:387-428"
 from = ["spec.updating#heading:## What a Run Sees", "spec.updating#heading:## When a Run Fails"]
 note = "Waits for the command and its captured output. On timeout it signals the Unix process group before reaping its leader and fails the run."
 
 [[evidence]]
 id = "find-program"
-at = "lines:392-415"
+at = "lines:430-465"
 from = "spec.interfaces#heading:## Validation"
 note = "Locates a program the way the runner will, so that validation can warn `program-not-found`."
 
 [[evidence]]
 id = "test-fixtures"
-at = "lines:417-456"
-from = ["spec.updating#heading:## What a Run Sees", "code.evidence.exec#lines:21-50"]
+at = "lines:467-506"
+from = ["spec.updating#heading:## What a Run Sees", "code.evidence.exec#lines:20-84"]
 note = "Unix test module with a run context holding one input named `r` and an action builder."
 
 [[evidence]]
 id = "test-captures-stdout-and-reports-failures"
-at = "lines:458-482"
+at = "lines:508-532"
 from = [
   "spec.updating#heading:## Collecting the Result",
   "spec.updating#heading:## Conditions for Adoption",
-  "code.evidence.exec#lines:69-110",
-  "code.evidence.exec#lines:285-347",
+  "code.evidence.exec#lines:103-148",
+  "code.evidence.exec#lines:323-385",
 ]
 note = "Verifies that `stdout = true` writes the output file with expanded placeholders and that a non-zero exit or a program that cannot start fails with a reason."
 
 [[evidence]]
 id = "test-feeds-stdin"
-at = "lines:484-494"
+at = "lines:534-544"
 from = "spec.updating#heading:## What a Run Sees"
 note = "Verifies that `stdin` names a file, relative to the evidence file, given to the command as standard input."
 
 [[evidence]]
 id = "test-times-out"
-at = "lines:496-507"
-from = ["spec.updating#heading:## What a Run Sees", "code.evidence.exec#lines:349-378"]
+at = "lines:546-557"
+from = ["spec.updating#heading:## What a Run Sees", "code.evidence.exec#lines:387-416"]
 note = "Verifies that a command exceeding its time limit is stopped and the run fails."
 
 [[evidence]]
 id = "test-evaluates-locators-without-secrets"
-at = "lines:509-543"
+at = "lines:559-593"
 from = [
   "spec.interfaces#heading:### Placeholders",
   "spec.updating#heading:## Collecting the Result",
-  "code.evidence.exec#lines:208-234",
+  "code.evidence.exec#lines:246-272",
 ]
 note = "Verifies fixed and command locator values, trimming of command output, and rejection of `{env.NAME}` in a fixed locator value."
 
 [[evidence]]
 id = "test-finds-programs"
-at = "lines:545-549"
-from = ["spec.interfaces#heading:## Validation", "code.evidence.exec#lines:392-415"]
+at = "lines:595-599"
+from = ["spec.interfaces#heading:## Validation", "code.evidence.exec#lines:430-465"]
 note = "Verifies that a program on `PATH` is found and a missing one is not."
 
 [[evidence]]
 id = "run-spec"
-at = "lines:183-206"
+at = "lines:221-244"
 from = "spec.interfaces#heading:### Productions"
 note = "Runs one step of a command, optionally capturing standard output as the subject; a failure carries the end of its error output."
 
