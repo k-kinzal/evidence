@@ -143,7 +143,11 @@ fn update(root: &Path, sync: bool) -> evidence::Result<ReconcileCycle> {
         .iter()
         .filter(|problem| problem.severity == Severity::Error)
         .count();
-    let state = if report.has_failures() {
+    let state = if report.has_failures()
+        || attention
+            .values()
+            .any(|item| item.currency == Currency::Failed.as_str())
+    {
         ReconcileState::Failed
     } else if definition_errors != 0 || !attention.is_empty() {
         ReconcileState::NeedsAttention

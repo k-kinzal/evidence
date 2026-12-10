@@ -285,7 +285,14 @@ fn claude_structured_output_and_fabricated_quotes() {
     assert!(bad.has_failures(), "{bad:?}");
     assert!(!fixture.root.join("graph.json").exists());
     fixture.reply(SOURCE, "source");
-    let good = fixture.update();
+    assert!(fixture.update().runs.is_empty());
+    let good = evidence::Project::open(&fixture.root)
+        .unwrap()
+        .update(&evidence::UpdateOptions {
+            targets: vec![GRAPH.into()],
+            ..Default::default()
+        })
+        .unwrap();
     assert!(!good.has_failures(), "{good:?}");
     assert_eq!(fixture.read(Read::Check)["result"]["entities"], 2);
 }

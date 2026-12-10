@@ -414,6 +414,31 @@ pub(crate) fn command_reasons(
     command_reasons_with(&Resolver::new(ws), pair, entry, cmd_name, cmd, now)
 }
 
+pub(crate) fn attempt_basis(
+    resolver: &Resolver<'_>,
+    pair: &Pair,
+    entry: &EvidenceEntry,
+    name: &str,
+    command: &Command,
+) -> ObjectId {
+    let method = fingerprint::command(pair, entry, name, command, resolver.ws.root());
+    let inputs: Vec<_> = entry
+        .from
+        .entries()
+        .into_iter()
+        .map(|(_, input)| {
+            resolver
+                .version_of(pair, input)
+                .and_then(|v| {
+                    let fragment = resolver.fragment(&v, input.path(), input.selector())?;
+                    Ok((fragment.unwrap_or(v.snapshot()), v.storage()))
+                })
+                .map_err(|error| error.code())
+        })
+        .collect();
+    ObjectId::of(serde_json::json!([method, inputs]).to_string().as_bytes())
+}
+
 fn command_reasons_with(
     resolver: &Resolver<'_>,
     pair: &Pair,
@@ -433,6 +458,32 @@ fn command_reasons_with(
             "run-failed",
             format!("last attempt at {} failed: {}", failure.at, failure.message),
         ));
+        if let Some(basis) = failure.basis
+            && record.is_none()
+        {
+            if basis != attempt_basis(resolver, pair, entry, cmd_name, cmd) {
+                out.push(Reason::new(
+                    Currency::Stale,
+                    "input-changed",
+                    "the method or its inputs changed since the failed attempt",
+                ));
+            }
+            if let Some(interval) = cmd.interval() {
+                let step =
+                    jiff::SignedDuration::try_from(interval.0).unwrap_or(jiff::SignedDuration::MAX);
+                if failure.at.checked_add(step).is_ok_and(|next| next <= now) {
+                    out.push(Reason::new(
+                        Currency::Due,
+                        "due",
+                        format!("interval {interval} elapsed since {}", failure.at),
+                    ));
+                }
+            }
+            return out;
+        }
+        if record.is_none() {
+            return out;
+        }
     }
     let Some(record) = record else {
         if state.pending.is_some() {

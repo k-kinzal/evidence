@@ -319,6 +319,13 @@ pub(crate) fn execute_plan(
                     node,
                     reasons,
                     ExecutionPlan {
+                        basis: crate::status::attempt_basis(
+                            &Resolver::for_inspection(&ws),
+                            pair,
+                            entry,
+                            cmd_name,
+                            cmd,
+                        ),
                         definitions: ws
                             .definition_revisions(pair)
                             .map(|(p, id)| (p.clone(), *id))
@@ -488,6 +495,24 @@ fn decide(
         if named {
             return vec![RunReason::new("requested", "requested")];
         }
+        if let Some(failure) = pair.state.as_ref().and_then(|s| s.failures.get(cmd_name))
+            && failure.basis
+                == Some(crate::status::attempt_basis(
+                    &Resolver::for_inspection(ws),
+                    pair,
+                    entry,
+                    cmd_name,
+                    cmd,
+                ))
+            && !cmd.interval().is_some_and(|interval| {
+                jiff::SignedDuration::try_from(interval.0)
+                    .ok()
+                    .and_then(|step| failure.at.checked_add(step).ok())
+                    .is_some_and(|next| next <= now)
+            })
+        {
+            return upstream;
+        }
         let mut reasons: Vec<RunReason> = command_reasons(ws, pair, entry, cmd_name, cmd, now)
             .into_iter()
             .filter(|r| RUN_CODES.contains(&r.code))
@@ -518,6 +543,7 @@ struct Staged {
 
 #[derive(Clone)]
 struct ExecutionPlan {
+    basis: ObjectId,
     definitions: BTreeMap<PathBuf, ObjectId>,
 }
 
@@ -549,6 +575,7 @@ type Ran = (Node, Vec<RunReason>, Result<Staged, Failure>, Instant);
 
 /// A failed run: its id and why.
 struct Failure {
+    basis: ObjectId,
     run: String,
     message: String,
     inputs: BTreeMap<String, InputVersion>,
@@ -576,10 +603,11 @@ fn run_level(
             handles
                 .into_iter()
                 .zip(chunk)
-                .map(|(h, (node, reasons, _))| {
+                .map(|(h, (node, reasons, plan))| {
                     let (result, started) = h.join().unwrap_or_else(|_| {
                         (
                             Err(Failure {
+                                basis: plan.basis,
                                 run: run_id(node, now),
                                 message: "internal error: the run panicked".into(),
                                 inputs: BTreeMap::new(),
@@ -626,6 +654,7 @@ fn execute(
             let _ = std::fs::remove_dir_all(&tmp);
             tracing::warn!(id = %node.pair, command = %node.command, error = %message, "failed");
             Err(Failure {
+                basis: plan.basis,
                 run,
                 message,
                 inputs,
@@ -940,6 +969,10 @@ fn adopt(
         report.message = Some("the evidence disappeared during the run".into());
         return report;
     };
+    let basis = match &result {
+        Ok(staged) => staged.plan.basis,
+        Err(failure) => failure.basis,
+    };
     let finished = match result {
         Ok(staged) => {
             report.run = Some(staged.run.clone());
@@ -962,9 +995,16 @@ fn adopt(
             report.status = Some(RunStatus::Failed);
             report.content = None;
             report.message = Some(message.clone());
-            if let Err(e) =
-                record_failure(layout, ws, pair, node, report.run.as_deref(), &message, now)
-            {
+            if let Err(e) = record_failure(
+                layout,
+                ws,
+                pair,
+                node,
+                basis,
+                report.run.as_deref(),
+                &message,
+                now,
+            ) {
                 tracing::warn!(id = %pair.id, error = %e, "recording a failed attempt");
             }
         }
@@ -1205,6 +1245,7 @@ fn record_failure(
     ws: &Workspace,
     pair: &Pair,
     node: &Node,
+    basis: ObjectId,
     run: Option<&str>,
     message: &str,
     now: Timestamp,
@@ -1228,6 +1269,7 @@ fn record_failure(
     state.failures.insert(
         node.command.clone(),
         FailedAttempt {
+            basis: Some(basis),
             at: now,
             run: run.map(str::to_owned),
             message: message.to_owned(),

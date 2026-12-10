@@ -15,7 +15,7 @@ note = "Keep local pass outcomes and review findings as an operational summary."
 
 [[evidence]]
 id = "core-update"
-at = "lines:94-169"
+at = "lines:94-173"
 from = [
   "spec.extensions.reconcile#heading:## Decisions and Records",
   "spec.extensions.reconcile#heading:## Local Control",
@@ -28,7 +28,7 @@ note = "Run Core's ordinary update and report working schema diagnostics by evid
 
 [[evidence]]
 id = "schedule-and-complete"
-at = "lines:171-293"
+at = "lines:175-297"
 from = [
   "spec.extensions.reconcile#heading:## Registered Working Trees",
   "code.evidence-reconcile.registry#lines:70-114",

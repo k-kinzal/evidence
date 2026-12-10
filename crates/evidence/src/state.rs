@@ -242,6 +242,10 @@ pub struct InputVersion {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct FailedAttempt {
+    /// Fingerprint of the attempted command and its resolved inputs, when recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Option<SnapshotIdSchema>")]
+    pub basis: Option<ObjectId>,
     /// When the attempt finished.
     #[schemars(with = "TimestampSchema")]
     pub at: Timestamp,
