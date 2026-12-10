@@ -11,9 +11,9 @@ note = "Extension dispatch on PATH and the introspection used by shell completio
 
 [[evidence]]
 id = "run-extension"
-at = "lines:15-88"
+at = "lines:15-87"
 from = [
-  "code.evidence-client.extensions#lines:81-110",
+  "code.evidence-client.extensions#lines:146-198",
   "spec.interfaces#heading:## Extensions",
   "spec.extensions#heading:## What Makes Something an Extension",
 ]
@@ -21,20 +21,20 @@ note = "Register and call the process adapter, which invokes evidence-NAME with 
 
 [[evidence]]
 id = "introspect"
-at = "lines:90-158"
+at = "lines:89-157"
 from = "spec.interfaces#heading:## Extensions"
 note = "`--list-cmds`, `--list-cmds=builtins`, and `COMMAND… --completion-helper` list commands, built-in commands only, or a command's options; `--list-cmds` at the top also lists Extensions on PATH."
 
 [[evidence]]
 id = "extensions-on-path"
-at = "lines:160-183"
+at = "lines:159-182"
 from = "spec.interfaces#heading:## Extensions"
 note = "Collects the names of executable `evidence-*` programs on PATH."
 
 [[evidence]]
 id = "executable-name"
-at = "lines:185-201"
-from = ["spec.interfaces#heading:## Extensions", "code.evidence-cli.extensions#lines:160-183"]
+at = "lines:184-200"
+from = ["spec.interfaces#heading:## Extensions", "code.evidence-cli.extensions#lines:159-182"]
 note = "Decides per platform whether a PATH entry is an executable Extension."
 
 [meta]
