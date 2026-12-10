@@ -207,14 +207,7 @@ pub fn id_from_path(rel: &str, pages_prefix: &str) -> String {
     id.trim_matches(|c| c == '-' || c == '.').to_owned()
 }
 
-fn valid_id(id: &str) -> bool {
-    let mut chars = id.chars();
-    chars
-        .next()
-        .is_some_and(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
-        && chars
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '.' | '_' | '-'))
-}
+use evidence::format::valid_id;
 
 struct EvidText<'a> {
     id: &'a str,

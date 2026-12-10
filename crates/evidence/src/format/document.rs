@@ -557,7 +557,7 @@ fn check_template(
 }
 
 /// Whether `id` is a valid explicit evidence id or command name.
-pub(crate) fn valid_id(id: &str) -> bool {
+pub fn valid_id(id: &str) -> bool {
     if id.is_empty() || id.len() > 128 {
         return false;
     }
