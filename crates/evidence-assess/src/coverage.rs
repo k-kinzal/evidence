@@ -34,7 +34,7 @@ pub(crate) struct CoverageArgs {
     #[arg(long, requires = "used")]
     files: bool,
     /// List broad ranges of the targets and broad references to them; fail if any exist.
-    #[arg(long, conflicts_with = "used")]
+    #[arg(long, conflicts_with_all = ["used", "min"])]
     broad: bool,
     /// Fail if the matched share is below this percentage.
     #[arg(long, value_name = "PERCENT")]
