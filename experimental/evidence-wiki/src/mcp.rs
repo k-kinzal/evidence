@@ -441,7 +441,11 @@ pub fn query(
             named.push(("t".to_owned(), t));
         }
         let name = table::sql_name(id);
-        if name != "t" {
+        let ambiguous = tables
+            .iter()
+            .any(|(_, other, _)| other != id && table::sql_name(other) == name);
+        let name = if ambiguous { id.clone() } else { name };
+        if !named.iter().any(|(existing, _)| existing == &name) {
             named.push((name, t));
         }
     }
