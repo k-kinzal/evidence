@@ -228,9 +228,6 @@ impl Workspace {
             if path.file_name().is_some_and(|n| n == DIR) {
                 return false;
             }
-            if entry.file_type().is_some_and(|t| t.is_dir()) {
-                return !document::evid_path(path).is_file();
-            }
             true
         });
 
