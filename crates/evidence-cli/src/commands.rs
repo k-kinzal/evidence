@@ -487,6 +487,7 @@ fn show_diff(ctx: &Ctx, a: &str, b: Option<&str>, filter: DiffFilter) -> Result<
             .retain(|field| field.starts_with(['+', '-', '~']));
     }
     if filter.subject {
+        diff.claims.clear();
         diff.changes.retain(|field| field == "subject");
     }
     if ctx.out.json {
