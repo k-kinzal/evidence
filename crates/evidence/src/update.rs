@@ -1041,6 +1041,18 @@ fn adopt_staged(
     if disk_snapshot(&pair.subject_path) != Some(*snapshot)
         || pair.subject_path.is_dir() != directory
     {
+        crate::snapshot::check_replaceable(&pair.subject_path).map_err(|e| e.to_string())?;
+        // The command may produce a Git checkout. Only publish its captured subject.
+        crate::snapshot::visit_excluded(output, |path| {
+            let meta = std::fs::symlink_metadata(path).map_err(|e| Error::io(path, e))?;
+            if meta.is_dir() {
+                std::fs::remove_dir_all(path)
+            } else {
+                std::fs::remove_file(path)
+            }
+            .map_err(|e| Error::io(path, e))
+        })
+        .map_err(|e| e.to_string())?;
         tx.stage_path(&pair.subject_path, output)
             .map_err(|e| e.to_string())?;
     }

@@ -1225,6 +1225,9 @@ impl<'a> Worktree<'a> {
         } else {
             None
         };
+        if output.is_some() || withdraw_public_subject {
+            crate::snapshot::check_replaceable(&next_subject)?;
+        }
         if let Some(tmp) = output {
             tx.stage_path(&next_subject, &tmp.path().join("subject"))?;
         }

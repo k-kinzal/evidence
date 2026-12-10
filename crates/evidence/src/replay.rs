@@ -733,6 +733,7 @@ pub(crate) fn commit_restored(
     let mut transaction = layout.journal().begin("replay")?;
     let result = (|| {
         if !pair.subject_path.exists() || replace {
+            crate::snapshot::check_replaceable(&pair.subject_path)?;
             transaction.stage_path(&pair.subject_path, staged)?;
         }
         work.stage_materialized(&pair.id, snapshot, &mut transaction)?;

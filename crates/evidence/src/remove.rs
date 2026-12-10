@@ -120,6 +120,7 @@ fn stage_delete(
     lock.stage_remove(layout, tx, &pair.id)?;
     tx.stage_delete(&pair.evid_path);
     if let Some(subject) = subject {
+        crate::snapshot::check_replaceable(subject)?;
         tx.stage_delete(subject);
         files.push(pair.subject_rel.clone());
     }

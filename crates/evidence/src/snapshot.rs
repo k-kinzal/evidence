@@ -25,6 +25,47 @@ pub(crate) fn snapshot_filter(rel: &Path) -> bool {
         .all(|component| !component.as_os_str().eq_ignore_ascii_case(".git"))
 }
 
+/// Refuse destructive replacement when the directory contains data omitted from its snapshot.
+pub(crate) fn check_replaceable(path: &Path) -> crate::Result<()> {
+    visit_excluded(path, |child| {
+        Err(crate::Error::Conflict(format!(
+            "preserve unrecorded data at {} before replacing {}",
+            child.display(),
+            path.display()
+        )))
+    })
+}
+
+pub(crate) fn visit_excluded(
+    path: &Path,
+    mut visit: impl FnMut(&Path) -> crate::Result<()>,
+) -> crate::Result<()> {
+    let mut pending = vec![path.to_owned()];
+    while let Some(dir) = pending.pop() {
+        match std::fs::symlink_metadata(&dir) {
+            Ok(meta) if meta.is_dir() => {}
+            Ok(_) => continue,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => return Err(crate::Error::io(&dir, e)),
+        }
+        for child in std::fs::read_dir(&dir).map_err(|e| crate::Error::io(&dir, e))? {
+            let child = child.map_err(|e| crate::Error::io(&dir, e))?;
+            if !snapshot_filter(Path::new(&child.file_name())) {
+                visit(&child.path())?;
+                continue;
+            }
+            if child
+                .file_type()
+                .map_err(|e| crate::Error::io(child.path(), e))?
+                .is_dir()
+            {
+                pending.push(child.path());
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Hash of the subject as it is on disk, or `None` if it does not exist.
 pub(crate) fn disk_snapshot(path: &Path) -> Option<ObjectId> {
     if !path.exists() {
