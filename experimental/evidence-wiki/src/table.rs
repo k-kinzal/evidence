@@ -251,15 +251,16 @@ pub fn parse(kind: TableKind, text: &str) -> Result<Table> {
 }
 
 fn dedupe(columns: &mut [String]) {
-    let reserved: std::collections::HashSet<_> = columns.iter().cloned().collect();
+    let reserved: std::collections::HashSet<_> =
+        columns.iter().map(|c| c.to_ascii_lowercase()).collect();
     let mut seen = std::collections::HashMap::<String, usize>::new();
     for column in columns {
-        let count = seen.entry(column.clone()).or_default();
+        let count = seen.entry(column.to_ascii_lowercase()).or_default();
         *count += 1;
         if *count > 1 {
             loop {
                 let candidate = format!("{column} ({count})");
-                if !reserved.contains(&candidate) {
+                if !reserved.contains(&candidate.to_ascii_lowercase()) {
                     *column = candidate;
                     break;
                 }
@@ -287,7 +288,9 @@ pub fn query(tables: &[(String, &Table)], sql: &str, max_rows: usize) -> Result<
     conn.set_limit(Limit::SQLITE_LIMIT_ATTACHED, 0)?;
     conn.set_limit(Limit::SQLITE_LIMIT_LENGTH, 50_000_000)?;
     for (name, table) in tables {
-        let cols: Vec<String> = table.columns.iter().map(|c| quote_ident(c)).collect();
+        let mut labels = table.columns.clone();
+        dedupe(&mut labels);
+        let cols: Vec<String> = labels.iter().map(|c| quote_ident(c)).collect();
         conn.execute_batch(&format!(
             "CREATE TABLE {} ({});",
             quote_ident(name),
