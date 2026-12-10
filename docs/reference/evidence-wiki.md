@@ -1,6 +1,6 @@
 # evidence wiki
 
-> An extension, installed separately with `cargo install --path experimental/evidence-wiki`.
+> An extension, installed separately with `cargo install --path experimental/evidence-wiki --features agent-execution`.
 > `evidence wiki ARGS` runs `evidence-wiki ARGS`; see [Extensions](extensions.md).
 
 ## Name
