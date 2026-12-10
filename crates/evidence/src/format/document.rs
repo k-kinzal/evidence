@@ -96,6 +96,9 @@ pub fn parse(text: &str, path: &Path) -> Parsed {
         }
     };
     let mut diagnostics = Vec::new();
+    let evidence_array = json
+        .get("evidence")
+        .is_some_and(serde_json::Value::is_array);
     let file = match serde_json::from_value::<EvidenceFile>(json) {
         Ok(file) => Some(file),
         Err(e) => {
@@ -104,7 +107,11 @@ pub fn parse(text: &str, path: &Path) -> Parsed {
         }
     };
     if let Some(file) = &file {
-        diagnostics.extend(check(file).into_iter().map(|d| lines.locate(d, path)));
+        diagnostics.extend(
+            check(file, evidence_array)
+                .into_iter()
+                .map(|d| lines.locate(d, path)),
+        );
     }
     Parsed {
         file: file.filter(|_| !diagnostics.iter().any(Diagnostic::is_error)),
@@ -113,7 +120,7 @@ pub fn parse(text: &str, path: &Path) -> Parsed {
 }
 
 /// File-local semantic rules.
-pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
+pub(crate) fn check(file: &EvidenceFile, evidence_array: bool) -> Vec<Diagnostic> {
     let mut out = Vec::new();
     let err = |code, msg: String, ptr: &str| Diagnostic::error(code, msg).at_pointer(ptr);
 
@@ -169,13 +176,12 @@ pub(crate) fn check(file: &EvidenceFile) -> Vec<Diagnostic> {
     let mut used_commands = HashSet::new();
     let mut seen_citation_keys = HashSet::new();
     let mut producer_inputs: Option<Vec<String>> = None;
-    let is_single = file.evidence.len() == 1;
 
     for (i, entry) in file.evidence.iter().enumerate() {
-        let ptr = if is_single {
-            "/evidence".to_owned()
-        } else {
+        let ptr = if evidence_array {
             format!("/evidence/{i}")
+        } else {
+            "/evidence".to_owned()
         };
         if let Some(id) = &entry.id
             && !valid_entry_id(id)
