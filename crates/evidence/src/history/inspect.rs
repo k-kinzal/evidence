@@ -196,7 +196,9 @@ fn fields(
         None => Some(toml::Table::new()),
         Some(_) => None,
     };
-    if let (Some(old), Some(new)) = (tables(old), tables(new)) {
+    if let (Some(old), Some(new)) = (tables(old), tables(new))
+        && !(old.is_empty() && new.is_empty())
+    {
         for key in old.keys().chain(new.keys()).collect::<BTreeSet<_>>() {
             let key_path = if path.is_empty() {
                 key.clone()
