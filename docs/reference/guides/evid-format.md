@@ -138,6 +138,82 @@ is an error:
 error[duplicate-id] b/y.md.evid: id `same` is already used by a/x.md.evid
 ```
 
+### `definition_rule`
+
+Set `definition_rule = "keyed-json"` to supply pair definitions from the current subject.
+For example, `checkouts.json.evid` can declare this rule and use an ordinary command to produce
+`checkouts.json` from a repository inventory. The command writes a JSON object keyed by stable
+repository IDs. A one-repository result could look like this.
+
+```json
+{
+  "repo-42": {
+    "id": "guide-checkout",
+    "subject": "repos/guide",
+    "format": "directory",
+    "evidence": { "by": "clone" },
+    "commands": {
+      "clone": {
+        "run": ["git", "clone", "--", "https://example.org/team/guide.git", "{output}"],
+        "reproduce": {}
+      }
+    }
+  }
+}
+```
+
+To generate this collection from a JSON array of `id` and `url` fields, give the inventory
+and the mapping script ordinary definitions, for example `repos.json.evid` and `mapping.jq.evid`.
+Use this definition for `checkouts.json.evid`.
+
+```toml
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+definition_rule = "keyed-json"
+
+[evidence]
+by = "expand"
+from = { inventory = "./repos.json", mapping = "./mapping.jq" }
+
+[commands.expand]
+run = ["jq", "-f", "{input.mapping}", "{input.inventory}"]
+stdout = true
+```
+
+The corresponding `mapping.jq` builds one acquisition definition per repository.
+
+```jq
+map({
+  key: (.id | tostring),
+  value: {
+    subject: ("repos/" + (.id | tostring)),
+    format: "directory",
+    evidence: {by: "clone"},
+    commands: {clone: {run: ["git", "clone", "--", .url, "{output}"], reproduce: {}}}
+  }
+}) | from_entries
+```
+
+Directory snapshots retain the checked-out files. Evidence excludes Git's internal `.git`
+directory when adopting the result.
+
+Member keys are nonempty, unique strings scoped to the rule pair. Each value uses the normal
+definition fields and must supply a project-contained `subject`. A member inherits the v1
+`$schema` when omitted. Relative paths and command working directories use the directory
+of the rule declaration. For a Git acquisition that should support refetching a specific
+commit, supply the usual locator and reacquisition commands under `reproduce`.
+
+A project-wide `evidence update` evaluates the adopted collection and runs new or changed
+members in the same update. An empty object retires all members. Retirement keeps the working
+subjects and their previous versions. Edit or regenerate the collection to change membership.
+The member's optional `id` gives it a convenient reference alias. Its persistent identity comes
+from the rule pair and key, including when the key returns after an absence.
+
+Core exposes the member's `derivation` in its pair view and status. The knowledge graph exposes the
+relation as `(member:Evidence)-[:DEFINED_BY]->(rule:Evidence)`. For a derived member the
+`evid` address is logical. Core provides an actual definition document in the isolated run
+context for commands that read `evidence_file`. Dry runs can plan from an existing collection.
+A first generated collection becomes available when its producing command actually runs.
+
 ### `subject`
 
 String, optional. The path to the subject, either relative to the evidence file's directory

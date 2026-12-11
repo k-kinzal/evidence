@@ -49,6 +49,12 @@ pub(crate) fn remove(
             pairs.len()
         )));
     };
+    if let Some(origin) = &pair.derivation {
+        return Err(Error::Usage(format!(
+            "remove member `{}` from definition rule `{}`",
+            origin.key, origin.rule
+        )));
+    }
     let dependents: Vec<String> = ws
         .current_dependents(&pair.id)
         .into_iter()

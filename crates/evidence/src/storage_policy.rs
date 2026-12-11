@@ -68,6 +68,9 @@ pub(crate) fn subject_dependencies(
     reference_storage: &mut impl FnMut(&Reference) -> Option<SnapshotStorage>,
 ) -> Dependencies {
     let mut deps = Dependencies::default();
+    if let Some(source) = &pair.derivation {
+        deps.add(&source.rule, Some(source.storage));
+    }
     for entry in pair.file.citations() {
         for reference in entry.from.refs() {
             let target_id = pair

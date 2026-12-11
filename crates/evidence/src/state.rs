@@ -37,6 +37,9 @@ pub enum SubjectObservation {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct State {
+    /// Definition source used when this state was adopted, including its exact storage class.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub definition_source: Option<crate::DefinitionDerivation>,
     /// Last local observation of the adopted subject.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub observation: Option<SubjectObservation>,

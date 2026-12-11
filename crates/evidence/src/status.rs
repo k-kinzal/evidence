@@ -256,8 +256,11 @@ pub struct PairStatus {
     pub notices: Vec<Notice>,
     /// Subject path relative to the project root.
     pub subject: String,
-    /// Evidence file path relative to the project root.
+    /// Project-relative definition address. Rule-derived addresses are logical.
     pub evid: String,
+    /// Source of a rule-derived definition.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub derivation: Option<crate::DefinitionDerivation>,
     /// The current version of the subject (adopted, or captured from the file).
     pub snapshot: Option<String>,
     /// Automated commands.
@@ -311,6 +314,7 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
         notices: Vec::new(),
         subject: pair.subject_rel.clone(),
         evid: pair.evid_rel.clone(),
+        derivation: pair.derivation.clone(),
         snapshot: None,
         commands: Vec::new(),
         claims: Vec::new(),

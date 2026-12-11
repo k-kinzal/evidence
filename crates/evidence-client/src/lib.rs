@@ -8,13 +8,14 @@ use std::path::{Path, PathBuf};
 
 use evidence::Project;
 pub use evidence::format::{
-    Diagnostic, Evidence, KnowledgeOrigin, ObjectId, RefVersion, Reference, Selector, Severity,
+    Definition, DefinitionRule, Diagnostic, Evidence, KnowledgeOrigin, ObjectId, RefVersion,
+    Reference, Selector, Severity,
 };
 pub use evidence::state::{PendingSource, RunStatus, SnapshotStorage};
 pub use evidence::{
-    AddOptions, ClaimState, CommandStatus, Currency, Difference, Edge, Error, Extension, GcReport,
-    Layer, LoadedConfig, LogEntry, Object, Pair, PairReproduction, PairStatus, PairView,
-    PinOptions, PinReport, Record, RecordKind, Relation, Removed, Reproducibility,
+    AddOptions, ClaimState, CommandStatus, Currency, DefinitionDerivation, Difference, Edge, Error,
+    Extension, GcReport, Layer, LoadedConfig, LogEntry, Object, Pair, PairReproduction, PairStatus,
+    PairView, PinOptions, PinReport, Record, RecordKind, Relation, Removed, Reproducibility,
     ReproductionReport, Result, StoreCheck, SubjectSnapshot, SyncIssue, SyncOptions, SyncReport,
     Template, UpdateOptions, UpdateReport,
 };

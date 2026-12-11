@@ -67,7 +67,7 @@ pub(crate) fn evidence_file(file: &EvidenceFile) -> ObjectId {
             })
         })
         .collect();
-    let value = json!({
+    let mut value = json!({
         "$schema": file.schema_url,
         "id": file.id,
         "subject": file.subject,
@@ -77,6 +77,9 @@ pub(crate) fn evidence_file(file: &EvidenceFile) -> ObjectId {
         "evidence": entries,
         "commands": file.commands,
     });
+    if let Some(rule) = file.definition_rule {
+        value["definition_rule"] = json!(rule);
+    }
     digest(DEFINITION_TAG, &value)
 }
 
@@ -165,6 +168,7 @@ mod tests {
     fn dummy_pair(file: EvidenceFile) -> Pair {
         Pair {
             id: "x".into(),
+            derivation: None,
             evid_path: PathBuf::from("/tmp/x.txt.evid"),
             subject_path: PathBuf::from("/tmp/x.txt"),
             evid_rel: "x.txt.evid".into(),

@@ -219,6 +219,7 @@ impl<'a> Worktree<'a> {
         record
             .author
             .clone_from(&self.layout.config().config.user.name);
+        record.derivation.clone_from(&pair.derivation);
         record.kind = if parent
             .and_then(|h| self.records.get(&h))
             .is_some_and(|r| r.kind == RecordKind::Conflict)
@@ -440,6 +441,12 @@ impl<'a> Worktree<'a> {
             .clone_from(&self.layout.config().config.user.name);
         record.at = Some(now);
         record.deleted = deleted;
+        if deleted {
+            record.derivation = self
+                .applied(id)
+                .and_then(|h| self.records.get(&h))
+                .and_then(|r| r.derivation.clone());
+        }
         let disk = if deleted {
             None
         } else {
@@ -1119,8 +1126,11 @@ impl<'a> Worktree<'a> {
             && fs::read_to_string(&next_path)
                 .is_ok_and(|s| self.has_conflict_markers(&entry.id, &s));
         let matches_checkout = old.is_none()
-            && existing.is_some_and(|pair| pair.evid_path == next_path)
-            && fs::read(&next_path).is_ok_and(|bytes| bytes == entry.definition.as_bytes());
+            && existing.is_some_and(|p| {
+                p.evid_path == next_path
+                    && p.definition_text()
+                        .is_ok_and(|text| text == entry.definition)
+            });
         if fs::symlink_metadata(&next_path).is_ok_and(|meta| {
             !meta.is_file()
                 || old_path.as_ref() != Some(&next_path) && !generated_markers && !matches_checkout
@@ -1130,10 +1140,20 @@ impl<'a> Worktree<'a> {
         if let Some(old) = old.filter(|old| !old.deleted)
             && !explicit
         {
-            let path = self.layout.root().join(&old.path);
-            let text = record::read(&path, record::MAX_RECORD)?;
-            if text.as_deref() != Some(old.definition.as_bytes()) {
-                return Err(dirty());
+            if old.derivation.is_some() {
+                if existing.is_some_and(|member| {
+                    member
+                        .definition_text()
+                        .is_ok_and(|text| text != old.definition && text != entry.definition)
+                }) {
+                    return Err(dirty());
+                }
+            } else {
+                let path = self.layout.root().join(&old.path);
+                let text = record::read(&path, record::MAX_RECORD)?;
+                if text.as_deref() != Some(old.definition.as_bytes()) {
+                    return Err(dirty());
+                }
             }
         }
         if existing.is_some_and(|p| old_path.as_ref() != Some(&p.evid_path))
@@ -1265,14 +1285,20 @@ impl<'a> Worktree<'a> {
                 .insert(hash, LocalSnapshot(snapshot));
         }
         if entry.deleted {
-            if old.as_ref().is_some_and(|old| !old.deleted)
+            if old
+                .as_ref()
+                .is_some_and(|old| !old.deleted && old.derivation.is_none())
                 && let Some(path) = &old_path
             {
                 tx.stage_delete(path);
             }
         } else {
-            tx.stage_bytes(&next_path, entry.definition.as_bytes())?;
-            if let Some(old_path) = old_path.filter(|path| path != &next_path) {
+            if entry.derivation.is_none() {
+                tx.stage_bytes(&next_path, entry.definition.as_bytes())?;
+            }
+            if let Some(old_path) = old_path
+                .filter(|path| path != &next_path && old.is_some_and(|r| r.derivation.is_none()))
+            {
                 tx.stage_delete(&old_path);
             }
         }
@@ -1346,8 +1372,7 @@ impl<'a> Worktree<'a> {
 
     /// Incorporate definitions edited with an ordinary text editor before integration.
     pub(crate) fn discover_edits(&mut self, now: Timestamp, skip: &BTreeSet<String>) -> Result<()> {
-        let mut ws = Workspace::load(self.layout)?;
-        ws.issue_untracked_ids()?;
+        let ws = Workspace::discover(self.layout, true)?;
         let mut subjects = AdoptedSubjects::load(self.layout)?;
         let mut tx = self.layout.journal().begin("definition-edits")?;
         if self.stage_edits(
@@ -1379,6 +1404,19 @@ impl<'a> Worktree<'a> {
         let resolver = crate::snapshot::Resolver::new(ws);
         let mut entries = BTreeMap::new();
         let mut candidates = Vec::new();
+        for (rule, expected) in &ws.rule_snapshots {
+            let owner = ws.get(rule).ok_or_else(|| Error::NotFound(rule.clone()))?;
+            let current = resolver
+                .current(owner)
+                .map_err(|error| Error::Invalid(error.to_string()))?;
+            if current.snapshot() != *expected {
+                return Err(Error::Conflict(format!(
+                    "{} changed since discovery",
+                    owner.subject_rel
+                )));
+            }
+            resolver.keep(&current)?;
+        }
         for pair in ws.pairs() {
             entries.insert(pair.id.as_str(), subjects.entry(&pair.id));
             if skip.contains(&pair.id)
@@ -1391,11 +1429,12 @@ impl<'a> Worktree<'a> {
             {
                 continue;
             }
-            let text =
-                fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
-            if ws.definition_revisions(pair).any(|(path, hash)| {
-                path == &pair.evid_path && *hash != ObjectId::of(text.as_bytes())
-            }) {
+            let text = pair.definition_text()?;
+            if pair.derivation.is_none()
+                && ws
+                    .definition_revisions(pair)
+                    .any(|(_, hash)| *hash != ObjectId::of(text.as_bytes()))
+            {
                 return Err(Error::Conflict(format!(
                     "{} changed since discovery",
                     pair.evid_rel
@@ -1518,6 +1557,13 @@ impl<'a> Worktree<'a> {
             )?;
             if old.is_some_and(|r| {
                 r.definition == text
+                    && r.derivation
+                        .as_ref()
+                        .map(crate::DefinitionDerivation::rule_member)
+                        == pair
+                            .derivation
+                            .as_ref()
+                            .map(crate::DefinitionDerivation::rule_member)
                     && r.path == pair.evid_rel
                     && r.adoption == adoption
                     && r.local_only == local_only
@@ -1526,6 +1572,7 @@ impl<'a> Worktree<'a> {
                 continue;
             }
             let mut record = Record::new(pair.id.clone(), pair.evid_rel.clone(), text);
+            record.derivation.clone_from(&pair.derivation);
             let conflict = head.filter(|h| self.records[h].kind == RecordKind::Conflict);
             record.kind = if conflict.is_some() {
                 RecordKind::Resolve
@@ -1575,10 +1622,15 @@ impl<'a> Worktree<'a> {
                 let record = self.records.get(&a.record)?;
                 (!record.deleted
                     && !skip.contains(id)
-                    && (!self.layout.root().join(&record.path).exists()
-                        || owners
-                            .get(record.path.as_str())
-                            .is_some_and(|owner| *owner != id)))
+                    && if record.derivation.is_some() {
+                        self.member_retired(ws, record)
+                    } else {
+                        !record.locked()
+                            && (!self.layout.root().join(&record.path).exists()
+                                || owners
+                                    .get(record.path.as_str())
+                                    .is_some_and(|owner| *owner != id))
+                    })
                 .then(|| record.clone())
             })
             .collect();
@@ -1595,6 +1647,28 @@ impl<'a> Worktree<'a> {
             dirty = true;
         }
         Ok(dirty)
+    }
+
+    /// A missing rule member can be withdrawn only after its source was evaluated.
+    /// Follow missing nested rules up to the nearest live rule or its physical document.
+    fn member_retired<'r>(&'r self, ws: &Workspace, mut member: &'r Record) -> bool {
+        while let Some(origin) = &member.derivation {
+            if ws.get(&member.id).is_some() {
+                return false;
+            }
+            if let Some(source) = ws.get(&origin.rule) {
+                return source.file.definition_rule.is_none()
+                    || ws.rule_snapshots.contains_key(&source.id);
+            }
+            let Some(source) = self
+                .applied(&origin.rule)
+                .and_then(|h| self.records.get(&h))
+            else {
+                return false;
+            };
+            member = source;
+        }
+        !member.locked() && !self.layout.root().join(&member.path).exists()
     }
 
     fn local_only(
@@ -1982,7 +2056,14 @@ impl Worktree<'_> {
             if drop_history && !retained.contains(hash) {
                 continue;
             }
-            if let Some(SharedContent::Public { snapshot: plain, run }) = &record.adoption.content {
+            if let Some(origin) = &record.derivation {
+                snapshots.push((origin.snapshot, Some(ObjectKind::Blob)));
+            }
+            if let Some(SharedContent::Public {
+                snapshot: plain,
+                run,
+            }) = &record.adoption.content
+            {
                 let kind = if plain.directory {
                     ObjectKind::Tree
                 } else {
@@ -2203,8 +2284,7 @@ impl Worktree<'_> {
             return Ok(());
         };
         let previous = self.view.applied.get(id);
-        let definition =
-            fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
+        let definition = pair.definition_text()?;
         if let Some(previous) = previous
             && self.records[&previous.record].definition == definition
             && self.records[&previous.record]
@@ -2326,7 +2406,9 @@ impl Worktree<'_> {
                         path.display()
                     )));
                 }
-                tx.stage_delete(&path);
+                if record.derivation.is_none() {
+                    tx.stage_delete(&path);
+                }
                 locks.stage_remove(self.layout, &mut tx, &id)?;
                 self.view.applied.remove(&id);
             }
@@ -2611,6 +2693,11 @@ impl Worktree<'_> {
         }
         let mut tx = self.layout.journal().begin("resolve")?;
         let mut staged = false;
+        if conflict.derivation.is_some() && conflict.conflicts.iter().any(|f| f != "subject") {
+            return Err(Error::Usage(
+                "resolve the definition in its source rule or use resolve --take".into(),
+            ));
+        }
         if conflict.conflicts.iter().any(|field| field != "subject") {
             let mut text = String::new();
             for parent in &conflict.parents {
@@ -2658,7 +2745,7 @@ impl Worktree<'_> {
                     parent.short()
                 ));
             }
-            if !path.exists() && !staged {
+            if conflict.derivation.is_none() && !path.exists() && !staged {
                 tx.stage_bytes(&path, conflict.definition.as_bytes())?;
             }
             tx.stage_bytes(&subject, text.as_bytes())?;

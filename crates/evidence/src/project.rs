@@ -487,12 +487,12 @@ impl Project {
         branch: Option<&str>,
         all: bool,
     ) -> Result<Vec<crate::history::LogEntry>> {
-        crate::history::log(&self.layout, id, branch, all)
+        crate::history::log(&self.layout, self.ws.history_id(id), branch, all)
     }
 
     /// Compares two versions, or compares a recorded version with the working tree.
     pub fn version_diff(&self, a: &str, b: Option<&str>) -> Result<crate::history::Difference> {
-        crate::history::diff(&self.layout, a, b)
+        crate::history::diff(&self.layout, &self.ws, a, b)
     }
 
     /// Verifies and collects unreferenced objects in the local object and record stores.

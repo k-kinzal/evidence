@@ -18,14 +18,14 @@ pub const EVID_SCHEMA_URL: &str = "https://evidence-cli.github.io/schemas/v1/evi
 /// Generic metadata opaque to Evidence Core.
 pub type MetaData = BTreeMap<String, serde_json::Value>;
 
-/// A declarative evidence file (`*.evid`).
+/// A pair definition, supplied by an evidence document or a definition rule.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 #[schemars(
     title = "Evidence file",
     description = "Declarative evidence file binding a subject to its schema contract, confidentiality boundary, evidence declarations, and command lifecycles."
 )]
-pub struct EvidenceFile {
+pub struct Definition {
     /// Schema URL declaring the `.evid` format version.
     #[serde(rename = "$schema")]
     pub schema_url: String,
@@ -49,6 +49,9 @@ pub struct EvidenceFile {
     /// Omitted inherits from dependencies and project defaults.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visibility: Option<VisibilityPolicy>,
+    /// Interpret the subject as a keyed collection of pair definitions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub definition_rule: Option<DefinitionRule>,
     /// Evidence declarations: single `[evidence]` or multiple `[[evidence]]`.
     #[serde(default, skip_serializing_if = "EvidenceSet::is_empty")]
     pub evidence: EvidenceSet,
@@ -58,6 +61,17 @@ pub struct EvidenceFile {
     /// Generic metadata opaque to Core.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub meta: MetaData,
+}
+
+/// The portable document representation of a pair definition.
+pub type EvidenceFile = Definition;
+
+/// How a subject supplies definitions to its workspace.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum DefinitionRule {
+    /// Each member of a JSON object binds a stable key to one definition.
+    KeyedJson,
 }
 
 /// Confidentiality and distribution boundary declared in an evidence file.
@@ -535,7 +549,7 @@ impl JsonSchema for FromRefs {
     }
 }
 
-impl EvidenceFile {
+impl Definition {
     /// Returns the declaration with opaque `[meta]` cleared, for Core graph inspection.
     #[must_use]
     pub fn evidence_definition(&self) -> Self {

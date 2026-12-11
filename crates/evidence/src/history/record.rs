@@ -82,6 +82,13 @@ struct PublicHeader<'a> {
     needs_run: bool,
 }
 
+#[derive(Deserialize, Serialize)]
+struct DefinitionPayload(
+    String,
+    AcceptedSubject,
+    #[serde(default, skip_serializing_if = "Option::is_none")] Option<crate::DefinitionDerivation>,
+);
+
 /// One immutable version of an evidence ID.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -108,6 +115,9 @@ pub struct Record {
     pub author: Option<String>,
     /// Path of the evidence definition within the project.
     pub path: String,
+    /// Grounds for the definition, protected together with the definition text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub derivation: Option<crate::DefinitionDerivation>,
     /// Public evidence definition.
     pub definition: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -179,12 +189,13 @@ impl Record {
         let Some(key) = layout.definition_key(false)? else {
             return Ok(None);
         };
-        let Some((definition, adoption)): Option<(String, AcceptedSubject)> =
+        let Some(DefinitionPayload(definition, adoption, derivation)): Option<DefinitionPayload> =
             envelope.open(&key, &self.public_header())?
         else {
             return Ok(None);
         };
         let mut result = self.clone();
+        result.derivation = derivation;
         result.definition = definition;
         result.adoption = adoption;
         evidence_ledger::Record::validate(&result)?;
@@ -207,20 +218,28 @@ impl Record {
             .get("visibility")
             .and_then(toml::Value::as_str)
             .map(|vis| vis != "public");
-        let public_root = self.dependencies.is_empty()
+        let public_grounds = self.dependencies.is_empty()
+            || self.derivation.as_ref().is_some_and(|origin| {
+                origin.storage == state::SnapshotStorage::Plain
+                    && self.dependencies.len() == 1
+                    && self.dependencies.contains(&origin.rule)
+            });
+        let public_root = public_grounds
             && !requested_encrypted
                 .unwrap_or_else(|| layout.config().config.store.encryption_enabled());
         let published_plain = self.adoption.public_snapshot().is_some_and(|plain| {
             serde_json::to_vec(&doc).is_ok_and(|bytes| plain.definition == ObjectId::of(&bytes))
         });
-        let private = !public_root
-            && !published_plain
-            && !matches!(
-                self.adoption
-                    .located()
-                    .and_then(|a| a.proof.as_ref()),
-                Some(crate::replay::SnapshotProof::Public { .. })
-            );
+        let private = self
+            .derivation
+            .as_ref()
+            .is_some_and(|origin| origin.storage == crate::SnapshotStorage::Encrypted)
+            || !public_root
+                && !published_plain
+                && !matches!(
+                    self.adoption.located().and_then(|a| a.proof.as_ref()),
+                    Some(crate::replay::SnapshotProof::Public { .. })
+                );
         if private {
             // Clear any stale public snapshot references when upgrading to confidential.
             if matches!(self.adoption.content, Some(SharedContent::Public { .. })) {
@@ -236,7 +255,11 @@ impl Record {
                 Error::Invalid("missing project key for private definition".into())
             })?;
             let header = self.public_header();
-            let payload = (&self.definition, &self.adoption);
+            let payload = DefinitionPayload(
+                self.definition.clone(),
+                self.adoption.clone(),
+                self.derivation.clone(),
+            );
             let envelope = if self.kind == RecordKind::Merge && self.at.is_none() {
                 Envelope::seal_merge(&key, &header, &payload)?
             } else {
@@ -274,6 +297,7 @@ impl Record {
             branch: MAIN.into(),
             path,
             definition,
+            derivation: None,
             envelope: None,
             kind: RecordKind::Define,
             parents: Vec::new(),
@@ -297,6 +321,7 @@ impl evidence_ledger::Record for Record {
         if self.envelope.is_some() && !self.definition.is_empty() {
             let mut wire = self.clone();
             wire.definition.clear();
+            wire.derivation = None;
             wire.adoption.executable = None;
             if !matches!(wire.adoption.content, Some(SharedContent::Confidential(_))) {
                 wire.adoption.content = None;
@@ -340,6 +365,13 @@ impl evidence_ledger::Record for Record {
             || evidence_ledger::Error::Invalid(format!("invalid version record for `{}`", self.id));
         let path = Path::new(&self.path);
         if self.version != RECORD_VERSION
+            || self.derivation.as_ref().is_some_and(|d| {
+                d.key.is_empty()
+                    || d.member_id() != self.id
+                    || path.file_name().and_then(|name| name.to_str())
+                        != Some(&format!(".{}.evid", self.id))
+                    || !self.dependencies.contains(&d.rule)
+            })
             || !document::valid_id(&self.id)
             || self.derived.keys().any(|key| !document::valid_id(key))
             || self.dependencies.iter().any(|id| !document::valid_id(id))
@@ -440,7 +472,7 @@ impl evidence_ledger::Record for Record {
 }
 
 /// Resolve a declaration relative to its sidecar, keeping every component inside the project.
-pub(super) fn subject_relative(sidecar: &Path, subject: &str) -> Option<std::path::PathBuf> {
+pub(crate) fn subject_relative(sidecar: &Path, subject: &str) -> Option<std::path::PathBuf> {
     let mut path = sidecar.parent()?.to_owned();
     for part in subject.split('/') {
         match part {

@@ -24,6 +24,13 @@ fn kind(directory: bool) -> ObjectKind {
 fn referenced_snapshots(ws: &Workspace) -> HashSet<Root> {
     let mut out = HashSet::new();
     for pair in ws.pairs() {
+        if let Some(source) = &pair.derivation {
+            out.insert((
+                source.snapshot,
+                Some(ObjectKind::Blob),
+                Some(source.storage.into()),
+            ));
+        }
         for entry in &pair.file.evidence {
             out.extend(
                 entry
@@ -36,6 +43,13 @@ fn referenced_snapshots(ws: &Workspace) -> HashSet<Root> {
         let Some(state) = &pair.state else {
             continue;
         };
+        if let Some(source) = &state.definition_source {
+            out.insert((
+                source.snapshot,
+                Some(ObjectKind::Blob),
+                Some(source.storage.into()),
+            ));
+        }
         out.extend(
             state
                 .content

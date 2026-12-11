@@ -453,15 +453,17 @@ impl RecordTransaction<'_> {
         bytes: &[u8],
         mut inputs: Vec<SnapshotRef>,
     ) -> Result<SnapshotRef> {
-        if !crate::format::document::valid_id(namespace)
-            || owners.is_empty()
-            || inputs.is_empty()
-            || owners.iter().any(|id| self.pair(id).is_none())
-        {
+        let owners: Option<BTreeSet<_>> = owners
+            .into_iter()
+            .map(|id| self.pair(&id).map(|pair| pair.id.clone()))
+            .collect();
+        let Some(owners) = owners.filter(|owners| {
+            crate::format::document::valid_id(namespace) && !owners.is_empty() && !inputs.is_empty()
+        }) else {
             return Err(Error::Invalid(
                 "a derived record requires a namespace, owners and inputs".into(),
             ));
-        }
+        };
         let mut seen = std::collections::HashSet::new();
         inputs.retain(|input| seen.insert(*input));
         let storage = if inputs
@@ -495,7 +497,7 @@ pub(crate) fn transact<T>(
     let _lock = layout.lock()?;
     let layout = &layout.writable()?;
     layout.journal().recover()?;
-    let ws = Workspace::load(layout)?;
+    let ws = Workspace::discover(layout, true)?;
     let mut record = RecordTransaction {
         layout,
         ws: &ws,
@@ -538,6 +540,15 @@ pub(crate) fn transact<T>(
             let staged = layout.staging(&mut tx)?;
             let mut work = crate::history::Worktree::open(&staged)?;
             let mut locks = crate::adoption::AdoptedSubjects::load(layout)?;
+            // Adopt the rule identities in the same transaction as their new members.
+            let mut sources: Vec<_> = owners.iter().cloned().collect();
+            while let Some(id) = sources.pop() {
+                if let Some(origin) = ws.get(&id).and_then(|p| p.derivation.as_ref())
+                    && owners.insert(origin.rule.clone())
+                {
+                    sources.push(origin.rule.clone());
+                }
+            }
             let skip = ws
                 .pairs()
                 .iter()

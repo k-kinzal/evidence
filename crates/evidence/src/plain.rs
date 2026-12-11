@@ -56,7 +56,7 @@ fn invalid() -> Error {
 }
 
 pub(crate) fn definition_id(pair: &Pair) -> Option<ObjectId> {
-    let text = std::fs::read_to_string(&pair.evid_path).ok()?;
+    let text = pair.definition_text().ok()?;
     let definition = crate::format::document::definition_in(&text)?;
     serde_json::to_vec(&definition)
         .ok()

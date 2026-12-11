@@ -34,6 +34,7 @@ does not declare it, `subject` holds the derived subject path.
 
 | Label | From | To | Properties |
 |-------|------|----|------------|
+| `DEFINED_BY` | derived `Evidence` | the rule's `Evidence` | member key, rule ID and definition revision, collection snapshot and storage class |
 | `HAS_COMMAND` | `Evidence` | its `Command` | none |
 | `HAS_CLAIM` | `Evidence` | its `Claim` | none |
 | `INPUT` | `Command` | `Evidence` or `Unresolved` node it reads | Reference fields: `ref`, and optional `path`, `revision`, `at` |

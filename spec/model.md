@@ -19,7 +19,7 @@ classDiagram
         format
         schema?
     }
-    class EvidenceFile {
+    class Definition {
         $schema
         visibility?
         meta
@@ -47,10 +47,12 @@ classDiagram
     }
     Project "1" o-- "*" Pair
     Pair "1" -- "1" Subject
-    Pair "1" -- "1" EvidenceFile
+    Pair "1" -- "1" Definition
+    EvidenceFile --> Definition : declares
+    DefinitionRule --> Definition : derives by key
     Subject "1" -- "*" Version : has had
-    EvidenceFile "1" *-- "*" EvidenceEntry : evidence
-    EvidenceFile "1" *-- "*" Command : commands
+    Definition "1" *-- "*" EvidenceEntry : evidence
+    Definition "1" *-- "*" Command : commands
     EvidenceEntry "1" *-- "*" Reference : from
     EvidenceEntry "0..1" --> "0..1" Command : by
     Reference "*" --> "1" Pair : resolves to
@@ -80,10 +82,25 @@ be addressed as a whole by omitting a selector. A subject may also declare a **s
 contract (a JSON Schema file path, an inline JSON Schema object, or a boolean schema) when its
 format is JSON, JSON Lines, TOML, YAML, CSV, TSV, or Markdown.
 
-The evidence of a subject is written in an **evidence file**, a TOML document that declares
-`"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"` and normally sits
-next to the subject, named after it with `.evid` appended. A subject together with its
-evidence file is a **pair**.
+A **pair** binds a subject to a **definition**. A definition declares the subject, its evidence
+entries, and any commands. An **evidence file** is the portable TOML representation. It declares
+`"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"` and normally sits next
+to the subject with `.evid` appended to its name.
+
+A **definition rule** supplies a keyed collection of definitions. A pair opts in with
+`definition_rule = "keyed-json"`. Its current subject is a JSON object mapping stable member
+keys to definitions. The current version of a generated collection is its last adopted snapshot.
+For an editable collection it is the captured worktree version. Each member has its own pair
+history, identified by the rule pair's Ledger ID and the member key. Renaming an alias or
+subject path preserves this identity. A missing key retires the definition and leaves the
+subject on disk. Reintroducing the key continues the same history.
+
+A **definition derivation** identifies the rule pair, its definition revision, the collection
+snapshot and storage class, and the member key. These explain why a member has its definition.
+Its own evidence entries explain the content of its subject. A change to another member can
+therefore change membership without changing this member's command fingerprint. Rule evaluation
+uses the same confidentiality boundary as its source. How to declare a collection is described
+in the [evidence file reference](../docs/reference/guides/evid-format.md#definition_rule).
 
 Every pair has a **Ledger ID** under which its history is kept. When an evidence file omits
 `id`, the Ledger issues a fresh opaque identifier (`ev_` followed by 32 lowercase hexadecimal
@@ -101,9 +118,8 @@ runs that failed, is recorded separately, in the project's `.evidence/` director
 can therefore be edited by hand at any time without corrupting what has been recorded, and a
 change to it is itself recorded as a new version of the pair.
 
-A **project** is a directory that contains `.evidence/`. Its pairs are the evidence files found
-below it, apart from hidden paths, paths the project ignores, and the contents of directory
-subjects.
+A **project** is a directory that contains `.evidence/`. Its pairs come from the evidence documents discovered below it and their definition rules.
+File discovery skips hidden and ignored paths and the contents of directory subjects.
 
 ## Versions and Identity
 
@@ -238,11 +254,12 @@ declaration. [Verification](verification.md) defines what an examination can res
 
 ## The Knowledge Graph
 
-The relationships between pairs form the **knowledge graph** of the project. The graph has three
+The relationships between pairs form the **knowledge graph** of the project. The graph has four
 kinds of edge, and they mean different things:
 
 | Edge | From | To | Means | Can form a cycle |
 |---|---|---|---|---|
+| `definition` | a derived pair | the rule pair at the evaluated collection snapshot | this rule supplied the pair definition | no |
 | `input` | an automated command entry (`by`) | a pair named in `from` | generating this knowledge needs that knowledge first | no |
 | `claim` | a manual evidence entry | a pair named in `from` | this part was judged against that knowledge | yes, including to the entry's own pair |
 | `selects` | a manual evidence entry | a pair or a manual entry its query selects | this may bear on the judgment | yes, except to the entry's own pair |

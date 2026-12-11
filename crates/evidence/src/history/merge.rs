@@ -70,6 +70,12 @@ pub(super) fn combine(
         &sides.iter().map(|r| &r.path).collect::<Vec<_>>(),
         c,
     );
+    result.derivation = merge_value(
+        "derivation",
+        old.map(|r| &r.derivation),
+        &sides.iter().map(|r| &r.derivation).collect::<Vec<_>>(),
+        c,
+    );
     result.definition = definition(old, &sides, c)?;
     let parsed = format::parse(&result.definition, Path::new(&result.path));
     if parsed.has_errors() {

@@ -28,21 +28,23 @@ pub(crate) fn ephemeral_id(evid_rel: &str) -> String {
     format!("{EPHEMERAL_PREFIX}{}", &hex[..16])
 }
 
-/// A subject and its evidence file.
+/// A subject and its definition.
 #[derive(Debug, Clone)]
 pub struct Pair {
     /// Ledger evidence id (or ephemeral placeholder before first adoption).
     pub id: String,
-    /// Absolute path of the `.evid` file.
+    /// Grounds of a derived definition. A file-backed definition has no derivation.
+    pub derivation: Option<crate::DefinitionDerivation>,
+    /// Absolute document address, logical for a rule-derived definition.
     pub evid_path: PathBuf,
     /// Absolute path of the subject.
     pub subject_path: PathBuf,
-    /// Evidence file path relative to the project root.
+    /// Document address relative to the project root.
     pub evid_rel: String,
     /// Subject path relative to the project root.
     pub subject_rel: String,
-    /// Parsed evidence declaration (`.evid`).
-    pub file: EvidenceFile,
+    /// Definition used to interpret and update the subject.
+    pub file: crate::format::Definition,
     /// Worktree runtime state loaded separately from the `.evid` declaration.
     pub state: Option<State>,
     /// The subject lies outside the project root (allowed, with a warning). Such subjects
@@ -60,6 +62,8 @@ pub struct Pair {
 pub enum Relation {
     /// An input of an automated command: a change is a reason to re-run it.
     Input,
+    /// The rule whose subject supplied this pair's definition.
+    Definition,
     /// A reference of a manual evidence entry: used to evaluate staleness, never to run anything.
     Claim,
 }
@@ -69,6 +73,7 @@ impl Relation {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Input => "input",
+            Self::Definition => "definition",
             Self::Claim => "claim",
         }
     }
@@ -86,6 +91,7 @@ pub struct Edge {
 }
 
 struct LoadedPair<'a> {
+    derivation: Option<crate::DefinitionDerivation>,
     path: &'a Path,
     id: String,
     file: EvidenceFile,
@@ -101,6 +107,26 @@ pub(crate) struct Node {
 }
 
 impl Pair {
+    /// The definition used by Core, independent of its source.
+    pub fn definition(&self) -> &crate::format::Definition {
+        &self.file
+    }
+
+    /// Physical document, when the definition is written in the worktree.
+    pub fn definition_path(&self) -> Option<&Path> {
+        self.derivation
+            .is_none()
+            .then_some(self.evid_path.as_path())
+    }
+
+    /// Reads the portable definition from its source.
+    pub fn definition_text(&self) -> Result<String> {
+        if self.derivation.is_some() {
+            return crate::format::render(&self.file).map_err(Error::Invalid);
+        }
+        std::fs::read_to_string(&self.evid_path).map_err(|e| Error::io(&self.evid_path, e))
+    }
+
     /// Directory of the evidence file (base for relative paths in options).
     pub(crate) fn evid_dir(&self) -> &Path {
         self.evid_path.parent().unwrap_or(Path::new("."))
@@ -167,6 +193,8 @@ pub(crate) struct Workspace {
     by_subject_path: HashMap<PathBuf, usize>,
     by_evid_path: HashMap<PathBuf, usize>,
     definitions: HashMap<PathBuf, ObjectId>,
+    /// Every successfully evaluated collection, including empty ones.
+    pub(crate) rule_snapshots: BTreeMap<String, ObjectId>,
     pub(crate) discovery_dirs: Vec<PathBuf>,
     /// Problems found while loading (parse errors, duplicate ids, unknown references, cycles).
     pub(crate) diagnostics: Vec<Diagnostic>,
@@ -186,6 +214,7 @@ impl Workspace {
             by_subject_path: HashMap::new(),
             by_evid_path: HashMap::new(),
             definitions: HashMap::new(),
+            rule_snapshots: BTreeMap::new(),
             discovery_dirs: Vec::new(),
             diagnostics: Vec::new(),
         })
@@ -198,7 +227,13 @@ impl Workspace {
 
     /// Discovers and parses every evidence file of the project.
     pub(crate) fn load(layout: &Layout) -> Result<Self> {
+        Self::discover(layout, false)
+    }
+
+    pub(crate) fn discover(layout: &Layout, issue_ids: bool) -> Result<Self> {
         let root = layout.root().to_path_buf();
+        let lock = crate::adoption::AdoptedSubjects::load(layout)?;
+        let member_directories = lock.member_directories.clone();
         let mut builder = ignore::WalkBuilder::new(&root);
         builder
             .hidden(true)
@@ -225,9 +260,10 @@ impl Workspace {
         }
         // Do not descend into the metadata directory or into directory subjects (a synced
         // repository may contain `.evid` files of its own).
-        builder.filter_entry(|entry| {
+        builder.filter_entry(move |entry| {
             let path = entry.path();
-            if path.file_name().is_some_and(|n| n == DIR)
+            if member_directories.contains(path)
+                || path.file_name().is_some_and(|n| n == DIR)
                 || entry.depth() > 0
                     && entry.file_type().is_some_and(|t| t.is_dir())
                     && path.join(DIR).is_dir()
@@ -254,7 +290,23 @@ impl Workspace {
                 paths.push(path.to_path_buf());
             }
         }
-        let mut workspace = Self::from_paths(layout, &paths)?;
+        let mut workspace = Self::from_paths(layout, &lock, &paths, issue_ids)?;
+        // Like a file-backed directory subject, a derived checkout owns everything under it.
+        let directories_of_members: Vec<_> = workspace
+            .pairs
+            .iter()
+            .filter(|p| p.derivation.is_some() && p.subject_path.is_dir())
+            .map(|p| &p.subject_path)
+            .collect();
+        let count = paths.len();
+        paths.retain(|path| {
+            !directories_of_members
+                .iter()
+                .any(|dir| path.starts_with(dir))
+        });
+        if paths.len() != count {
+            workspace = Self::from_paths(layout, &lock, &paths, issue_ids)?;
+        }
         workspace.discovery_dirs = directories;
         Ok(workspace)
     }
@@ -264,7 +316,19 @@ impl Workspace {
         &'a self,
         pair: &'a Pair,
     ) -> impl Iterator<Item = (&'a PathBuf, &'a ObjectId)> {
-        self.definitions.get_key_value(&pair.evid_path).into_iter()
+        let mut revisions = Vec::new();
+        let mut source = pair;
+        while let Some(origin) = &source.derivation {
+            let Some(owner) = self.get(&origin.rule) else {
+                break;
+            };
+            if owner.file.origin() == crate::format::KnowledgeOrigin::Written {
+                revisions.push((&owner.subject_path, &origin.snapshot));
+            }
+            source = owner;
+        }
+        revisions.extend(self.definitions.get_key_value(&source.evid_path));
+        revisions.into_iter()
     }
 
     /// The object store.
@@ -276,8 +340,12 @@ impl Workspace {
         self.encryption
     }
 
-    fn from_paths(layout: &Layout, paths: &[PathBuf]) -> Result<Self> {
-        let lock = crate::adoption::AdoptedSubjects::load(layout)?;
+    fn from_paths(
+        layout: &Layout,
+        lock: &crate::adoption::AdoptedSubjects,
+        paths: &[PathBuf],
+        issue_ids: bool,
+    ) -> Result<Self> {
         let mut ws = Self::empty(layout)?;
         // Parse everything first: a directory subject declared by another evidence file (for
         // example a synced repository) may contain evidence files of its own, which are
@@ -379,12 +447,21 @@ impl Workspace {
             assigned[idx] = Some(id);
         }
 
+        if issue_ids {
+            for id in assigned
+                .iter_mut()
+                .flatten()
+                .filter(|id| is_ephemeral_id(id))
+            {
+                *id = evidence_ledger::issue_id("ev_")?;
+            }
+        }
         let mut by_subject: HashMap<PathBuf, String> = HashMap::new();
         for ((path, parsed, subject, _), id) in parsed.iter_mut().zip(assigned) {
             let rel = layout.relative(path);
             let state = match (&parsed.file, &id) {
                 (Some(_), Some(id)) => {
-                    crate::protection::load_state(layout, &lock, id, path, &mut parsed.diagnostics)
+                    crate::protection::load_state(layout, lock, id, path, &mut parsed.diagnostics)
                 }
                 _ => None,
             };
@@ -398,6 +475,7 @@ impl Workspace {
                 layout,
                 &mut by_subject,
                 LoadedPair {
+                    derivation: None,
                     path,
                     id,
                     file,
@@ -408,6 +486,10 @@ impl Workspace {
         }
 
         ws.rebuild_edges();
+        if ws.pairs.iter().any(|p| p.file.definition_rule.is_some()) {
+            ws.expand_rules(layout, lock, &mut by_subject)?;
+            ws.rebuild_edges();
+        }
         ws.check_references();
         if let Err(Error::Cycle(cycle)) = ws.run_levels() {
             ws.diagnostics.push(Diagnostic::error(
@@ -418,24 +500,82 @@ impl Workspace {
         Ok(ws)
     }
 
-    /// Replaces ephemeral read-only IDs with permanent Ledger-issued IDs prior to staging
-    /// new records into the Ledger.
-    pub(crate) fn issue_untracked_ids(&mut self) -> Result<bool> {
-        let mut changed = false;
-        for pair in &mut self.pairs {
-            if is_ephemeral_id(&pair.id) {
-                pair.id = evidence_ledger::issue_id("ev_")?;
-                changed = true;
+    fn expand_rules(
+        &mut self,
+        layout: &Layout,
+        lock: &crate::adoption::AdoptedSubjects,
+        subjects: &mut HashMap<PathBuf, String>,
+    ) -> Result<()> {
+        let mut index = 0;
+        while index < self.pairs.len() {
+            let owner = &self.pairs[index];
+            index += 1;
+            let Some(rule) = owner.file.definition_rule else {
+                continue;
+            };
+            let resolver = crate::snapshot::Resolver::for_inspection(self);
+            let result = resolver
+                .current(owner)
+                .and_then(|v| Ok((resolver.text(&v, None)?, v)));
+            let (text, version) = match result {
+                Ok(result) => result,
+                Err(error) => {
+                    if !matches!(error, crate::snapshot::ResolveError::NeverProduced(_)) {
+                        self.diagnostics.push(
+                            Diagnostic::error("definition-rule", error.to_string())
+                                .in_file(&owner.evid_rel),
+                        );
+                    }
+                    continue;
+                }
+            };
+            let Some(storage) = version.storage() else {
+                continue;
+            };
+            let members = match rule.evaluate(&text, self, owner, storage) {
+                Ok(members) => members,
+                Err(error) => {
+                    self.diagnostics
+                        .push(Diagnostic::error("definition-rule", error).in_file(&owner.evid_rel));
+                    continue;
+                }
+            };
+            let rule = owner.id.clone();
+            let rule_definition = match self.definitions.get(&owner.evid_path) {
+                Some(revision) => *revision,
+                None => ObjectId::of(owner.definition_text()?.as_bytes()),
+            };
+            self.rule_snapshots.insert(rule.clone(), version.snapshot());
+            for member in members {
+                let origin = crate::DefinitionDerivation {
+                    rule: rule.clone(),
+                    rule_definition,
+                    snapshot: version.snapshot(),
+                    storage,
+                    key: member.key,
+                };
+                let state = crate::protection::load_state(
+                    layout,
+                    lock,
+                    &member.id,
+                    &member.path,
+                    &mut self.diagnostics,
+                );
+                self.insert(
+                    layout,
+                    subjects,
+                    LoadedPair {
+                        path: &member.path,
+                        id: member.id,
+                        file: member.file,
+                        state,
+                        subject: member.subject,
+                        derivation: Some(origin),
+                    },
+                );
             }
         }
-        if changed {
-            self.by_id.clear();
-            for (idx, pair) in self.pairs.iter().enumerate() {
-                self.by_id.insert(pair.id.clone(), idx);
-            }
-            self.rebuild_edges();
-        }
-        Ok(changed)
+        Ok(())
     }
 
     /// Resolves a target string from a pair located in `from_evid_dir`.
@@ -500,6 +640,13 @@ impl Workspace {
                     add(r, relation);
                 }
             }
+            if let Some(origin) = &pair.derivation {
+                edges.push(Edge {
+                    id: origin.rule.clone(),
+                    relation: Relation::Definition,
+                    fixed: true,
+                });
+            }
             all_edges.push(edges);
             all_targets.push(targets);
         }
@@ -557,6 +704,7 @@ impl Workspace {
         loaded: LoadedPair<'_>,
     ) {
         let LoadedPair {
+            derivation,
             path,
             id,
             file,
@@ -633,6 +781,7 @@ impl Workspace {
         self.by_subject_path.insert(subject.clone(), idx);
         self.by_evid_path.insert(path.to_path_buf(), idx);
         self.pairs.push(Pair {
+            derivation,
             id,
             subject_rel,
             evid_path: path.to_path_buf(),
@@ -649,6 +798,16 @@ impl Workspace {
     /// All pairs, in discovery order (sorted by path).
     pub(crate) fn pairs(&self) -> &[Pair] {
         &self.pairs
+    }
+
+    pub(crate) fn at_subject_path(&self, path: &Path) -> Option<&Pair> {
+        self.by_subject_path
+            .get(path)
+            .map(|&index| &self.pairs[index])
+    }
+
+    pub(crate) fn history_id<'a>(&'a self, target: &'a str) -> &'a str {
+        self.get(target).map_or(target, |pair| pair.id.as_str())
     }
 
     /// Looks up a pair by Ledger ID, explicit alias `id`, project-relative subject path,
@@ -776,13 +935,68 @@ impl Workspace {
         out
     }
 
+    fn planning_dependencies(&self, node: &Node) -> Vec<Node> {
+        let mut deps = self.node_dependencies(node);
+        let mut member = self.get(&node.pair);
+        while let Some(rule) = member.and_then(|p| p.derivation.as_ref()) {
+            member = self.get(&rule.rule);
+            if let Some((_, name, Some(_))) = member.and_then(|p| p.file.subject_producer()) {
+                let before = Node {
+                    pair: rule.rule.clone(),
+                    command: name.to_owned(),
+                };
+                if !deps.contains(&before) {
+                    deps.push(before);
+                }
+            }
+        }
+        deps
+    }
+
+    /// Evaluate known rule producers and their prerequisites before consumers of new members.
+    pub(crate) fn update_levels(&self) -> Result<std::collections::VecDeque<Vec<Node>>> {
+        let levels = self.run_levels()?;
+        let mut pending: Vec<_> = levels
+            .iter()
+            .flatten()
+            .filter(|node| {
+                self.get(&node.pair)
+                    .is_some_and(|p| p.file.definition_rule.is_some())
+            })
+            .cloned()
+            .collect();
+        if pending.is_empty() {
+            return Ok(levels.into());
+        }
+        let mut priority = HashSet::new();
+        while let Some(node) = pending.pop() {
+            if priority.insert(node.clone()) {
+                pending.extend(self.planning_dependencies(&node));
+            }
+        }
+        let mut first = std::collections::VecDeque::new();
+        let mut rest = Vec::new();
+        for level in levels {
+            let (rules, others): (Vec<_>, Vec<_>) =
+                level.into_iter().partition(|n| priority.contains(n));
+            if !rules.is_empty() {
+                first.push_back(rules);
+            }
+            if !others.is_empty() {
+                rest.push(others);
+            }
+        }
+        first.extend(rest);
+        Ok(first)
+    }
+
     /// Commands grouped by depth in the run graph: level 0 depends on nothing, level n
     /// only on lower levels. Nodes within a level are independent. Fails on cycles.
     pub(crate) fn run_levels(&self) -> Result<Vec<Vec<Node>>> {
         let nodes = self.nodes();
         let deps: BTreeMap<Node, Vec<Node>> = nodes
             .iter()
-            .map(|n| (n.clone(), self.node_dependencies(n)))
+            .map(|n| (n.clone(), self.planning_dependencies(n)))
             .collect();
         let mut indegree: BTreeMap<&Node, usize> = deps.iter().map(|(n, d)| (n, d.len())).collect();
         let mut levels: Vec<Vec<Node>> = Vec::new();

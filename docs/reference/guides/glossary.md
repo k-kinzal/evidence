@@ -100,11 +100,17 @@ the client's address in `extensions.daemon.write`. See [The Daemon](../../book/s
 
 ## Definition
 
-The written content of an [evidence file](#evidence-file): every key you declare, as
-opposed to the state Evidence stores under `.evidence/`. A definition is public: it is
-part of every [record](#record) and is transferred to peers even when the subject is
-encrypted. A change to a definition is recorded as a `define` record. See
+The declaration that describes a pair's subject, evidence entries, and commands. It can be
+written in an evidence file or supplied by a definition rule. Its adopted revisions are kept
+in the pair's history. Confidential definitions are sealed for transfer.
 [Recording Knowledge](../../book/basics/recording-knowledge.md).
+
+## Definition rule
+
+A declaration that supplies pair definitions from the current version of a subject. The
+`keyed-json` rule gives each member a stable identity scoped to that rule. A **definition
+derivation** records the rule pair, its definition revision, the collection snapshot and storage
+class, and the member key. [Evidence File Format](evid-format.md#definition_rule).
 
 ## Dependency
 
@@ -133,7 +139,7 @@ claims. Contrast [produced subject](#produced-subject).
 A TOML file whose name ends in `.evid` that binds one [subject](#subject) to its
 `"$schema"`, optional `id`, `format`, `schema`, `visibility`, `[evidence]` / `[[evidence]]`
 declarations, `[commands.<name>]` lifecycles, and `[meta]`. It is usually a sidecar,
-`<subject>.evid`. Together with its subject, it forms a [pair](#pair). See
+`<subject>.evid`. It supplies the definition of a [pair](#pair). See
 [Evidence File Format](evid-format.md).
 
 ## Evidence ID
@@ -242,8 +248,8 @@ The name `evidence clone` assigns to the peer it cloned from, written as
 
 ## Pair
 
-A [subject](#subject) together with its [evidence file](#evidence-file), identified by its
-[evidence ID](#evidence-id). Pairs are the unit that Evidence updates, pins, and reports.
+A subject and the definition that describes it. Its Ledger ID identifies its history across
+changes to its content or definition. [Recording Knowledge](../../book/basics/recording-knowledge.md).
 
 ## Peer
 

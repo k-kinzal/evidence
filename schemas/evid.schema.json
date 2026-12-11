@@ -53,6 +53,16 @@
       ],
       "type": "object"
     },
+    "DefinitionRule": {
+      "description": "How a subject supplies definitions to its workspace.",
+      "oneOf": [
+        {
+          "const": "keyed-json",
+          "description": "Each member of a JSON object binds a stable key to one definition.",
+          "type": "string"
+        }
+      ]
+    },
     "EvidenceEntry": {
       "additionalProperties": false,
       "description": "One evidence declaration: manual citation (`from`) or automated production/acquisition (`by`).",
@@ -613,6 +623,10 @@
       },
       "description": "Command lifecycle definitions referenced by `evidence[].by`.",
       "type": "object"
+    },
+    "definition_rule": {
+      "$ref": "#/$defs/DefinitionRule",
+      "description": "Interpret the subject as a keyed collection of pair definitions."
     },
     "evidence": {
       "$ref": "#/$defs/EvidenceSet",

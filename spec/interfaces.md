@@ -1,7 +1,7 @@
 # Interfaces
 
 This chapter defines the surfaces through which the model of the earlier chapters is written
-down and operated. A definition is written in an evidence file. How one participant runs evidence
+down and operated. A pair definition can be written in an evidence file or supplied by a definition rule. How one participant runs evidence
 is written in configuration. Rust programs use `evidence-client` to operate on a project. The
 `evidence` command uses the same client and provides a terminal interface.
 
@@ -113,8 +113,8 @@ question that must have one:
 
 | Rule | Question with a single answer |
 |---|---|
-| a Ledger ID or explicit `id` alias is used by one evidence file | which history a record belongs to, since history is held per identifier |
-| a subject is described by one evidence file | what the definition of this knowledge is |
+| a Ledger ID or explicit `id` alias identifies one pair | which history a record belongs to, since history is held per identifier |
+| a subject is described by one effective definition | what the definition of this knowledge is |
 | at most one evidence entry declares `by` | what the present version of generated knowledge is: the version *its* command last produced |
 
 An automated evidence entry (`by`) always produces the whole subject and cannot set `at`. It
@@ -136,6 +136,7 @@ not listed is an error, so a misspelt key cannot silently stop meaning anything.
 | contract | `schema` | optional structural JSON Schema contract: a file path string, an inline JSON Schema object table, or a boolean (`true` or `false`) |
 | confidentiality | `visibility` | optional: `"public"`, `"confidential"`, or `"local"`; omitted inherits from dependencies and `store.encryption` |
 | evidence | `evidence` | optional single `[evidence]` table or `[[evidence]]` array of tables (`id?`, `at?`, `from?`, `by?`, `note?`) |
+| definition rule | `definition_rule` | `"keyed-json"` interprets the current subject as a JSON object mapping stable keys to pair definitions |
 | generation | `commands` | optional `[commands.<name>]` command lifecycle definitions referenced by `evidence[].by` |
 | metadata | `meta` | optional generic `[meta]` table opaque to Evidence Core; ignored by the freshness of its own pair and by fingerprints; a query can compare its values |
 

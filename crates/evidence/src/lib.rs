@@ -27,6 +27,7 @@
 
 mod add;
 mod adoption;
+mod definition_rule;
 mod derived;
 mod error;
 mod exec;
@@ -58,6 +59,7 @@ mod validate;
 mod workspace;
 
 pub use add::{AddOptions, Template};
+pub use definition_rule::DefinitionDerivation;
 pub use derived::{DerivedRecord, RecordTransaction, SelectedSpan, SnapshotRef};
 pub use error::{Error, Result};
 pub use extension::Extension;

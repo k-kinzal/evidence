@@ -73,7 +73,7 @@ pub fn peer_config(dir: &Path) -> Result<crate::LoadedConfig> {
     crate::LoadedConfig::load(Some(&root))
 }
 
-pub(crate) use record::LocatedSource;
+pub(crate) use record::{LocatedSource, subject_relative};
 pub(crate) use worktree::{Worktree, bare};
 
 /// Synchronization options for an update.

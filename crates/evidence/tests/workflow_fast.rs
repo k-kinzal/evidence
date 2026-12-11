@@ -646,3 +646,256 @@ fn collect_paths(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
         }
     }
 }
+
+#[test]
+fn keyed_definitions_follow_an_adopted_collection_in_one_update() {
+    let repo = Repo::new();
+    let source = format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nvisibility = \"public\"\n");
+    repo.write("source.json.evid", &source);
+    repo.write("rules.json.evid", &format!("{source}definition_rule = \"keyed-json\"\n[evidence]\nby = \"copy\"\nfrom = \"./source.json\"\n[commands.copy]\nrun = [\"cp\", \"{{input}}\", \"{{output}}\"]\n"));
+    let member = |name: &str| {
+        serde_json::json!({
+            "id": name, "visibility":"public", "subject": format!("{name}.txt"),
+            "evidence": {"by": "write"}, "commands": {"write":{"run":["echo",name],"stdout":true}}
+        })
+    };
+    repo.write(
+        "source.json",
+        &serde_json::json!({"one":member("a"), "two":member("b")}).to_string(),
+    );
+    repo.write("summary.txt.evid", &format!("{source}[evidence]\nby = \"copy\"\nfrom = \"b\"\n[commands.copy]\nrun = [\"cp\", \"{{input}}\", \"{{output}}\"]\n"));
+    let mut project = repo.open();
+    let update = |p: &mut Project| {
+        let report = p.update(&UpdateOptions::default()).unwrap();
+        assert!(!report.needs_attention(), "{report:?}");
+        report
+    };
+    update(&mut project);
+    assert_eq!(repo.read("summary.txt"), "b\n");
+    let a = project.find("a").unwrap().id.clone();
+    let b = project.find("b").unwrap().id.clone();
+    let first = project.show(project.find("b").unwrap()).derivation.unwrap();
+    assert_eq!(first.key, "two");
+    let before = project.version_log("b", None, false).unwrap()[0].version;
+    assert!(!project.find("b").unwrap().evid_path.exists());
+    assert!(project.reproduce(&["b".into()]).unwrap().all_reproduced());
+    assert!(update(&mut project).runs.is_empty());
+    repo.write(
+        "source.json",
+        &serde_json::json!({"two":member("b"), "three":member("c")}).to_string(),
+    );
+    let report = update(&mut project);
+    assert!(project.find("a").is_err());
+    assert_eq!(repo.read("a.txt"), "a\n");
+    assert_eq!(repo.read("c.txt"), "c\n");
+    assert_eq!(project.find("b").unwrap().id, b);
+    assert!(!report.runs.iter().any(|r| r.id == b));
+    assert_eq!(
+        project.version_log(&b, None, false).unwrap()[0].version,
+        before
+    );
+    assert_ne!(
+        project
+            .find("b")
+            .unwrap()
+            .derivation
+            .as_ref()
+            .unwrap()
+            .snapshot,
+        first.snapshot
+    );
+    assert!(
+        project.version_log(&a, None, false).unwrap()[0]
+            .record
+            .deleted
+    );
+    assert!(update(&mut project).runs.is_empty());
+    repo.write(
+        "source.json",
+        &serde_json::json!({"one":member("a"), "two":member("b")}).to_string(),
+    );
+    update(&mut project);
+    assert_eq!(project.find("a").unwrap().id, a);
+}
+
+#[test]
+fn invalid_rule_never_retires_its_previously_adopted_members() {
+    let repo = Repo::new();
+    repo.write(
+        "list.json.evid",
+        &format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\ndefinition_rule = \"keyed-json\"\n"),
+    );
+    repo.write("list.json", r#"{"first":{"subject":"note.txt"}}"#);
+    repo.write("note.txt", "one");
+    let mut project = repo.open();
+    let first = project.update(&UpdateOptions::default()).unwrap();
+    assert!(!first.needs_attention(), "{first:?}");
+    let id = project.find("note.txt").unwrap().id.clone();
+    repo.write(
+        "list.json",
+        r#"{"first":{"subject":"note.txt"},"first":{"subject":"other.txt"}}"#,
+    );
+    let report = project.update(&UpdateOptions::default()).unwrap();
+    assert!(
+        report
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "definition-rule")
+    );
+    assert!(
+        !project.version_log(&id, None, false).unwrap()[0]
+            .record
+            .deleted
+    );
+    repo.write("list.json", r#"{"first":{"subject":"note.txt"}}"#);
+    project.update(&UpdateOptions::default()).unwrap();
+    assert_eq!(project.find("note.txt").unwrap().id, id);
+}
+
+#[test]
+fn rule_members_sync_without_writing_sidecars() {
+    let author = Repo::new();
+    author.write("rules.json.evid", &format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nid = \"rules\"\nvisibility = \"public\"\ndefinition_rule = \"keyed-json\"\n"));
+    author.write("rules.json", r#"{"n":{"id":"note","subject":"note.txt","visibility":"public","evidence":{"by":"make"},"commands":{"make":{"run":["echo","derived"],"stdout":true}}}}"#);
+    let mut project = author.open();
+    project
+        .pin(&PinOptions {
+            targets: vec!["rules".into()],
+            ..Default::default()
+        })
+        .unwrap();
+    let update = project.update(&UpdateOptions::default()).unwrap();
+    assert!(!update.needs_attention(), "{update:?}");
+    let dst = tempfile::tempdir().unwrap();
+    let (root, report) = evidence::clone_peer(
+        dst.path(),
+        author.root.to_str().unwrap(),
+        Some(std::path::Path::new("peer")),
+    )
+    .unwrap();
+    assert!(!report.needs_attention(), "{report:?}");
+    let peer = Project::open(&root).unwrap();
+    let note = peer.find("note").unwrap();
+    assert_eq!(note.id, project.find("note").unwrap().id);
+    assert_eq!(fs::read_to_string(&note.subject_path).unwrap(), "derived\n");
+    assert!(!note.evid_path.exists());
+    assert!(peer.version_diff("note", None).unwrap().changes.is_empty());
+    let id = note.id.clone();
+    author.write("rules.json", "{}");
+    project
+        .pin(&PinOptions {
+            targets: vec!["rules".into()],
+            ..Default::default()
+        })
+        .unwrap();
+    project.update(&UpdateOptions::default()).unwrap();
+    let mut peer = Project::open(&root).unwrap();
+    let report = peer.update(&UpdateOptions::default()).unwrap();
+    assert!(!report.needs_attention(), "{report:?}");
+    assert!(peer.find("note").is_err());
+    assert!(
+        peer.version_log(&id, None, false).unwrap()[0]
+            .record
+            .deleted
+    );
+    assert_eq!(
+        fs::read_to_string(root.join("note.txt")).unwrap(),
+        "derived\n"
+    );
+}
+
+#[test]
+fn a_member_checks_the_collection_revision_before_adopting_its_output() {
+    let repo = Repo::new();
+    repo.write(
+        "rules.json.evid",
+        &format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\ndefinition_rule = \"keyed-json\"\n"),
+    );
+    let member = serde_json::json!({"one": {
+        "subject": "out.txt", "evidence": {"by":"write"},
+        "commands": {"write":{"run":["sh","-c","echo changed > \"$1\"; echo result","sh","{dir}/rules.json"],"stdout":true}}
+    }});
+    repo.write("rules.json", &member.to_string());
+    let report = repo.open().update(&UpdateOptions::default()).unwrap();
+    assert!(
+        report.runs[0]
+            .message
+            .as_deref()
+            .unwrap()
+            .contains("changed during the run")
+    );
+    assert!(!repo.root.join("out.txt").exists());
+}
+
+#[test]
+fn a_private_rule_protects_its_members_and_rejects_public_definitions() {
+    let repo = Repo::new();
+    repo.write("rules.json.evid", &format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nvisibility = \"confidential\"\ndefinition_rule = \"keyed-json\"\n"));
+    let mut members = serde_json::json!({"private-key": {
+        "subject": "out.txt", "evidence": {"by":"write"},
+        "commands": {"write":{"run":["echo","private contents"],"stdout":true}}
+    }});
+    repo.write("rules.json", &members.to_string());
+    let mut project = repo.open();
+    let report = project.update(&UpdateOptions::default()).unwrap();
+    assert!(!report.needs_attention(), "{report:?}");
+    let pair = project.find("out.txt").unwrap();
+    assert_eq!(
+        pair.state().content.unwrap().storage,
+        evidence::SnapshotStorage::Encrypted
+    );
+    let history = project.version_log(&pair.id, None, false).unwrap();
+    let stored = history[0].record.derivation.as_ref().unwrap();
+    assert_eq!(stored.key, "private-key");
+    members["private-key"]["visibility"] = "public".into();
+    repo.write("rules.json", &members.to_string());
+    let report = project.update(&UpdateOptions::default()).unwrap();
+    assert!(
+        report
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "definition-rule")
+    );
+    assert!(report.runs.is_empty());
+}
+
+#[test]
+fn an_extension_can_record_against_a_new_rule_member_before_the_first_update() {
+    let repo = Repo::new();
+    let schema = format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\nvisibility = \"public\"\n");
+    repo.write(
+        "rules.json.evid",
+        &format!("{schema}definition_rule = \"keyed-json\"\n"),
+    );
+    repo.write(
+        "rules.json",
+        r#"{"stable":{"id":"article","subject":"note.txt","visibility":"public"}}"#,
+    );
+    repo.write("note.txt", "a fact");
+    let mut project = repo.open();
+    let source = project
+        .record(|tx| {
+            let source = tx
+                .pair("article")
+                .unwrap()
+                .derivation
+                .as_ref()
+                .unwrap()
+                .clone();
+            let input = tx.freeze_subject("article")?;
+            tx.record_derived(
+                "test",
+                BTreeSet::from(["article".to_owned()]),
+                b"a report",
+                vec![input],
+            )?;
+            Ok(source)
+        })
+        .unwrap();
+    let project = repo.open();
+    let pair = project.find("article").unwrap();
+    assert_eq!(pair.derivation.as_ref(), Some(&source));
+    let records = project.version_log("article", None, false).unwrap();
+    assert!(records[0].record.derived.contains_key("test"));
+    assert!(project.find(&source.rule).is_ok());
+}

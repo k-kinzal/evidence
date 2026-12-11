@@ -206,7 +206,7 @@ pub(crate) fn execute_plan(
     };
     let explicit = !opts.targets.is_empty();
     let mut target_paths = Vec::new();
-    let selected: HashSet<String> = if explicit {
+    let mut selected: HashSet<String> = if explicit {
         let mut selected = HashSet::new();
         for target in &opts.targets {
             let path = ws.get(target).is_none().then(|| {
@@ -229,6 +229,7 @@ pub(crate) fn execute_plan(
             for pair in pairs {
                 if selected.insert(pair.id.clone())
                     && pair.file.subject_producer().is_none()
+                    && pair.file.definition_rule.is_none()
                     && !locked(pair)
                 {
                     report.skipped.push(Skipped {
@@ -255,38 +256,66 @@ pub(crate) fn execute_plan(
         .unwrap_or_else(|| std::thread::available_parallelism().map_or(1, std::num::NonZero::get))
         .max(1);
 
-    let eligible: HashSet<_> = ws
-        .pairs()
-        .iter()
-        .filter(|p| {
-            !blocked.contains(&p.id) && (!opts.isolated || !explicit || selected.contains(&p.id))
+    let scope = |workspace: &Workspace, selected: &HashSet<String>| {
+        (!blocked.is_empty() || opts.isolated && explicit).then(|| {
+            workspace
+                .pairs()
+                .iter()
+                .filter(|pair| {
+                    !blocked.contains(&pair.id)
+                        && (!opts.isolated || !explicit || selected.contains(&pair.id))
+                })
+                .map(|pair| pair.id.clone())
+                .collect::<HashSet<_>>()
         })
-        .map(|p| p.id.clone())
-        .collect();
-    let isolated = (!blocked.is_empty() || opts.isolated && explicit).then_some(&eligible);
-    let mut tried_replay = BTreeMap::new();
-    let mut restored = if opts.dry_run {
-        HashSet::new()
-    } else {
-        let mut restored = crate::plain::restore_available(work, &mut ws, isolated)?;
-        restored.extend(crate::replay::restore_available(
-            work,
-            &mut ws,
-            isolated,
-            &mut tried_replay,
-        )?);
-        restored
     };
-    let levels = ws.run_levels()?;
+    let mut tried_replay = BTreeMap::new();
+    let mut restored = HashSet::new();
+    let mut restore = |work: &mut crate::history::Worktree<'_>,
+                       ws: &mut Workspace,
+                       selected: &HashSet<String>,
+                       restored: &mut HashSet<String>|
+     -> Result<bool> {
+        let mut discovered = false;
+        loop {
+            let only = scope(ws, selected);
+            let mut recovered = crate::plain::restore_available(work, ws, only.as_ref())?;
+            recovered.extend(crate::replay::restore_available(
+                work,
+                ws,
+                only.as_ref(),
+                &mut tried_replay,
+            )?);
+            let expand = recovered.iter().any(|id| {
+                !restored.contains(id)
+                    && ws.get(id).is_some_and(|p| p.file.definition_rule.is_some())
+            });
+            restored.extend(recovered);
+            if !expand {
+                return Ok(discovered);
+            }
+            work.discover_edits(now, blocked)?;
+            *ws = Workspace::load(layout)?;
+            discovered = true;
+        }
+    };
+    if !opts.dry_run {
+        restore(work, &mut ws, &selected, &mut restored)?;
+    }
+    let mut levels = ws.update_levels()?;
+    let mut changed_definitions = HashSet::new();
     let mut changed: HashSet<Node> = HashSet::new();
     let mut ran: HashSet<Node> = HashSet::new();
     let mut visited: HashSet<Node> = HashSet::new();
-    for level_nodes in &levels {
+    while let Some(level_nodes) = levels.pop_front() {
         let level: Vec<Node> = level_nodes
             .iter()
             .filter(|n| !visited.contains(*n))
             .cloned()
             .collect();
+        if level.is_empty() {
+            continue;
+        }
         visited.extend(level.iter().cloned());
         let mut planned: Vec<(Node, Vec<RunReason>, ExecutionPlan)> = Vec::new();
         for node in level {
@@ -307,6 +336,7 @@ pub(crate) fn execute_plan(
             }
             let plan = Plan {
                 selected: &selected,
+                changed_definitions: &changed_definitions,
                 explicit,
                 changed: &changed,
             };
@@ -352,20 +382,51 @@ pub(crate) fn execute_plan(
             }
             continue;
         }
+        let mut rules_changed = false;
         let results = run_level(layout, &ws, &planned, jobs, now);
         for (node, reasons, result, started) in results {
             let run = adopt(work, layout, &ws, &node, reasons, result, started, now);
             ran.insert(node.clone());
             if run.status == Some(RunStatus::Changed) {
                 changed.insert(node.clone());
+                rules_changed |= ws
+                    .get(&node.pair)
+                    .is_some_and(|p| p.file.definition_rule.is_some());
             }
             report.runs.push(run);
             // Later levels see what this run adopted.
             ws.reload_pair(layout, &node.pair);
         }
-        let recovered =
-            crate::replay::restore_available(work, &mut ws, isolated, &mut tried_replay)?;
-        restored.extend(recovered);
+        let mut next = if rules_changed {
+            work.discover_edits(now, blocked)?;
+            Some(Workspace::load(layout)?)
+        } else {
+            None
+        };
+        let restored_rules = restore(
+            work,
+            next.as_mut().unwrap_or(&mut ws),
+            &selected,
+            &mut restored,
+        )?;
+        if let Some(next) = next {
+            for member in next.pairs().iter().filter(|p| p.derivation.is_some()) {
+                if ws.get(&member.id).is_none_or(|old| {
+                    old.file != member.file || old.subject_path != member.subject_path
+                }) {
+                    changed_definitions.insert(member.id.clone());
+                }
+            }
+            for target in &opts.targets {
+                if let Ok(matches) = next.select(layout, cwd, std::slice::from_ref(target)) {
+                    selected.extend(matches.into_iter().map(|pair| pair.id.clone()));
+                }
+            }
+            ws = next;
+        }
+        if rules_changed || restored_rules {
+            levels = ws.update_levels()?;
+        }
     }
 
     let ran_pairs: HashSet<String> = ran.iter().map(|n| n.pair.clone()).collect();
@@ -459,6 +520,7 @@ fn affected(ws: &Workspace, changed: &HashSet<String>, ran: &HashSet<String>) ->
 
 /// What the planner knows about this update so far.
 struct Plan<'a> {
+    changed_definitions: &'a HashSet<String>,
     selected: &'a HashSet<String>,
     explicit: bool,
     changed: &'a HashSet<Node>,
@@ -477,6 +539,12 @@ fn decide(
     now: Timestamp,
 ) -> Vec<RunReason> {
     let named = plan.explicit && plan.selected.contains(&pair.id);
+    let member_of_selection = plan.explicit
+        && !opts.isolated
+        && pair
+            .derivation
+            .as_ref()
+            .is_some_and(|source| plan.selected.contains(&source.rule));
     let upstream: Vec<RunReason> = ws
         .node_dependencies(node)
         .into_iter()
@@ -488,8 +556,12 @@ fn decide(
             )
         })
         .collect();
-    if !plan.explicit || named {
-        if opts.force {
+    if !plan.explicit
+        || named
+        || member_of_selection
+        || !opts.isolated && plan.changed_definitions.contains(&pair.id)
+    {
+        if opts.force && (!plan.explicit || named) {
             return vec![RunReason::new("forced", "forced")];
         }
         if named {
@@ -567,7 +639,11 @@ impl ExecutionPlan {
         {
             self.definition(path)?;
         }
-        self.definition(&pair.evid_path)
+        if pair.derivation.is_some() {
+            pair.definition_text().map_err(|e| e.to_string())
+        } else {
+            self.definition(&pair.evid_path)
+        }
     }
 }
 
@@ -866,6 +942,10 @@ fn stage(
             ));
         }
     }
+    if let Some(rule) = pair.file.definition_rule {
+        let text = std::fs::read_to_string(&output).map_err(|e| io(&output, e))?;
+        rule.evaluate(&text, ws, pair, storage)?;
+    }
     let before_verify = snapshot_fn()?;
     if let Some(verify) = &cmd.verify {
         exec::run_spec(&ctx, verify.exec_spec(), None, timeout)
@@ -1054,6 +1134,7 @@ fn adopt_staged(
         .map_err(|e| format!("{}: {e}", pair.evid_rel))?;
     let previous = lock.shared(&pair.id);
     let previous_state = state.clone();
+    state.definition_source.clone_from(&pair.derivation);
     let resolver = Resolver::new(ws);
 
     let mut tx = layout.journal().begin("run").map_err(|e| e.to_string())?;
@@ -1253,8 +1334,7 @@ fn record_failure(
     message: &str,
     now: Timestamp,
 ) -> Result<()> {
-    let text =
-        std::fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
+    let text = pair.definition_text()?;
     if ws.definition_revisions(pair).any(|(path, id)| {
         if path == &pair.evid_path {
             ObjectId::of(text.as_bytes()) != *id
@@ -1322,6 +1402,14 @@ pub(crate) fn write_context(
         .meta
         .get("title")
         .and_then(serde_json::Value::as_str);
+    let evidence_file = if pair.derivation.is_some() {
+        let path = ctx.context_file.with_file_name("definition.evid");
+        std::fs::write(&path, pair.definition_text().map_err(|e| e.to_string())?)
+            .map_err(|e| e.to_string())?;
+        path
+    } else {
+        ctx.root.join(&pair.evid_rel)
+    };
     let file = ContextFile {
         version: 2,
         id: &pair.id,
@@ -1334,7 +1422,7 @@ pub(crate) fn write_context(
         title,
         subject: &ctx.subject,
         subject_snapshot: current.map(|c| c.to_string()),
-        evidence_file: &ctx.root.join(&pair.evid_rel),
+        evidence_file: &evidence_file,
         output: &ctx.output,
         inputs: &ctx.inputs,
         previous: Previous {

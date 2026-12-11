@@ -266,14 +266,17 @@ fn files_of(resolver: &Resolver<'_>, version: &Version) -> Result<Vec<Option<Str
 pub struct PairView {
     /// Evidence id.
     pub id: String,
-    /// Evidence file path relative to the project root.
+    /// Project-relative definition address. Rule-derived addresses are logical.
     pub evid: String,
     /// Subject path relative to the project root.
     pub subject: String,
     /// Subject format.
     pub format: crate::format::Format,
-    /// Parsed `.evid` declaration as understood by Core.
-    pub definition: crate::format::EvidenceFile,
+    /// Grounds for a definition provided by a rule.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub derivation: Option<crate::DefinitionDerivation>,
+    /// Pair definition as understood by Core.
+    pub definition: crate::format::Definition,
     /// Loaded worktree state for this pair, if any has been recorded.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub state: Option<crate::state::State>,
@@ -320,6 +323,7 @@ impl PairView {
             evid: pair.evid_rel.clone(),
             subject: pair.subject_rel.clone(),
             format: pair.format(),
+            derivation: pair.derivation.clone(),
             definition: pair.file.evidence_definition(),
             state: pair.state.clone(),
             status,

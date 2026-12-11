@@ -135,6 +135,7 @@ fn reproduce_pair(
             crate::workspace::subject_of(&path, &file).unwrap_or_else(|| pair.subject_path.clone());
         recorded_pair.evid_path = path;
         recorded_pair.evid_rel.clone_from(&record.path);
+        recorded_pair.derivation.clone_from(&record.derivation);
         recorded_pair.file = file;
     }
     let pair = &recorded_pair;

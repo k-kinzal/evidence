@@ -282,8 +282,7 @@ pub(crate) fn pin(
             pinned: Vec::new(),
             failed: Vec::new(),
         };
-        let text =
-            std::fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
+        let text = pair.definition_text()?;
         let entries: Vec<_> = pair
             .file
             .citations()
@@ -551,12 +550,17 @@ fn commit(
     }
     let mut transitions = Vec::new();
     for p in planned {
-        let current = std::fs::read_to_string(&p.pair.evid_path)
-            .map_err(|e| Error::io(&p.pair.evid_path, e))?;
+        let current = p.pair.definition_text()?;
         let subject_moved = p
             .captured
             .is_some_and(|c| disk_snapshot(&p.pair.subject_path) != Some(c));
-        if current != p.text || subject_moved {
+        if current != p.text
+            || subject_moved
+            || resolver
+                .ws
+                .definition_revisions(p.pair)
+                .any(|(path, hash)| std::fs::read(path).map_or(true, |b| ObjectId::of(&b) != *hash))
+        {
             tx.abort();
             return Err(Error::Conflict(format!(
                 "{} changed while pinning; nothing was recorded",
@@ -589,6 +593,7 @@ fn commit(
             .state(layout, &p.pair.id)
             .and_then(crate::protection::writable)
             .map_err(|e| Error::Invalid(format!("{}: {e}", p.pair.evid_rel)))?;
+        state.definition_source.clone_from(&p.pair.derivation);
         for (key, record) in &p.pins {
             state.pins.insert(key.clone(), record.clone());
         }
@@ -655,8 +660,7 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
     let pair = ws
         .get(target)
         .ok_or_else(|| Error::NotFound(target.into()))?;
-    let text =
-        std::fs::read_to_string(&pair.evid_path).map_err(|e| Error::io(&pair.evid_path, e))?;
+    let text = pair.definition_text()?;
     let (version, body) = subject_for_pin(&resolver, pair, true, true).map_err(Error::Invalid)?;
     let captured = match &version {
         Version::Captured { snapshot, .. } => Some(*snapshot),

@@ -233,6 +233,11 @@ fn dependencies(id: &str, state: &State) -> Option<Dependencies> {
         }
         std::collections::btree_map::Entry::Occupied(entry) => *entry.get() == snapshot,
     };
+    if let Some(source) = &state.definition_source
+        && !add(&source.rule, (source.snapshot, Some(source.storage), false))
+    {
+        return None;
+    }
     for input in state.runs.values().flat_map(|run| run.inputs.values()) {
         if input.id == id || !add(&input.id, (input.snapshot, input.storage, input.directory)) {
             return None;

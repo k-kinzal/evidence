@@ -70,14 +70,20 @@ pub(crate) fn log(
         .collect())
 }
 
-pub(crate) fn diff(layout: &Layout, left: &str, right: Option<&str>) -> Result<Difference> {
-    let (id, first, path) = spec(left);
+pub(crate) fn diff(
+    layout: &Layout,
+    ws: &crate::workspace::Workspace,
+    left: &str,
+    right: Option<&str>,
+) -> Result<Difference> {
+    let (target, first, path) = spec(left);
+    let id = ws.history_id(target);
     let wt = Worktree::open_history(layout, Some(id))?;
     let ancestor = first.map_or_else(|| wt.default_version(id), |v| wt.version(id, v))?;
     let a = &wt.records[&ancestor];
     if let Some(right) = right {
         let (other, version, other_path) = spec(right);
-        if other != id || other_path != path {
+        if ws.history_id(other) != id || other_path != path {
             return Err(Error::Usage(
                 "compare two versions of the same evidence ID and path".into(),
             ));
@@ -115,7 +121,16 @@ pub(crate) fn diff(layout: &Layout, left: &str, right: Option<&str>) -> Result<D
     }
     let mut local = a.clone();
     let def = layout.root().join(&a.path);
-    local.definition = if def.is_file() {
+    local.definition = if a.derivation.is_some() {
+        if let Some(member) = ws.get(id) {
+            local.path.clone_from(&member.evid_rel);
+            local.derivation.clone_from(&member.derivation);
+            member.definition_text()?
+        } else {
+            local.deleted = true;
+            String::new()
+        }
+    } else if def.is_file() {
         let text = std::fs::read_to_string(&def).map_err(|error| Error::io(&def, error))?;
         toml::from_str::<toml::Table>(&text)
             .map_err(|error| Error::Invalid(format!("{}: {error}", def.display())))?;
@@ -152,6 +167,9 @@ fn parts(old: Option<&Record>, new: Option<&Record>) -> Difference {
             .map(toml::Value::Table)
     };
     fields("", toml(old).as_ref(), toml(new).as_ref(), &mut result);
+    if old.and_then(|r| r.derivation.as_ref()) != new.and_then(|r| r.derivation.as_ref()) {
+        result.changes.push("derivation".into());
+    }
     let identity = |s: PublicSnapshot| (s.object, s.directory);
     if old.map(|r| {
         (

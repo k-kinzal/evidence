@@ -165,6 +165,7 @@ pub(crate) fn relation(relation: Relation) -> (&'static str, u32) {
     match relation {
         Relation::Claim => ("Citation", 0xbdb0fa),
         Relation::Input => ("Input", MINT),
+        Relation::Definition => ("Definition", BLUE),
     }
 }
 

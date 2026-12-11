@@ -141,7 +141,11 @@ impl Graph {
             }
             props["resolved_subject"] = json!(pair.subject_rel);
             props["dirs"] = json!(directories(&pair.subject_rel));
-            props["evid"] = json!(pair.evid_rel);
+            if let Some(source) = &pair.derivation {
+                graph.edge(&pair.id, &source.rule, "DEFINED_BY", to_json(source)?);
+            } else {
+                props["evid"] = json!(pair.evid_rel);
+            }
             props["origin"] = json!(definition.origin().as_str());
             graph.nodes[index].props = props;
             if let Some((entry, name, Some(command))) = definition.subject_producer() {

@@ -194,6 +194,11 @@ concurrently, up to a number of jobs taken from `--jobs`, else from the configur
 adopted, in a fixed order, before the next stage is planned. Each decision to run therefore
 rests on what has actually been adopted, and never on a result that does not yet exist.
 
+A generated collection supplying a definition rule is scheduled ahead of its members.
+When a collection is adopted or restored, Core discovers its members again and plans the
+remaining commands against their effective definitions. A sibling's appearance or retirement
+keeps an unchanged member current. A failed collection run preserves its previous adoption.
+
 ## The Life of a Run
 
 ```mermaid
@@ -301,7 +306,7 @@ what a run may yield is part of what defines generated knowledge.
 | the subject satisfies its schema | when `schema` is declared, the candidate output passes JSON Schema validation |
 | the subject is accepted | `[commands.<name>.verify]`, if declared, exits with status 0 given the candidate as `{output}` |
 | the locator is known | every `[commands.<name>.reproduce].locate` entry evaluated without error |
-| the definition is the one that ran | the evidence file did not change while the command ran |
+| the definition is the one that ran | the defining document and any editable collection used for the member still match their captured revisions |
 
 The last condition guards against a definition being edited while its command runs. A result
 produced under one definition is not evidence for another, so nothing is adopted, and the

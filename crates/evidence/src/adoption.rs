@@ -35,6 +35,8 @@ pub(crate) struct HeadMeta {
 pub(crate) struct AdoptedSubjects {
     entries: BTreeMap<String, AcceptedSubject>,
     heads: Vec<HeadMeta>,
+    /// Keep checkout contents opaque, including when membership ends and bytes remain on disk.
+    pub(crate) member_directories: BTreeSet<std::path::PathBuf>,
     by_path: BTreeMap<String, String>,
     by_explicit: BTreeMap<String, String>,
     /// Ids whose accepted definition is shared unsealed.
@@ -233,32 +235,51 @@ impl AdoptedSubjects {
             if record.id != id {
                 return Err(Error::Invalid(format!("incorrect head for {id}")));
             }
+            if record.deleted && !id.starts_with("ev_d_") {
+                continue;
+            }
+            let record = record.opened(layout)?.unwrap_or(record);
+            if record.derivation.is_some()
+                && let Some(path) =
+                    format::document::definition_in(&record.definition).and_then(|doc| {
+                        crate::history::subject_relative(
+                            Path::new(&record.path),
+                            doc.get("subject")?.as_str()?,
+                        )
+                    })
+            {
+                let dir = layout.root().join(path);
+                if dir.is_dir() {
+                    subjects.member_directories.insert(dir);
+                }
+            }
             if !record.deleted {
                 if record.envelope.is_none() {
                     subjects.public_definitions.insert(id.clone());
                 }
-                let record = record.opened(layout)?.unwrap_or(record);
-                let definition_hash = record.definition_revision();
-                let explicit_id = if definition_hash.is_some() {
-                    format::document::definition_in(&record.definition)
-                        .and_then(|doc| doc.get("id")?.as_str().map(str::to_owned))
-                } else {
-                    None
-                };
-                subjects.by_path.insert(record.path.clone(), id.clone());
-                if let Some(alias) = &explicit_id {
-                    subjects.by_explicit.insert(alias.clone(), id.clone());
+                if record.derivation.is_none() {
+                    let definition_hash = record.definition_revision();
+                    let explicit_id = if definition_hash.is_some() {
+                        format::document::definition_in(&record.definition)
+                            .and_then(|doc| doc.get("id")?.as_str().map(str::to_owned))
+                    } else {
+                        None
+                    };
+                    subjects.by_path.insert(record.path.clone(), id.clone());
+                    if let Some(alias) = &explicit_id {
+                        subjects.by_explicit.insert(alias.clone(), id.clone());
+                    }
+                    subjects
+                        .by_explicit
+                        .entry(id.clone())
+                        .or_insert_with(|| id.clone());
+                    subjects.heads.push(HeadMeta {
+                        id: id.clone(),
+                        path: record.path.clone(),
+                        definition_hash,
+                        explicit_id,
+                    });
                 }
-                subjects
-                    .by_explicit
-                    .entry(id.clone())
-                    .or_insert_with(|| id.clone());
-                subjects.heads.push(HeadMeta {
-                    id: id.clone(),
-                    path: record.path.clone(),
-                    definition_hash,
-                    explicit_id,
-                });
                 if record.adoption != AcceptedSubject::default() {
                     subjects.entries.insert(id, record.adoption);
                 }
